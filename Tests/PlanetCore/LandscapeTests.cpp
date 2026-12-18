@@ -100,7 +100,7 @@ TEST(landscape_final_maps_match_survey_and_erosion) {
 
 TEST(landscape_refines_the_summit_without_changing_valley_collisions) {
     const char* manifest="Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-    std::FILE* file=std::fopen(manifest,"rb");
+    std::FILE* file=std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp","rb");
     if (!file) { std::printf("    Local Arden stamp bank unavailable.\n"); return; }
     std::fclose(file);
     auto bank=std::make_shared<StampBank>();
@@ -171,7 +171,7 @@ TEST(landscape_ground_masks_preserve_rivers_and_partial_stamp_weight) {
 
 TEST(landscape_valley_forest_matches_scatter_inputs_at_displayed_resolution) {
     const char* manifest="Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-    std::FILE* file=std::fopen(manifest,"rb");
+    std::FILE* file=std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp","rb");
     if (!file) { std::printf("    Local Arden stamp bank unavailable.\n"); return; }
     std::fclose(file);
     auto bank=std::make_shared<StampBank>();
@@ -213,7 +213,7 @@ TEST(landscape_valley_forest_matches_scatter_inputs_at_displayed_resolution) {
 
 TEST(landscape_riparian_cover_matches_the_visible_bank) {
     const char* manifest="Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-    std::FILE* file=std::fopen(manifest,"rb");
+    std::FILE* file=std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp","rb");
     if (!file) { std::printf("    Local Arden stamp bank unavailable.\n"); return; }
     std::fclose(file);
     auto bank=std::make_shared<StampBank>();

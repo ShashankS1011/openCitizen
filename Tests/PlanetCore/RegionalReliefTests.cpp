@@ -12,7 +12,7 @@ using namespace planet;
 
 TEST(arden_regional_terrain_survey) {
     constexpr const char* manifest = "Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-    std::FILE* file = std::fopen(manifest, "rb");
+    std::FILE* file = std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp", "rb");
     if (!file) {
         std::printf("    Regional survey needs the optional Arden lidar bank.\n");
         return;

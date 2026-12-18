@@ -117,7 +117,9 @@ TEST(strata_landscape_stamped_faces_get_cleaner_profiles_with_the_original_edge)
     for (const bool desert : {false,true}) {
         const char* path = desert ? "Content/Terrain/Stamps/kharis/kharis_stamps_manifest.json"
                                   : "Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-        auto* file = std::fopen(path,"rb");
+        const char* sampleBin = desert ? "Content/Terrain/Stamps/kharis/kharis_dunes_barchan_erg.pstamp"
+                                       : "Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp";
+        auto* file = std::fopen(sampleBin,"rb");
         if (!file) continue;
         std::fclose(file);
         auto bank = std::make_shared<StampBank>();

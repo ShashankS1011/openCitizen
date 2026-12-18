@@ -21,4 +21,4 @@ jobs:
         run: make test-orbit CXX=clang++
 
       - name: Run Unreal strict C++ & config pre-flight audit
-        run: python3 Tools/build_v01_linux.py --check-only --strict-cpp
+        run: python3 Tools/build_v01_linux.py --check-only --strict-cpp --skip-content-dirs

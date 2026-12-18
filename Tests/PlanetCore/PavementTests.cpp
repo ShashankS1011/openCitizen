@@ -200,7 +200,7 @@ TEST(pavement_keeps_fines_between_graded_footprints) {
 
 TEST(pavement_wash_line_is_additive_and_grounded) {
     constexpr const char* manifest = "Content/Terrain/Stamps/arden/arden_stamps_manifest.json";
-    std::FILE* file = std::fopen(manifest, "rb");
+    std::FILE* file = std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp", "rb");
     if (!file) {
         std::printf("    River check needs the optional Arden stamp bank.\n");
         return;

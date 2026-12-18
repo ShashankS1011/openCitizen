@@ -294,7 +294,7 @@ CLOUD_ONLY_COOK_MOUNTS: frozenset[str] = frozenset({
 }) if sys.platform == "darwin" else frozenset()
 
 
-def run_local_checks(repo_root: Path = REPO_ROOT, *, strict_cpp: bool = False) -> CheckReport:
+def run_local_checks(repo_root: Path = REPO_ROOT, *, strict_cpp: bool = False, skip_content_dirs: bool = False) -> CheckReport:
     """Runs complete local packaging manifest, INI, target, and uproject validation."""
     report = CheckReport()
 
@@ -359,6 +359,8 @@ def run_local_checks(repo_root: Path = REPO_ROOT, *, strict_cpp: bool = False) -
     if not cook_dirs:
         report.errors.append("DefaultGame.ini has empty DirectoriesToAlwaysCook")
     for mount in cook_dirs:
+        if skip_content_dirs:
+            continue
         disk = resolve_ue_mount_to_disk(repo_root, mount)
         if disk is None or not disk.is_dir():
             if mount in CLOUD_ONLY_COOK_MOUNTS:
@@ -385,7 +387,7 @@ def run_local_checks(repo_root: Path = REPO_ROOT, *, strict_cpp: bool = False) -
                 report.errors.append(f"{label} entry must be Content-relative (no /Game prefix): {rel_dir!r}")
                 continue
             disk = repo_root / "Content" / rel_dir
-            if not disk.is_dir():
+            if not skip_content_dirs and not disk.is_dir():
                 report.errors.append(f"{label} path does not exist on disk: Content/{rel_dir}")
 
     all_staged = ufs_dirs + non_ufs_dirs
@@ -728,6 +730,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--package", action="store_true", help="Run RunUAT.sh BuildCookRun (-cook -stage -pak -archive) on AWS #1")
     parser.add_argument("--smoke-test", action="store_true", help="Launch archived Linux binary headless for 15s with -NoNpcs and verify 0 fatals/missing meshes")
     parser.add_argument("--strict-cpp", action="store_true", help="Fail --check-only if unguarded WITH_EDITOR C++ lines remain")
+    parser.add_argument("--skip-content-dirs", action="store_true", help="Skip binary Content/ directory presence checks (for lightweight CI clones)")
     parser.add_argument("--config", default="Development", choices=("Development", "DebugGame", "Shipping"), help="Build configuration (default: Development)")
     parser.add_argument("--archive-dir", default=DEFAULT_ARCHIVE_DIR, help=f"Remote archive directory (default: {DEFAULT_ARCHIVE_DIR})")
     parser.add_argument("--no-sync", action="store_true", help="Skip rsync upload before remote build/package")
@@ -747,7 +750,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.check_only:
-        report = run_local_checks(REPO_ROOT, strict_cpp=args.strict_cpp)
+        report = run_local_checks(REPO_ROOT, strict_cpp=args.strict_cpp, skip_content_dirs=args.skip_content_dirs)
         for line in report.info:
             print(f"[check] OK: {line}")
         for line in report.warnings:
