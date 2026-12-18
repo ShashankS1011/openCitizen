@@ -6,7 +6,7 @@ public class SpaceGame : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         bUseUnity = false;
-        CppCompileWarningSettings.ShadowVariableWarningLevel = WarningLevel.Warning;
+        CppCompileWarningSettings.ShadowVariableWarningLevel = WarningLevel.Off;
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "AssetRegistry", "ProceduralMeshComponent", "PlanetCore", "RenderCore", "RHI", "Slate", "SlateCore", "Json" });
         PrivateDependencyModuleNames.AddRange(new[] { "PhysicsCore", "Chaos", "HairStrandsCore", "ChaosClothAssetEngine", "ImageCore", "ImageWrapper" });
         // Phase B MetaHuman + GASP runtime animation modules
