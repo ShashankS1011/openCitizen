@@ -82,6 +82,8 @@ std::string folderSuffixFromDropFolder(const std::string& dropFolder) {
 
 // --- Minimal no-exception JSON parser (mirrors PlanetStamps.cpp) ---------------------------
 
+struct BiomeJsonEntry;
+
 struct BiomeJsonNode {
     enum class Kind : uint8_t { Null, Bool, Number, String, Array, Object };
     Kind kind = Kind::Null;
@@ -89,19 +91,16 @@ struct BiomeJsonNode {
     double numVal = 0.0;
     std::string strVal;
     std::vector<BiomeJsonNode> arrVal;
-    std::vector<std::pair<std::string, BiomeJsonNode>> objVal;
+    std::vector<BiomeJsonEntry> objVal;
 
-    const BiomeJsonNode* find(const char* key) const {
-        if (kind != Kind::Object) {
-            return nullptr;
-        }
-        for (const auto& kv : objVal) {
-            if (kv.first == key) {
-                return &kv.second;
-            }
-        }
-        return nullptr;
-    }
+    BiomeJsonNode();
+    ~BiomeJsonNode();
+    BiomeJsonNode(const BiomeJsonNode&);
+    BiomeJsonNode& operator=(const BiomeJsonNode&);
+    BiomeJsonNode(BiomeJsonNode&&) noexcept;
+    BiomeJsonNode& operator=(BiomeJsonNode&&) noexcept;
+
+    const BiomeJsonNode* find(const char* key) const;
 
     double numOr(const char* key, double fallback) const {
         const BiomeJsonNode* n = find(key);
@@ -118,6 +117,31 @@ struct BiomeJsonNode {
         return (n && n->kind == Kind::String) ? n->strVal : fallback;
     }
 };
+
+struct BiomeJsonEntry {
+    std::string first;
+    BiomeJsonNode second;
+    BiomeJsonEntry(std::string k, BiomeJsonNode v) : first(std::move(k)), second(std::move(v)) {}
+};
+
+BiomeJsonNode::BiomeJsonNode() = default;
+BiomeJsonNode::~BiomeJsonNode() = default;
+BiomeJsonNode::BiomeJsonNode(const BiomeJsonNode&) = default;
+BiomeJsonNode& BiomeJsonNode::operator=(const BiomeJsonNode&) = default;
+BiomeJsonNode::BiomeJsonNode(BiomeJsonNode&&) noexcept = default;
+BiomeJsonNode& BiomeJsonNode::operator=(BiomeJsonNode&&) noexcept = default;
+
+const BiomeJsonNode* BiomeJsonNode::find(const char* key) const {
+    if (kind != Kind::Object) {
+        return nullptr;
+    }
+    for (const auto& kv : objVal) {
+        if (kv.first == key) {
+            return &kv.second;
+        }
+    }
+    return nullptr;
+}
 
 class BiomeJsonParser {
 public:

@@ -96,6 +96,8 @@ int biomeIndexFromName(const std::string& name) {
 
 // --- Minimal no-exception JSON parser for stamp manifest metadata --------------------------
 
+struct JsonEntry;
+
 struct JsonNode {
     enum class Kind : uint8_t { Null, Bool, Number, String, Array, Object };
     Kind kind = Kind::Null;
@@ -103,20 +105,42 @@ struct JsonNode {
     double numVal = 0.0;
     std::string strVal;
     std::vector<JsonNode> arrVal;
-    std::vector<std::pair<std::string, JsonNode>> objVal;
+    std::vector<JsonEntry> objVal;
 
-    const JsonNode* find(const char* key) const {
-        if (kind != Kind::Object) {
-            return nullptr;
-        }
-        for (const auto& kv : objVal) {
-            if (kv.first == key) {
-                return &kv.second;
-            }
-        }
+    JsonNode();
+    ~JsonNode();
+    JsonNode(const JsonNode&);
+    JsonNode& operator=(const JsonNode&);
+    JsonNode(JsonNode&&) noexcept;
+    JsonNode& operator=(JsonNode&&) noexcept;
+
+    const JsonNode* find(const char* key) const;
+};
+
+struct JsonEntry {
+    std::string first;
+    JsonNode second;
+    JsonEntry(std::string k, JsonNode v) : first(std::move(k)), second(std::move(v)) {}
+};
+
+JsonNode::JsonNode() = default;
+JsonNode::~JsonNode() = default;
+JsonNode::JsonNode(const JsonNode&) = default;
+JsonNode& JsonNode::operator=(const JsonNode&) = default;
+JsonNode::JsonNode(JsonNode&&) noexcept = default;
+JsonNode& JsonNode::operator=(JsonNode&&) noexcept = default;
+
+const JsonNode* JsonNode::find(const char* key) const {
+    if (kind != Kind::Object) {
         return nullptr;
     }
-};
+    for (const auto& kv : objVal) {
+        if (kv.first == key) {
+            return &kv.second;
+        }
+    }
+    return nullptr;
+}
 
 class JsonParser {
 public:
