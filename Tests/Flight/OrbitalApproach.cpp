@@ -113,9 +113,14 @@ void flight(const TerrainModel& planet, Case test) {
 
 int main() {
     auto setup=makeEarthlikeParams(640000.,42);
-    auto bank=std::make_shared<StampBank>();
-    require(bank->loadManifest("Content/Terrain/Stamps/arden/arden_stamps_manifest.json"), "Arden stamp bank");
-    setup.stampBank=bank;
+    if (std::FILE* probe=std::fopen("Content/Terrain/Stamps/arden/arden_hills_appalachian.pstamp","rb")) {
+        std::fclose(probe);
+        auto bank=std::make_shared<StampBank>();
+        require(bank->loadManifest("Content/Terrain/Stamps/arden/arden_stamps_manifest.json"), "Arden stamp bank");
+        setup.stampBank=bank;
+    } else {
+        std::printf("NOTE  Optional binary Arden .pstamp files not synced; running orbital descent on procedural Arden.\n");
+    }
     const TerrainModel terrain(setup);
     flight(terrain,{30,0.,1.});
     for (int hz : {-1,10,15,24,48,60}) {
