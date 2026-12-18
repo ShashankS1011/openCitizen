@@ -1,8 +1,32 @@
 # OpenCitizen
 
-**An open-source, seamless planet-to-orbit space simulation built with Unreal Engine 5.8, standalone C++20 planetary math, and procedural city & world-building pipelines.**
+**An open-source, UE5.8 single-player (for now!) space sim, that looks as good as Star Citizen, but with the goal of deeper gameplay, a more alive universe, and future mid-late game progression mechanics akin to mount and blade where you can manage fleets, properties, and industries!**
 
-*(Internal Unreal Engine project / module name: `SpaceGame`.)*
+While AI made game demos have blown up, they are often just a tiny vertical slice/demo as its still solo development. If we truly want to create a massive scale space-sim that rivals Star Citizen (and we can!) we need dozens or even HUNDREDS of people working together on this, paired with their AI subscriptions (GPT Astra 6.3 is fantastic for graphics/game dev). I have loved projects like Star Citizen for a decade now with very slow results. It has become clear to me that with the current capabilities of the latest AI models (and the amazing high quality free assets available such as Quixels), and have a high attention to detail, we can build a complete game at the level of Star Citizen 1.0 in the next 6 months!
+
+To contribute, please send me a message (I need to give you the S3 bucket holding all the current game assets, which can't be in a public github repo for licensing reasons!)
+
+This is a massive undertaking, as the project grows managing PRs and keeping a unified visual theme are the most important things to keep in mind. 
+
+There are many areas a contributor can pick up on:
+
+planets: terrain, textures, atmosphere, clouds, weather, rendering at variable distances (grass, trees, foliage, rocks at all distances). Arden and Kharis are the two planets that have had a lot of work, but even then there's still tons of visual improvements that can be iterated on to reach star citizen Nyx 1 quality. For now, we want to focus on getting the current solar system of planets to that high visual bar (essentially building our own gorgeous procedural planet tech!) before we start using it to rapidly expand the number of star systems! For assets we use Quixel megascans/textures/megaplants which look gorgeous. We use 4k textures generally. We have a method for converting them to nanite when necessary (in blender, very automated) for UE5.8 for easier LOD rendering.
+
+Locations: Cities in the game are actual cities, that you can fully explore, with hundreds (or thousands) of enterable interiors. We achieve this with a mix of procedural and handcrafted locations, with a procedural interior system and city building system that is still WIP (the AI calls it Meridian NEXT, which is V2 of the hero city meridian). This still has a long way to go for large cities like Meridian (which have 1k-10k buildings!) but already look good for smaller/simpler cities such as mos karris on kharis. Each planet also has a bunch of outposts of varying types. Again, we want to focus on these initial cities/outposts, designing a city system and outpost system with a visual and gameplay bar we are happy with, then taking it to other planets/star systems to rapidly build these things out there. One of the dream goals is to even be able to procedurally generate a city planet (a ecumenopolis)!
+
+NPCs and character animations: This has a long way to go... We use Epic's metahumans, plus some free animation sets. This part I have struggled with, more experienced people are welcome to take this section of the game over. Right now the player character and NPC's do have most standard animations, but a lot of them look wonky, clipping issues, they are often holding things very unnaturally (weird shoulder/elbow/wrist angles). The clothing is a mess too, that is a whole other thing we have to figure out!
+
+Ships: right now the Wyvern is the only top-tier quality ship, though even it is not at the level we are aiming for, I just have not had the time to work on it. There are a set of ships from earlier that can be upgraded (i.e they are pre Astra 6.3). For ships, we need to have ship companies and a unified aesthetic per company. this will also make sure the visual quality/style of each ship remains consistent. The flight model (atmo and in space) can be worked on. Flight combat, flight first person view does not look great (though the MFD's look decent!), there are plenty of contribution areas for ships right now!
+
+FPS and space combat: barely exists right now! This includes all the NPC work, animations, weapons, damage, effects, etc.
+
+NPC interactions: talking to NPCs (sort of exists right now, note the AI voices are a placeholder. We can probably do without NPC voices for a while), getting missions, friendly NPC's (crewmembers), the surface has barely been scratched!
+
+Lore, writing: if anyone is interested in writing world lore, dialogue, missions, and in the future story campaigns (I think the goal down the line will be to add different campaigns). This would be preferable WITHOUT AI, or only assisted by AI but ideally not sounding like AI slop.
+
+Plenty of other things I am forgetting!
+
+
 
 [![Engine: Unreal Engine 5.8](https://img.shields.io/badge/Unreal%20Engine-5.8-0E1128?logo=unrealengine)](https://www.unrealengine.com/)
 [![Language: C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)](Makefile)
@@ -14,14 +38,6 @@
   <br />
   <em>Continuous orbital descent into Arden from 148 km — live diegetic cockpit MFDs, volumetric atmosphere, and seamless full-sphere terrain streaming with zero loading screens.</em>
 </p>
-
----
-
-## Vision
-
-OpenCitizen aims to combine **seamless planet-to-space exploration** (walking out of a city café, boarding a ship on the landing apron, flying through clouds into orbit, and jumping across star systems) with a **living, systemic galaxy** — a manufactured economy, shifting faction influence, voiced daily-routine NPCs, shipboard crew & boarding combat, and fleet engagements.
-
-We are open-sourcing OpenCitizen (`v0.4`) so engine programmers, procedural-generation researchers, technical artists, gameplay designers, and space-sim enthusiasts can build it together.
 
 ---
 
