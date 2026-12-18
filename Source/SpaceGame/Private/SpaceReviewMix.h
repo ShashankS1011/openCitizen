@@ -54,7 +54,7 @@ namespace SpaceReview
 				Channels = InChannels;
 				Rate = SampleRate;
 			}
-			Clock[Index] = { At+Count, FMath::RoundToInt((FPlatformTime::Seconds()-Epoch)*1.e6) };
+			Clock[Index] = { At+Count, FMath::RoundToInt32((FPlatformTime::Seconds()-Epoch)*1.e6) };
 			FMemory::Memcpy(Samples.GetData()+At,Data,static_cast<SIZE_T>(Count)*sizeof(float));
 			Blocks.store(Index+1,std::memory_order_release);
 		}

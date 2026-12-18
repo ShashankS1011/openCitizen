@@ -344,7 +344,6 @@ void ASpaceWarship::TickHelm(const double Dt)
 	// Which way she faces: her broadside to what her main guns are on, if anything is in reach; else the way her
 	// formation faces (or the way she is going, going fast).
 	FVector Face = Command.FacingCm.GetSafeNormal(UE_SMALL_NUMBER, GetActorForwardVector());
-	FVector Aim;
 	const AActor* Main = Command.Target.Get();
 	const ASpaceRaider* MainCraft = Cast<ASpaceRaider>(Main);
 	if (!(Main && (!MainCraft || MainCraft->IsAlive()) && FVector::Dist(Main->GetActorLocation(), Here) < K.MainRangeM * 140.0))

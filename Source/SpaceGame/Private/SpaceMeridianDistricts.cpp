@@ -7,7 +7,7 @@ namespace
 	constexpr double Kerb = 37.;
 	FIntPoint DistrictTile(const FVector2D& P)
 	{
-		return { FMath::FloorToInt(P.X/64.), FMath::FloorToInt(P.Y/64.) };
+		return { FMath::FloorToInt32(P.X/64.), FMath::FloorToInt32(P.Y/64.) };
 	}
 }
 

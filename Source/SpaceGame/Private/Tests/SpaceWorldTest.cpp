@@ -616,7 +616,7 @@ bool FSpaceWorldCompanyTest::RunTest(const FString& Parameters)
 		{
 			Again.Economy.LoadStocksOf(Books, Place);
 		}
-		TestTrue(TEXT("the outpost's market is made again"), Again.Economy.MarketAt(Mine->Place));
+		TestTrue(TEXT("the outpost's market is made again"), Again.Economy.MarketAt(Mine->Place) != nullptr);
 		const ESpaceGood Ore = ESpaceGood::Ferrite;
 		const FSpaceStock* Then = W.Economy.StockAt(Mine->Place, Ore);
 		const FSpaceStock* Now = Again.Economy.StockAt(Mine->Place, Ore);

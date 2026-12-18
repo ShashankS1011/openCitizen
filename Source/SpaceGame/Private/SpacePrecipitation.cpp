@@ -152,7 +152,7 @@ struct FSpacePrecipitation
 
 	static FIntPoint CellOf(const planet::Vec3d& P)
 	{
-		return {FMath::RoundToInt(P.x / Step), FMath::RoundToInt(P.y / Step)};
+		return {FMath::RoundToInt32(P.x / Step), FMath::RoundToInt32(P.y / Step)};
 	}
 
 	// Cache cells on the ground, not on the screen. The highest surface
