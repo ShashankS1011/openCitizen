@@ -1,0 +1,3348 @@
+{
+  "schema": "spacegame_planet_atlas_v3",
+  "planet": "Arden",
+  "climate": "Temperate",
+  "scale_ladder": {
+    "Tiny": "35-75m (14 sites, 1 pad)",
+    "Small": "130-280m (16 sites, 1-2 pads)",
+    "Medium": "380-680m (12 sites, 3-4 pads)",
+    "Large": "950-1600m (8 sites, 5-8 pads)",
+    "City": "3.5-10+ km (Port Meridian built separately)"
+  },
+  "architectural_identity": "3 Coherent Arden Planetary Visual Themes (concord_civic, heavy_steel_concrete, frontier_timber_concrete) unified by Engineered Groundworks + Engineered Walkable Open-Pit Mine Kit (ZERO Subnautica bubble pods, ZERO desert adobe, ZERO hardcoded trees, ZERO modern car roads)",
+  "non_city_location_count": 50,
+  "hero_capital_excluded": "Port Meridian (City tier, built separately)",
+  "stats": {
+    "total_locations": 50,
+    "agent_a_count": 30,
+    "agent_b_count": 20,
+    "min_angular_separation_deg": 11.9,
+    "closest_pair": [
+      "arden_loc_12",
+      "arden_loc_43"
+    ],
+    "span_min_m": 42.0,
+    "span_max_m": 1320.0,
+    "scale_ratio_max_over_min": 31.43,
+    "by_size_tier": {
+      "Tiny": 14,
+      "Small": 16,
+      "Medium": 12,
+      "Large": 8
+    },
+    "by_visual_theme": {
+      "heavy_steel_concrete": 26,
+      "concord_civic": 14,
+      "frontier_timber_concrete": 10
+    },
+    "by_archetype": {
+      "tiny_relay_post": 4,
+      "tiny_survey_cabin": 4,
+      "tiny_fuel_waystation": 3,
+      "tiny_prospect_pad": 1,
+      "tiny_coastal_wharf": 2,
+      "small_mining_depot": 4,
+      "small_freight_depot": 3,
+      "small_coastal_wharf": 3,
+      "small_mil_garrison": 3,
+      "small_timber_salvage_camp": 3,
+      "medium_regional_town": 3,
+      "medium_mil_citadel": 3,
+      "medium_open_pit_mine": 3,
+      "medium_coastal_refinery": 3,
+      "large_military_superbase": 2,
+      "large_open_pit_megamine": 2,
+      "large_regional_megatown": 2,
+      "large_deepwater_spaceport_refinery": 2
+    },
+    "by_biome_target": {
+      "highland_ridge": 16,
+      "fjord_cliff": 7,
+      "forest_valley": 6,
+      "river_gorge": 6,
+      "meadow": 9,
+      "coast": 6
+    },
+    "by_faction": {
+      "Concord": 18,
+      "Combine": 14,
+      "Freeholders": 9,
+      "Guild": 8,
+      "Kites": 1
+    }
+  },
+  "locations": [
+    {
+      "index": 1,
+      "site_id": "arden_loc_01",
+      "owner_agent": "AgentA",
+      "title": "Watchtower Six",
+      "region": "Ironspine Ridge",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "tiny_relay_post",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.48,
+      "population_k": 0.14,
+      "garrison": 7.5,
+      "works": {
+        "Armoury": 1.0,
+        "Wells": 1.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 52.0,
+      "lon_deg": -52.0,
+      "unit_dir": [
+        0.379039,
+        -0.485148,
+        0.788011
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 44.0,
+      "pad_count": 1,
+      "seed": 4201,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_01.json",
+      "lore": "Compact concrete-terraced orbital listening bunker and radar mast carved into a rocky Ironspine spur."
+    },
+    {
+      "index": 2,
+      "site_id": "arden_loc_02",
+      "owner_agent": "AgentA",
+      "title": "Crow's Nest Array",
+      "region": "Kestrel Crags",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "tiny_relay_post",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.46,
+      "population_k": 0.12,
+      "garrison": 7.0,
+      "works": {
+        "Fab": 0.6,
+        "Armoury": 0.8,
+        "Wells": 0.8
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -46.0,
+      "lon_deg": -58.0,
+      "unit_dir": [
+        0.368113,
+        -0.589104,
+        -0.71934
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 46.0,
+      "pad_count": 1,
+      "seed": 4202,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_02.json",
+      "lore": "Single-pad phased-array listening bunker monitoring southern polar flight lanes from a stepped concrete plinth."
+    },
+    {
+      "index": 3,
+      "site_id": "arden_loc_03",
+      "owner_agent": "AgentA",
+      "title": "Frostline Relay",
+      "region": "Northcrown Peaks",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "concord_civic",
+      "archetype": "tiny_relay_post",
+      "town_kind": "Outpost",
+      "faction": "Combine",
+      "wealth": 0.44,
+      "population_k": 0.1,
+      "garrison": 6.0,
+      "works": {
+        "Fab": 0.8,
+        "Wells": 1.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 58.0,
+      "lon_deg": 134.0,
+      "unit_dir": [
+        -0.368113,
+        0.381192,
+        0.848048
+      ],
+      "flat_r": 28.0,
+      "blend_r": 26.0,
+      "flat_radius_m": 28.0,
+      "blend_radius_m": 26.0,
+      "target_span_m": 42.0,
+      "pad_count": 1,
+      "seed": 4203,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_03.json",
+      "lore": "Remote sub-alpine telemetry mast and armored supply shelter cut into a high slate ridge."
+    },
+    {
+      "index": 4,
+      "site_id": "arden_loc_04",
+      "owner_agent": "AgentA",
+      "title": "Ironspur Watch",
+      "region": "Headland Crags",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "concord_civic",
+      "archetype": "tiny_relay_post",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.45,
+      "population_k": 0.14,
+      "garrison": 7.5,
+      "works": {
+        "Armoury": 1.0,
+        "Wells": 1.0
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": -42.0,
+      "lon_deg": 28.0,
+      "unit_dir": [
+        0.656158,
+        0.348885,
+        -0.669131
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 46.0,
+      "pad_count": 1,
+      "seed": 4204,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_04.json",
+      "lore": "Cliff-anchored maritime radar post with battered concrete retaining walls overlooking cold southern swells."
+    },
+    {
+      "index": 5,
+      "site_id": "arden_loc_05",
+      "owner_agent": "AgentA",
+      "title": "Fernhollow Post",
+      "region": "Deepwood Basin",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "concord_civic",
+      "archetype": "tiny_survey_cabin",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.46,
+      "population_k": 0.16,
+      "garrison": 3.5,
+      "works": {
+        "Clinic": 1.2,
+        "Wells": 1.5
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": 36.0,
+      "lon_deg": -42.0,
+      "unit_dir": [
+        0.601217,
+        -0.541338,
+        0.587785
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 44.0,
+      "pad_count": 1,
+      "seed": 4205,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_frontier",
+        "micro_kit_living_civic"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_05.json",
+      "lore": "Compact concrete-and-titanium forestry survey cabin and single landing deck tucked among old-growth conifers."
+    },
+    {
+      "index": 6,
+      "site_id": "arden_loc_06",
+      "owner_agent": "AgentA",
+      "title": "Pinecrest Ranger",
+      "region": "Boreal Timberline",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "tiny_survey_cabin",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.42,
+      "population_k": 0.14,
+      "garrison": 3.0,
+      "works": {
+        "Clinic": 1.0,
+        "Wells": 1.4
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": -38.0,
+      "lon_deg": -108.0,
+      "unit_dir": [
+        -0.243509,
+        -0.749443,
+        -0.615661
+      ],
+      "flat_r": 28.0,
+      "blend_r": 26.0,
+      "flat_radius_m": 28.0,
+      "blend_radius_m": 26.0,
+      "target_span_m": 42.0,
+      "pad_count": 1,
+      "seed": 4206,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_06.json",
+      "lore": "Single-pad Concord wilderness patrol post anchored on a stepped poured-concrete pad with gravel access track."
+    },
+    {
+      "index": 7,
+      "site_id": "arden_loc_07",
+      "owner_agent": "AgentA",
+      "title": "Misty Cascade Survey",
+      "region": "Misty Cascade Valley",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "tiny_survey_cabin",
+      "town_kind": "Outpost",
+      "faction": "Freeholders",
+      "wealth": 0.4,
+      "population_k": 0.18,
+      "garrison": 3.0,
+      "works": {
+        "Wells": 2.0,
+        "Workshop": 0.8
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": 14.0,
+      "lon_deg": -168.0,
+      "unit_dir": [
+        -0.949092,
+        -0.201736,
+        0.241922
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 48.0,
+      "pad_count": 1,
+      "seed": 4207,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_07.json",
+      "lore": "Hydrological survey station spanning a rocky creek gully via concrete-and-steel culvert bridge."
+    },
+    {
+      "index": 8,
+      "site_id": "arden_loc_08",
+      "owner_agent": "AgentA",
+      "title": "Westmarch Crossing",
+      "region": "Westmarch Clearing",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "tiny_survey_cabin",
+      "town_kind": "Outpost",
+      "faction": "Freeholders",
+      "wealth": 0.36,
+      "population_k": 0.16,
+      "garrison": 2.5,
+      "works": {
+        "Farm": 2.4,
+        "Wells": 1.6
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 44.5,
+      "lon_deg": -86.0,
+      "unit_dir": [
+        0.049754,
+        -0.711513,
+        0.700909
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 46.0,
+      "pad_count": 1,
+      "seed": 4208,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_frontier",
+        "micro_kit_living_civic"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_08.json",
+      "lore": "Spartan concrete-terrace survey and equipment bay marking the northern overland trailhead."
+    },
+    {
+      "index": 9,
+      "site_id": "arden_loc_09",
+      "owner_agent": "AgentA",
+      "title": "Fuelstop Nine",
+      "region": "Granite Sound",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "tiny_fuel_waystation",
+      "town_kind": "Trade",
+      "faction": "Combine",
+      "wealth": 0.48,
+      "population_k": 0.18,
+      "garrison": 4.5,
+      "works": {
+        "Electrolysis": 4.2,
+        "Workshop": 1.0,
+        "Wells": 1.8
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 46.0,
+      "lon_deg": -162.0,
+      "unit_dir": [
+        -0.660659,
+        -0.214661,
+        0.71934
+      ],
+      "flat_r": 32.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 32.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 50.0,
+      "pad_count": 1,
+      "seed": 4209,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_09.json",
+      "lore": "Utilitarian high-pass cryo-fuel pump pad and manifold shack serving long-haul freighter crews."
+    },
+    {
+      "index": 10,
+      "site_id": "arden_loc_10",
+      "owner_agent": "AgentA",
+      "title": "Southdown Refuel",
+      "region": "Southdown Hills",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "tiny_fuel_waystation",
+      "town_kind": "Trade",
+      "faction": "Freeholders",
+      "wealth": 0.38,
+      "population_k": 0.16,
+      "garrison": 3.0,
+      "works": {
+        "Electrolysis": 3.5,
+        "Workshop": 0.9,
+        "Wells": 1.6
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": -31.5,
+      "lon_deg": -22.0,
+      "unit_dir": [
+        0.790554,
+        -0.319405,
+        -0.522499
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 46.0,
+      "pad_count": 1,
+      "seed": 4210,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_10.json",
+      "lore": "Compact concrete fuel-transfer pad and pressurized tank cradle along the southern steppe flight corridor."
+    },
+    {
+      "index": 11,
+      "site_id": "arden_loc_11",
+      "owner_agent": "AgentA",
+      "title": "Northpass Pump",
+      "region": "Emerald Canopy",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "concord_civic",
+      "archetype": "tiny_fuel_waystation",
+      "town_kind": "Trade",
+      "faction": "Combine",
+      "wealth": 0.44,
+      "population_k": 0.16,
+      "garrison": 3.5,
+      "works": {
+        "Electrolysis": 3.8,
+        "Wells": 2.0
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": 21.5,
+      "lon_deg": 142.0,
+      "unit_dir": [
+        -0.733179,
+        0.572822,
+        0.366501
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 48.0,
+      "pad_count": 1,
+      "seed": 4211,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_11.json",
+      "lore": "Automated Combine fuel-relay station carved into a forested hillside beside a gravel logging spur."
+    },
+    {
+      "index": 12,
+      "site_id": "arden_loc_12",
+      "owner_agent": "AgentA",
+      "title": "Shale Creek Drill",
+      "region": "Redrock Foothills",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "tiny_prospect_pad",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.39,
+      "population_k": 0.18,
+      "garrison": 3.5,
+      "works": {
+        "OreDig": 5.5,
+        "Workshop": 0.8
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 28.0,
+      "lon_deg": -114.0,
+      "unit_dir": [
+        -0.359127,
+        -0.806613,
+        0.469472
+      ],
+      "flat_r": 32.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 32.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 48.0,
+      "pad_count": 1,
+      "seed": 4212,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_12.json",
+      "lore": "Compact Guild core-drilling platform and ore sample pad braced into terraced shale hills."
+    },
+    {
+      "index": 13,
+      "site_id": "arden_loc_13",
+      "owner_agent": "AgentA",
+      "title": "Oyster Point Beacon",
+      "region": "Emerald Reach Coast",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "concord_civic",
+      "archetype": "tiny_coastal_wharf",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.42,
+      "population_k": 0.18,
+      "garrison": 4.0,
+      "works": {
+        "Wells": 1.8,
+        "Workshop": 0.8
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": 26.5,
+      "lon_deg": -148.0,
+      "unit_dir": [
+        -0.758947,
+        -0.474243,
+        0.446198
+      ],
+      "flat_r": 32.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 32.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 50.0,
+      "pad_count": 1,
+      "seed": 4213,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_13.json",
+      "lore": "Reinforced concrete headland navigation tower, radar array, and compact utility sea-wharf."
+    },
+    {
+      "index": 14,
+      "site_id": "arden_loc_14",
+      "owner_agent": "AgentA",
+      "title": "Saltwind Landing",
+      "region": "Vaelen Shoals",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "tiny_coastal_wharf",
+      "town_kind": "Outpost",
+      "faction": "Freeholders",
+      "wealth": 0.38,
+      "population_k": 0.16,
+      "garrison": 3.0,
+      "works": {
+        "Farm": 2.8,
+        "Wells": 2.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": 12.0,
+      "lon_deg": -96.0,
+      "unit_dir": [
+        -0.102244,
+        -0.972789,
+        0.207912
+      ],
+      "flat_r": 30.0,
+      "blend_r": 28.0,
+      "flat_radius_m": 30.0,
+      "blend_radius_m": 28.0,
+      "target_span_m": 48.0,
+      "pad_count": 1,
+      "seed": 4214,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "cargo_hub_v1",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_14.json",
+      "lore": "Weathered concrete breakwater jetty, freight container pad, and harbor master's concrete blockhouse."
+    },
+    {
+      "index": 15,
+      "site_id": "arden_loc_15",
+      "owner_agent": "AgentA",
+      "title": "Redrock Extraction Depot",
+      "region": "Redrock Valley",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mining_depot",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.5,
+      "population_k": 2.4,
+      "garrison": 10.5,
+      "works": {
+        "OreDig": 14.0,
+        "Smelter": 4.5,
+        "Workshop": 2.8,
+        "Wells": 3.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 29.0,
+      "lon_deg": -62.0,
+      "unit_dir": [
+        0.410609,
+        -0.772243,
+        0.48481
+      ],
+      "flat_r": 92.0,
+      "blend_r": 76.0,
+      "flat_radius_m": 92.0,
+      "blend_radius_m": 76.0,
+      "target_span_m": 168.0,
+      "pad_count": 2,
+      "seed": 4215,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_15.json",
+      "lore": "Stepped two-tier Guild extraction and freight depot linked by industrial deckways, grand stairs, and ore gantry."
+    },
+    {
+      "index": 16,
+      "site_id": "arden_loc_16",
+      "owner_agent": "AgentA",
+      "title": "Quarry Bend Camp",
+      "region": "Northern Sound",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mining_depot",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.47,
+      "population_k": 2.1,
+      "garrison": 9.5,
+      "works": {
+        "OreDig": 13.0,
+        "Smelter": 3.8,
+        "Workshop": 2.4
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": 41.0,
+      "lon_deg": -124.0,
+      "unit_dir": [
+        -0.422028,
+        -0.625683,
+        0.656059
+      ],
+      "flat_r": 88.0,
+      "blend_r": 72.0,
+      "flat_radius_m": 88.0,
+      "blend_radius_m": 72.0,
+      "target_span_m": 162.0,
+      "pad_count": 2,
+      "seed": 4216,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_16.json",
+      "lore": "Coastal basalt quarry terraces carved deep into fjord cliffs with grated loading aprons and twin pads."
+    },
+    {
+      "index": 17,
+      "site_id": "arden_loc_17",
+      "owner_agent": "AgentA",
+      "title": "Ironbark Ore Yard",
+      "region": "Silverstream Gorge",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mining_depot",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.49,
+      "population_k": 2.65,
+      "garrison": 11.0,
+      "works": {
+        "OreDig": 15.5,
+        "LumeniteDig": 3.2,
+        "Smelter": 4.0
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": 48.0,
+      "lon_deg": 22.0,
+      "unit_dir": [
+        0.620407,
+        0.250661,
+        0.743145
+      ],
+      "flat_r": 96.0,
+      "blend_r": 78.0,
+      "flat_radius_m": 96.0,
+      "blend_radius_m": 78.0,
+      "target_span_m": 174.0,
+      "pad_count": 2,
+      "seed": 4217,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_17.json",
+      "lore": "River-gorge ferrite sorting yard connected across a drainage gully by steel walkways and concrete ramps."
+    },
+    {
+      "index": 18,
+      "site_id": "arden_loc_18",
+      "owner_agent": "AgentA",
+      "title": "Slatecreek Bore",
+      "region": "Oldgrowth Highlands",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mining_depot",
+      "town_kind": "Mining",
+      "faction": "Combine",
+      "wealth": 0.54,
+      "population_k": 2.8,
+      "garrison": 12.0,
+      "works": {
+        "OreDig": 14.5,
+        "Foundry": 3.5,
+        "Workshop": 2.5
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -26.0,
+      "lon_deg": 86.0,
+      "unit_dir": [
+        0.062697,
+        0.896605,
+        -0.438371
+      ],
+      "flat_r": 92.0,
+      "blend_r": 76.0,
+      "flat_radius_m": 92.0,
+      "blend_radius_m": 76.0,
+      "target_span_m": 168.0,
+      "pad_count": 2,
+      "seed": 4218,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_18.json",
+      "lore": "Combine-chartered highland ore-crushing and cryo-storage depot braced on battered retaining embankments."
+    },
+    {
+      "index": 19,
+      "site_id": "arden_loc_19",
+      "owner_agent": "AgentA",
+      "title": "Cloverfield Agrarian Hub",
+      "region": "Eastern Breadbasket",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "small_freight_depot",
+      "town_kind": "Farming",
+      "faction": "Combine",
+      "wealth": 0.6,
+      "population_k": 3.4,
+      "garrison": 10.0,
+      "works": {
+        "Farm": 15.0,
+        "Workshop": 3.2,
+        "Wells": 5.5
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 8.0,
+      "lon_deg": 88.0,
+      "unit_dir": [
+        0.03456,
+        0.989665,
+        0.139173
+      ],
+      "flat_r": 92.0,
+      "blend_r": 74.0,
+      "flat_radius_m": 92.0,
+      "blend_radius_m": 74.0,
+      "target_span_m": 162.0,
+      "pad_count": 2,
+      "seed": 4219,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "cargo_hub_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_19.json",
+      "lore": "Grounded frontier concrete-steel-timber grain-storage and agricultural export depot across Arden's eastern meadows."
+    },
+    {
+      "index": 20,
+      "site_id": "arden_loc_20",
+      "owner_agent": "AgentA",
+      "title": "Orchard Logistics",
+      "region": "Amber Vale",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "concord_civic",
+      "archetype": "small_freight_depot",
+      "town_kind": "Farming",
+      "faction": "Concord",
+      "wealth": 0.56,
+      "population_k": 2.95,
+      "garrison": 9.5,
+      "works": {
+        "Farm": 12.5,
+        "Clinic": 1.2,
+        "Workshop": 2.6,
+        "Wells": 4.8
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 24.0,
+      "lon_deg": 54.0,
+      "unit_dir": [
+        0.536969,
+        0.739074,
+        0.406737
+      ],
+      "flat_r": 86.0,
+      "blend_r": 70.0,
+      "flat_radius_m": 86.0,
+      "blend_radius_m": 70.0,
+      "target_span_m": 154.0,
+      "pad_count": 2,
+      "seed": 4220,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "micro_kit_living_civic"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_20.json",
+      "lore": "Concord regional warehouse yard, customs gate, and overland haulage-to-shuttle freight staging ground."
+    },
+    {
+      "index": 21,
+      "site_id": "arden_loc_21",
+      "owner_agent": "AgentA",
+      "title": "Alder Freight Crossroads",
+      "region": "Golden Steppe",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "concord_civic",
+      "archetype": "small_freight_depot",
+      "town_kind": "Trade",
+      "faction": "Freeholders",
+      "wealth": 0.54,
+      "population_k": 3.6,
+      "garrison": 11.0,
+      "works": {
+        "Farm": 10.0,
+        "Workshop": 3.8,
+        "Atelier": 1.4,
+        "Wells": 4.5
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": -19.0,
+      "lon_deg": -72.0,
+      "unit_dir": [
+        0.292181,
+        -0.899242,
+        -0.325568
+      ],
+      "flat_r": 96.0,
+      "blend_r": 78.0,
+      "flat_radius_m": 96.0,
+      "blend_radius_m": 78.0,
+      "target_span_m": 174.0,
+      "pad_count": 2,
+      "seed": 4221,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "cargo_hub_v1",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_21.json",
+      "lore": "Busy stone-concourse trade depot linking southern steppe haulage tracks with twin freighter pads."
+    },
+    {
+      "index": 22,
+      "site_id": "arden_loc_22",
+      "owner_agent": "AgentA",
+      "title": "Brinehaven Sea-Dock",
+      "region": "Sable Bay",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_coastal_wharf",
+      "town_kind": "Trade",
+      "faction": "Combine",
+      "wealth": 0.58,
+      "population_k": 3.85,
+      "garrison": 13.0,
+      "works": {
+        "Electrolysis": 6.0,
+        "Workshop": 3.5,
+        "Foundry": 2.4,
+        "Wells": 5.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": -16.0,
+      "lon_deg": 64.0,
+      "unit_dir": [
+        0.421389,
+        0.863976,
+        -0.275637
+      ],
+      "flat_r": 98.0,
+      "blend_r": 78.0,
+      "flat_radius_m": 98.0,
+      "blend_radius_m": 78.0,
+      "target_span_m": 182.0,
+      "pad_count": 2,
+      "seed": 4222,
+      "culture_kits": [
+        "groundworks_kit",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_22.json",
+      "lore": "Heavy poured-concrete coastal freight quay with ship-to-shore crane, customs warehouse, and desalination pumps."
+    },
+    {
+      "index": 23,
+      "site_id": "arden_loc_23",
+      "owner_agent": "AgentA",
+      "title": "Driftwood Harbor Wharf",
+      "region": "Mistral Coast",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "small_coastal_wharf",
+      "town_kind": "Trade",
+      "faction": "Freeholders",
+      "wealth": 0.48,
+      "population_k": 2.7,
+      "garrison": 9.0,
+      "works": {
+        "Farm": 6.5,
+        "Workshop": 3.0,
+        "Wells": 4.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": 34.0,
+      "lon_deg": 118.0,
+      "unit_dir": [
+        -0.38921,
+        0.731997,
+        0.559193
+      ],
+      "flat_r": 90.0,
+      "blend_r": 74.0,
+      "flat_radius_m": 90.0,
+      "blend_radius_m": 74.0,
+      "target_span_m": 164.0,
+      "pad_count": 2,
+      "seed": 4223,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_23.json",
+      "lore": "Concrete-and-cedar coastal trade wharf transferring coastal lumber and fisheries onto orbital haulers."
+    },
+    {
+      "index": 24,
+      "site_id": "arden_loc_24",
+      "owner_agent": "AgentA",
+      "title": "Mistral Naval Wharf",
+      "region": "Azure Littoral",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_coastal_wharf",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.56,
+      "population_k": 2.9,
+      "garrison": 16.5,
+      "works": {
+        "Armoury": 3.2,
+        "Workshop": 3.2,
+        "Wells": 3.8
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": -8.5,
+      "lon_deg": 146.0,
+      "unit_dir": [
+        -0.819931,
+        0.553051,
+        -0.147809
+      ],
+      "flat_r": 96.0,
+      "blend_r": 78.0,
+      "flat_radius_m": 96.0,
+      "blend_radius_m": 78.0,
+      "target_span_m": 176.0,
+      "pad_count": 2,
+      "seed": 4224,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_24.json",
+      "lore": "Fortified Concord coastal naval supply pier and maritime radar dock terraced directly into fjord granite."
+    },
+    {
+      "index": 25,
+      "site_id": "arden_loc_25",
+      "owner_agent": "AgentA",
+      "title": "Fort Halcyon",
+      "region": "Northern Bastion Range",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mil_garrison",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.64,
+      "population_k": 4.8,
+      "garrison": 28.0,
+      "works": {
+        "Armoury": 6.5,
+        "Workshop": 3.2,
+        "Clinic": 1.6,
+        "Wells": 3.2
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 46.0,
+      "lon_deg": -18.0,
+      "unit_dir": [
+        0.660659,
+        -0.214661,
+        0.71934
+      ],
+      "flat_r": 142.0,
+      "blend_r": 98.0,
+      "flat_radius_m": 142.0,
+      "blend_radius_m": 98.0,
+      "target_span_m": 240.0,
+      "pad_count": 2,
+      "seed": 4225,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.88,
+        0.54,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_25.json",
+      "lore": "Compact fortified Concord highland garrison with single cantilevered carrier arm, main armored hangar bay, control tower, and AA turrets."
+    },
+    {
+      "index": 26,
+      "site_id": "arden_loc_26",
+      "owner_agent": "AgentA",
+      "title": "Camp Valiant",
+      "region": "Southwind Highlands",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_mil_garrison",
+      "town_kind": "Outpost",
+      "faction": "Combine",
+      "wealth": 0.62,
+      "population_k": 4.2,
+      "garrison": 25.0,
+      "works": {
+        "Armoury": 5.8,
+        "Workshop": 2.8,
+        "Fab": 1.6,
+        "Wells": 2.8
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -28.0,
+      "lon_deg": -94.0,
+      "unit_dir": [
+        -0.061591,
+        -0.880797,
+        -0.469472
+      ],
+      "flat_r": 136.0,
+      "blend_r": 94.0,
+      "flat_radius_m": 136.0,
+      "blend_radius_m": 94.0,
+      "target_span_m": 230.0,
+      "pad_count": 2,
+      "seed": 4226,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.36
+      ],
+      "json_file": "Content/Places/arden_loc_26.json",
+      "lore": "Combine forward armored patrol garrison anchoring southern convoy lanes with a single cantilevered carrier deck and hangar block."
+    },
+    {
+      "index": 27,
+      "site_id": "arden_loc_27",
+      "owner_agent": "AgentA",
+      "title": "Highguard Garrison",
+      "region": "Cloudbreak Massif",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "concord_civic",
+      "archetype": "small_mil_garrison",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.6,
+      "population_k": 3.9,
+      "garrison": 24.0,
+      "works": {
+        "Armoury": 5.2,
+        "Workshop": 2.4,
+        "Clinic": 1.2,
+        "Wells": 2.5
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 38.5,
+      "lon_deg": 76.0,
+      "unit_dir": [
+        0.18933,
+        0.759361,
+        0.622515
+      ],
+      "flat_r": 140.0,
+      "blend_r": 96.0,
+      "flat_radius_m": 140.0,
+      "blend_radius_m": 96.0,
+      "target_span_m": 236.0,
+      "pad_count": 2,
+      "seed": 4227,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "arden_outpost_v1",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.84,
+        0.9
+      ],
+      "json_file": "Content/Places/arden_loc_27.json",
+      "lore": "Fenced highland intercept garrison with cantilevered flight apron, command bunker, and twin dropship berths."
+    },
+    {
+      "index": 28,
+      "site_id": "arden_loc_28",
+      "owner_agent": "AgentA",
+      "title": "Eastpass Timber Camp",
+      "region": "Vaelen Meadows",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "small_timber_salvage_camp",
+      "town_kind": "Trade",
+      "faction": "Freeholders",
+      "wealth": 0.42,
+      "population_k": 2.15,
+      "garrison": 8.5,
+      "works": {
+        "Workshop": 4.4,
+        "Foundry": 1.8,
+        "Wells": 2.4
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": 16.5,
+      "lon_deg": -38.0,
+      "unit_dir": [
+        0.75556,
+        -0.590308,
+        0.284015
+      ],
+      "flat_r": 88.0,
+      "blend_r": 72.0,
+      "flat_radius_m": 88.0,
+      "blend_radius_m": 72.0,
+      "target_span_m": 156.0,
+      "pad_count": 2,
+      "seed": 4228,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "micro_kit_frontier",
+        "micro_kit_living_civic"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_28.json",
+      "lore": "Back-country cedar-and-concrete logging, timber-milling, and freighter repair camp along forested boardwalks."
+    },
+    {
+      "index": 29,
+      "site_id": "arden_loc_29",
+      "owner_agent": "AgentA",
+      "title": "Scrapper's Hollow Yard",
+      "region": "Rustpine Ravine",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "small_timber_salvage_camp",
+      "town_kind": "Haven",
+      "faction": "Freeholders",
+      "wealth": 0.34,
+      "population_k": 1.85,
+      "garrison": 9.5,
+      "works": {
+        "Workshop": 4.8,
+        "Smelter": 2.5,
+        "Foundry": 1.6,
+        "Wells": 2.2
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": 18.0,
+      "lon_deg": -128.0,
+      "unit_dir": [
+        -0.585529,
+        -0.749443,
+        0.309017
+      ],
+      "flat_r": 86.0,
+      "blend_r": 70.0,
+      "flat_radius_m": 86.0,
+      "blend_radius_m": 70.0,
+      "target_span_m": 152.0,
+      "pad_count": 2,
+      "seed": 4229,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "micro_kit_frontier",
+        "micro_kit_variants"
+      ],
+      "map_color": [
+        0.58,
+        0.8,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_29.json",
+      "lore": "Gritty concrete-steel-timber ship-breaking and hull-repair yard spanning a rocky gully via steel walkways."
+    },
+    {
+      "index": 30,
+      "site_id": "arden_loc_30",
+      "owner_agent": "AgentA",
+      "title": "Redtail Breaker Dock",
+      "region": "Bramble Fjord",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "small_timber_salvage_camp",
+      "town_kind": "Haven",
+      "faction": "Kites",
+      "wealth": 0.3,
+      "population_k": 1.6,
+      "garrison": 14.0,
+      "works": {
+        "Armoury": 2.6,
+        "Workshop": 4.2,
+        "Smelter": 2.0,
+        "Wells": 1.8
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": -52.0,
+      "lon_deg": -18.0,
+      "unit_dir": [
+        0.585529,
+        -0.19025,
+        -0.788011
+      ],
+      "flat_r": 88.0,
+      "blend_r": 72.0,
+      "flat_radius_m": 88.0,
+      "blend_radius_m": 72.0,
+      "target_span_m": 158.0,
+      "pad_count": 2,
+      "seed": 4230,
+      "culture_kits": [
+        "groundworks_kit",
+        "arden_outpost_v1",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "micro_kit_hangar_armory",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.86,
+        0.58,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_30.json",
+      "lore": "Fortified cliffside concrete-and-steel breaker dock and repair yard anchored by gantry cranes and security fences."
+    },
+    {
+      "index": 31,
+      "site_id": "arden_loc_31",
+      "owner_agent": "AgentB",
+      "title": "Vaelen Cross",
+      "region": "Vaelen River Basin",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "concord_civic",
+      "archetype": "medium_regional_town",
+      "town_kind": "Trade",
+      "faction": "Concord",
+      "wealth": 0.76,
+      "population_k": 28.5,
+      "garrison": 24.0,
+      "works": {
+        "Farm": 14.0,
+        "Workshop": 6.5,
+        "Clinic": 4.0,
+        "Atelier": 3.2,
+        "Fab": 3.0,
+        "Wells": 8.0
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 22.0,
+      "lon_deg": -16.0,
+      "unit_dir": [
+        0.891266,
+        -0.255567,
+        0.374607
+      ],
+      "flat_r": 240.0,
+      "blend_r": 145.0,
+      "flat_radius_m": 240.0,
+      "blend_radius_m": 145.0,
+      "target_span_m": 440.0,
+      "pad_count": 4,
+      "seed": 4231,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "macro_arch_kit",
+        "arden_outpost_v1",
+        "cargo_hub_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.46,
+        0.86,
+        0.68
+      ],
+      "json_file": "Content/Places/arden_loc_31.json",
+      "lore": "Cohesive 440 m Concord regional starport town built around stone pedestrian concourses, stepped civic plazas, grand stairs, customs halls, and four orbital berths."
+    },
+    {
+      "index": 32,
+      "site_id": "arden_loc_32",
+      "owner_agent": "AgentB",
+      "title": "Timberline Cross",
+      "region": "Emerald Basin",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "medium_regional_town",
+      "town_kind": "Trade",
+      "faction": "Concord",
+      "wealth": 0.72,
+      "population_k": 24.5,
+      "garrison": 22.0,
+      "works": {
+        "Farm": 11.0,
+        "Workshop": 5.5,
+        "Clinic": 3.4,
+        "Atelier": 2.8,
+        "Wells": 7.5
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": 31.0,
+      "lon_deg": 158.0,
+      "unit_dir": [
+        -0.794752,
+        0.321101,
+        0.515038
+      ],
+      "flat_r": 236.0,
+      "blend_r": 142.0,
+      "flat_radius_m": 236.0,
+      "blend_radius_m": 142.0,
+      "target_span_m": 430.0,
+      "pad_count": 4,
+      "seed": 4232,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "arden_outpost_v1",
+        "cargo_hub_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.44,
+        0.82,
+        0.62
+      ],
+      "json_file": "Content/Places/arden_loc_32.json",
+      "lore": "Forested valley lumber and logistics town in weathered concrete, dark steel, and warm cedar terraced up mossy slopes with pine groves weaving between boardwalks."
+    },
+    {
+      "index": 33,
+      "site_id": "arden_loc_33",
+      "owner_agent": "AgentB",
+      "title": "Amberfield Port",
+      "region": "Eastern Breadbasket",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_regional_town",
+      "town_kind": "Trade",
+      "faction": "Combine",
+      "wealth": 0.78,
+      "population_k": 34.0,
+      "garrison": 26.0,
+      "works": {
+        "Farm": 18.0,
+        "Fab": 5.0,
+        "Workshop": 6.0,
+        "Clinic": 3.5,
+        "Wells": 9.0
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 11.0,
+      "lon_deg": 118.0,
+      "unit_dir": [
+        -0.460846,
+        0.866725,
+        0.190809
+      ],
+      "flat_r": 254.0,
+      "blend_r": 150.0,
+      "flat_radius_m": 254.0,
+      "blend_radius_m": 150.0,
+      "target_span_m": 470.0,
+      "pad_count": 4,
+      "seed": 4233,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "macro_arch_kit",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.52,
+        0.84,
+        0.64
+      ],
+      "json_file": "Content/Places/arden_loc_33.json",
+      "lore": "Industrial Combine grain-exchange and magrail freight town spanning 470 m of grated industrial deckways, warehouse blocks, and fortified concrete quarters."
+    },
+    {
+      "index": 34,
+      "site_id": "arden_loc_34",
+      "owner_agent": "AgentB",
+      "title": "Aegis Skybase Citadel",
+      "region": "Eastern Escarpment",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "concord_civic",
+      "archetype": "medium_mil_citadel",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.74,
+      "population_k": 18.0,
+      "garrison": 58.0,
+      "works": {
+        "Armoury": 14.5,
+        "DriveWorks": 3.6,
+        "Workshop": 6.5,
+        "Clinic": 3.5,
+        "Wells": 6.5
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": 26.0,
+      "lon_deg": 92.0,
+      "unit_dir": [
+        -0.031367,
+        0.898247,
+        0.438371
+      ],
+      "flat_r": 295.0,
+      "blend_r": 165.0,
+      "flat_radius_m": 295.0,
+      "blend_radius_m": 165.0,
+      "target_span_m": 540.0,
+      "pad_count": 4,
+      "seed": 4234,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "macro_arch_kit",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.9,
+        0.5,
+        0.32
+      ],
+      "json_file": "Content/Places/arden_loc_34.json",
+      "lore": "Sherman-scale cliff-anchored aerospace skybase citadel with central unified carrier arm, flanking dropship decks, 4 armored hangars, and towering terraced command bastion."
+    },
+    {
+      "index": 35,
+      "site_id": "arden_loc_35",
+      "owner_agent": "AgentB",
+      "title": "Ironcrest Ridge Citadel",
+      "region": "Southern Escarpment",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_mil_citadel",
+      "town_kind": "Outpost",
+      "faction": "Combine",
+      "wealth": 0.7,
+      "population_k": 16.0,
+      "garrison": 54.0,
+      "works": {
+        "Armoury": 13.0,
+        "Workshop": 5.8,
+        "Fab": 3.2,
+        "Clinic": 2.8,
+        "Wells": 5.5
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -36.0,
+      "lon_deg": 62.0,
+      "unit_dir": [
+        0.37981,
+        0.71432,
+        -0.587785
+      ],
+      "flat_r": 285.0,
+      "blend_r": 160.0,
+      "flat_radius_m": 285.0,
+      "blend_radius_m": 160.0,
+      "target_span_m": 520.0,
+      "pad_count": 4,
+      "seed": 4235,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "macro_arch_kit",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.88,
+        0.54,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_35.json",
+      "lore": "Terraced Combine alpine skybase citadel commanding southern extraction corridors with cantilevered flight aprons, multi-tier bastion walls, and orbital railguns."
+    },
+    {
+      "index": 36,
+      "site_id": "arden_loc_36",
+      "owner_agent": "AgentB",
+      "title": "Northwatch Command Bastion",
+      "region": "Basalt Reach",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_mil_citadel",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.72,
+      "population_k": 15.2,
+      "garrison": 50.0,
+      "works": {
+        "Armoury": 12.0,
+        "Workshop": 5.4,
+        "Clinic": 3.0,
+        "DriveWorks": 2.2,
+        "Wells": 5.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -48.0,
+      "lon_deg": 112.0,
+      "unit_dir": [
+        -0.250661,
+        0.620407,
+        -0.743145
+      ],
+      "flat_r": 278.0,
+      "blend_r": 158.0,
+      "flat_radius_m": 278.0,
+      "blend_radius_m": 158.0,
+      "target_span_m": 505.0,
+      "pad_count": 4,
+      "seed": 4236,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "macro_arch_kit",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.56,
+        0.34
+      ],
+      "json_file": "Content/Places/arden_loc_36.json",
+      "lore": "High-altitude Concord interceptor citadel featuring stepped concrete fortress terraces, quadruple hangar bays, and twin orbital defense towers."
+    },
+    {
+      "index": 37,
+      "site_id": "arden_loc_37",
+      "owner_agent": "AgentB",
+      "title": "Obsidian Rift Quarry",
+      "region": "Southern Rift",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_open_pit_mine",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.6,
+      "population_k": 14.2,
+      "garrison": 20.0,
+      "works": {
+        "OreDig": 29.0,
+        "LumeniteDig": 11.5,
+        "Smelter": 9.5,
+        "Foundry": 4.8
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -40.0,
+      "lon_deg": -148.0,
+      "unit_dir": [
+        -0.649643,
+        -0.405942,
+        -0.642788
+      ],
+      "flat_r": 270.0,
+      "blend_r": 155.0,
+      "flat_radius_m": 270.0,
+      "blend_radius_m": 155.0,
+      "target_span_m": 490.0,
+      "pad_count": 3,
+      "seed": 4237,
+      "culture_kits": [
+        "groundworks_kit",
+        "mine_pit_kit",
+        "mine_v3",
+        "refinery_v3",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.82,
+        0.56,
+        0.32
+      ],
+      "json_file": "Content/Places/arden_loc_37.json",
+      "lore": "Engineered -48 m open-pit lumenite quarry lined with rock-bolted retaining benches, walkable switchback descent scaffolding to the bore floor, and inclined ore conveyors."
+    },
+    {
+      "index": 38,
+      "site_id": "arden_loc_38",
+      "owner_agent": "AgentB",
+      "title": "Ironspine Pit Mine",
+      "region": "Shattered Highland",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_open_pit_mine",
+      "town_kind": "Mining",
+      "faction": "Combine",
+      "wealth": 0.64,
+      "population_k": 16.5,
+      "garrison": 24.0,
+      "works": {
+        "OreDig": 36.0,
+        "Smelter": 13.0,
+        "Foundry": 6.2,
+        "Workshop": 6.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -34.0,
+      "lon_deg": 12.0,
+      "unit_dir": [
+        0.810921,
+        0.172367,
+        -0.559193
+      ],
+      "flat_r": 285.0,
+      "blend_r": 160.0,
+      "flat_radius_m": 285.0,
+      "blend_radius_m": 160.0,
+      "target_span_m": 520.0,
+      "pad_count": 4,
+      "seed": 4238,
+      "culture_kits": [
+        "groundworks_kit",
+        "mine_pit_kit",
+        "mine_v3",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.86,
+        0.64,
+        0.36
+      ],
+      "json_file": "Content/Places/arden_loc_38.json",
+      "lore": "Stepped Combine open-pit extraction complex with steel-buttressed pit terraces, descending grated switchback stair towers, plasma bore floor, and crusher monoliths."
+    },
+    {
+      "index": 39,
+      "site_id": "arden_loc_39",
+      "owner_agent": "AgentB",
+      "title": "Coppervault Excavation",
+      "region": "Shattered Escarpment",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_open_pit_mine",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.56,
+      "population_k": 12.8,
+      "garrison": 18.5,
+      "works": {
+        "OreDig": 26.0,
+        "LumeniteDig": 8.0,
+        "Smelter": 8.5,
+        "Workshop": 4.5
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": -29.0,
+      "lon_deg": 44.0,
+      "unit_dir": [
+        0.629149,
+        0.607562,
+        -0.48481
+      ],
+      "flat_r": 262.0,
+      "blend_r": 150.0,
+      "flat_radius_m": 262.0,
+      "blend_radius_m": 150.0,
+      "target_span_m": 475.0,
+      "pad_count": 3,
+      "seed": 4239,
+      "culture_kits": [
+        "groundworks_kit",
+        "mine_pit_kit",
+        "mine_v3",
+        "refinery_v3",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.84,
+        0.58,
+        0.32
+      ],
+      "json_file": "Content/Places/arden_loc_39.json",
+      "lore": "Gorge-rimmed open-pit copper and ferrite mine with full walkable pit-wall scaffolding, cantilevered catwalks, inclined ore hoist, and terraced smelter silos."
+    },
+    {
+      "index": 40,
+      "site_id": "arden_loc_40",
+      "owner_agent": "AgentB",
+      "title": "Tideforge Refinery & Quay",
+      "region": "Northsea Estuary",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_coastal_refinery",
+      "town_kind": "Industry",
+      "faction": "Combine",
+      "wealth": 0.78,
+      "population_k": 24.0,
+      "garrison": 28.0,
+      "works": {
+        "Electrolysis": 28.0,
+        "Smelter": 20.0,
+        "Foundry": 12.0,
+        "Fab": 7.0,
+        "Workshop": 8.0,
+        "Wells": 12.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": 54.0,
+      "lon_deg": -108.0,
+      "unit_dir": [
+        -0.181636,
+        -0.559017,
+        0.809017
+      ],
+      "flat_r": 285.0,
+      "blend_r": 165.0,
+      "flat_radius_m": 285.0,
+      "blend_radius_m": 165.0,
+      "target_span_m": 530.0,
+      "pad_count": 4,
+      "seed": 4240,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.96,
+        0.54,
+        0.24
+      ],
+      "json_file": "Content/Places/arden_loc_40.json",
+      "lore": "Major 530 m coastal intermodal cargo quay and hydro-cracking refinery uniting twin 76 m waterfront decks, four port cranes, and dual 150 m cracking stacks."
+    },
+    {
+      "index": 41,
+      "site_id": "arden_loc_41",
+      "owner_agent": "AgentB",
+      "title": "Meridian South Intermodal",
+      "region": "Azure Gulf",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "concord_civic",
+      "archetype": "medium_coastal_refinery",
+      "town_kind": "Yard",
+      "faction": "Combine",
+      "wealth": 0.76,
+      "population_k": 21.0,
+      "garrison": 24.0,
+      "works": {
+        "Foundry": 8.0,
+        "DriveWorks": 3.8,
+        "Workshop": 7.5,
+        "Fab": 4.2,
+        "Wells": 7.0
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": -22.0,
+      "lon_deg": 158.0,
+      "unit_dir": [
+        -0.85967,
+        0.347329,
+        -0.374607
+      ],
+      "flat_r": 252.0,
+      "blend_r": 148.0,
+      "flat_radius_m": 252.0,
+      "blend_radius_m": 148.0,
+      "target_span_m": 460.0,
+      "pad_count": 4,
+      "seed": 4241,
+      "culture_kits": [
+        "groundworks_kit",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "starport_town_v2",
+        "micro_kit_hangar_armory",
+        "micro_kit_variants"
+      ],
+      "map_color": [
+        0.42,
+        0.8,
+        0.94
+      ],
+      "json_file": "Content/Places/arden_loc_41.json",
+      "lore": "Sprawling inland trans-continental freight exchange and deuterium transfer yard with automated container vaults, magrail viaduct, and four heavy freighter pads."
+    },
+    {
+      "index": 42,
+      "site_id": "arden_loc_42",
+      "owner_agent": "AgentB",
+      "title": "Cascade Alloy Refinery",
+      "region": "Vaelen Falls",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "medium_coastal_refinery",
+      "town_kind": "Industry",
+      "faction": "Guild",
+      "wealth": 0.68,
+      "population_k": 18.4,
+      "garrison": 24.0,
+      "works": {
+        "Smelter": 26.0,
+        "Foundry": 13.0,
+        "Electrolysis": 14.0,
+        "Workshop": 7.5
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": -4.0,
+      "lon_deg": -124.0,
+      "unit_dir": [
+        -0.557831,
+        -0.827018,
+        -0.069756
+      ],
+      "flat_r": 268.0,
+      "blend_r": 154.0,
+      "flat_radius_m": 268.0,
+      "blend_radius_m": 154.0,
+      "target_span_m": 485.0,
+      "pad_count": 4,
+      "seed": 4242,
+      "culture_kits": [
+        "groundworks_kit",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.94,
+        0.56,
+        0.28
+      ],
+      "json_file": "Content/Places/arden_loc_42.json",
+      "lore": "River-cooled canyon smelter and alloy refinery featuring dual 150 m cracking stacks, 96 m smelter bastion, elevated catwalks, and terraced freight aprons."
+    },
+    {
+      "index": 43,
+      "site_id": "arden_loc_43",
+      "owner_agent": "AgentB",
+      "title": "Citadel Vanguard",
+      "region": "Northern Spine Massif",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "large_military_superbase",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.82,
+      "population_k": 42.0,
+      "garrison": 95.0,
+      "works": {
+        "Armoury": 28.0,
+        "DriveWorks": 8.0,
+        "Workshop": 14.0,
+        "Clinic": 8.0,
+        "Fab": 6.0,
+        "Wells": 12.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": 34.0,
+      "lon_deg": -102.0,
+      "unit_dir": [
+        -0.172367,
+        -0.810921,
+        0.559193
+      ],
+      "flat_r": 380.0,
+      "blend_r": 190.0,
+      "flat_radius_m": 380.0,
+      "blend_radius_m": 190.0,
+      "target_span_m": 710.0,
+      "pad_count": 8,
+      "seed": 4243,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "mine_pit_kit",
+        "micro_kit",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.94,
+        0.42,
+        0.24
+      ],
+      "json_file": "Content/Places/arden_loc_43.json",
+      "lore": "Curated mountain-carved Concord Fleet Citadel anchored directly into a steep emerald-pine Arden alpine amphitheater: 320 m stepped battered concrete bastion, 46 m illuminated hangar trench, 4 armored squadron hangars, triple-tower bridged Command Citadel, 3 cantilevered carrier launch arms on 64 m concrete piers over the valley, plus flanking cliff-carved Heavy Logistics Garrison and East Ridge Radar & AA Railgun Bastion."
+    },
+    {
+      "index": 44,
+      "site_id": "arden_loc_44",
+      "owner_agent": "AgentB",
+      "title": "Bastion Ironspire",
+      "region": "Eastsea Cliff Range",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "concord_civic",
+      "archetype": "large_military_superbase",
+      "town_kind": "Outpost",
+      "faction": "Concord",
+      "wealth": 0.8,
+      "population_k": 38.0,
+      "garrison": 88.0,
+      "works": {
+        "Armoury": 25.0,
+        "DriveWorks": 7.5,
+        "Workshop": 12.0,
+        "Clinic": 7.0,
+        "Wells": 11.0
+      },
+      "biome_target": "fjord_cliff",
+      "planet_biomes": [
+        "CoastalCliff",
+        "BorealForest",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        18.0,
+        165.0
+      ],
+      "max_slope_deg": 15.0,
+      "river_pref": "any",
+      "search_radius_km": 46.0,
+      "lat_deg": -6.0,
+      "lon_deg": 42.0,
+      "unit_dir": [
+        0.739074,
+        0.665465,
+        -0.104528
+      ],
+      "flat_r": 370.0,
+      "blend_r": 185.0,
+      "flat_radius_m": 370.0,
+      "blend_radius_m": 185.0,
+      "target_span_m": 700.0,
+      "pad_count": 7,
+      "seed": 4244,
+      "culture_kits": [
+        "groundworks_kit",
+        "military_v4_5",
+        "military_v3",
+        "cargo_hub_v1",
+        "arden_outpost_v1",
+        "mine_pit_kit",
+        "micro_kit",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.9,
+        0.46,
+        0.3
+      ],
+      "json_file": "Content/Places/arden_loc_44.json",
+      "lore": "Monumental fjord-cliff mountain-carved aerospace fortress citadel built on the Sherman bastion grammar with triple cantilevered carrier launch arms on concrete piers, stepped armored bastion, bridged Command Monoliths, cliffside armor garrison, and flanking fjord AA railgun & radar ridge batteries."
+    },
+    {
+      "index": 45,
+      "site_id": "arden_loc_45",
+      "owner_agent": "AgentB",
+      "title": "Deepvein Gorge",
+      "region": "Ironspine Canyon",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "large_open_pit_megamine",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.68,
+      "population_k": 36.0,
+      "garrison": 42.0,
+      "works": {
+        "OreDig": 58.0,
+        "LumeniteDig": 18.0,
+        "Smelter": 24.0,
+        "Foundry": 14.0,
+        "Workshop": 10.0,
+        "Wells": 10.0
+      },
+      "biome_target": "river_gorge",
+      "planet_biomes": [
+        "TemperateForest",
+        "FreshwaterShore",
+        "RockyHighland"
+      ],
+      "elevation_band_m": [
+        35.0,
+        340.0
+      ],
+      "max_slope_deg": 14.5,
+      "river_pref": "near",
+      "search_radius_km": 45.0,
+      "lat_deg": 42.0,
+      "lon_deg": 48.0,
+      "unit_dir": [
+        0.497261,
+        0.552264,
+        0.669131
+      ],
+      "flat_r": 360.0,
+      "blend_r": 180.0,
+      "flat_radius_m": 360.0,
+      "blend_radius_m": 180.0,
+      "target_span_m": 640.0,
+      "pad_count": 6,
+      "seed": 4245,
+      "culture_kits": [
+        "groundworks_kit",
+        "mine_pit_kit",
+        "mine_v3",
+        "military_v3",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "starport_town_v2",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.88,
+        0.58,
+        0.28
+      ],
+      "json_file": "Content/Places/arden_loc_45.json",
+      "lore": "Vertigo-inducing super-deep -144 m (9-tier) tapered rock-bolted abyssal open-pit mega-mine with a tight, dramatic rim cluster: 3 cantilevered quarry pads overhanging the 288 m chasm, rim-spanning plasma-bore sky-bridge firing a 160 m cyan beam into the misty bore floor, 9 stacked walkable switchback scaffolding towers, zig-zag 9-stage inclined ore conveyors, twin crushers, flaming catalytic smelters, straddle crane, and North cavern portal."
+    },
+    {
+      "index": 46,
+      "site_id": "arden_loc_46",
+      "owner_agent": "AgentB",
+      "title": "Kestrel Quarry Valley",
+      "region": "Whispering Highlands",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "large_open_pit_megamine",
+      "town_kind": "Mining",
+      "faction": "Combine",
+      "wealth": 0.66,
+      "population_k": 32.0,
+      "garrison": 38.0,
+      "works": {
+        "OreDig": 52.0,
+        "LumeniteDig": 15.0,
+        "Smelter": 21.0,
+        "Foundry": 12.0,
+        "Workshop": 9.0,
+        "Wells": 9.0
+      },
+      "biome_target": "highland_ridge",
+      "planet_biomes": [
+        "RockyHighland",
+        "AlpineTundra",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        280.0,
+        1280.0
+      ],
+      "max_slope_deg": 15.5,
+      "river_pref": "far",
+      "search_radius_km": 48.0,
+      "lat_deg": -12.0,
+      "lon_deg": 114.0,
+      "unit_dir": [
+        -0.397848,
+        0.893582,
+        -0.207912
+      ],
+      "flat_r": 360.0,
+      "blend_r": 180.0,
+      "flat_radius_m": 360.0,
+      "blend_radius_m": 180.0,
+      "target_span_m": 650.0,
+      "pad_count": 6,
+      "seed": 4246,
+      "culture_kits": [
+        "groundworks_kit",
+        "mine_pit_kit",
+        "mine_v3",
+        "military_v3",
+        "refinery_v3",
+        "cargo_hub_v1",
+        "starport_town_v2",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory",
+        "micro_kit_frontier"
+      ],
+      "map_color": [
+        0.84,
+        0.62,
+        0.3
+      ],
+      "json_file": "Content/Places/arden_loc_46.json",
+      "lore": "Super-deep -144 m (9-tier) Combine abyssal open-pit excavation complex with tight rim-clustered overhanging quarry pads, 9-tier walkable pit-wall scaffolding descending to the glowing plasma-bore floor, 9-stage inclined conveyor spines, twin colossal ore crushers, flaming catalytic smelter towers, and mountain ridge sensor array."
+    },
+    {
+      "index": 47,
+      "site_id": "arden_loc_47",
+      "owner_agent": "AgentB",
+      "title": "Highreach Regional Town",
+      "region": "Mistral Plains",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "concord_civic",
+      "archetype": "large_regional_megatown",
+      "town_kind": "Capital",
+      "faction": "Concord",
+      "wealth": 0.84,
+      "population_k": 96.0,
+      "garrison": 56.0,
+      "works": {
+        "Farm": 26.0,
+        "Workshop": 14.0,
+        "Clinic": 10.0,
+        "Atelier": 8.0,
+        "Fab": 9.0,
+        "Foundry": 6.0,
+        "Wells": 16.0
+      },
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "elevation_band_m": [
+        18.0,
+        220.0
+      ],
+      "max_slope_deg": 7.5,
+      "river_pref": "any",
+      "search_radius_km": 38.0,
+      "lat_deg": 16.0,
+      "lon_deg": 172.0,
+      "unit_dir": [
+        -0.951907,
+        0.133782,
+        0.275637
+      ],
+      "flat_r": 610.0,
+      "blend_r": 230.0,
+      "flat_radius_m": 610.0,
+      "blend_radius_m": 230.0,
+      "target_span_m": 1120.0,
+      "pad_count": 6,
+      "seed": 4247,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "macro_arch_kit",
+        "megacity_v6",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.36,
+        0.86,
+        0.94
+      ],
+      "json_file": "Content/Places/arden_loc_47.json",
+      "lore": "Sprawling 1.12 km Concord Regional Mega-Town bridging Medium towns and City scale: 6-pad starport, multi-tier stone civic plazas, 4\u20136 storey Capitol focal towers, industrial warehouse edge, pine-woven residential neighborhoods, and detached ridge observatory."
+    },
+    {
+      "index": 48,
+      "site_id": "arden_loc_48",
+      "owner_agent": "AgentB",
+      "title": "Cedarfall Timber-Port",
+      "region": "Driftwater Basin",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "large_regional_megatown",
+      "town_kind": "Trade",
+      "faction": "Freeholders",
+      "wealth": 0.74,
+      "population_k": 72.0,
+      "garrison": 40.0,
+      "works": {
+        "Farm": 22.0,
+        "Workshop": 13.0,
+        "Clinic": 7.5,
+        "Atelier": 6.0,
+        "Foundry": 5.5,
+        "Wells": 14.0
+      },
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "TemperateForest",
+        "BorealForest"
+      ],
+      "elevation_band_m": [
+        45.0,
+        380.0
+      ],
+      "max_slope_deg": 11.5,
+      "river_pref": "near",
+      "search_radius_km": 40.0,
+      "lat_deg": -14.0,
+      "lon_deg": -44.0,
+      "unit_dir": [
+        0.697972,
+        -0.674024,
+        -0.241922
+      ],
+      "flat_r": 580.0,
+      "blend_r": 220.0,
+      "flat_radius_m": 580.0,
+      "blend_radius_m": 220.0,
+      "target_span_m": 1060.0,
+      "pad_count": 6,
+      "seed": 4248,
+      "culture_kits": [
+        "groundworks_kit",
+        "starport_town_v2",
+        "macro_arch_kit",
+        "megacity_v6",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "arden_outpost_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.42,
+        0.82,
+        0.56
+      ],
+      "json_file": "Content/Places/arden_loc_48.json",
+      "lore": "1.06 km frontier concrete-steel-cedar timber-port mega-town spreading organically through towering pine basins with multi-tier trade squares, 4\u20136 storey cedar-framed halls, rail-lumber freight edge, and forest-woven housing boardwalks."
+    },
+    {
+      "index": 49,
+      "site_id": "arden_loc_49",
+      "owner_agent": "AgentB",
+      "title": "Port Solace Deepwater Spaceport",
+      "region": "Solace Bay",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "concord_civic",
+      "archetype": "large_deepwater_spaceport_refinery",
+      "town_kind": "Capital",
+      "faction": "Concord",
+      "wealth": 0.86,
+      "population_k": 118.0,
+      "garrison": 68.0,
+      "works": {
+        "Farm": 16.0,
+        "Wells": 18.0,
+        "Clinic": 9.0,
+        "Fab": 12.0,
+        "Workshop": 15.0,
+        "Atelier": 7.0,
+        "Foundry": 14.0,
+        "DriveWorks": 8.0,
+        "Electrolysis": 18.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": -18.0,
+      "lon_deg": -12.0,
+      "unit_dir": [
+        0.930274,
+        -0.197736,
+        -0.309017
+      ],
+      "flat_r": 660.0,
+      "blend_r": 250.0,
+      "flat_radius_m": 660.0,
+      "blend_radius_m": 250.0,
+      "target_span_m": 1220.0,
+      "pad_count": 7,
+      "seed": 4249,
+      "culture_kits": [
+        "groundworks_kit",
+        "megacity_v6",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "starport_town_v2",
+        "macro_arch_kit",
+        "arden_outpost_v1",
+        "micro_kit_living_civic",
+        "micro_kit_frontier",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.34,
+        0.82,
+        1.0
+      ],
+      "json_file": "Content/Places/arden_loc_49.json",
+      "lore": "1.22 km Concord deepwater maritime-orbital spaceport featuring 700 m unbroken concrete seawall quays, three twin-pad offshore docking piers, six 48 m harbor cranes, intermodal freight aprons, coastal cracking complex, and stepped civic worker terraces."
+    },
+    {
+      "index": 50,
+      "site_id": "arden_loc_50",
+      "owner_agent": "AgentB",
+      "title": "Northsea Sovereign Refinery",
+      "region": "Southern Barrier Gulf",
+      "planet": "Arden",
+      "climate": "Temperate",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "large_deepwater_spaceport_refinery",
+      "town_kind": "Industry",
+      "faction": "Combine",
+      "wealth": 0.84,
+      "population_k": 86.0,
+      "garrison": 62.0,
+      "works": {
+        "Electrolysis": 48.0,
+        "GasPlant": 26.0,
+        "Smelter": 36.0,
+        "Foundry": 24.0,
+        "Fab": 14.0,
+        "Workshop": 16.0,
+        "Wells": 20.0
+      },
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "elevation_band_m": [
+        2.0,
+        22.0
+      ],
+      "max_slope_deg": 11.0,
+      "river_pref": "any",
+      "search_radius_km": 42.0,
+      "lat_deg": -24.5,
+      "lon_deg": -136.0,
+      "unit_dir": [
+        -0.654571,
+        -0.632112,
+        -0.414693
+      ],
+      "flat_r": 700.0,
+      "blend_r": 260.0,
+      "flat_radius_m": 700.0,
+      "blend_radius_m": 260.0,
+      "target_span_m": 1320.0,
+      "pad_count": 8,
+      "seed": 4250,
+      "culture_kits": [
+        "groundworks_kit",
+        "megacity_v6",
+        "cargo_hub_v1",
+        "refinery_v3",
+        "starport_town_v2",
+        "arden_outpost_v1",
+        "micro_kit_variants",
+        "micro_kit_hangar_armory"
+      ],
+      "map_color": [
+        0.96,
+        0.5,
+        0.22
+      ],
+      "json_file": "Content/Places/arden_loc_50.json",
+      "lore": "1.32 km Combine deepwater industrial mega-refinery & spaceport uniting four twin-pad offshore cargo/tanker piers, eight harbor cranes, sprawling multi-unit catalytic cracking stacks, giant cryo-sphere farms, magrail freight yards, and worker housing terraces."
+    }
+  ]
+}

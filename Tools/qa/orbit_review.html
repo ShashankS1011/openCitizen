@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Arden · From orbit to the meadow</title>
+<style>
+:root{color-scheme:dark;--night:#0a1118;--grey:#acbbc4;--rule:#2b3943;--pale:#e5eff4;--mint:#bcf8ce;--dark:#12232c;--sand:#ffce86}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--pale);font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:0 auto 55px;width:min(1630px,100% - 5vw)}
+header,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{font-size:13px;color:var(--grey);padding:16px 0;border-bottom:1px solid var(--rule)}
+nav{display:flex;gap:22px;align-items:center}
+a{color:var(--mint);text-decoration:none}
+button,select{cursor:pointer;font:inherit;padding:8px 13px;background:transparent;border:1px solid var(--rule);border-radius:5px;color:var(--pale)}
+select{background:var(--dark);font-size:13px}
+button:hover,a:hover{color:white;background:#1b2b35}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(28px,3.2vw,52px)/1.2 Georgia,serif;letter-spacing:-.032em}
+h2{font-size:19px;font-weight:600}h3{font-size:16px;font-weight:570}
+#intro{margin:19px 0}
+.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;margin-bottom:4px}
+p,.muted,small,dt{color:var(--grey)}small,dt{font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(307px,24%);gap:clamp(18px,2vw,34px)}
+#viewer,#full{display:block;width:100%;aspect-ratio:16/9}
+#viewer{object-fit:contain;border-radius:5px;background:black}
+#info{font-size:14px;color:var(--grey);padding:11px 0}
+#info b{color:var(--pale);font-weight:550}
+#shots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#shots button{min-width:0;border-radius:4px;padding:0;overflow:hidden;position:relative;background:#050909}
+#shots button img{display:block;width:100%;aspect-ratio:2.25;object-fit:cover;object-position:50% 30%;opacity:.7}
+#shots button:hover img,#shots button[aria-current=true] img{opacity:1}
+#shots button[aria-current=true]{outline:2px solid var(--mint);border-color:transparent}
+#shots span{font-size:13px;display:block;background:#14202b;line-height:1.9}
+#shots button[aria-current=true] span{background:var(--mint);color:#0a2219}
+.metrics{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 10px;gap:13px}
+.metrics dd{margin:0;font-weight:500;line-height:1.4;font-size:clamp(20px,1.85vw,31px);white-space:nowrap}
+.metrics dd i{font-weight:400;font-style:normal;font-size:.57em;color:var(--grey)}
+.metrics div:first-child dd{color:var(--mint)}
+aside hr{border:none;border-top:1px solid var(--rule);margin:19px 0}
+aside p{font-size:14px;margin-top:6px;max-width:58ch}
+#legs{display:grid;gap:1px}
+.leg{display:grid;grid-template-columns:63px 1fr 43px;gap:8px;align-items:center;border-color:transparent;padding:5px 7px;font-size:13px;text-align:left}
+.leg[aria-current=true]{background:#20343b;border-color:#537467;color:var(--mint)}
+.leg i,.pass i{display:block;background:#21303c;height:6px;border-radius:4px;overflow:hidden}
+.leg em,.pass em{display:block;height:100%;background:#69b8b5;border-radius:3px}
+.leg[aria-current=true] em{background:var(--mint)}
+.leg span:last-child,.pass span:last-child{text-align:right}
+.legend{margin:10px 6px 4px;display:flex;justify-content:space-between;color:var(--grey);font-size:12px}
+#performance{border-top:1px solid var(--rule);margin-top:26px;padding-top:22px}
+#chart{display:block;width:100%;height:205px;touch-action:pan-y;cursor:crosshair}
+#cursor{font-size:13px;min-height:22px;color:var(--mint)}
+#inspect{margin-top:14px;display:grid;grid-template-columns:4fr 5fr;gap:24px;border-top:1px solid var(--rule);padding-top:21px}
+#inspect h3{font-size:18px;margin-bottom:5px}
+#inspect p{font-size:14px;max-width:65ch;margin:7px 0}
+.pass{display:grid;align-items:center;gap:9px;grid-template-columns:minmax(135px,1fr) 1fr 68px;font-size:14px;padding:5px 0}
+.pass em{background:var(--sand)}
+details{border-block:1px solid var(--rule);margin:26px 0 15px;padding:17px 0}
+summary{cursor:pointer} details p{margin-top:10px;max-width:92ch}
+footer{font-size:13px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside hr{display:none}#info{font-size:13px}}
+@media(max-width:670px){main{width:calc(100% - 30px)}header{padding:11px 0}nav{gap:13px}header .muted{display:none}
+#intro .controls{justify-content:space-between;width:100%}#intro{margin:16px 0}#info{font-size:12px;gap:4px}#shots{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#shots span{font-size:12px}aside,#inspect{grid-template-columns:1fr;gap:14px}#legs{grid-template-columns:repeat(2,1fr);display:grid;gap:6px}
+.leg{display:flex;justify-content:space-between;gap:5px;padding:7px 10px;border-color:var(--rule)}.leg i{display:none}
+.metrics dd{font-size:27px}.pass{font-size:13px}#chart{height:169px}#cursor{min-height:40px}.controls button{padding:8px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header><nav><a href="index.html">← Review library</a><a href="arden-cockpit.html">Low flight video</a></nav><span class="muted">SpaceGame &nbsp; / &nbsp; Linux 32c &nbsp; / &nbsp; Tesla T4</span></header>
+<section id="intro" class="line">
+<div><div class="eyebrow">Wyvern &nbsp; / &nbsp; Arden</div><h1>From orbit to the meadow</h1></div>
+<div class="controls"><button id="prev" aria-label="Previous altitude">←</button><span id="counter"></span><button id="next" aria-label="Next altitude">→</button><a id="png" target="_blank" rel="noopener">Open original ↗</a></div>
+</section>
+<div class="grid">
+<section>
+<a id="full" target="_blank" rel="noopener"><img id="viewer" alt=""></a>
+<div class="line" id="info" role="status"></div>
+<div id="shots" aria-label="Cockpit views"></div>
+</section>
+<aside>
+<section>
+<div class="line"><h2>Whole flight</h2><select id="run" aria-label="Choose a timing flight"></select></div>
+<dl class="metrics" id="numbers"></dl>
+<p id="duration"></p>
+<p>Native 1920 × 1080, fullscreen. Frame times come from a separate flight with image capture off.</p>
+</section>
+<hr>
+<section><h3>Performance by altitude</h3>
+<div class="legend"><span>From each height down to the next</span><span>FPS</span></div>
+<div id="legs"></div>
+</section>
+</aside>
+</div>
+<section id="performance">
+<div class="line"><h2>Time between frames</h2><small>Milliseconds &nbsp; · &nbsp; 33.3 ms gives 30 FPS</small></div>
+<canvas id="chart" aria-label="Frame times during the flight. Select a region to see the matching cockpit view."></canvas>
+<p id="cursor" role="status"></p>
+<div id="inspect">
+<section><div class="eyebrow">Selected section</div><h3 id="legtitle"></h3><p id="legtext"></p><p id="worst"></p></section>
+<section><h3>Where the GPU spent time</h3><div id="cost"></div><p id="costinfo"></p></section>
+</div>
+</section>
+<details><summary>Test conditions, stability and files</summary>
+<p>This is one continuous, powered approach. After a short warmup at 150 km the test steers the ship through twelve height gates, pulls up and holds the low approach. The game checks the seated camera, instruments, HUD and landing assist on every frame. The timer includes stalls and excludes loading and warmup. Images show the nearest captured frame to each gate.</p>
+<p>These runs used Unreal Engine 5.8 on the T4 with Vulkan SM6, Lumen, Nanite, virtual shadow maps, full-resolution TSR and the real display on GPU1. Separate Vulkan compute and RHI threads were disabled. The timings exclude Moonlight network and video latency.</p>
+<p>Earlier offscreen runs had three Vulkan device losses. Two further offscreen flights completed but failed an older check which counted automatic landing gear as a cockpit error. The current check tracks the seat, HUD and gear separately. This page shows the completed fullscreen runs.</p>
+<p>Graphics costs are exclusive averages from complete graphics queue frames inside each section. The chart includes boundary frames. A queue can wait for work, so an expensive pass alone does not establish the cause of a stall.</p>
+<p id="files"></p></details>
+<footer class="line"><a href="performance-review.html">Performance library</a><a href="arden-flight31.html">Compare grass at eight heights</a></footer>
+</main>
+<script>
+"use strict";
+const data=@@DATA@@;
+const el=id=>document.getElementById(id);
+const height=h=>h>=1000?Number((h/1000).toFixed(1))+' km':Math.round(h)+' m';
+const number=(n,p=1)=>n.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p});
+const key=h=>'h'+h;
+let flight=data.runs[0], imageIndex=0, leg=1, hot=null;
+const known=data.plates.findIndex(p=>location.hash==='#'+key(p.gate));
+data.runs.forEach((r,i)=>el('run').add(new Option('Flight '+(i+1),String(i))));
+data.plates.forEach((p,i)=>{
+  const b=document.createElement('button'),img=new Image(),caption=document.createElement('span');
+  img.alt='';img.src=p.src;caption.textContent=height(p.gate);b.append(img,caption);b.onclick=()=>show(i);
+  b.setAttribute('aria-label','Jump to '+height(p.gate));el('shots').append(b);
+});
+const extras=document.createElement('a');extras.href=data.photo+'/raider_orbital.json';extras.textContent='Image telemetry';
+el('files').append(extras);
+data.runs.forEach((run,i)=>{
+  for(const [label,path] of [['Timing','orbit_timings'],['Frames','raider_orbital']]){
+    const a=document.createElement('a');a.href=run.wave+'/'+path+'.json';a.textContent=label+' '+(i+1);el('files').append('  ·  ',a);
+  }
+});
+function refresh(){
+  el('numbers').innerHTML=[['Average',flight.fps,'FPS'],['95th percentile',flight.p95_ms,'ms'],
+    ['99th percentile',flight.p99_ms,'ms'],['Slowest frame',flight.max_ms,'ms']]
+    .map(([label,value,unit])=>'<div><dt>'+label+'</dt><dd>'+number(value)+' <i>'+unit+'</i></dd></div>').join('');
+  el('duration').textContent=number(flight.frames,0)+' frames in '+number(flight.seconds)+' seconds. The camera cleared the meadow by '+number(flight.lowest_m)+' m.';
+  el('legs').replaceChildren();
+  flight.sections.forEach((s,i)=>{
+    const a=document.createElement('button');
+    a.className='leg';a.innerHTML='<span>'+(i===0?'150 km':height(data.plates[i-1].gate))+'</span><i><em style="width:'+Math.min(100,s.fps*100/30)+'%"></em></i><span>'+number(s.fps)+'</span>';
+    a.title=s.name+' · '+number(s.fps)+' FPS';a.onclick=()=>show(Math.max(i-1,0),i);el('legs').append(a);
+  });
+}
+function show(index,selection=index+1,route=true){
+  imageIndex=index;leg=selection;hot=null;
+  const p=data.plates[index],s=flight.sections[selection], cost=s.graphics;
+  el('counter').textContent=String(index+1).padStart(2,'0')+' / '+data.plates.length;
+  el('viewer').src=p.src;el('viewer').alt='Arden from the Wyvern cockpit at '+height(p.gate);
+  el('png').href=p.src;el('full').href=p.src;
+  el('info').innerHTML='<b>'+height(p.gate)+' approach</b><span>'+number(p.t)+' s &nbsp; · &nbsp; '+number(p.height)+' m above ground &nbsp; · &nbsp; '+number(p.speed,0)+' m/s</span>';
+  [...el('shots').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+  [...el('legs').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===leg)));
+  el('legtitle').textContent=s.name+'  ·  '+number(s.fps)+' FPS';
+  el('legtext').textContent=number(s.frames,0)+' frames over '+number(s.seconds,2)+' seconds. Frame time averaged '+number(s.frame_ms)+' ms. The 95th percentile was '+number(s.p95_ms)+' ms and the longest frame took '+number(s.max_ms)+' ms.';
+  const peak=flight.worst[0];
+  el('worst').textContent='Across this flight, '+flight.over_100+' frames took over 100 ms. The longest occurred at '+number(peak.wall_s)+' seconds, '+height(peak.camera_agl_m)+' above the surface.';
+  el('cost').innerHTML=cost?cost.passes.map(([name,ms])=>'<div class="pass"><span>'+name+'</span><i><em style="width:'+Math.min(ms*100/cost.total,100)+'%"></em></i><span>'+number(ms,2)+' ms</span></div>').join(''):'';
+  el('costinfo').textContent=cost?'Top five passes by exclusive GPU time. The graphics queue averaged '+number(cost.total,2)+' ms across '+cost.frames+' complete frames.':'This section was too short for a complete GPU sample.';
+  if(route)history.replaceState(null,'','#'+key(p.gate));draw();
+}
+const margin=42;
+function draw(){
+  const c=el('chart'),d=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  const width=W-margin-9,base=H-26,span=base-14;
+  const scale=Math.ceil(Math.max(120,flight.max_ms)/50)*50;
+  if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+  const x=t=>margin+width*t/flight.seconds;
+  // Square root scale makes both the typical cadence and individual hitches legible.
+  const y=t=>base-span*Math.sqrt(t/scale);
+  const s=flight.sections[leg];ctx.fillStyle='#193139';ctx.fillRect(x(s.start),10,x(s.seconds)-margin,base-10);
+  ctx.lineWidth=1;ctx.font='11px system-ui';ctx.textAlign='right';
+  for(const mark of [0,33.33,66.67,100,150,200,250,350,500,1000]){
+    if(mark>scale)continue;
+    ctx.fillStyle=mark===33.33?'#bcf8ce':'#96abb7';ctx.fillText(mark===33.33?'33.3':String(Math.round(mark)),margin-7,y(mark)+4);
+    ctx.strokeStyle=mark===33.33?'#769c84':'#32414b';ctx.setLineDash(mark===33.33?[4,4]:[]);
+    ctx.beginPath();ctx.moveTo(margin,y(mark));ctx.lineTo(W-8,y(mark));ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.textAlign='center';
+  for(let t=0;t<=flight.seconds;t+=width>680?10:20){ctx.fillText(t+'s',x(t),H-6)}
+  ctx.strokeStyle='#9cced9';ctx.lineWidth=.95;ctx.beginPath();
+  for(const [t,ms] of flight.timeline){ctx.lineTo(x(t),y(ms))}ctx.stroke();
+  for(const [t,ms] of flight.timeline){if(ms>100){ctx.fillStyle='#ffce86';ctx.fillRect(x(t)-1.65,y(ms)-1.65,3.3,3.3)}}
+  if(hot!=null){
+    const [t,ms,h]=flight.timeline[hot];
+    ctx.strokeStyle='#f7d9a8';ctx.beginPath();ctx.moveTo(x(t),10);ctx.lineTo(x(t),base);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x(t),y(ms),3.5,0,2*Math.PI);ctx.fill();
+    el('cursor').textContent=number(t,2)+' s  ·  '+height(h)+'  ·  '+number(ms,2)+' ms  ·  Frame '+(hot+1);
+  }else el('cursor').textContent='Select the trace to jump to that altitude. Amber points mark frames over 100 ms.';
+}
+function inspect(e,click){
+  const rect=el('chart').getBoundingClientRect(),t=(e.clientX-rect.left-margin)*flight.seconds/(rect.width-margin-9);
+  const values=flight.timeline;
+  let choose=0;
+  for(let j=1;j<values.length;j++)if(Math.abs(values[j][0]-t)<Math.abs(values[choose][0]-t))choose=j;
+  if(click){
+    const pick=flight.sections.filter(s=>s.start<=values[choose][0]).length-1;
+    show(Math.max(pick-1,0),pick);
+  }
+  hot=choose;draw();
+}
+el('chart').onpointermove=e=>inspect(e,false);el('chart').onclick=e=>inspect(e,true);
+el('chart').onpointerleave=()=>{hot=null;draw()};
+el('run').onchange=e=>{flight=data.runs[+e.target.value];refresh();show(imageIndex,leg)};
+function move(step){show((imageIndex+data.plates.length+step)%data.plates.length)}
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
+});
+window.addEventListener('resize',draw);
+window.addEventListener('hashchange',()=>{let i=data.plates.findIndex(p=>'#'+key(p.gate)===location.hash);if(i>=0)show(i,i+1,false)});
+refresh();show(Math.max(known,0),Math.max(known,0)+1,false);
+</script>
+</body>
+</html>

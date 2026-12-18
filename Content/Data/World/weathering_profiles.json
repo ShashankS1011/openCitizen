@@ -1,0 +1,593 @@
+{
+  "schema": "spacegame_procedural_weathering_v2",
+  "description": "Generalizable 4-Tier wealth-, seediness-, industrial-, and biome-driven procedural weathering profiles shared by UE 5.8 M_SpaceGame_TieredMaster (0 extra texture samplers + PerInstanceCustomData[0..5], pure shader-level flat mirror puddles) and Blender Cycles preview renderers.",
+  "ue_master_material": "/Game/Materials/PBR/M_SpaceGame_TieredMaster",
+  "ue_custom_data_layout": {
+    "0": "DirtGrime",
+    "1": "SandblastWear",
+    "2": "OilRustStreaks",
+    "3": "WetPuddleSheen",
+    "4": "FloorScuffDust",
+    "5": "WeatheringSeed",
+    "sentinel_unset": -1.0
+  },
+  "vectors": {
+    "DirtGrime": {
+      "range": [0.0, 1.0],
+      "description": "Ground-contact baseboard splash (1.1m -> 2.35m), upper eave/ceiling soot, cavity darkening, and ambient grime."
+    },
+    "SandblastWear": {
+      "range": [0.0, 1.0],
+      "description": "Multi-scale peeling/chipped paint & plaster exposing dark raw adobe/concrete/brick/rust substrate with strong bump relief."
+    },
+    "OilRustStreaks": {
+      "range": [0.0, 1.0],
+      "description": "High-contrast vertical rain/oil/soot/rust runoff streaks dripping down exterior facades, pipes, vents, and under eaves."
+    },
+    "WetPuddleSheen": {
+      "range": [0.0, 1.0],
+      "description": "100% pure shader-level puddles: flat mirror water core (roughness 0.016) + dark porous wet halo (strictly 0.0 on arid/volcanic)."
+    },
+    "FloorScuffDust": {
+      "range": [0.0, 1.0],
+      "description": "Foot-traffic floor scuffing, baseboard wear, darkened worn rugs, and tracked-in corner dust/sand accumulation."
+    }
+  },
+  "tiers": {
+    "tier1_baseline": {
+      "tier_index": 1,
+      "short_label": "TIER 1: LIVED-IN BASELINE",
+      "description": "Wealthy/civic grounded patina — slightly less weathered than V1 weathered, NEVER flat CG plastic.",
+      "temperate_exterior": {
+        "DirtGrime": 0.18,
+        "SandblastWear": 0.02,
+        "OilRustStreaks": 0.12,
+        "WetPuddleSheen": 0.16,
+        "FloorScuffDust": 0.16
+      },
+      "temperate_interior": {
+        "DirtGrime": 0.15,
+        "SandblastWear": 0.0,
+        "OilRustStreaks": 0.08,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.16
+      },
+      "arid_exterior": {
+        "DirtGrime": 0.20,
+        "SandblastWear": 0.24,
+        "OilRustStreaks": 0.12,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.22
+      },
+      "arid_interior": {
+        "DirtGrime": 0.18,
+        "SandblastWear": 0.22,
+        "OilRustStreaks": 0.10,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.22
+      }
+    },
+    "tier2_worn": {
+      "tier_index": 2,
+      "short_label": "TIER 2: FRONTIER / WORN",
+      "description": "Standard working-class & frontier wear (~V1 weathered level: visible grime, streaks, moderate sandblast & damp sheen).",
+      "temperate_exterior": {
+        "DirtGrime": 0.46,
+        "SandblastWear": 0.14,
+        "OilRustStreaks": 0.44,
+        "WetPuddleSheen": 0.48,
+        "FloorScuffDust": 0.45
+      },
+      "temperate_interior": {
+        "DirtGrime": 0.42,
+        "SandblastWear": 0.12,
+        "OilRustStreaks": 0.36,
+        "WetPuddleSheen": 0.04,
+        "FloorScuffDust": 0.44
+      },
+      "arid_exterior": {
+        "DirtGrime": 0.48,
+        "SandblastWear": 0.52,
+        "OilRustStreaks": 0.36,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.50
+      },
+      "arid_interior": {
+        "DirtGrime": 0.46,
+        "SandblastWear": 0.50,
+        "OilRustStreaks": 0.32,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.48
+      }
+    },
+    "tier3_heavy": {
+      "tier_index": 3,
+      "short_label": "TIER 3: HEAVY GRIME / SANDBLAST",
+      "description": "Heavy industrial/poor/sandblasted decay: thick soot up to 2.2m, deep peeling plaster/paint, bold oil/rust runoff, strong relief & clutter.",
+      "temperate_exterior": {
+        "DirtGrime": 0.78,
+        "SandblastWear": 0.44,
+        "OilRustStreaks": 0.80,
+        "WetPuddleSheen": 0.76,
+        "FloorScuffDust": 0.76
+      },
+      "temperate_interior": {
+        "DirtGrime": 0.76,
+        "SandblastWear": 0.40,
+        "OilRustStreaks": 0.74,
+        "WetPuddleSheen": 0.12,
+        "FloorScuffDust": 0.78
+      },
+      "arid_exterior": {
+        "DirtGrime": 0.78,
+        "SandblastWear": 0.80,
+        "OilRustStreaks": 0.64,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.78
+      },
+      "arid_interior": {
+        "DirtGrime": 0.76,
+        "SandblastWear": 0.78,
+        "OilRustStreaks": 0.58,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.80
+      }
+    },
+    "tier4_derelict": {
+      "tier_index": 4,
+      "short_label": "TIER 4: EXTREME DERELICT / SCORCHED",
+      "description": "Full Blade Runner / Jakku / District 9 decay: soot-blackened eaves & corners, widespread peeling/rust, rain-soaked mirror puddles or severe desert spalling & scorch.",
+      "temperate_exterior": {
+        "DirtGrime": 0.98,
+        "SandblastWear": 0.72,
+        "OilRustStreaks": 0.98,
+        "WetPuddleSheen": 0.96,
+        "FloorScuffDust": 0.96
+      },
+      "temperate_interior": {
+        "DirtGrime": 0.96,
+        "SandblastWear": 0.68,
+        "OilRustStreaks": 0.94,
+        "WetPuddleSheen": 0.22,
+        "FloorScuffDust": 0.96
+      },
+      "arid_exterior": {
+        "DirtGrime": 0.96,
+        "SandblastWear": 0.98,
+        "OilRustStreaks": 0.86,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.96
+      },
+      "arid_interior": {
+        "DirtGrime": 0.94,
+        "SandblastWear": 0.96,
+        "OilRustStreaks": 0.82,
+        "WetPuddleSheen": 0.0,
+        "FloorScuffDust": 0.96
+      }
+    }
+  },
+  "biomes": {
+    "temperate": {
+      "wet_cap": 0.96,
+      "sandblast_bias": 0.0,
+      "sandblast_derelict_chip": 0.72,
+      "grime_tint": [0.028, 0.027, 0.026],
+      "dust_tint": [0.22, 0.21, 0.19],
+      "rust_tint": [0.18, 0.058, 0.020],
+      "oil_tint": [0.015, 0.017, 0.021],
+      "substrate_tint": [0.10, 0.105, 0.112]
+    },
+    "arid": {
+      "wet_cap": 0.0,
+      "sandblast_bias": 1.0,
+      "sandblast_derelict_chip": 0.98,
+      "grime_tint": [0.10, 0.068, 0.044],
+      "dust_tint": [0.64, 0.45, 0.27],
+      "rust_tint": [0.25, 0.088, 0.030],
+      "oil_tint": [0.036, 0.028, 0.020],
+      "substrate_tint": [0.20, 0.115, 0.062]
+    },
+    "volcanic": {
+      "wet_cap": 0.0,
+      "sandblast_bias": 0.82,
+      "sandblast_derelict_chip": 0.88,
+      "grime_tint": [0.020, 0.019, 0.018],
+      "dust_tint": [0.085, 0.080, 0.075],
+      "rust_tint": [0.20, 0.064, 0.024],
+      "oil_tint": [0.014, 0.014, 0.016],
+      "substrate_tint": [0.058, 0.055, 0.052]
+    },
+    "arctic": {
+      "wet_cap": 0.30,
+      "sandblast_bias": 0.56,
+      "sandblast_derelict_chip": 0.68,
+      "grime_tint": [0.055, 0.062, 0.072],
+      "dust_tint": [0.74, 0.80, 0.88],
+      "rust_tint": [0.19, 0.068, 0.028],
+      "oil_tint": [0.022, 0.026, 0.032],
+      "substrate_tint": [0.14, 0.16, 0.19]
+    },
+    "oceanic": {
+      "wet_cap": 0.96,
+      "sandblast_bias": 0.28,
+      "sandblast_derelict_chip": 0.52,
+      "grime_tint": [0.028, 0.040, 0.034],
+      "dust_tint": [0.32, 0.34, 0.30],
+      "rust_tint": [0.24, 0.078, 0.026],
+      "oil_tint": [0.016, 0.022, 0.026],
+      "substrate_tint": [0.11, 0.13, 0.14]
+    }
+  },
+  "presets": {
+    "clean_baseline": {
+      "label": "Tier 1: Lived-In Baseline (Subtle Patina)",
+      "tier": "tier1_baseline",
+      "biome": "temperate",
+      "district_wealth": 0.94,
+      "seediness": 0.04,
+      "industrial_density": 0.05,
+      "is_interior": false,
+      "DirtGrime": 0.16,
+      "SandblastWear": 0.02,
+      "OilRustStreaks": 0.10,
+      "WetPuddleSheen": 0.14,
+      "FloorScuffDust": 0.16
+    },
+    "meridian_upscale_plaza": {
+      "label": "Meridian Upscale Civic Plaza (Tier 1 Baseline)",
+      "tier": "tier1_baseline",
+      "biome": "temperate",
+      "district_wealth": 0.94,
+      "seediness": 0.04,
+      "industrial_density": 0.05,
+      "is_interior": false,
+      "DirtGrime": 0.18,
+      "SandblastWear": 0.02,
+      "OilRustStreaks": 0.12,
+      "WetPuddleSheen": 0.18,
+      "FloorScuffDust": 0.16
+    },
+    "meridian_commercial_boulevard": {
+      "label": "Meridian Commercial Boulevard (Tier 2 Worn)",
+      "tier": "tier2_worn",
+      "biome": "temperate",
+      "district_wealth": 0.62,
+      "seediness": 0.28,
+      "industrial_density": 0.24,
+      "is_interior": false,
+      "DirtGrime": 0.46,
+      "SandblastWear": 0.14,
+      "OilRustStreaks": 0.44,
+      "WetPuddleSheen": 0.48,
+      "FloorScuffDust": 0.45
+    },
+    "meridian_dockside_industrial": {
+      "label": "Meridian Dockside Industrial (Tier 3 Heavy)",
+      "tier": "tier3_heavy",
+      "biome": "temperate",
+      "district_wealth": 0.22,
+      "seediness": 0.72,
+      "industrial_density": 0.94,
+      "is_interior": false,
+      "DirtGrime": 0.82,
+      "SandblastWear": 0.48,
+      "OilRustStreaks": 0.86,
+      "WetPuddleSheen": 0.78,
+      "FloorScuffDust": 0.80
+    },
+    "meridian_neonoir_underworld": {
+      "label": "Meridian Neo-Noir Underworld Alley (Tier 4 Derelict)",
+      "tier": "tier4_derelict",
+      "biome": "temperate",
+      "district_wealth": 0.12,
+      "seediness": 0.94,
+      "industrial_density": 0.78,
+      "is_interior": false,
+      "DirtGrime": 0.98,
+      "SandblastWear": 0.72,
+      "OilRustStreaks": 0.96,
+      "WetPuddleSheen": 0.96,
+      "FloorScuffDust": 0.96
+    },
+    "kharis_merchant_quarter": {
+      "label": "Kharis Merchant Quarter (Tier 2 Worn)",
+      "tier": "tier2_worn",
+      "biome": "arid",
+      "district_wealth": 0.56,
+      "seediness": 0.28,
+      "industrial_density": 0.18,
+      "is_interior": false,
+      "DirtGrime": 0.48,
+      "SandblastWear": 0.52,
+      "OilRustStreaks": 0.34,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.50
+    },
+    "kharis_bazaar_poor": {
+      "label": "Mos Karran Poor Bazaar Souk (Tier 3 Heavy)",
+      "tier": "tier3_heavy",
+      "biome": "arid",
+      "district_wealth": 0.22,
+      "seediness": 0.66,
+      "industrial_density": 0.36,
+      "is_interior": false,
+      "DirtGrime": 0.78,
+      "SandblastWear": 0.82,
+      "OilRustStreaks": 0.64,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.80
+    },
+    "kharis_jakku_shanty_village": {
+      "label": "Kharis Jakku Scavenger Shanty Village (Tier 4 Derelict)",
+      "tier": "tier4_derelict",
+      "biome": "arid",
+      "district_wealth": 0.10,
+      "seediness": 0.86,
+      "industrial_density": 0.56,
+      "is_interior": false,
+      "DirtGrime": 0.96,
+      "SandblastWear": 0.98,
+      "OilRustStreaks": 0.86,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.96
+    },
+    "interior_luxury_pristine": {
+      "label": "Luxury Civic Interior (Tier 1 Lived-In Baseline)",
+      "tier": "tier1_baseline",
+      "biome": "temperate",
+      "district_wealth": 0.94,
+      "seediness": 0.04,
+      "industrial_density": 0.02,
+      "is_interior": true,
+      "DirtGrime": 0.14,
+      "SandblastWear": 0.0,
+      "OilRustStreaks": 0.08,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.15
+    },
+    "interior_midtier_lived_in": {
+      "label": "Mid-Tier Lived-In Interior (Tier 2 Worn)",
+      "tier": "tier2_worn",
+      "biome": "temperate",
+      "district_wealth": 0.60,
+      "seediness": 0.28,
+      "industrial_density": 0.18,
+      "is_interior": true,
+      "DirtGrime": 0.42,
+      "SandblastWear": 0.12,
+      "OilRustStreaks": 0.34,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.44
+    },
+    "interior_meridian_underworld": {
+      "label": "Meridian Underworld / Industrial Interior (Tier 4 Derelict)",
+      "tier": "tier4_derelict",
+      "biome": "temperate",
+      "district_wealth": 0.14,
+      "seediness": 0.90,
+      "industrial_density": 0.86,
+      "is_interior": true,
+      "DirtGrime": 0.96,
+      "SandblastWear": 0.68,
+      "OilRustStreaks": 0.94,
+      "WetPuddleSheen": 0.22,
+      "FloorScuffDust": 0.96
+    },
+    "interior_kharis_poor": {
+      "label": "Kharis Poor Adobe Interior (Tier 3 Heavy)",
+      "tier": "tier3_heavy",
+      "biome": "arid",
+      "district_wealth": 0.20,
+      "seediness": 0.64,
+      "industrial_density": 0.30,
+      "is_interior": true,
+      "DirtGrime": 0.78,
+      "SandblastWear": 0.80,
+      "OilRustStreaks": 0.58,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.80
+    },
+    "interior_kharis_slum_vault": {
+      "label": "Kharis Underworld Warren Vault (Tier 4 Derelict)",
+      "tier": "tier4_derelict",
+      "biome": "arid",
+      "district_wealth": 0.10,
+      "seediness": 0.90,
+      "industrial_density": 0.58,
+      "is_interior": true,
+      "DirtGrime": 0.94,
+      "SandblastWear": 0.96,
+      "OilRustStreaks": 0.82,
+      "WetPuddleSheen": 0.0,
+      "FloorScuffDust": 0.96
+    }
+  },
+  "palette_overrides": {
+    "arden_civic_limestone": {
+      "preset": "meridian_upscale_plaza",
+      "facade_base_rgb": [0.58, 0.54, 0.47],
+      "facade_trim_rgb": [0.34, 0.31, 0.27],
+      "facade_accent_rgb": [0.52, 0.40, 0.20],
+      "window_glow_rgb": [1.0, 0.82, 0.52],
+      "style": "limestone_civic"
+    },
+    "arden_civic_slate_tower": {
+      "preset": "meridian_upscale_plaza",
+      "facade_base_rgb": [0.22, 0.27, 0.34],
+      "facade_trim_rgb": [0.42, 0.46, 0.52],
+      "facade_accent_rgb": [0.18, 0.52, 0.64],
+      "window_glow_rgb": [0.85, 0.92, 1.0],
+      "style": "titanium_curtain"
+    },
+    "arden_civic_interior": {
+      "preset": "meridian_commercial_boulevard",
+      "facade_base_rgb": [0.46, 0.44, 0.41],
+      "facade_trim_rgb": [0.24, 0.27, 0.31],
+      "facade_accent_rgb": [0.16, 0.42, 0.48],
+      "window_glow_rgb": [1.0, 0.80, 0.48],
+      "style": "midtown_concrete"
+    },
+    "arden_urban_street": {
+      "preset": "meridian_commercial_boulevard",
+      "facade_base_rgb": [0.38, 0.39, 0.42],
+      "facade_trim_rgb": [0.20, 0.22, 0.26],
+      "facade_accent_rgb": [0.64, 0.34, 0.14],
+      "window_glow_rgb": [1.0, 0.76, 0.42],
+      "style": "midtown_concrete"
+    },
+    "arden_oldtown_maritime": {
+      "preset": "meridian_commercial_boulevard",
+      "facade_base_rgb": [0.42, 0.33, 0.27],
+      "facade_trim_rgb": [0.22, 0.24, 0.28],
+      "facade_accent_rgb": [0.18, 0.36, 0.40],
+      "window_glow_rgb": [1.0, 0.74, 0.36],
+      "style": "weathered_brick"
+    },
+    "arden_alpine_research": {
+      "preset": "meridian_upscale_plaza",
+      "facade_base_rgb": [0.36, 0.40, 0.45],
+      "facade_trim_rgb": [0.20, 0.24, 0.29],
+      "facade_accent_rgb": [0.14, 0.56, 0.68],
+      "window_glow_rgb": [0.76, 0.92, 1.0],
+      "style": "titanium_curtain"
+    },
+    "arden_citadel_military": {
+      "preset": "meridian_commercial_boulevard",
+      "facade_base_rgb": [0.24, 0.26, 0.29],
+      "facade_trim_rgb": [0.15, 0.17, 0.20],
+      "facade_accent_rgb": [0.62, 0.42, 0.12],
+      "window_glow_rgb": [1.0, 0.72, 0.34],
+      "style": "armored_brutalist"
+    },
+    "arden_harbor_industrial": {
+      "preset": "meridian_dockside_industrial",
+      "facade_base_rgb": [0.24, 0.27, 0.30],
+      "facade_trim_rgb": [0.36, 0.20, 0.13],
+      "facade_accent_rgb": [0.74, 0.38, 0.08],
+      "window_glow_rgb": [1.0, 0.64, 0.24],
+      "style": "industrial_steel"
+    },
+    "arden_industrial_gritty": {
+      "preset": "meridian_dockside_industrial",
+      "facade_base_rgb": [0.22, 0.23, 0.25],
+      "facade_trim_rgb": [0.34, 0.19, 0.12],
+      "facade_accent_rgb": [0.76, 0.34, 0.10],
+      "window_glow_rgb": [1.0, 0.62, 0.22],
+      "style": "industrial_steel"
+    },
+    "arden_shanty_working": {
+      "preset": "meridian_neonoir_underworld",
+      "facade_base_rgb": [0.24, 0.24, 0.26],
+      "facade_trim_rgb": [0.16, 0.24, 0.28],
+      "facade_accent_rgb": [0.68, 0.28, 0.14],
+      "window_glow_rgb": [1.0, 0.66, 0.26],
+      "style": "underworld_tenement"
+    },
+    "mos_karran_adobe_poor": {
+      "preset": "kharis_bazaar_poor",
+      "facade_base_rgb": [0.64, 0.46, 0.29],
+      "facade_trim_rgb": [0.40, 0.27, 0.16],
+      "facade_accent_rgb": [0.56, 0.24, 0.12],
+      "window_glow_rgb": [1.0, 0.66, 0.26],
+      "style": "kharis_adobe"
+    },
+    "mos_karran_rust_salvage": {
+      "preset": "kharis_jakku_shanty_village",
+      "facade_base_rgb": [0.46, 0.30, 0.19],
+      "facade_trim_rgb": [0.28, 0.18, 0.12],
+      "facade_accent_rgb": [0.62, 0.34, 0.14],
+      "window_glow_rgb": [1.0, 0.62, 0.22],
+      "style": "kharis_salvage"
+    },
+    "mos_karran_sandstone_dust": {
+      "preset": "kharis_bazaar_poor",
+      "facade_base_rgb": [0.68, 0.50, 0.31],
+      "facade_trim_rgb": [0.44, 0.31, 0.18],
+      "facade_accent_rgb": [0.52, 0.28, 0.14],
+      "window_glow_rgb": [1.0, 0.68, 0.28],
+      "style": "kharis_adobe"
+    },
+    "mos_karran_bazaar_cloth": {
+      "preset": "kharis_bazaar_poor",
+      "facade_base_rgb": [0.62, 0.44, 0.28],
+      "facade_trim_rgb": [0.48, 0.22, 0.12],
+      "facade_accent_rgb": [0.68, 0.46, 0.20],
+      "window_glow_rgb": [1.0, 0.68, 0.26],
+      "style": "kharis_adobe"
+    },
+    "mos_karran_merchant_plaster": {
+      "preset": "kharis_merchant_quarter",
+      "facade_base_rgb": [0.72, 0.56, 0.39],
+      "facade_trim_rgb": [0.46, 0.32, 0.20],
+      "facade_accent_rgb": [0.18, 0.42, 0.46],
+      "window_glow_rgb": [1.0, 0.72, 0.34],
+      "style": "kharis_adobe"
+    },
+    "mos_karran_slum_soot": {
+      "preset": "kharis_jakku_shanty_village",
+      "facade_base_rgb": [0.44, 0.33, 0.23],
+      "facade_trim_rgb": [0.24, 0.18, 0.14],
+      "facade_accent_rgb": [0.48, 0.22, 0.12],
+      "window_glow_rgb": [1.0, 0.58, 0.20],
+      "style": "kharis_salvage"
+    },
+    "kharis_arid_adobe_shanty": {
+      "preset": "kharis_jakku_shanty_village",
+      "facade_base_rgb": [0.62, 0.45, 0.28],
+      "facade_trim_rgb": [0.36, 0.24, 0.14],
+      "facade_accent_rgb": [0.54, 0.26, 0.13],
+      "window_glow_rgb": [1.0, 0.64, 0.24],
+      "style": "kharis_adobe"
+    },
+    "kharis_arid_salvage_rust": {
+      "preset": "kharis_jakku_shanty_village",
+      "facade_base_rgb": [0.42, 0.28, 0.18],
+      "facade_trim_rgb": [0.26, 0.18, 0.12],
+      "facade_accent_rgb": [0.60, 0.32, 0.14],
+      "window_glow_rgb": [1.0, 0.62, 0.22],
+      "style": "kharis_salvage"
+    },
+    "kharis_arid_gritty_interior": {
+      "preset": "interior_kharis_poor",
+      "facade_base_rgb": [0.56, 0.42, 0.28],
+      "facade_trim_rgb": [0.32, 0.20, 0.12],
+      "facade_accent_rgb": [0.52, 0.24, 0.12],
+      "window_glow_rgb": [1.0, 0.66, 0.24],
+      "style": "kharis_adobe"
+    }
+  },
+  "ue_culture_climate_wealth_matrix": {
+    "wealth_tiers": {
+      "Pristine": {
+        "district_wealth": 0.94,
+        "seediness": 0.04,
+        "industrial_density": 0.06
+      },
+      "Frontier": {
+        "district_wealth": 0.52,
+        "seediness": 0.38,
+        "industrial_density": 0.34
+      },
+      "Derelict": {
+        "district_wealth": 0.10,
+        "seediness": 0.92,
+        "industrial_density": 0.84
+      }
+    },
+    "culture_industrial_boost": {
+      "FrontierAdobe": 0.0,
+      "ShantyMetal": 0.24,
+      "CivicTitanium": -0.04,
+      "BrutalistConcrete": 0.16,
+      "IndustrialSteel": 0.34,
+      "MilitaryArmor": 0.12
+    },
+    "climate_to_biome": {
+      "Arid": "arid",
+      "Arctic": "arctic",
+      "Volcanic": "volcanic",
+      "Temperate": "temperate"
+    }
+  }
+}

@@ -1,0 +1,1113 @@
+{
+  "frame": "Blender, metres: the figure faces -Y, +X is its left, Z up, soles on Z = 0. In Unreal that is (x, -y, z) * 100.",
+  "first_person": {
+    "hide_slots": [
+      "skin_head",
+      "hair",
+      "eyes",
+      "lashes_brows"
+    ],
+    "note": "everything of the head above the collar line is in these slots and nothing else is; hide them for the wearer. Under them the neck is closed by a cap (slot skin_body). The pilot also has a dark lining inside the trunk (slot 'lining', the only faces on the mesh that look inward), so that looking down through the near clip shows the inside of the clothes, not the ground."
+  },
+  "source": "Bodies: Blender Studio 'Human Base Meshes' bundle v1.4.1 (CC0), see SourceAssets/people/SOURCES.md; everything else by Tools/blender/make_people.py",
+  "notes": [
+    "NAME/NAME.fbx: one skinned mesh 'NAME' under an armature object named 'root' (which Unreal turns back into the root bone), centimetres, exported exactly as the armour is. Import onto /Game/Characters/Mannequins/Meshes/SK_Mannequin with normals imported, vertex colours replaced, no materials, no morph targets, use_t0_as_ref_pose off.",
+    "Skeleton: every bone of the mannequin with the mannequin's rest ORIENTATION; only bone offsets differ (see each character's bones_moved). The whole skeleton is scaled for the person's height, the pelvis is raised by what the boot soles add, the finger bones have the lengths of the person's own fingers, and shoulders/hips may be a few per cent wider or narrower. So bone translations must come from the mesh's rest pose (the skeleton's translation retargeting: 'Skeleton' on every bone, 'Animation Scaled' on the pelvis, 'Animation' on the root), rotations from the animation.",
+    "The ik_foot_*, ik_hand_* bones sit on the feet and hands of each person's own rest pose, as they do on the mannequin; an animation's ik bone tracks are the mannequin's and will not match a shorter or taller person exactly.",
+    "Vertex colours: one layer ('Paint', COLOR_0), written as display (sRGB-encoded) values exactly as the armour's Wear layer is, so pow(colour, 2.2) gives the multiplier: a slot is drawn as its base_color times that. White is the slot's plain colour. No UVs matter.",
+    "Material slots are named for what they are and listed under each character's 'materials' in the order they appear on the mesh. Skin under clothing has been removed, and clothing under other clothing; nothing is double-sided except the lashes (which carry their own back faces).",
+    "Skin weights: at most four bones a vertex. Clothes take the weights of the body beneath them; hard things (buckles, plates, the tablet, tools) follow one bone."
+  ],
+  "pilot": {
+    "fbx": "pilot/pilot.fbx",
+    "who": "the player: a man in his early thirties, average build, light skin, short brown hair swept back, a day's stubble",
+    "height_m": 1.8,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.816 m and its lowest point is -0.000 m",
+    "eye": [
+      -0.0,
+      -0.1163,
+      1.6897
+    ],
+    "eye_note": "midway between the eyes, which are 3.3 cm either side of it in x",
+    "triangles": 79725,
+    "materials": {
+      "trousers": {
+        "base_color": [
+          0.075,
+          0.085,
+          0.1
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "jacket": {
+        "base_color": [
+          0.15,
+          0.16,
+          0.115
+        ],
+        "roughness": 0.75,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shirt": {
+        "base_color": [
+          0.46,
+          0.44,
+          0.4
+        ],
+        "roughness": 0.85,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "accent": {
+        "base_color": [
+          0.72,
+          0.22,
+          0.015
+        ],
+        "roughness": 0.7,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "knit": {
+        "base_color": [
+          0.055,
+          0.058,
+          0.05
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "metal": {
+        "base_color": [
+          0.56,
+          0.57,
+          0.59
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "leather": {
+        "base_color": [
+          0.085,
+          0.05,
+          0.028
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "boots": {
+        "base_color": [
+          0.05,
+          0.038,
+          0.03
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "lining": {
+        "base_color": [
+          0.014,
+          0.014,
+          0.016
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "hair": {
+        "base_color": [
+          0.105,
+          0.062,
+          0.036
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "hair"
+      },
+      "skin_head": {
+        "base_color": [
+          0.74,
+          0.48,
+          0.37
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.74,
+          0.48,
+          0.37
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.06,
+          0.038,
+          0.026
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 22084,
+      "skin_body": 13217,
+      "trousers": 10611,
+      "jacket": 12394,
+      "shirt": 1429,
+      "accent": 433,
+      "knit": 2110,
+      "metal": 1596,
+      "leather": 2188,
+      "boots": 3623,
+      "rubber": 792,
+      "lining": 997,
+      "hair": 5500,
+      "eyes": 1556,
+      "lashes_brows": 1195
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 1.5 cm (at thumb_02_l); the skeleton is the mannequin's scaled by 0.994 and raised 1.5 cm for the boot soles, the shoulder joints at 0.95 of the mannequin's reach from the clavicles, the neck bones at 0.99 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 0.994,
+    "pelvis_height_m": 0.9678,
+    "notes": "flight jacket half zipped over a round-necked shirt; trousers bloused into laced boots; the holster plate hangs from the belt on the right thigh (rigid on thigh_r) with a strap round the thigh",
+    "holster": {
+      "bone": "thigh_r",
+      "position_cm": [
+        19.88,
+        -1.76,
+        11.89
+      ],
+      "muzzle_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "outward_axis": [
+        0.0,
+        -0.1462,
+        0.9893
+      ],
+      "world_point_m": [
+        -0.2299,
+        -0.0256,
+        0.7524
+      ],
+      "world_muzzle_axis": [
+        -0.0545,
+        -0.0013,
+        -0.9985
+      ],
+      "world_outward_axis": [
+        -0.9985,
+        0.0001,
+        0.0545
+      ],
+      "note": "position is the middle of the holster plate's outer face, in the bone's own space as Unreal sees it; lay the pistol's slide flat against the plate with its muzzle along muzzle_axis (down the thigh) and its left side along outward_axis"
+    }
+  },
+  "dock_master": {
+    "fbx": "dock_master/dock_master.fbx",
+    "who": "a woman in her fifties, solidly built, brown skin, greying hair drawn back into a bun",
+    "height_m": 1.68,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.687 m and its lowest point is -0.000 m",
+    "eye": [
+      0.0,
+      -0.1124,
+      1.5726
+    ],
+    "eye_note": "midway between the eyes, which are 3.4 cm either side of it in x",
+    "triangles": 73436,
+    "materials": {
+      "trousers": {
+        "base_color": [
+          0.04,
+          0.05,
+          0.065
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "jacket": {
+        "base_color": [
+          0.085,
+          0.125,
+          0.165
+        ],
+        "roughness": 0.75,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "accent": {
+        "base_color": [
+          0.72,
+          0.42,
+          0.05
+        ],
+        "roughness": 0.7,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "brass": {
+        "base_color": [
+          0.6,
+          0.44,
+          0.17
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "leather": {
+        "base_color": [
+          0.03,
+          0.026,
+          0.024
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "tablet": {
+        "base_color": [
+          0.085,
+          0.095,
+          0.105
+        ],
+        "roughness": 0.25,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "shoes": {
+        "base_color": [
+          0.022,
+          0.021,
+          0.022
+        ],
+        "roughness": 0.4,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "hair": {
+        "base_color": [
+          0.42,
+          0.42,
+          0.44
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "hair"
+      },
+      "skin_head": {
+        "base_color": [
+          0.43,
+          0.235,
+          0.14
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.43,
+          0.235,
+          0.14
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.035,
+          0.03,
+          0.028
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 21939,
+      "skin_body": 13559,
+      "trousers": 9332,
+      "jacket": 13269,
+      "accent": 663,
+      "brass": 560,
+      "leather": 996,
+      "tablet": 24,
+      "shoes": 3607,
+      "rubber": 792,
+      "hair": 5955,
+      "eyes": 1556,
+      "lashes_brows": 1184
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 11.9 cm (at head); the skeleton is the mannequin's scaled by 0.926 and raised 2.1 cm for the boot soles, the shoulder joints at 0.85 of the mannequin's reach from the clavicles, the neck bones at 0.90 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 0.9256,
+    "pelvis_height_m": 0.9084,
+    "notes": "uniform jacket closed to a stand collar, belted, with buttoned shoulder tabs (two accent bars each) and an accent band on each cuff; the tablet hangs in a holder from the belt on the left hip"
+  },
+  "mechanic": {
+    "fbx": "mechanic/mechanic.fbx",
+    "who": "a woman in her late twenties, short and strong, light olive skin, black hair in a braid down the back",
+    "height_m": 1.63,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.637 m and its lowest point is -0.000 m",
+    "eye": [
+      0.0,
+      -0.1152,
+      1.5227
+    ],
+    "eye_note": "midway between the eyes, which are 3.6 cm either side of it in x",
+    "triangles": 75301,
+    "materials": {
+      "coveralls": {
+        "base_color": [
+          0.33,
+          0.165,
+          0.06
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shirt": {
+        "base_color": [
+          0.075,
+          0.078,
+          0.082
+        ],
+        "roughness": 0.85,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "metal": {
+        "base_color": [
+          0.56,
+          0.57,
+          0.59
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "gloves": {
+        "base_color": [
+          0.36,
+          0.27,
+          0.15
+        ],
+        "roughness": 0.7,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "leather": {
+        "base_color": [
+          0.17,
+          0.1,
+          0.05
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "accent": {
+        "base_color": [
+          0.65,
+          0.1,
+          0.05
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "boots": {
+        "base_color": [
+          0.045,
+          0.038,
+          0.032
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "hair": {
+        "base_color": [
+          0.03,
+          0.027,
+          0.028
+        ],
+        "roughness": 0.42,
+        "metallic": 0.0,
+        "kind": "hair"
+      },
+      "skin_head": {
+        "base_color": [
+          0.72,
+          0.49,
+          0.32
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.72,
+          0.49,
+          0.32
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.022,
+          0.02,
+          0.02
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 21657,
+      "skin_body": 13557,
+      "coveralls": 21421,
+      "shirt": 1126,
+      "metal": 1672,
+      "gloves": 384,
+      "leather": 1824,
+      "accent": 192,
+      "boots": 3504,
+      "rubber": 792,
+      "hair": 6468,
+      "eyes": 1556,
+      "lashes_brows": 1148
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 16.8 cm (at head); the skeleton is the mannequin's scaled by 0.891 and raised 2.6 cm for the boot soles, the shoulder joints at 0.88 of the mannequin's reach from the clavicles, the neck bones at 0.91 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 0.8915,
+    "pelvis_height_m": 0.8805,
+    "notes": "one-piece coveralls zipped to mid chest over a tee, sleeves rolled to below the elbow, legs worn over work boots; the tool belt's pouches and tools hang on the pelvis; a pair of gloves is stuffed in the right back pocket"
+  },
+  "trader": {
+    "fbx": "trader/trader.fbx",
+    "who": "a man in his sixties, heavy, with a belly, pale ruddy skin, balding with grey hair at the sides and a full grey beard",
+    "height_m": 1.74,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.751 m and its lowest point is -0.000 m",
+    "eye": [
+      -0.0,
+      -0.1183,
+      1.6293
+    ],
+    "eye_note": "midway between the eyes, which are 3.4 cm either side of it in x",
+    "triangles": 79383,
+    "materials": {
+      "trousers": {
+        "base_color": [
+          0.06,
+          0.055,
+          0.042
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "coat": {
+        "base_color": [
+          0.105,
+          0.082,
+          0.064
+        ],
+        "roughness": 0.85,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shirt": {
+        "base_color": [
+          0.5,
+          0.45,
+          0.36
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "brass": {
+        "base_color": [
+          0.6,
+          0.44,
+          0.17
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "leather": {
+        "base_color": [
+          0.075,
+          0.045,
+          0.026
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "scarf": {
+        "base_color": [
+          0.26,
+          0.065,
+          0.05
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "boots": {
+        "base_color": [
+          0.07,
+          0.045,
+          0.028
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "hair": {
+        "base_color": [
+          0.58,
+          0.58,
+          0.59
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "hair"
+      },
+      "skin_head": {
+        "base_color": [
+          0.8,
+          0.55,
+          0.46
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.8,
+          0.55,
+          0.46
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.26,
+          0.25,
+          0.25
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 18520,
+      "skin_body": 13083,
+      "trousers": 9440,
+      "coat": 16521,
+      "shirt": 1118,
+      "brass": 750,
+      "leather": 1596,
+      "scarf": 1496,
+      "boots": 3527,
+      "rubber": 792,
+      "hair": 9698,
+      "eyes": 1556,
+      "lashes_brows": 1286
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 5.8 cm (at head); the skeleton is the mannequin's scaled by 0.958 and raised 1.4 cm for the boot soles, the shoulder joints at 0.91 of the mannequin's reach from the clavicles, the neck bones at 0.99 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 0.9577,
+    "pelvis_height_m": 0.932,
+    "notes": "knee-length coat worn open (its tails hang from the hips and follow the thighs) over a buttoned shirt; a scarf wound twice round the neck with both ends down the chest"
+  },
+  "bartender": {
+    "fbx": "bartender/bartender.fbx",
+    "who": "a tall lean man in his forties, dark brown skin, shaved head, a shadow of stubble",
+    "height_m": 1.88,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.880 m and its lowest point is 0.000 m",
+    "eye": [
+      0.0,
+      -0.1187,
+      1.7688
+    ],
+    "eye_note": "midway between the eyes, which are 3.3 cm either side of it in x",
+    "triangles": 73612,
+    "materials": {
+      "trousers": {
+        "base_color": [
+          0.034,
+          0.034,
+          0.04
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shirt": {
+        "base_color": [
+          0.47,
+          0.455,
+          0.41
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "button": {
+        "base_color": [
+          0.3,
+          0.28,
+          0.25
+        ],
+        "roughness": 0.4,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "leather": {
+        "base_color": [
+          0.035,
+          0.028,
+          0.024
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "metal": {
+        "base_color": [
+          0.56,
+          0.57,
+          0.59
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "apron": {
+        "base_color": [
+          0.05,
+          0.07,
+          0.06
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "towel": {
+        "base_color": [
+          0.62,
+          0.55,
+          0.42
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shoes": {
+        "base_color": [
+          0.022,
+          0.021,
+          0.022
+        ],
+        "roughness": 0.4,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "skin_head": {
+        "base_color": [
+          0.215,
+          0.108,
+          0.062
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.215,
+          0.108,
+          0.062
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.014,
+          0.012,
+          0.012
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 24576,
+      "skin_body": 13565,
+      "trousers": 9461,
+      "shirt": 13752,
+      "button": 250,
+      "leather": 972,
+      "metal": 60,
+      "apron": 3576,
+      "towel": 140,
+      "shoes": 3631,
+      "rubber": 792,
+      "eyes": 1556,
+      "lashes_brows": 1281
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 8.1 cm (at head); the skeleton is the mannequin's scaled by 1.047 and raised 0.9 cm for the boot soles, the shoulder joints at 0.93 of the mannequin's reach from the clavicles, the neck bones at 0.98 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 1.0471,
+    "pelvis_height_m": 1.013,
+    "notes": "shirt open at the collar with the sleeves rolled to below the elbow, tucked into belted trousers; a waist apron tied at the back (it hangs from the pelvis and follows the thighs) with a bar towel tucked in on the right"
+  },
+  "traveller": {
+    "fbx": "traveller/traveller.fbx",
+    "who": "a slim woman in her early twenties, pale freckled skin, short tousled auburn hair",
+    "height_m": 1.73,
+    "height_note": "to the top of the head, standing in boots; with hair the mesh reaches 1.755 m and its lowest point is -0.000 m",
+    "eye": [
+      -0.0,
+      -0.112,
+      1.6231
+    ],
+    "eye_note": "midway between the eyes, which are 3.2 cm either side of it in x",
+    "triangles": 74568,
+    "materials": {
+      "trousers": {
+        "base_color": [
+          0.085,
+          0.075,
+          0.062
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "jacket": {
+        "base_color": [
+          0.06,
+          0.15,
+          0.15
+        ],
+        "roughness": 0.75,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "shirt": {
+        "base_color": [
+          0.45,
+          0.44,
+          0.42
+        ],
+        "roughness": 0.85,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "accent": {
+        "base_color": [
+          0.62,
+          0.4,
+          0.05
+        ],
+        "roughness": 0.7,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "metal": {
+        "base_color": [
+          0.56,
+          0.57,
+          0.59
+        ],
+        "roughness": 0.35,
+        "metallic": 1.0,
+        "kind": "metal"
+      },
+      "boots": {
+        "base_color": [
+          0.13,
+          0.08,
+          0.045
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "rubber": {
+        "base_color": [
+          0.018,
+          0.018,
+          0.018
+        ],
+        "roughness": 0.8,
+        "metallic": 0.0,
+        "kind": "rubber"
+      },
+      "leather": {
+        "base_color": [
+          0.09,
+          0.055,
+          0.03
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "leather"
+      },
+      "bag": {
+        "base_color": [
+          0.25,
+          0.21,
+          0.125
+        ],
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "kind": "cloth"
+      },
+      "hair": {
+        "base_color": [
+          0.34,
+          0.115,
+          0.045
+        ],
+        "roughness": 0.45,
+        "metallic": 0.0,
+        "kind": "hair"
+      },
+      "skin_head": {
+        "base_color": [
+          0.88,
+          0.66,
+          0.57
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "skin_body": {
+        "base_color": [
+          0.88,
+          0.66,
+          0.57
+        ],
+        "roughness": 0.55,
+        "metallic": 0.0,
+        "kind": "skin"
+      },
+      "eyes": {
+        "base_color": [
+          0.86,
+          0.85,
+          0.83
+        ],
+        "roughness": 0.22,
+        "metallic": 0.0,
+        "kind": "eye"
+      },
+      "lashes_brows": {
+        "base_color": [
+          0.2,
+          0.085,
+          0.04
+        ],
+        "roughness": 0.6,
+        "metallic": 0.0,
+        "kind": "hair"
+      }
+    },
+    "triangles_by_slot": {
+      "skin_head": 21779,
+      "skin_body": 13285,
+      "trousers": 9241,
+      "jacket": 13363,
+      "shirt": 1207,
+      "accent": 218,
+      "metal": 1408,
+      "boots": 3504,
+      "rubber": 792,
+      "leather": 1368,
+      "bag": 184,
+      "hair": 5499,
+      "eyes": 1556,
+      "lashes_brows": 1164
+    },
+    "bones_moved": "yes",
+    "bones_moved_note": "largest offset from the mannequin's rest pose 7.0 cm (at head); the skeleton is the mannequin's scaled by 0.956 and raised 2.2 cm for the boot soles, the shoulder joints at 0.85 of the mannequin's reach from the clavicles, the neck bones at 0.90 of its length, the hand and finger bones fitted to the person's own hand; rest orientations are the mannequin's",
+    "skeleton_scale": 0.9559,
+    "pelvis_height_m": 0.9386,
+    "notes": "hip-length jacket half zipped over a tee, its hood lying down on the upper back; the satchel's strap runs over the right shoulder to the bag on the left hip (the bag hangs on the pelvis)"
+  },
+  "holster": {
+    "bone": "thigh_r",
+    "position_cm": [
+      19.88,
+      -1.76,
+      11.89
+    ],
+    "muzzle_axis": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "outward_axis": [
+      0.0,
+      -0.1462,
+      0.9893
+    ],
+    "world_point_m": [
+      -0.2299,
+      -0.0256,
+      0.7524
+    ],
+    "world_muzzle_axis": [
+      -0.0545,
+      -0.0013,
+      -0.9985
+    ],
+    "world_outward_axis": [
+      -0.9985,
+      0.0001,
+      0.0545
+    ],
+    "note": "position is the middle of the holster plate's outer face, in the bone's own space as Unreal sees it; lay the pistol's slide flat against the plate with its muzzle along muzzle_axis (down the thigh) and its left side along outward_axis",
+    "character": "pilot"
+  }
+}

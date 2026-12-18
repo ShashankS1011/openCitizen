@@ -1,0 +1,1720 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_29",
+  "name": "arden_loc_29",
+  "title": "Scrapper's Hollow Yard",
+  "subtitle": "Gritty concrete-steel-timber ship-breaking and hull-repair yard spanning a rocky gully via steel walkways.",
+  "region": "Rustpine Ravine",
+  "lore": "Gritty concrete-steel-timber ship-breaking and hull-repair yard spanning a rocky gully via steel walkways.",
+  "planet": "Arden",
+  "size_tier": "Small",
+  "tier": "small",
+  "visual_theme": "frontier_timber_concrete",
+  "archetype": "small_timber_salvage_camp",
+  "kind": "small_timber_salvage_camp",
+  "town_kind": "Haven",
+  "biome_target": "river_gorge",
+  "flat_r": 86.0,
+  "blend_r": 70.0,
+  "flat_radius_m": 86.0,
+  "blend_radius_m": 70.0,
+  "climate": "Temperate",
+  "wealth": 0.34,
+  "faction": "Freeholders",
+  "seed": 4229,
+  "map_color": [
+    0.58,
+    0.8,
+    0.56
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -76.88,
+      84.78
+    ],
+    "y": [
+      -42.58,
+      42.1
+    ],
+    "z": [
+      -14.0,
+      31.75
+    ],
+    "span_x_m": 161.66,
+    "span_y_m": 84.68,
+    "footprint_span_m": 161.66,
+    "max_r": 89.34
+  },
+  "counts": {
+    "instances": 47,
+    "groundworks_instances": 18,
+    "unique_parts": 27,
+    "clear_boxes": 38,
+    "pads": 2,
+    "npc_spots": 7,
+    "walk_paths": 5,
+    "elevators": 0,
+    "lights": 5,
+    "foundation_embed_m": -14.0,
+    "estimated_triangles": 2533920
+  },
+  "blocks": [
+    "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_cliff_starport_apron_28m.SM_ard_cliff_starport_apron_28m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_straddle_gantry_crane_42m.SM_rf3_straddle_gantry_crane_42m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_24m.SM_gw_concrete_terrace_pad_24m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_culvert_footbridge_12m.SM_gw_culvert_footbridge_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_metal_walkway_deck_8m.SM_gw_metal_walkway_deck_8m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_field_supply_depot_16m.SM_ard_field_supply_depot_16m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_crew_habitat_terrace_18m.SM_ard_crew_habitat_terrace_18m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_cantilever_biolab_interior_24m.SM_ard_cantilever_biolab_interior_24m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_cantina_bar_module_4m.SM_mkf_cantina_bar_module_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_padded_booth_table_4m.SM_mkf_padded_booth_table_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_tool_workbench_4m.SM_mkf_tool_workbench_4m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_container_stack_block_16m.SM_rf3_container_stack_block_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_street_kiosk_counter_4m.SM_mkf_street_kiosk_counter_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_civic_planter_bench_4m.SM_mkf_civic_planter_bench_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_welding_bot_arm_pedestal.SM_mkh_welding_bot_arm_pedestal",
+    "/Game/Art/Modular/MicroKitVariantsW1/SM_mk_floodlight_bank__industrial_heavy.SM_mk_floodlight_bank__industrial_heavy",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_tarp_homestead_tent_8m.SM_jv_arden_tarp_homestead_tent_8m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_timber_lean_to_shack_6m.SM_jv_arden_timber_lean_to_shack_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_salvage_sorting_bench_4m.SM_jv_salvage_sorting_bench_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_water_drum_barrel_cluster_4m.SM_jv_water_drum_barrel_cluster_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_burlap_sack_cargo_pile_4m.SM_jv_burlap_sack_cargo_pile_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_pole_lantern_and_pennant_6m.SM_jv_pole_lantern_and_pennant_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_sandbag_berm_fence_6m.SM_jv_sandbag_berm_fence_6m"
+  ],
+  "block_part_ids": [
+    "gw_frontier_boardwalk_12m",
+    "ard_cliff_starport_apron_28m",
+    "rf3_straddle_gantry_crane_42m",
+    "gw_concrete_terrace_pad_24m",
+    "gw_culvert_footbridge_12m",
+    "gw_metal_walkway_deck_8m",
+    "gw_retaining_embankment_wall_16m",
+    "ard_field_supply_depot_16m",
+    "ard_crew_habitat_terrace_18m",
+    "ard_cantilever_biolab_interior_24m",
+    "mkf_cantina_bar_module_4m",
+    "mkf_padded_booth_table_4m",
+    "mkf_tool_workbench_4m",
+    "rf3_container_stack_block_16m",
+    "gw_concrete_terrace_pad_12m",
+    "mkf_street_kiosk_counter_4m",
+    "mkf_civic_planter_bench_4m",
+    "mkf_strapped_cargo_cluster",
+    "mkh_welding_bot_arm_pedestal",
+    "mk_floodlight_bank__industrial_heavy",
+    "jv_arden_tarp_homestead_tent_8m",
+    "jv_arden_timber_lean_to_shack_6m",
+    "jv_salvage_sorting_bench_4m",
+    "jv_water_drum_barrel_cluster_4m",
+    "jv_burlap_sack_cargo_pile_4m",
+    "jv_pole_lantern_and_pennant_6m",
+    "jv_sandbag_berm_fence_6m"
+  ],
+  "palette_names": [
+    "native_temperate_frontier_timber_concrete",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_frontier_timber_concrete": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "frontier_timber_concrete",
+      "wealth": "Weathered"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -30.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      -18.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      -6.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      6.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      18.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      30.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      0.0,
+      12.0,
+      0.0,
+      90.0
+    ],
+    [
+      1,
+      0,
+      -30.0,
+      -28.0,
+      0.0,
+      0.0
+    ],
+    [
+      1,
+      0,
+      28.0,
+      -28.0,
+      0.0,
+      0.0
+    ],
+    [
+      2,
+      0,
+      -1.0,
+      -28.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.72
+    ],
+    [
+      3,
+      0,
+      -1.0,
+      -26.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      0,
+      -26.0,
+      24.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      0,
+      26.0,
+      24.0,
+      0.0,
+      0.0
+    ],
+    [
+      4,
+      0,
+      0.0,
+      24.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      0,
+      -14.0,
+      -22.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      0,
+      12.0,
+      -22.0,
+      0.0,
+      0.0
+    ],
+    [
+      6,
+      0,
+      -26.0,
+      37.5,
+      0.0,
+      0.0
+    ],
+    [
+      6,
+      0,
+      26.0,
+      37.5,
+      0.0,
+      0.0
+    ],
+    [
+      7,
+      0,
+      -26.0,
+      24.0,
+      0.0,
+      180.0
+    ],
+    [
+      8,
+      0,
+      -48.0,
+      22.0,
+      0.0,
+      180.0
+    ],
+    [
+      9,
+      0,
+      26.0,
+      24.0,
+      0.0,
+      180.0
+    ],
+    [
+      10,
+      1,
+      22.0,
+      27.0,
+      0.08,
+      180.0
+    ],
+    [
+      11,
+      1,
+      30.0,
+      26.0,
+      0.08,
+      90.0
+    ],
+    [
+      11,
+      1,
+      30.0,
+      22.0,
+      0.08,
+      90.0
+    ],
+    [
+      12,
+      1,
+      21.5,
+      21.0,
+      0.08,
+      0.0
+    ],
+    [
+      13,
+      0,
+      48.0,
+      22.0,
+      0.0,
+      90.0
+    ],
+    [
+      13,
+      0,
+      -50.0,
+      -24.0,
+      0.0,
+      90.0
+    ],
+    [
+      0,
+      0,
+      62.0,
+      20.0,
+      0.0,
+      8.0
+    ],
+    [
+      14,
+      0,
+      76.0,
+      22.0,
+      0.0,
+      350.0
+    ],
+    [
+      7,
+      0,
+      76.0,
+      22.0,
+      0.0,
+      260.0
+    ],
+    [
+      14,
+      0,
+      -66.0,
+      20.0,
+      0.0,
+      12.0
+    ],
+    [
+      8,
+      0,
+      -66.0,
+      20.0,
+      0.0,
+      192.0
+    ],
+    [
+      15,
+      0,
+      10.0,
+      12.0,
+      0.0,
+      180.0
+    ],
+    [
+      16,
+      0,
+      -10.0,
+      12.0,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      0,
+      -4.0,
+      -18.0,
+      0.0,
+      0.0
+    ],
+    [
+      17,
+      0,
+      6.0,
+      -18.0,
+      0.0,
+      30.0
+    ],
+    [
+      18,
+      0,
+      -10.0,
+      -24.0,
+      0.0,
+      90.0
+    ],
+    [
+      19,
+      0,
+      -12.0,
+      -12.0,
+      0.0,
+      215.0
+    ],
+    [
+      19,
+      0,
+      12.0,
+      -12.0,
+      0.0,
+      145.0
+    ],
+    [
+      20,
+      0,
+      52.0,
+      -4.0,
+      0.0,
+      270.0
+    ],
+    [
+      21,
+      0,
+      -46.0,
+      2.0,
+      0.0,
+      90.0
+    ],
+    [
+      22,
+      0,
+      42.0,
+      -10.5,
+      0.0,
+      180.0
+    ],
+    [
+      23,
+      0,
+      46.0,
+      4.5,
+      0.0,
+      25.0
+    ],
+    [
+      24,
+      0,
+      -39.5,
+      -6.5,
+      0.0,
+      345.0
+    ],
+    [
+      25,
+      0,
+      39.5,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      25,
+      0,
+      -37.5,
+      2.0,
+      0.0,
+      180.0
+    ],
+    [
+      26,
+      0,
+      60.5,
+      -12.0,
+      0.0,
+      70.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -30.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      -18.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      -6.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      6.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      18.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      30.0,
+      0.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      0.0
+    ],
+    [
+      0.0,
+      12.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      90.0
+    ],
+    [
+      -30.0,
+      -27.04,
+      1.69,
+      15.11,
+      16.24,
+      4.19,
+      0.0
+    ],
+    [
+      -30.0,
+      -28.0,
+      2.5,
+      14.0,
+      14.0,
+      4.5,
+      0.0
+    ],
+    [
+      28.0,
+      -27.04,
+      1.69,
+      15.11,
+      16.24,
+      4.19,
+      0.0
+    ],
+    [
+      28.0,
+      -28.0,
+      2.5,
+      14.0,
+      14.0,
+      4.5,
+      0.0
+    ],
+    [
+      -1.0,
+      -28.0,
+      15.88,
+      18.84,
+      9.92,
+      16.37,
+      0.0
+    ],
+    [
+      -1.0,
+      -26.0,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      0.0
+    ],
+    [
+      -26.0,
+      24.0,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      0.0
+    ],
+    [
+      26.0,
+      24.0,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      0.0
+    ],
+    [
+      0.0,
+      24.0,
+      -0.38,
+      6.95,
+      3.95,
+      2.12,
+      0.0
+    ],
+    [
+      -14.0,
+      -22.0,
+      -0.4,
+      4.61,
+      2.23,
+      2.1,
+      0.0
+    ],
+    [
+      12.0,
+      -22.0,
+      -0.4,
+      4.61,
+      2.23,
+      2.1,
+      0.0
+    ],
+    [
+      -26.0,
+      38.01,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      0.0
+    ],
+    [
+      26.0,
+      38.01,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      0.0
+    ],
+    [
+      -26.0,
+      24.5,
+      2.9,
+      9.52,
+      7.0,
+      5.4,
+      180.0
+    ],
+    [
+      -48.0,
+      21.72,
+      3.69,
+      10.52,
+      7.09,
+      6.19,
+      180.0
+    ],
+    [
+      26.0,
+      24.35,
+      3.55,
+      13.3,
+      8.55,
+      4.55,
+      180.0
+    ],
+    [
+      48.0,
+      22.0,
+      4.83,
+      8.8,
+      6.0,
+      5.36,
+      90.0
+    ],
+    [
+      -50.0,
+      -24.0,
+      4.83,
+      8.8,
+      6.0,
+      5.36,
+      90.0
+    ],
+    [
+      62.0,
+      20.0,
+      -0.51,
+      6.55,
+      2.48,
+      1.99,
+      8.0
+    ],
+    [
+      76.0,
+      22.0,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      350.0
+    ],
+    [
+      75.51,
+      22.09,
+      2.9,
+      9.52,
+      7.0,
+      5.4,
+      260.0
+    ],
+    [
+      -66.0,
+      20.0,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      12.0
+    ],
+    [
+      -65.94,
+      19.73,
+      3.69,
+      10.52,
+      7.09,
+      6.19,
+      192.0
+    ],
+    [
+      51.38,
+      -4.0,
+      1.99,
+      5.05,
+      4.02,
+      2.49,
+      270.0
+    ],
+    [
+      -45.28,
+      2.44,
+      1.82,
+      4.62,
+      4.07,
+      2.32,
+      90.0
+    ],
+    [
+      42.0,
+      -10.12,
+      1.43,
+      3.16,
+      1.98,
+      1.93,
+      180.0
+    ],
+    [
+      46.15,
+      4.57,
+      1.0,
+      2.63,
+      2.24,
+      1.5,
+      25.0
+    ],
+    [
+      -39.52,
+      -6.43,
+      1.01,
+      2.6,
+      2.22,
+      1.51,
+      345.0
+    ],
+    [
+      39.41,
+      -2.19,
+      2.97,
+      1.98,
+      1.79,
+      3.47,
+      0.0
+    ],
+    [
+      -37.41,
+      2.19,
+      2.97,
+      1.98,
+      1.79,
+      3.47,
+      180.0
+    ],
+    [
+      60.43,
+      -11.97,
+      1.0,
+      3.67,
+      1.54,
+      1.5,
+      70.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "REPAIR PAD 01",
+      "x": -30.0,
+      "y": -28.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "radius": 13.0,
+      "centre": [
+        -30.0,
+        -28.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 26.0,
+      "clear_height_m": 200.0
+    },
+    {
+      "name": "REPAIR PAD 02",
+      "x": 28.0,
+      "y": -28.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "radius": 13.0,
+      "centre": [
+        28.0,
+        -28.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 26.0,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -14.0,
+      "y": -22.0,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        -14.0,
+        -22.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "repair bay foreman"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -4.0,
+      "y": -19.2,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -4.0,
+        -19.2,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "welding thruster struts"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 8.0,
+      "y": -22.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        8.0,
+        -22.0,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "gantry crane rigger"
+    },
+    {
+      "role": "bartender",
+      "pose": "stand",
+      "x": 22.0,
+      "y": 28.2,
+      "z": 0.08,
+      "yaw": 270.0,
+      "point": [
+        22.0,
+        28.2,
+        0.08
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "pilot lounge host"
+    },
+    {
+      "role": "traveller",
+      "pose": "sit",
+      "x": 29.0,
+      "y": 26.0,
+      "z": 0.08,
+      "yaw": 0.0,
+      "point": [
+        29.0,
+        26.0,
+        0.08
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "freighter pilot"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": -22.0,
+      "y": 14.0,
+      "z": 0.0,
+      "yaw": 293.96,
+      "point": [
+        -22.0,
+        14.0,
+        0.0
+      ],
+      "facing": [
+        0.4061,
+        -0.9138,
+        0.0
+      ],
+      "note": "yard chief by supply depot"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 0.0,
+      "y": -6.0,
+      "z": 0.0,
+      "yaw": 270.0,
+      "point": [
+        0.0,
+        -6.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "yard road sentry"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -14.0,
+      "y": -22.0,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        -14.0,
+        -22.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "repair bay foreman"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -4.0,
+      "y": -19.2,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -4.0,
+        -19.2,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "welding thruster struts"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 8.0,
+      "y": -22.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        8.0,
+        -22.0,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "gantry crane rigger"
+    },
+    {
+      "role": "bartender",
+      "pose": "stand",
+      "x": 22.0,
+      "y": 28.2,
+      "z": 0.08,
+      "yaw": 270.0,
+      "point": [
+        22.0,
+        28.2,
+        0.08
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "pilot lounge host"
+    },
+    {
+      "role": "traveller",
+      "pose": "sit",
+      "x": 29.0,
+      "y": 26.0,
+      "z": 0.08,
+      "yaw": 0.0,
+      "point": [
+        29.0,
+        26.0,
+        0.08
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "freighter pilot"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": -22.0,
+      "y": 14.0,
+      "z": 0.0,
+      "yaw": 293.96,
+      "point": [
+        -22.0,
+        14.0,
+        0.0
+      ],
+      "facing": [
+        0.4061,
+        -0.9138,
+        0.0
+      ],
+      "note": "yard chief by supply depot"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 0.0,
+      "y": -6.0,
+      "z": 0.0,
+      "yaw": 270.0,
+      "point": [
+        0.0,
+        -6.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "yard road sentry"
+    }
+  ],
+  "walks": [
+    [
+      [
+        -30.0,
+        -28.0,
+        0.0
+      ],
+      [
+        -14.0,
+        -22.0,
+        0.0
+      ],
+      [
+        0.0,
+        -20.0,
+        0.0
+      ],
+      [
+        12.0,
+        -22.0,
+        0.0
+      ],
+      [
+        28.0,
+        -28.0,
+        0.0
+      ],
+      [
+        12.0,
+        -22.0,
+        0.0
+      ],
+      [
+        0.0,
+        -20.0,
+        0.0
+      ],
+      [
+        -14.0,
+        -22.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        -20.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        24.0,
+        0.0
+      ],
+      [
+        16.0,
+        24.0,
+        0.0
+      ],
+      [
+        26.0,
+        24.0,
+        0.08
+      ],
+      [
+        16.0,
+        24.0,
+        0.0
+      ],
+      [
+        0.0,
+        24.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        24.0,
+        0.0
+      ],
+      [
+        -14.0,
+        24.0,
+        0.0
+      ],
+      [
+        -22.0,
+        15.0,
+        0.0
+      ],
+      [
+        -14.0,
+        24.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        28.0,
+        0.0,
+        0.0
+      ],
+      [
+        45.0,
+        -4.0,
+        0.0
+      ],
+      [
+        28.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -28.0,
+        0.0,
+        0.0
+      ],
+      [
+        -40.0,
+        2.0,
+        0.0
+      ],
+      [
+        -28.0,
+        0.0,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "pads_to_road_and_culvert",
+      "closed": false,
+      "points": [
+        [
+          -30.0,
+          -28.0,
+          0.0
+        ],
+        [
+          -14.0,
+          -22.0,
+          0.0
+        ],
+        [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        [
+          12.0,
+          -22.0,
+          0.0
+        ],
+        [
+          28.0,
+          -28.0,
+          0.0
+        ],
+        [
+          12.0,
+          -22.0,
+          0.0
+        ],
+        [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        [
+          -14.0,
+          -22.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "yard_to_hall_and_depot",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          -20.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          24.0,
+          0.0
+        ],
+        [
+          16.0,
+          24.0,
+          0.0
+        ],
+        [
+          26.0,
+          24.0,
+          0.08
+        ],
+        [
+          16.0,
+          24.0,
+          0.0
+        ],
+        [
+          0.0,
+          24.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "culvert_to_supply_depot",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          24.0,
+          0.0
+        ],
+        [
+          -14.0,
+          24.0,
+          0.0
+        ],
+        [
+          -22.0,
+          15.0,
+          0.0
+        ],
+        [
+          -14.0,
+          24.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "timber_camp_east_homestead",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          28.0,
+          0.0,
+          0.0
+        ],
+        [
+          45.0,
+          -4.0,
+          0.0
+        ],
+        [
+          28.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "timber_camp_west_shack",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -28.0,
+          0.0,
+          0.0
+        ],
+        [
+          -40.0,
+          2.0,
+          0.0
+        ],
+        [
+          -28.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": [
+      0.0,
+      -10.0,
+      0.0,
+      90.0
+    ],
+    "bike_parking": [
+      -8.0,
+      -14.0,
+      0.0,
+      45.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "homestead_lantern",
+      "x": 48.0,
+      "y": -4.0,
+      "z": 3.8,
+      "point": [
+        48.0,
+        -4.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 44000.0,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "homestead_lantern",
+      "x": -42.0,
+      "y": 2.0,
+      "z": 3.6,
+      "point": [
+        -42.0,
+        2.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 38000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "pad",
+      "x": -30.0,
+      "y": -28.0,
+      "z": 6.5,
+      "point": [
+        -30.0,
+        -28.0,
+        6.5
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 78000.0,
+      "radius_m": 34.0
+    },
+    {
+      "kind": "pad",
+      "x": 28.0,
+      "y": -28.0,
+      "z": 6.5,
+      "point": [
+        28.0,
+        -28.0,
+        6.5
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 78000.0,
+      "radius_m": 34.0
+    },
+    {
+      "kind": "cantina",
+      "x": 26.0,
+      "y": 24.0,
+      "z": 4.8,
+      "point": [
+        26.0,
+        24.0,
+        4.8
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.46
+      ],
+      "lumens_suggested": 44000.0,
+      "radius_m": 22.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "homestead_lantern",
+      "x": 48.0,
+      "y": -4.0,
+      "z": 3.8,
+      "point": [
+        48.0,
+        -4.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 44000.0,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "homestead_lantern",
+      "x": -42.0,
+      "y": 2.0,
+      "z": 3.6,
+      "point": [
+        -42.0,
+        2.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 38000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "pad",
+      "x": -30.0,
+      "y": -28.0,
+      "z": 6.5,
+      "point": [
+        -30.0,
+        -28.0,
+        6.5
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 78000.0,
+      "radius_m": 34.0
+    },
+    {
+      "kind": "pad",
+      "x": 28.0,
+      "y": -28.0,
+      "z": 6.5,
+      "point": [
+        28.0,
+        -28.0,
+        6.5
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 78000.0,
+      "radius_m": 34.0
+    },
+    {
+      "kind": "cantina",
+      "x": 26.0,
+      "y": 24.0,
+      "z": 4.8,
+      "point": [
+        26.0,
+        24.0,
+        4.8
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.46
+      ],
+      "lumens_suggested": 44000.0,
+      "radius_m": 22.0
+    }
+  ],
+  "approach": {
+    "at": [
+      -300.0,
+      -440.0,
+      175.0
+    ],
+    "face": [
+      0.5072,
+      0.7709,
+      -0.3854
+    ],
+    "point": [
+      -300.0,
+      -440.0,
+      175.0
+    ],
+    "facing": [
+      0.5072,
+      0.7709,
+      -0.3854
+    ]
+  }
+}

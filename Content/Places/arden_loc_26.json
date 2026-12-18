@@ -1,0 +1,9574 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_26",
+  "name": "arden_loc_26",
+  "title": "Camp Valiant",
+  "subtitle": "Combine forward armored patrol garrison anchoring southern convoy lanes with a single cantilevered carrier deck and hangar block.",
+  "region": "Southwind Highlands",
+  "lore": "Combine forward armored patrol garrison anchoring southern convoy lanes with a single cantilevered carrier deck and hangar block.",
+  "planet": "Arden",
+  "size_tier": "Small",
+  "tier": "small",
+  "visual_theme": "heavy_steel_concrete",
+  "archetype": "small_mil_garrison",
+  "kind": "small_mil_garrison",
+  "town_kind": "Outpost",
+  "biome_target": "highland_ridge",
+  "flat_r": 136.0,
+  "blend_r": 94.0,
+  "flat_radius_m": 136.0,
+  "blend_radius_m": 94.0,
+  "climate": "Temperate",
+  "wealth": 0.62,
+  "faction": "Combine",
+  "seed": 4226,
+  "map_color": [
+    0.86,
+    0.58,
+    0.36
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -122.55,
+      132.04
+    ],
+    "y": [
+      -116.87,
+      94.13
+    ],
+    "z": [
+      -48.3,
+      42.12
+    ],
+    "span_x_m": 254.59,
+    "span_y_m": 211.0,
+    "footprint_span_m": 254.59,
+    "max_r": 135.07
+  },
+  "counts": {
+    "instances": 257,
+    "groundworks_instances": 75,
+    "unique_parts": 58,
+    "clear_boxes": 96,
+    "pads": 2,
+    "npc_spots": 15,
+    "walk_paths": 122,
+    "elevators": 2,
+    "lights": 16,
+    "foundation_embed_m": -48.3,
+    "estimated_triangles": 5395332
+  },
+  "blocks": [
+    "/Game/Art/Modular/military_v4_5/SM_m45_double_wide_carrier_arm_144m.SM_m45_double_wide_carrier_arm_144m",
+    "/Game/Art/Modular/military_v3/SM_mc3_viaduct_pier_60m.SM_mc3_viaduct_pier_60m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_24m.SM_gw_concrete_terrace_pad_24m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_junction_16m.SM_gw_industrial_junction_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_deckway_16m.SM_gw_industrial_deckway_16m",
+    "/Game/Art/Modular/military_v4_5/SM_m45_garrison_hangar_monolith.SM_m45_garrison_hangar_monolith",
+    "/Game/Art/Modular/military_v4_5/SM_m45_garrison_control_tower_32m.SM_m45_garrison_control_tower_32m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_airlock_blast_vestibule_8m.SM_oim_airlock_blast_vestibule_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_elevator_shaft_modular_4m.SM_oim_elevator_shaft_modular_4m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_stairwell_2story_8m.SM_oim_stairwell_2story_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_t_junction_8m.SM_oim_corridor_t_junction_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_hangar_access_airlock_12m.SM_oim_hangar_access_airlock_12m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_hangar_control_gallery_12m.SM_oim_hangar_control_gallery_12m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_interior_wall_bulkhead_cap_8m.SM_oim_interior_wall_bulkhead_cap_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_elevator_shaft_riser_4m.SM_oim_elevator_shaft_riser_4m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_control_tower_hq_bridge_16m.SM_oim_control_tower_hq_bridge_16m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_medbay_and_triage_12m.SM_oim_medbay_and_triage_12m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_security_brig_8m.SM_oim_security_brig_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_corner_8m.SM_oim_corridor_corner_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_guard_tower_interior_8m.SM_oim_guard_tower_interior_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_comms_server_vault_8m.SM_oim_comms_server_vault_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_mess_hall_canteen_12m.SM_oim_mess_hall_canteen_12m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_fire_suppression_cabinet.SM_mkl_fire_suppression_cabinet",
+    "/Game/Art/Modular/MicroKit/SM_mk_deck_strobe_bollard.SM_mk_deck_strobe_bollard",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_holo_directory_kiosk.SM_mkl_holo_directory_kiosk",
+    "/Game/Art/Modular/MicroKit/SM_mk_int_wall_cabinet.SM_mk_int_wall_cabinet",
+    "/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_surgical_instrument_trolley.SM_mkl_surgical_instrument_trolley",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_recycling_compactor_bin.SM_mkl_recycling_compactor_bin",
+    "/Game/Art/Modular/military_v4_5/SM_m4_carrier_deck_32m.SM_m4_carrier_deck_32m",
+    "/Game/Art/Modular/military_v3/SM_mc3_angled_hangar_bay_24m.SM_mc3_angled_hangar_bay_24m",
+    "/Game/Art/Modular/military_v3/SM_mc3_int_fleet_holo_table.SM_mc3_int_fleet_holo_table",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_rifle_weapon_rack_4m.SM_mkh_rifle_weapon_rack_4m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_eva_suit_locker_bay.SM_mkh_eva_suit_locker_bay",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_tactical_briefing_wall_4m.SM_mkh_tactical_briefing_wall_4m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_access_ramp_12m.SM_gw_access_ramp_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_grand_stairs_8m.SM_gw_concrete_grand_stairs_8m",
+    "/Game/Art/Modular/military_v3/SM_mc3_garrison_block_16m.SM_mc3_garrison_block_16m",
+    "/Game/Art/Modular/military_v4_5/SM_m45_outpost_command_bunker.SM_m45_outpost_command_bunker",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_lift_shaft_2story_6m.SM_oim_lift_shaft_2story_6m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_armory_and_briefing_12m.SM_oim_armory_and_briefing_12m",
+    "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/military_v3/SM_mc3_orbital_railgun_turret.SM_mc3_orbital_railgun_turret",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_perimeter_security_fence_12m.SM_gw_perimeter_security_fence_12m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_mobile_boarding_gantry.SM_mkh_mobile_boarding_gantry",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_cryo_fuel_cart.SM_mkh_cryo_fuel_cart",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_automated_point_turret.SM_mkh_automated_point_turret",
+    "/Game/Art/Modular/military_v4_5/SM_m45_outpost_barricade_16m.SM_m45_outpost_barricade_16m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_deployable_cover_barricade.SM_mkh_deployable_cover_barricade",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_ordnance_loader_pallet.SM_mkh_ordnance_loader_pallet",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_ammo_magazine_crate_bank.SM_mkh_ammo_magazine_crate_bank",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_mobile_power_apu_cart.SM_mkh_mobile_power_apu_cart",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_cable_reel_and_hoses.SM_mkf_cable_reel_and_hoses",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_battered_concrete_bollard_row_4m.SM_mku_battered_concrete_bollard_row_4m"
+  ],
+  "block_part_ids": [
+    "m45_double_wide_carrier_arm_144m",
+    "mc3_viaduct_pier_60m",
+    "gw_concrete_terrace_pad_24m",
+    "gw_retaining_embankment_wall_16m",
+    "gw_industrial_junction_16m",
+    "gw_industrial_deckway_16m",
+    "m45_garrison_hangar_monolith",
+    "m45_garrison_control_tower_32m",
+    "oim_airlock_blast_vestibule_8m",
+    "oim_elevator_shaft_modular_4m",
+    "oim_stairwell_2story_8m",
+    "oim_corridor_t_junction_8m",
+    "oim_hangar_access_airlock_12m",
+    "oim_hangar_control_gallery_12m",
+    "oim_interior_wall_bulkhead_cap_8m",
+    "oim_elevator_shaft_riser_4m",
+    "oim_control_tower_hq_bridge_16m",
+    "oim_medbay_and_triage_12m",
+    "oim_security_brig_8m",
+    "oim_corridor_corner_8m",
+    "oim_guard_tower_interior_8m",
+    "oim_corridor_straight_8m",
+    "oim_comms_server_vault_8m",
+    "oim_mess_hall_canteen_12m",
+    "mkl_fire_suppression_cabinet",
+    "mk_deck_strobe_bollard",
+    "mkl_holo_directory_kiosk",
+    "mk_int_wall_cabinet",
+    "mk_int_ergo_chair",
+    "mkl_surgical_instrument_trolley",
+    "mkl_recycling_compactor_bin",
+    "m4_carrier_deck_32m",
+    "mc3_angled_hangar_bay_24m",
+    "mc3_int_fleet_holo_table",
+    "mkh_rifle_weapon_rack_4m",
+    "mkh_eva_suit_locker_bay",
+    "mkh_tactical_briefing_wall_4m",
+    "gw_access_ramp_12m",
+    "gw_concrete_grand_stairs_8m",
+    "mc3_garrison_block_16m",
+    "m45_outpost_command_bunker",
+    "oim_lift_shaft_2story_6m",
+    "oim_armory_and_briefing_12m",
+    "mc3_fuel_coolant_farm_16m",
+    "gw_concrete_terrace_pad_12m",
+    "mc3_orbital_railgun_turret",
+    "gw_perimeter_security_fence_12m",
+    "mkh_mobile_boarding_gantry",
+    "mkh_cryo_fuel_cart",
+    "mkh_automated_point_turret",
+    "m45_outpost_barricade_16m",
+    "mkh_deployable_cover_barricade",
+    "mkh_ordnance_loader_pallet",
+    "mkh_ammo_magazine_crate_bank",
+    "mkh_mobile_power_apu_cart",
+    "mkf_cable_reel_and_hoses",
+    "mkf_strapped_cargo_cluster",
+    "mku_battered_concrete_bollard_row_4m"
+  ],
+  "palette_names": [
+    "native_temperate_heavy_steel_concrete",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_heavy_steel_concrete": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "heavy_steel_concrete",
+      "wealth": "Working"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -18.794,
+      6.84,
+      0.08,
+      250.0,
+      0.0,
+      0.0,
+      0.72
+    ],
+    [
+      1,
+      0,
+      -49.038,
+      5.611,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      1,
+      0,
+      -41.172,
+      27.223,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      1,
+      0,
+      -77.229,
+      15.871,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      1,
+      0,
+      -69.363,
+      37.484,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      1,
+      0,
+      -103.541,
+      25.448,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      1,
+      0,
+      -95.674,
+      47.061,
+      -1.5,
+      340.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      2,
+      0,
+      -19.83,
+      -31.093,
+      0.0,
+      340.0
+    ],
+    [
+      2,
+      0,
+      -11.622,
+      -8.54,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      -3.413,
+      14.012,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      4.795,
+      36.565,
+      0.0,
+      340.0
+    ],
+    [
+      2,
+      0,
+      2.722,
+      -39.301,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      10.931,
+      -16.749,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      19.139,
+      5.804,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      27.348,
+      28.357,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      25.275,
+      -47.51,
+      0.0,
+      340.0
+    ],
+    [
+      2,
+      0,
+      33.483,
+      -24.957,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      41.692,
+      -2.404,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      49.9,
+      20.148,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      45.948,
+      -55.034,
+      0.0,
+      340.0
+    ],
+    [
+      2,
+      0,
+      54.157,
+      -32.482,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      62.365,
+      -9.929,
+      -0.96,
+      340.0
+    ],
+    [
+      2,
+      0,
+      70.574,
+      12.624,
+      -0.96,
+      340.0
+    ],
+    [
+      3,
+      0,
+      -28.37,
+      -19.471,
+      0.0,
+      70.0
+    ],
+    [
+      3,
+      0,
+      -24.266,
+      -8.195,
+      0.0,
+      70.0
+    ],
+    [
+      3,
+      0,
+      -13.322,
+      21.875,
+      0.0,
+      70.0
+    ],
+    [
+      3,
+      0,
+      -9.217,
+      33.152,
+      0.0,
+      70.0
+    ],
+    [
+      4,
+      0,
+      -37.947,
+      -45.782,
+      0.0,
+      340.0
+    ],
+    [
+      4,
+      0,
+      3.095,
+      66.981,
+      0.0,
+      340.0
+    ],
+    [
+      4,
+      0,
+      52.264,
+      -78.616,
+      0.0,
+      340.0
+    ],
+    [
+      4,
+      0,
+      93.306,
+      34.147,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      -22.912,
+      -51.255,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      18.131,
+      61.508,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      -7.877,
+      -56.727,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      33.166,
+      56.036,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      7.158,
+      -62.199,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      48.201,
+      50.564,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      22.193,
+      -67.672,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      63.236,
+      45.091,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      37.228,
+      -73.144,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      78.271,
+      39.619,
+      0.0,
+      340.0
+    ],
+    [
+      5,
+      0,
+      -32.475,
+      -30.747,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      -27.002,
+      -15.712,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      -10.585,
+      29.393,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      -5.113,
+      44.428,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      -1.009,
+      55.704,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      57.736,
+      -63.581,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      63.208,
+      -48.546,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      68.68,
+      -33.511,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      74.153,
+      -18.476,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      79.625,
+      -3.441,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      85.097,
+      11.594,
+      0.0,
+      70.0
+    ],
+    [
+      5,
+      0,
+      89.202,
+      22.87,
+      0.0,
+      70.0
+    ],
+    [
+      6,
+      0,
+      29.904,
+      6.143,
+      0.0,
+      250.0
+    ],
+    [
+      7,
+      0,
+      44.817,
+      19.338,
+      8.0,
+      250.0
+    ],
+    [
+      8,
+      1,
+      28.759,
+      33.696,
+      0.0,
+      250.0
+    ],
+    [
+      9,
+      1,
+      46.696,
+      18.654,
+      0.0,
+      250.0
+    ],
+    [
+      10,
+      1,
+      38.322,
+      13.189,
+      0.0,
+      160.0
+    ],
+    [
+      11,
+      1,
+      30.804,
+      15.925,
+      0.0,
+      340.0
+    ],
+    [
+      12,
+      1,
+      28.068,
+      8.407,
+      0.0,
+      340.0
+    ],
+    [
+      13,
+      1,
+      28.068,
+      8.407,
+      4.0,
+      340.0
+    ],
+    [
+      14,
+      1,
+      21.866,
+      10.664,
+      4.0,
+      70.0
+    ],
+    [
+      14,
+      1,
+      34.27,
+      6.15,
+      4.0,
+      250.0
+    ],
+    [
+      9,
+      1,
+      46.696,
+      18.654,
+      4.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      8.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      12.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      16.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      20.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      24.0,
+      250.0
+    ],
+    [
+      15,
+      1,
+      46.696,
+      18.654,
+      28.0,
+      250.0
+    ],
+    [
+      16,
+      1,
+      44.817,
+      19.338,
+      32.0,
+      250.0
+    ],
+    [
+      11,
+      1,
+      36.277,
+      30.96,
+      0.0,
+      70.0
+    ],
+    [
+      17,
+      1,
+      39.013,
+      38.477,
+      0.0,
+      340.0
+    ],
+    [
+      11,
+      1,
+      43.794,
+      28.224,
+      0.0,
+      250.0
+    ],
+    [
+      18,
+      1,
+      51.312,
+      25.487,
+      0.0,
+      250.0
+    ],
+    [
+      11,
+      1,
+      41.058,
+      20.706,
+      0.0,
+      340.0
+    ],
+    [
+      19,
+      1,
+      33.54,
+      23.442,
+      0.0,
+      250.0
+    ],
+    [
+      20,
+      1,
+      26.023,
+      26.178,
+      0.0,
+      70.0
+    ],
+    [
+      11,
+      1,
+      30.804,
+      15.925,
+      4.0,
+      340.0
+    ],
+    [
+      19,
+      1,
+      41.058,
+      20.706,
+      4.0,
+      340.0
+    ],
+    [
+      21,
+      1,
+      33.54,
+      23.442,
+      4.0,
+      340.0
+    ],
+    [
+      11,
+      1,
+      36.277,
+      30.96,
+      4.0,
+      340.0
+    ],
+    [
+      22,
+      1,
+      43.794,
+      28.224,
+      4.0,
+      250.0
+    ],
+    [
+      23,
+      1,
+      39.013,
+      38.477,
+      4.0,
+      340.0
+    ],
+    [
+      24,
+      1,
+      25.797,
+      31.347,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      29.462,
+      30.013,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.907,
+      35.677,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      30.684,
+      29.569,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      37.029,
+      17.15,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      41.304,
+      15.594,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      35.973,
+      16.15,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      42.304,
+      14.538,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      27.712,
+      17.018,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.097,
+      11.964,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      27.822,
+      13.52,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      33.153,
+      12.963,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      24.208,
+      13.239,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      23.206,
+      6.686,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.759,
+      10.126,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      33.981,
+      9.682,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      26.04,
+      12.572,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      30.536,
+      4.018,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      24.208,
+      13.239,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.759,
+      10.126,
+      4.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      23.763,
+      12.017,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      33.536,
+      8.46,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      22.429,
+      8.352,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      33.981,
+      9.682,
+      4.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      39.438,
+      20.583,
+      32.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      40.105,
+      22.415,
+      32.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      47.992,
+      25.078,
+      32.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      44.327,
+      26.412,
+      32.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      38.993,
+      19.361,
+      32.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      26,
+      1,
+      47.877,
+      13.361,
+      32.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      27,
+      1,
+      50.1,
+      19.469,
+      32.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      28,
+      1,
+      50.767,
+      21.301,
+      32.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      35.794,
+      27.645,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      38.459,
+      27.367,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      40.015,
+      31.642,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      34.352,
+      35.087,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      28,
+      1,
+      44.925,
+      39.752,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      29,
+      1,
+      38.817,
+      41.975,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      27,
+      1,
+      43.093,
+      40.419,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      36.985,
+      42.642,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      30,
+      1,
+      41.261,
+      41.086,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      29,
+      1,
+      42.091,
+      33.866,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      44.277,
+      31.538,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      41.611,
+      31.817,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      40.055,
+      27.541,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      45.719,
+      24.096,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      47.573,
+      24.805,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      52.405,
+      28.58,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      50.182,
+      22.472,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      47.128,
+      23.583,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      37.743,
+      21.189,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      41.74,
+      16.967,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      37.465,
+      18.523,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      45.185,
+      22.631,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      34.023,
+      26.757,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      29.802,
+      22.76,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      36.354,
+      21.758,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      27,
+      1,
+      31.358,
+      27.035,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      29.762,
+      26.861,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      28.206,
+      22.585,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      26.762,
+      22.419,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      28.985,
+      28.527,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      27.49,
+      16.408,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      31.487,
+      12.186,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      27.211,
+      13.742,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      34.931,
+      17.849,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      37.465,
+      18.523,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      41.74,
+      16.967,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      45.185,
+      22.631,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      37.743,
+      21.189,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      27,
+      1,
+      29.947,
+      21.26,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      34.223,
+      19.703,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      31.56,
+      27.59,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      37.668,
+      25.367,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.683,
+      28.777,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      36.959,
+      27.221,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.962,
+      31.443,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      40.404,
+      32.884,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      41.611,
+      31.817,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      40.055,
+      27.541,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      47.942,
+      30.204,
+      4.0,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      28,
+      1,
+      45.719,
+      24.096,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      33.374,
+      38.423,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      34.041,
+      40.255,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      43.591,
+      36.087,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      42.702,
+      33.644,
+      4.0,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      24,
+      1,
+      43.147,
+      34.866,
+      4.0,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      32.929,
+      37.201,
+      4.0,
+      70.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      31,
+      0,
+      -11.622,
+      -8.54,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      -3.413,
+      14.012,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      2.722,
+      -39.301,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      10.931,
+      -16.749,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      19.139,
+      5.804,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      27.348,
+      28.357,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      33.483,
+      -24.957,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      41.692,
+      -2.404,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      49.9,
+      20.148,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      54.157,
+      -32.482,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      62.365,
+      -9.929,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      70.574,
+      12.624,
+      -0.04,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      32,
+      0,
+      9.556,
+      -43.917,
+      0.0,
+      232.0,
+      0.0,
+      0.0,
+      0.86
+    ],
+    [
+      32,
+      0,
+      35.867,
+      -53.493,
+      0.0,
+      232.0,
+      0.0,
+      0.0,
+      0.86
+    ],
+    [
+      33,
+      1,
+      19.989,
+      -9.404,
+      0.1,
+      340.0
+    ],
+    [
+      34,
+      1,
+      11.786,
+      -14.399,
+      0.1,
+      340.0
+    ],
+    [
+      35,
+      1,
+      21.183,
+      -17.82,
+      0.1,
+      340.0
+    ],
+    [
+      36,
+      1,
+      33.145,
+      -14.192,
+      0.1,
+      250.0
+    ],
+    [
+      3,
+      0,
+      68.155,
+      -75.887,
+      3.6,
+      250.0
+    ],
+    [
+      3,
+      0,
+      73.628,
+      -60.852,
+      3.6,
+      250.0
+    ],
+    [
+      3,
+      0,
+      84.572,
+      -30.782,
+      3.6,
+      250.0
+    ],
+    [
+      3,
+      0,
+      95.517,
+      -0.712,
+      3.6,
+      250.0
+    ],
+    [
+      3,
+      0,
+      100.989,
+      14.323,
+      3.6,
+      250.0
+    ],
+    [
+      37,
+      0,
+      73.462,
+      -43.765,
+      0.0,
+      340.0
+    ],
+    [
+      38,
+      0,
+      84.407,
+      -13.695,
+      -0.4,
+      340.0
+    ],
+    [
+      2,
+      0,
+      89.174,
+      -70.767,
+      2.64,
+      340.0
+    ],
+    [
+      2,
+      0,
+      97.383,
+      -48.214,
+      2.64,
+      340.0
+    ],
+    [
+      2,
+      0,
+      105.591,
+      -25.662,
+      3.6,
+      340.0
+    ],
+    [
+      2,
+      0,
+      113.8,
+      -3.109,
+      3.6,
+      340.0
+    ],
+    [
+      39,
+      0,
+      106.959,
+      -21.903,
+      3.6,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      40,
+      0,
+      95.33,
+      -53.853,
+      3.6,
+      250.0
+    ],
+    [
+      8,
+      1,
+      91.948,
+      -52.621,
+      3.6,
+      250.0
+    ],
+    [
+      41,
+      1,
+      98.525,
+      -55.016,
+      3.6,
+      250.0
+    ],
+    [
+      42,
+      1,
+      91.948,
+      -52.621,
+      7.6,
+      70.0
+    ],
+    [
+      24,
+      1,
+      88.986,
+      -54.97,
+      3.6,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      92.65,
+      -56.304,
+      3.6,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      96.095,
+      -50.64,
+      3.6,
+      340.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      93.872,
+      -56.748,
+      3.6,
+      160.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      94.335,
+      -55.651,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      27,
+      1,
+      95.892,
+      -51.375,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      96.336,
+      -50.154,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      93.891,
+      -56.872,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      25,
+      1,
+      94.113,
+      -56.262,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.8
+    ],
+    [
+      25,
+      1,
+      93.502,
+      -56.039,
+      7.6,
+      250.0,
+      0.0,
+      0.0,
+      0.8
+    ],
+    [
+      31,
+      0,
+      89.174,
+      -70.767,
+      3.56,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      31,
+      0,
+      97.383,
+      -48.214,
+      3.56,
+      340.0,
+      0.0,
+      0.0,
+      0.75
+    ],
+    [
+      39,
+      0,
+      86.438,
+      -78.285,
+      3.6,
+      250.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      43,
+      0,
+      116.536,
+      4.408,
+      3.6,
+      340.0,
+      0.0,
+      0.0,
+      0.9
+    ],
+    [
+      44,
+      0,
+      -43.081,
+      -71.582,
+      0.0,
+      300.0
+    ],
+    [
+      45,
+      0,
+      -43.081,
+      -71.582,
+      0.0,
+      300.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      44,
+      0,
+      13.695,
+      84.407,
+      0.0,
+      20.0
+    ],
+    [
+      45,
+      0,
+      13.695,
+      84.407,
+      0.0,
+      20.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      44,
+      0,
+      54.647,
+      -107.153,
+      0.0,
+      200.0
+    ],
+    [
+      45,
+      0,
+      54.647,
+      -107.153,
+      0.0,
+      200.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      44,
+      0,
+      111.423,
+      48.836,
+      0.0,
+      120.0
+    ],
+    [
+      45,
+      0,
+      111.423,
+      48.836,
+      0.0,
+      120.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      46,
+      0,
+      -30.775,
+      -61.163,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      18.476,
+      74.153,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      -19.499,
+      -65.267,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      29.752,
+      70.049,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      -8.222,
+      -69.371,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      41.029,
+      65.944,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      3.054,
+      -73.476,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      52.305,
+      61.84,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      14.33,
+      -77.58,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      63.581,
+      57.736,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      25.607,
+      -81.684,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      74.858,
+      53.632,
+      0.0,
+      160.0
+    ],
+    [
+      46,
+      0,
+      36.883,
+      -85.788,
+      0.0,
+      340.0
+    ],
+    [
+      46,
+      0,
+      86.134,
+      49.527,
+      0.0,
+      160.0
+    ],
+    [
+      47,
+      0,
+      -34.516,
+      -1.271,
+      0.1,
+      340.0
+    ],
+    [
+      48,
+      0,
+      -31.262,
+      25.213,
+      0.1,
+      160.0
+    ],
+    [
+      49,
+      0,
+      -110.374,
+      30.063,
+      0.1,
+      250.0
+    ],
+    [
+      49,
+      0,
+      -103.876,
+      47.917,
+      0.1,
+      250.0
+    ],
+    [
+      50,
+      0,
+      -52.975,
+      -16.901,
+      0.0,
+      70.0
+    ],
+    [
+      51,
+      0,
+      -71.596,
+      -3.738,
+      0.0,
+      340.0
+    ],
+    [
+      52,
+      0,
+      -59.636,
+      -5.963,
+      0.0,
+      340.0
+    ],
+    [
+      53,
+      0,
+      -65.105,
+      -9.293,
+      0.0,
+      70.0
+    ],
+    [
+      54,
+      0,
+      -40.842,
+      -12.803,
+      0.0,
+      160.0
+    ],
+    [
+      55,
+      0,
+      -45.796,
+      -8.872,
+      0.0,
+      340.0
+    ],
+    [
+      56,
+      0,
+      -85.436,
+      -0.829,
+      0.0,
+      355.0
+    ],
+    [
+      57,
+      0,
+      -36.897,
+      38.97,
+      0.0,
+      340.0
+    ],
+    [
+      56,
+      0,
+      -55.349,
+      46.75,
+      0.0,
+      322.0
+    ],
+    [
+      25,
+      0,
+      -110.891,
+      16.949,
+      0.0,
+      340.0
+    ],
+    [
+      25,
+      0,
+      -95.842,
+      58.295,
+      0.0,
+      340.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -67.79,
+      24.67,
+      -0.29,
+      17.56,
+      52.84,
+      1.57,
+      250.0
+    ],
+    [
+      -49.04,
+      5.61,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -41.17,
+      27.22,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -77.23,
+      15.87,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -69.36,
+      37.48,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -103.54,
+      25.45,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -95.67,
+      47.06,
+      -2.06,
+      6.78,
+      6.78,
+      1.5,
+      340.0
+    ],
+    [
+      -58.08,
+      29.01,
+      2.6,
+      12.5,
+      12.5,
+      4.5,
+      160.0
+    ],
+    [
+      -83.53,
+      22.53,
+      2.6,
+      12.5,
+      12.5,
+      4.5,
+      160.0
+    ],
+    [
+      -19.83,
+      -31.09,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      -11.62,
+      -8.54,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      -3.41,
+      14.01,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      4.79,
+      36.56,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      2.72,
+      -39.3,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      10.93,
+      -16.75,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      19.14,
+      5.8,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      27.35,
+      28.36,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      25.27,
+      -47.51,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      33.48,
+      -24.96,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      41.69,
+      -2.4,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      49.9,
+      20.15,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      45.95,
+      -55.03,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      54.16,
+      -32.48,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      62.37,
+      -9.93,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      70.57,
+      12.62,
+      -0.54,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      -28.85,
+      -19.3,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      70.0
+    ],
+    [
+      -24.75,
+      -8.02,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      70.0
+    ],
+    [
+      -13.8,
+      22.05,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      70.0
+    ],
+    [
+      -9.7,
+      33.33,
+      -0.32,
+      9.65,
+      5.74,
+      2.18,
+      70.0
+    ],
+    [
+      -37.95,
+      -45.78,
+      -0.45,
+      9.34,
+      9.34,
+      2.05,
+      340.0
+    ],
+    [
+      3.1,
+      66.98,
+      -0.45,
+      9.34,
+      9.34,
+      2.05,
+      340.0
+    ],
+    [
+      52.26,
+      -78.62,
+      -0.45,
+      9.34,
+      9.34,
+      2.05,
+      340.0
+    ],
+    [
+      93.31,
+      34.15,
+      -0.45,
+      9.34,
+      9.34,
+      2.05,
+      340.0
+    ],
+    [
+      -22.92,
+      -51.25,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      18.13,
+      61.51,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      -7.88,
+      -56.73,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      33.16,
+      56.04,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      7.15,
+      -62.2,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      48.2,
+      50.57,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      22.19,
+      -67.67,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      63.23,
+      45.09,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      37.22,
+      -73.14,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      78.27,
+      39.62,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      340.0
+    ],
+    [
+      -32.48,
+      -30.75,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      -27.0,
+      -15.72,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      -10.59,
+      29.39,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      -5.11,
+      44.42,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      -1.01,
+      55.7,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      57.73,
+      -63.59,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      63.21,
+      -48.55,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      68.68,
+      -33.52,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      74.15,
+      -18.48,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      79.62,
+      -3.45,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      85.1,
+      11.59,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      89.2,
+      22.87,
+      -0.83,
+      8.55,
+      5.43,
+      1.67,
+      70.0
+    ],
+    [
+      30.58,
+      10.41,
+      12.08,
+      43.94,
+      25.48,
+      12.78,
+      250.0
+    ],
+    [
+      9.16,
+      -43.61,
+      6.86,
+      11.7,
+      9.8,
+      7.36,
+      232.0
+    ],
+    [
+      35.47,
+      -53.18,
+      6.86,
+      11.7,
+      9.8,
+      7.36,
+      232.0
+    ],
+    [
+      19.99,
+      -9.4,
+      1.46,
+      4.09,
+      4.09,
+      1.86,
+      340.0
+    ],
+    [
+      68.64,
+      -76.06,
+      3.28,
+      9.65,
+      5.74,
+      2.18,
+      250.0
+    ],
+    [
+      74.11,
+      -61.03,
+      3.28,
+      9.65,
+      5.74,
+      2.18,
+      250.0
+    ],
+    [
+      85.05,
+      -30.96,
+      3.28,
+      9.65,
+      5.74,
+      2.18,
+      250.0
+    ],
+    [
+      96.0,
+      -0.89,
+      3.28,
+      9.65,
+      5.74,
+      2.18,
+      250.0
+    ],
+    [
+      101.47,
+      14.15,
+      3.28,
+      9.65,
+      5.74,
+      2.18,
+      250.0
+    ],
+    [
+      73.46,
+      -43.77,
+      1.46,
+      7.85,
+      5.23,
+      3.96,
+      340.0
+    ],
+    [
+      84.41,
+      -13.7,
+      1.33,
+      7.95,
+      6.1,
+      4.23,
+      340.0
+    ],
+    [
+      89.17,
+      -70.77,
+      3.06,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      97.38,
+      -48.21,
+      3.06,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      105.59,
+      -25.66,
+      3.06,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      113.8,
+      -3.11,
+      3.06,
+      14.78,
+      14.78,
+      1.96,
+      340.0
+    ],
+    [
+      106.7,
+      -21.81,
+      13.98,
+      8.5,
+      8.77,
+      10.88,
+      250.0
+    ],
+    [
+      94.63,
+      -53.6,
+      9.94,
+      13.5,
+      10.5,
+      6.84,
+      250.0
+    ],
+    [
+      86.2,
+      -78.2,
+      13.19,
+      7.9,
+      8.15,
+      10.09,
+      250.0
+    ],
+    [
+      116.54,
+      4.41,
+      9.49,
+      7.93,
+      7.91,
+      6.39,
+      340.0
+    ],
+    [
+      -43.08,
+      -71.58,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      300.0
+    ],
+    [
+      -46.34,
+      -73.46,
+      7.42,
+      6.02,
+      9.79,
+      7.92,
+      300.0
+    ],
+    [
+      13.7,
+      84.41,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      20.0
+    ],
+    [
+      14.98,
+      80.87,
+      7.42,
+      6.02,
+      9.79,
+      7.92,
+      20.0
+    ],
+    [
+      54.65,
+      -107.15,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      200.0
+    ],
+    [
+      53.36,
+      -103.62,
+      7.42,
+      6.02,
+      9.79,
+      7.92,
+      200.0
+    ],
+    [
+      111.42,
+      48.84,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      120.0
+    ],
+    [
+      114.68,
+      50.72,
+      7.42,
+      6.02,
+      9.79,
+      7.92,
+      120.0
+    ],
+    [
+      -30.77,
+      -61.16,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      18.48,
+      74.15,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      -19.5,
+      -65.27,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      29.75,
+      70.05,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      -8.22,
+      -69.37,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      41.03,
+      65.94,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      3.05,
+      -73.48,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      52.3,
+      61.84,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      14.33,
+      -77.58,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      63.58,
+      57.74,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      25.61,
+      -81.68,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      74.86,
+      53.63,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ],
+    [
+      36.88,
+      -85.79,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      340.0
+    ],
+    [
+      86.13,
+      49.53,
+      1.67,
+      6.55,
+      1.32,
+      3.77,
+      160.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "DECK ALPHA",
+      "x": -58.079,
+      "y": 29.014,
+      "z": 0.1,
+      "yaw": 160.0,
+      "radius": 11.5,
+      "centre": [
+        -58.079,
+        29.014,
+        0.1
+      ],
+      "nose": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "size_m": 23.0,
+      "clear_height_m": 200.0
+    },
+    {
+      "name": "DECK BRAVO",
+      "x": -83.532,
+      "y": 22.528,
+      "z": 0.1,
+      "yaw": 160.0,
+      "radius": 11.5,
+      "centre": [
+        -83.532,
+        22.528,
+        0.1
+      ],
+      "nose": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "size_m": 23.0,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 27.819,
+      "y": 34.038,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        27.819,
+        34.038,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Front Flush Airlock Sentry"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 0.0,
+      "yaw": 250.0,
+      "point": [
+        28.068,
+        8.407,
+        0.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "Hangar Airlock Flight Chief"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 38.226,
+      "y": 36.316,
+      "z": 0.0,
+      "yaw": 250.0,
+      "point": [
+        38.226,
+        36.316,
+        0.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "Garrison Chief Field Medic"
+    },
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 28.308,
+      "y": 9.065,
+      "z": 4.0,
+      "yaw": 250.0,
+      "point": [
+        28.308,
+        9.065,
+        4.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "2F Hangar Control Officer"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 40.635,
+      "y": 20.86,
+      "z": 32.0,
+      "yaw": 160.0,
+      "point": [
+        40.635,
+        20.86,
+        32.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Control Tower HQ Base Commander"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 45.006,
+      "y": 22.781,
+      "z": 32.0,
+      "yaw": 160.0,
+      "point": [
+        45.006,
+        22.781,
+        32.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Control Tower Airspace Watch Officer"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 90.82,
+      "y": -52.211,
+      "z": 3.6,
+      "yaw": 160.0,
+      "point": [
+        90.82,
+        -52.211,
+        3.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Command Bunker Entry Guard"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 93.639,
+      "y": -53.237,
+      "z": 7.6,
+      "yaw": 160.0,
+      "point": [
+        93.639,
+        -53.237,
+        7.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Bunker Ordnance Officer"
+    },
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -24.771,
+      "y": 19.658,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        -24.771,
+        19.658,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "carrier flight deck marshal"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -35.37,
+      "y": 2.232,
+      "z": 0.1,
+      "yaw": 70.0,
+      "point": [
+        -35.37,
+        2.232,
+        0.1
+      ],
+      "facing": [
+        0.342,
+        0.9397,
+        0.0
+      ],
+      "note": "ordnance line tech"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -19.312,
+      "y": -12.126,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -19.312,
+        -12.126,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "apron watch sentry"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -6.999,
+      "y": 21.703,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -6.999,
+        21.703,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "apron watch sentry"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 20.673,
+      "y": -7.524,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        20.673,
+        -7.524,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "garrison commander at holo-table"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 96.878,
+      "y": -20.362,
+      "z": 3.6,
+      "yaw": 160.0,
+      "point": [
+        96.878,
+        -20.362,
+        3.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "control tower watch officer"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 69.365,
+      "y": -31.632,
+      "z": 0.0,
+      "yaw": 340.0,
+      "point": [
+        69.365,
+        -31.632,
+        0.0
+      ],
+      "facing": [
+        0.9397,
+        -0.342,
+        0.0
+      ],
+      "note": "east perimeter sentry"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 27.819,
+      "y": 34.038,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        27.819,
+        34.038,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Front Flush Airlock Sentry"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 0.0,
+      "yaw": 250.0,
+      "point": [
+        28.068,
+        8.407,
+        0.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "Hangar Airlock Flight Chief"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 38.226,
+      "y": 36.316,
+      "z": 0.0,
+      "yaw": 250.0,
+      "point": [
+        38.226,
+        36.316,
+        0.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "Garrison Chief Field Medic"
+    },
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 28.308,
+      "y": 9.065,
+      "z": 4.0,
+      "yaw": 250.0,
+      "point": [
+        28.308,
+        9.065,
+        4.0
+      ],
+      "facing": [
+        -0.342,
+        -0.9397,
+        0.0
+      ],
+      "note": "2F Hangar Control Officer"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 40.635,
+      "y": 20.86,
+      "z": 32.0,
+      "yaw": 160.0,
+      "point": [
+        40.635,
+        20.86,
+        32.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Control Tower HQ Base Commander"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 45.006,
+      "y": 22.781,
+      "z": 32.0,
+      "yaw": 160.0,
+      "point": [
+        45.006,
+        22.781,
+        32.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Control Tower Airspace Watch Officer"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 90.82,
+      "y": -52.211,
+      "z": 3.6,
+      "yaw": 160.0,
+      "point": [
+        90.82,
+        -52.211,
+        3.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Command Bunker Entry Guard"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 93.639,
+      "y": -53.237,
+      "z": 7.6,
+      "yaw": 160.0,
+      "point": [
+        93.639,
+        -53.237,
+        7.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "Bunker Ordnance Officer"
+    },
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -24.771,
+      "y": 19.658,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        -24.771,
+        19.658,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "carrier flight deck marshal"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -35.37,
+      "y": 2.232,
+      "z": 0.1,
+      "yaw": 70.0,
+      "point": [
+        -35.37,
+        2.232,
+        0.1
+      ],
+      "facing": [
+        0.342,
+        0.9397,
+        0.0
+      ],
+      "note": "ordnance line tech"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -19.312,
+      "y": -12.126,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -19.312,
+        -12.126,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "apron watch sentry"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -6.999,
+      "y": 21.703,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -6.999,
+        21.703,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "apron watch sentry"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 20.673,
+      "y": -7.524,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        20.673,
+        -7.524,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "garrison commander at holo-table"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 96.878,
+      "y": -20.362,
+      "z": 3.6,
+      "yaw": 160.0,
+      "point": [
+        96.878,
+        -20.362,
+        3.6
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "control tower watch officer"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 69.365,
+      "y": -31.632,
+      "z": 0.0,
+      "yaw": 340.0,
+      "point": [
+        69.365,
+        -31.632,
+        0.0
+      ],
+      "facing": [
+        0.9397,
+        -0.342,
+        0.0
+      ],
+      "note": "east perimeter sentry"
+    }
+  ],
+  "walks": [
+    [
+      [
+        25.0,
+        35.064,
+        0.0
+      ],
+      [
+        28.759,
+        33.696,
+        0.0
+      ],
+      [
+        32.518,
+        32.328,
+        0.0
+      ]
+    ],
+    [
+      [
+        44.817,
+        19.338,
+        0.0
+      ],
+      [
+        46.696,
+        18.654,
+        0.0
+      ]
+    ],
+    [
+      [
+        39.69,
+        16.947,
+        0.0
+      ],
+      [
+        39.006,
+        15.068,
+        0.0
+      ],
+      [
+        34.563,
+        14.557,
+        0.0
+      ],
+      [
+        39.006,
+        15.068,
+        0.0
+      ]
+    ],
+    [
+      [
+        39.006,
+        15.068,
+        0.0
+      ],
+      [
+        41.331,
+        13.796,
+        0.0
+      ],
+      [
+        39.888,
+        9.83,
+        2.0
+      ],
+      [
+        34.964,
+        11.623,
+        4.0
+      ],
+      [
+        35.86,
+        14.085,
+        4.0
+      ],
+      [
+        34.563,
+        14.557,
+        4.0
+      ],
+      [
+        35.86,
+        14.085,
+        4.0
+      ],
+      [
+        34.964,
+        11.623,
+        4.0
+      ],
+      [
+        39.888,
+        9.83,
+        2.0
+      ],
+      [
+        41.331,
+        13.796,
+        0.0
+      ]
+    ],
+    [
+      [
+        35.86,
+        14.085,
+        4.0
+      ],
+      [
+        36.887,
+        16.265,
+        4.0
+      ],
+      [
+        39.143,
+        15.444,
+        4.0
+      ],
+      [
+        39.69,
+        16.947,
+        4.0
+      ],
+      [
+        39.143,
+        15.444,
+        4.0
+      ],
+      [
+        36.887,
+        16.265,
+        4.0
+      ]
+    ],
+    [
+      [
+        29.436,
+        12.166,
+        0.0
+      ],
+      [
+        30.804,
+        15.925,
+        0.0
+      ],
+      [
+        32.172,
+        19.683,
+        0.0
+      ]
+    ],
+    [
+      [
+        30.804,
+        15.925,
+        0.0
+      ],
+      [
+        34.563,
+        14.557,
+        0.0
+      ]
+    ],
+    [
+      [
+        26.7,
+        4.648,
+        0.0
+      ],
+      [
+        28.068,
+        8.407,
+        0.0
+      ],
+      [
+        29.436,
+        12.166,
+        0.0
+      ]
+    ],
+    [
+      [
+        22.43,
+        10.459,
+        4.0
+      ],
+      [
+        28.205,
+        8.783,
+        4.0
+      ],
+      [
+        33.706,
+        6.355,
+        4.0
+      ],
+      [
+        28.205,
+        8.783,
+        4.0
+      ]
+    ],
+    [
+      [
+        28.205,
+        8.783,
+        4.0
+      ],
+      [
+        29.436,
+        12.166,
+        4.0
+      ]
+    ],
+    [
+      [
+        44.817,
+        19.338,
+        4.0
+      ],
+      [
+        46.696,
+        18.654,
+        4.0
+      ]
+    ],
+    [
+      [
+        46.696,
+        18.654,
+        32.0
+      ],
+      [
+        44.817,
+        19.338,
+        32.0
+      ],
+      [
+        44.065,
+        19.612,
+        32.0
+      ],
+      [
+        44.083,
+        22.585,
+        32.0
+      ],
+      [
+        44.955,
+        24.396,
+        32.0
+      ],
+      [
+        48.526,
+        23.096,
+        32.0
+      ],
+      [
+        44.955,
+        24.396,
+        32.0
+      ],
+      [
+        44.083,
+        22.585,
+        32.0
+      ],
+      [
+        44.065,
+        19.612,
+        32.0
+      ],
+      [
+        44.817,
+        19.338,
+        32.0
+      ]
+    ],
+    [
+      [
+        44.065,
+        19.612,
+        32.0
+      ],
+      [
+        42.168,
+        17.322,
+        32.0
+      ],
+      [
+        41.672,
+        15.375,
+        32.0
+      ],
+      [
+        45.242,
+        14.075,
+        32.0
+      ],
+      [
+        41.672,
+        15.375,
+        32.0
+      ],
+      [
+        42.168,
+        17.322,
+        32.0
+      ]
+    ],
+    [
+      [
+        44.083,
+        22.585,
+        32.0
+      ],
+      [
+        40.87,
+        20.774,
+        32.0
+      ],
+      [
+        42.168,
+        17.322,
+        32.0
+      ],
+      [
+        40.87,
+        20.774,
+        32.0
+      ]
+    ],
+    [
+      [
+        40.035,
+        29.592,
+        0.0
+      ],
+      [
+        36.277,
+        30.96,
+        0.0
+      ],
+      [
+        32.518,
+        32.328,
+        0.0
+      ]
+    ],
+    [
+      [
+        36.277,
+        30.96,
+        0.0
+      ],
+      [
+        37.645,
+        34.719,
+        0.0
+      ]
+    ],
+    [
+      [
+        37.645,
+        34.719,
+        0.0
+      ],
+      [
+        38.602,
+        37.35,
+        0.0
+      ],
+      [
+        35.92,
+        38.752,
+        0.0
+      ],
+      [
+        38.602,
+        37.35,
+        0.0
+      ]
+    ],
+    [
+      [
+        38.602,
+        37.35,
+        0.0
+      ],
+      [
+        41.558,
+        36.699,
+        0.0
+      ]
+    ],
+    [
+      [
+        40.035,
+        29.592,
+        0.0
+      ],
+      [
+        43.794,
+        28.224,
+        0.0
+      ],
+      [
+        47.553,
+        26.856,
+        0.0
+      ]
+    ],
+    [
+      [
+        43.794,
+        28.224,
+        0.0
+      ],
+      [
+        42.426,
+        24.465,
+        0.0
+      ]
+    ],
+    [
+      [
+        47.553,
+        26.856,
+        0.0
+      ],
+      [
+        50.184,
+        25.898,
+        0.0
+      ],
+      [
+        51.671,
+        27.059,
+        0.0
+      ],
+      [
+        50.184,
+        25.898,
+        0.0
+      ]
+    ],
+    [
+      [
+        50.184,
+        25.898,
+        0.0
+      ],
+      [
+        50.508,
+        23.864,
+        0.0
+      ]
+    ],
+    [
+      [
+        39.69,
+        16.947,
+        0.0
+      ],
+      [
+        41.058,
+        20.706,
+        0.0
+      ],
+      [
+        42.426,
+        24.465,
+        0.0
+      ]
+    ],
+    [
+      [
+        41.058,
+        20.706,
+        0.0
+      ],
+      [
+        44.817,
+        19.338,
+        0.0
+      ]
+    ],
+    [
+      [
+        29.782,
+        24.81,
+        0.0
+      ],
+      [
+        33.284,
+        23.323,
+        0.0
+      ],
+      [
+        32.172,
+        19.683,
+        0.0
+      ],
+      [
+        33.284,
+        23.323,
+        0.0
+      ]
+    ],
+    [
+      [
+        29.782,
+        24.81,
+        0.0
+      ],
+      [
+        27.714,
+        25.563,
+        0.0
+      ],
+      [
+        24.792,
+        25.136,
+        0.0
+      ],
+      [
+        25.75,
+        27.768,
+        0.0
+      ],
+      [
+        27.714,
+        25.563,
+        0.0
+      ],
+      [
+        25.75,
+        27.768,
+        0.0
+      ],
+      [
+        24.792,
+        25.136,
+        0.0
+      ],
+      [
+        27.714,
+        25.563,
+        0.0
+      ]
+    ],
+    [
+      [
+        29.436,
+        12.166,
+        4.0
+      ],
+      [
+        30.804,
+        15.925,
+        4.0
+      ],
+      [
+        32.172,
+        19.683,
+        4.0
+      ]
+    ],
+    [
+      [
+        30.804,
+        15.925,
+        4.0
+      ],
+      [
+        34.563,
+        14.557,
+        4.0
+      ]
+    ],
+    [
+      [
+        39.69,
+        16.947,
+        4.0
+      ],
+      [
+        41.178,
+        20.45,
+        4.0
+      ],
+      [
+        44.817,
+        19.338,
+        4.0
+      ],
+      [
+        41.178,
+        20.45,
+        4.0
+      ]
+    ],
+    [
+      [
+        32.172,
+        19.683,
+        4.0
+      ],
+      [
+        33.54,
+        23.442,
+        4.0
+      ],
+      [
+        34.909,
+        27.201,
+        4.0
+      ]
+    ],
+    [
+      [
+        34.909,
+        27.201,
+        4.0
+      ],
+      [
+        36.277,
+        30.96,
+        4.0
+      ],
+      [
+        37.645,
+        34.719,
+        4.0
+      ]
+    ],
+    [
+      [
+        36.277,
+        30.96,
+        4.0
+      ],
+      [
+        40.035,
+        29.592,
+        4.0
+      ]
+    ],
+    [
+      [
+        40.035,
+        29.592,
+        4.0
+      ],
+      [
+        43.794,
+        28.224,
+        4.0
+      ],
+      [
+        45.486,
+        27.608,
+        4.0
+      ]
+    ],
+    [
+      [
+        37.645,
+        34.719,
+        4.0
+      ],
+      [
+        38.671,
+        37.538,
+        4.0
+      ],
+      [
+        39.321,
+        39.323,
+        4.0
+      ],
+      [
+        36.314,
+        40.417,
+        4.0
+      ],
+      [
+        39.321,
+        39.323,
+        4.0
+      ],
+      [
+        38.671,
+        37.538,
+        4.0
+      ]
+    ],
+    [
+      [
+        39.321,
+        39.323,
+        4.0
+      ],
+      [
+        42.328,
+        38.229,
+        4.0
+      ]
+    ],
+    [
+      [
+        1.879,
+        -0.684,
+        0.0
+      ],
+      [
+        22.083,
+        -8.037,
+        0.0
+      ],
+      [
+        24.819,
+        -0.52,
+        0.0
+      ],
+      [
+        26.7,
+        4.648,
+        0.0
+      ],
+      [
+        24.819,
+        -0.52,
+        0.0
+      ],
+      [
+        22.083,
+        -8.037,
+        0.0
+      ]
+    ],
+    [
+      [
+        1.879,
+        -0.684,
+        0.0
+      ],
+      [
+        8.72,
+        18.11,
+        0.0
+      ],
+      [
+        16.073,
+        38.313,
+        0.0
+      ],
+      [
+        23.591,
+        35.577,
+        0.0
+      ],
+      [
+        25.0,
+        35.064,
+        0.0
+      ],
+      [
+        23.591,
+        35.577,
+        0.0
+      ],
+      [
+        16.073,
+        38.313,
+        0.0
+      ],
+      [
+        8.72,
+        18.11,
+        0.0
+      ]
+    ],
+    [
+      [
+        44.817,
+        19.338,
+        0.0
+      ],
+      [
+        46.696,
+        18.654,
+        0.0
+      ]
+    ],
+    [
+      [
+        44.817,
+        19.338,
+        4.0
+      ],
+      [
+        46.696,
+        18.654,
+        4.0
+      ]
+    ],
+    [
+      [
+        44.817,
+        19.338,
+        32.0
+      ],
+      [
+        46.696,
+        18.654,
+        32.0
+      ]
+    ],
+    [
+      [
+        46.696,
+        18.654,
+        0.0
+      ],
+      [
+        46.696,
+        18.654,
+        4.0
+      ]
+    ],
+    [
+      [
+        46.696,
+        18.654,
+        4.0
+      ],
+      [
+        46.696,
+        18.654,
+        32.0
+      ]
+    ],
+    [
+      [
+        88.189,
+        -51.253,
+        3.6
+      ],
+      [
+        91.948,
+        -52.621,
+        3.6
+      ],
+      [
+        95.706,
+        -53.989,
+        3.6
+      ]
+    ],
+    [
+      [
+        95.706,
+        -53.989,
+        3.6
+      ],
+      [
+        98.901,
+        -55.152,
+        3.6
+      ],
+      [
+        98.901,
+        -55.152,
+        7.6
+      ],
+      [
+        95.706,
+        -53.989,
+        7.6
+      ],
+      [
+        98.901,
+        -55.152,
+        7.6
+      ],
+      [
+        98.901,
+        -55.152,
+        3.6
+      ]
+    ],
+    [
+      [
+        95.706,
+        -53.989,
+        7.6
+      ],
+      [
+        93.639,
+        -53.237,
+        7.6
+      ],
+      [
+        91.981,
+        -56.039,
+        7.6
+      ],
+      [
+        89.162,
+        -55.013,
+        7.6
+      ],
+      [
+        91.351,
+        -48.999,
+        7.6
+      ],
+      [
+        94.17,
+        -50.025,
+        7.6
+      ],
+      [
+        93.639,
+        -53.237,
+        7.6
+      ],
+      [
+        94.17,
+        -50.025,
+        7.6
+      ],
+      [
+        91.351,
+        -48.999,
+        7.6
+      ],
+      [
+        89.162,
+        -55.013,
+        7.6
+      ],
+      [
+        91.981,
+        -56.039,
+        7.6
+      ],
+      [
+        93.639,
+        -53.237,
+        7.6
+      ]
+    ],
+    [
+      [
+        84.054,
+        -49.748,
+        3.6
+      ],
+      [
+        86.685,
+        -50.706,
+        3.6
+      ],
+      [
+        88.189,
+        -51.253,
+        3.6
+      ]
+    ],
+    [
+      [
+        95.706,
+        -53.989,
+        3.6
+      ],
+      [
+        98.901,
+        -55.152,
+        3.6
+      ]
+    ],
+    [
+      [
+        95.706,
+        -53.989,
+        7.6
+      ],
+      [
+        98.901,
+        -55.152,
+        7.6
+      ]
+    ],
+    [
+      [
+        98.901,
+        -55.152,
+        3.6
+      ],
+      [
+        98.901,
+        -55.152,
+        7.6
+      ]
+    ],
+    [
+      [
+        -83.532,
+        22.528,
+        0.1
+      ],
+      [
+        -69.537,
+        25.309,
+        0.1
+      ],
+      [
+        -58.079,
+        29.014,
+        0.1
+      ],
+      [
+        -39.467,
+        14.365,
+        0.1
+      ],
+      [
+        -18.794,
+        6.84,
+        0.08
+      ],
+      [
+        1.879,
+        -0.684,
+        0.0
+      ],
+      [
+        20.673,
+        -7.524,
+        0.1
+      ],
+      [
+        22.083,
+        -8.037,
+        0.0
+      ],
+      [
+        20.673,
+        -7.524,
+        0.1
+      ],
+      [
+        1.879,
+        -0.684,
+        0.0
+      ],
+      [
+        -18.794,
+        6.84,
+        0.08
+      ],
+      [
+        -39.467,
+        14.365,
+        0.1
+      ],
+      [
+        -58.079,
+        29.014,
+        0.1
+      ],
+      [
+        -69.537,
+        25.309,
+        0.1
+      ]
+    ],
+    [
+      [
+        -18.794,
+        6.84,
+        0.08
+      ],
+      [
+        -37.947,
+        -45.782,
+        0.0
+      ],
+      [
+        52.264,
+        -78.616,
+        0.0
+      ],
+      [
+        65.944,
+        -41.029,
+        0.0
+      ],
+      [
+        73.462,
+        -43.765,
+        1.8
+      ],
+      [
+        84.054,
+        -49.748,
+        3.6
+      ],
+      [
+        84.054,
+        -49.748,
+        3.6
+      ],
+      [
+        84.738,
+        -47.869,
+        3.6
+      ],
+      [
+        95.683,
+        -17.799,
+        3.6
+      ],
+      [
+        84.407,
+        -13.695,
+        1.8
+      ],
+      [
+        76.889,
+        -10.958,
+        0.0
+      ],
+      [
+        93.306,
+        34.147,
+        0.0
+      ],
+      [
+        3.095,
+        66.981,
+        0.0
+      ],
+      [
+        -4.6,
+        45.838,
+        0.0
+      ],
+      [
+        1.879,
+        -0.684,
+        0.0
+      ],
+      [
+        -4.6,
+        45.838,
+        0.0
+      ],
+      [
+        -18.794,
+        6.84,
+        0.08
+      ]
+    ],
+    [
+      [
+        -124.039,
+        45.147,
+        0.08
+      ],
+      [
+        -119.341,
+        43.437,
+        0.08
+      ]
+    ],
+    [
+      [
+        -119.341,
+        43.437,
+        0.08
+      ],
+      [
+        -114.642,
+        41.726,
+        0.08
+      ]
+    ],
+    [
+      [
+        -114.642,
+        41.726,
+        0.08
+      ],
+      [
+        -109.944,
+        40.016,
+        0.08
+      ]
+    ],
+    [
+      [
+        -109.944,
+        40.016,
+        0.08
+      ],
+      [
+        -105.246,
+        38.306,
+        0.08
+      ]
+    ],
+    [
+      [
+        -105.246,
+        38.306,
+        0.08
+      ],
+      [
+        -100.547,
+        36.596,
+        0.08
+      ]
+    ],
+    [
+      [
+        -100.547,
+        36.596,
+        0.08
+      ],
+      [
+        -95.849,
+        34.886,
+        0.08
+      ]
+    ],
+    [
+      [
+        -95.849,
+        34.886,
+        0.08
+      ],
+      [
+        -91.15,
+        33.176,
+        0.08
+      ]
+    ],
+    [
+      [
+        -91.15,
+        33.176,
+        0.08
+      ],
+      [
+        -86.452,
+        31.466,
+        0.08
+      ]
+    ],
+    [
+      [
+        -86.452,
+        31.466,
+        0.08
+      ],
+      [
+        -81.753,
+        29.756,
+        0.08
+      ]
+    ],
+    [
+      [
+        -81.753,
+        29.756,
+        0.08
+      ],
+      [
+        -77.055,
+        28.046,
+        0.08
+      ]
+    ],
+    [
+      [
+        -77.055,
+        28.046,
+        0.08
+      ],
+      [
+        -72.356,
+        26.336,
+        0.08
+      ]
+    ],
+    [
+      [
+        -72.356,
+        26.336,
+        0.08
+      ],
+      [
+        -67.658,
+        24.625,
+        0.08
+      ]
+    ],
+    [
+      [
+        -67.658,
+        24.625,
+        0.08
+      ],
+      [
+        -62.959,
+        22.915,
+        0.08
+      ]
+    ],
+    [
+      [
+        -62.959,
+        22.915,
+        0.08
+      ],
+      [
+        -58.261,
+        21.205,
+        0.08
+      ]
+    ],
+    [
+      [
+        -58.261,
+        21.205,
+        0.08
+      ],
+      [
+        -53.562,
+        19.495,
+        0.08
+      ]
+    ],
+    [
+      [
+        -53.562,
+        19.495,
+        0.08
+      ],
+      [
+        -48.864,
+        17.785,
+        0.08
+      ]
+    ],
+    [
+      [
+        -48.864,
+        17.785,
+        0.08
+      ],
+      [
+        -44.166,
+        16.075,
+        0.08
+      ]
+    ],
+    [
+      [
+        -44.166,
+        16.075,
+        0.08
+      ],
+      [
+        -39.467,
+        14.365,
+        0.08
+      ]
+    ],
+    [
+      [
+        -39.467,
+        14.365,
+        0.08
+      ],
+      [
+        -34.769,
+        12.655,
+        0.08
+      ]
+    ],
+    [
+      [
+        -34.769,
+        12.655,
+        0.08
+      ],
+      [
+        -30.07,
+        10.945,
+        0.08
+      ]
+    ],
+    [
+      [
+        -30.07,
+        10.945,
+        0.08
+      ],
+      [
+        -25.372,
+        9.235,
+        0.08
+      ]
+    ],
+    [
+      [
+        -25.372,
+        9.235,
+        0.08
+      ],
+      [
+        -20.673,
+        7.524,
+        0.08
+      ]
+    ],
+    [
+      [
+        -20.673,
+        7.524,
+        0.08
+      ],
+      [
+        -18.794,
+        6.84,
+        0.08
+      ]
+    ],
+    [
+      [
+        -124.039,
+        45.147,
+        0.08
+      ],
+      [
+        -142.509,
+        -5.597,
+        0.08
+      ]
+    ],
+    [
+      [
+        -124.039,
+        45.147,
+        0.08
+      ],
+      [
+        -111.727,
+        78.976,
+        0.08
+      ]
+    ],
+    [
+      [
+        -119.341,
+        43.437,
+        0.08
+      ],
+      [
+        -137.81,
+        -7.307,
+        0.08
+      ]
+    ],
+    [
+      [
+        -119.341,
+        43.437,
+        0.08
+      ],
+      [
+        -107.028,
+        77.265,
+        0.08
+      ]
+    ],
+    [
+      [
+        -114.642,
+        41.726,
+        0.08
+      ],
+      [
+        -133.112,
+        -9.017,
+        0.08
+      ]
+    ],
+    [
+      [
+        -114.642,
+        41.726,
+        0.08
+      ],
+      [
+        -102.33,
+        75.555,
+        0.08
+      ]
+    ],
+    [
+      [
+        -109.944,
+        40.016,
+        0.08
+      ],
+      [
+        -128.413,
+        -10.727,
+        0.08
+      ]
+    ],
+    [
+      [
+        -109.944,
+        40.016,
+        0.08
+      ],
+      [
+        -97.631,
+        73.845,
+        0.08
+      ]
+    ],
+    [
+      [
+        -105.246,
+        38.306,
+        0.08
+      ],
+      [
+        -123.715,
+        -12.437,
+        0.08
+      ]
+    ],
+    [
+      [
+        -105.246,
+        38.306,
+        0.08
+      ],
+      [
+        -92.933,
+        72.135,
+        0.08
+      ]
+    ],
+    [
+      [
+        -100.547,
+        36.596,
+        0.08
+      ],
+      [
+        -119.016,
+        -14.147,
+        0.08
+      ]
+    ],
+    [
+      [
+        -100.547,
+        36.596,
+        0.08
+      ],
+      [
+        -88.234,
+        70.425,
+        0.08
+      ]
+    ],
+    [
+      [
+        -95.849,
+        34.886,
+        0.08
+      ],
+      [
+        -114.318,
+        -15.857,
+        0.08
+      ]
+    ],
+    [
+      [
+        -95.849,
+        34.886,
+        0.08
+      ],
+      [
+        -83.536,
+        68.715,
+        0.08
+      ]
+    ],
+    [
+      [
+        -91.15,
+        33.176,
+        0.08
+      ],
+      [
+        -109.619,
+        -17.567,
+        0.08
+      ]
+    ],
+    [
+      [
+        -91.15,
+        33.176,
+        0.08
+      ],
+      [
+        -78.837,
+        67.005,
+        0.08
+      ]
+    ],
+    [
+      [
+        -86.452,
+        31.466,
+        0.08
+      ],
+      [
+        -104.921,
+        -19.278,
+        0.08
+      ]
+    ],
+    [
+      [
+        -86.452,
+        31.466,
+        0.08
+      ],
+      [
+        -74.139,
+        65.295,
+        0.08
+      ]
+    ],
+    [
+      [
+        -81.753,
+        29.756,
+        0.08
+      ],
+      [
+        -100.222,
+        -20.988,
+        0.08
+      ]
+    ],
+    [
+      [
+        -81.753,
+        29.756,
+        0.08
+      ],
+      [
+        -69.441,
+        63.585,
+        0.08
+      ]
+    ],
+    [
+      [
+        -77.055,
+        28.046,
+        0.08
+      ],
+      [
+        -95.524,
+        -22.698,
+        0.08
+      ]
+    ],
+    [
+      [
+        -77.055,
+        28.046,
+        0.08
+      ],
+      [
+        -64.742,
+        61.875,
+        0.08
+      ]
+    ],
+    [
+      [
+        -72.356,
+        26.336,
+        0.08
+      ],
+      [
+        -90.825,
+        -24.408,
+        0.08
+      ]
+    ],
+    [
+      [
+        -72.356,
+        26.336,
+        0.08
+      ],
+      [
+        -60.044,
+        60.164,
+        0.08
+      ]
+    ],
+    [
+      [
+        -67.658,
+        24.625,
+        0.08
+      ],
+      [
+        -86.127,
+        -26.118,
+        0.08
+      ]
+    ],
+    [
+      [
+        -67.658,
+        24.625,
+        0.08
+      ],
+      [
+        -55.345,
+        58.454,
+        0.08
+      ]
+    ],
+    [
+      [
+        -62.959,
+        22.915,
+        0.08
+      ],
+      [
+        -81.428,
+        -27.828,
+        0.08
+      ]
+    ],
+    [
+      [
+        -62.959,
+        22.915,
+        0.08
+      ],
+      [
+        -50.647,
+        56.744,
+        0.08
+      ]
+    ],
+    [
+      [
+        -58.261,
+        21.205,
+        0.08
+      ],
+      [
+        -76.73,
+        -29.538,
+        0.08
+      ]
+    ],
+    [
+      [
+        -58.261,
+        21.205,
+        0.08
+      ],
+      [
+        -45.948,
+        55.034,
+        0.08
+      ]
+    ],
+    [
+      [
+        -53.562,
+        19.495,
+        0.08
+      ],
+      [
+        -72.032,
+        -31.248,
+        0.08
+      ]
+    ],
+    [
+      [
+        -53.562,
+        19.495,
+        0.08
+      ],
+      [
+        -41.25,
+        53.324,
+        0.08
+      ]
+    ],
+    [
+      [
+        -48.864,
+        17.785,
+        0.08
+      ],
+      [
+        -67.333,
+        -32.958,
+        0.08
+      ]
+    ],
+    [
+      [
+        -48.864,
+        17.785,
+        0.08
+      ],
+      [
+        -36.551,
+        51.614,
+        0.08
+      ]
+    ],
+    [
+      [
+        -44.166,
+        16.075,
+        0.08
+      ],
+      [
+        -62.635,
+        -34.668,
+        0.08
+      ]
+    ],
+    [
+      [
+        -44.166,
+        16.075,
+        0.08
+      ],
+      [
+        -31.853,
+        49.904,
+        0.08
+      ]
+    ],
+    [
+      [
+        -39.467,
+        14.365,
+        0.08
+      ],
+      [
+        -57.936,
+        -36.379,
+        0.08
+      ]
+    ],
+    [
+      [
+        -39.467,
+        14.365,
+        0.08
+      ],
+      [
+        -27.154,
+        48.194,
+        0.08
+      ]
+    ],
+    [
+      [
+        -34.769,
+        12.655,
+        0.08
+      ],
+      [
+        -53.238,
+        -38.089,
+        0.08
+      ]
+    ],
+    [
+      [
+        -34.769,
+        12.655,
+        0.08
+      ],
+      [
+        -22.456,
+        46.484,
+        0.08
+      ]
+    ],
+    [
+      [
+        -30.07,
+        10.945,
+        0.08
+      ],
+      [
+        -48.539,
+        -39.799,
+        0.08
+      ]
+    ],
+    [
+      [
+        -30.07,
+        10.945,
+        0.08
+      ],
+      [
+        -17.757,
+        44.774,
+        0.08
+      ]
+    ],
+    [
+      [
+        -25.372,
+        9.235,
+        0.08
+      ],
+      [
+        -43.841,
+        -41.509,
+        0.08
+      ]
+    ],
+    [
+      [
+        -25.372,
+        9.235,
+        0.08
+      ],
+      [
+        -13.059,
+        43.063,
+        0.08
+      ]
+    ],
+    [
+      [
+        -20.673,
+        7.524,
+        0.08
+      ],
+      [
+        -39.142,
+        -43.219,
+        0.08
+      ]
+    ],
+    [
+      [
+        -20.673,
+        7.524,
+        0.08
+      ],
+      [
+        -8.361,
+        41.353,
+        0.08
+      ]
+    ],
+    [
+      [
+        -18.794,
+        6.84,
+        0.08
+      ],
+      [
+        -37.263,
+        -43.903,
+        0.08
+      ]
+    ],
+    [
+      [
+        -18.794,
+        6.84,
+        0.08
+      ],
+      [
+        -6.481,
+        40.669,
+        0.08
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "int_fort_garrison_00",
+      "closed": false,
+      "points": [
+        [
+          25.0,
+          35.064,
+          0.0
+        ],
+        [
+          28.759,
+          33.696,
+          0.0
+        ],
+        [
+          32.518,
+          32.328,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_01",
+      "closed": false,
+      "points": [
+        [
+          44.817,
+          19.338,
+          0.0
+        ],
+        [
+          46.696,
+          18.654,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_02",
+      "closed": false,
+      "points": [
+        [
+          39.69,
+          16.947,
+          0.0
+        ],
+        [
+          39.006,
+          15.068,
+          0.0
+        ],
+        [
+          34.563,
+          14.557,
+          0.0
+        ],
+        [
+          39.006,
+          15.068,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_03",
+      "closed": false,
+      "points": [
+        [
+          39.006,
+          15.068,
+          0.0
+        ],
+        [
+          41.331,
+          13.796,
+          0.0
+        ],
+        [
+          39.888,
+          9.83,
+          2.0
+        ],
+        [
+          34.964,
+          11.623,
+          4.0
+        ],
+        [
+          35.86,
+          14.085,
+          4.0
+        ],
+        [
+          34.563,
+          14.557,
+          4.0
+        ],
+        [
+          35.86,
+          14.085,
+          4.0
+        ],
+        [
+          34.964,
+          11.623,
+          4.0
+        ],
+        [
+          39.888,
+          9.83,
+          2.0
+        ],
+        [
+          41.331,
+          13.796,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_04",
+      "closed": false,
+      "points": [
+        [
+          35.86,
+          14.085,
+          4.0
+        ],
+        [
+          36.887,
+          16.265,
+          4.0
+        ],
+        [
+          39.143,
+          15.444,
+          4.0
+        ],
+        [
+          39.69,
+          16.947,
+          4.0
+        ],
+        [
+          39.143,
+          15.444,
+          4.0
+        ],
+        [
+          36.887,
+          16.265,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_05",
+      "closed": false,
+      "points": [
+        [
+          29.436,
+          12.166,
+          0.0
+        ],
+        [
+          30.804,
+          15.925,
+          0.0
+        ],
+        [
+          32.172,
+          19.683,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_06",
+      "closed": false,
+      "points": [
+        [
+          30.804,
+          15.925,
+          0.0
+        ],
+        [
+          34.563,
+          14.557,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_07",
+      "closed": false,
+      "points": [
+        [
+          26.7,
+          4.648,
+          0.0
+        ],
+        [
+          28.068,
+          8.407,
+          0.0
+        ],
+        [
+          29.436,
+          12.166,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_08",
+      "closed": false,
+      "points": [
+        [
+          22.43,
+          10.459,
+          4.0
+        ],
+        [
+          28.205,
+          8.783,
+          4.0
+        ],
+        [
+          33.706,
+          6.355,
+          4.0
+        ],
+        [
+          28.205,
+          8.783,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_09",
+      "closed": false,
+      "points": [
+        [
+          28.205,
+          8.783,
+          4.0
+        ],
+        [
+          29.436,
+          12.166,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_10",
+      "closed": false,
+      "points": [
+        [
+          44.817,
+          19.338,
+          4.0
+        ],
+        [
+          46.696,
+          18.654,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_11",
+      "closed": false,
+      "points": [
+        [
+          46.696,
+          18.654,
+          32.0
+        ],
+        [
+          44.817,
+          19.338,
+          32.0
+        ],
+        [
+          44.065,
+          19.612,
+          32.0
+        ],
+        [
+          44.083,
+          22.585,
+          32.0
+        ],
+        [
+          44.955,
+          24.396,
+          32.0
+        ],
+        [
+          48.526,
+          23.096,
+          32.0
+        ],
+        [
+          44.955,
+          24.396,
+          32.0
+        ],
+        [
+          44.083,
+          22.585,
+          32.0
+        ],
+        [
+          44.065,
+          19.612,
+          32.0
+        ],
+        [
+          44.817,
+          19.338,
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_12",
+      "closed": false,
+      "points": [
+        [
+          44.065,
+          19.612,
+          32.0
+        ],
+        [
+          42.168,
+          17.322,
+          32.0
+        ],
+        [
+          41.672,
+          15.375,
+          32.0
+        ],
+        [
+          45.242,
+          14.075,
+          32.0
+        ],
+        [
+          41.672,
+          15.375,
+          32.0
+        ],
+        [
+          42.168,
+          17.322,
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_13",
+      "closed": false,
+      "points": [
+        [
+          44.083,
+          22.585,
+          32.0
+        ],
+        [
+          40.87,
+          20.774,
+          32.0
+        ],
+        [
+          42.168,
+          17.322,
+          32.0
+        ],
+        [
+          40.87,
+          20.774,
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_14",
+      "closed": false,
+      "points": [
+        [
+          40.035,
+          29.592,
+          0.0
+        ],
+        [
+          36.277,
+          30.96,
+          0.0
+        ],
+        [
+          32.518,
+          32.328,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_15",
+      "closed": false,
+      "points": [
+        [
+          36.277,
+          30.96,
+          0.0
+        ],
+        [
+          37.645,
+          34.719,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_16",
+      "closed": false,
+      "points": [
+        [
+          37.645,
+          34.719,
+          0.0
+        ],
+        [
+          38.602,
+          37.35,
+          0.0
+        ],
+        [
+          35.92,
+          38.752,
+          0.0
+        ],
+        [
+          38.602,
+          37.35,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_17",
+      "closed": false,
+      "points": [
+        [
+          38.602,
+          37.35,
+          0.0
+        ],
+        [
+          41.558,
+          36.699,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_18",
+      "closed": false,
+      "points": [
+        [
+          40.035,
+          29.592,
+          0.0
+        ],
+        [
+          43.794,
+          28.224,
+          0.0
+        ],
+        [
+          47.553,
+          26.856,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_19",
+      "closed": false,
+      "points": [
+        [
+          43.794,
+          28.224,
+          0.0
+        ],
+        [
+          42.426,
+          24.465,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_20",
+      "closed": false,
+      "points": [
+        [
+          47.553,
+          26.856,
+          0.0
+        ],
+        [
+          50.184,
+          25.898,
+          0.0
+        ],
+        [
+          51.671,
+          27.059,
+          0.0
+        ],
+        [
+          50.184,
+          25.898,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_21",
+      "closed": false,
+      "points": [
+        [
+          50.184,
+          25.898,
+          0.0
+        ],
+        [
+          50.508,
+          23.864,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_22",
+      "closed": false,
+      "points": [
+        [
+          39.69,
+          16.947,
+          0.0
+        ],
+        [
+          41.058,
+          20.706,
+          0.0
+        ],
+        [
+          42.426,
+          24.465,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_23",
+      "closed": false,
+      "points": [
+        [
+          41.058,
+          20.706,
+          0.0
+        ],
+        [
+          44.817,
+          19.338,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_24",
+      "closed": false,
+      "points": [
+        [
+          29.782,
+          24.81,
+          0.0
+        ],
+        [
+          33.284,
+          23.323,
+          0.0
+        ],
+        [
+          32.172,
+          19.683,
+          0.0
+        ],
+        [
+          33.284,
+          23.323,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_25",
+      "closed": false,
+      "points": [
+        [
+          29.782,
+          24.81,
+          0.0
+        ],
+        [
+          27.714,
+          25.563,
+          0.0
+        ],
+        [
+          24.792,
+          25.136,
+          0.0
+        ],
+        [
+          25.75,
+          27.768,
+          0.0
+        ],
+        [
+          27.714,
+          25.563,
+          0.0
+        ],
+        [
+          25.75,
+          27.768,
+          0.0
+        ],
+        [
+          24.792,
+          25.136,
+          0.0
+        ],
+        [
+          27.714,
+          25.563,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_26",
+      "closed": false,
+      "points": [
+        [
+          29.436,
+          12.166,
+          4.0
+        ],
+        [
+          30.804,
+          15.925,
+          4.0
+        ],
+        [
+          32.172,
+          19.683,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_27",
+      "closed": false,
+      "points": [
+        [
+          30.804,
+          15.925,
+          4.0
+        ],
+        [
+          34.563,
+          14.557,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_28",
+      "closed": false,
+      "points": [
+        [
+          39.69,
+          16.947,
+          4.0
+        ],
+        [
+          41.178,
+          20.45,
+          4.0
+        ],
+        [
+          44.817,
+          19.338,
+          4.0
+        ],
+        [
+          41.178,
+          20.45,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_29",
+      "closed": false,
+      "points": [
+        [
+          32.172,
+          19.683,
+          4.0
+        ],
+        [
+          33.54,
+          23.442,
+          4.0
+        ],
+        [
+          34.909,
+          27.201,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_30",
+      "closed": false,
+      "points": [
+        [
+          34.909,
+          27.201,
+          4.0
+        ],
+        [
+          36.277,
+          30.96,
+          4.0
+        ],
+        [
+          37.645,
+          34.719,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_31",
+      "closed": false,
+      "points": [
+        [
+          36.277,
+          30.96,
+          4.0
+        ],
+        [
+          40.035,
+          29.592,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_32",
+      "closed": false,
+      "points": [
+        [
+          40.035,
+          29.592,
+          4.0
+        ],
+        [
+          43.794,
+          28.224,
+          4.0
+        ],
+        [
+          45.486,
+          27.608,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_33",
+      "closed": false,
+      "points": [
+        [
+          37.645,
+          34.719,
+          4.0
+        ],
+        [
+          38.671,
+          37.538,
+          4.0
+        ],
+        [
+          39.321,
+          39.323,
+          4.0
+        ],
+        [
+          36.314,
+          40.417,
+          4.0
+        ],
+        [
+          39.321,
+          39.323,
+          4.0
+        ],
+        [
+          38.671,
+          37.538,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_34",
+      "closed": false,
+      "points": [
+        [
+          39.321,
+          39.323,
+          4.0
+        ],
+        [
+          42.328,
+          38.229,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_35",
+      "closed": false,
+      "points": [
+        [
+          1.879,
+          -0.684,
+          0.0
+        ],
+        [
+          22.083,
+          -8.037,
+          0.0
+        ],
+        [
+          24.819,
+          -0.52,
+          0.0
+        ],
+        [
+          26.7,
+          4.648,
+          0.0
+        ],
+        [
+          24.819,
+          -0.52,
+          0.0
+        ],
+        [
+          22.083,
+          -8.037,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_36",
+      "closed": false,
+      "points": [
+        [
+          1.879,
+          -0.684,
+          0.0
+        ],
+        [
+          8.72,
+          18.11,
+          0.0
+        ],
+        [
+          16.073,
+          38.313,
+          0.0
+        ],
+        [
+          23.591,
+          35.577,
+          0.0
+        ],
+        [
+          25.0,
+          35.064,
+          0.0
+        ],
+        [
+          23.591,
+          35.577,
+          0.0
+        ],
+        [
+          16.073,
+          38.313,
+          0.0
+        ],
+        [
+          8.72,
+          18.11,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_37",
+      "closed": false,
+      "points": [
+        [
+          44.817,
+          19.338,
+          0.0
+        ],
+        [
+          46.696,
+          18.654,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_38",
+      "closed": false,
+      "points": [
+        [
+          44.817,
+          19.338,
+          4.0
+        ],
+        [
+          46.696,
+          18.654,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_39",
+      "closed": false,
+      "points": [
+        [
+          44.817,
+          19.338,
+          32.0
+        ],
+        [
+          46.696,
+          18.654,
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_40",
+      "closed": false,
+      "points": [
+        [
+          46.696,
+          18.654,
+          0.0
+        ],
+        [
+          46.696,
+          18.654,
+          4.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_garrison_41",
+      "closed": false,
+      "points": [
+        [
+          46.696,
+          18.654,
+          4.0
+        ],
+        [
+          46.696,
+          18.654,
+          32.0
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_00",
+      "closed": false,
+      "points": [
+        [
+          88.189,
+          -51.253,
+          3.6
+        ],
+        [
+          91.948,
+          -52.621,
+          3.6
+        ],
+        [
+          95.706,
+          -53.989,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_01",
+      "closed": false,
+      "points": [
+        [
+          95.706,
+          -53.989,
+          3.6
+        ],
+        [
+          98.901,
+          -55.152,
+          3.6
+        ],
+        [
+          98.901,
+          -55.152,
+          7.6
+        ],
+        [
+          95.706,
+          -53.989,
+          7.6
+        ],
+        [
+          98.901,
+          -55.152,
+          7.6
+        ],
+        [
+          98.901,
+          -55.152,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_02",
+      "closed": false,
+      "points": [
+        [
+          95.706,
+          -53.989,
+          7.6
+        ],
+        [
+          93.639,
+          -53.237,
+          7.6
+        ],
+        [
+          91.981,
+          -56.039,
+          7.6
+        ],
+        [
+          89.162,
+          -55.013,
+          7.6
+        ],
+        [
+          91.351,
+          -48.999,
+          7.6
+        ],
+        [
+          94.17,
+          -50.025,
+          7.6
+        ],
+        [
+          93.639,
+          -53.237,
+          7.6
+        ],
+        [
+          94.17,
+          -50.025,
+          7.6
+        ],
+        [
+          91.351,
+          -48.999,
+          7.6
+        ],
+        [
+          89.162,
+          -55.013,
+          7.6
+        ],
+        [
+          91.981,
+          -56.039,
+          7.6
+        ],
+        [
+          93.639,
+          -53.237,
+          7.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_03",
+      "closed": false,
+      "points": [
+        [
+          84.054,
+          -49.748,
+          3.6
+        ],
+        [
+          86.685,
+          -50.706,
+          3.6
+        ],
+        [
+          88.189,
+          -51.253,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_04",
+      "closed": false,
+      "points": [
+        [
+          95.706,
+          -53.989,
+          3.6
+        ],
+        [
+          98.901,
+          -55.152,
+          3.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_05",
+      "closed": false,
+      "points": [
+        [
+          95.706,
+          -53.989,
+          7.6
+        ],
+        [
+          98.901,
+          -55.152,
+          7.6
+        ]
+      ]
+    },
+    {
+      "name": "int_fort_bunker_06",
+      "closed": false,
+      "points": [
+        [
+          98.901,
+          -55.152,
+          3.6
+        ],
+        [
+          98.901,
+          -55.152,
+          7.6
+        ]
+      ]
+    },
+    {
+      "name": "carrier_deck_to_armory",
+      "closed": false,
+      "points": [
+        [
+          -83.532,
+          22.528,
+          0.1
+        ],
+        [
+          -69.537,
+          25.309,
+          0.1
+        ],
+        [
+          -58.079,
+          29.014,
+          0.1
+        ],
+        [
+          -39.467,
+          14.365,
+          0.1
+        ],
+        [
+          -18.794,
+          6.84,
+          0.08
+        ],
+        [
+          1.879,
+          -0.684,
+          0.0
+        ],
+        [
+          20.673,
+          -7.524,
+          0.1
+        ],
+        [
+          22.083,
+          -8.037,
+          0.0
+        ],
+        [
+          20.673,
+          -7.524,
+          0.1
+        ],
+        [
+          1.879,
+          -0.684,
+          0.0
+        ],
+        [
+          -18.794,
+          6.84,
+          0.08
+        ],
+        [
+          -39.467,
+          14.365,
+          0.1
+        ],
+        [
+          -58.079,
+          29.014,
+          0.1
+        ],
+        [
+          -69.537,
+          25.309,
+          0.1
+        ]
+      ]
+    },
+    {
+      "name": "garrison_ring_to_upper_terrace",
+      "closed": false,
+      "points": [
+        [
+          -18.794,
+          6.84,
+          0.08
+        ],
+        [
+          -37.947,
+          -45.782,
+          0.0
+        ],
+        [
+          52.264,
+          -78.616,
+          0.0
+        ],
+        [
+          65.944,
+          -41.029,
+          0.0
+        ],
+        [
+          73.462,
+          -43.765,
+          1.8
+        ],
+        [
+          84.054,
+          -49.748,
+          3.6
+        ],
+        [
+          84.054,
+          -49.748,
+          3.6
+        ],
+        [
+          84.738,
+          -47.869,
+          3.6
+        ],
+        [
+          95.683,
+          -17.799,
+          3.6
+        ],
+        [
+          84.407,
+          -13.695,
+          1.8
+        ],
+        [
+          76.889,
+          -10.958,
+          0.0
+        ],
+        [
+          93.306,
+          34.147,
+          0.0
+        ],
+        [
+          3.095,
+          66.981,
+          0.0
+        ],
+        [
+          -4.6,
+          45.838,
+          0.0
+        ],
+        [
+          1.879,
+          -0.684,
+          0.0
+        ],
+        [
+          -4.6,
+          45.838,
+          0.0
+        ],
+        [
+          -18.794,
+          6.84,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_0",
+      "closed": false,
+      "points": [
+        [
+          -124.039,
+          45.147,
+          0.08
+        ],
+        [
+          -119.341,
+          43.437,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_1",
+      "closed": false,
+      "points": [
+        [
+          -119.341,
+          43.437,
+          0.08
+        ],
+        [
+          -114.642,
+          41.726,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_2",
+      "closed": false,
+      "points": [
+        [
+          -114.642,
+          41.726,
+          0.08
+        ],
+        [
+          -109.944,
+          40.016,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_3",
+      "closed": false,
+      "points": [
+        [
+          -109.944,
+          40.016,
+          0.08
+        ],
+        [
+          -105.246,
+          38.306,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_4",
+      "closed": false,
+      "points": [
+        [
+          -105.246,
+          38.306,
+          0.08
+        ],
+        [
+          -100.547,
+          36.596,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_5",
+      "closed": false,
+      "points": [
+        [
+          -100.547,
+          36.596,
+          0.08
+        ],
+        [
+          -95.849,
+          34.886,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_6",
+      "closed": false,
+      "points": [
+        [
+          -95.849,
+          34.886,
+          0.08
+        ],
+        [
+          -91.15,
+          33.176,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_7",
+      "closed": false,
+      "points": [
+        [
+          -91.15,
+          33.176,
+          0.08
+        ],
+        [
+          -86.452,
+          31.466,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_8",
+      "closed": false,
+      "points": [
+        [
+          -86.452,
+          31.466,
+          0.08
+        ],
+        [
+          -81.753,
+          29.756,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_9",
+      "closed": false,
+      "points": [
+        [
+          -81.753,
+          29.756,
+          0.08
+        ],
+        [
+          -77.055,
+          28.046,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_10",
+      "closed": false,
+      "points": [
+        [
+          -77.055,
+          28.046,
+          0.08
+        ],
+        [
+          -72.356,
+          26.336,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_11",
+      "closed": false,
+      "points": [
+        [
+          -72.356,
+          26.336,
+          0.08
+        ],
+        [
+          -67.658,
+          24.625,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_12",
+      "closed": false,
+      "points": [
+        [
+          -67.658,
+          24.625,
+          0.08
+        ],
+        [
+          -62.959,
+          22.915,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_13",
+      "closed": false,
+      "points": [
+        [
+          -62.959,
+          22.915,
+          0.08
+        ],
+        [
+          -58.261,
+          21.205,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_14",
+      "closed": false,
+      "points": [
+        [
+          -58.261,
+          21.205,
+          0.08
+        ],
+        [
+          -53.562,
+          19.495,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_15",
+      "closed": false,
+      "points": [
+        [
+          -53.562,
+          19.495,
+          0.08
+        ],
+        [
+          -48.864,
+          17.785,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_16",
+      "closed": false,
+      "points": [
+        [
+          -48.864,
+          17.785,
+          0.08
+        ],
+        [
+          -44.166,
+          16.075,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_17",
+      "closed": false,
+      "points": [
+        [
+          -44.166,
+          16.075,
+          0.08
+        ],
+        [
+          -39.467,
+          14.365,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_18",
+      "closed": false,
+      "points": [
+        [
+          -39.467,
+          14.365,
+          0.08
+        ],
+        [
+          -34.769,
+          12.655,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_19",
+      "closed": false,
+      "points": [
+        [
+          -34.769,
+          12.655,
+          0.08
+        ],
+        [
+          -30.07,
+          10.945,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_20",
+      "closed": false,
+      "points": [
+        [
+          -30.07,
+          10.945,
+          0.08
+        ],
+        [
+          -25.372,
+          9.235,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_21",
+      "closed": false,
+      "points": [
+        [
+          -25.372,
+          9.235,
+          0.08
+        ],
+        [
+          -20.673,
+          7.524,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_spine_22",
+      "closed": false,
+      "points": [
+        [
+          -20.673,
+          7.524,
+          0.08
+        ],
+        [
+          -18.794,
+          6.84,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_0",
+      "closed": false,
+      "points": [
+        [
+          -124.039,
+          45.147,
+          0.08
+        ],
+        [
+          -142.509,
+          -5.597,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_0",
+      "closed": false,
+      "points": [
+        [
+          -124.039,
+          45.147,
+          0.08
+        ],
+        [
+          -111.727,
+          78.976,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_1",
+      "closed": false,
+      "points": [
+        [
+          -119.341,
+          43.437,
+          0.08
+        ],
+        [
+          -137.81,
+          -7.307,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_1",
+      "closed": false,
+      "points": [
+        [
+          -119.341,
+          43.437,
+          0.08
+        ],
+        [
+          -107.028,
+          77.265,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_2",
+      "closed": false,
+      "points": [
+        [
+          -114.642,
+          41.726,
+          0.08
+        ],
+        [
+          -133.112,
+          -9.017,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_2",
+      "closed": false,
+      "points": [
+        [
+          -114.642,
+          41.726,
+          0.08
+        ],
+        [
+          -102.33,
+          75.555,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_3",
+      "closed": false,
+      "points": [
+        [
+          -109.944,
+          40.016,
+          0.08
+        ],
+        [
+          -128.413,
+          -10.727,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_3",
+      "closed": false,
+      "points": [
+        [
+          -109.944,
+          40.016,
+          0.08
+        ],
+        [
+          -97.631,
+          73.845,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_4",
+      "closed": false,
+      "points": [
+        [
+          -105.246,
+          38.306,
+          0.08
+        ],
+        [
+          -123.715,
+          -12.437,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_4",
+      "closed": false,
+      "points": [
+        [
+          -105.246,
+          38.306,
+          0.08
+        ],
+        [
+          -92.933,
+          72.135,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_5",
+      "closed": false,
+      "points": [
+        [
+          -100.547,
+          36.596,
+          0.08
+        ],
+        [
+          -119.016,
+          -14.147,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_5",
+      "closed": false,
+      "points": [
+        [
+          -100.547,
+          36.596,
+          0.08
+        ],
+        [
+          -88.234,
+          70.425,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_6",
+      "closed": false,
+      "points": [
+        [
+          -95.849,
+          34.886,
+          0.08
+        ],
+        [
+          -114.318,
+          -15.857,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_6",
+      "closed": false,
+      "points": [
+        [
+          -95.849,
+          34.886,
+          0.08
+        ],
+        [
+          -83.536,
+          68.715,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_7",
+      "closed": false,
+      "points": [
+        [
+          -91.15,
+          33.176,
+          0.08
+        ],
+        [
+          -109.619,
+          -17.567,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_7",
+      "closed": false,
+      "points": [
+        [
+          -91.15,
+          33.176,
+          0.08
+        ],
+        [
+          -78.837,
+          67.005,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_8",
+      "closed": false,
+      "points": [
+        [
+          -86.452,
+          31.466,
+          0.08
+        ],
+        [
+          -104.921,
+          -19.278,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_8",
+      "closed": false,
+      "points": [
+        [
+          -86.452,
+          31.466,
+          0.08
+        ],
+        [
+          -74.139,
+          65.295,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_9",
+      "closed": false,
+      "points": [
+        [
+          -81.753,
+          29.756,
+          0.08
+        ],
+        [
+          -100.222,
+          -20.988,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_9",
+      "closed": false,
+      "points": [
+        [
+          -81.753,
+          29.756,
+          0.08
+        ],
+        [
+          -69.441,
+          63.585,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_10",
+      "closed": false,
+      "points": [
+        [
+          -77.055,
+          28.046,
+          0.08
+        ],
+        [
+          -95.524,
+          -22.698,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_10",
+      "closed": false,
+      "points": [
+        [
+          -77.055,
+          28.046,
+          0.08
+        ],
+        [
+          -64.742,
+          61.875,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_11",
+      "closed": false,
+      "points": [
+        [
+          -72.356,
+          26.336,
+          0.08
+        ],
+        [
+          -90.825,
+          -24.408,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_11",
+      "closed": false,
+      "points": [
+        [
+          -72.356,
+          26.336,
+          0.08
+        ],
+        [
+          -60.044,
+          60.164,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_12",
+      "closed": false,
+      "points": [
+        [
+          -67.658,
+          24.625,
+          0.08
+        ],
+        [
+          -86.127,
+          -26.118,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_12",
+      "closed": false,
+      "points": [
+        [
+          -67.658,
+          24.625,
+          0.08
+        ],
+        [
+          -55.345,
+          58.454,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_13",
+      "closed": false,
+      "points": [
+        [
+          -62.959,
+          22.915,
+          0.08
+        ],
+        [
+          -81.428,
+          -27.828,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_13",
+      "closed": false,
+      "points": [
+        [
+          -62.959,
+          22.915,
+          0.08
+        ],
+        [
+          -50.647,
+          56.744,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_14",
+      "closed": false,
+      "points": [
+        [
+          -58.261,
+          21.205,
+          0.08
+        ],
+        [
+          -76.73,
+          -29.538,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_14",
+      "closed": false,
+      "points": [
+        [
+          -58.261,
+          21.205,
+          0.08
+        ],
+        [
+          -45.948,
+          55.034,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_15",
+      "closed": false,
+      "points": [
+        [
+          -53.562,
+          19.495,
+          0.08
+        ],
+        [
+          -72.032,
+          -31.248,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_15",
+      "closed": false,
+      "points": [
+        [
+          -53.562,
+          19.495,
+          0.08
+        ],
+        [
+          -41.25,
+          53.324,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_16",
+      "closed": false,
+      "points": [
+        [
+          -48.864,
+          17.785,
+          0.08
+        ],
+        [
+          -67.333,
+          -32.958,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_16",
+      "closed": false,
+      "points": [
+        [
+          -48.864,
+          17.785,
+          0.08
+        ],
+        [
+          -36.551,
+          51.614,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_17",
+      "closed": false,
+      "points": [
+        [
+          -44.166,
+          16.075,
+          0.08
+        ],
+        [
+          -62.635,
+          -34.668,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_17",
+      "closed": false,
+      "points": [
+        [
+          -44.166,
+          16.075,
+          0.08
+        ],
+        [
+          -31.853,
+          49.904,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_18",
+      "closed": false,
+      "points": [
+        [
+          -39.467,
+          14.365,
+          0.08
+        ],
+        [
+          -57.936,
+          -36.379,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_18",
+      "closed": false,
+      "points": [
+        [
+          -39.467,
+          14.365,
+          0.08
+        ],
+        [
+          -27.154,
+          48.194,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_19",
+      "closed": false,
+      "points": [
+        [
+          -34.769,
+          12.655,
+          0.08
+        ],
+        [
+          -53.238,
+          -38.089,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_19",
+      "closed": false,
+      "points": [
+        [
+          -34.769,
+          12.655,
+          0.08
+        ],
+        [
+          -22.456,
+          46.484,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_20",
+      "closed": false,
+      "points": [
+        [
+          -30.07,
+          10.945,
+          0.08
+        ],
+        [
+          -48.539,
+          -39.799,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_20",
+      "closed": false,
+      "points": [
+        [
+          -30.07,
+          10.945,
+          0.08
+        ],
+        [
+          -17.757,
+          44.774,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_21",
+      "closed": false,
+      "points": [
+        [
+          -25.372,
+          9.235,
+          0.08
+        ],
+        [
+          -43.841,
+          -41.509,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_21",
+      "closed": false,
+      "points": [
+        [
+          -25.372,
+          9.235,
+          0.08
+        ],
+        [
+          -13.059,
+          43.063,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_22",
+      "closed": false,
+      "points": [
+        [
+          -20.673,
+          7.524,
+          0.08
+        ],
+        [
+          -39.142,
+          -43.219,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_22",
+      "closed": false,
+      "points": [
+        [
+          -20.673,
+          7.524,
+          0.08
+        ],
+        [
+          -8.361,
+          41.353,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_s_23",
+      "closed": false,
+      "points": [
+        [
+          -18.794,
+          6.84,
+          0.08
+        ],
+        [
+          -37.263,
+          -43.903,
+          0.08
+        ]
+      ]
+    },
+    {
+      "name": "garrison_flight_apron_clear_n_23",
+      "closed": false,
+      "points": [
+        [
+          -18.794,
+          6.84,
+          0.08
+        ],
+        [
+          -6.481,
+          40.669,
+          0.08
+        ]
+      ]
+    }
+  ],
+  "elevators": [
+    {
+      "shaft_id": "fort_garrison_elev_garrison_control_tower",
+      "domain": "building",
+      "style": "military_armored",
+      "shaft_part_id": "oim_elevator_shaft_modular_4m",
+      "cab_part_id": "oim_elevator_cab_interactive",
+      "cab_ue_static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_elevator_cab_interactive.SM_oim_elevator_cab_interactive",
+      "cab_size_m": [
+        2.9,
+        2.9,
+        3.1
+      ],
+      "speed_mps": 4.5,
+      "stops_z_m": [
+        0.0,
+        4.0,
+        32.0
+      ],
+      "stops": [
+        {
+          "floor_idx": 0,
+          "label": "L1 HANGAR",
+          "z_m": 0.0,
+          "door_facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ],
+          "portal_pos": [
+            44.817,
+            19.338,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "L2 OPS",
+          "z_m": 4.0,
+          "door_facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ],
+          "portal_pos": [
+            44.817,
+            19.338,
+            4.0
+          ]
+        },
+        {
+          "floor_idx": 2,
+          "label": "L5 TOWER HQ",
+          "z_m": 32.0,
+          "door_facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ],
+          "portal_pos": [
+            44.817,
+            19.338,
+            32.0
+          ]
+        }
+      ],
+      "cab_pos": [
+        46.696,
+        18.654,
+        0.0
+      ],
+      "cab_yaw_deg": 250.0,
+      "call_panels": [
+        {
+          "floor_idx": 0,
+          "label": "L1 HANGAR",
+          "pos": [
+            44.273,
+            17.961,
+            1.38
+          ],
+          "facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "L2 OPS",
+          "pos": [
+            44.273,
+            17.961,
+            5.38
+          ],
+          "facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 2,
+          "label": "L5 TOWER HQ",
+          "pos": [
+            44.273,
+            17.961,
+            33.38
+          ],
+          "facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ]
+        }
+      ],
+      "walk_links": [
+        [
+          [
+            44.817,
+            19.338,
+            0.0
+          ],
+          [
+            46.696,
+            18.654,
+            0.0
+          ]
+        ],
+        [
+          [
+            44.817,
+            19.338,
+            4.0
+          ],
+          [
+            46.696,
+            18.654,
+            4.0
+          ]
+        ],
+        [
+          [
+            44.817,
+            19.338,
+            32.0
+          ],
+          [
+            46.696,
+            18.654,
+            32.0
+          ]
+        ],
+        [
+          [
+            46.696,
+            18.654,
+            0.0
+          ],
+          [
+            46.696,
+            18.654,
+            4.0
+          ]
+        ],
+        [
+          [
+            46.696,
+            18.654,
+            4.0
+          ],
+          [
+            46.696,
+            18.654,
+            32.0
+          ]
+        ]
+      ]
+    },
+    {
+      "shaft_id": "fort_bunker_elev_command_bunker_lift",
+      "domain": "building",
+      "style": "military_armored",
+      "shaft_part_id": "oim_lift_shaft_2story_6m",
+      "cab_part_id": "oim_elevator_cab_interactive",
+      "cab_ue_static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_elevator_cab_interactive.SM_oim_elevator_cab_interactive",
+      "cab_size_m": [
+        2.9,
+        2.9,
+        3.1
+      ],
+      "speed_mps": 4.5,
+      "stops_z_m": [
+        3.6,
+        7.6
+      ],
+      "stops": [
+        {
+          "floor_idx": 0,
+          "label": "L1 AIRLOCK",
+          "z_m": 3.6,
+          "door_facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ],
+          "portal_pos": [
+            95.706,
+            -53.989,
+            3.6
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "L2 COMMAND OPS",
+          "z_m": 7.6,
+          "door_facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ],
+          "portal_pos": [
+            95.706,
+            -53.989,
+            7.6
+          ]
+        }
+      ],
+      "cab_pos": [
+        98.901,
+        -55.152,
+        3.6
+      ],
+      "cab_yaw_deg": 250.0,
+      "call_panels": [
+        {
+          "floor_idx": 0,
+          "label": "L1 AIRLOCK",
+          "pos": [
+            95.163,
+            -55.367,
+            4.98
+          ],
+          "facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "L2 COMMAND OPS",
+          "pos": [
+            95.163,
+            -55.367,
+            8.98
+          ],
+          "facing": [
+            -0.9397,
+            0.342,
+            0.0
+          ]
+        }
+      ],
+      "walk_links": [
+        [
+          [
+            95.706,
+            -53.989,
+            3.6
+          ],
+          [
+            98.901,
+            -55.152,
+            3.6
+          ]
+        ],
+        [
+          [
+            95.706,
+            -53.989,
+            7.6
+          ],
+          [
+            98.901,
+            -55.152,
+            7.6
+          ]
+        ],
+        [
+          [
+            98.901,
+            -55.152,
+            3.6
+          ],
+          [
+            98.901,
+            -55.152,
+            7.6
+          ]
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "arrivals": [
+      -28.191,
+      10.261,
+      0.12,
+      340.0
+    ],
+    "bike_parking": [
+      -27.002,
+      -15.712,
+      0.1,
+      340.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "airlock_tactical",
+      "x": 28.759,
+      "y": 33.696,
+      "z": 3.2,
+      "point": [
+        28.759,
+        33.696,
+        3.2
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "hangar_airlock",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 3.2,
+      "point": [
+        28.068,
+        8.407,
+        3.2
+      ],
+      "colour": [
+        0.96,
+        0.96,
+        0.94
+      ],
+      "lumens_suggested": 105600.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "elevator_lobby_1f",
+      "x": 41.058,
+      "y": 20.706,
+      "z": 3.2,
+      "point": [
+        41.058,
+        20.706,
+        3.2
+      ],
+      "colour": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "west_wing_key",
+      "x": 39.013,
+      "y": 38.477,
+      "z": 3.2,
+      "point": [
+        39.013,
+        38.477,
+        3.2
+      ],
+      "colour": [
+        0.9,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "north_wing_1f",
+      "x": 51.312,
+      "y": 25.487,
+      "z": 3.2,
+      "point": [
+        51.312,
+        25.487,
+        3.2
+      ],
+      "colour": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 15.0
+    },
+    {
+      "kind": "hangar_gallery",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 7.0,
+      "point": [
+        28.068,
+        8.407,
+        7.0
+      ],
+      "colour": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 114400.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "elevator_lobby_2f",
+      "x": 41.058,
+      "y": 20.706,
+      "z": 7.0,
+      "point": [
+        41.058,
+        20.706,
+        7.0
+      ],
+      "colour": [
+        0.94,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "ops_2f_tactical",
+      "x": 36.277,
+      "y": 30.96,
+      "z": 7.0,
+      "point": [
+        36.277,
+        30.96,
+        7.0
+      ],
+      "colour": [
+        0.96,
+        0.96,
+        0.94
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "ops_2f_west_wing",
+      "x": 39.013,
+      "y": 38.477,
+      "z": 7.0,
+      "point": [
+        39.013,
+        38.477,
+        7.0
+      ],
+      "colour": [
+        0.94,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "tower_hq_bridge",
+      "x": 43.407,
+      "y": 19.851,
+      "z": 35.4,
+      "point": [
+        43.407,
+        19.851,
+        35.4
+      ],
+      "colour": [
+        0.9,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 123200.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "tower_hq_holo",
+      "x": 45.475,
+      "y": 19.099,
+      "z": 35.0,
+      "point": [
+        45.475,
+        19.099,
+        35.0
+      ],
+      "colour": [
+        0.88,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 70400.0,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "bunker_entry",
+      "x": 91.948,
+      "y": -52.621,
+      "z": 6.8,
+      "point": [
+        91.948,
+        -52.621,
+        6.8
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 15.0
+    },
+    {
+      "kind": "bunker_ops",
+      "x": 91.948,
+      "y": -52.621,
+      "z": 10.6,
+      "point": [
+        91.948,
+        -52.621,
+        10.6
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 105600.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "pad",
+      "x": -80.814,
+      "y": 29.414,
+      "z": 10.0,
+      "point": [
+        -80.814,
+        29.414,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar",
+      "x": 20.673,
+      "y": -7.524,
+      "z": 8.0,
+      "point": [
+        20.673,
+        -7.524,
+        8.0
+      ],
+      "colour": [
+        0.72,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 38.0
+    },
+    {
+      "kind": "citadel",
+      "x": 99.607,
+      "y": -36.254,
+      "z": 15.6,
+      "point": [
+        99.607,
+        -36.254,
+        15.6
+      ],
+      "colour": [
+        1.0,
+        0.6,
+        0.36
+      ],
+      "lumens_suggested": 120000.0,
+      "radius_m": 42.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "airlock_tactical",
+      "x": 28.759,
+      "y": 33.696,
+      "z": 3.2,
+      "point": [
+        28.759,
+        33.696,
+        3.2
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "hangar_airlock",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 3.2,
+      "point": [
+        28.068,
+        8.407,
+        3.2
+      ],
+      "colour": [
+        0.96,
+        0.96,
+        0.94
+      ],
+      "lumens_suggested": 105600.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "elevator_lobby_1f",
+      "x": 41.058,
+      "y": 20.706,
+      "z": 3.2,
+      "point": [
+        41.058,
+        20.706,
+        3.2
+      ],
+      "colour": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "west_wing_key",
+      "x": 39.013,
+      "y": 38.477,
+      "z": 3.2,
+      "point": [
+        39.013,
+        38.477,
+        3.2
+      ],
+      "colour": [
+        0.9,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "north_wing_1f",
+      "x": 51.312,
+      "y": 25.487,
+      "z": 3.2,
+      "point": [
+        51.312,
+        25.487,
+        3.2
+      ],
+      "colour": [
+        0.95,
+        0.96,
+        0.98
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 15.0
+    },
+    {
+      "kind": "hangar_gallery",
+      "x": 28.068,
+      "y": 8.407,
+      "z": 7.0,
+      "point": [
+        28.068,
+        8.407,
+        7.0
+      ],
+      "colour": [
+        0.92,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 114400.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "elevator_lobby_2f",
+      "x": 41.058,
+      "y": 20.706,
+      "z": 7.0,
+      "point": [
+        41.058,
+        20.706,
+        7.0
+      ],
+      "colour": [
+        0.94,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "ops_2f_tactical",
+      "x": 36.277,
+      "y": 30.96,
+      "z": 7.0,
+      "point": [
+        36.277,
+        30.96,
+        7.0
+      ],
+      "colour": [
+        0.96,
+        0.96,
+        0.94
+      ],
+      "lumens_suggested": 96800.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "ops_2f_west_wing",
+      "x": 39.013,
+      "y": 38.477,
+      "z": 7.0,
+      "point": [
+        39.013,
+        38.477,
+        7.0
+      ],
+      "colour": [
+        0.94,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "tower_hq_bridge",
+      "x": 43.407,
+      "y": 19.851,
+      "z": 35.4,
+      "point": [
+        43.407,
+        19.851,
+        35.4
+      ],
+      "colour": [
+        0.9,
+        0.96,
+        1.0
+      ],
+      "lumens_suggested": 123200.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "tower_hq_holo",
+      "x": 45.475,
+      "y": 19.099,
+      "z": 35.0,
+      "point": [
+        45.475,
+        19.099,
+        35.0
+      ],
+      "colour": [
+        0.88,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 70400.0,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "bunker_entry",
+      "x": 91.948,
+      "y": -52.621,
+      "z": 6.8,
+      "point": [
+        91.948,
+        -52.621,
+        6.8
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 92400.0,
+      "radius_m": 15.0
+    },
+    {
+      "kind": "bunker_ops",
+      "x": 91.948,
+      "y": -52.621,
+      "z": 10.6,
+      "point": [
+        91.948,
+        -52.621,
+        10.6
+      ],
+      "colour": [
+        0.97,
+        0.95,
+        0.91
+      ],
+      "lumens_suggested": 105600.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "pad",
+      "x": -80.814,
+      "y": 29.414,
+      "z": 10.0,
+      "point": [
+        -80.814,
+        29.414,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar",
+      "x": 20.673,
+      "y": -7.524,
+      "z": 8.0,
+      "point": [
+        20.673,
+        -7.524,
+        8.0
+      ],
+      "colour": [
+        0.72,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 38.0
+    },
+    {
+      "kind": "citadel",
+      "x": 99.607,
+      "y": -36.254,
+      "z": 15.6,
+      "point": [
+        99.607,
+        -36.254,
+        15.6
+      ],
+      "colour": [
+        1.0,
+        0.6,
+        0.36
+      ],
+      "lumens_suggested": 120000.0,
+      "radius_m": 42.0
+    }
+  ],
+  "approach": {
+    "at": [
+      -784.229,
+      242.869,
+      230.0
+    ],
+    "face": [
+      0.9176,
+      -0.2913,
+      -0.2705
+    ],
+    "point": [
+      -784.229,
+      242.869,
+      230.0
+    ],
+    "facing": [
+      0.9176,
+      -0.2913,
+      -0.2705
+    ]
+  }
+}

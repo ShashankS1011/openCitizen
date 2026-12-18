@@ -1,0 +1,13 @@
+{
+  "_comment": "Megascans (Fab / Quixel) asset manifest for SpaceGame planets. Drop Fab/Quixel exports under SourceAssets/megascans/surfaces/<id>/ or SourceAssets/megascans/assets/<id>/ and run: python3 Tools/assets/ingest_megascans.py && python3 Tools/ue.py content",
+  "surfaces": {
+    "Grass": null,
+    "Forest": null,
+    "Rock": null,
+    "Sand": null,
+    "Snow": null,
+    "Dry": null,
+    "Bare": null
+  },
+  "assets": []
+}

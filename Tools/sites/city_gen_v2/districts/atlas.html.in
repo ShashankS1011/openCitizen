@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian • District plan</title>
+<style>
+*{box-sizing:border-box}html{background:#0b1217;color:#eeeae1;color-scheme:dark;font:15px/1.47 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}body{margin:0}
+header,nav,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header{padding:17px 3vw;border-bottom:1px solid #32404b;justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{letter-spacing:-.04em;font-size:24px;font-weight:530}
+h2{font-size:27px;line-height:1.1;font-weight:510;letter-spacing:-.038em;overflow-wrap:break-word}
+small,h3{font-size:11px;text-transform:uppercase;letter-spacing:.115em;font-weight:620;color:#acbfca}
+button,select,a{cursor:pointer;background:#1b2a32;border:1px solid #31424d;padding:8px 12px;font:inherit;line-height:1.28;font-size:14px;border-radius:6px;color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+option{background:#12212b}button:hover,select:hover,a:hover{border-color:#b7cebd}
+:focus-visible{outline:2px solid #ffe6aa;outline-offset:2px}
+.selected{background:#e7e0ce!important;color:#121b24!important;border-color:transparent}
+header a{border:0;background:transparent;color:#bbd6c5;padding:3px 0;margin-right:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,26vw,431px);max-width:2400px;margin:auto}
+#sheet{display:flex;flex-direction:column;height:calc(100dvh - 71px);position:sticky;top:0;min-height:620px;background:#0f1921}
+#surface{position:relative;flex:1;min-height:206px;overflow:hidden}
+#surface>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#surface>canvas:active{cursor:grabbing}
+#scale{position:absolute;bottom:16px;left:16px;line-height:1;color:#fff;font-size:12px;text-shadow:0 1px 2px black;text-align:center;pointer-events:none;padding-bottom:7px;border-bottom:2px solid}
+#buttons{position:absolute;bottom:16px;right:14px}
+#buttons button{padding:7px 11px;background:#0c161eef}
+#views{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px 0;justify-content:space-between;z-index:2}
+#views p{font-size:12px;color:#a7b9c7}
+#legend{border-top:1px solid #25333d;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px 18px}
+#legend button{font-size:13px;padding:5px 8px;background:transparent;border-color:transparent;border-radius:4px}
+#legend button:hover{background:#14232f;border-color:#5b6a75}
+i{display:block;width:11px;height:11px;border-radius:3px;flex-shrink:0}
+aside{padding:22px clamp(18px,2.15vw,38px) 35px;border-left:1px solid #273744}
+aside p,aside section{color:#b8c7cf;font-size:14px}
+article{padding:17px 0;display:grid;gap:11px;border-top:1px solid #2d3942}
+article:first-child{padding-top:0;border-top:0}
+#detail{display:grid;gap:10px}
+#meta{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#bbccc7}
+#area{color:#98b0bb;font-variant-numeric:tabular-nums;font-size:13px}
+#figures{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0}
+#figures div{display:grid;gap:2px;font-size:12px;color:#acbec9}
+b{font-size:22px;font-weight:540;color:#ecece7;font-variant-numeric:tabular-nums}
+#links button,#tours button{font-size:13px;padding:6px 9px}
+#links{gap:6px}#films:empty{display:none}#films a{background:#243e3d;color:#d9eedf;border-color:#355350}
+label{display:inline-flex;align-items:center;font-size:13px;gap:4px;color:#c1ced3}input{accent-color:#afdfc1}
+#census{display:flex;align-items:flex-end;height:11px;gap:2px;overflow:hidden;border-radius:4px}
+#census span{display:block;height:100%}
+#census+section{font-size:13px}#meters,#zone{font-variant-numeric:tabular-nums}
+#status{color:#cbd9d3;font-size:13px}
+@media(max-width:900px){main{display:block}#sheet{height:68vh;min-height:490px;position:relative}aside{border:0}#views{padding:10px 11px}#views p{display:none}#legend{padding:9px 10px;gap:3px}#legend button{padding:4px 6px;font-size:12px}h1{font-size:20px}header{padding:11px 13px}.row{gap:6px}button,select,a{font-size:13px;padding:7px 9px}}
+</style>
+<header><div class="row"><a href="index.html">← Review</a><h1>Meridian &nbsp;·&nbsp; District plan</h1></div>
+<nav><button id="all">Whole city</button><button id="shore">Eastern waterfront</button><button id="neon">Music quarter</button><select id="district" aria-label="Frame a district"><option value="all">Districts</option></select></nav></header>
+<main><div id="sheet">
+<div id="views"><div class="row"><button data-mode="form" class="selected">Proposals</button><button data-mode="base">Original buildings</button><button data-mode="sky">Open sky</button></div>
+<div class="row"><label><input id="rail" type="checkbox" checked>Rail</label><label><input id="gates" type="checkbox">Approaches</label></div></div>
+<div id="surface"><canvas tabindex="0" aria-label="Pan and zoom the street map. Select a block with a click or use the neighbourhood buttons."></canvas><div id="scale"></div><div class="row" id="buttons"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="frame">Fit</button></div></div>
+<div id="legend"></div></div>
+<aside><article><small id="meta"></small><h2 id="heading"></h2><section id="area"></section>
+<div id="detail"></div><div id="links" class="row"></div><div id="films"></div></article>
+<article><h3 id="zone"></h3><p id="context"></p><div id="census"></div><section id="total"></section></article>
+<article><h3>Reading the study</h3><section id="status"></section><p>Building cover estimates exclude streets. Sky is a design target allowing for viaducts. Use Approaches to see surveyed entries and dashed pairs across streets. Each crossing still needs a collision test.</p>
+<p>Drag to pan, scroll to zoom, and select a colour to isolate a type. Original buildings shows the base city at 1.75 m above the floor.</p></article></aside></main>
+<script>
+const D=@@DATA@@
+const $=v=>document.getElementById(v),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),rows=new Map(D.lots.map(b=>[b.id,b])),num=n=>n.toLocaleString('en-CA'),pc=n=>Math.round(100*n)+'%',F=D.forms;
+const tours={shore:[113,909,112,111],neon:[701,689,702,703]};
+const guide={edge:'Keep service clearance and use the margins for planting or utilities.',water:'Orient the walking edge to the bay and put shelter against the inland side.',yard:'Preserve working clearances. Take the public walk outside the handling area.',park:'Open the centre to daylight. Give the planted banks places to sit above the moving crowd.',plaza:'Lead several approaches into a shared public room with shade around the outside.',court:'Make a shared outdoor room between low frontages. Continue the passage through a second opening.',row:'Follow the street with occupiable fronts. Turn the alley inward between real buildings.',arcade:'Bring the upper storeys over part of the walk and leave intervals of open sky.',stack:'Join the public route to upper rooms and terraces. Use lightwells to reveal other floors.'};
+let x=0,y=0,z=1,W=0,H=0,mode='form',hot='',sel=113,focus='all',group='',pending=false;
+const path=(p,close=false)=>{const a=new Path2D();a.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)a.lineTo(p[i],p[i+1]);if(close)a.closePath();return a};
+const bbox=p=>{let a=1e5,b=1e5,c=-1e5,d=-1e5;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);b=Math.min(b,p[i+1]);c=Math.max(c,p[i]);d=Math.max(d,p[i+1])}return [a,b,c,d]};
+const prep=(p,close=false)=>({path:path(p,close),bounds:bbox(p)});
+for(const b of D.lots){const c=new Path2D();for(const poly of b.p)c.addPath(path(poly,true));b.p=b.p.flat();b.path=c;b.bounds=bbox(b.p)}
+const old=D.old.map(p=>prep(p,true)),rail=D.trains.map(p=>prep(p)),coast=D.quays.map(p=>prep(p)),roads=new Map();
+for(const p of D.streets){let w=p[4]+1000*p[5];if(!roads.has(w))roads.set(w,new Path2D());let a=roads.get(w);a.moveTo(p[0],p[1]);a.lineTo(p[2],p[3])}
+const on=({bounds:[a,b,c,d]})=>!(a>x+W/(2*z)||b>y+H/(2*z)||c<x-W/(2*z)||d<y-H/(2*z));
+const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(draw)}}
+const dot=(a,b,r,fill)=>{ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()};
+const mark=(p,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w/z;ctx.stroke(p.path||p)}
+const label=(px,py,txt,c,sz=11)=>{
+ ctx.save();ctx.translate(px,py);ctx.scale(1/z,-1/z);ctx.fillStyle=c;ctx.font='560 '+sz+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#111923e5';ctx.strokeText(txt,0,0);ctx.fillText(txt,0,0);ctx.restore()
+};
+const gate=(b,i)=>rows.get(b).g.find(p=>p[0]===i)
+function draw(){
+ pending=false;const ratio=cv.width/W;
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#0e1921';ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,-z);ctx.translate(-x,-y);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ const close=z>.46;
+ for(const [w,p] of roads){if(w>=1000)continue;mark(p,'#24333d',Math.max(.45,(w+4)*z))}
+ for(const b of D.lots)if(on(b)){
+  const ink=F[b.form].colour;
+  ctx.globalAlpha=(hot&&hot!==b.form)?.14:focus!=='all'&&focus!==b.zone?.4:.93;
+  ctx.fillStyle=mode==='base'?'#384651':mode==='form'?ink:'hsl('+(204-b.sky*42)+' 42% '+(22+58*b.sky)+'%)';ctx.fill(b.path);ctx.globalAlpha=1;
+  if(close)mark(b.path,'#0d141987',.9)
+ }
+ if(mode==='base'||($('gates').checked&&close)){ctx.fillStyle=mode==='base'?'#cebda2':'#10162234';for(const p of old)if(on(p))ctx.fill(p.path)}
+ for(const p of coast)if(on(p))mark(p,'#639aab',Math.max(1,1.4*z));
+ for(const [w,p] of roads)if(w>=1000){mark(p,'#40505e',Math.max(.75,(w-1000+3)*z));mark(p,'#60727e',Math.max(.55,(w-1000)*.6*z))}
+ if($('rail').checked)for(const p of rail)if(on(p)){mark(p,'#0a1118b0',Math.max(1.6,6*z));mark(p,'#acc2c8a8',Math.max(.65,1.6*z))}
+ const b=rows.get(sel);
+ if($('gates').checked){
+  ctx.setLineDash([4/z,4/z]);for(const [a,i,g,j] of D.routes){if(!on(rows.get(a))&&!on(rows.get(g)))continue;const p=gate(a,i),q=gate(g,j);mark(path([p[1],p[2],q[1],q[2]]),'#f5ecc9',1.65)}
+  ctx.setLineDash([]);
+  if(z>.25)for(const v of D.lots)if(on(v))for(const [,a,h,,,,,good] of v.g){dot(a,h,3/z,'#0d171b');dot(a,h,1.95/z,good?'#f3edce':'#e37c58')}
+ }
+ if(group)for(let i of tours[group])mark(rows.get(i).path,'#faf4dd99',1.6);
+ if(b&&on(b)){mark(b.path,'#0e1721',4.5);mark(b.path,'#fcf8e8',2.45)}
+ for(const v of D.lots)if(on(v)&&v!==b&&(!hot||hot===v.form)&&(!group||!tours[group].includes(v.id))&&Math.sqrt(v.a)*z>85)label(...v.xy,v.id,'#fff9ea');
+ if(z<.27)for(const [id,[name]] of Object.entries(D.zones)){
+  const ls=D.lots.filter(v=>v.zone===id),A=ls.reduce((a,v)=>a+v.a,0);
+  let xy=[0,1].map(i=>ls.reduce((a,v)=>a+v.xy[i]*v.a,0)/A);
+  if(z>=.125||ls.length>55)label(...xy,name,'#fff',13);
+ }
+ if(group&&z>.39)for(const i of tours[group]){const v=rows.get(i);label(...v.xy,D.notes[v.id][0],sel===v.id?'#ffffff':'#f6eac8',sel===i?14:12)}
+ if(b&&(!group||!tours[group].includes(sel)||z<=.39)&&on(b)){if(z>.23)label(...b.xy,'№ '+sel,'#fff',14);else{dot(...b.xy,6/z,'#101920');dot(...b.xy,4/z,'#fbf3db')}}
+ ctx.restore();
+ const size=[1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(d=>d*z<=Math.min(116,W*.3)).at(-1)||1;
+ $('scale').textContent=size<1000?size+' m':size/1000+' km';$('scale').style.width=size*z+'px'
+}
+function setDetails(){
+ const b=rows.get(sel),m=D.notes[b.id],f=F[b.form],d=D.zones[b.zone];
+ $('meta').innerHTML='<i style="background:'+f.colour+'"></i>Block '+b.id+'  /  '+d[0];
+ $('heading').textContent=m?m[0]:f.label;
+ $('area').textContent=(m?f.label+'  ·  ':'')+num(b.a)+' m²  ·  '+b.z.toFixed(1)+' m';
+ $('detail').innerHTML='<p>'+(m?m[1]:guide[b.form])+'</p><div id="figures">'+[[b.base,'Original cover'],[b.target,'Target cover'],[b.sky,'Sky target']].map(([n,t])=>'<div><b>'+pc(n)+'</b>'+t+'</div>').join('')+'</div><section>'+b.steps+' landing'+(b.steps===1?'':'s')+' · '+b.doors+' original door'+(b.doors===1?'':'s')+' · '+b.opposite.length+' opposing approach'+(b.opposite.length===1?'':'es')+'</section>';
+ $('links').replaceChildren();
+ for(const j of group?tours[group]:b.n){
+  const node=document.createElement('button');node.textContent=group?D.notes[j][0]:'↗ '+j;
+  if(j===sel)node.className='selected';
+  node.onclick=()=>{sel=j;if(!group||!on(rows.get(j)))fitRows(group?tours[group]:[j]);refresh()};$('links').append(node)
+ }
+ $('films').innerHTML=b.id===113?'<a href="foundry-game.html">Walk the Foundry ↗</a>':'';
+ const name=focus==='all'?'All districts':D.zones[focus][0],ls=D.lots.filter(v=>focus==='all'||v.zone===focus),sum=g=>g.reduce((a,q)=>a+q.a,0),total=sum(ls);
+ $('zone').textContent=name+'   /   '+num(ls.length)+' blocks';
+ $('context').textContent=group==='shore'?'From a four-storey workshop to a low waterfront garden, with a 9.5 m fall across four blocks. The last two crossings need design work.':group==='neon'?D.zones.neon_underworld[1]:focus==='all'?'Start with the waterfront, squares and gardens. Orient neighbouring streets toward these openings. Save the tallest pedestrian complexes for local centres.':D.zones[focus][1];
+ $('census').innerHTML=Object.entries(F).map(([k,g])=>{let a=sum(ls.filter(v=>v.form===k))/total;return '<span style="background:'+g.colour+';width:'+100*a+'%" title="'+g.label+' · '+pc(a)+'"></span>'}).join('');
+ const low=ls.filter(v=>['water','park','plaza','yard'].includes(v.form)),mid=ls.filter(v=>v.form==='court'),hi=ls.filter(v=>v.form==='stack');
+ $('total').textContent=pc(sum(low)/total)+' of land for outdoor blocks and yards, '+pc(sum(mid)/total)+' for courtyards and '+pc(sum(hi)/total)+' for multi-level centres.';
+ $('status').textContent=mode==='base'?'Original building envelopes exclude the later development layers. Existing roads and quays are drawn in both plans.':mode==='sky'?'Lighter shades indicate higher targets for open sky. A viaduct, shelter or balcony can reduce daylight even where there is no building.':'These are design intentions for the city. The map gives no credit for plain paving. Only blocks with a film link have an in-game review here.';
+ for(const [id,g] of Object.entries(F)){
+  const n=ls.filter(r=>r.form===id).length,t=$('kind-'+id);t.className=hot===id?'selected':'';t.innerHTML='<i style="background:'+g.colour+'"></i>'+g.label+'  '+n;
+ }
+ for(const id of ['shore','neon','all'])$(id).className=(group===id||id==='all'&&!group&&focus==='all')?'selected':'';
+ $('district').value=focus
+}
+function refresh(){setDetails();schedule()}
+function fit([a,b,c,d]){x=(a+c)/2;y=(b+d)/2;z=Math.min(11,(W-42)/(c-a),(H-48)/(d-b));schedule()}
+function fitRows(ids){const points=ids.flatMap(i=>rows.get(i).p);const [a,b,c,d]=bbox(points);fit([a-36,b-36,c+36,d+36])}
+function fitNow(){group?fitRows(tours[group]):fit(D.extent[focus])}
+function frame(key){
+ hot='';group=tours[key]?key:'';
+ focus=group?rows.get(tours[group][0]).zone:key;
+ if(group)sel=tours[group][0];else if(focus!=='all'&&rows.get(sel).zone!==focus)sel=D.lots.filter(b=>b.zone===focus).sort((a,b)=>b.a-a.a)[0].id;
+ fitNow();refresh()
+}
+for(const [key,[name]] of Object.entries(D.zones))$('district').append(new Option(name,key))
+$('district').onchange=e=>frame(e.target.value)
+for(const key of ['all','shore','neon'])$(key).onclick=()=>frame(key)
+for(const key of Object.keys(F)){let t=document.createElement('button');t.id='kind-'+key;t.onclick=()=>{hot=hot===key?'':key;if(mode!=='form')document.querySelector('[data-mode=form]').click();refresh()};$('legend').append(t)}
+for(const node of document.querySelectorAll('[data-mode]'))node.onclick=()=>{mode=node.dataset.mode;if(mode!=='form')hot='';for(const t of document.querySelectorAll('[data-mode]'))t.classList.toggle('selected',t===node);refresh()}
+for(const id of ['gates','rail'])$(id).onchange=schedule
+$('frame').onclick=fitNow;
+function resize(){const b=cv.getBoundingClientRect();W=b.width;H=b.height;const r=Math.min(devicePixelRatio,2);cv.width=W*r;cv.height=H*r;fitNow()}
+function world(px,py){return [x+(px-W/2)/z,y-(py-H/2)/z]}
+function zoom(d,px=W/2,py=H/2){
+ const [a,b]=world(px,py);z=Math.max(.033,Math.min(23,z*d));const [c,e]=world(px,py);x+=a-c;y+=b-e;schedule()
+}
+$('plus').onclick=()=>zoom(1.52);$('minus').onclick=()=>zoom(1/1.52)
+cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-Math.min(220,Math.max(-220,e.deltaY))*.0029),e.offsetX,e.offsetY)};
+let touch=null;
+cv.onpointerdown=e=>{touch=[e.clientX,e.clientY,x,y];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(!touch)return;x=touch[2]-(e.clientX-touch[0])/z;y=touch[3]+(e.clientY-touch[1])/z;schedule()}
+cv.onpointercancel=()=>touch=null
+cv.onpointerup=e=>{
+ if(!touch)return;const hit=Math.hypot(e.clientX-touch[0],e.clientY-touch[1])<6;touch=null;
+ if(!hit)return;const p=world(e.offsetX,e.offsetY);
+ const b=D.lots.find(q=>on(q)&&ctx.isPointInPath(q.path,...p.map(v=>v*cv.width/W)));
+ if(!b)return;sel=b.id;if(group&&!tours[group].includes(sel))group='';if(focus!=='all')focus=b.zone;refresh()
+}
+cv.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(m){e.preventDefault();x+=m[0]*72/z;y+=m[1]*72/z;schedule()}else if(e.key==='+')zoom(1.5);else if(e.key==='-')zoom(1/1.5)}
+resize();frame(location.hash.slice(1)in tours?location.hash.slice(1):'all');
+new ResizeObserver(resize).observe(cv)
+</script>
+</html>

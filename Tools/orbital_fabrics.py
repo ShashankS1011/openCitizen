@@ -1,0 +1,214 @@
+"""Colour keys for the orbital workwear collection, shared by Unreal and Blender.
+
+Values are display sRGB. Surface order is also the contract for the second UV set.
+Keep the surface index stable when adding materials to this list.
+"""
+from __future__ import annotations
+
+# role, sRGB, roughness, metallic, weave amplitude, emission in scene-linear units
+SWATCHES = (
+    ("Drill",     "264352", .69, .00, 1.,    .00),
+    ("Knit",      "131e28", .82, .00, 1.26,  .00),
+    ("Seal",      "151b20", .50, .02, .10,   .00),
+    ("Shell",     "e3dace", .36, .20, .14,   .00),
+    ("Accent",    "dc6429", .39, .12, .22,   .00),
+    ("Web",       "373e41", .74, .02, 1.4,   .00),
+    ("Metal",     "9d9a8f", .31, .83, .08,   .00),
+    ("Insert",    "34434a", .33, .62, .06,   .00),
+    ("Label",     "e3ebdf", .41, .14, .50,   .00),
+    ("Signal",    "4ae8e7", .23, .08, .00,   2.0),
+    ("Panel",     "07272f", .19, .56, .00,   .00),
+    ("Leather",   "322e2b", .59, .00, .24,   .00),
+    ("Piping",    "87948c", .40, .15, .8,    .00),
+    ("Second",    "486574", .60, .01, .94,   .00),
+)
+SWATCH_INDEX = {spec[0]: i for i, spec in enumerate(SWATCHES)}
+
+# Distinctive, recognizable colours for each line of work. One shader and
+# one draw section per suit even with the contrasting hardware and status LEDs.
+PROFILES = {
+    "flight_pilot": ("pressure", "273b45", "bdb6a5", "de5c23", "465863", "a0f0eb"),
+    "pilot":        ("pressure", "233e4c", "e4dcc9", "e5642d", "4b6574", "4ae8e7"),
+    "guard":        ("watch",    "242d38", "445462", "c99649", "363f47", "86d7ff"),
+    "dock_master":  ("quay",     "3d4549", "e0a039", "ece1c1", "666a60", "ffe08d"),
+    "engineer":     ("service",  "455053", "ba6441", "f7cb52", "6d756c", "99edcd"),
+    "mechanic":     ("service",  "594339", "cb7b3a", "e9dbc0", "7c6050", "b0ffe1"),
+    "colonist":     ("ranger",   "555643", "aeae91", "db9e42", "89816d", "b8e3c2"),
+    "medbay_medic": ("aid",      "235657", "e4e8db", "ce443b", "407a72", "99ffdd"),
+    "trader":       ("carrier",  "42525c", "a88557", "e4d5bd", "78898e", "ffc76a"),
+    "merchant":     ("wrap",     "553643", "844451", "d0bc91", "715266", "ffd192"),
+    "averagemale":   ("street",   "354949", "6f806e", "e4a861", "5a6b65", "dfbe85"),
+    "averagefemale": ("carrier",  "4c3840", "bf794d", "deb98c", "7e5550", "b9e2dc"),
+    "heavysetmale":  ("carrier",  "364751", "d8bd91", "b89254", "566776", "a3e2dc"),
+    "heavysetfemale":("wrap",     "304052", "487777", "cfaa73", "476476", "fddc96"),
+    "shortmale":     ("ranger",   "64443b", "c49861", "bd7950", "896454", "d5e6d0"),
+    "shortfemale":   ("street",   "414054", "7f7569", "e9c59c", "6a6376", "c6d9ec"),
+    "tallmale":      ("court",    "21354a", "647488", "baa77b", "435468", "e5c472"),
+    "tallfemale":    ("ranger",   "585741", "ae886c", "bd7e49", "818164", "b6e1cc"),
+    "officer":      ("court",    "303c49", "acb8be", "cda065", "1e2731", "b5dbff"),
+    "meridian_citizen_a": ("street", "37384c", "6d719d", "cfe2f2", "646276", "e1bbff"),
+    "senate_aide":  ("court",    "563641", "e1d8ce", "c49852", "79606d", "ffc569"),
+}
+
+
+CIVILIAN = frozenset(("ranger", "carrier", "wrap", "street", "court"))
+FORMS = {name.lower(): name for name in (
+    "AverageFemale", "AverageMale", "HeavysetFemale", "HeavysetMale",
+    "ShortFemale", "ShortMale", "TallFemale", "TallMale")}
+
+# Travellers' padded jackets use a darker proofed yoke over a lighter
+# canvas front. The brass pass pinned to the left pocket faces the desk.
+TRAVEL_FORMS = tuple(FORMS) + ("meridian_citizen_a", "colonist")
+for index, body in enumerate(TRAVEL_FORMS):
+    PROFILES["transit_" + body] = (
+        ("ranger", "42302c", "987451", "ecb46c", "396567", "81c8cd"),
+        ("ranger", "133539", "897363", "e79451", "697365", "d0eae0"),
+        ("ranger", "3e312f", "997959", "edac62", "7f4034", "e7ba8f"),
+        ("ranger", "192737", "957144", "eb884a", "49677a", "9fe1d4"),
+        ("ranger", "412835", "b48359", "d8a76c", "974335", "ffe9bb"),
+        ("ranger", "343332", "ceb892", "e18541", "635854", "bcecee"),
+    )[index % 6]
+
+
+# The house colours are shared by the two lounges and the transfer kiosk.
+# Each uniform is cut over its own assembled figure, including the two
+# individually sculpted hosts. Reuse the twill response for apron canvas.
+SERVICE_FORMS = tuple(FORMS) + ("trader", "merchant", "dock_master")
+for index, body in enumerate(SERVICE_FORMS):
+    PROFILES["host_" + body] = (
+        ("court", "d8c7a2", "b98648", "eec67c", "77382d", "ffde9a"),
+        ("court", "d2cec0", "ae8151", "efc98a", "254147", "ffde9a"),
+        ("court", "b8b8a4", "ac7944", "e4c798", "492535", "ffde9a"),
+    )[index % 3]
+
+
+# Independent packet crews share the cut of a reinforced, strapped
+# waistcoat, but choose their own shirting and the colour of the facing.
+PACKET_FORMS = tuple(FORMS) + ("colonist", "trader", "pilot")
+for index, body in enumerate(PACKET_FORMS):
+    PROFILES["packet_" + body] = (
+        ("carrier", "a29b80", "a87741", "d89f5a", "362e2c", "fbdcb4"),
+        ("carrier", "777f83", "a36c57", "bc7246", "252e33", "adedd9"),
+        ("carrier", "997059", "956042", "d0b184", "453328", "efc672"),
+        ("carrier", "71796a", "977b65", "ba693f", "30252c", "f9ab71"),
+    )[index % 4]
+
+
+# Independent dyers at Mos Karris. The wrapped stole and sash use the
+# second cloth. Keep the pale edging separate from the metal clasps.
+CARAVAN_FORMS = tuple(FORMS) + ("trader", "merchant", "colonist", "senate_aide", "meridian_citizen_a")
+for index, body in enumerate(CARAVAN_FORMS):
+    PROFILES["caravan_" + body] = (
+        ("wrap", "b69169", "ac7043", "efd082", "72313b", "eec477"),
+        ("wrap", "d4bb90", "976536", "f6c677", "2d5959", "fbdcb4"),
+        ("wrap", "43354b", "ab7352", "f1d2ae", "b9583e", "ffedbc"),
+        ("wrap", "855b39", "b38d64", "dbc18e", "343e55", "f9ab71"),
+        ("wrap", "393f43", "b87342", "e5cca3", "9f6436", "fac478"),
+        ("wrap", "aa8055", "725035", "f4c87c", "523551", "ade2dd"),
+        ("wrap", "64645c", "ba7c5a", "fee5b6", "8c472f", "e8c7a7"),
+    )[index % 7]
+
+
+# The exchange clerks wear a short, open-front greatcoat with a metal
+# guild tally. Use matte moleskin beside the lighter turned facing.
+EXCHANGE_FORMS = tuple(FORMS) + ("trader", "merchant")
+for index, body in enumerate(EXCHANGE_FORMS):
+    PROFILES["exchange_" + body] = (
+        ("court", "1f484a", "b08d45", "e4ca88", "8d6c50", "ffd39e"),
+        ("court", "523847", "925230", "ffc477", "c89f6d", "b1fcff"),
+        ("court", "253850", "bd8352", "f2d697", "965331", "9cddea"),
+        ("court", "46302a", "8e6440", "fece71", "b89d74", "cbecec"),
+        ("court", "2d434e", "9d6c45", "cbdedc", "507778", "ffcd78"),
+    )[index % 5]
+
+
+# Three departments. The dock jacket belongs to the named dispatcher.
+# Workshop and record-room staff may come from the whole visiting cast.
+PORT_FORMS = {
+    "quay": ("dock_master",),
+    "shop": ("mechanic", "engineer", *FORMS),
+    "folio": ("medbay_medic", "senate_aide", "engineer", *FORMS),
+}
+PROFILES["quay_dock_master"] = ("court", "1d3249", "b99453", "e2bb74", "586779", "bfe4ec")
+for index, body in enumerate(PORT_FORMS["shop"]):
+    PROFILES["shop_" + body] = (
+        ("ranger", "ab4927", "e6b079", "efdbb0", "413836", "ffb567"),
+        ("ranger", "546364", "c0743f", "eac077", "29343d", "98e5ca"),
+        ("ranger", "926033", "cb994e", "e7c999", "3d3330", "fbd396"),
+        ("ranger", "30535b", "bd7447", "e0af83", "383937", "9ddad7"),
+    )[index % 4]
+for index, body in enumerate(PORT_FORMS["folio"]):
+    PROFILES["folio_" + body] = (
+        ("court", "542137", "af8153", "d8bb89", "977862", "fddbb1"),
+        ("court", "194642", "ae835b", "e4bc84", "758781", "ffdeb0"),
+        ("court", "33314b", "c09359", "e6ca93", "84778a", "ffe4c1"),
+    )[index % 3]
+
+
+# Specify the two broad areas of cloth separately from clasps and hardware.
+# The body and the shoulder yoke need a value break even in shadow under
+# the arcades. Keep the small metal and signal colours of each occupation.
+DYE_PAIRS = {
+    # shirt or sleeves, outer panel
+    "averagemale": ("193432", "477564"), "averagefemale": ("381c29", "99522d"),
+    "heavysetmale": ("1c3447", "49667c"), "heavysetfemale": ("16253c", "226462"),
+    "shortmale": ("60251c", "9b5736"), "shortfemale": ("30213f", "625580"),
+    "tallmale": ("11283d", "345473"), "tallfemale": ("323520", "7b703e"),
+    "meridian_citizen_a": ("202345", "635188"), "colonist": ("303621", "6c743e"),
+    "medbay_medic": ("0c494b", "178073"), "pilot": ("0e2e41", "2f596f"),
+    "flight_pilot": ("152c3a", "34546a"), "trader": ("1a3041", "316772"),
+    "merchant": ("441626", "813849"), "officer": ("21334c", "0b1a2e"),
+    "mechanic": ("51251c", "9c5433"), "dock_master": ("23303b", "46636c"),
+    "engineer": ("1f3a44", "466967"), "guard": ("152131", "334251"),
+    "senate_aide": ("541328", "8b4e50"),
+}
+for body, dyes in zip(TRAVEL_FORMS, (
+    ("52231c","245861"), ("073039","52623a"), ("382019","9e4c27"),
+    ("121b2c","27587a"), ("32152a","952d26"), ("402921","937044"),
+    ("192739","28686b"), ("133449","8b3531"), ("422416","905432"),
+    ("192a32","52705f"),
+)):
+    DYE_PAIRS["transit_"+body] = dyes
+
+for role, (shirt, panel) in DYE_PAIRS.items():
+    line, _, shell, accent, _, signal = PROFILES[role]
+    PROFILES[role] = line, shirt, shell, accent, panel, signal
+
+
+def finish_profile(role: str) -> tuple[float, float, float]:
+    """Yarn type, pigment density, variation at worn edges."""
+    line = PROFILES[role][0]
+    if role.startswith("caravan_") or line == "wrap":
+        return 2., .96, .26
+    if role.startswith("folio_") or line == "court":
+        return 1., 1.08, .06
+    if role.startswith(("transit_", "packet_")) or line in ("street", "ranger", "carrier"):
+        return 3., 1.02, .16
+    return 0., 1.04, .10
+
+
+def local_wear(role: str) -> bool:
+    """UV2 follows hands, hems, elbows and knees on the dressed body."""
+    return role == "flight_pilot" or role.partition("_")[0] in PORT_FORMS
+
+
+def form_name(role: str) -> str:
+    prefix, _, body = role.partition("_")
+    if prefix in PORT_FORMS:
+        role = body
+    role = role.removeprefix("transit_").removeprefix("flight_").removeprefix("host_").removeprefix("packet_").removeprefix("caravan_").removeprefix("exchange_")
+    return FORMS.get(role, role)
+
+
+def palette(role: str) -> dict[str, tuple]:
+    _, textile, shell, accent, second, signal = PROFILES[role]
+    choices = {"Drill": textile, "Shell": shell, "Accent": accent, "Second": second, "Signal": signal}
+    return {name: (choices.get(name, colour), roughness, metal, weave, light)
+            for name, colour, roughness, metal, weave, light in SWATCHES}
+
+
+def linear(hex_colour: str) -> tuple[float, float, float]:
+    def channel(v):
+        return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    return tuple(channel(int(hex_colour[i:i + 2], 16) / 255.) for i in range(0, 6, 2))
+

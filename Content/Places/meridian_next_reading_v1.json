@@ -1,0 +1,275 @@
+{
+  "schema": "meridian_reading_v1",
+  "site": "meridian_next_v2",
+  "required": [
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_fittings",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_crossing",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_launch",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_chairs",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_makers",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_returns"
+  ],
+  "blocks": [
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_fittings.SM_mr38_fittings",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_crossing.SM_mr38_crossing",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_launch.SM_mr38_launch",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_chairs.SM_mr38_chairs",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_makers.SM_mr38_makers",
+    "/Game/Art/Modular/MeridianFinishes/Reading/SM_mr38_returns.SM_mr38_returns"
+  ],
+  "block_part_ids": [
+    "mr38_fittings",
+    "mr38_crossing",
+    "mr38_launch",
+    "mr38_chairs",
+    "mr38_makers",
+    "mr38_returns"
+  ],
+  "instances": [
+    [
+      0,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ],
+    [
+      1,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ],
+    [
+      2,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ],
+    [
+      3,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ],
+    [
+      4,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ],
+    [
+      5,
+      0,
+      430.84,
+      908.53,
+      12.5,
+      0.0
+    ]
+  ],
+  "lights": [
+    {
+      "kind": "meridian_fixture",
+      "point": [
+        422.491,
+        919.661,
+        16.323
+      ],
+      "panels": [
+        {
+          "point": [
+            422.491,
+            919.661,
+            16.323
+          ],
+          "aim": [
+            0.0,
+            -0.5665935,
+            -0.8239975
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 0.824,
+          "height_m": 0.233,
+          "lumens": 1610,
+          "reach_m": 5.32
+        }
+      ],
+      "colour": [
+        1.0,
+        0.859,
+        0.697
+      ],
+      "lumens_suggested": 756.7,
+      "radius_m": 5.32,
+      "source_radius_m": 0.218
+    },
+    {
+      "kind": "meridian_fixture",
+      "point": [
+        421.113,
+        917.562,
+        16.569
+      ],
+      "panels": [
+        {
+          "point": [
+            421.113,
+            917.562,
+            16.569
+          ],
+          "aim": [
+            0.6273083,
+            0.5263935,
+            -0.5739287
+          ],
+          "axis": [
+            -0.6428015,
+            0.7660328,
+            0.0
+          ],
+          "width_m": 1.024,
+          "height_m": 0.209,
+          "lumens": 2620,
+          "reach_m": 5.43
+        }
+      ],
+      "colour": [
+        0.876,
+        0.948,
+        1.0
+      ],
+      "lumens_suggested": 1231.4,
+      "radius_m": 5.43,
+      "source_radius_m": 0.218
+    },
+    {
+      "kind": "meridian_fixture",
+      "point": [
+        422.029,
+        910.816,
+        16.324
+      ],
+      "panels": [
+        {
+          "point": [
+            422.029,
+            910.816,
+            16.324
+          ],
+          "aim": [
+            -0.617927,
+            0.0,
+            -0.7862355
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 1.794,
+          "height_m": 0.245,
+          "lumens": 3060,
+          "reach_m": 3.817
+        }
+      ],
+      "colour": [
+        1.0,
+        0.859,
+        0.697
+      ],
+      "lumens_suggested": 1438.2,
+      "radius_m": 3.817,
+      "source_radius_m": 0.218
+    },
+    {
+      "kind": "meridian_fixture",
+      "point": [
+        419.416,
+        910.373,
+        20.039
+      ],
+      "panels": [
+        {
+          "point": [
+            419.416,
+            910.373,
+            20.039
+          ],
+          "aim": [
+            -0.5101741,
+            0.0,
+            -0.8600712
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 7.684,
+          "height_m": 0.193,
+          "lumens": 15840,
+          "reach_m": 7.986
+        }
+      ],
+      "colour": [
+        1.0,
+        0.859,
+        0.697
+      ],
+      "lumens_suggested": 7444.8,
+      "radius_m": 7.986,
+      "source_radius_m": 0.218
+    },
+    {
+      "kind": "meridian_fixture",
+      "point": [
+        438.73748,
+        908.39637,
+        19.268
+      ],
+      "panels": [
+        {
+          "point": [
+            438.73748,
+            908.39637,
+            19.268
+          ],
+          "aim": [
+            -0.3328387,
+            -0.4934519,
+            -0.8035693
+          ],
+          "axis": [
+            0.8290376,
+            -0.5591929,
+            0.0
+          ],
+          "width_m": 3.412,
+          "height_m": 0.222,
+          "lumens": 6910,
+          "reach_m": 4.597
+        }
+      ],
+      "colour": [
+        1.0,
+        0.859,
+        0.697
+      ],
+      "lumens_suggested": 3247.7,
+      "radius_m": 4.597,
+      "source_radius_m": 0.218
+    }
+  ]
+}

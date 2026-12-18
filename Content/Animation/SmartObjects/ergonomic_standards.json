@@ -1,0 +1,506 @@
+{
+  "schema": "spacegame_ergonomic_standards_v1",
+  "version": "1.0.0",
+  "target_engine": "5.8.4",
+  "description": "Single canonical machine-readable AAA ergonomic specification for SpaceGame UE 5.8 MetaHumans. Enforces identical physical interaction proportions across every variant of ship pilot seat/HOTAS, chair/booth/bench, bar stool, floor cushion, bed/bunk, standing console/intercom/workbench, and rifle/pistol so animations are authored and wired once and scale to unlimited assets with zero per-asset retargeting.",
+  "architectural_law": {
+    "id": "PERMANENT_ERGONOMIC_INVARIANCE_LAW",
+    "summary": "Every asset variant within an interaction archetype MUST share identical physical contact heights, grip offsets, control angles, and clearance envelopes. Visual styling, materials, silhouette trim, and cultural ornament may vary freely; ergonomic contact geometry is invariant.",
+    "reference_character": {
+      "rig": "UE 5.8 MetaHuman (1.78 m baseline)",
+      "standing_height_m": 1.78,
+      "standing_eye_z_m": 1.66,
+      "capsule_half_height_m": 0.88,
+      "seated_eye_above_seat_pan_m": 0.84,
+      "hand_grip_r_in_hand_r_cm": [
+        -7.012,
+        2.049,
+        0.0
+      ],
+      "hand_grip_r_in_hand_r_rot_deg": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "hand_grip_l_in_hand_l_cm": [
+        7.521,
+        -2.529,
+        0.0
+      ],
+      "hand_grip_l_in_hand_l_rot_deg": [
+        0.0,
+        90.0,
+        180.0
+      ]
+    }
+  },
+  "coordinate_conventions": {
+    "prop_and_world_space": {
+      "units": "metres",
+      "up_axis": "+Z (Z=0.000 at floor/deck contact plane)",
+      "conversion_to_ue_cm": 100.0
+    },
+    "ship_station_space": {
+      "units": "metres",
+      "axes": {
+        "forward": "+X (nose / facing vector)",
+        "right": "+Y (starboard, Unreal left-handed)",
+        "up": "+Z (deck normal)"
+      },
+      "origin_deck": "[0.0, 0.0, 0.0] on cockpit/bridge deck directly under seat hip center",
+      "origin_hip": "[0.0, 0.0, 0.48] canonical seated hip center"
+    },
+    "weapon_space": {
+      "units": "centimetres",
+      "axes": {
+        "forward_muzzle": "+X",
+        "weapon_left": "+Y",
+        "up": "+Z"
+      },
+      "origin": "[0.0, 0.0, 0.0] = right-hand pistol-grip palm hollow center (HandGrip_R)"
+    }
+  },
+  "source_contracts": {
+    "prop_interaction_registry": "Content/Animation/SmartObjects/prop_interaction_registry.json",
+    "combat_cover_and_weapon_stances": "Content/Animation/SmartObjects/combat_cover_and_weapon_stances.json",
+    "cpp_space_ship": "Source/SpaceGame/Private/SpaceShip.cpp",
+    "cpp_space_metahuman": "Source/SpaceGame/Private/SpaceMetaHuman.cpp",
+    "cpp_space_site": "Source/SpaceGame/Private/SpaceSite.cpp",
+    "blender_weapons_builder": "Tools/blender/make_weapons.py",
+    "ships_v7_dir": "Content/Ships/V7",
+    "ships_v7_builders_dir": "Tools/blender/ships_v7"
+  },
+  "archetypes": {
+    "ship_pilot_hotas": {
+      "archetype_group": 1,
+      "title": "Ship Pilot Seat & Dual HOTAS Flight Controls",
+      "description": "Unified cockpit/bridge pilot seat and HOTAS grip geometry across all V7 hulls (fighters, gunships, couriers, corvettes, frigates, mining vessels, and carriers). Anchored to ASpaceShip::SyncSeatedCrewAnimBridge so one pilot sit/bank/throttle animation rig fits every ship.",
+      "canonical_metrics": {
+        "seat_pan_z_m": 0.48,
+        "seat_hip_origin_local_m": [
+          0.0,
+          0.0,
+          0.48
+        ],
+        "backrest_rake_deg": 16.0,
+        "pilot_eye_from_deck_m": [
+          -0.06,
+          0.0,
+          1.32
+        ],
+        "pilot_eye_from_hip_m": [
+          -0.06,
+          0.0,
+          0.84
+        ],
+        "left_throttle_grip_from_deck_m": [
+          0.40,
+          -0.28,
+          0.74
+        ],
+        "left_throttle_grip_from_hip_m": [
+          0.40,
+          -0.28,
+          0.26
+        ],
+        "right_flight_stick_grip_from_deck_m": [
+          0.44,
+          0.26,
+          0.76
+        ],
+        "right_flight_stick_grip_from_hip_m": [
+          0.44,
+          0.26,
+          0.28
+        ],
+        "hotas_pedestal_forward_offset_m": 0.30,
+        "kit_uniform_scale": 1.00,
+        "seat_deck_clearance_z_m": 0.00,
+        "pilot_capsule_forward_offset_m": 0.14,
+        "seat_pelvis_offset_z_cm": 10.0,
+        "footrest_or_pedal_from_deck_m": [
+          0.62,
+          0.0,
+          0.14
+        ]
+      },
+      "secondary_ship_stations": {
+        "turret_gunner": {
+          "seat_pan_z_m": 0.48,
+          "left_grip_from_deck_m": [
+            0.38,
+            -0.22,
+            0.86
+          ],
+          "right_grip_from_deck_m": [
+            0.38,
+            0.22,
+            0.86
+          ],
+          "left_grip_from_hip_m": [
+            0.38,
+            -0.22,
+            0.38
+          ],
+          "right_grip_from_hip_m": [
+            0.38,
+            0.22,
+            0.38
+          ],
+          "look_at_eye_z_m": 1.34
+        },
+        "engineering_console": {
+          "seat_pan_z_m": 0.48,
+          "left_hand_from_deck_m": [
+            0.44,
+            -0.22,
+            0.80
+          ],
+          "right_hand_from_deck_m": [
+            0.44,
+            0.22,
+            0.80
+          ],
+          "left_hand_from_hip_m": [
+            0.44,
+            -0.22,
+            0.32
+          ],
+          "right_hand_from_hip_m": [
+            0.44,
+            0.22,
+            0.32
+          ],
+          "look_at_from_deck_m": [
+            1.15,
+            0.0,
+            1.18
+          ]
+        }
+      },
+      "tolerances": {
+        "seat_pan_z_m": 0.02,
+        "backrest_rake_deg": 2.0,
+        "pilot_eye_z_m": 0.05,
+        "pilot_eye_forward_m": 0.06,
+        "grip_offset_axis_m": 0.03,
+        "hotas_pedestal_forward_offset_m": 0.03,
+        "kit_uniform_scale": 0.02,
+        "seat_deck_clearance_z_m": 0.02,
+        "seat_vs_station_sync_m": 0.02
+      },
+      "applies_to_slot_kinds": [
+        "sit_pilot_helm",
+        "sit_turret_gunner",
+        "sit_engineering_chair"
+      ],
+      "applies_to_v7_ships": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Sit_PilotHelm",
+        "/Game/Animation/Contextual/CA_Sit_TurretGunner",
+        "/Game/Animation/Contextual/CA_Sit_EngineeringStation"
+      ]
+    },
+    "seated_dining_office_booth": {
+      "archetype_group": 2,
+      "title": "Seated Dining, Office Chair, Booth, Bench & Lounge Seating",
+      "description": "Universal standard seated height for office chairs, dining tables, conference tables, diner booths, plaza/transit benches, and lounge seating so a single sit-enter/sit-idle/table-use animation set works everywhere with zero knee-table collision or floating hips.",
+      "canonical_metrics": {
+        "seat_pan_z_m": 0.48,
+        "table_or_desk_top_z_m": 0.76,
+        "hip_to_table_vertical_clearance_m": 0.28,
+        "hip_to_table_edge_horizontal_clearance_m": 0.22,
+        "hip_to_hand_forward_reach_m": 0.42,
+        "backrest_rake_deg": 10.0,
+        "entry_stand_distance_from_hip_m": 0.62,
+        "bench_arm_rest_hand_z_m": 0.72
+      },
+      "tolerances": {
+        "seat_pan_z_m": 0.02,
+        "table_or_desk_top_z_m": 0.02,
+        "hip_to_table_vertical_clearance_m": 0.03,
+        "hip_to_hand_forward_reach_m": 0.14,
+        "backrest_rake_deg": 3.0,
+        "bench_arm_rest_hand_z_m": 0.04
+      },
+      "applies_to_slot_kinds": [
+        "sit_office_chair",
+        "sit_diner_booth",
+        "sit_plaza_bench",
+        "sit_transit_bench",
+        "sit_lounge_low"
+      ],
+      "applies_to_families": [
+        "office_chair",
+        "dining_table",
+        "conference_table",
+        "workstation_desk",
+        "diner_booth",
+        "plaza_bench",
+        "transit_bench",
+        "transit_vehicle",
+        "lounge_seating"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Sit_Chair_Std",
+        "/Game/Animation/Contextual/CA_Sit_Booth_Slide",
+        "/Game/Animation/Contextual/CA_Sit_Bench_Relaxed",
+        "/Game/Animation/Contextual/CA_Sit_Lounge_Relaxed"
+      ]
+    },
+    "seated_bar_stool": {
+      "archetype_group": 3,
+      "title": "Seated High Bar Stool & Bar Counter",
+      "description": "Standardized high stool seating and bar counter top across cantinas, noodle bars, and upscale cocktail lounges.",
+      "canonical_metrics": {
+        "seat_pan_z_m": 0.76,
+        "bar_counter_top_z_m": 1.08,
+        "footrest_ring_z_m": 0.30,
+        "hip_to_counter_vertical_clearance_m": 0.32,
+        "hip_to_counter_horizontal_reach_m": 0.36,
+        "entry_stand_distance_from_hip_m": 0.70
+      },
+      "tolerances": {
+        "seat_pan_z_m": 0.015,
+        "bar_counter_top_z_m": 0.02,
+        "footrest_ring_z_m": 0.03,
+        "hip_to_counter_vertical_clearance_m": 0.02,
+        "hip_to_counter_horizontal_reach_m": 0.05
+      },
+      "applies_to_slot_kinds": [
+        "sit_bar_stool_high"
+      ],
+      "applies_to_families": [
+        "bar_counter"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Sit_BarStool_High"
+      ]
+    },
+    "seated_floor_cushion": {
+      "archetype_group": 3,
+      "title": "Seated Kharis Floor Cushion & Low Table",
+      "description": "Standardized cross-legged floor cushion seating and low tea/dining table height across Kharis desert interiors and tea lounges.",
+      "canonical_metrics": {
+        "seat_hip_z_m": 0.18,
+        "low_table_top_z_m": 0.48,
+        "hip_to_table_vertical_clearance_m": 0.30,
+        "hip_to_table_horizontal_reach_m": 0.57,
+        "entry_stand_distance_from_hip_m": 0.62
+      },
+      "tolerances": {
+        "seat_hip_z_m": 0.02,
+        "low_table_top_z_m": 0.02,
+        "hip_to_table_vertical_clearance_m": 0.03,
+        "hip_to_table_horizontal_reach_m": 0.08
+      },
+      "applies_to_slot_kinds": [
+        "sit_floor_cushion"
+      ],
+      "applies_to_families": [
+        "floor_cushions"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Sit_FloorCushion_Kharis"
+      ]
+    },
+    "bed_and_crew_bunk": {
+      "archetype_group": 4,
+      "title": "Bed, Crew Bunk & Medbay Scanner Bed",
+      "description": "Standardized mattress height, pillow head offset, and side entry clearance across residential beds, tenement bunks, medbay scanner beds, and V7 ship crew berths.",
+      "canonical_metrics": {
+        "mattress_surface_z_m": 0.52,
+        "supine_hip_z_m": 0.52,
+        "pillow_head_offset_along_bed_m": 0.72,
+        "pillow_top_z_m": 0.62,
+        "entry_clearance_side_m": 0.60,
+        "mattress_min_length_m": 1.95,
+        "mattress_min_width_single_m": 0.85,
+        "mattress_min_width_double_m": 1.60
+      },
+      "tolerances": {
+        "mattress_surface_z_m": 0.02,
+        "pillow_head_offset_along_bed_m": 0.06,
+        "pillow_top_z_m": 0.03,
+        "entry_clearance_side_m_min": 0.55
+      },
+      "applies_to_slot_kinds": [
+        "lie_bunk_sleep"
+      ],
+      "applies_to_families": [
+        "crew_bunk",
+        "medbay_bed"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep"
+      ]
+    },
+    "standing_console_intercom_workbench": {
+      "archetype_group": 5,
+      "title": "Standing Console, Door Intercom, Kiosk, Counter & Workbench",
+      "description": "Standardized standing reach heights and sloped control face angle for wall keypads/intercoms, sloped tactical consoles, workbenches, transaction counters, and holo kiosks.",
+      "canonical_metrics": {
+        "keypad_button_intercom_z_m": 1.12,
+        "sloped_console_face_angle_deg": 35.0,
+        "standing_console_control_deck_z_m": 0.96,
+        "standing_workbench_top_z_m": 0.94,
+        "standing_counter_transaction_z_m": 0.96,
+        "standing_holo_kiosk_screen_z_m": 1.32,
+        "operator_stand_distance_from_front_edge_m": 0.58
+      },
+      "tolerances": {
+        "keypad_button_intercom_z_m": 0.04,
+        "sloped_console_face_angle_deg": 5.0,
+        "standing_console_control_deck_z_m": 0.03,
+        "standing_workbench_top_z_m": 0.02,
+        "standing_counter_transaction_z_m": 0.02,
+        "standing_holo_kiosk_screen_z_m": 0.06,
+        "operator_stand_distance_from_front_edge_m": 0.14
+      },
+      "applies_to_slot_kinds": [
+        "stand_button_press",
+        "stand_console_operate",
+        "stand_workbench_repair",
+        "stand_vendor_counter",
+        "stand_kiosk_browse"
+      ],
+      "applies_to_families": [
+        "door_intercom",
+        "elevator_cab",
+        "console_panel",
+        "workbench",
+        "kitchen_counter",
+        "market_stall",
+        "holo_kiosk",
+        "comm_booth",
+        "vending_kiosk",
+        "ticket_kiosk"
+      ],
+      "contextual_anims": [
+        "/Game/Animation/Contextual/CA_Press_WallButton_R",
+        "/Game/Animation/Contextual/CA_Stand_Console_Type",
+        "/Game/Animation/Contextual/CA_stand_workbench_repair",
+        "/Game/Animation/Contextual/CA_stand_kiosk_browse"
+      ]
+    },
+    "weapons_rifle_and_pistol": {
+      "archetype_group": 6,
+      "title": "Rifle & Pistol Canonical Weapon Mounts and Two-Hand Grips",
+      "description": "Universal weapon coordinate standard across every future rifle, carbine, shotgun, SMG, and sidearm. Origin (0,0,0) is ALWAYS the right-hand pistol-grip palm center attached to HandGrip_R so Lyra/MetaHuman ADS, hipfire, low-ready, recoil, and reload animations work identically on every weapon variant.",
+      "canonical_frame": {
+        "origin_local_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "origin_semantic": "right_hand_pistol_grip_palm_center",
+        "attach_socket": "HandGrip_R",
+        "axes": {
+          "+X": "muzzle_forward",
+          "+Y": "weapon_left",
+          "+Z": "up"
+        }
+      },
+      "rifle": {
+        "prop_id": "weapon_rifle",
+        "ue_static_mesh": "/Game/Weapons/Space/SM_rifle.SM_rifle",
+        "origin_local_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relative_rotation_deg": [
+          -11.57,
+          88.54,
+          -11.37
+        ],
+        "relative_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "buttpad_x_cm": -19.6,
+        "angled_foregrip_center_local_cm": [
+          25.8,
+          0.0,
+          6.2
+        ],
+        "angled_foregrip_rot_deg": [
+          -25.14,
+          38.41,
+          123.61
+        ],
+        "muzzle_local_cm": [
+          51.0,
+          0.0,
+          10.7
+        ],
+        "grip_rake_deg": 15.0,
+        "physical_max_dim_m": 0.709,
+        "two_handed": true
+      },
+      "pistol": {
+        "prop_id": "weapon_pistol",
+        "ue_static_mesh": "/Game/Weapons/Space/SM_pistol.SM_pistol",
+        "origin_local_cm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "relative_rotation_deg": [
+          -11.5,
+          86.0,
+          -10.5
+        ],
+        "relative_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "two_hand_support_grip_local_cm": [
+          -0.4,
+          0.6,
+          -0.8
+        ],
+        "two_hand_support_grip_rot_deg": [
+          5.47,
+          22.94,
+          141.0
+        ],
+        "muzzle_local_cm": [
+          17.5,
+          0.0,
+          8.7
+        ],
+        "grip_rake_deg": 16.0,
+        "physical_max_dim_m": 0.232,
+        "two_handed": true
+      },
+      "tolerances": {
+        "origin_cm": 0.1,
+        "buttpad_x_cm": 0.5,
+        "foregrip_axis_cm": 0.5,
+        "support_grip_axis_cm": 0.5,
+        "rotation_deg": 0.25,
+        "scale": 0.005
+      },
+      "applies_to_slot_kinds": [
+        "weapon_rifle",
+        "weapon_pistol"
+      ]
+    }
+  },
+  "non_ergonomic_exempt_slot_kinds": [
+    "stand_crate_pickup_drop",
+    "stand_elevator_ride"
+  ]
+}

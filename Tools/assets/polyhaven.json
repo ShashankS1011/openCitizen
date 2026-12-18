@@ -1,0 +1,213 @@
+{
+  "comment": "Poly Haven assets used by the project (all CC0, polyhaven.com). Fetched by fetch_polyhaven.py into SourceAssets/polyhaven; nothing here is committed as binary.",
+  "texture_maps": [
+    "Diffuse",
+    "nor_dx",
+    "arm"
+  ],
+  "textures": {
+    "leafy_grass": "2k",
+    "forrest_ground_01": "2k",
+    "rock_face_03": "2k",
+    "sand_01": "2k",
+    "snow_02": "2k",
+    "gray_rocks": "2k",
+    "ganges_river_pebbles": "2k",
+    "forrest_ground_03": "2k",
+    "brown_mud_leaves_01": "2k",
+    "mud_cracked_dry_03": "2k",
+    "sparse_grass": "2k",
+    "withered_grass": "2k",
+    "mossy_rock": "2k",
+    "cliff_side": "2k",
+    "coast_sand_01": "2k",
+    "red_sand": "2k",
+    "snow_01": "2k",
+    "jolcham_oak_bark_01": "1k",
+    "pine_bark": "1k",
+    "bark_willow": "1k",
+    "bark_platanus": "1k",
+    "bark_brown_02": "1k"
+  },
+  "models": {
+    "fir_tree_01": "1k",
+    "fir_sapling": "1k",
+    "fern_02": "1k",
+    "boulder_01": "1k",
+    "rock_moss_set_01": "1k",
+    "jacaranda_tree": "1k",
+    "island_tree_01": "1k",
+    "tree_small_02": "1k",
+    "fir_sapling_medium": "1k",
+    "grass_medium_01": "1k",
+    "grass_bermuda_01": "1k",
+    "shrub_02": "1k",
+    "shrub_03": "1k",
+    "shrub_04": "1k",
+    "celandine_01": "1k",
+    "dandelion_01": "1k",
+    "weed_plant_02": "1k",
+    "nettle_plant": "1k",
+    "flower_empodium": "1k",
+    "moss_01": "1k",
+    "tree_stump_01": "1k",
+    "dry_branches_medium_01": "1k",
+    "dead_tree_trunk": "1k",
+    "rock_09": "1k",
+    "wild_rooibos_bush": "1k",
+    "shrub_01": "1k",
+    "grass_medium_02": "1k",
+    "flower_heliophila": "1k",
+    "flower_ursinia": "1k",
+    "flower_gazania": "1k",
+    "periwinkle_plant": "1k",
+    "shrub_sorrel_01": "1k",
+    "didelta_spinosa": "1k",
+    "searsia_lucida": "1k",
+    "pine_sapling_small": "1k",
+    "tree_stump_02": "1k",
+    "island_tree_02": "1k",
+    "island_tree_03": "1k",
+    "quiver_tree_01": "1k",
+    "quiver_tree_02": "1k",
+    "searsia_burchellii": "1k",
+    "cheiridopsis_succulent": "1k",
+    "crystalline_iceplant": "1k",
+    "flower_stinkkruid": "1k",
+    "anthurium_botany_01": "1k",
+    "calathea_orbifolia_01": "1k",
+    "namaqualand_boulder_02": "1k",
+    "namaqualand_boulder_03": "1k",
+    "namaqualand_boulder_04": "1k",
+    "namaqualand_rocks_01": "1k",
+    "rock_moss_set_02": "1k",
+    "rock_07": "1k",
+    "rock_face_01": "1k",
+    "rock_face_02": "1k",
+    "mountainside": "1k",
+    "namaqualand_cliff_01": "1k",
+    "coast_rocks_05": "1k",
+    "sand_rocks_small_01": "1k",
+    "dead_tree_trunk_02": "1k",
+    "root_cluster_01": "1k",
+    "pine_roots": "1k",
+    "bolt_action_rifle_7_62": "1k"
+  },
+  "model_maps": {
+    "fir_tree_01": [
+      "twig_alpha"
+    ],
+    "fir_sapling": [
+      "twigs_alpha"
+    ],
+    "fern_02": [
+      "Alpha"
+    ],
+    "jacaranda_tree": [
+      "leaves_alpha"
+    ],
+    "island_tree_01": [
+      "leaves_alpha"
+    ],
+    "tree_small_02": [
+      "leaves_alpha"
+    ],
+    "fir_sapling_medium": [
+      "twigs_alpha"
+    ],
+    "grass_medium_01": [
+      "Alpha"
+    ],
+    "grass_bermuda_01": [
+      "Alpha"
+    ],
+    "shrub_02": [
+      "Alpha"
+    ],
+    "shrub_03": [
+      "Alpha"
+    ],
+    "shrub_04": [
+      "Alpha"
+    ],
+    "celandine_01": [
+      "Alpha"
+    ],
+    "dandelion_01": [
+      "Alpha"
+    ],
+    "weed_plant_02": [
+      "Alpha"
+    ],
+    "nettle_plant": [
+      "Alpha"
+    ],
+    "flower_empodium": [
+      "Alpha"
+    ],
+    "moss_01": [
+      "Alpha"
+    ],
+    "wild_rooibos_bush": [
+      "Alpha"
+    ],
+    "shrub_01": [
+      "Alpha"
+    ],
+    "grass_medium_02": [
+      "Alpha"
+    ],
+    "flower_heliophila": [
+      "Alpha"
+    ],
+    "flower_ursinia": [
+      "Alpha"
+    ],
+    "flower_gazania": [
+      "Alpha"
+    ],
+    "periwinkle_plant": [
+      "opacity"
+    ],
+    "shrub_sorrel_01": [
+      "Alpha"
+    ],
+    "didelta_spinosa": [
+      "Alpha"
+    ],
+    "searsia_lucida": [
+      "Alpha"
+    ],
+    "pine_sapling_small": [
+      "twig_alpha"
+    ],
+    "island_tree_02": [
+      "leaves_alpha"
+    ],
+    "island_tree_03": [
+      "leaves_alpha"
+    ],
+    "quiver_tree_02": [
+      "Mask"
+    ],
+    "searsia_burchellii": [
+      "Alpha"
+    ],
+    "cheiridopsis_succulent": [
+      "Alpha"
+    ],
+    "crystalline_iceplant": [
+      "Alpha"
+    ],
+    "flower_stinkkruid": [
+      "Alpha"
+    ],
+    "anthurium_botany_01": [
+      "Alpha"
+    ],
+    "calathea_orbifolia_01": [
+      "Alpha"
+    ]
+  },
+  "comment_model_maps": "Extra maps a model needs that its glTF does not reference: the cut-out masks for foliage cards."
+}

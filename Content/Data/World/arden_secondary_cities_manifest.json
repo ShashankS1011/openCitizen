@@ -1,0 +1,233 @@
+{
+  "schema": "arden_secondary_cities_manifest_v1",
+  "planet": "Arden",
+  "planet_radius_km": 640.0,
+  "min_separation_km_required": 80.0,
+  "built_by": "Tools/sites/arden_secondary_cities_builder.py",
+  "biomes_registry": "Content/Data/Planets/planet_biomes.json",
+  "wyvern_v7_envelope_m": [
+    25.45,
+    21.96,
+    6.08
+  ],
+  "town_count": 3,
+  "pairwise_separation_km": {
+    "arden_town_valehaven__arden_town_ironcreek": 1548.4,
+    "arden_town_valehaven__arden_town_saltreach": 1881.8,
+    "arden_town_ironcreek__arden_town_saltreach": 401.9
+  },
+  "min_existing_site_separation_km": 316.2,
+  "min_inter_town_separation_km": 401.9,
+  "towns": [
+    {
+      "site_id": "arden_town_valehaven",
+      "title": "Valehaven",
+      "subtitle": "Agrarian river-valley market town with terraced civic square, artisan workshops, enterable tavern & valley clinic, and outer waxed-olive farmhand camp",
+      "json_file": "Content/Places/arden_town_valehaven.json",
+      "json_size_kb": 125.9,
+      "biome_id": "arden_river_valley_meadows",
+      "biome_folder": "Arden_RiverMeadows",
+      "biome_target": "meadow",
+      "planet_biomes": [
+        "GrasslandValley",
+        "FreshwaterShore"
+      ],
+      "visual_theme": "frontier_timber_concrete",
+      "archetype": "secondary_agrarian_market_town",
+      "town_kind": "Farming",
+      "faction": "Freeholders",
+      "wealth": 0.58,
+      "population_k": 1.8,
+      "lat_deg": 16.0,
+      "lon_deg": 24.0,
+      "unit_dir": [
+        0.878156,
+        0.39098,
+        0.275637
+      ],
+      "footprint_m": [
+        203.8,
+        203.0
+      ],
+      "flat_radius_m": 122.0,
+      "blend_radius_m": 68.0,
+      "instances": 448,
+      "unique_blocks": 78,
+      "buildings": 36,
+      "enterable_rooms": 7,
+      "pads": 2,
+      "all_pads_clear_wyvern_v7": true,
+      "lights": 47,
+      "exterior_lights": 35,
+      "interior_lights": 12,
+      "npc_spots": 14,
+      "walk_net_length_m": 878.0,
+      "walk_net_connected": true,
+      "min_street_width_m": 3.2,
+      "street_vibe_props": 244,
+      "street_props_per_100m": 27.79,
+      "tier3_variant_multiplier": {
+        "buildings_multiplied": 30,
+        "before_unique_fingerprints": 26,
+        "after_unique_fingerprints": 29,
+        "multiplication_factor": 1.115,
+        "added_instances_count": 58,
+        "distinct_wealth_tiers": 4,
+        "distinct_palettes_used": 9,
+        "distinct_stacks_used": 3,
+        "distinct_crowns_used": 4,
+        "distinct_facades_used": 4,
+        "audit_passed": true
+      },
+      "nearest_existing_arden_site": "arden_loc_44",
+      "nearest_existing_arden_km": 316.2,
+      "districts": [
+        "valehaven_civic_market",
+        "valehaven_artisan_row",
+        "valehaven_farmhand_camp",
+        "valehaven_meadow_pads"
+      ],
+      "qa_zero_defects": true
+    },
+    {
+      "site_id": "arden_town_ironcreek",
+      "title": "Ironcreek",
+      "subtitle": "Highland conifer timber, intermodal railhead & ore-transfer town with straddle gantry, working-class tenements, heavy cargo dock, 3 landing pads, and timberline logger camp",
+      "json_file": "Content/Places/arden_town_ironcreek.json",
+      "json_size_kb": 138.2,
+      "biome_id": "arden_conifer_highlands",
+      "biome_folder": "Arden_ConiferHighlands",
+      "biome_target": "forest_valley",
+      "planet_biomes": [
+        "BorealForest",
+        "TemperateForest"
+      ],
+      "visual_theme": "heavy_steel_concrete",
+      "archetype": "secondary_highland_rail_ore_town",
+      "town_kind": "Mining",
+      "faction": "Guild",
+      "wealth": 0.42,
+      "population_k": 2.4,
+      "lat_deg": -48.0,
+      "lon_deg": 172.0,
+      "unit_dir": [
+        -0.662619,
+        0.093125,
+        -0.743145
+      ],
+      "footprint_m": [
+        239.0,
+        238.6
+      ],
+      "flat_radius_m": 140.0,
+      "blend_radius_m": 75.0,
+      "instances": 639,
+      "unique_blocks": 83,
+      "buildings": 36,
+      "enterable_rooms": 7,
+      "pads": 3,
+      "all_pads_clear_wyvern_v7": true,
+      "lights": 52,
+      "exterior_lights": 45,
+      "interior_lights": 7,
+      "npc_spots": 14,
+      "walk_net_length_m": 974.0,
+      "walk_net_connected": true,
+      "min_street_width_m": 3.2,
+      "street_vibe_props": 406,
+      "street_props_per_100m": 41.68,
+      "tier3_variant_multiplier": {
+        "buildings_multiplied": 23,
+        "before_unique_fingerprints": 17,
+        "after_unique_fingerprints": 22,
+        "multiplication_factor": 1.294,
+        "added_instances_count": 64,
+        "distinct_wealth_tiers": 3,
+        "distinct_palettes_used": 6,
+        "distinct_stacks_used": 3,
+        "distinct_crowns_used": 4,
+        "distinct_facades_used": 3,
+        "audit_passed": true
+      },
+      "nearest_existing_arden_site": "arden_loc_41",
+      "nearest_existing_arden_km": 316.3,
+      "districts": [
+        "ironcreek_railhead_gantry",
+        "ironcreek_tenement_core",
+        "ironcreek_heavy_cargo_dock",
+        "ironcreek_logger_camp"
+      ],
+      "qa_zero_defects": true
+    },
+    {
+      "site_id": "arden_town_saltreach",
+      "title": "Saltreach",
+      "subtitle": "Seedy coastal marsh harbor & smuggler port with wharf piers, hydrofoil berths, neo-noir waterfront cantina & noodle alleys in warm amber + cool cyan light, customs warehouse, 2 pads, and coastal shanties",
+      "json_file": "Content/Places/arden_town_saltreach.json",
+      "json_size_kb": 148.1,
+      "biome_id": "arden_coastal_marsh",
+      "biome_folder": "Arden_CoastalMarsh",
+      "biome_target": "coast",
+      "planet_biomes": [
+        "CoastalBeach",
+        "CoastalCliff"
+      ],
+      "visual_theme": "arden_oldtown_maritime",
+      "archetype": "secondary_coastal_smuggler_port",
+      "town_kind": "Haven",
+      "faction": "Kites",
+      "wealth": 0.34,
+      "population_k": 2.1,
+      "lat_deg": -16.0,
+      "lon_deg": -168.0,
+      "unit_dir": [
+        -0.940256,
+        -0.199858,
+        -0.275637
+      ],
+      "footprint_m": [
+        210.3,
+        200.6
+      ],
+      "flat_radius_m": 136.0,
+      "blend_radius_m": 72.0,
+      "instances": 686,
+      "unique_blocks": 89,
+      "buildings": 33,
+      "enterable_rooms": 7,
+      "pads": 2,
+      "all_pads_clear_wyvern_v7": true,
+      "lights": 51,
+      "exterior_lights": 44,
+      "interior_lights": 7,
+      "npc_spots": 14,
+      "walk_net_length_m": 1038.2,
+      "walk_net_connected": true,
+      "min_street_width_m": 3.2,
+      "street_vibe_props": 476,
+      "street_props_per_100m": 45.85,
+      "tier3_variant_multiplier": {
+        "buildings_multiplied": 23,
+        "before_unique_fingerprints": 18,
+        "after_unique_fingerprints": 23,
+        "multiplication_factor": 1.278,
+        "added_instances_count": 55,
+        "distinct_wealth_tiers": 4,
+        "distinct_palettes_used": 7,
+        "distinct_stacks_used": 3,
+        "distinct_crowns_used": 4,
+        "distinct_facades_used": 4,
+        "audit_passed": true
+      },
+      "nearest_existing_arden_site": "arden_loc_37",
+      "nearest_existing_arden_km": 331.1,
+      "districts": [
+        "saltreach_wharf_piers",
+        "saltreach_neonoir_alleys",
+        "saltreach_smuggler_dock",
+        "saltreach_coastal_shanties"
+      ],
+      "qa_zero_defects": true
+    }
+  ]
+}

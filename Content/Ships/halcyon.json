@@ -1,0 +1,4314 @@
+{
+  "name": "ship_halcyon",
+  "class": "multicrew",
+  "triangles": 465680,
+  "collision_triangles": 3840,
+  "materials": [
+    "hull_primary",
+    "hull_secondary",
+    "hull_accent",
+    "armor_dark",
+    "metal_bare",
+    "metal_dark",
+    "glass",
+    "interior_panel",
+    "interior_dark",
+    "floor_grate",
+    "seat_fabric",
+    "screen",
+    "light_white",
+    "light_red",
+    "light_green",
+    "engine_glow",
+    "hazard",
+    "decal_dark",
+    "rubber",
+    "display_left",
+    "display_centre",
+    "display_right"
+  ],
+  "comment": "Ship space, metres: f forward, r right, u up. The origin is on the centreline on the MAIN DECK (the upper deck: bridge, avionics passage, crew quarters, midships hall, engine room), whose floor is u = 0. The lower deck (gunnery, cargo bay) is u = -3.10. Landed, the feet stand on u = -gear_m.",
+  "files": {
+    "ship": "ship.glb",
+    "collision": "ship_collision.glb",
+    "turret_base": "turret_base.glb",
+    "turret_guns": "turret_guns.glb"
+  },
+  "gear_m": 5.2,
+  "length": 43.33,
+  "width": 17.19,
+  "height": 10.98,
+  "bounds": {
+    "f": [
+      -22.45,
+      20.88
+    ],
+    "r": [
+      -8.6,
+      8.6
+    ],
+    "u": [
+      -5.2,
+      5.78
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      -0.785,
+      0.0,
+      0.44
+    ],
+    "half": [
+      21.665,
+      8.6,
+      5.34
+    ],
+    "note": "encloses the ship (ramp included) without the lowest 0.3 m of its gear"
+  },
+  "decks": {
+    "main": 0.0,
+    "lower": -3.1
+  },
+  "seat": {
+    "f": 18.2,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "seat_note": "seat is the floor point under the pilot's seat (centreline); the seat stands on a 0.09 m plinth and its cushion top is at u = 0.58",
+  "pilot_eye": {
+    "f": 18.099999999999998,
+    "r": 0.0,
+    "u": 1.37
+  },
+  "stand_by_seat": {
+    "f": 17.3,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "rooms": [
+    {
+      "name": "bridge",
+      "label": "BRIDGE",
+      "box": {
+        "f": [
+          13.0,
+          20.2
+        ],
+        "r": [
+          -2.85,
+          2.85
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      },
+      "note": "the inside of the head: the floor narrows forward and the ceiling is the hull's own roof"
+    },
+    {
+      "name": "avionics",
+      "label": "AVIONICS",
+      "box": {
+        "f": [
+          8.6,
+          12.7
+        ],
+        "r": [
+          -1.5,
+          1.5
+        ],
+        "u": [
+          0.0,
+          2.3
+        ]
+      }
+    },
+    {
+      "name": "quarters",
+      "label": "CREW",
+      "box": {
+        "f": [
+          1.3,
+          8.3
+        ],
+        "r": [
+          -2.9,
+          2.9
+        ],
+        "u": [
+          0.0,
+          2.45
+        ]
+      }
+    },
+    {
+      "name": "hall",
+      "label": "MIDSHIPS",
+      "box": {
+        "f": [
+          -8.9,
+          1.0
+        ],
+        "r": [
+          -3.0,
+          3.0
+        ],
+        "u": [
+          0.0,
+          2.45
+        ]
+      }
+    },
+    {
+      "name": "engineering",
+      "label": "ENGINEERING",
+      "box": {
+        "f": [
+          -16.2,
+          -9.2
+        ],
+        "r": [
+          -6.6,
+          6.6
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "gunnery",
+      "label": "GUNNERY",
+      "box": {
+        "f": [
+          -1.2,
+          4.5
+        ],
+        "r": [
+          -2.7,
+          2.7
+        ],
+        "u": [
+          -3.1,
+          -0.45
+        ]
+      }
+    },
+    {
+      "name": "cargo",
+      "label": "CARGO",
+      "box": {
+        "f": [
+          -17.6,
+          -1.5
+        ],
+        "r": [
+          -2.7,
+          2.7
+        ],
+        "u": [
+          -3.1,
+          -0.45
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "bridge",
+      "at": [
+        12.85,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "avionics",
+        "bridge"
+      ],
+      "clear_width_m": 1.2,
+      "clear_height_m": 2.14,
+      "note": "open doorway through a bulkhead square to F; the leaf is modelled slid into the wall"
+    },
+    {
+      "name": "avionics",
+      "at": [
+        8.45,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "quarters",
+        "avionics"
+      ],
+      "clear_width_m": 1.2,
+      "clear_height_m": 2.14,
+      "note": "open doorway through a bulkhead square to F; the leaf is modelled slid into the wall"
+    },
+    {
+      "name": "quarters",
+      "at": [
+        1.15,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "hall",
+        "quarters"
+      ],
+      "clear_width_m": 1.2,
+      "clear_height_m": 2.14,
+      "note": "open doorway through a bulkhead square to F; the leaf is modelled slid into the wall"
+    },
+    {
+      "name": "engineering",
+      "at": [
+        -9.05,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "engineering",
+        "hall"
+      ],
+      "clear_width_m": 1.2,
+      "clear_height_m": 2.14,
+      "note": "open doorway through a bulkhead square to F; the leaf is modelled slid into the wall"
+    },
+    {
+      "name": "gunnery",
+      "at": [
+        -1.35,
+        0.0,
+        -3.1
+      ],
+      "between": [
+        "cargo",
+        "gunnery"
+      ],
+      "clear_width_m": 1.2,
+      "clear_height_m": 2.14,
+      "note": "open doorway through a bulkhead square to F; the leaf is modelled slid into the wall"
+    }
+  ],
+  "stairs": {
+    "foot": [
+      -6.8,
+      -1.86,
+      -3.1
+    ],
+    "head": [
+      -2.5,
+      -1.86,
+      0.0
+    ],
+    "width": 1.52,
+    "risers": 17,
+    "rise_m": 0.182,
+    "going_m": 0.253,
+    "slope_deg": 35.8,
+    "note": "modelled as steps; a ramp in the collision model"
+  },
+  "ramp_foot": {
+    "f": -18.7,
+    "r": 0.0,
+    "u": -5.2
+  },
+  "ramp": {
+    "hinge_f": -11.2,
+    "hinge_u": -3.1,
+    "half_width": 2.45,
+    "split_m": 6.65,
+    "slope_deg": 15.11,
+    "note": "retractable two-leaf folding cargo ramp (parts ramp_inner, ramp_outer, ramp_ram_port, ramp_ram_starboard; drive ramp)"
+  },
+  "cargo_floor": {
+    "f": [
+      -11.2,
+      -1.5
+    ],
+    "r": [
+      -2.7,
+      2.7
+    ],
+    "u": [
+      -3.1,
+      -0.45
+    ],
+    "note": "the clear lane is the middle 2.5 m; cargo is stowed along the starboard wall and aft to port"
+  },
+  "stations": [
+    {
+      "name": "pilot",
+      "role": "pilot",
+      "seat": {
+        "f": 18.2,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": 17.3,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "note": "seat is the floor point under the seat; the seat stands on a 0.09 m plinth"
+    },
+    {
+      "name": "navigator",
+      "role": "navigator",
+      "seat": {
+        "f": 15.3,
+        "r": -1.58,
+        "u": 0.0
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": 15.15,
+        "r": -0.72,
+        "u": 0.0
+      }
+    },
+    {
+      "name": "systems",
+      "role": "systems",
+      "seat": {
+        "f": 15.3,
+        "r": 1.58,
+        "u": 0.0
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": 15.15,
+        "r": 0.72,
+        "u": 0.0
+      }
+    },
+    {
+      "name": "security_bridge",
+      "role": "security",
+      "seat": {
+        "f": 12.15,
+        "r": 0.55,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": 12.15,
+        "r": 0.55,
+        "u": 0.0
+      },
+      "note": "a standing post by the bridge door"
+    },
+    {
+      "name": "gunner_dorsal",
+      "role": "gunner",
+      "seat": {
+        "f": -4.5,
+        "r": 1.7,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "stand": {
+        "f": -3.65,
+        "r": 1.7,
+        "u": 0.0
+      },
+      "note": "works the dorsal turret"
+    },
+    {
+      "name": "gunner_ventral",
+      "role": "gunner",
+      "seat": {
+        "f": 3.2,
+        "r": 0.0,
+        "u": -3.1
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": 3.2,
+        "r": 0.85,
+        "u": -3.1
+      },
+      "note": "works the ventral turret"
+    },
+    {
+      "name": "security_ramp",
+      "role": "security",
+      "seat": {
+        "f": -10.45,
+        "r": 1.95,
+        "u": -3.1
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "stand": {
+        "f": -10.45,
+        "r": 1.95,
+        "u": -3.1
+      },
+      "note": "a standing post at the head of the ramp"
+    }
+  ],
+  "components": [
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        10.65,
+        -1.22,
+        1.0
+      ],
+      "stand": {
+        "f": 10.65,
+        "r": -0.25,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "size": [
+        3.0,
+        0.55,
+        2.05
+      ],
+      "note": "the flight computer racks on the port side of the passage"
+    },
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -12.9,
+        0.0,
+        1.25
+      ],
+      "stand": {
+        "f": -10.65,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        2.6,
+        2.6,
+        2.6
+      ]
+    },
+    {
+      "name": "engine_port_outer",
+      "kind": "engine",
+      "point": [
+        -15.72,
+        -5.55,
+        1.25
+      ],
+      "stand": {
+        "f": -14.58,
+        "r": -5.55,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.96,
+        1.72,
+        2.26
+      ],
+      "nozzle": "main_port_outer"
+    },
+    {
+      "name": "engine_port_inner",
+      "kind": "engine",
+      "point": [
+        -15.72,
+        -2.4,
+        1.25
+      ],
+      "stand": {
+        "f": -14.58,
+        "r": -2.4,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.96,
+        1.72,
+        2.26
+      ],
+      "nozzle": "main_port_inner"
+    },
+    {
+      "name": "engine_starboard_inner",
+      "kind": "engine",
+      "point": [
+        -15.72,
+        2.4,
+        1.25
+      ],
+      "stand": {
+        "f": -14.58,
+        "r": 2.4,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.96,
+        1.72,
+        2.26
+      ],
+      "nozzle": "main_starboard_inner"
+    },
+    {
+      "name": "engine_starboard_outer",
+      "kind": "engine",
+      "point": [
+        -15.72,
+        5.55,
+        1.25
+      ],
+      "stand": {
+        "f": -14.58,
+        "r": 5.55,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.96,
+        1.72,
+        2.26
+      ],
+      "nozzle": "main_starboard_outer"
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -15.87,
+        0.0,
+        1.0
+      ],
+      "stand": {
+        "f": -14.88,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "faces": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.66,
+        2.6,
+        2.05
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -12.7,
+        -6.0,
+        1.2
+      ],
+      "stand": {
+        "f": -12.7,
+        "r": -4.65,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "size": [
+        2.0,
+        1.2,
+        2.2
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -12.7,
+        5.88,
+        1.15
+      ],
+      "stand": {
+        "f": -12.7,
+        "r": 4.5,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size": [
+        2.96,
+        1.38,
+        2.0
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        -9.63,
+        -4.6,
+        1.05
+      ],
+      "stand": {
+        "f": -10.82,
+        "r": -4.6,
+        "u": 0.0
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.88,
+        2.4,
+        2.1
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        -9.6,
+        4.6,
+        0.9
+      ],
+      "stand": {
+        "f": -10.75,
+        "r": 4.6,
+        "u": 0.0
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.8,
+        2.4,
+        1.9
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        0.8,
+        2.32,
+        -2.15
+      ],
+      "stand": {
+        "f": 0.8,
+        "r": 1.25,
+        "u": -3.1
+      },
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size": [
+        2.8,
+        0.75,
+        1.9
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_port_outer",
+      "path": [
+        [
+          -13.35,
+          -0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          -0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          -5.1,
+          2.36
+        ],
+        [
+          -15.9,
+          -5.1,
+          2.36
+        ],
+        [
+          -15.9,
+          -5.1,
+          2.05
+        ]
+      ],
+      "junction": {
+        "point": [
+          -14.75,
+          -5.1,
+          2.24
+        ],
+        "stand": {
+          "f": -14.75,
+          "r": -5.1,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "engine_port_inner",
+      "path": [
+        [
+          -13.35,
+          -0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          -1.95,
+          2.36
+        ],
+        [
+          -15.9,
+          -1.95,
+          2.36
+        ],
+        [
+          -15.9,
+          -1.95,
+          2.05
+        ]
+      ],
+      "junction": {
+        "point": [
+          -14.75,
+          -1.95,
+          2.24
+        ],
+        "stand": {
+          "f": -14.75,
+          "r": -1.95,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "engine_starboard_inner",
+      "path": [
+        [
+          -13.35,
+          0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          1.95,
+          2.36
+        ],
+        [
+          -15.9,
+          1.95,
+          2.36
+        ],
+        [
+          -15.9,
+          1.95,
+          2.05
+        ]
+      ],
+      "junction": {
+        "point": [
+          -14.75,
+          1.95,
+          2.24
+        ],
+        "stand": {
+          "f": -14.75,
+          "r": 1.95,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "engine_starboard_outer",
+      "path": [
+        [
+          -13.35,
+          0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          0.45,
+          2.36
+        ],
+        [
+          -14.75,
+          5.1,
+          2.36
+        ],
+        [
+          -15.9,
+          5.1,
+          2.36
+        ],
+        [
+          -15.9,
+          5.1,
+          2.05
+        ]
+      ],
+      "junction": {
+        "point": [
+          -14.75,
+          5.1,
+          2.24
+        ],
+        "stand": {
+          "f": -14.75,
+          "r": 5.1,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "path": [
+        [
+          -12.9,
+          -0.62,
+          2.36
+        ],
+        [
+          -12.7,
+          -3.6,
+          2.36
+        ],
+        [
+          -12.7,
+          -6.1,
+          2.36
+        ],
+        [
+          -12.7,
+          -6.1,
+          2.2
+        ]
+      ],
+      "junction": {
+        "point": [
+          -12.7,
+          -3.6,
+          2.24
+        ],
+        "stand": {
+          "f": -12.7,
+          "r": -3.6,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "jump_drive",
+      "path": [
+        [
+          -12.9,
+          0.62,
+          2.36
+        ],
+        [
+          -12.7,
+          3.6,
+          2.36
+        ],
+        [
+          -12.7,
+          5.88,
+          2.36
+        ],
+        [
+          -12.7,
+          5.88,
+          2.0
+        ]
+      ],
+      "junction": {
+        "point": [
+          -12.7,
+          3.6,
+          2.24
+        ],
+        "stand": {
+          "f": -12.7,
+          "r": 3.6,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "cooler",
+      "path": [
+        [
+          -12.45,
+          -0.45,
+          2.36
+        ],
+        [
+          -10.75,
+          -2.0,
+          2.36
+        ],
+        [
+          -10.75,
+          -4.6,
+          2.36
+        ],
+        [
+          -9.65,
+          -4.6,
+          2.36
+        ],
+        [
+          -9.65,
+          -4.6,
+          2.2
+        ]
+      ],
+      "junction": {
+        "point": [
+          -10.75,
+          -3.3,
+          2.24
+        ],
+        "stand": {
+          "f": -10.75,
+          "r": -3.3,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "life_support",
+      "path": [
+        [
+          -12.45,
+          0.45,
+          2.36
+        ],
+        [
+          -10.75,
+          2.0,
+          2.36
+        ],
+        [
+          -10.75,
+          4.6,
+          2.36
+        ],
+        [
+          -9.65,
+          4.6,
+          2.36
+        ],
+        [
+          -9.65,
+          4.6,
+          1.95
+        ]
+      ],
+      "junction": {
+        "point": [
+          -10.75,
+          3.3,
+          2.24
+        ],
+        "stand": {
+          "f": -10.75,
+          "r": 3.3,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "fuel_tank",
+      "to": "engine_port_outer",
+      "path": [
+        [
+          -16.0,
+          -1.22,
+          1.06
+        ],
+        [
+          -16.0,
+          -1.22,
+          2.3
+        ],
+        [
+          -16.0,
+          -5.85,
+          2.3
+        ],
+        [
+          -16.0,
+          -5.85,
+          2.08
+        ]
+      ],
+      "junction": {
+        "point": [
+          -16.06,
+          -4.0,
+          2.3
+        ],
+        "stand": {
+          "f": -14.85,
+          "r": -4.0,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "fuel_tank",
+      "to": "engine_port_inner",
+      "path": [
+        [
+          -16.0,
+          -1.22,
+          1.06
+        ],
+        [
+          -16.0,
+          -1.22,
+          2.16
+        ],
+        [
+          -16.0,
+          -2.7,
+          2.16
+        ],
+        [
+          -16.0,
+          -2.7,
+          2.08
+        ]
+      ],
+      "junction": {
+        "point": [
+          -16.06,
+          -1.42,
+          2.16
+        ],
+        "stand": {
+          "f": -14.85,
+          "r": -1.42,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "fuel_tank",
+      "to": "engine_starboard_inner",
+      "path": [
+        [
+          -16.0,
+          1.22,
+          1.06
+        ],
+        [
+          -16.0,
+          1.22,
+          2.16
+        ],
+        [
+          -16.0,
+          2.7,
+          2.16
+        ],
+        [
+          -16.0,
+          2.7,
+          2.08
+        ]
+      ],
+      "junction": {
+        "point": [
+          -16.06,
+          1.42,
+          2.16
+        ],
+        "stand": {
+          "f": -14.85,
+          "r": 1.42,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "fuel_tank",
+      "to": "engine_starboard_outer",
+      "path": [
+        [
+          -16.0,
+          1.22,
+          1.06
+        ],
+        [
+          -16.0,
+          1.22,
+          2.3
+        ],
+        [
+          -16.0,
+          5.85,
+          2.3
+        ],
+        [
+          -16.0,
+          5.85,
+          2.08
+        ]
+      ],
+      "junction": {
+        "point": [
+          -16.06,
+          4.0,
+          2.3
+        ],
+        "stand": {
+          "f": -14.85,
+          "r": 4.0,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "path": [
+        [
+          -12.28,
+          0.3,
+          2.36
+        ],
+        [
+          -10.2,
+          1.12,
+          2.36
+        ],
+        [
+          -8.7,
+          1.12,
+          2.33
+        ],
+        [
+          1.0,
+          1.12,
+          2.33
+        ],
+        [
+          8.0,
+          1.12,
+          2.33
+        ],
+        [
+          8.9,
+          1.12,
+          2.19
+        ],
+        [
+          9.45,
+          1.12,
+          2.19
+        ],
+        [
+          9.45,
+          -1.05,
+          2.19
+        ],
+        [
+          10.3,
+          -1.12,
+          2.1
+        ]
+      ],
+      "junction": {
+        "point": [
+          -7.0,
+          1.12,
+          2.245
+        ],
+        "stand": {
+          "f": -7.0,
+          "r": 1.12,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "weapons_capacitor",
+      "path": [
+        [
+          -12.0,
+          0.9,
+          0.24
+        ],
+        [
+          -12.0,
+          0.9,
+          -0.61
+        ],
+        [
+          -12.0,
+          2.3,
+          -0.61
+        ],
+        [
+          -1.0,
+          2.3,
+          -0.61
+        ],
+        [
+          0.6,
+          2.3,
+          -0.61
+        ],
+        [
+          0.6,
+          2.38,
+          -1.2
+        ]
+      ],
+      "junction": {
+        "point": [
+          -8.4,
+          2.3,
+          -0.73
+        ],
+        "stand": {
+          "f": -8.4,
+          "r": 1.0,
+          "u": -3.1
+        }
+      }
+    }
+  ],
+  "bunks": [
+    {
+      "name": "bunk_1_lower",
+      "point": {
+        "f": 2.605,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        2.605,
+        -2.425,
+        0.54
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bunk_1_upper",
+      "point": {
+        "f": 2.605,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        2.605,
+        -2.425,
+        1.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bunk_2_lower",
+      "point": {
+        "f": 4.735,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        4.735,
+        -2.425,
+        0.54
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bunk_2_upper",
+      "point": {
+        "f": 4.735,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        4.735,
+        -2.425,
+        1.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bunk_3_lower",
+      "point": {
+        "f": 6.865,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        6.865,
+        -2.425,
+        0.54
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "bunk_3_upper",
+      "point": {
+        "f": 6.865,
+        "r": -1.6,
+        "u": 0.0
+      },
+      "bed": [
+        6.865,
+        -2.425,
+        1.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "name": "ground",
+        "at": [
+          -20.7,
+          0.0,
+          -5.2
+        ]
+      },
+      {
+        "name": "ramp_foot",
+        "at": [
+          -18.4,
+          0.0,
+          -5.1
+        ]
+      },
+      {
+        "name": "ramp_head",
+        "at": [
+          -10.7,
+          0.0,
+          -3.1
+        ]
+      },
+      {
+        "name": "cargo_aft",
+        "at": [
+          -9.9,
+          -0.1,
+          -3.1
+        ]
+      },
+      {
+        "name": "cargo_mid",
+        "at": [
+          -7.4,
+          -0.1,
+          -3.1
+        ]
+      },
+      {
+        "name": "cargo_fwd",
+        "at": [
+          -2.6,
+          0.0,
+          -3.1
+        ]
+      },
+      {
+        "name": "stair_foot",
+        "at": [
+          -7.3,
+          -1.86,
+          -3.1
+        ]
+      },
+      {
+        "name": "stair_head",
+        "at": [
+          -1.9,
+          -1.86,
+          0.0
+        ]
+      },
+      {
+        "name": "door_gunnery",
+        "at": [
+          -1.35,
+          0.0,
+          -3.1
+        ]
+      },
+      {
+        "name": "gunnery_mid",
+        "at": [
+          0.6,
+          0.0,
+          -3.1
+        ]
+      },
+      {
+        "name": "hall_fwd",
+        "at": [
+          -0.9,
+          -0.1,
+          0.0
+        ]
+      },
+      {
+        "name": "hall_mid",
+        "at": [
+          -4.5,
+          -0.1,
+          0.0
+        ]
+      },
+      {
+        "name": "hall_aft",
+        "at": [
+          -8.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "door_quarters",
+        "at": [
+          1.15,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "quarters_aft",
+        "at": [
+          2.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "quarters_mid",
+        "at": [
+          4.8,
+          -0.3,
+          0.0
+        ]
+      },
+      {
+        "name": "quarters_fwd",
+        "at": [
+          7.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "door_avionics",
+        "at": [
+          8.45,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "avionics_mid",
+        "at": [
+          10.65,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "door_bridge",
+        "at": [
+          12.85,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "bridge_aft",
+        "at": [
+          13.7,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "bridge_mid",
+        "at": [
+          15.15,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "bridge_fwd",
+        "at": [
+          16.6,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "door_engineering",
+        "at": [
+          -9.05,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_door",
+        "at": [
+          -9.95,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_fwd_port",
+        "at": [
+          -10.75,
+          -3.3,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_fwd_starboard",
+        "at": [
+          -10.75,
+          3.3,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_aft_port",
+        "at": [
+          -14.72,
+          -3.4,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_aft_starboard",
+        "at": [
+          -14.72,
+          3.4,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_aft",
+        "at": [
+          -14.88,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_port",
+        "at": [
+          -12.7,
+          -3.6,
+          0.0
+        ]
+      },
+      {
+        "name": "engineering_starboard",
+        "at": [
+          -12.7,
+          3.6,
+          0.0
+        ]
+      },
+      {
+        "name": "station_pilot",
+        "at": [
+          17.3,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "station_navigator",
+        "at": [
+          15.15,
+          -0.72,
+          0.0
+        ]
+      },
+      {
+        "name": "station_systems",
+        "at": [
+          15.15,
+          0.72,
+          0.0
+        ]
+      },
+      {
+        "name": "station_security_bridge",
+        "at": [
+          12.15,
+          0.55,
+          0.0
+        ]
+      },
+      {
+        "name": "station_gunner_dorsal",
+        "at": [
+          -3.65,
+          1.7,
+          0.0
+        ]
+      },
+      {
+        "name": "station_gunner_ventral",
+        "at": [
+          3.2,
+          0.85,
+          -3.1
+        ]
+      },
+      {
+        "name": "station_security_ramp",
+        "at": [
+          -10.45,
+          1.95,
+          -3.1
+        ]
+      },
+      {
+        "name": "component_avionics",
+        "at": [
+          10.65,
+          -0.25,
+          0.0
+        ]
+      },
+      {
+        "name": "component_power_plant",
+        "at": [
+          -10.65,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "component_engine_port_outer",
+        "at": [
+          -14.58,
+          -5.55,
+          0.0
+        ]
+      },
+      {
+        "name": "component_engine_port_inner",
+        "at": [
+          -14.58,
+          -2.4,
+          0.0
+        ]
+      },
+      {
+        "name": "component_engine_starboard_inner",
+        "at": [
+          -14.58,
+          2.4,
+          0.0
+        ]
+      },
+      {
+        "name": "component_engine_starboard_outer",
+        "at": [
+          -14.58,
+          5.55,
+          0.0
+        ]
+      },
+      {
+        "name": "component_fuel_tank",
+        "at": [
+          -14.88,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "component_shield_generator",
+        "at": [
+          -12.7,
+          -4.65,
+          0.0
+        ]
+      },
+      {
+        "name": "component_jump_drive",
+        "at": [
+          -12.7,
+          4.5,
+          0.0
+        ]
+      },
+      {
+        "name": "component_cooler",
+        "at": [
+          -10.82,
+          -4.6,
+          0.0
+        ]
+      },
+      {
+        "name": "component_life_support",
+        "at": [
+          -10.75,
+          4.6,
+          0.0
+        ]
+      },
+      {
+        "name": "component_weapons_capacitor",
+        "at": [
+          0.8,
+          1.25,
+          -3.1
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_engine_port_outer",
+        "at": [
+          -14.75,
+          -5.1,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_engine_port_inner",
+        "at": [
+          -14.75,
+          -1.95,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_engine_starboard_inner",
+        "at": [
+          -14.75,
+          1.95,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_engine_starboard_outer",
+        "at": [
+          -14.75,
+          5.1,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_shield_generator",
+        "at": [
+          -12.7,
+          -3.6,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_jump_drive",
+        "at": [
+          -12.7,
+          3.6,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_cooler",
+        "at": [
+          -10.75,
+          -3.3,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_life_support",
+        "at": [
+          -10.75,
+          3.3,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_fuel_tank_to_engine_port_outer",
+        "at": [
+          -14.85,
+          -4.0,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_fuel_tank_to_engine_port_inner",
+        "at": [
+          -14.85,
+          -1.42,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_fuel_tank_to_engine_starboard_inner",
+        "at": [
+          -14.85,
+          1.42,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_fuel_tank_to_engine_starboard_outer",
+        "at": [
+          -14.85,
+          4.0,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_avionics",
+        "at": [
+          -7.0,
+          1.12,
+          0.0
+        ]
+      },
+      {
+        "name": "junction_power_plant_to_weapons_capacitor",
+        "at": [
+          -8.4,
+          1.0,
+          -3.1
+        ]
+      },
+      {
+        "name": "bunks_1",
+        "at": [
+          2.605,
+          -1.6,
+          0.0
+        ]
+      },
+      {
+        "name": "bunks_2",
+        "at": [
+          4.735,
+          -1.6,
+          0.0
+        ]
+      },
+      {
+        "name": "bunks_3",
+        "at": [
+          6.865,
+          -1.6,
+          0.0
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        11,
+        12
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        17,
+        18
+      ],
+      [
+        18,
+        19
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        12,
+        23
+      ],
+      [
+        23,
+        24
+      ],
+      [
+        24,
+        25
+      ],
+      [
+        24,
+        26
+      ],
+      [
+        25,
+        30
+      ],
+      [
+        30,
+        27
+      ],
+      [
+        26,
+        31
+      ],
+      [
+        31,
+        28
+      ],
+      [
+        27,
+        29
+      ],
+      [
+        28,
+        29
+      ],
+      [
+        22,
+        32
+      ],
+      [
+        21,
+        33
+      ],
+      [
+        21,
+        34
+      ],
+      [
+        19,
+        35
+      ],
+      [
+        10,
+        36
+      ],
+      [
+        9,
+        37
+      ],
+      [
+        2,
+        38
+      ],
+      [
+        18,
+        39
+      ],
+      [
+        24,
+        40
+      ],
+      [
+        27,
+        41
+      ],
+      [
+        27,
+        42
+      ],
+      [
+        28,
+        43
+      ],
+      [
+        28,
+        44
+      ],
+      [
+        29,
+        45
+      ],
+      [
+        30,
+        46
+      ],
+      [
+        31,
+        47
+      ],
+      [
+        25,
+        48
+      ],
+      [
+        26,
+        49
+      ],
+      [
+        9,
+        50
+      ],
+      [
+        27,
+        51
+      ],
+      [
+        27,
+        52
+      ],
+      [
+        28,
+        53
+      ],
+      [
+        28,
+        54
+      ],
+      [
+        30,
+        55
+      ],
+      [
+        31,
+        56
+      ],
+      [
+        25,
+        57
+      ],
+      [
+        26,
+        58
+      ],
+      [
+        27,
+        59
+      ],
+      [
+        29,
+        60
+      ],
+      [
+        29,
+        61
+      ],
+      [
+        28,
+        62
+      ],
+      [
+        12,
+        63
+      ],
+      [
+        4,
+        64
+      ],
+      [
+        14,
+        65
+      ],
+      [
+        15,
+        66
+      ],
+      [
+        16,
+        67
+      ]
+    ]
+  },
+  "walk_graph_note": "nodes are floor points; every edge is a straight walk that was checked against ship_collision.glb with a body 0.30 m in radius and 1.80 m tall",
+  "turrets": [
+    {
+      "name": "dorsal",
+      "mount": [
+        -4.5,
+        0.0,
+        4.42
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "yaw_limits": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits": [
+        -6.0,
+        78.0
+      ],
+      "gunner_station": "gunner_dorsal",
+      "note": "turret_base's origin goes on mount with its U along up and its F along forward (at zero yaw)"
+    },
+    {
+      "name": "ventral",
+      "mount": [
+        1.4,
+        0.0,
+        -3.92
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "yaw_limits": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits": [
+        -6.0,
+        78.0
+      ],
+      "gunner_station": "gunner_ventral",
+      "note": "turret_base's origin goes on mount with its U along up and its F along forward (at zero yaw)"
+    }
+  ],
+  "turret_model": {
+    "base": {
+      "file": "turret_base.glb",
+      "triangles": 4242,
+      "materials": [
+        "hull_primary",
+        "hull_secondary",
+        "armor_dark",
+        "metal_bare",
+        "metal_dark",
+        "glass",
+        "light_red",
+        "hazard",
+        "rubber"
+      ],
+      "bounds": {
+        "f": [
+          -1.26,
+          1.26
+        ],
+        "r": [
+          -1.26,
+          1.26
+        ],
+        "u": [
+          0.0,
+          0.96
+        ]
+      },
+      "origin": "the yaw pivot, on the face that sits on the ship's mounting ring",
+      "yaw_axis": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "guns": {
+      "file": "turret_guns.glb",
+      "triangles": 4124,
+      "materials": [
+        "hull_primary",
+        "hull_secondary",
+        "hull_accent",
+        "armor_dark",
+        "metal_bare",
+        "metal_dark",
+        "glass",
+        "rubber"
+      ],
+      "bounds": {
+        "f": [
+          -0.64,
+          2.95
+        ],
+        "r": [
+          -0.6,
+          0.6
+        ],
+        "u": [
+          -0.3,
+          0.4
+        ]
+      },
+      "origin": "the pitch pivot",
+      "pitch_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pitch_note": "positive pitch raises the muzzles toward the turret's own U"
+    },
+    "pitch_pivot": [
+      0.15,
+      0.0,
+      0.56
+    ],
+    "pitch_pivot_note": "where turret_guns' origin sits in turret_base's space [f, r, u]",
+    "muzzles": [
+      {
+        "name": "left",
+        "point": [
+          2.95,
+          -0.27,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "right",
+        "point": [
+          2.95,
+          0.27,
+          0.0
+        ],
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "muzzles_note": "in turret_guns' space, at zero pitch",
+    "ring_radius_m": 1.26,
+    "space": "metres; f forward, r right, u up (the same axes and the same glb export as the ship)"
+  },
+  "guns": [
+    {
+      "name": "gun_port",
+      "point": [
+        12.4,
+        -3.35,
+        -1.45
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "gun_starboard",
+      "point": [
+        12.4,
+        3.35,
+        -1.45
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "gear_feet": [
+    [
+      -11.6,
+      5.7,
+      -5.2
+    ],
+    [
+      -11.6,
+      -5.7,
+      -5.2
+    ],
+    [
+      -4.4,
+      5.7,
+      -5.2
+    ],
+    [
+      -4.4,
+      -5.7,
+      -5.2
+    ],
+    [
+      6.4,
+      -0.8,
+      -5.2
+    ],
+    [
+      6.4,
+      0.8,
+      -5.2
+    ]
+  ],
+  "engine_nozzles": [
+    {
+      "name": "main_port_outer",
+      "point": [
+        -22.15,
+        -6.3,
+        1.35
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.0
+    },
+    {
+      "name": "main_port_inner",
+      "point": [
+        -22.15,
+        -2.4,
+        1.35
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.0
+    },
+    {
+      "name": "main_starboard_inner",
+      "point": [
+        -22.15,
+        2.4,
+        1.35
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.0
+    },
+    {
+      "name": "main_starboard_outer",
+      "point": [
+        -22.15,
+        6.3,
+        1.35
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "landing",
+      "point": [
+        18.475,
+        2.634,
+        -0.422
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        18.475,
+        -2.634,
+        -0.422
+      ]
+    },
+    {
+      "kind": "nav_white_tail",
+      "point": [
+        -18.675,
+        0.0,
+        2.065
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -17.95,
+        -1.6,
+        -0.804
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -17.95,
+        0.0,
+        -0.804
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -17.95,
+        1.6,
+        -0.804
+      ]
+    },
+    {
+      "kind": "nav_red_port",
+      "point": [
+        -8.3,
+        -6.931,
+        -3.13
+      ]
+    },
+    {
+      "kind": "nav_green_starboard",
+      "point": [
+        -8.3,
+        6.931,
+        -3.13
+      ]
+    },
+    {
+      "kind": "beacon",
+      "point": [
+        -1.0,
+        0.0,
+        4.359
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -9.85,
+        8.394,
+        1.876
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -9.85,
+        -8.394,
+        1.876
+      ]
+    },
+    {
+      "kind": "beacon",
+      "point": [
+        -9.0,
+        0.0,
+        -3.83
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        9.1,
+        0.0,
+        2.251
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        10.12,
+        0.0,
+        2.251
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        11.17,
+        0.0,
+        2.251
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        12.2,
+        0.0,
+        2.251
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.0,
+        -0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.0,
+        0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.8,
+        -0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.8,
+        0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        7.6,
+        -0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        7.6,
+        0.75,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -8.15,
+        -0.5,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -8.15,
+        1.8,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -5.15,
+        -0.5,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -5.15,
+        1.8,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -2.15,
+        -0.5,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -2.15,
+        1.8,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -0.7,
+        -0.5,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -0.7,
+        1.8,
+        2.401
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.5,
+        -5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.5,
+        -3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.5,
+        3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.5,
+        5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -14.1,
+        -5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -14.1,
+        -3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -14.1,
+        3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -14.1,
+        5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -11.3,
+        -5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -11.3,
+        -3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -11.3,
+        3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -11.3,
+        5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.9,
+        -5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.9,
+        -3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.9,
+        3.2,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.9,
+        5.3,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.5,
+        0.0,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.9,
+        0.0,
+        2.552
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -0.5,
+        -1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -0.5,
+        1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.3,
+        -1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.3,
+        1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        3.8,
+        -1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        3.8,
+        1.2,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.6,
+        -1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -15.6,
+        1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -12.4,
+        -1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -12.4,
+        1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.0,
+        -1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.0,
+        1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -3.6,
+        1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -6.0,
+        1.25,
+        -0.498
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        12.85,
+        0.0,
+        2.115
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        8.45,
+        0.0,
+        2.115
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        1.15,
+        0.0,
+        2.115
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -9.05,
+        0.0,
+        2.115
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -1.35,
+        0.0,
+        -0.985
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        14.7,
+        0.0,
+        2.876
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        16.1,
+        0.0,
+        2.876
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        16.2,
+        1.6,
+        2.655
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        16.2,
+        -1.6,
+        2.655
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        1.83,
+        -2.83,
+        0.976
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        1.83,
+        -2.83,
+        1.956
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        3.96,
+        -2.83,
+        0.976
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        3.96,
+        -2.83,
+        1.956
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        6.09,
+        -2.83,
+        0.976
+      ]
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        6.09,
+        -2.83,
+        1.956
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        8.1,
+        1.925,
+        1.437
+      ]
+    },
+    {
+      "kind": "reactor_glow",
+      "point": [
+        -12.9,
+        0.0,
+        1.25
+      ]
+    },
+    {
+      "kind": "shield_glow",
+      "point": [
+        -12.7,
+        -5.98,
+        1.3
+      ]
+    },
+    {
+      "kind": "jump_glow",
+      "point": [
+        -12.7,
+        5.88,
+        1.15
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -17.476,
+        -1.7,
+        -0.63
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -17.476,
+        1.7,
+        -0.63
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -11.23,
+        5.7,
+        -3.92
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -11.23,
+        -5.7,
+        -3.92
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -4.03,
+        5.7,
+        -3.92
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -4.03,
+        -5.7,
+        -3.92
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        6.77,
+        0.0,
+        -3.869
+      ]
+    }
+  ],
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices and underside grime",
+    "red_mean": 0.453,
+    "green_mean": 0.249,
+    "red_over_half": 0.448,
+    "green_over_half": 0.235
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "displays": [
+    {
+      "slot": "display_left",
+      "centre": [
+        19.57006,
+        -0.5643,
+        0.80929
+      ],
+      "normal": [
+        -0.87949,
+        0.3376,
+        0.33545
+      ],
+      "up": [
+        0.31317,
+        -0.12022,
+        0.94206
+      ],
+      "width_m": 0.384,
+      "height_m": 0.24,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 15.49,
+        "bottom_deg_below_horizon": 23.71,
+        "left_deg": -27.95,
+        "right_deg": -14.05
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.2075,
+          0.8071
+        ],
+        "top_right": [
+          0.3593,
+          0.7803
+        ],
+        "bottom_right": [
+          0.3629,
+          0.943
+        ],
+        "bottom_left": [
+          0.2031,
+          0.9878
+        ]
+      }
+    },
+    {
+      "slot": "display_centre",
+      "centre": [
+        19.6483,
+        0.0,
+        0.82476
+      ],
+      "normal": [
+        -0.94322,
+        0.0,
+        0.33216
+      ],
+      "up": [
+        0.33216,
+        0.0,
+        0.94322
+      ],
+      "width_m": 0.576,
+      "height_m": 0.36,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 13.14,
+        "bottom_deg_below_horizon": 25.66,
+        "left_deg": -10.54,
+        "right_deg": 10.54
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.4005,
+          0.7305
+        ],
+        "top_right": [
+          0.5995,
+          0.7305
+        ],
+        "bottom_right": [
+          0.6074,
+          0.9742
+        ],
+        "bottom_left": [
+          0.3926,
+          0.9742
+        ]
+      }
+    },
+    {
+      "slot": "display_right",
+      "centre": [
+        19.57006,
+        0.5643,
+        0.80929
+      ],
+      "normal": [
+        -0.87949,
+        -0.3376,
+        0.33545
+      ],
+      "up": [
+        0.31317,
+        0.12022,
+        0.94206
+      ],
+      "width_m": 0.384,
+      "height_m": 0.24,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 15.49,
+        "bottom_deg_below_horizon": 23.71,
+        "left_deg": 14.05,
+        "right_deg": 27.95
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.6407,
+          0.7803
+        ],
+        "top_right": [
+          0.7925,
+          0.8071
+        ],
+        "bottom_right": [
+          0.7969,
+          0.9878
+        ],
+        "bottom_left": [
+          0.6371,
+          0.943
+        ]
+      }
+    }
+  ],
+  "displays_note": "The three flight displays on the pilot's binnacle, each one flat rectangle with its own material slot. centre, normal (out of the screen, toward the reader) and up (toward the picture's top) are in ship space [f, r, u]; the picture's right is normal x up taken in Unreal's axes (x = f, y = r, z = u). On these faces alone the UV map is not the box projection: it runs 0 to 1 across the rectangle, and in the glb (0, 0) is the top-left corner as the pilot sees it and (1, 1) the bottom-right. in_game_picture gives the corners in a 84 degree wide 16:9 picture looking straight ahead from pilot_eye.",
+  "display_specs": {
+    "display_left": {
+      "azimuth_deg": -21.0,
+      "down_deg": 19.6,
+      "distance_m": 1.68,
+      "height_m": 0.24
+    },
+    "display_centre": {
+      "azimuth_deg": 0.0,
+      "down_deg": 19.4,
+      "distance_m": 1.65,
+      "height_m": 0.36
+    },
+    "display_right": {
+      "azimuth_deg": 21.0,
+      "down_deg": 19.6,
+      "distance_m": 1.68,
+      "height_m": 0.24
+    }
+  },
+  "quarters": {
+    "berths": 6,
+    "lockers": 6,
+    "table_seats": 6
+  },
+  "checks": {
+    "summary": {
+      "walk_graph_clear_on_collision_model": true,
+      "walk_graph_clear_on_visible_mesh": true,
+      "whole_graph_reached_from_the_ground": true,
+      "headroom_at_least_2_1_m": true,
+      "doors_at_least_1_0_m_wide": true,
+      "aisles_at_least_1_4_m_wide": true,
+      "standing_room_at_components_at_least_0_9_m": true,
+      "hull_enclosed": true,
+      "glass_panes_closed": true,
+      "displays_in_plain_sight": true,
+      "binnacle_hides_no_sky": true,
+      "rooms_fit_inside_hull": true,
+      "triangles_in_budget_380k_to_550k": true,
+      "collision_triangles_at_most_6000": true
+    },
+    "rooms_fit_inside_hull_m": {
+      "avionics": 0.115,
+      "quarters": 0.051,
+      "hall": 0.41,
+      "engineering": 0.477,
+      "gunnery": 0.47,
+      "cargo": 0.47
+    },
+    "walk_graph_unreached": [],
+    "walk_graph_on_collision": {
+      "edges_walked": 68,
+      "edges_blocked": [],
+      "nodes": 68,
+      "nodes_reached_from_the_ground": 68,
+      "largest_step_m": 0.057,
+      "least_headroom_m": 2.27,
+      "least_headroom_on": "stair_foot to stair_head",
+      "least_room_for_the_body_m": 0.31,
+      "tightest_edge": "quarters_mid to bunks_2",
+      "body": {
+        "radius_m": 0.3,
+        "height_m": 1.8
+      }
+    },
+    "walk_graph_on_visible_mesh": {
+      "edges_walked": 68,
+      "edges_blocked": [],
+      "nodes": 68,
+      "nodes_reached_from_the_ground": 68,
+      "largest_step_m": 0.186,
+      "least_headroom_m": 2.11,
+      "least_headroom_on": "door_bridge to station_security_bridge",
+      "least_room_for_the_body_m": 0.34,
+      "tightest_edge": "engineering_door to engineering_fwd_starboard",
+      "body": {
+        "radius_m": 0.3,
+        "height_m": 1.8
+      }
+    },
+    "widths_on_visible_mesh": {
+      "doors": {
+        "bridge": {
+          "clear_width_m": 1.16,
+          "clear_height_m": 2.11
+        },
+        "avionics": {
+          "clear_width_m": 1.16,
+          "clear_height_m": 2.11
+        },
+        "quarters": {
+          "clear_width_m": 1.16,
+          "clear_height_m": 2.11
+        },
+        "engineering": {
+          "clear_width_m": 1.16,
+          "clear_height_m": 2.11
+        },
+        "gunnery": {
+          "clear_width_m": 1.16,
+          "clear_height_m": 2.11
+        }
+      },
+      "aisle_clear_width_m": {
+        "ramp": 4.15,
+        "cargo": 2.44,
+        "gunnery": 4.36,
+        "hall": 2.2,
+        "quarters": 3.56,
+        "avionics": 1.59,
+        "bridge": 1.9,
+        "engineering_entry": 2.32,
+        "stairs": 1.41
+      }
+    },
+    "widths_on_collision": {
+      "doors": {
+        "bridge": {
+          "clear_width_m": 1.2,
+          "clear_height_m": 2.28
+        },
+        "avionics": {
+          "clear_width_m": 1.2,
+          "clear_height_m": 2.28
+        },
+        "quarters": {
+          "clear_width_m": 1.2,
+          "clear_height_m": 2.28
+        },
+        "engineering": {
+          "clear_width_m": 1.2,
+          "clear_height_m": 2.28
+        },
+        "gunnery": {
+          "clear_width_m": 1.2,
+          "clear_height_m": 2.28
+        }
+      },
+      "aisle_clear_width_m": {
+        "ramp": 5.4,
+        "cargo": 2.42,
+        "gunnery": 4.15,
+        "hall": 2.19,
+        "quarters": 3.13,
+        "avionics": 1.9,
+        "bridge": 1.9,
+        "engineering_entry": 2.3,
+        "stairs": 1.48
+      }
+    },
+    "standing_room_at_components": {
+      "avionics": {
+        "standing_depth_m": 1.59,
+        "standing_width_m": 12.0,
+        "reach_to_machine_m": 0.41
+      },
+      "power_plant": {
+        "standing_depth_m": 6.54,
+        "standing_width_m": 12.0,
+        "reach_to_machine_m": 0.54
+      },
+      "engine_port_outer": {
+        "standing_depth_m": 2.36,
+        "standing_width_m": 7.02,
+        "reach_to_machine_m": 1.11
+      },
+      "engine_port_inner": {
+        "standing_depth_m": 6.46,
+        "standing_width_m": 10.17,
+        "reach_to_machine_m": 1.11
+      },
+      "engine_starboard_inner": {
+        "standing_depth_m": 5.9,
+        "standing_width_m": 10.17,
+        "reach_to_machine_m": 1.11
+      },
+      "engine_starboard_outer": {
+        "standing_depth_m": 1.55,
+        "standing_width_m": 7.02,
+        "reach_to_machine_m": 1.11
+      },
+      "fuel_tank": {
+        "standing_depth_m": 1.53,
+        "standing_width_m": 12.0,
+        "reach_to_machine_m": 0.76
+      },
+      "shield_generator": {
+        "standing_depth_m": 4.18,
+        "standing_width_m": 6.08,
+        "reach_to_machine_m": 0.74
+      },
+      "jump_drive": {
+        "standing_depth_m": 3.93,
+        "standing_width_m": 6.21,
+        "reach_to_machine_m": 0.67
+      },
+      "cooler": {
+        "standing_depth_m": 6.08,
+        "standing_width_m": 7.55,
+        "reach_to_machine_m": 0.73
+      },
+      "life_support": {
+        "standing_depth_m": 6.87,
+        "standing_width_m": 7.97,
+        "reach_to_machine_m": 1.45
+      },
+      "weapons_capacitor": {
+        "standing_depth_m": 4.88,
+        "standing_width_m": 5.23,
+        "reach_to_machine_m": 1.37
+      }
+    },
+    "view_check": {
+      "forward": 1.0,
+      "left": 0.96,
+      "right": 0.99,
+      "up": 1.0,
+      "down_forward": 0.17,
+      "down_over_nose_deg": {
+        "-90": 7.0,
+        "-60": 11.4,
+        "-40": 13.1,
+        "-20": 10.5,
+        "0": 10.7,
+        "20": 10.5,
+        "40": 13.1,
+        "60": 11.4,
+        "90": 7.0
+      },
+      "binnacle": {
+        "sight_lines_to_the_outside_compared": 3340,
+        "of_those_hidden_by_binnacle": 0,
+        "hidden_at_azimuth_down_deg": [],
+        "share_of_each_display_in_plain_sight": {
+          "display_left": 1.0,
+          "display_centre": 1.0,
+          "display_right": 1.0
+        }
+      }
+    },
+    "headroom_check": {
+      "above_pilot_eye_m": 1.53,
+      "standing_capsule_margin_m": 0.84
+    },
+    "glass_check": {
+      "glass_triangles": 620,
+      "panes": 4,
+      "bridge_panes": 3,
+      "panes_inside_out": 0,
+      "panes_not_closed": 0
+    },
+    "enclosure_check": {
+      "rays_cast": 64000,
+      "rays_escaping_through_hull": 0,
+      "by_room": {
+        "bridge": 0,
+        "avionics": 0,
+        "quarters": 0,
+        "hall": 0,
+        "engineering": 0,
+        "gunnery": 0,
+        "cargo": 0,
+        "stairs": 0
+      },
+      "examples": [],
+      "note": "the ramp well is plugged for this check; glass counts as hull"
+    }
+  },
+  "static_triangles": 434012,
+  "belly_m": 3.98,
+  "belly_note": "lowest point of the hull (and stowed parts) below the origin with gear and ramp retracted",
+  "parts": [
+    {
+      "name": "ramp_inner",
+      "file": "part_ramp_inner.glb",
+      "drive": "ramp",
+      "window": [
+        0.0,
+        0.65
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.2,
+            0.0,
+            -3.1
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 33.61
+        }
+      ]
+    },
+    {
+      "name": "ramp_outer",
+      "file": "part_ramp_outer.glb",
+      "drive": "ramp",
+      "window": [
+        0.6,
+        1.0
+      ],
+      "parent": "ramp_inner",
+      "turns": [
+        {
+          "pivot": [
+            -17.6383,
+            0.0,
+            -4.7658
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 180.0
+        }
+      ]
+    },
+    {
+      "name": "ramp_ram_port",
+      "file": "part_ramp_ram_port.glb",
+      "drive": "ramp",
+      "window": [
+        0.0,
+        0.65
+      ],
+      "parent": "ramp_inner",
+      "aim": {
+        "from": [
+          -14.5,
+          -2.6,
+          -1.25
+        ],
+        "to": [
+          -13.3983,
+          -2.57,
+          -3.59
+        ]
+      },
+      "frame": {
+        "origin": [
+          -14.5,
+          -2.6,
+          -1.25
+        ],
+        "x": [
+          0.425946,
+          0.011599,
+          -0.904674
+        ],
+        "y": [
+          -0.02722,
+          0.999629,
+          0.0
+        ],
+        "z": [
+          0.904339,
+          0.024625,
+          0.426104
+        ],
+        "note": "this part's mesh is in this frame (x along it), not in ship space"
+      }
+    },
+    {
+      "name": "ramp_ram_starboard",
+      "file": "part_ramp_ram_starboard.glb",
+      "drive": "ramp",
+      "window": [
+        0.0,
+        0.65
+      ],
+      "parent": "ramp_inner",
+      "aim": {
+        "from": [
+          -14.5,
+          2.6,
+          -1.25
+        ],
+        "to": [
+          -13.3983,
+          2.57,
+          -3.59
+        ]
+      },
+      "frame": {
+        "origin": [
+          -14.5,
+          2.6,
+          -1.25
+        ],
+        "x": [
+          0.425946,
+          -0.011599,
+          -0.904674
+        ],
+        "y": [
+          0.02722,
+          0.999629,
+          -0.0
+        ],
+        "z": [
+          0.904339,
+          -0.024625,
+          0.426104
+        ],
+        "note": "this part's mesh is in this frame (x along it), not in ship space"
+      }
+    },
+    {
+      "name": "gear_main_aft_r",
+      "file": "part_gear_main_aft_r.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "deg": 90.0
+        },
+        {
+          "pivot": [
+            -11.6,
+            5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": -90.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_aft_r_foot",
+      "file": "part_gear_main_aft_r_foot.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_main_aft_r",
+      "level": true,
+      "pivot": [
+        -11.6,
+        5.7,
+        -4.78
+      ]
+    },
+    {
+      "name": "door_main_aft_in_r",
+      "file": "part_door_main_aft_in_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            5.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 112.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_aft_out_r",
+      "file": "part_door_main_aft_out_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            6.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -112.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_aft_l",
+      "file": "part_gear_main_aft_l.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            -5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "deg": -90.0
+        },
+        {
+          "pivot": [
+            -11.6,
+            -5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": -90.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_aft_l_foot",
+      "file": "part_gear_main_aft_l_foot.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_main_aft_l",
+      "level": true,
+      "pivot": [
+        -11.6,
+        -5.7,
+        -4.78
+      ]
+    },
+    {
+      "name": "door_main_aft_in_l",
+      "file": "part_door_main_aft_in_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            -5.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -112.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_aft_out_l",
+      "file": "part_door_main_aft_out_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -11.6,
+            -6.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 112.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_fwd_r",
+      "file": "part_gear_main_fwd_r.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "deg": 90.0
+        },
+        {
+          "pivot": [
+            -4.4,
+            5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 90.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_fwd_r_foot",
+      "file": "part_gear_main_fwd_r_foot.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_main_fwd_r",
+      "level": true,
+      "pivot": [
+        -4.4,
+        5.7,
+        -4.78
+      ]
+    },
+    {
+      "name": "door_main_fwd_in_r",
+      "file": "part_door_main_fwd_in_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            5.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 112.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_fwd_out_r",
+      "file": "part_door_main_fwd_out_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            6.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -112.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_fwd_l",
+      "file": "part_gear_main_fwd_l.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            -5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "deg": -90.0
+        },
+        {
+          "pivot": [
+            -4.4,
+            -5.7,
+            -3.02
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 90.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_fwd_l_foot",
+      "file": "part_gear_main_fwd_l_foot.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_main_fwd_l",
+      "level": true,
+      "pivot": [
+        -4.4,
+        -5.7,
+        -4.78
+      ]
+    },
+    {
+      "name": "door_main_fwd_in_l",
+      "file": "part_door_main_fwd_in_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            -5.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -112.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_fwd_out_l",
+      "file": "part_door_main_fwd_out_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -4.4,
+            -6.2,
+            -3.58
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 112.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose",
+      "file": "part_gear_nose.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "slide": [
+        0.0,
+        0.0,
+        2.25
+      ]
+    },
+    {
+      "name": "door_nose_l",
+      "file": "part_door_nose_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            6.4,
+            -0.42,
+            -3.5291
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 110.0
+        }
+      ]
+    },
+    {
+      "name": "door_nose_r",
+      "file": "part_door_nose_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            6.4,
+            0.42,
+            -3.5291
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -110.0
+        }
+      ]
+    }
+  ],
+  "parts_note": "moving parts modelled DEPLOYED; each part_<name>.glb is moved by its motion entry as its drive runs from 1 (deployed) to 0 (stowed); ramp parts receive complex collision at runtime from SpaceShipParts.cpp and are omitted from static ship_collision.glb"
+}

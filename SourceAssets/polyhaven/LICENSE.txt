@@ -1,0 +1,2 @@
+Assets in this folder are from Poly Haven (https://polyhaven.com) and are licensed CC0.
+They are downloaded by Tools/assets/fetch_polyhaven.py; see Tools/assets/polyhaven.json.

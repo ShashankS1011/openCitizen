@@ -1,0 +1,1358 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "ship_kit_exterior_paneling",
+  "tier": "tier2_ship_modular_kit",
+  "display_name": "Star-Citizen 3D Ship Exterior Surface-Greeble & Recessed Cutout Kit (24 Flush-Snap Parts)",
+  "ue_content_folder": "/Game/Art/Ships/Kits/ExteriorPaneling",
+  "default_climate": "Temperate",
+  "default_wealth": "Pristine",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+  "collision_required": false,
+  "grid_m": 2.0,
+  "grid_h_m": 1.0,
+  "grid_cm": 200.0,
+  "grid_h_cm": 100.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 24,
+  "rows": [
+    {
+      "Name": "sc_ext_truss_cutout_bay_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "TRUSS CUTOUT BAY 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_truss_cutout_bay_4m.SM_sc_ext_truss_cutout_bay_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 27244,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -68.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        68.0,
+        33.43
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_pipe_braid": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_dorsal_pipe_trench_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "DORSAL PIPE TRENCH 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_dorsal_pipe_trench_4m.SM_sc_ext_dorsal_pipe_trench_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 18928,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -58.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        58.0,
+        29.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_greeble_trim": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_pipe_braid": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_cooling_slit_trench_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "COOLING SLIT TRENCH 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_cooling_slit_trench_4m.SM_sc_ext_cooling_slit_trench_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11544,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -46.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        46.0,
+        29.03
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_armor_notch_rib_3m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "ARMOR NOTCH RIB 3M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_armor_notch_rib_3m.SM_sc_ext_armor_notch_rib_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14212,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -150.0,
+        -55.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        150.0,
+        55.0,
+        25.45
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_service_bay_hatch_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "SERVICE BAY HATCH 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_service_bay_hatch_2m.SM_sc_ext_service_bay_hatch_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14172,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -100.0,
+        -70.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        100.0,
+        70.0,
+        14.2
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_ventral_manifold_bay_3m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "VENTRAL MANIFOLD BAY 3M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_ventral_manifold_bay_3m.SM_sc_ext_ventral_manifold_bay_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11520,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -150.0,
+        -62.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        150.0,
+        62.0,
+        26.03
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_greeble_trim": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_braid": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_stepped_glacis_plate_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "STEPPED GLACIS PLATE 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_stepped_glacis_plate_4m.SM_sc_ext_stepped_glacis_plate_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11860,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -199.55,
+        -104.55,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        199.55,
+        104.55,
+        23.23
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_chine_edge_rib_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "CHINE EDGE RIB 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_chine_edge_rib_4m.SM_sc_ext_chine_edge_rib_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11800,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -41.67,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        41.65,
+        30.03
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_spine_fairing_ridge_4m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "SPINE FAIRING RIDGE 4M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_spine_fairing_ridge_4m.SM_sc_ext_spine_fairing_ridge_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 6812,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -59.71,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        59.71,
+        44.1
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_greeble_trim": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_intake_louver_cheek_3m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "INTAKE LOUVER CHEEK 3M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_intake_louver_cheek_3m.SM_sc_ext_intake_louver_cheek_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4594,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -150.0,
+        -55.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        150.0,
+        55.0,
+        34.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_wing_flap_actuator_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "WING FLAP ACTUATOR 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_wing_flap_actuator_2m.SM_sc_ext_wing_flap_actuator_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 13688,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -100.0,
+        -34.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        100.0,
+        34.0,
+        33.03
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_braid": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_hull_bumper_strake_3m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "HULL BUMPER STRAKE 3M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_hull_bumper_strake_3m.SM_sc_ext_hull_bumper_strake_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11580,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -150.0,
+        -31.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        150.0,
+        31.0,
+        26.3
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_rcs_quad_cluster_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "RCS QUAD CLUSTER 1M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_rcs_quad_cluster_1m.SM_sc_ext_rcs_quad_cluster_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 9452,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -52.0,
+        -52.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        52.0,
+        52.0,
+        21.92
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_rcs_linear_bank_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "RCS LINEAR BANK 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_rcs_linear_bank_2m.SM_sc_ext_rcs_linear_bank_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 13064,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -100.0,
+        -32.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        100.0,
+        32.0,
+        17.93
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_comms_needle_array_3m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "COMMS NEEDLE ARRAY 3M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_comms_needle_array_3m.SM_sc_ext_comms_needle_array_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4340,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -145.0,
+        -32.78,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        156.1,
+        32.78,
+        52.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_emi_nav_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_phased_radar_plate_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "PHASED RADAR PLATE 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_phased_radar_plate_2m.SM_sc_ext_phased_radar_plate_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4264,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -99.71,
+        -64.71,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        99.64,
+        64.71,
+        24.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "sc_ext_radar_dielectric": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_optical_sensor_blister_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "OPTICAL SENSOR BLISTER",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_optical_sensor_blister_1m.SM_sc_ext_optical_sensor_blister_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 8128,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -51.63,
+        -43.65,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        51.63,
+        43.65,
+        34.8
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_optic_lens": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_slit_nav_light_amber_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "SLIT NAV LIGHT AMBER",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_slit_nav_light_amber_1m.SM_sc_ext_slit_nav_light_amber_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 3404,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -57.64,
+        -18.7,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        57.64,
+        20.4,
+        14.83
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_emi_slit_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_slit_nav_light_red_green_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "SLIT NAV RED/GREEN",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_slit_nav_light_red_green_1m.SM_sc_ext_slit_nav_light_red_green_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 2784,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -52.0,
+        -24.4,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        52.0,
+        24.4,
+        18.7
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_emi_nav_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "sc_ext_emi_nav_green": "/Game/Materials/PBR/Instances/MI_Emissive_Green",
+        "sc_ext_emi_flood_cool": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_dorsal_floodlight_pod_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "DORSAL FLOODLIGHT POD",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_dorsal_floodlight_pod_1m.SM_sc_ext_dorsal_floodlight_pod_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4458,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -52.0,
+        -36.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        52.0,
+        36.0,
+        25.3
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_emi_flood_cool": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_chaff_flare_dispenser_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "CHAFF/FLARE DISPENSER",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_chaff_flare_dispenser_1m.SM_sc_ext_chaff_flare_dispenser_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14704,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -52.0,
+        -45.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        52.0,
+        45.0,
+        18.9
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_stripe_blue": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_PolarisBlue",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_hardpoint_recess_collar_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "HARDPOINT COLLAR 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_hardpoint_recess_collar_2m.SM_sc_ext_hardpoint_recess_collar_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 17016,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -100.0,
+        -100.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        100.0,
+        100.0,
+        28.73
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_pipe_braid": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sc_ext_pipe_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "turret_mount",
+          "Tag": "hardpoint",
+          "LocationCm": [
+            0.0,
+            0.0,
+            18.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_cargo_tie_hoist_lug_1m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "CARGO TIE HOIST LUG",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_cargo_tie_hoist_lug_1m.SM_sc_ext_cargo_tie_hoist_lug_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5872,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -50.0,
+        -40.0,
+        -0.0
+      ],
+      "BoundsMaxCm": [
+        50.0,
+        40.0,
+        19.9
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sc_ext_vent_exhaust_grille_2m",
+      "Culture": "ship_kit_exterior_paneling",
+      "Tier": "tier2_ship_modular_kit",
+      "Category": "general",
+      "Label": "VENT EXHAUST GRILLE 2M",
+      "StaticMesh": "/Game/Art/Ships/Kits/ExteriorPaneling/SM_sc_ext_vent_exhaust_grille_2m.SM_sc_ext_vent_exhaust_grille_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14452,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -100.0,
+        -58.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        100.0,
+        58.0,
+        24.1
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_MilitaryArmor_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "sc_ext_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_GunshipDark",
+        "sc_ext_armor_light": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+        "sc_ext_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_TitaniumSlate",
+        "sc_ext_recess_iron": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_truss_steel": "/Game/Materials/PBR/Instances/MI_PBR_SCGreeble_Trim",
+        "sc_ext_titanium_machined": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sc_ext_blast_soot": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess"
+      },
+      "Sockets": [
+        {
+          "Name": "hull_mount",
+          "Tag": "flush_base",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

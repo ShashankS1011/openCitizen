@@ -1,0 +1,3499 @@
+{
+  "cdi_stepped_terrace_apartments_32m": {
+    "source_sha256": "af5aad7e45d5c510f35259460cf4f3712a7591ea56e22ca9c1c5512757beb282",
+    "bounds_min": [
+      -16.45,
+      -14.72,
+      -4.0
+    ],
+    "bounds_max": [
+      16.4363,
+      13.4363,
+      44.4495
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "concord_civic_wealthy",
+    "entries": [
+      {
+        "id": "lobby_south",
+        "pos": [
+          0.0,
+          -11.8,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 2,
+        "approach_x": 0.0,
+        "interior_depth_m": 6.0,
+        "reachable_area_m2": 54.0
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_lounge_sofa_curved",
+        "category": "embedded",
+        "local_pos": [
+          -4.0,
+          -8.8,
+          0.0
+        ],
+        "yaw_deg": 36.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -3.904,
+            -10.205,
+            0.0
+          ],
+          [
+            -3.299,
+            -9.765,
+            0.0
+          ],
+          [
+            -2.694,
+            -9.325,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -0.1,
+          -7.38,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            -0.1,
+            -8.1,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_cylindrical_atrium_tower_32m": {
+    "source_sha256": "e46443627208ac8c52f135c6c13dea26753ff8395d2fdce9f96b53797a6306a8",
+    "bounds_min": [
+      -15.7791,
+      -17.14,
+      -4.0
+    ],
+    "bounds_max": [
+      15.7791,
+      15.7791,
+      56.08
+    ],
+    "levels": [
+      0.0,
+      4.0
+    ],
+    "tier": "concord_civic_commercial",
+    "entries": [
+      {
+        "id": "rotunda_south",
+        "pos": [
+          0.0,
+          -14.1,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.4,
+        "height_m": 6.4,
+        "island": 9,
+        "approach_x": 0.0,
+        "interior_depth_m": 27.1,
+        "reachable_area_m2": 509.94
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          0.0,
+          4.88,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            0.0,
+            5.8,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -4.6,
+          -4.4,
+          0.0
+        ],
+        "yaw_deg": 26.0,
+        "scale": 1.0,
+        "stands": [
+          [
+            -4.056,
+            -5.515,
+            0.0
+          ],
+          [
+            -5.08,
+            -3.417,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkhs_designer_accent_armchair_1m",
+        "category": "furniture",
+        "local_pos": [
+          -7.4,
+          -7.5,
+          0.0
+        ],
+        "yaw_deg": 135,
+        "stands": [
+          [
+            -6.353,
+            -6.453,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "furniture",
+        "local_pos": [
+          -8.0,
+          -1.0,
+          0.0
+        ],
+        "yaw_deg": 90,
+        "stands": [
+          [
+            -6.759,
+            -1.0,
+            0.0
+          ],
+          [
+            -9.094,
+            -1.0,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_brutalist_concrete_tenement_32m": {
+    "source_sha256": "55b58831d09dacf628782715a5014e10bbe952ae529b628301cff7ede6d57f5c",
+    "bounds_min": [
+      -16.4431,
+      -13.17,
+      -4.0
+    ],
+    "bounds_max": [
+      17.675,
+      11.5,
+      35.6932
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "working_class_docks",
+    "entries": [
+      {
+        "id": "alcove_east",
+        "pos": [
+          9.6,
+          -11.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.2,
+        "height_m": 3.8,
+        "island": 6,
+        "approach_x": 9.6,
+        "interior_depth_m": 3.3,
+        "reachable_area_m2": 15.03
+      }
+    ],
+    "stations": []
+  },
+  "cdi_sawtooth_workshop_lofts_32m": {
+    "source_sha256": "5953091f227d59f029c8216c6c1b33f4050be31a108d08b667f708307aa2a4fc",
+    "bounds_min": [
+      -16.464,
+      -14.8708,
+      -4.0
+    ],
+    "bounds_max": [
+      16.464,
+      12.4363,
+      19.92
+    ],
+    "levels": [
+      0.0,
+      4.4
+    ],
+    "tier": "industrial_artisan",
+    "entries": [
+      {
+        "id": "bay_west",
+        "pos": [
+          -9.6,
+          -11.82,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 1,
+        "approach_x": -9.6,
+        "interior_depth_m": 22.9,
+        "reachable_area_m2": 636.05
+      },
+      {
+        "id": "bay_center",
+        "pos": [
+          0.0,
+          -11.82,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 22.9,
+        "reachable_area_m2": 636.05
+      },
+      {
+        "id": "bay_east",
+        "pos": [
+          9.6,
+          -11.82,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 1,
+        "approach_x": 9.6,
+        "interior_depth_m": 22.9,
+        "reachable_area_m2": 636.05
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkf_tool_workbench_4m",
+        "category": "embedded",
+        "local_pos": [
+          -9.6,
+          1.8,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.02,
+        "stands": [
+          [
+            -10.33,
+            0.821,
+            0.0
+          ],
+          [
+            -8.87,
+            0.821,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_tool_workbench_4m",
+        "category": "embedded",
+        "local_pos": [
+          0.4,
+          1.8,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.02,
+        "stands": [
+          [
+            -0.33,
+            0.821,
+            0.0
+          ],
+          [
+            1.13,
+            0.821,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_tool_workbench_4m",
+        "category": "embedded",
+        "local_pos": [
+          10.2,
+          1.8,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.02,
+        "stands": [
+          [
+            9.47,
+            0.821,
+            0.0
+          ],
+          [
+            10.93,
+            0.821,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_checkout_pos_counter",
+        "category": "furniture",
+        "local_pos": [
+          -5.5,
+          -4,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -5.5,
+            -3.16,
+            0.0
+          ],
+          [
+            -6.08,
+            -4.86,
+            0.0
+          ],
+          [
+            -4.92,
+            -4.86,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          9.8,
+          9,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            9.8,
+            7.68,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_interior_city_cantina_bar_16m": {
+    "source_sha256": "f4a4f230e16c8ed0757934a826ff92e834e8edb1d7a5c100ee19a4bbe4e6033b",
+    "bounds_min": [
+      -8.781,
+      -10.02,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      8.4363,
+      9.1
+    ],
+    "levels": [
+      0.0,
+      4.0
+    ],
+    "tier": "mixed_civic_hospitality",
+    "entries": [
+      {
+        "id": "street_south",
+        "pos": [
+          -1.6,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.4,
+        "height_m": 3.2,
+        "island": 1,
+        "approach_x": -1.6,
+        "interior_depth_m": 14.8,
+        "reachable_area_m2": 129.29
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          4.48,
+          0.9,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            5.4,
+            0.9,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.8,
+          -3.6,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.646,
+            -4.483,
+            0.0
+          ],
+          [
+            -4.646,
+            -4.483,
+            0.0
+          ],
+          [
+            -4.646,
+            -2.717,
+            0.0
+          ],
+          [
+            -4.646,
+            -2.717,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.8,
+          -0.2,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.646,
+            -1.083,
+            0.0
+          ],
+          [
+            -4.646,
+            -1.083,
+            0.0
+          ],
+          [
+            -4.646,
+            0.683,
+            0.0
+          ],
+          [
+            -4.646,
+            0.683,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.8,
+          3.2,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.646,
+            2.317,
+            0.0
+          ],
+          [
+            -4.646,
+            2.317,
+            0.0
+          ],
+          [
+            -4.646,
+            4.083,
+            0.0
+          ],
+          [
+            -4.646,
+            4.083,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          2.42,
+          -2.8,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            1.7,
+            -2.8,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_interior_tech_market_shop_16m": {
+    "source_sha256": "6658139740549d778c367f8501ff220d61bbc846cc884af641a7d1275b299340",
+    "bounds_min": [
+      -8.4363,
+      -8.92,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      7.4363,
+      5.2
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "concord_civic_retail",
+    "entries": [
+      {
+        "id": "storefront_south",
+        "pos": [
+          0.0,
+          -6.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.6,
+        "height_m": 3.2,
+        "island": 2,
+        "approach_x": 0.0,
+        "interior_depth_m": 13.0,
+        "reachable_area_m2": 87.96
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -0.2,
+          1.8,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -0.2,
+            0.604,
+            0.0
+          ],
+          [
+            -0.2,
+            2.86,
+            0.0
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi_interior_medbay_clinic_16m": {
+    "source_sha256": "fcd634bc6fddb167fd67138dc841ed6ef2c54c021c5fce0593a26601c65751e3",
+    "bounds_min": [
+      -8.4363,
+      -9.98,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      8.4363,
+      5.2
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "concord_civic_medical",
+    "entries": [
+      {
+        "id": "vestibule_south",
+        "pos": [
+          0.0,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.4,
+        "height_m": 3.0,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 14.4,
+        "reachable_area_m2": 129.73
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -5.9,
+          -3.02,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -5.9,
+            -2.1,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -6.5,
+          -5.8,
+          0.0
+        ],
+        "yaw_deg": 35.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -5.827,
+            -6.761,
+            0.0
+          ],
+          [
+            -7.099,
+            -4.945,
+            0.0
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi_interior_apartment_lobby_stairs_16m": {
+    "source_sha256": "f452184f44fc93a0fa98d730dee1259c07af9f2861c82999c6a1b8f819f6c9b2",
+    "bounds_min": [
+      -8.4363,
+      -8.92,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      7.4363,
+      12.4
+    ],
+    "levels": [
+      0.0,
+      4.0,
+      8.0
+    ],
+    "tier": "concord_civic_residential",
+    "entries": [
+      {
+        "id": "vestibule_south",
+        "pos": [
+          -2.4,
+          -6.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.2,
+        "height_m": 3.2,
+        "island": 3,
+        "approach_x": -2.4,
+        "interior_depth_m": 10.1,
+        "reachable_area_m2": 78.23
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -0.8,
+          1.48,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -0.8,
+            2.4,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -6.42,
+          -2.8,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -5.7,
+            -2.8,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_interior_industrial_dive_diner_16m": {
+    "source_sha256": "67b45d45248ba88a2863605298fcecf8a62a56adf4558c75599f25aabcf56acc",
+    "bounds_min": [
+      -8.7216,
+      -8.7827,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      8.8737,
+      5.59
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "working_class_seedy",
+    "entries": [
+      {
+        "id": "street_south",
+        "pos": [
+          -0.8,
+          -6.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.0,
+        "height_m": 3.0,
+        "island": 1,
+        "approach_x": -0.8,
+        "interior_depth_m": 13.9,
+        "reachable_area_m2": 99.24
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          4.58,
+          1.5,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            5.5,
+            1.5,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.6,
+          -3.8,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.446,
+            -4.683,
+            0.0
+          ],
+          [
+            -4.446,
+            -4.683,
+            0.0
+          ],
+          [
+            -4.446,
+            -2.917,
+            0.0
+          ],
+          [
+            -4.446,
+            -2.917,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.6,
+          -0.2,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.446,
+            -1.083,
+            0.0
+          ],
+          [
+            -4.446,
+            -1.083,
+            0.0
+          ],
+          [
+            -4.446,
+            0.683,
+            0.0
+          ],
+          [
+            -4.446,
+            0.683,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -5.6,
+          3.4,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -4.446,
+            2.517,
+            0.0
+          ],
+          [
+            -4.446,
+            2.517,
+            0.0
+          ],
+          [
+            -4.446,
+            4.283,
+            0.0
+          ],
+          [
+            -4.446,
+            4.283,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          1.22,
+          2.2,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            0.5,
+            2.2,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi_interior_transit_skybridge_hall_24m": {
+    "source_sha256": "60a95b60738252b5d970ed0e45466b19432dd82b26c93e1f8367c9610172b6c4",
+    "bounds_min": [
+      -12.4363,
+      -9.68,
+      -4.0
+    ],
+    "bounds_max": [
+      12.4363,
+      7.4363,
+      10.56
+    ],
+    "levels": [
+      0.0,
+      6.0
+    ],
+    "tier": "concord_civic_transit",
+    "entries": [
+      {
+        "id": "street_south",
+        "pos": [
+          0.0,
+          -6.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.8,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 13.0,
+        "reachable_area_m2": 154.07
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          7.2,
+          -3.62,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            7.2,
+            -2.7,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -8.6,
+          -4.2,
+          0.0
+        ],
+        "yaw_deg": 24.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            -8.104,
+            -5.313,
+            0.0
+          ],
+          [
+            -9.038,
+            -3.216,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_atrium_planter_bench_4m",
+        "category": "embedded",
+        "local_pos": [
+          -8.2,
+          4.8,
+          6.02
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -9.441,
+            3.372,
+            6.02
+          ],
+          [
+            -8.2,
+            3.372,
+            6.02
+          ],
+          [
+            -6.959,
+            3.372,
+            6.02
+          ],
+          [
+            -9.441,
+            6.228,
+            6.02
+          ],
+          [
+            -8.2,
+            6.228,
+            6.02
+          ],
+          [
+            -6.959,
+            6.228,
+            6.02
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi2_civic_courthouse_hall_36m": {
+    "source_sha256": "3f8a8c8db9fc3b5f6ba26c09ca43c83df59bc381ea64767d298403eec99a4ca4",
+    "bounds_min": [
+      -19.2332,
+      -15.9062,
+      -4.0
+    ],
+    "bounds_max": [
+      19.2332,
+      15.5329,
+      36.6939
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "concord_civic_monumental",
+    "entries": [
+      {
+        "id": "rotunda_arch_south",
+        "pos": [
+          0.0,
+          -10.4,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.4,
+        "height_m": 5.8,
+        "island": 3,
+        "approach_x": 0.0,
+        "interior_depth_m": 13.3,
+        "reachable_area_m2": 112.97
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -4.1,
+          -4.6,
+          0.0
+        ],
+        "yaw_deg": -35.0,
+        "scale": 0.95,
+        "stands": [
+          [
+            -4.796,
+            -5.593,
+            0.0
+          ],
+          [
+            -3.485,
+            -3.721,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          4.1,
+          -4.6,
+          0.0
+        ],
+        "yaw_deg": 35.0,
+        "scale": 0.95,
+        "stands": [
+          [
+            4.796,
+            -5.593,
+            0.0
+          ],
+          [
+            3.485,
+            -3.721,
+            0.0
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi2_modular_container_flats_32m": {
+    "source_sha256": "49a6a40d854d28f44ab6dbf8a7caec515ad2516c82605ced69f10cffdd30408e",
+    "bounds_min": [
+      -17.38,
+      -11.9804,
+      -4.0
+    ],
+    "bounds_max": [
+      17.08,
+      11.4363,
+      31.492
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "working_class_docks",
+    "entries": [
+      {
+        "id": "arcade_west",
+        "pos": [
+          -7.4,
+          -8.2,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.4,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": -9.1,
+        "interior_depth_m": 19.3,
+        "reachable_area_m2": 589.63
+      },
+      {
+        "id": "arcade_center",
+        "pos": [
+          0.0,
+          -8.2,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.4,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": 1.7,
+        "interior_depth_m": 19.3,
+        "reachable_area_m2": 589.63
+      },
+      {
+        "id": "arcade_east",
+        "pos": [
+          7.4,
+          -8.2,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.4,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": 9.1,
+        "interior_depth_m": 19.3,
+        "reachable_area_m2": 589.63
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkf_street_kiosk_counter_4m",
+        "category": "embedded",
+        "local_pos": [
+          -10.8,
+          3.6,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            -10.8,
+            1.96,
+            0.0
+          ],
+          [
+            -11.754,
+            4.727,
+            0.0
+          ],
+          [
+            -9.846,
+            4.727,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkf_street_kiosk_counter_4m",
+        "category": "embedded",
+        "local_pos": [
+          10.8,
+          3.6,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            10.8,
+            1.96,
+            0.0
+          ],
+          [
+            9.846,
+            4.727,
+            0.0
+          ],
+          [
+            11.754,
+            4.727,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "furniture",
+        "local_pos": [
+          6.2,
+          0.3,
+          0.0
+        ],
+        "yaw_deg": 90,
+        "stands": [
+          [
+            7.441,
+            0.3,
+            0.0
+          ],
+          [
+            5.106,
+            0.3,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_cantilever_research_lab_32m": {
+    "source_sha256": "67c6d324cf68b7cad614e79fd8731356c2c21ea9c1d10f913bc9ed36cad8abe2",
+    "bounds_min": [
+      -17.0251,
+      -14.4363,
+      -4.0
+    ],
+    "bounds_max": [
+      16.4363,
+      14.4363,
+      50.56
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "high_tech_aerospace",
+    "entries": [
+      {
+        "id": "research_atrium_south",
+        "pos": [
+          8.2,
+          -11.0,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.0,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": 8.2,
+        "interior_depth_m": 25.1,
+        "reachable_area_m2": 576.45
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_atrium_planter_bench_4m",
+        "category": "embedded",
+        "local_pos": [
+          -8.2,
+          -7.8,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.02,
+        "stands": [
+          [
+            -9.638,
+            -9.371,
+            0.0
+          ],
+          [
+            -8.2,
+            -9.371,
+            0.0
+          ],
+          [
+            -6.762,
+            -9.371,
+            0.0
+          ],
+          [
+            -9.638,
+            -6.229,
+            0.0
+          ],
+          [
+            -8.2,
+            -6.229,
+            0.0
+          ],
+          [
+            -6.762,
+            -6.229,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -4.2,
+          -9.2,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.0,
+        "stands": [
+          [
+            -4.2,
+            -10.441,
+            0.0
+          ],
+          [
+            -4.2,
+            -8.106,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          3,
+          -2.1,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            3.0,
+            -3.42,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          13,
+          -2.1,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            13.0,
+            -3.42,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_artdeco_residential_crescent_32m": {
+    "source_sha256": "57efdedf357fb9299481ffbba9bc21ba61245905a8ca7b30f6862a0aa0512e69",
+    "bounds_min": [
+      -16.4363,
+      -13.3,
+      -4.0
+    ],
+    "bounds_max": [
+      16.4363,
+      12.4363,
+      41.01
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "upscale_residential_artdeco",
+    "entries": [
+      {
+        "id": "curved_portico_south",
+        "pos": [
+          0.0,
+          -9.2,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.2,
+        "height_m": 4.4,
+        "island": 33,
+        "approach_x": 1.3,
+        "interior_depth_m": 4.0,
+        "reachable_area_m2": 118.61
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          0.0,
+          -5.68,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            0.0,
+            -6.4,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_weathered_foundry_brewery_32m": {
+    "source_sha256": "7ee67e6670d9658df6b004e0d559f557d8ade6397fbeb4ceb83707dea81df364",
+    "bounds_min": [
+      -17.02,
+      -15.255,
+      -4.0
+    ],
+    "bounds_max": [
+      17.02,
+      13.486,
+      28.6571
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "industrial_heritage",
+    "entries": [
+      {
+        "id": "taproom_west",
+        "pos": [
+          -6.8,
+          -12.68,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 10,
+        "approach_x": -6.8,
+        "interior_depth_m": 12.1,
+        "reachable_area_m2": 264.47
+      },
+      {
+        "id": "loading_east",
+        "pos": [
+          7.2,
+          -12.68,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.4,
+        "height_m": 4.0,
+        "island": 10,
+        "approach_x": 7.2,
+        "interior_depth_m": 12.1,
+        "reachable_area_m2": 264.47
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -5.6,
+          -5.12,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -5.6,
+            -4.2,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkf_padded_booth_table_4m",
+        "category": "embedded",
+        "local_pos": [
+          -11.6,
+          -9.8,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -10.446,
+            -10.683,
+            0.0
+          ],
+          [
+            -10.446,
+            -10.683,
+            0.0
+          ],
+          [
+            -10.446,
+            -8.917,
+            0.0
+          ],
+          [
+            -10.446,
+            -8.917,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          4.3,
+          -6.98,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            4.3,
+            -7.7,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_interior_starport_customs_lounge_24m": {
+    "source_sha256": "3871b8d2675b0af75f4695fb608922b56587aca2d7de06873b9bf04633c15660",
+    "bounds_min": [
+      -12.4363,
+      -11.835,
+      -4.0
+    ],
+    "bounds_max": [
+      12.4363,
+      9.4363,
+      9.3818
+    ],
+    "levels": [
+      0.0,
+      4.4
+    ],
+    "tier": "concord_starport_transit",
+    "entries": [
+      {
+        "id": "concourse_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.0,
+        "height_m": 3.8,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 17.9,
+        "reachable_area_m2": 270.41
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -8.88,
+          0.1,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            -9.8,
+            0.1,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_lounge_sofa_curved",
+        "category": "embedded",
+        "local_pos": [
+          3.4,
+          6.6,
+          4.42
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            2.618,
+            5.378,
+            4.42
+          ],
+          [
+            3.4,
+            5.378,
+            4.42
+          ],
+          [
+            4.182,
+            5.378,
+            4.42
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          2.98,
+          -1.9,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            3.7,
+            -1.9,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "furniture",
+        "local_pos": [
+          6.0,
+          4.5,
+          0.0
+        ],
+        "yaw_deg": 90,
+        "stands": [
+          [
+            7.241,
+            4.5,
+            0.0
+          ],
+          [
+            4.906,
+            4.5,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_interior_bounty_armory_guild_16m": {
+    "source_sha256": "4b599dfb49dc9cee0a58b18157c2a57b77acb4dc06f14573d47d6428fdc15119",
+    "bounds_min": [
+      -8.4363,
+      -9.4159,
+      -4.0
+    ],
+    "bounds_max": [
+      8.4363,
+      8.4363,
+      8.0
+    ],
+    "levels": [
+      0.0,
+      4.0
+    ],
+    "tier": "tactical_mercenary_guild",
+    "entries": [
+      {
+        "id": "guild_entry_south",
+        "pos": [
+          0.0,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.4,
+        "height_m": 3.2,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 14.9,
+        "reachable_area_m2": 130.87
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkh_armor_workbench_station",
+        "category": "embedded",
+        "local_pos": [
+          -4.6,
+          6.9,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            -4.6,
+            5.864,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -5.62,
+          3.1,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -4.9,
+            3.1,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          6.12,
+          -2.7,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            5.4,
+            -2.7,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_interior_covered_market_bazaar_24m": {
+    "source_sha256": "72c8283c32be165254b2af9ae958cf6cf8043cbbcaa0436ce868c94d58b420a2",
+    "bounds_min": [
+      -12.4363,
+      -10.545,
+      -4.0
+    ],
+    "bounds_max": [
+      12.4363,
+      10.4363,
+      10.86
+    ],
+    "levels": [
+      0.0,
+      4.0
+    ],
+    "tier": "mixed_civic_bazaar",
+    "entries": [
+      {
+        "id": "bazaar_south",
+        "pos": [
+          0.0,
+          -9.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.4,
+        "height_m": 4.0,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 19.9,
+        "reachable_area_m2": 270.3
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_atrium_planter_bench_4m",
+        "category": "embedded",
+        "local_pos": [
+          0.0,
+          -7.2,
+          4.02
+        ],
+        "yaw_deg": 0.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            -1.297,
+            -8.666,
+            4.02
+          ],
+          [
+            0.0,
+            -8.666,
+            4.02
+          ],
+          [
+            1.297,
+            -8.666,
+            4.02
+          ],
+          [
+            -1.297,
+            -5.734,
+            4.02
+          ],
+          [
+            0.0,
+            -5.734,
+            4.02
+          ],
+          [
+            1.297,
+            -5.734,
+            4.02
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -8.02,
+          0.6,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -7.3,
+            0.6,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          7.82,
+          -4.2,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            7.1,
+            -4.2,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_checkout_pos_counter",
+        "category": "furniture",
+        "local_pos": [
+          -3,
+          5.8,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -3.0,
+            6.64,
+            0.0
+          ],
+          [
+            -3.58,
+            4.94,
+            0.0
+          ],
+          [
+            -2.42,
+            4.94,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_checkout_pos_counter",
+        "category": "furniture",
+        "local_pos": [
+          3.5,
+          -5.8,
+          0.0
+        ],
+        "yaw_deg": 180,
+        "stands": [
+          [
+            3.5,
+            -6.64,
+            0.0
+          ],
+          [
+            4.08,
+            -4.94,
+            0.0
+          ],
+          [
+            2.92,
+            -4.94,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_interior_ship_parts_garage_20m": {
+    "source_sha256": "8e03149b2d054cfcc83e8ac8860cb81c24f936c0a8aac5a5de21783db8d8d977",
+    "bounds_min": [
+      -10.4363,
+      -8.7517,
+      -4.0
+    ],
+    "bounds_max": [
+      10.4363,
+      8.4363,
+      8.5917
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "industrial_mechanic",
+    "entries": [
+      {
+        "id": "bay_door_south",
+        "pos": [
+          -1.2,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 6.0,
+        "height_m": 4.4,
+        "island": 3,
+        "approach_x": -1.2,
+        "interior_depth_m": 15.0,
+        "reachable_area_m2": 181.3
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkh_armor_workbench_station",
+        "category": "embedded",
+        "local_pos": [
+          7.92,
+          2.0,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            7.0,
+            2.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkh_armor_workbench_station",
+        "category": "embedded",
+        "local_pos": [
+          -4.8,
+          6.02,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            -4.8,
+            5.1,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mk_int_tactical_console",
+        "category": "embedded",
+        "local_pos": [
+          5.6,
+          -5.6,
+          0.0
+        ],
+        "yaw_deg": 155.0,
+        "scale": 1.02,
+        "stands": [
+          [
+            6.553,
+            -4.763,
+            0.0
+          ],
+          [
+            5.629,
+            -4.332,
+            0.0
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi2_interior_luxury_hotel_lobby_20m": {
+    "source_sha256": "229e2377697d2d0dce4e45b10e8bcf16817340c7c7b3151af79f85c21d10f640",
+    "bounds_min": [
+      -10.4363,
+      -12.455,
+      -4.0
+    ],
+    "bounds_max": [
+      10.4363,
+      9.4363,
+      10.0
+    ],
+    "levels": [
+      0.0,
+      4.5
+    ],
+    "tier": "concord_luxury_hospitality",
+    "entries": [
+      {
+        "id": "hotel_vestibule_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 4.0,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 17.0,
+        "reachable_area_m2": 226.33
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          6.8,
+          2.38,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            6.8,
+            3.3,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_lounge_sofa_curved",
+        "category": "embedded",
+        "local_pos": [
+          -5.8,
+          -5.6,
+          0.0
+        ],
+        "yaw_deg": 36.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            -5.725,
+            -7.092,
+            0.0
+          ],
+          [
+            -5.065,
+            -6.612,
+            0.0
+          ],
+          [
+            -4.405,
+            -6.132,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_lounge_sofa_curved",
+        "category": "embedded",
+        "local_pos": [
+          6.0,
+          -5.6,
+          0.0
+        ],
+        "yaw_deg": -36.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            4.605,
+            -6.132,
+            0.0
+          ],
+          [
+            5.265,
+            -6.612,
+            0.0
+          ],
+          [
+            5.925,
+            -7.092,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_lounge_sofa_curved",
+        "category": "embedded",
+        "local_pos": [
+          -7.2,
+          -1.2,
+          4.52
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -6.007,
+            -1.948,
+            4.52
+          ],
+          [
+            -6.007,
+            -1.2,
+            4.52
+          ],
+          [
+            -6.007,
+            -0.452,
+            4.52
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -5.92,
+          1.0,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -5.2,
+            1.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkhs_designer_accent_armchair_1m",
+        "category": "furniture",
+        "local_pos": [
+          -6,
+          6.4,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -6.0,
+            4.92,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkhs_designer_accent_armchair_1m",
+        "category": "furniture",
+        "local_pos": [
+          6,
+          6.4,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            6.0,
+            4.92,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi2_interior_underground_tram_station_24m": {
+    "source_sha256": "ff52ad8cf751e203c0bc608940218902104b3e579ab2672c2fd97a536936094c",
+    "bounds_min": [
+      -12.36,
+      -12.135,
+      -7.355
+    ],
+    "bounds_max": [
+      12.36,
+      9.36,
+      6.0071
+    ],
+    "levels": [
+      0.0,
+      -6.0
+    ],
+    "tier": "concord_underground_rail",
+    "entries": [
+      {
+        "id": "street_pavilion_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 7.2,
+        "height_m": 4.2,
+        "island": 5,
+        "approach_x": 0.0,
+        "interior_depth_m": 6.9,
+        "reachable_area_m2": 101.45
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -8.4,
+          -6.2,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.0,
+        "stands": [
+          [
+            -8.4,
+            -7.441,
+            0.0
+          ],
+          [
+            -8.4,
+            -5.106,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          8.4,
+          -6.2,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "scale": 1.0,
+        "stands": [
+          [
+            8.4,
+            -7.441,
+            0.0
+          ],
+          [
+            8.4,
+            -5.106,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          -8.8,
+          0.8,
+          -6.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            -7.582,
+            0.8,
+            -6.0
+          ],
+          [
+            -9.877,
+            0.8,
+            -6.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "embedded",
+        "local_pos": [
+          8.8,
+          0.8,
+          -6.0
+        ],
+        "yaw_deg": -90.0,
+        "scale": 0.96,
+        "stands": [
+          [
+            7.582,
+            0.8,
+            -6.0
+          ],
+          [
+            9.877,
+            0.8,
+            -6.0
+          ]
+        ],
+        "baked": true
+      }
+    ]
+  },
+  "cdi3_underworld_noodle_alley_block_24m": {
+    "source_sha256": "192d3a5e015e8ab4522ac0f7fecc9f339a1a5c8a55e412aecc004f1cb3132ddf",
+    "bounds_min": [
+      -12.4363,
+      -10.4363,
+      -4.0
+    ],
+    "bounds_max": [
+      12.4363,
+      10.4363,
+      26.9442
+    ],
+    "levels": [
+      0.0,
+      5.2,
+      10.6
+    ],
+    "tier": "underworld_cyber_alley",
+    "entries": [
+      {
+        "id": "alley_south",
+        "pos": [
+          0.0,
+          -9.85,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 8.0,
+        "height_m": 5.2,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 19.9,
+        "reachable_area_m2": 107.91
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -1.72,
+          -3.7,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -1.0,
+            -3.7,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          1.82,
+          1.4,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            1.1,
+            1.4,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_skybridge_arcade_galleria_28m": {
+    "source_sha256": "d6ef3d841973055a1e470735d7014fa5c29699a133abbf63facc6aa3b0da220d",
+    "bounds_min": [
+      -14.4846,
+      -10.4846,
+      -4.0
+    ],
+    "bounds_max": [
+      14.4846,
+      10.4846,
+      19.9696
+    ],
+    "levels": [
+      0.0,
+      4.4,
+      8.5
+    ],
+    "tier": "concord_skybridge_galleria",
+    "entries": [
+      {
+        "id": "galleria_south",
+        "pos": [
+          0.0,
+          -9.8,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 11.0,
+        "height_m": 4.4,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 19.9,
+        "reachable_area_m2": 229.78
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_holo_directory_kiosk",
+        "category": "furniture",
+        "local_pos": [
+          2.4,
+          5.5,
+          0.0
+        ],
+        "yaw_deg": 90,
+        "stands": [
+          [
+            3.641,
+            5.5,
+            0.0
+          ],
+          [
+            1.306,
+            5.5,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_high_society_embassy_pavilion_32m": {
+    "source_sha256": "a159dea7c23accaed3566c62b58a44f9a6bfbb3e4ae0eb2c560ba14aca7801d5",
+    "bounds_min": [
+      -16.5329,
+      -13.5329,
+      -4.0
+    ],
+    "bounds_max": [
+      16.5329,
+      13.5329,
+      25.44
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "concord_high_society_embassy",
+    "entries": [
+      {
+        "id": "embassy_atrium_south",
+        "pos": [
+          0.0,
+          -7.8,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 10.4,
+        "height_m": 7.4,
+        "island": 4,
+        "approach_x": 0.0,
+        "interior_depth_m": 17.8,
+        "reachable_area_m2": 222.61
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          0.0,
+          8.52,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            0.0,
+            7.8,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_elevated_tram_maglev_transfer_hub_32m": {
+    "source_sha256": "7d1f2bce205ed2d8fdd40c0e094cee70fd6d7cae1a7266bd7bee2cc716fe6fcf",
+    "bounds_min": [
+      -16.4846,
+      -10.4846,
+      -4.0
+    ],
+    "bounds_max": [
+      16.4846,
+      10.4846,
+      16.118
+    ],
+    "levels": [
+      0.0,
+      7.5
+    ],
+    "tier": "concord_dual_rail_transit",
+    "entries": [
+      {
+        "id": "tram_concourse_south",
+        "pos": [
+          0.0,
+          -9.8,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 28.0,
+        "height_m": 4.2,
+        "island": 1,
+        "approach_x": 1.3,
+        "interior_depth_m": 19.9,
+        "reachable_area_m2": 348.73
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "mkl_vending_dispenser_unit",
+        "category": "furniture",
+        "local_pos": [
+          13.6,
+          -7.4,
+          0.0
+        ],
+        "yaw_deg": 90,
+        "stands": [
+          [
+            12.461,
+            -7.4,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_harbor_maritime_guildhouse_28m": {
+    "source_sha256": "e686b10081416c56688d9a8a7536db68ac9b2b27117eff24f572a17bb27465e5",
+    "bounds_min": [
+      -14.5329,
+      -12.4,
+      -4.0
+    ],
+    "bounds_max": [
+      14.5329,
+      10.5329,
+      22.3459
+    ],
+    "levels": [
+      0.0
+    ],
+    "tier": "coastal_hydro_port_guild",
+    "entries": [
+      {
+        "id": "harbor_hall_west",
+        "pos": [
+          -8.5,
+          -7.43,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 5.0,
+        "height_m": 4.0,
+        "island": 2,
+        "approach_x": -8.1,
+        "interior_depth_m": 16.1,
+        "reachable_area_m2": 394.87
+      },
+      {
+        "id": "drydock_bay_east",
+        "pos": [
+          6.7,
+          -7.43,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 9.4,
+        "height_m": 6.4,
+        "island": 2,
+        "approach_x": 6.7,
+        "interior_depth_m": 16.1,
+        "reachable_area_m2": 394.87
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_checkout_pos_counter",
+        "category": "furniture",
+        "local_pos": [
+          -8.0,
+          0.4,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -8.0,
+            1.24,
+            0.0
+          ],
+          [
+            -8.58,
+            -0.46,
+            0.0
+          ],
+          [
+            -7.42,
+            -0.46,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          -11.5,
+          7,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -11.5,
+            5.68,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          3.1,
+          6.5,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            3.1,
+            5.18,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_concord_security_precinct_20m": {
+    "source_sha256": "47da224a53a2b432806811c43d78f547b10ea922a9f473378b3f114e07e11349",
+    "bounds_min": [
+      -10.4074,
+      -11.08,
+      -4.0
+    ],
+    "bounds_max": [
+      10.4074,
+      9.4074,
+      13.9662
+    ],
+    "levels": [
+      0.0,
+      4.2
+    ],
+    "tier": "concord_security_hq",
+    "entries": [
+      {
+        "id": "precinct_entry_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.2,
+        "height_m": 3.4,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 17.0,
+        "reachable_area_m2": 189.15
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -5.989,
+          -4.934,
+          0.0
+        ],
+        "yaw_deg": -205.0,
+        "stands": [
+          [
+            -5.6,
+            -4.1,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          5.72,
+          -5.2,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            5.0,
+            -5.2,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          -3.4,
+          6.7,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -3.4,
+            5.38,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_blackmarket_smuggler_den_18m": {
+    "source_sha256": "8c8ca415bfbc1e1d3b91d9e9d7d9987ec028a28ae9b88f572c3add78e0fc1a1a",
+    "bounds_min": [
+      -9.3881,
+      -9.044,
+      -4.0
+    ],
+    "bounds_max": [
+      9.3881,
+      8.3881,
+      11.1844
+    ],
+    "levels": [
+      0.0,
+      3.8
+    ],
+    "tier": "underworld_smuggler_hideout",
+    "entries": [
+      {
+        "id": "alley_shutter_south",
+        "pos": [
+          -0.6,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.6,
+        "height_m": 3.2,
+        "island": 1,
+        "approach_x": -0.6,
+        "interior_depth_m": 15.9,
+        "reachable_area_m2": 166.02
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -0.8,
+          -0.12,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -0.8,
+            0.8,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkh_armor_workbench_station",
+        "category": "embedded",
+        "local_pos": [
+          -7.35,
+          -2.4,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -6.354,
+            -2.4,
+            0.0
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          6.92,
+          -0.1,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            6.2,
+            -0.1,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_starport_observation_lounge_24m": {
+    "source_sha256": "4068068e6cfb462b49ad9d7b3211ef4cd76aeec12043440a1724bff1880eb0ce",
+    "bounds_min": [
+      -12.4363,
+      -11.16,
+      -4.0
+    ],
+    "bounds_max": [
+      12.4363,
+      11.0475,
+      12.057
+    ],
+    "levels": [
+      0.0,
+      4.6
+    ],
+    "tier": "concord_starport_hospitality",
+    "entries": [
+      {
+        "id": "lounge_concourse_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.8,
+        "height_m": 3.8,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 16.8,
+        "reachable_area_m2": 284.0
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -5.82,
+          -2.6,
+          0.0
+        ],
+        "yaw_deg": 90.0,
+        "stands": [
+          [
+            -4.9,
+            -2.6,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkhs_curved_velvet_lounge_sofa_4m",
+        "category": "embedded",
+        "local_pos": [
+          -8.0,
+          -5.8,
+          4.6
+        ],
+        "yaw_deg": 165.0,
+        "scale": 0.88,
+        "stands": [
+          [
+            -7.039,
+            -4.933,
+            4.6
+          ],
+          [
+            -7.719,
+            -4.751,
+            4.6
+          ],
+          [
+            -8.399,
+            -4.569,
+            4.6
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -0.4,
+          2.62,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            -0.4,
+            1.9,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkhs_designer_accent_armchair_1m",
+        "category": "furniture",
+        "local_pos": [
+          -8.4,
+          4.7,
+          0.0
+        ],
+        "yaw_deg": 30,
+        "stands": [
+          [
+            -7.66,
+            3.418,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_civic_data_archive_library_22m": {
+    "source_sha256": "319d9e34992defd62b4f439923fd7d4bee02e10eb9dcecb9c40f3cf5bdbcf8a2",
+    "bounds_min": [
+      -11.4363,
+      -11.26,
+      -4.0
+    ],
+    "bounds_max": [
+      11.4363,
+      9.4363,
+      13.2224
+    ],
+    "levels": [
+      0.0,
+      4.8
+    ],
+    "tier": "concord_civic_archive",
+    "entries": [
+      {
+        "id": "archive_south",
+        "pos": [
+          0.0,
+          -8.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 4.6,
+        "height_m": 4.0,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 17.0,
+        "reachable_area_m2": 225.62
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -6.0,
+          -1.72,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -6.0,
+            -1.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          5.4,
+          3.68,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            5.4,
+            4.4,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          -8.0,
+          6,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            -8.0,
+            4.68,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkl_personal_workstation_desk",
+        "category": "furniture",
+        "local_pos": [
+          8.0,
+          6.0,
+          0.0
+        ],
+        "yaw_deg": 0,
+        "stands": [
+          [
+            8.0,
+            4.68,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_corner_cafe_bakery_16m": {
+    "source_sha256": "5d670f892a83d4b539f07def390c8c1d011fc164faeba78ebc12c137ff346d74",
+    "bounds_min": [
+      -8.4,
+      -9.575,
+      -4.0
+    ],
+    "bounds_max": [
+      8.3881,
+      7.3881,
+      9.787
+    ],
+    "levels": [
+      0.0,
+      3.9
+    ],
+    "tier": "urban_scifi_hospitality",
+    "entries": [
+      {
+        "id": "cafe_corner_south",
+        "pos": [
+          1.2,
+          -6.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.2,
+        "height_m": 3.0,
+        "island": 1,
+        "approach_x": 1.2,
+        "interior_depth_m": 13.0,
+        "reachable_area_m2": 124.61
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -3.7,
+          3.38,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -3.7,
+            4.3,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "mkhs_designer_accent_armchair_1m",
+        "category": "embedded",
+        "local_pos": [
+          1.2,
+          4.6,
+          3.9
+        ],
+        "yaw_deg": 20.0,
+        "scale": 0.92,
+        "stands": [
+          [
+            1.68,
+            3.281,
+            3.9
+          ]
+        ],
+        "baked": true
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          -1.0,
+          1.12,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "stands": [
+          [
+            -1.0,
+            0.4,
+            0.0
+          ]
+        ]
+      }
+    ]
+  },
+  "cdi3_interior_walkin_apartment_block_18m": {
+    "source_sha256": "010fd2c8b6e4fe40139599ed6f03a2fc0c26f48518a83c01665921c698424790",
+    "bounds_min": [
+      -9.4074,
+      -10.075,
+      -4.0
+    ],
+    "bounds_max": [
+      9.4074,
+      8.4074,
+      10.7516
+    ],
+    "levels": [
+      0.0,
+      4.2
+    ],
+    "tier": "urban_scifi_hab_suites",
+    "entries": [
+      {
+        "id": "lobby_south",
+        "pos": [
+          0.0,
+          -7.83,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "width_m": 3.4,
+        "height_m": 3.2,
+        "island": 1,
+        "approach_x": 0.0,
+        "interior_depth_m": 15.0,
+        "reachable_area_m2": 183.2
+      }
+    ],
+    "stations": [
+      {
+        "part_id": "arch_kitchen_counter_compact",
+        "category": "embedded",
+        "local_pos": [
+          -5.9,
+          2.98,
+          0.0
+        ],
+        "yaw_deg": -180.0,
+        "stands": [
+          [
+            -5.9,
+            3.9,
+            0.0
+          ]
+        ]
+      },
+      {
+        "part_id": "arch_wall_terminal_screen",
+        "category": "embedded",
+        "local_pos": [
+          6.72,
+          -2.4,
+          0.0
+        ],
+        "yaw_deg": -90.0,
+        "stands": [
+          [
+            6.0,
+            -2.4,
+            0.0
+          ]
+        ]
+      }
+    ]
+  }
+}

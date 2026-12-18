@@ -1,0 +1,2266 @@
+{
+  "schema": "spacegame_combat_and_cover_stances_v1",
+  "version": "1.0.0",
+  "target_engine": "5.8.4",
+  "description": "Phase B Vertical Slice 2 Combat, Tactical Cover, Armed Patrol, Hand-to-Hand CQC, Prop-Carry & Ship Seated Combat Controls specification for SpaceGame UE 5.8 MetaHumans. Maintains 100% parity with ESpaceLocomotionOverlay (SpaceNpcSchedule.{h,cpp}), metahuman_anim_manifest.json, and exact 3D .glb bounds in prop_interaction_registry.json.",
+  "source_contracts": {
+    "cpp_schedule_header": "Source/SpaceGame/Public/SpaceNpcSchedule.h",
+    "cpp_schedule_impl": "Source/SpaceGame/Private/SpaceNpcSchedule.cpp",
+    "metahuman_anim_manifest": "Content/Animation/SmartObjects/metahuman_anim_manifest.json",
+    "prop_interaction_registry": "Content/Animation/SmartObjects/prop_interaction_registry.json"
+  },
+  "planet_up_coordinate_policy": {
+    "trajectory_frame": "character_tangent_plane_local",
+    "foot_ik_trace_axis": "-ActorUp",
+    "foot_ik_trace_up_cm": 45.0,
+    "foot_ik_trace_down_cm": 60.0,
+    "cover_normal_projection": "character_tangent_plane_local",
+    "straighten_spine_disabled_for_metahumans": true
+  },
+  "skeleton_and_blend_bones": {
+    "target_metahuman_body_skeleton": "/Game/MetaHumans/Common/Female/Tall/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "control_rig_fbik": "/Game/Animation/ControlRig/CR_SpaceMetaHuman_FBIK",
+    "body_anim_bp": "/Game/Animation/Blueprints/ABP_SpaceMetaHuman_Body",
+    "upper_body_blend_root_bone": "spine_02",
+    "upper_body_blend_bones": [
+      "spine_02",
+      "clavicle_l",
+      "clavicle_r"
+    ],
+    "weapon_attach_bone": "hand_r",
+    "ik_hand_chain": {
+      "root": "ik_hand_root",
+      "gun": "ik_hand_gun",
+      "left": "ik_hand_l",
+      "right": "ik_hand_r"
+    }
+  },
+  "speed_hierarchy_contracts": {
+    "reference_civilian_speeds_cm_per_sec": {
+      "SeatedPilotPrimary": 0.0,
+      "SeatedEngineeringSecondary": 0.0,
+      "RelaxedWalk": 135.0,
+      "BriskWalk": 185.0,
+      "Jog": 360.0
+    },
+    "combat_monotonic_order": [
+      "CombatCoverLow",
+      "CombatCoverHigh",
+      "ArmedAimRifle",
+      "ArmedPatrolRifleLow",
+      "HandToHandGuard"
+    ],
+    "prop_carry_monotonic_order": [
+      "CarryCargoCrateTwoHand",
+      "HoldDrinkGlass"
+    ]
+  },
+  "armed_and_prop_stances": {
+    "ArmedPatrolRifleLow": {
+      "overlay_id": "ArmedPatrolRifleLow",
+      "cpp_enum": "ESpaceLocomotionOverlay::ArmedPatrolRifleLow",
+      "category": "combat",
+      "pose_search_database_tag": "PSDB_RifleLowReady",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Armed_Rifle_LowReady",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 150.0,
+      "max_speed_mps": 1.5,
+      "max_accel_cm_per_sec2": 440.0,
+      "turn_rate_deg_per_sec": 260.0,
+      "inertialization_sec": 0.2,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": true,
+      "requires_right_hand_ik": true,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "TwoHand",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 0.9
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 1.0
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "right_hand_socket": "WeaponGrip_R",
+        "left_hand_socket": "WeaponForegrip_L",
+        "foregrip_offset_local_m": [
+          0.258,
+          0.0,
+          0.062
+        ],
+        "right_hand_ik_weight": 0.95,
+        "left_hand_ik_weight": 1.0,
+        "left_elbow_pole_local_m": [
+          -0.14,
+          -0.28,
+          -0.18
+        ]
+      },
+      "muzzle_discipline": {
+        "muzzle_safe": true,
+        "low_ready_pitch_deg": -28.0,
+        "low_ready_yaw_deg": 22.0,
+        "raise_to_ads_blend_sec": 0.18,
+        "patrol_jog_threshold_cm_per_sec": 220.0
+      },
+      "montage_slots": {
+        "equip_rifle": "UpperBody.WeaponEquip",
+        "holster_rifle": "UpperBody.WeaponEquip",
+        "radio_check": "UpperBody.InteractAction"
+      }
+    },
+    "ArmedAimRifle": {
+      "overlay_id": "ArmedAimRifle",
+      "cpp_enum": "ESpaceLocomotionOverlay::ArmedAimRifle",
+      "category": "combat",
+      "pose_search_database_tag": "PSDB_RifleADS",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Armed_Rifle_ADS",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 125.0,
+      "max_speed_mps": 1.25,
+      "max_accel_cm_per_sec2": 500.0,
+      "turn_rate_deg_per_sec": 340.0,
+      "inertialization_sec": 0.18,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": true,
+      "requires_right_hand_ik": true,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "TwoHand",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 1.0
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "right_hand_socket": "WeaponGrip_R",
+        "left_hand_socket": "WeaponForegrip_L",
+        "foregrip_offset_local_m": [
+          0.258,
+          0.0,
+          0.062
+        ],
+        "right_hand_ik_weight": 1.0,
+        "left_hand_ik_weight": 1.0,
+        "left_elbow_pole_local_m": [
+          -0.12,
+          -0.32,
+          -0.14
+        ]
+      },
+      "aim_offset_8way": {
+        "asset": "/Game/Animation/MetaHuman/Combat/MH_Rifle_ADS_AimOffset",
+        "strafe_directions": 8,
+        "yaw_range_deg": [
+          -90.0,
+          90.0
+        ],
+        "pitch_range_deg": [
+          -65.0,
+          70.0
+        ],
+        "hip_to_shoulder_blend_sec": 0.14
+      },
+      "recoil_additive_impulse": {
+        "montage_slot": "UpperBody.AdditiveRecoil",
+        "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_Rifle_FireRecoil_Additive",
+        "kickback_cm": 2.4,
+        "pitch_kick_deg": 3.2,
+        "roll_jitter_deg": 0.8,
+        "recovery_sec": 0.16
+      },
+      "montage_slots": {
+        "reload": "UpperBody.WeaponReload",
+        "fire_recoil": "UpperBody.AdditiveRecoil",
+        "hit_flinch": "UpperBody.AdditiveHitReact"
+      }
+    },
+    "CombatCoverLow": {
+      "overlay_id": "CombatCoverLow",
+      "cpp_enum": "ESpaceLocomotionOverlay::CombatCoverLow",
+      "category": "combat",
+      "pose_search_database_tag": "PSDB_CombatCover",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_CoverLow",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 90.0,
+      "max_speed_mps": 0.9,
+      "max_accel_cm_per_sec2": 340.0,
+      "turn_rate_deg_per_sec": 280.0,
+      "inertialization_sec": 0.22,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": false,
+      "requires_right_hand_ik": false,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "TwoHand",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 0.85
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 0.95
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 0.95
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "right_hand_socket": "WeaponGrip_R",
+        "left_hand_socket": "WeaponForegrip_L",
+        "foregrip_offset_local_m": [
+          0.27,
+          -0.01,
+          -0.02
+        ],
+        "right_hand_ik_weight": 0.9,
+        "left_hand_ik_weight": 0.95,
+        "cover_brace_hand_socket": "CoverLipBrace_L"
+      },
+      "cover_geometry_contract": {
+        "height_range_m": [
+          0.85,
+          1.35
+        ],
+        "crouch_capsule_half_height_cm": 62.0,
+        "cover_standoff_m": 0.42,
+        "popup_vertical_clearance_m": 0.32,
+        "side_lean_lateral_m": 0.42
+      },
+      "transitions": {
+        "enter_low_cover": {
+          "montage_slot": "FullBody.CoverTransition",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverLow_Enter",
+          "blend_sec": 0.2,
+          "uses_motion_warping": true
+        },
+        "popup_over_fire": {
+          "montage_slot": "FullBody.CoverPeek",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverLow_PopUpFire",
+          "blend_sec": 0.16,
+          "peek_offset_local_m": [
+            0.0,
+            0.06,
+            0.46
+          ]
+        },
+        "lean_left_fire": {
+          "montage_slot": "FullBody.CoverPeek",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverLow_LeanLeftFire",
+          "blend_sec": 0.16,
+          "peek_offset_local_m": [
+            -0.42,
+            0.18,
+            0.1
+          ]
+        },
+        "lean_right_fire": {
+          "montage_slot": "FullBody.CoverPeek",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverLow_LeanRightFire",
+          "blend_sec": 0.16,
+          "peek_offset_local_m": [
+            0.42,
+            0.18,
+            0.1
+          ]
+        },
+        "exit_low_cover": {
+          "montage_slot": "FullBody.CoverTransition",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverLow_Exit",
+          "blend_sec": 0.22,
+          "uses_motion_warping": false
+        }
+      }
+    },
+    "CombatCoverHigh": {
+      "overlay_id": "CombatCoverHigh",
+      "cpp_enum": "ESpaceLocomotionOverlay::CombatCoverHigh",
+      "category": "combat",
+      "pose_search_database_tag": "PSDB_CombatCover",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_CoverHigh",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 105.0,
+      "max_speed_mps": 1.05,
+      "max_accel_cm_per_sec2": 380.0,
+      "turn_rate_deg_per_sec": 300.0,
+      "inertialization_sec": 0.2,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": false,
+      "requires_right_hand_ik": false,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "TwoHand",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 0.9
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 0.95
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 0.95
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "right_hand_socket": "WeaponGrip_R",
+        "left_hand_socket": "WeaponForegrip_L",
+        "foregrip_offset_local_m": [
+          0.29,
+          -0.01,
+          -0.015
+        ],
+        "right_hand_ik_weight": 0.95,
+        "left_hand_ik_weight": 0.95,
+        "wall_brace_hand_socket": "CoverWallBrace_L"
+      },
+      "cover_geometry_contract": {
+        "min_height_m": 1.8,
+        "stand_capsule_half_height_cm": 88.0,
+        "cover_standoff_m": 0.42,
+        "corner_peek_lateral_m": 0.42,
+        "corner_peek_forward_m": 0.18
+      },
+      "transitions": {
+        "enter_high_cover": {
+          "montage_slot": "FullBody.CoverTransition",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverHigh_Enter",
+          "blend_sec": 0.2,
+          "uses_motion_warping": true
+        },
+        "corner_peek_left_fire": {
+          "montage_slot": "FullBody.CoverPeek",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverHigh_PeekLeftFire",
+          "blend_sec": 0.16,
+          "peek_offset_local_m": [
+            -0.42,
+            0.18,
+            0.0
+          ]
+        },
+        "corner_peek_right_fire": {
+          "montage_slot": "FullBody.CoverPeek",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverHigh_PeekRightFire",
+          "blend_sec": 0.16,
+          "peek_offset_local_m": [
+            0.42,
+            0.18,
+            0.0
+          ]
+        },
+        "swap_shoulder": {
+          "montage_slot": "UpperBody.CoverTransition",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverHigh_SwapShoulder",
+          "blend_sec": 0.18,
+          "peek_offset_local_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "exit_high_cover": {
+          "montage_slot": "FullBody.CoverTransition",
+          "montage_asset": "/Game/Animation/MetaHuman/Combat/AM_CoverHigh_Exit",
+          "blend_sec": 0.2,
+          "uses_motion_warping": false
+        }
+      }
+    },
+    "HandToHandGuard": {
+      "overlay_id": "HandToHandGuard",
+      "cpp_enum": "ESpaceLocomotionOverlay::HandToHandGuard",
+      "category": "combat",
+      "pose_search_database_tag": "PSDB_HandToHandGuard",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_UnarmedCQC",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 165.0,
+      "max_speed_mps": 1.65,
+      "max_accel_cm_per_sec2": 540.0,
+      "turn_rate_deg_per_sec": 360.0,
+      "inertialization_sec": 0.18,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": false,
+      "requires_right_hand_ik": false,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "None",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 0.95
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 1.0
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "right_hand_socket": "None",
+        "left_hand_socket": "None",
+        "right_hand_ik_weight": 0.0,
+        "left_hand_ik_weight": 0.0,
+        "guard_fist_left_local_m": [
+          0.24,
+          -0.14,
+          0.22
+        ],
+        "guard_fist_right_local_m": [
+          0.16,
+          0.15,
+          0.2
+        ]
+      },
+      "cqc_engagement_contract": {
+        "paired_grappling_distance_m": [
+          0.85,
+          1.15
+        ],
+        "optimal_strike_range_m": 0.95,
+        "contextual_sync_asset": "/Game/Animation/Contextual/CA_CQC_GrappleBreak_Paired"
+      },
+      "montage_slots": {
+        "jab": {
+          "slot": "UpperBody.MeleeStrike",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_Jab_L",
+          "duration_sec": 0.42,
+          "blend_in_sec": 0.08,
+          "blend_out_sec": 0.14
+        },
+        "cross": {
+          "slot": "UpperBody.MeleeStrike",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_Cross_R",
+          "duration_sec": 0.54,
+          "blend_in_sec": 0.08,
+          "blend_out_sec": 0.16
+        },
+        "hook": {
+          "slot": "FullBody.MeleeHeavy",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_Hook_R",
+          "duration_sec": 0.66,
+          "blend_in_sec": 0.1,
+          "blend_out_sec": 0.18
+        },
+        "block": {
+          "slot": "UpperBody.MeleeDefense",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_BlockGuard",
+          "duration_sec": 0.45,
+          "blend_in_sec": 0.08,
+          "blend_out_sec": 0.14
+        },
+        "dodge": {
+          "slot": "FullBody.MeleeEvade",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_SlipDodge",
+          "duration_sec": 0.52,
+          "blend_in_sec": 0.08,
+          "blend_out_sec": 0.16
+        },
+        "hit_react": {
+          "slot": "FullBody.HitReact",
+          "asset": "/Game/Animation/MetaHuman/Combat/AM_CQC_HitReact_Directional",
+          "duration_sec": 0.62,
+          "blend_in_sec": 0.06,
+          "blend_out_sec": 0.2
+        }
+      }
+    },
+    "CarryCargoCrateTwoHand": {
+      "overlay_id": "CarryCargoCrateTwoHand",
+      "cpp_enum": "ESpaceLocomotionOverlay::CarryCargoCrateTwoHand",
+      "category": "prop_carry",
+      "pose_search_database_tag": "PSDB_CarryCargoCrate",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Carry",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Carry_CargoCrate",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 110.0,
+      "max_speed_mps": 1.1,
+      "max_accel_cm_per_sec2": 260.0,
+      "turn_rate_deg_per_sec": 160.0,
+      "inertialization_sec": 0.26,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": true,
+      "requires_right_hand_ik": true,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "TwoHand",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 1.0
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 1.0
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "prop_attach_socket": "ik_hand_gun",
+        "left_hand_socket": "CrateHandle_L",
+        "right_hand_socket": "CrateHandle_R",
+        "left_hand_offset_local_m": [
+          0.28,
+          -0.26,
+          0.08
+        ],
+        "right_hand_offset_local_m": [
+          0.28,
+          0.26,
+          0.08
+        ],
+        "left_hand_ik_weight": 1.0,
+        "right_hand_ik_weight": 1.0
+      },
+      "prop_transitions": {
+        "pickup_contextual_anim": "/Game/Animation/Contextual/CA_Crate_Pickup",
+        "drop_contextual_anim": "/Game/Animation/Contextual/CA_Crate_Drop",
+        "pickup_montage": "/Game/Animation/Montages/SmartObjects/AM_Enter_Crate_PickupTwoHand",
+        "drop_montage": "/Game/Animation/Montages/SmartObjects/AM_Exit_Crate_DropTwoHand",
+        "held_prop_pool": [
+          "prop_cargo_crate_small"
+        ]
+      }
+    },
+    "HoldDrinkGlass": {
+      "overlay_id": "HoldDrinkGlass",
+      "cpp_enum": "ESpaceLocomotionOverlay::HoldDrinkGlass",
+      "category": "prop_carry",
+      "pose_search_database_tag": "PSDB_CivilianHoldProp",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_WalkRelaxed",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "max_speed_cm_per_sec": 120.0,
+      "max_speed_mps": 1.2,
+      "max_accel_cm_per_sec2": 300.0,
+      "turn_rate_deg_per_sec": 200.0,
+      "inertialization_sec": 0.24,
+      "use_upper_body_overlay": true,
+      "requires_left_hand_ik": false,
+      "requires_right_hand_ik": true,
+      "allow_turn_in_place": true,
+      "allow_foot_lock_ik": true,
+      "hand_ik_mode": "DrinkGlass",
+      "upper_body_blend": {
+        "primary_bone": "spine_02",
+        "mesh_space_rotation_blend": true,
+        "branch_filters": [
+          {
+            "bone": "spine_02",
+            "blend_depth": 0,
+            "weight": 0.85
+          },
+          {
+            "bone": "clavicle_l",
+            "blend_depth": 1,
+            "weight": 0.2
+          },
+          {
+            "bone": "clavicle_r",
+            "blend_depth": 1,
+            "weight": 1.0
+          }
+        ]
+      },
+      "hand_ik_targets": {
+        "prop_attach_socket": "PropSocket_Drink_R",
+        "left_hand_socket": "None",
+        "right_hand_socket": "PropSocket_Drink_R",
+        "right_hand_offset_local_m": [
+          0.24,
+          0.16,
+          0.14
+        ],
+        "left_hand_ik_weight": 0.0,
+        "right_hand_ik_weight": 0.92,
+        "level_gravity_stabilization": true
+      },
+      "prop_transitions": {
+        "pickup_montage": "/Game/Animation/Montages/SmartObjects/AM_Action_Drink_Pickup_R",
+        "sip_sub_loop": "/Game/Animation/Montages/SmartObjects/AM_Loop_BarStool_SipDrink",
+        "drop_montage": "/Game/Animation/Montages/SmartObjects/AM_Action_Drink_PlaceDown_R",
+        "held_prop_pool": [
+          "prop_cocktail_glass",
+          "prop_coffee_cup",
+          "prop_tin_mug",
+          "prop_spice_tea_cup"
+        ]
+      }
+    }
+  },
+  "tactical_cover_prop_classifier": {
+    "classification_rules": {
+      "low_cover_effective_height_range_m": [
+        0.85,
+        1.35
+      ],
+      "high_cover_min_effective_height_m": 1.8,
+      "agent_standoff_from_face_m": 0.42,
+      "corner_peek_clearance_m": 0.42,
+      "popup_sightline_clearance_m": 0.32,
+      "min_cover_width_m": 0.5,
+      "coordinate_frame": "prop_local_z_up_metres_composed_via_SlotLocal_times_InstanceWorld"
+    },
+    "prop_families": {
+      "cargo_crate": {
+        "family": "cargo_crate",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts",
+          "V7 Ships"
+        ],
+        "props": [
+          {
+            "part_id": "mku_metal_milk_crate_stack_1m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_metal_milk_crate_stack_1m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_metal_milk_crate_stack_1m.SM_mku_metal_milk_crate_stack_1m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.641,
+                -0.563,
+                0.0
+              ],
+              "max": [
+                0.511,
+                0.337,
+                1.076
+              ],
+              "size": [
+                1.152,
+                0.9,
+                1.076
+              ]
+            },
+            "effective_cover_height_m": 1.076,
+            "cover_width_m": 1.142,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              -0.06,
+              -0.98,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.051,
+              -0.8,
+              0.986
+            ],
+            "right_peek_local_m": [
+              0.931,
+              -0.8,
+              0.986
+            ],
+            "note": "Stacked steel crates (1.106 m) \u2014 clean crouch cover with over-top pop-up and side-lean fire.",
+            "popup_peek_local_m": [
+              -0.06,
+              -0.92,
+              1.426
+            ]
+          },
+          {
+            "part_id": "mkh_ammo_magazine_crate_bank",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_hangar_armory/mkh_ammo_magazine_crate_bank.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_ammo_magazine_crate_bank.SM_mkh_ammo_magazine_crate_bank",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.039,
+                -0.634,
+                0.0
+              ],
+              "max": [
+                1.039,
+                0.619,
+                1.332
+              ],
+              "size": [
+                2.078,
+                1.253,
+                1.332
+              ]
+            },
+            "effective_cover_height_m": 1.332,
+            "cover_width_m": 2.06,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.054,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.45,
+              -0.874,
+              1.212
+            ],
+            "right_peek_local_m": [
+              1.45,
+              -0.874,
+              1.212
+            ],
+            "note": "Armored ordnance crate bank (1.332 m) \u2014 heavy hangar & boarding chest-high crouch cover.",
+            "popup_peek_local_m": [
+              0.0,
+              -0.994,
+              1.652
+            ]
+          },
+          {
+            "part_id": "fs_crate_cluster_a",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/shanty_modular/fs_crate_cluster_a.glb",
+            "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_crate_cluster_a.SM_fs_crate_cluster_a",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.866,
+                -0.58,
+                0.0
+              ],
+              "max": [
+                0.856,
+                0.58,
+                1.45
+              ],
+              "size": [
+                1.722,
+                1.16,
+                1.45
+              ]
+            },
+            "effective_cover_height_m": 1.18,
+            "cover_width_m": 1.722,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              -0.005,
+              -1.0,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.286,
+              -0.82,
+              1.06
+            ],
+            "right_peek_local_m": [
+              1.276,
+              -0.82,
+              1.06
+            ],
+            "note": "Tiered frontier crate cluster (main deck 1.18 m, top box 1.45 m) \u2014 crouch cover & corner leans.",
+            "popup_peek_local_m": [
+              -0.005,
+              -0.94,
+              1.5
+            ]
+          },
+          {
+            "part_id": "mkvm_alley_crate_barrel_alcove_3m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_vertical_and_maritime/mkvm_alley_crate_barrel_alcove_3m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_crate_barrel_alcove_3m.SM_mkvm_alley_crate_barrel_alcove_3m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.26,
+                -0.928,
+                0.0
+              ],
+              "max": [
+                1.36,
+                0.71,
+                1.419
+              ],
+              "size": [
+                2.62,
+                1.638,
+                1.419
+              ]
+            },
+            "effective_cover_height_m": 1.22,
+            "cover_width_m": 2.62,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              0.05,
+              -1.348,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.68,
+              -1.168,
+              1.1
+            ],
+            "right_peek_local_m": [
+              1.78,
+              -1.168,
+              1.1
+            ],
+            "note": "Alley cargo crate & barrel cluster (1.22 m solid lip, 1.419 m barrel rim) \u2014 2-man low cover.",
+            "popup_peek_local_m": [
+              0.05,
+              -1.288,
+              1.54
+            ]
+          }
+        ]
+      },
+      "bar_counter": {
+        "family": "bar_counter",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts"
+        ],
+        "props": [
+          {
+            "part_id": "mku_noodle_bar_counter_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_noodle_bar_counter_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_noodle_bar_counter_4m.SM_mku_noodle_bar_counter_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2.02,
+                -0.968,
+                0.0
+              ],
+              "max": [
+                2.02,
+                1.006,
+                2.697
+              ],
+              "size": [
+                4.04,
+                1.974,
+                2.697
+              ]
+            },
+            "effective_cover_height_m": 1.08,
+            "cover_width_m": 4.04,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.388,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.44,
+              -1.208,
+              0.96
+            ],
+            "right_peek_local_m": [
+              2.44,
+              -1.208,
+              0.96
+            ],
+            "note": "Solid steel noodle bar counter base (1.08 m ballistic height; 2.697 m open overhead sign frame).",
+            "popup_peek_local_m": [
+              0.0,
+              -1.328,
+              1.4
+            ]
+          },
+          {
+            "part_id": "fs_int_bar_counter_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_bar_counter_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_bar_counter_4m.SM_fs_int_bar_counter_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.93,
+                -0.44,
+                -0.002
+              ],
+              "max": [
+                1.93,
+                1.167,
+                3.2
+              ],
+              "size": [
+                3.86,
+                1.607,
+                3.202
+              ]
+            },
+            "effective_cover_height_m": 1.06,
+            "cover_width_m": 3.86,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.86,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.35,
+              -0.68,
+              0.94
+            ],
+            "right_peek_local_m": [
+              2.35,
+              -0.68,
+              0.94
+            ],
+            "note": "Frontier cantina timber/steel bar counter (1.06 m solid counter wall; 3.202 m open canopy).",
+            "popup_peek_local_m": [
+              0.0,
+              -0.8,
+              1.38
+            ]
+          },
+          {
+            "part_id": "mkhs_upscale_cocktail_bar_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_high_society/mkhs_upscale_cocktail_bar_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2.0,
+                -1.403,
+                0.0
+              ],
+              "max": [
+                2.0,
+                1.09,
+                2.585
+              ],
+              "size": [
+                4.0,
+                2.493,
+                2.585
+              ]
+            },
+            "effective_cover_height_m": 1.1,
+            "cover_width_m": 4.0,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.823,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.42,
+              -1.643,
+              0.98
+            ],
+            "right_peek_local_m": [
+              2.42,
+              -1.643,
+              0.98
+            ],
+            "note": "Marble/brass cocktail bar counter (1.10 m ballistic counter; 2.585 m open gantry frame).",
+            "popup_peek_local_m": [
+              0.0,
+              -1.763,
+              1.42
+            ]
+          }
+        ]
+      },
+      "diner_booth": {
+        "family": "diner_booth",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts",
+          "V7 Ships"
+        ],
+        "props": [
+          {
+            "part_id": "mkf_padded_booth_table_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_padded_booth_table_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_padded_booth_table_4m.SM_mkf_padded_booth_table_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.55,
+                -0.82,
+                0.0
+              ],
+              "max": [
+                1.55,
+                0.98,
+                1.379
+              ],
+              "size": [
+                3.1,
+                1.8,
+                1.379
+              ]
+            },
+            "effective_cover_height_m": 1.34,
+            "cover_width_m": 3.1,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.24,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.97,
+              -1.06,
+              1.16
+            ],
+            "right_peek_local_m": [
+              1.97,
+              -1.06,
+              1.16
+            ],
+            "note": "Steel-backed padded diner booth divider (1.28 m backrest / 1.38 m top trim) \u2014 cantina shootout cover.",
+            "popup_peek_local_m": [
+              0.0,
+              -1.18,
+              1.6
+            ]
+          },
+          {
+            "part_id": "fs_int_booth_alcove_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_booth_alcove_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_booth_alcove_4m.SM_fs_int_booth_alcove_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.44,
+                -0.833,
+                0.0
+              ],
+              "max": [
+                1.433,
+                0.78,
+                1.691
+              ],
+              "size": [
+                2.873,
+                1.613,
+                1.691
+              ]
+            },
+            "effective_cover_height_m": 1.3,
+            "cover_width_m": 2.873,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              -0.003,
+              -1.253,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.86,
+              -1.073,
+              1.18
+            ],
+            "right_peek_local_m": [
+              1.853,
+              -1.073,
+              1.18
+            ],
+            "note": "Reinforced frontier booth alcove bulkhead (1.30 m solid shoulder wall; 1.691 m overhead valance).",
+            "popup_peek_local_m": [
+              -0.003,
+              -1.193,
+              1.62
+            ]
+          }
+        ]
+      },
+      "plaza_bench": {
+        "family": "plaza_bench",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts"
+        ],
+        "props": [
+          {
+            "part_id": "mkf_civic_planter_bench_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_civic_planter_bench_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_civic_planter_bench_4m.SM_mkf_civic_planter_bench_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.978,
+                -0.675,
+                0.0
+              ],
+              "max": [
+                1.978,
+                1.138,
+                1.176
+              ],
+              "size": [
+                3.956,
+                1.813,
+                1.176
+              ]
+            },
+            "effective_cover_height_m": 0.965,
+            "cover_width_m": 3.926,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.092,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.383,
+              -0.912,
+              0.845
+            ],
+            "right_peek_local_m": [
+              2.383,
+              -0.912,
+              0.845
+            ],
+            "note": "Reinforced stone/steel civic planter bench (0.965 m) \u2014 1,190 deployed instances across boulevards.",
+            "popup_peek_local_m": [
+              0.0,
+              -1.032,
+              1.285
+            ]
+          },
+          {
+            "part_id": "mkl_atrium_planter_bench_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_atrium_planter_bench_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_atrium_planter_bench_4m.SM_mkl_atrium_planter_bench_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.96,
+                -0.93,
+                0.0
+              ],
+              "max": [
+                1.96,
+                0.93,
+                1.062
+              ],
+              "size": [
+                3.92,
+                1.86,
+                1.062
+              ]
+            },
+            "effective_cover_height_m": 1.062,
+            "cover_width_m": 3.92,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.36,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.38,
+              -1.18,
+              0.967
+            ],
+            "right_peek_local_m": [
+              2.38,
+              -1.18,
+              0.967
+            ],
+            "note": "Atrium marble planter bench (1.087 m) \u2014 interior civic lobby low cover.",
+            "popup_peek_local_m": [
+              0.0,
+              -1.3,
+              1.407
+            ]
+          },
+          {
+            "part_id": "mkst_terraced_amphitheater_bench_6m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_urban_streetscape/mkst_terraced_amphitheater_bench_6m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_terraced_amphitheater_bench_6m.SM_mkst_terraced_amphitheater_bench_6m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2.96,
+                -1.076,
+                0.0
+              ],
+              "max": [
+                3.018,
+                1.206,
+                1.577
+              ],
+              "size": [
+                5.978,
+                2.282,
+                1.577
+              ]
+            },
+            "effective_cover_height_m": 1.15,
+            "cover_width_m": 5.978,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.029,
+              -1.496,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -3.38,
+              -1.316,
+              1.03
+            ],
+            "right_peek_local_m": [
+              3.438,
+              -1.316,
+              1.03
+            ],
+            "note": "Terraced concrete plaza seating wall (1.15 m mid-tier step; 1.577 m back parapet) \u2014 3-man cover.",
+            "popup_peek_local_m": [
+              0.029,
+              -1.436,
+              1.47
+            ]
+          }
+        ]
+      },
+      "console_panel": {
+        "family": "console_panel",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Arden Outposts",
+          "Kharis Outposts",
+          "V7 Ships"
+        ],
+        "props": [
+          {
+            "part_id": "mk_int_tactical_console",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit/mk_int_tactical_console.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_tactical_console.SM_mk_int_tactical_console",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.11,
+                -0.48,
+                0.0
+              ],
+              "max": [
+                1.11,
+                0.525,
+                1.476
+              ],
+              "size": [
+                2.22,
+                1.005,
+                1.476
+              ]
+            },
+            "effective_cover_height_m": 1.05,
+            "cover_width_m": 2.22,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.9,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.53,
+              -0.72,
+              1.06
+            ],
+            "right_peek_local_m": [
+              1.53,
+              -0.72,
+              1.06
+            ],
+            "note": "Armored tactical command console (1.18 m steel chassis; 1.494 m angled glass holo bezel).",
+            "popup_peek_local_m": [
+              0.0,
+              -0.84,
+              1.5
+            ]
+          }
+        ]
+      },
+      "workbench": {
+        "family": "workbench",
+        "default_cover_overlay": "CombatCoverHigh",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts",
+          "V7 Ships"
+        ],
+        "props": [
+          {
+            "part_id": "fs_int_workbench_tech_4m",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_workbench_tech_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_workbench_tech_4m.SM_fs_int_workbench_tech_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.48,
+                -0.48,
+                0.0
+              ],
+              "max": [
+                1.48,
+                0.56,
+                2.28
+              ],
+              "size": [
+                2.96,
+                1.04,
+                2.28
+              ]
+            },
+            "effective_cover_height_m": 2.28,
+            "cover_width_m": 2.96,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.9,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.9,
+              -0.72,
+              1.48
+            ],
+            "right_peek_local_m": [
+              1.9,
+              -0.72,
+              1.48
+            ],
+            "note": "Full-height armored steel tool rack & tech workbench (2.28 m) \u2014 standing left/right edge peek cover."
+          },
+          {
+            "part_id": "mkf_tool_workbench_4m",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_tool_workbench_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_tool_workbench_4m.SM_mkf_tool_workbench_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.59,
+                -0.58,
+                0.0
+              ],
+              "max": [
+                1.59,
+                0.519,
+                2.09
+              ],
+              "size": [
+                3.18,
+                1.099,
+                2.09
+              ]
+            },
+            "effective_cover_height_m": 2.09,
+            "cover_width_m": 3.18,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.01,
+              -0.82,
+              1.48
+            ],
+            "right_peek_local_m": [
+              2.01,
+              -0.82,
+              1.48
+            ],
+            "note": "Industrial workshop gantry bench (2.09 m steel backing) \u2014 high standing edge-peek cover."
+          },
+          {
+            "part_id": "mkh_armor_workbench_station",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "prop_interaction_registry",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_hangar_armory/mkh_armor_workbench_station.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_armor_workbench_station.SM_mkh_armor_workbench_station",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.3,
+                -0.496,
+                0.0
+              ],
+              "max": [
+                1.3,
+                0.48,
+                2.1
+              ],
+              "size": [
+                2.6,
+                0.976,
+                2.1
+              ]
+            },
+            "effective_cover_height_m": 2.1,
+            "cover_width_m": 2.6,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.916,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.72,
+              -0.736,
+              1.48
+            ],
+            "right_peek_local_m": [
+              1.72,
+              -0.736,
+              1.48
+            ],
+            "note": "Armory plate rack workbench (2.10 m armored backing) \u2014 hangar bay high standing cover."
+          }
+        ]
+      },
+      "bulkhead_corner": {
+        "family": "bulkhead_corner",
+        "default_cover_overlay": "CombatCoverHigh",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts",
+          "V7 Ships"
+        ],
+        "props": [
+          {
+            "part_id": "mk_int_bulkhead_frame",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit/mk_int_bulkhead_frame.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_bulkhead_frame.SM_mk_int_bulkhead_frame",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2,
+                -0.38,
+                0
+              ],
+              "max": [
+                2,
+                0.38,
+                3.6
+              ],
+              "size": [
+                4,
+                0.76,
+                3.6
+              ]
+            },
+            "effective_cover_height_m": 3.6,
+            "cover_width_m": 4,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.8,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.42,
+              -0.62,
+              1.48
+            ],
+            "right_peek_local_m": [
+              2.42,
+              -0.62,
+              1.48
+            ],
+            "note": "Standard 3.6 m structural bulkhead doorway frame \u2014 primary standing corner-peek cover."
+          },
+          {
+            "part_id": "mk_int_seam_rib_pillar",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit/mk_int_seam_rib_pillar.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_seam_rib_pillar.SM_mk_int_seam_rib_pillar",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.28,
+                -0.369,
+                0
+              ],
+              "max": [
+                0.28,
+                0.22,
+                3.6
+              ],
+              "size": [
+                0.56,
+                0.589,
+                3.6
+              ]
+            },
+            "effective_cover_height_m": 3.6,
+            "cover_width_m": 0.589,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              -0.7,
+              -0.074,
+              0.0
+            ],
+            "cover_facing_local": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -0.52,
+              0.64,
+              1.48
+            ],
+            "right_peek_local_m": [
+              -0.52,
+              -0.789,
+              1.48
+            ],
+            "note": "Armored 3.6 m interior structural pillar \u2014 single-operator left/right corner peek."
+          },
+          {
+            "part_id": "mk_ibeam_column_4m",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit/mk_ibeam_column_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_ibeam_column_4m.SM_mk_ibeam_column_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.38,
+                -0.418,
+                0
+              ],
+              "max": [
+                0.38,
+                0.418,
+                4.026
+              ],
+              "size": [
+                0.76,
+                0.836,
+                4.026
+              ]
+            },
+            "effective_cover_height_m": 4.026,
+            "cover_width_m": 0.836,
+            "max_occupants": 1,
+            "cover_anchor_local_m": [
+              -0.8,
+              0.0,
+              0.0
+            ],
+            "cover_facing_local": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -0.62,
+              0.838,
+              1.48
+            ],
+            "right_peek_local_m": [
+              -0.62,
+              -0.838,
+              1.48
+            ],
+            "note": "Heavy 4.03 m I-beam steel column \u2014 industrial hangar & catwalk standing pillar cover."
+          },
+          {
+            "part_id": "hs2_hab_endcap_bulkhead_4m",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/homestead_v2/hs2_hab_endcap_bulkhead_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/HomesteadV2/SM_hs2_hab_endcap_bulkhead_4m.SM_hs2_hab_endcap_bulkhead_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2,
+                -0.27,
+                0
+              ],
+              "max": [
+                2,
+                0.97,
+                3.66
+              ],
+              "size": [
+                4,
+                1.24,
+                3.66
+              ]
+            },
+            "effective_cover_height_m": 3.66,
+            "cover_width_m": 4,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.69,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.42,
+              -0.51,
+              1.48
+            ],
+            "right_peek_local_m": [
+              2.42,
+              -0.51,
+              1.48
+            ],
+            "note": "Outpost 3.66 m habitat endcap bulkhead corner \u2014 standing perimeter corner cover."
+          },
+          {
+            "part_id": "aw_int_armored_blast_bulkhead_4m",
+            "cover_overlay": "CombatCoverHigh",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/ship_kits/aurelian_concord/aw_int_armored_blast_bulkhead_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/ShipKits/AurelianConcord/SM_aw_int_armored_blast_bulkhead_4m.SM_aw_int_armored_blast_bulkhead_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.457,
+                -2.28,
+                0
+              ],
+              "max": [
+                0.457,
+                2.28,
+                3.3
+              ],
+              "size": [
+                0.914,
+                4.56,
+                3.3
+              ]
+            },
+            "effective_cover_height_m": 3.3,
+            "cover_width_m": 4.56,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              -0.877,
+              0.0,
+              0.0
+            ],
+            "cover_facing_local": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "allow_popup_fire": false,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -0.697,
+              2.7,
+              1.48
+            ],
+            "right_peek_local_m": [
+              -0.697,
+              -2.7,
+              1.48
+            ],
+            "note": "V7 ship 3.30 m armored blast bulkhead \u2014 boarding-action corridor corner peek cover."
+          }
+        ]
+      },
+      "concrete_barrier": {
+        "family": "concrete_barrier",
+        "default_cover_overlay": "CombatCoverLow",
+        "deployed_worlds": [
+          "Port Meridian",
+          "Mos Karran",
+          "Arden Outposts",
+          "Kharis Outposts"
+        ],
+        "props": [
+          {
+            "part_id": "mku_battered_concrete_bollard_row_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_battered_concrete_bollard_row_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_battered_concrete_bollard_row_4m.SM_mku_battered_concrete_bollard_row_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -2.0,
+                -0.249,
+                0.0
+              ],
+              "max": [
+                2.0,
+                0.249,
+                1.04
+              ],
+              "size": [
+                4.0,
+                0.498,
+                1.04
+              ]
+            },
+            "effective_cover_height_m": 1.095,
+            "cover_width_m": 4,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.78,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.42,
+              -0.6,
+              0.975
+            ],
+            "right_peek_local_m": [
+              2.42,
+              -0.6,
+              0.975
+            ],
+            "note": "Battered concrete jersey barrier / bollard row (1.095 m) \u2014 street-level checkpoint crouch cover.",
+            "popup_peek_local_m": [
+              0.0,
+              -0.72,
+              1.415
+            ]
+          },
+          {
+            "part_id": "mil_sandbag_barricade",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/military_modular/mil_sandbag_barricade.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MilitaryModular/SM_mil_sandbag_barricade.SM_mil_sandbag_barricade",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.541,
+                -0.582,
+                0.002
+              ],
+              "max": [
+                1.539,
+                0.597,
+                1.006
+              ],
+              "size": [
+                3.08,
+                1.179,
+                1.004
+              ]
+            },
+            "effective_cover_height_m": 1.004,
+            "cover_width_m": 3.08,
+            "max_occupants": 2,
+            "cover_anchor_local_m": [
+              -0.001,
+              -1.002,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -1.961,
+              -0.822,
+              0.884
+            ],
+            "right_peek_local_m": [
+              1.959,
+              -0.822,
+              0.884
+            ],
+            "note": "Military defensive sandbag barricade (1.004 m) \u2014 outpost perimeter pop-up firing line.",
+            "popup_peek_local_m": [
+              -0.001,
+              -0.942,
+              1.324
+            ]
+          },
+          {
+            "part_id": "barricade",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/blocks/barricade.glb",
+            "ue_static_mesh": "/Game/Art/Modular/Blocks/SM_barricade.SM_barricade",
+            "mesh_bounds_local_m": {
+              "min": [
+                -0.339,
+                -1.96,
+                0
+              ],
+              "max": [
+                0.339,
+                1.96,
+                1
+              ],
+              "size": [
+                0.678,
+                3.92,
+                1
+              ]
+            },
+            "effective_cover_height_m": 1.0,
+            "cover_width_m": 3.92,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              -0.759,
+              0.0,
+              0.0
+            ],
+            "cover_facing_local": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -0.579,
+              2.38,
+              0.88
+            ],
+            "right_peek_local_m": [
+              -0.579,
+              -2.38,
+              0.88
+            ],
+            "note": "Reinforced modular concrete street barricade (1.00 m) \u2014 standard 3-man urban low cover.",
+            "popup_peek_local_m": [
+              -0.699,
+              0.0,
+              1.32
+            ]
+          },
+          {
+            "part_id": "mk_parapet_cap_4m",
+            "cover_overlay": "CombatCoverLow",
+            "bounds_source": "binary_glb_vertices",
+            "source_ref": "SourceAssets/generated/loc_kit/micro_kit/mk_parapet_cap_4m.glb",
+            "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_parapet_cap_4m.SM_mk_parapet_cap_4m",
+            "mesh_bounds_local_m": {
+              "min": [
+                -1.98,
+                -0.521,
+                0
+              ],
+              "max": [
+                1.98,
+                0.528,
+                1.21
+              ],
+              "size": [
+                3.96,
+                1.049,
+                1.21
+              ]
+            },
+            "effective_cover_height_m": 1.21,
+            "cover_width_m": 3.96,
+            "max_occupants": 3,
+            "cover_anchor_local_m": [
+              0.0,
+              -0.941,
+              0.0
+            ],
+            "cover_facing_local": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "allow_popup_fire": true,
+            "allow_left_peek": true,
+            "allow_right_peek": true,
+            "left_peek_local_m": [
+              -2.4,
+              -0.761,
+              1.09
+            ],
+            "right_peek_local_m": [
+              2.4,
+              -0.761,
+              1.09
+            ],
+            "note": "Elevated terrace concrete parapet wall (1.21 m) \u2014 rooftop & catwalk overwatch low cover.",
+            "popup_peek_local_m": [
+              0.0,
+              -0.881,
+              1.53
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "ship_seated_combat_controls": {
+    "sit_turret_gunner": {
+      "slot_kind": "sit_turret_gunner",
+      "prop_families": [
+        "ship_turret_seat"
+      ],
+      "overlay_id": "SeatedPilotPrimary",
+      "cpp_enum": "ESpaceLocomotionOverlay::SeatedPilotPrimary",
+      "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TurretGunner",
+      "hand_ik_mode": "HotasStick",
+      "foot_lock_mode": "FootrestPin",
+      "max_speed_cm_per_sec": 0.0,
+      "inertialization_sec": 0.25,
+      "dual_hand_ik_recipe": {
+        "control_type": "twin_coupled_turret_grips",
+        "left_hand_socket": "TurretGrip_L",
+        "right_hand_socket": "TurretGrip_R",
+        "left_hand_offset_local_m": [
+          0.38,
+          -0.22,
+          0.86
+        ],
+        "right_hand_offset_local_m": [
+          0.38,
+          0.22,
+          0.86
+        ],
+        "left_hand_ik_weight": 1.0,
+        "right_hand_ik_weight": 1.0,
+        "gimbal_azimuth_deg": [
+          -180.0,
+          180.0
+        ],
+        "gimbal_elevation_deg": [
+          -15.0,
+          75.0
+        ],
+        "fire_recoil_brace_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_TurretFireBrace",
+        "track_loop_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_TurretTrackDual"
+      }
+    },
+    "sit_pilot_helm": {
+      "slot_kind": "sit_pilot_helm",
+      "prop_families": [
+        "ship_pilot_seat",
+        "ship_pilot",
+        "ship_copilot"
+      ],
+      "overlay_id": "SeatedPilotPrimary",
+      "cpp_enum": "ESpaceLocomotionOverlay::SeatedPilotPrimary",
+      "contextual_anim": "/Game/Animation/Contextual/CA_Sit_PilotHelm",
+      "hand_ik_mode": "HotasStick",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "max_speed_cm_per_sec": 0.0,
+      "inertialization_sec": 0.25,
+      "dual_hand_ik_recipe": {
+        "control_type": "hotas_stick_and_throttle",
+        "left_hand_socket": "HotasThrottle_L",
+        "right_hand_socket": "HotasStick_R",
+        "left_hand_offset_local_m": [
+          0.4,
+          -0.28,
+          0.74
+        ],
+        "right_hand_offset_local_m": [
+          0.44,
+          0.26,
+          0.76
+        ],
+        "left_hand_ik_weight": 1.0,
+        "right_hand_ik_weight": 1.0,
+        "stick_pitch_deg": [
+          -22.0,
+          22.0
+        ],
+        "stick_roll_deg": [
+          -24.0,
+          24.0
+        ],
+        "throttle_travel_m": 0.14,
+        "bank_torso_counter_lean_deg": 10.0,
+        "primary_loop_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_PilotHotasIdle",
+        "bank_loop_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_PilotBankThrottle"
+      }
+    },
+    "sit_engineering_chair": {
+      "slot_kind": "sit_engineering_chair",
+      "prop_families": [
+        "ship_engineering_seat",
+        "ship_engineer"
+      ],
+      "overlay_id": "SeatedEngineeringSecondary",
+      "cpp_enum": "ESpaceLocomotionOverlay::SeatedEngineeringSecondary",
+      "contextual_anim": "/Game/Animation/Contextual/CA_Sit_EngineeringStation",
+      "hand_ik_mode": "KeypadPress",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "max_speed_cm_per_sec": 0.0,
+      "inertialization_sec": 0.25,
+      "dual_hand_ik_recipe": {
+        "control_type": "dual_console_and_overhead_breakers",
+        "left_hand_socket": "EngConsole_LeftDeck",
+        "right_hand_socket": "EngConsole_RightDeck",
+        "overhead_breaker_socket": "OverheadBreaker_R",
+        "left_hand_offset_local_m": [
+          0.4,
+          -0.2,
+          0.78
+        ],
+        "right_hand_offset_local_m": [
+          0.4,
+          0.2,
+          0.78
+        ],
+        "overhead_breaker_offset_local_m": [
+          0.28,
+          0.14,
+          1.48
+        ],
+        "left_hand_ik_weight": 0.92,
+        "right_hand_ik_weight": 0.95,
+        "overhead_reach_max_arm_m": 0.76,
+        "primary_loop_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_EngPowerTrim",
+        "diag_loop_montage": "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_EngDiagConsole"
+      }
+    }
+  }
+}

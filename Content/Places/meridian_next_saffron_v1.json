@@ -1,0 +1,6894 @@
+{
+  "schema": "saffron_market_v1",
+  "base_version": "meridian_next_v9",
+  "base_seed": 202612,
+  "instances": [
+    [
+      0,
+      0,
+      161.361,
+      214.123,
+      6.476,
+      186.16
+    ],
+    [
+      1,
+      0,
+      259.883,
+      264.289,
+      6.476,
+      6.16
+    ],
+    [
+      2,
+      0,
+      160.9743,
+      211.5275,
+      6.476,
+      186.16
+    ],
+    [
+      3,
+      0,
+      19.04,
+      450.02,
+      7.5,
+      358.17
+    ],
+    [
+      4,
+      0,
+      12.9241,
+      444.6095,
+      7.5,
+      358.17
+    ],
+    [
+      3,
+      0,
+      -390.49,
+      734.6,
+      19.29,
+      49.63
+    ],
+    [
+      4,
+      0,
+      -390.0687,
+      726.4453,
+      19.29,
+      49.63
+    ],
+    [
+      5,
+      0,
+      -361.08,
+      741.021,
+      17.64,
+      0.0
+    ],
+    [
+      6,
+      0,
+      -361.08,
+      759.0,
+      26.44,
+      0.0
+    ],
+    [
+      7,
+      0,
+      -351.0,
+      736.0,
+      17.64,
+      0.0
+    ],
+    [
+      8,
+      0,
+      -372.0,
+      737.0,
+      17.64,
+      0.0
+    ],
+    [
+      9,
+      0,
+      -369.49,
+      777.978,
+      23.64,
+      0.0
+    ],
+    [
+      10,
+      0,
+      -343.54,
+      781.53,
+      23.64,
+      0.0
+    ],
+    [
+      11,
+      0,
+      -361.08,
+      735.0,
+      17.64,
+      0.0
+    ],
+    [
+      12,
+      0,
+      -363.0,
+      778.0,
+      23.64,
+      0.0
+    ],
+    [
+      13,
+      0,
+      -369.7,
+      730.8,
+      17.64,
+      90.0
+    ],
+    [
+      14,
+      0,
+      -338.746,
+      731.493,
+      17.64,
+      0.0
+    ],
+    [
+      15,
+      0,
+      -377.7781,
+      723.7928,
+      17.64,
+      49.63
+    ],
+    [
+      16,
+      0,
+      -380.615,
+      728.831,
+      20.676,
+      229.63
+    ],
+    [
+      17,
+      0,
+      -352.312,
+      784.36,
+      25.088,
+      0.0
+    ],
+    [
+      2,
+      0,
+      -350.824,
+      784.062,
+      23.67,
+      0.0
+    ],
+    [
+      18,
+      0,
+      -349.959,
+      736.036,
+      26.707,
+      0.0
+    ],
+    [
+      19,
+      0,
+      -349.959,
+      736.036,
+      30.076,
+      180.0
+    ],
+    [
+      19,
+      0,
+      -349.959,
+      736.036,
+      33.445,
+      0.0
+    ],
+    [
+      18,
+      0,
+      -349.959,
+      736.036,
+      36.814,
+      180.0
+    ],
+    [
+      19,
+      0,
+      -349.959,
+      736.036,
+      40.183,
+      0.0
+    ],
+    [
+      19,
+      0,
+      -349.959,
+      736.036,
+      43.552,
+      180.0
+    ],
+    [
+      18,
+      0,
+      -349.959,
+      736.036,
+      46.921,
+      0.0
+    ],
+    [
+      19,
+      0,
+      -349.959,
+      736.036,
+      50.29,
+      180.0
+    ],
+    [
+      20,
+      0,
+      -349.959,
+      736.036,
+      53.659,
+      0.0
+    ],
+    [
+      18,
+      0,
+      -338.746,
+      731.493,
+      26.06,
+      0.0
+    ],
+    [
+      19,
+      0,
+      -338.746,
+      731.493,
+      29.429,
+      180.0
+    ],
+    [
+      19,
+      0,
+      -338.746,
+      731.493,
+      32.798,
+      0.0
+    ],
+    [
+      18,
+      0,
+      -338.746,
+      731.493,
+      36.167,
+      180.0
+    ],
+    [
+      21,
+      0,
+      -338.746,
+      731.493,
+      39.536,
+      0.0
+    ],
+    [
+      22,
+      2,
+      -335.377,
+      783.164,
+      23.67,
+      270.0
+    ],
+    [
+      22,
+      2,
+      -335.377,
+      779.922,
+      23.67,
+      270.0
+    ],
+    [
+      23,
+      2,
+      -373.29,
+      742.876,
+      17.64,
+      90.0
+    ],
+    [
+      24,
+      2,
+      -373.654,
+      733.042,
+      17.64,
+      270.0
+    ],
+    [
+      25,
+      2,
+      -369.17,
+      746.357,
+      17.64,
+      71.0
+    ],
+    [
+      26,
+      2,
+      -371.06,
+      743.923,
+      17.64,
+      339.0
+    ],
+    [
+      27,
+      2,
+      -372.872,
+      721.577,
+      17.64,
+      37.0
+    ],
+    [
+      28,
+      2,
+      -372.872,
+      721.577,
+      17.64,
+      25.0
+    ],
+    [
+      27,
+      2,
+      -355.98,
+      745.716,
+      17.64,
+      82.0
+    ],
+    [
+      28,
+      2,
+      -355.98,
+      745.716,
+      17.64,
+      70.0
+    ],
+    [
+      27,
+      2,
+      -361.06,
+      788.77,
+      23.64,
+      165.0
+    ],
+    [
+      28,
+      2,
+      -361.06,
+      788.77,
+      23.64,
+      153.0
+    ],
+    [
+      27,
+      2,
+      -375.602,
+      781.271,
+      23.64,
+      19.0
+    ],
+    [
+      28,
+      2,
+      -375.602,
+      781.271,
+      23.64,
+      7.0
+    ],
+    [
+      29,
+      2,
+      -365.835,
+      721.09,
+      17.64,
+      354.0
+    ],
+    [
+      30,
+      2,
+      -360.717,
+      722.541,
+      17.64,
+      192.0
+    ],
+    [
+      31,
+      2,
+      -369.383,
+      734.104,
+      17.64,
+      325.0
+    ],
+    [
+      32,
+      0,
+      -369.49,
+      777.978,
+      23.64,
+      90.0
+    ],
+    [
+      33,
+      2,
+      -368.671,
+      773.267,
+      23.64,
+      91.0
+    ],
+    [
+      33,
+      2,
+      -369.614,
+      782.521,
+      23.64,
+      18.0
+    ],
+    [
+      33,
+      2,
+      -343.644,
+      727.933,
+      17.64,
+      181.0
+    ],
+    [
+      34,
+      2,
+      -371.113,
+      772.13,
+      23.64,
+      0.0
+    ],
+    [
+      34,
+      2,
+      -371.113,
+      783.739,
+      23.64,
+      0.0
+    ],
+    [
+      35,
+      2,
+      -366.689,
+      788.316,
+      23.64,
+      0.0
+    ],
+    [
+      36,
+      2,
+      -355.235,
+      784.475,
+      26.664,
+      270.0
+    ],
+    [
+      37,
+      2,
+      -357.026,
+      784.331,
+      23.64,
+      270.0
+    ],
+    [
+      38,
+      2,
+      -369.817,
+      789.71,
+      23.64,
+      180.0
+    ],
+    [
+      39,
+      2,
+      -350.496,
+      730.322,
+      20.52,
+      265.0
+    ],
+    [
+      39,
+      2,
+      -350.496,
+      740.317,
+      20.52,
+      289.0
+    ],
+    [
+      31,
+      2,
+      -351.761,
+      732.404,
+      20.52,
+      33.0
+    ],
+    [
+      34,
+      2,
+      -349.794,
+      743.201,
+      20.52,
+      5.0
+    ],
+    [
+      39,
+      2,
+      -350.496,
+      730.322,
+      23.56,
+      265.0
+    ],
+    [
+      39,
+      2,
+      -350.496,
+      740.317,
+      23.56,
+      289.0
+    ],
+    [
+      31,
+      2,
+      -351.761,
+      732.404,
+      23.56,
+      349.0
+    ],
+    [
+      34,
+      2,
+      -349.794,
+      743.201,
+      23.56,
+      5.0
+    ],
+    [
+      2,
+      0,
+      -350.43,
+      735.696,
+      20.52,
+      270.0
+    ],
+    [
+      24,
+      2,
+      -349.689,
+      735.831,
+      23.56,
+      90.0
+    ],
+    [
+      32,
+      0,
+      -351.386,
+      740.234,
+      17.64,
+      270.0
+    ],
+    [
+      24,
+      2,
+      -350.331,
+      731.783,
+      17.64,
+      90.0
+    ],
+    [
+      34,
+      2,
+      -352.818,
+      743.437,
+      17.64,
+      0.0
+    ],
+    [
+      35,
+      2,
+      -352.661,
+      726.666,
+      17.64,
+      180.0
+    ],
+    [
+      33,
+      2,
+      -348.009,
+      725.733,
+      17.64,
+      315.0
+    ],
+    [
+      37,
+      2,
+      -341.679,
+      741.448,
+      17.64,
+      61.0
+    ]
+  ],
+  "blocks": [
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_baker.SM_sm01_baker",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_triage.SM_sm01_triage",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_handoff.SM_sm01_handoff",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lights.SM_sm01_lights",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_desk.SM_sm01_desk",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_rise.SM_sm01_rise",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_gantry.SM_sm01_gantry",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_galleries.SM_sm01_galleries",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_repair.SM_sm01_repair",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_pavilion.SM_sm01_pavilion",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lookout.SM_sm01_lookout",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_street.SM_sm01_street",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_terrace.SM_sm01_terrace",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lantern.SM_sm01_lantern",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_corner.SM_sm01_corner",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_sill.SM_sm01_sill",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_clock.SM_sm01_clock",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_stamp.SM_sm01_stamp",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_loft.SM_sm01_loft",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_floor.SM_sm01_floor",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_cooling.SM_sm01_cooling",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_tank.SM_sm01_tank",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_tool_workbench_4m.SM_mkf_tool_workbench_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_grimy_vending_kiosk_2m.SM_mku_grimy_vending_kiosk_2m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_crate_barrel_alcove_3m.SM_mkvm_alley_crate_barrel_alcove_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_metal_milk_crate_stack_1m.SM_mku_metal_milk_crate_stack_1m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_sculpted_olive_tree_planter_3m.SM_mkhs_sculpted_olive_tree_planter_3m",
+    "/Game/Art/Modular/meridian_next_ground_kit/SM_meridian_next_olive_crown.SM_meridian_next_olive_crown",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_overhead_cable_festoon_6m.SM_mku_overhead_cable_festoon_6m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_neighborhood_holo_map_kiosk_3m.SM_mkst_neighborhood_holo_map_kiosk_3m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_folding_noodle_table_2m.SM_mkvm_alley_folding_noodle_table_2m",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_marketbar.SM_sm01_marketbar",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_cafe_bistro_patio_set_3m.SM_mkst_cafe_bistro_patio_set_3m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_potted_palm_planter.SM_mkl_potted_palm_planter",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_civic_planter_bench_4m.SM_mkf_civic_planter_bench_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_flicker_noodle_sign_2m.SM_mku_flicker_noodle_sign_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_steam_vent_grate_2m.SM_mku_steam_vent_grate_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_tangled_pipe_manifold_4m.SM_mku_tangled_pipe_manifold_4m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_designer_accent_armchair_1m.SM_mkhs_designer_accent_armchair_1m"
+  ],
+  "block_part_ids": [
+    "sm01_baker",
+    "sm01_triage",
+    "sm01_handoff",
+    "sm01_lights",
+    "sm01_desk",
+    "sm01_rise",
+    "sm01_gantry",
+    "sm01_galleries",
+    "sm01_repair",
+    "sm01_pavilion",
+    "sm01_lookout",
+    "sm01_street",
+    "sm01_terrace",
+    "sm01_lantern",
+    "sm01_corner",
+    "sm01_sill",
+    "sm01_clock",
+    "sm01_stamp",
+    "sm01_loft",
+    "sm01_floor",
+    "sm01_cooling",
+    "sm01_tank",
+    "mktr_ticket_holo_kiosk_2m",
+    "mkf_tool_workbench_4m",
+    "mku_grimy_vending_kiosk_2m",
+    "mkvm_alley_crate_barrel_alcove_3m",
+    "mku_metal_milk_crate_stack_1m",
+    "mkhs_sculpted_olive_tree_planter_3m",
+    "meridian_next_olive_crown",
+    "mku_overhead_cable_festoon_6m",
+    "mkst_neighborhood_holo_map_kiosk_3m",
+    "mkvm_alley_folding_noodle_table_2m",
+    "sm01_marketbar",
+    "mkst_cafe_bistro_patio_set_3m",
+    "mkl_potted_palm_planter",
+    "mkf_civic_planter_bench_4m",
+    "mku_flicker_noodle_sign_2m",
+    "mku_steam_vent_grate_2m",
+    "mku_tangled_pipe_manifold_4m",
+    "mkhs_designer_accent_armchair_1m"
+  ],
+  "required": [
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_rise",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_rise_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_gantry",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_gantry_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_galleries",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_galleries_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_corner",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_corner_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_floor",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_floor_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_loft",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_loft_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_cooling",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_cooling_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_tank",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_tank_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lantern",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lantern_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_repair",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_repair_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_pavilion",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_pavilion_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lookout",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lookout_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_clock",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_clock_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_stamp",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_stamp_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_handoff",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_handoff_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_baker",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_baker_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_triage",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_desk",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_desk_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lights",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_lights_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_sill",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_sill_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_street",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_street_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_terrace",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_terrace_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_counter",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_counter_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_marketbar",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_marketbar_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_shopfront",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_shopfront_c"
+  ],
+  "staff_updates": [
+    {
+      "index": 70,
+      "previous": [
+        163.832,
+        209.864,
+        6.484
+      ],
+      "replacement": {
+        "point": [
+          161.0118,
+          211.1795,
+          6.48
+        ],
+        "facing": [
+          -0.107305,
+          0.994226,
+          0.0
+        ],
+        "note": "Crown Quay Bakery staff",
+        "role": "bartender",
+        "pose": "serve"
+      }
+    },
+    {
+      "index": 83,
+      "previous": [
+        258.426,
+        266.143,
+        6.484
+      ],
+      "replacement": {
+        "point": [
+          258.4256,
+          266.1433,
+          6.48
+        ],
+        "facing": [
+          0.210642,
+          -0.977563,
+          0.0
+        ],
+        "note": "Crown Quay Clinic staff",
+        "role": "medbay_medic",
+        "pose": "serve_side"
+      }
+    }
+  ],
+  "npc_spots": [
+    {
+      "point": [
+        12.9241,
+        444.6095,
+        7.512
+      ],
+      "facing": [
+        -0.031934,
+        -0.99949,
+        0.0
+      ],
+      "role": "worker",
+      "note": "Concord Capitol ticket clerk",
+      "pose": "serve_side"
+    },
+    {
+      "point": [
+        25.1624,
+        442.8578,
+        7.509
+      ],
+      "facing": [
+        -0.876054,
+        0.482212,
+        0.0
+      ],
+      "role": "pilot",
+      "note": "Concord Capitol commuter",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            23.6625,
+            442.2284,
+            7.509
+          ],
+          "facing": [
+            -0.020419,
+            0.999792,
+            0.0
+          ],
+          "seconds": 5.4
+        },
+        {
+          "point": [
+            20.3615,
+            442.1558,
+            7.509
+          ],
+          "facing": [
+            -0.261684,
+            0.965154,
+            0.0
+          ],
+          "seconds": 2.1
+        },
+        {
+          "point": [
+            20.3939,
+            441.3213,
+            7.509
+          ],
+          "facing": [
+            -0.222059,
+            -0.975033,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            22.5336,
+            441.9023,
+            7.509
+          ],
+          "facing": [
+            -0.971009,
+            0.239042,
+            0.0
+          ],
+          "seconds": 3.7
+        },
+        {
+          "point": [
+            24.4266,
+            442.5932,
+            7.509
+          ],
+          "facing": [
+            0.912335,
+            0.409445,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "point": [
+        -390.0687,
+        726.4453,
+        19.302
+      ],
+      "facing": [
+        0.761878,
+        -0.647721,
+        0.0
+      ],
+      "role": "worker",
+      "note": "Neon Market ticket clerk",
+      "pose": "serve_side"
+    },
+    {
+      "point": [
+        -381.0733,
+        734.9263,
+        19.299
+      ],
+      "facing": [
+        -0.923009,
+        -0.384779,
+        0.0
+      ],
+      "role": "pilot",
+      "note": "Neon Market commuter",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -381.5155,
+            733.361,
+            19.299
+          ],
+          "facing": [
+            -0.794733,
+            0.60696,
+            0.0
+          ],
+          "seconds": 5.4
+        },
+        {
+          "point": [
+            -383.5154,
+            730.7338,
+            19.299
+          ],
+          "facing": [
+            -0.917962,
+            0.396667,
+            0.0
+          ],
+          "seconds": 2.1
+        },
+        {
+          "point": [
+            -382.8426,
+            730.2392,
+            19.299
+          ],
+          "facing": [
+            0.624289,
+            -0.781194,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            -381.9639,
+            732.2747,
+            19.299
+          ],
+          "facing": [
+            -0.79197,
+            -0.61056,
+            0.0
+          ],
+          "seconds": 3.7
+        },
+        {
+          "point": [
+            -381.3248,
+            734.1859,
+            19.299
+          ],
+          "facing": [
+            0.248183,
+            0.968713,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "point": [
+        -369.7,
+        730.8,
+        17.64
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "role": "merchant",
+      "note": "Lantern maker",
+      "pose": "serve_side"
+    },
+    {
+      "point": [
+        -371.739,
+        737.103,
+        17.64
+      ],
+      "facing": [
+        0.987688,
+        -0.156434,
+        0.0
+      ],
+      "role": "trader",
+      "note": "Iron and Silk",
+      "pose": "serve_side"
+    },
+    {
+      "point": [
+        -372.33,
+        742.16,
+        17.64
+      ],
+      "facing": [
+        -0.99863,
+        0.052336,
+        0.0
+      ],
+      "role": "mechanic",
+      "note": "Chiller repairs",
+      "pose": "serve"
+    },
+    {
+      "point": [
+        -350.824,
+        784.412,
+        23.67
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "role": "bartender",
+      "note": "Saffron Kitchen",
+      "pose": "serve"
+    },
+    {
+      "point": [
+        -369.84,
+        777.978,
+        23.64
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "role": "bartender",
+      "note": "Upper Terrace",
+      "pose": "serve"
+    },
+    {
+      "point": [
+        -350.08,
+        735.696,
+        20.52
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "role": "bartender",
+      "note": "Saffron Tea",
+      "pose": "serve"
+    },
+    {
+      "point": [
+        -351.036,
+        740.234,
+        17.64
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "role": "bartender",
+      "note": "Red Lantern court",
+      "pose": "serve"
+    },
+    {
+      "point": [
+        -370.611,
+        725.813,
+        17.64
+      ],
+      "facing": [
+        -0.559193,
+        -0.829038,
+        0.0
+      ],
+      "role": "worker",
+      "note": "Fruit buyer",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -367.116,
+            727.51,
+            17.64
+          ],
+          "facing": [
+            -0.601815,
+            0.798636,
+            0.0
+          ],
+          "seconds": 3.2
+        },
+        {
+          "point": [
+            -366.713,
+            732.301,
+            17.64
+          ],
+          "facing": [
+            -0.961262,
+            -0.275637,
+            0.0
+          ],
+          "seconds": 6.7
+        },
+        {
+          "point": [
+            -368.339,
+            735.864,
+            17.64
+          ],
+          "facing": [
+            -0.857167,
+            0.515038,
+            0.0
+          ],
+          "seconds": 4.9
+        },
+        {
+          "point": [
+            -366.226,
+            736.79,
+            17.64
+          ],
+          "facing": [
+            0.45399,
+            -0.891007,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            -365.196,
+            731.731,
+            17.64
+          ],
+          "facing": [
+            0.788011,
+            -0.615661,
+            0.0
+          ],
+          "seconds": 3.1
+        },
+        {
+          "point": [
+            -366.114,
+            727.663,
+            17.64
+          ],
+          "facing": [
+            -0.848048,
+            -0.529919,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "point": [
+        -364.412,
+        741.213,
+        17.64
+      ],
+      "facing": [
+        -0.798636,
+        0.601815,
+        0.0
+      ],
+      "role": "traveller",
+      "note": "Lantern Street",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -367.569,
+            740.554,
+            17.64
+          ],
+          "facing": [
+            -0.992546,
+            0.121869,
+            0.0
+          ],
+          "seconds": 1.7
+        },
+        {
+          "point": [
+            -369.143,
+            742.623,
+            17.64
+          ],
+          "facing": [
+            -0.990268,
+            0.139173,
+            0.0
+          ],
+          "seconds": 4.8
+        },
+        {
+          "point": [
+            -368.444,
+            744.862,
+            17.64
+          ],
+          "facing": [
+            -0.45399,
+            -0.891007,
+            0.0
+          ],
+          "seconds": 4.6
+        },
+        {
+          "point": [
+            -364.232,
+            744.944,
+            17.64
+          ],
+          "facing": [
+            0.156434,
+            0.987688,
+            0.0
+          ],
+          "seconds": 5.1
+        }
+      ]
+    },
+    {
+      "point": [
+        -344.411,
+        732.284,
+        17.64
+      ],
+      "facing": [
+        -0.987688,
+        0.156434,
+        0.0
+      ],
+      "role": "pilot",
+      "note": "Overnight pilot",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -344.671,
+            737.954,
+            17.64
+          ],
+          "facing": [
+            0.999962,
+            -0.008727,
+            0.0
+          ],
+          "seconds": 5.2
+        },
+        {
+          "point": [
+            -344.934,
+            742.312,
+            17.64
+          ],
+          "facing": [
+            -0.75471,
+            0.656059,
+            0.0
+          ],
+          "seconds": 4.7
+        },
+        {
+          "point": [
+            -344.151,
+            738.695,
+            17.64
+          ],
+          "facing": [
+            0.156434,
+            -0.987688,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "point": [
+        -350.158,
+        738.219,
+        23.56
+      ],
+      "facing": [
+        -0.951057,
+        -0.309017,
+        0.0
+      ],
+      "role": "merchant",
+      "note": "Record shop",
+      "pose": "serve_side"
+    },
+    {
+      "point": [
+        -341.513,
+        780.417,
+        23.67
+      ],
+      "facing": [
+        0.45399,
+        0.891007,
+        0.0
+      ],
+      "role": "trader",
+      "note": "Lane merchant",
+      "pose": "stand"
+    },
+    {
+      "point": [
+        -339.255,
+        783.152,
+        23.67
+      ],
+      "facing": [
+        -0.743145,
+        -0.669131,
+        0.0
+      ],
+      "role": "traveller",
+      "note": "Express passenger",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -337.689,
+            782.823,
+            23.67
+          ],
+          "facing": [
+            0.997564,
+            0.069756,
+            0.0
+          ],
+          "seconds": 5.4
+        },
+        {
+          "point": [
+            -338.04,
+            780.143,
+            23.67
+          ],
+          "facing": [
+            0.87462,
+            -0.48481,
+            0.0
+          ],
+          "seconds": 4.9
+        },
+        {
+          "point": [
+            -341.663,
+            780.148,
+            23.67
+          ],
+          "facing": [
+            -0.358368,
+            -0.93358,
+            0.0
+          ],
+          "seconds": 3.8
+        },
+        {
+          "point": [
+            -340.387,
+            782.789,
+            23.67
+          ],
+          "facing": [
+            -0.104528,
+            0.994522,
+            0.0
+          ],
+          "seconds": 2.9
+        }
+      ]
+    },
+    {
+      "point": [
+        -362.164,
+        751.595,
+        26.44
+      ],
+      "facing": [
+        -0.996195,
+        0.087156,
+        0.0
+      ],
+      "role": "traveller",
+      "note": "Bridge visitors",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -362.091,
+            757.916,
+            26.44
+          ],
+          "facing": [
+            -0.809017,
+            0.587785,
+            0.0
+          ],
+          "seconds": 3.6
+        },
+        {
+          "point": [
+            -362.227,
+            766.369,
+            26.44
+          ],
+          "facing": [
+            -0.819152,
+            -0.573576,
+            0.0
+          ],
+          "seconds": 6.2
+        },
+        {
+          "point": [
+            -362.026,
+            762.211,
+            26.44
+          ],
+          "facing": [
+            -0.97437,
+            0.224951,
+            0.0
+          ],
+          "seconds": 2.1
+        },
+        {
+          "point": [
+            -362.24199999999996,
+            754.005,
+            26.44
+          ],
+          "facing": [
+            -0.945519,
+            -0.325568,
+            0.0
+          ],
+          "seconds": 2.6
+        }
+      ]
+    },
+    {
+      "point": [
+        -367.484,
+        783.842,
+        23.64
+      ],
+      "facing": [
+        -0.656059,
+        -0.75471,
+        0.0
+      ],
+      "role": "merchant",
+      "note": "Neighbourhood supper",
+      "pose": "stand",
+      "windows": [
+        {
+          "point": [
+            -367.558,
+            780.704,
+            23.64
+          ],
+          "facing": [
+            -0.819152,
+            -0.573576,
+            0.0
+          ],
+          "seconds": 3.7
+        },
+        {
+          "point": [
+            -366.631,
+            778.202,
+            23.64
+          ],
+          "facing": [
+            -0.819152,
+            0.573576,
+            0.0
+          ],
+          "seconds": 6.84
+        },
+        {
+          "point": [
+            -366.575,
+            776.232,
+            23.64
+          ],
+          "facing": [
+            -0.275637,
+            -0.961262,
+            0.0
+          ],
+          "seconds": 3.4
+        },
+        {
+          "point": [
+            -366.479,
+            782.723,
+            23.64
+          ],
+          "facing": [
+            0.358368,
+            0.93358,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "point": [
+        -346.642,
+        743.16,
+        17.64
+      ],
+      "facing": [
+        -0.292372,
+        0.956305,
+        0.0
+      ],
+      "role": "traveller",
+      "note": "Fountain court",
+      "pose": "stand",
+      "social": true
+    },
+    {
+      "point": [
+        -347.037,
+        744.868,
+        17.64
+      ],
+      "facing": [
+        0.422618,
+        -0.906308,
+        0.0
+      ],
+      "role": "meridian_citizen_a",
+      "note": "Fountain court",
+      "pose": "stand",
+      "social": true
+    },
+    {
+      "point": [
+        -364.293,
+        777.294,
+        23.64
+      ],
+      "facing": [
+        -0.438371,
+        0.898794,
+        0.0
+      ],
+      "role": "traveller",
+      "note": "Upper Terrace",
+      "pose": "stand",
+      "social": true
+    },
+    {
+      "point": [
+        -364.572,
+        779.115,
+        23.64
+      ],
+      "facing": [
+        -0.034899,
+        -0.999391,
+        0.0
+      ],
+      "role": "meridian_citizen_a",
+      "note": "Upper Terrace",
+      "pose": "stand",
+      "social": true
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "saffron_bakery_0",
+      "points": [
+        [
+          159.4264,
+          220.8643,
+          6.476
+        ],
+        [
+          159.93,
+          216.6651,
+          6.476
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_bakery_1",
+      "points": [
+        [
+          159.93,
+          216.6651,
+          6.476
+        ],
+        [
+          160.8565,
+          212.9913,
+          6.476
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_clinic_0",
+      "points": [
+        [
+          260.7232,
+          256.5042,
+          6.476
+        ],
+        [
+          260.4517,
+          259.0196,
+          6.476
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_clinic_1",
+      "points": [
+        [
+          260.4517,
+          259.0196,
+          6.476
+        ],
+        [
+          258.7928,
+          264.4841,
+          6.476
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_capitol_concourse_0",
+      "points": [
+        [
+          18.758,
+          441.1945,
+          7.5
+        ],
+        [
+          18.3991,
+          442.4866,
+          7.5
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_capitol_concourse_1",
+      "points": [
+        [
+          18.3991,
+          442.4866,
+          7.5
+        ],
+        [
+          14.7965,
+          442.4627,
+          7.5
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_capitol_concourse_2",
+      "points": [
+        [
+          14.7965,
+          442.4627,
+          7.5
+        ],
+        [
+          12.8556,
+          442.4656,
+          7.5
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_neon_concourse_0",
+      "points": [
+        [
+          -383.7626,
+          728.8806,
+          19.29
+        ],
+        [
+          -384.9969,
+          729.405,
+          19.29
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_neon_concourse_1",
+      "points": [
+        [
+          -384.9969,
+          729.405,
+          19.29
+        ],
+        [
+          -387.2228,
+          726.5722,
+          19.29
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_neon_concourse_2",
+      "points": [
+        [
+          -387.2228,
+          726.5722,
+          19.29
+        ],
+        [
+          -388.4344,
+          725.0559,
+          19.29
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_turnstile_0",
+      "points": [
+        [
+          -384.9969,
+          729.405,
+          19.29
+        ],
+        [
+          -383.7626,
+          728.8806,
+          19.29
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_turnstile_1",
+      "points": [
+        [
+          -383.7626,
+          728.8806,
+          19.29
+        ],
+        [
+          -381.9522,
+          729.7303,
+          19.266
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_0",
+      "points": [
+        [
+          -381.9522,
+          729.7303,
+          19.266
+        ],
+        [
+          -381.7345,
+          727.1564,
+          19.266
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_1",
+      "points": [
+        [
+          -381.7345,
+          727.1564,
+          19.266
+        ],
+        [
+          -380.8256,
+          726.3837,
+          19.266
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_2",
+      "points": [
+        [
+          -380.8256,
+          726.3837,
+          19.266
+        ],
+        [
+          -377.7781,
+          723.7928,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_3",
+      "points": [
+        [
+          -377.7781,
+          723.7928,
+          17.64
+        ],
+        [
+          -369.835,
+          723.98,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_4",
+      "points": [
+        [
+          -369.835,
+          723.98,
+          17.64
+        ],
+        [
+          -365.444,
+          725.99,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_5",
+      "points": [
+        [
+          -365.444,
+          725.99,
+          17.64
+        ],
+        [
+          -361.08,
+          726.396,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lantern_street_6",
+      "points": [
+        [
+          -361.08,
+          726.396,
+          17.64
+        ],
+        [
+          -361.08,
+          728.087,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_arcade_0",
+      "points": [
+        [
+          -365.444,
+          725.99,
+          17.64
+        ],
+        [
+          -365.444,
+          730.8,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_arcade_1",
+      "points": [
+        [
+          -365.444,
+          730.8,
+          17.64
+        ],
+        [
+          -365.444,
+          737.0,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_arcade_2",
+      "points": [
+        [
+          -365.444,
+          737.0,
+          17.64
+        ],
+        [
+          -365.444,
+          742.959,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_arcade_3",
+      "points": [
+        [
+          -365.444,
+          742.959,
+          17.64
+        ],
+        [
+          -365.444,
+          746.751,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_arcade_4",
+      "points": [
+        [
+          -365.444,
+          746.751,
+          17.64
+        ],
+        [
+          -365.444,
+          751.76,
+          19.98
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_lamps_0",
+      "points": [
+        [
+          -365.444,
+          730.8,
+          17.64
+        ],
+        [
+          -367.449,
+          730.8,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_stalls_0",
+      "points": [
+        [
+          -365.444,
+          737.0,
+          17.64
+        ],
+        [
+          -368.811,
+          737.0,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_stalls_1",
+      "points": [
+        [
+          -368.811,
+          737.0,
+          17.64
+        ],
+        [
+          -368.811,
+          742.959,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_stalls_2",
+      "points": [
+        [
+          -368.811,
+          742.959,
+          17.64
+        ],
+        [
+          -365.444,
+          742.959,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_0",
+      "points": [
+        [
+          -361.08,
+          728.087,
+          17.64
+        ],
+        [
+          -361.08,
+          734.045,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_1",
+      "points": [
+        [
+          -361.08,
+          734.045,
+          20.52
+        ],
+        [
+          -361.08,
+          735.405,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_2",
+      "points": [
+        [
+          -361.08,
+          735.405,
+          20.52
+        ],
+        [
+          -361.08,
+          741.694,
+          23.56
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_3",
+      "points": [
+        [
+          -361.08,
+          741.694,
+          23.56
+        ],
+        [
+          -361.08,
+          743.054,
+          23.56
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_4",
+      "points": [
+        [
+          -361.08,
+          743.054,
+          23.56
+        ],
+        [
+          -361.08,
+          749.012,
+          26.439999999999998
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_5",
+      "points": [
+        [
+          -361.08,
+          749.012,
+          26.439999999999998
+        ],
+        [
+          -361.08,
+          769.31,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_steps_6",
+      "points": [
+        [
+          -361.08,
+          769.31,
+          26.44
+        ],
+        [
+          -361.08,
+          775.1239999999999,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_tea_0",
+      "points": [
+        [
+          -361.08,
+          734.7249999999999,
+          20.52
+        ],
+        [
+          -353.108,
+          734.7249999999999,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_tea_1",
+      "points": [
+        [
+          -353.108,
+          734.7249999999999,
+          20.52
+        ],
+        [
+          -353.108,
+          735.696,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_tea_2",
+      "points": [
+        [
+          -353.108,
+          735.696,
+          20.52
+        ],
+        [
+          -351.901,
+          735.696,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_record_0",
+      "points": [
+        [
+          -361.08,
+          742.3739999999999,
+          23.56
+        ],
+        [
+          -353.108,
+          742.3739999999999,
+          23.56
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_record_1",
+      "points": [
+        [
+          -353.108,
+          742.3739999999999,
+          23.56
+        ],
+        [
+          -353.108,
+          738.041,
+          23.56
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_record_2",
+      "points": [
+        [
+          -353.108,
+          738.041,
+          23.56
+        ],
+        [
+          -352.143,
+          738.041,
+          23.56
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_balcony_lane_0",
+      "points": [
+        [
+          -353.108,
+          730.227,
+          20.52
+        ],
+        [
+          -353.108,
+          742.918,
+          20.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_upper_lane_0",
+      "points": [
+        [
+          -361.08,
+          775.1239999999999,
+          23.64
+        ],
+        [
+          -361.08,
+          781.53,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_upper_lane_1",
+      "points": [
+        [
+          -361.08,
+          781.53,
+          23.64
+        ],
+        [
+          -354.39,
+          781.53,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_upper_lane_2",
+      "points": [
+        [
+          -354.39,
+          781.53,
+          23.67
+        ],
+        [
+          -352.312,
+          781.53,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_upper_lane_3",
+      "points": [
+        [
+          -352.312,
+          781.53,
+          23.67
+        ],
+        [
+          -344.54,
+          781.53,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_upper_lane_4",
+      "points": [
+        [
+          -344.54,
+          781.53,
+          23.67
+        ],
+        [
+          -337.548,
+          781.53,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_prize_0",
+      "points": [
+        [
+          -352.312,
+          781.53,
+          23.67
+        ],
+        [
+          -351.305,
+          782.622,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_kitchen_0",
+      "points": [
+        [
+          -352.312,
+          781.53,
+          23.67
+        ],
+        [
+          -350.957,
+          782.614,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_supper_0",
+      "points": [
+        [
+          -361.08,
+          781.53,
+          23.64
+        ],
+        [
+          -366.629,
+          781.53,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_supper_1",
+      "points": [
+        [
+          -366.629,
+          781.53,
+          23.64
+        ],
+        [
+          -366.629,
+          778.79,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_express_0",
+      "points": [
+        [
+          -337.548,
+          779.922,
+          23.67
+        ],
+        [
+          -337.548,
+          781.53,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_express_1",
+      "points": [
+        [
+          -337.548,
+          781.53,
+          23.67
+        ],
+        [
+          -337.548,
+          783.164,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_0",
+      "points": [
+        [
+          25.1624,
+          442.8578,
+          7.509
+        ],
+        [
+          23.6625,
+          442.2284,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_1",
+      "points": [
+        [
+          23.6625,
+          442.2284,
+          7.509
+        ],
+        [
+          20.3615,
+          442.1558,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_2",
+      "points": [
+        [
+          20.3615,
+          442.1558,
+          7.509
+        ],
+        [
+          20.3939,
+          441.3213,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_3",
+      "points": [
+        [
+          20.3939,
+          441.3213,
+          7.509
+        ],
+        [
+          22.5336,
+          441.9023,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_4",
+      "points": [
+        [
+          22.5336,
+          441.9023,
+          7.509
+        ],
+        [
+          24.4266,
+          442.5932,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_1_5",
+      "points": [
+        [
+          24.4266,
+          442.5932,
+          7.509
+        ],
+        [
+          25.1624,
+          442.8578,
+          7.509
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_0",
+      "points": [
+        [
+          -381.0733,
+          734.9263,
+          19.299
+        ],
+        [
+          -381.5155,
+          733.361,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_1",
+      "points": [
+        [
+          -381.5155,
+          733.361,
+          19.299
+        ],
+        [
+          -383.5154,
+          730.7338,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_2",
+      "points": [
+        [
+          -383.5154,
+          730.7338,
+          19.299
+        ],
+        [
+          -382.8426,
+          730.2392,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_3",
+      "points": [
+        [
+          -382.8426,
+          730.2392,
+          19.299
+        ],
+        [
+          -381.9639,
+          732.2747,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_4",
+      "points": [
+        [
+          -381.9639,
+          732.2747,
+          19.299
+        ],
+        [
+          -381.3248,
+          734.1859,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_3_5",
+      "points": [
+        [
+          -381.3248,
+          734.1859,
+          19.299
+        ],
+        [
+          -381.0733,
+          734.9263,
+          19.299
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_0",
+      "points": [
+        [
+          -370.611,
+          725.813,
+          17.64
+        ],
+        [
+          -367.116,
+          727.51,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_1",
+      "points": [
+        [
+          -367.116,
+          727.51,
+          17.64
+        ],
+        [
+          -366.713,
+          732.301,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_2",
+      "points": [
+        [
+          -366.713,
+          732.301,
+          17.64
+        ],
+        [
+          -368.339,
+          735.864,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_3",
+      "points": [
+        [
+          -368.339,
+          735.864,
+          17.64
+        ],
+        [
+          -366.226,
+          736.79,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_4",
+      "points": [
+        [
+          -366.226,
+          736.79,
+          17.64
+        ],
+        [
+          -365.196,
+          731.731,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_5",
+      "points": [
+        [
+          -365.196,
+          731.731,
+          17.64
+        ],
+        [
+          -366.114,
+          727.663,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_11_6",
+      "points": [
+        [
+          -366.114,
+          727.663,
+          17.64
+        ],
+        [
+          -370.611,
+          725.813,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_12_0",
+      "points": [
+        [
+          -364.412,
+          741.213,
+          17.64
+        ],
+        [
+          -367.569,
+          740.554,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_12_1",
+      "points": [
+        [
+          -367.569,
+          740.554,
+          17.64
+        ],
+        [
+          -369.143,
+          742.623,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_12_2",
+      "points": [
+        [
+          -369.143,
+          742.623,
+          17.64
+        ],
+        [
+          -368.444,
+          744.862,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_12_3",
+      "points": [
+        [
+          -368.444,
+          744.862,
+          17.64
+        ],
+        [
+          -364.232,
+          744.944,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_12_4",
+      "points": [
+        [
+          -364.232,
+          744.944,
+          17.64
+        ],
+        [
+          -364.412,
+          741.213,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_13_0",
+      "points": [
+        [
+          -344.411,
+          732.284,
+          17.64
+        ],
+        [
+          -344.671,
+          737.954,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_13_1",
+      "points": [
+        [
+          -344.671,
+          737.954,
+          17.64
+        ],
+        [
+          -344.934,
+          742.312,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_13_2",
+      "points": [
+        [
+          -344.934,
+          742.312,
+          17.64
+        ],
+        [
+          -344.151,
+          738.695,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_13_3",
+      "points": [
+        [
+          -344.151,
+          738.695,
+          17.64
+        ],
+        [
+          -344.411,
+          732.284,
+          17.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_16_0",
+      "points": [
+        [
+          -339.255,
+          783.152,
+          23.67
+        ],
+        [
+          -337.689,
+          782.823,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_16_1",
+      "points": [
+        [
+          -337.689,
+          782.823,
+          23.67
+        ],
+        [
+          -338.04,
+          780.143,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_16_2",
+      "points": [
+        [
+          -338.04,
+          780.143,
+          23.67
+        ],
+        [
+          -341.663,
+          780.148,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_16_3",
+      "points": [
+        [
+          -341.663,
+          780.148,
+          23.67
+        ],
+        [
+          -340.387,
+          782.789,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_16_4",
+      "points": [
+        [
+          -340.387,
+          782.789,
+          23.67
+        ],
+        [
+          -339.255,
+          783.152,
+          23.67
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_17_0",
+      "points": [
+        [
+          -362.164,
+          751.595,
+          26.44
+        ],
+        [
+          -362.091,
+          757.916,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_17_1",
+      "points": [
+        [
+          -362.091,
+          757.916,
+          26.44
+        ],
+        [
+          -362.227,
+          766.369,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_17_2",
+      "points": [
+        [
+          -362.227,
+          766.369,
+          26.44
+        ],
+        [
+          -362.026,
+          762.211,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_17_3",
+      "points": [
+        [
+          -362.026,
+          762.211,
+          26.44
+        ],
+        [
+          -362.24199999999996,
+          754.005,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_17_4",
+      "points": [
+        [
+          -362.24199999999996,
+          754.005,
+          26.44
+        ],
+        [
+          -362.164,
+          751.595,
+          26.44
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_18_0",
+      "points": [
+        [
+          -367.484,
+          783.842,
+          23.64
+        ],
+        [
+          -367.558,
+          780.704,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_18_1",
+      "points": [
+        [
+          -367.558,
+          780.704,
+          23.64
+        ],
+        [
+          -366.631,
+          778.202,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_18_2",
+      "points": [
+        [
+          -366.631,
+          778.202,
+          23.64
+        ],
+        [
+          -366.575,
+          776.232,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_18_3",
+      "points": [
+        [
+          -366.575,
+          776.232,
+          23.64
+        ],
+        [
+          -366.479,
+          782.723,
+          23.64
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "saffron_window_18_4",
+      "points": [
+        [
+          -366.479,
+          782.723,
+          23.64
+        ],
+        [
+          -367.484,
+          783.842,
+          23.64
+        ]
+      ],
+      "closed": false
+    }
+  ],
+  "lights": [
+    {
+      "kind": "cafe_pendants",
+      "point": [
+        160.9533,
+        212.1408,
+        8.802
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1490.0,
+      "radius_m": 3.43,
+      "source_radius_m": 0.45
+    },
+    {
+      "kind": "triage",
+      "point": [
+        258.2143,
+        264.3453,
+        9.073
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 1230.0,
+      "radius_m": 3.881,
+      "source_radius_m": 0.64
+    },
+    {
+      "kind": "intake",
+      "point": [
+        255.43,
+        259.6323,
+        9.117
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 1940.0,
+      "radius_m": 4.9,
+      "source_radius_m": 0.55
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        15.2292,
+        443.1672,
+        10.716
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        18.8174,
+        443.0526,
+        10.716
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        22.0357,
+        442.9497,
+        10.716
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "ticket_office",
+      "point": [
+        12.8931,
+        443.64,
+        10.039
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2140.0,
+      "radius_m": 4.18,
+      "source_radius_m": 0.43
+    },
+    {
+      "kind": "concourse",
+      "point": [
+        27.6512,
+        444.5642,
+        9.969
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3680.0,
+      "radius_m": 5.813,
+      "source_radius_m": 0.56
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        -387.5043,
+        727.3496,
+        22.506
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        -385.179,
+        730.0847,
+        22.506
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "turnstiles",
+      "point": [
+        -383.0933,
+        732.538,
+        22.506
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.213,
+      "source_radius_m": 0.68
+    },
+    {
+      "kind": "ticket_office",
+      "point": [
+        -389.3296,
+        725.817,
+        21.829
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2140.0,
+      "radius_m": 4.18,
+      "source_radius_m": 0.43
+    },
+    {
+      "kind": "concourse",
+      "point": [
+        -380.8574,
+        737.9361,
+        21.759
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3680.0,
+      "radius_m": 5.813,
+      "source_radius_m": 0.56
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -368.623,
+        730.792,
+        20.163
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -370.46,
+        737.029,
+        20.435
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -371.291,
+        742.661,
+        20.483
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -374.49,
+        726.392,
+        20.988
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -365.128,
+        722.453,
+        20.89
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -356.082,
+        781.43,
+        27.11
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 4870.0,
+      "radius_m": 7.247,
+      "source_radius_m": 0.31
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        730.51,
+        21.754
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        740.713,
+        25.955
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        747.948,
+        29.188
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        757.708,
+        29.546
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        765.713,
+        29.948
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -361.08,
+        773.288,
+        27.883
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 3890.0,
+      "radius_m": 7.4,
+      "source_radius_m": 0.482
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        730.455,
+        19.907
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        735.045,
+        19.907
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        741.171,
+        19.907
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        730.455,
+        22.787
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        735.045,
+        22.787
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        741.171,
+        22.787
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        730.455,
+        25.826999999999998
+      ],
+      "colour": [
+        0.619,
+        0.737,
+        1.0
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        735.045,
+        25.826999999999998
+      ],
+      "colour": [
+        0.619,
+        0.737,
+        1.0
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "shophouse",
+      "point": [
+        -351.88,
+        741.171,
+        25.826999999999998
+      ],
+      "colour": [
+        0.619,
+        0.737,
+        1.0
+      ],
+      "lumens_suggested": 1630.0,
+      "radius_m": 4.204,
+      "source_radius_m": 0.411
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -368.415,
+        777.511,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -369.974,
+        781.581,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -368.416,
+        772.616,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -352.454,
+        782.417,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -347.313,
+        783.12,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "night_kitchen",
+      "point": [
+        -343.941,
+        780.251,
+        26.118
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 2310.0,
+      "radius_m": 4.616,
+      "source_radius_m": 0.421
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -354.165,
+        780.631,
+        26.2
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -337.111,
+        781.76,
+        26.51
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -364.857,
+        783.731,
+        27.45
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -343.767,
+        733.382,
+        21.897
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -343.767,
+        744.12,
+        21.797
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "neon",
+      "point": [
+        -380.109,
+        728.37,
+        21.747
+      ],
+      "colour": [
+        0.671,
+        0.871,
+        1.0
+      ],
+      "lumens_suggested": 3470.0,
+      "radius_m": 6.311,
+      "source_radius_m": 0.37
+    },
+    {
+      "kind": "sample_rack",
+      "point": [
+        -369.943,
+        731.736,
+        19.953
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 8260.0,
+      "radius_m": 3.319,
+      "source_radius_m": 0.564
+    },
+    {
+      "kind": "sample_rack",
+      "point": [
+        -369.918,
+        729.797,
+        19.887
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 5830.0,
+      "radius_m": 2.921,
+      "source_radius_m": 0.477
+    },
+    {
+      "kind": "listening_room",
+      "point": [
+        -350.681,
+        737.344,
+        25.869
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 8440.0,
+      "radius_m": 3.649,
+      "source_radius_m": 0.556
+    },
+    {
+      "kind": "listening_room",
+      "point": [
+        -350.804,
+        739.637,
+        25.868
+      ],
+      "colour": [
+        0.619,
+        0.737,
+        1.0
+      ],
+      "lumens_suggested": 4970.0,
+      "radius_m": 3.538,
+      "source_radius_m": 0.336
+    },
+    {
+      "kind": "stove",
+      "point": [
+        -351.687,
+        784.272,
+        26.158
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 7510.0,
+      "radius_m": 4.367,
+      "source_radius_m": 0.578
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -369.12,
+        739.483,
+        20.158
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 7830.0,
+      "radius_m": 5.837,
+      "source_radius_m": 0.541
+    },
+    {
+      "kind": "lane_lantern",
+      "point": [
+        -358.424,
+        731.644,
+        22.048
+      ],
+      "colour": [
+        1.0,
+        0.559,
+        0.261
+      ],
+      "lumens_suggested": 6940.0,
+      "radius_m": 6.126,
+      "source_radius_m": 0.519
+    },
+    {
+      "kind": "ticket_window",
+      "point": [
+        12.6229,
+        443.8878,
+        10.111
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 6530.0,
+      "radius_m": 4.368,
+      "source_radius_m": 0.525
+    },
+    {
+      "kind": "ticket_window",
+      "point": [
+        -389.6918,
+        725.76,
+        21.901
+      ],
+      "colour": [
+        1.0,
+        0.762,
+        0.51
+      ],
+      "lumens_suggested": 6530.0,
+      "radius_m": 4.368,
+      "source_radius_m": 0.525
+    }
+  ],
+  "player_spots": {
+    "saffron_bakery": {
+      "point": [
+        159.4264,
+        220.8643,
+        6.476
+      ],
+      "facing": [
+        0.176398,
+        -0.984319,
+        0.0
+      ],
+      "note": "Crown Quay morning pastries"
+    },
+    "saffron_clinic": {
+      "point": [
+        260.7232,
+        256.5042,
+        6.476
+      ],
+      "facing": [
+        -0.244631,
+        0.969616,
+        0.0
+      ],
+      "note": "Examination bay"
+    },
+    "saffron_agent": {
+      "point": [
+        18.758,
+        441.1945,
+        7.5
+      ],
+      "facing": [
+        -0.92166,
+        0.387998,
+        0.0
+      ],
+      "note": "Concord Capitol ticket office"
+    },
+    "saffron_coast": {
+      "point": [
+        18.3991,
+        442.4866,
+        7.5
+      ],
+      "facing": [
+        -0.982189,
+        0.187896,
+        0.0
+      ],
+      "note": "Neon Market train"
+    },
+    "saffron_start": {
+      "point": [
+        -384.9969,
+        729.405,
+        19.3
+      ],
+      "facing": [
+        0.888056,
+        -0.459735,
+        0.0
+      ],
+      "note": "Neon Market station"
+    },
+    "saffron_gallery": {
+      "point": [
+        -361.08,
+        727.177,
+        17.64
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "Lantern House balconies"
+    },
+    "saffron_arcade": {
+      "point": [
+        -365.444,
+        725.99,
+        17.64
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "Lantern Street shopping"
+    },
+    "saffron_lane": {
+      "point": [
+        -361.08,
+        775.5049999999999,
+        23.64
+      ],
+      "facing": [
+        0.034899,
+        0.999391,
+        0.0
+      ],
+      "note": "Saffron Kitchen and Upper Terrace"
+    },
+    "saffron_express": {
+      "point": [
+        -352.312,
+        781.53,
+        23.67
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "Night Express"
+    }
+  },
+  "transfers": [
+    {
+      "reader": [
+        -335.667,
+        783.164,
+        25.05
+      ],
+      "arrival": [
+        191.729,
+        246.342,
+        6.36
+      ],
+      "heading": [
+        -0.92613,
+        -0.37719,
+        0.0
+      ],
+      "from": "neon_market",
+      "to": "crown_quay",
+      "label": "Night Express to Crown Quay  /  fast travel"
+    },
+    {
+      "reader": [
+        -335.667,
+        779.922,
+        25.05
+      ],
+      "arrival": [
+        18.399,
+        442.487,
+        7.51
+      ],
+      "heading": [
+        -0.03193,
+        -0.99949,
+        0.0
+      ],
+      "from": "neon_market",
+      "to": "capitol",
+      "label": "Night Express to Capitol  /  fast travel"
+    }
+  ],
+  "quay_service": {
+    "instances": [
+      [
+        0,
+        0,
+        -739.9049,
+        -130.704,
+        10.752,
+        13.55
+      ],
+      [
+        1,
+        0,
+        -742.7998,
+        -131.8851,
+        10.752,
+        37.55
+      ],
+      [
+        0,
+        0,
+        -833.8956,
+        -153.3487,
+        10.752,
+        13.55
+      ],
+      [
+        0,
+        0,
+        -973.9512,
+        -187.1425,
+        10.752,
+        13.55
+      ],
+      [
+        0,
+        0,
+        -1067.762,
+        -209.7778,
+        10.752,
+        13.55
+      ],
+      [
+        2,
+        0,
+        -605.8984,
+        -228.0928,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -662.7768,
+        -209.5592,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -645.6661,
+        -280.5575,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -636.0287,
+        -320.5465,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -563.7073,
+        -185.6833,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -546.5966,
+        -256.6815,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -536.9591,
+        -296.6706,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -618.7047,
+        -131.1767,
+        10.752,
+        13.55
+      ],
+      [
+        4,
+        0,
+        -659.3784,
+        -227.8007,
+        10.752,
+        103.55
+      ],
+      [
+        1,
+        0,
+        -613.8438,
+        -126.0234,
+        10.752,
+        35.55
+      ],
+      [
+        1,
+        0,
+        -641.1962,
+        -132.4806,
+        10.752,
+        354.55
+      ],
+      [
+        2,
+        0,
+        -722.5583,
+        -256.2081,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -779.4367,
+        -237.6745,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -762.326,
+        -308.6727,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -752.6886,
+        -348.6618,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -680.3672,
+        -213.7985,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -663.2565,
+        -284.7968,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -653.619,
+        -324.7859,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -755.3076,
+        -164.0982,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -675.0827,
+        -231.5855,
+        10.752,
+        283.55
+      ],
+      [
+        1,
+        0,
+        -761.9824,
+        -161.7251,
+        10.752,
+        351.55
+      ],
+      [
+        1,
+        0,
+        -734.6913,
+        -155.0131,
+        10.752,
+        32.55
+      ],
+      [
+        2,
+        0,
+        -839.2182,
+        -284.3233,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -896.0966,
+        -265.7897,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -878.9859,
+        -336.788,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -869.3485,
+        -376.7771,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -797.0271,
+        -241.9138,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -779.9164,
+        -312.912,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -770.2789,
+        -352.9011,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -852.0245,
+        -187.4072,
+        10.752,
+        13.55
+      ],
+      [
+        4,
+        0,
+        -892.6982,
+        -284.0312,
+        10.752,
+        103.55
+      ],
+      [
+        1,
+        0,
+        -847.1636,
+        -182.2539,
+        10.752,
+        35.55
+      ],
+      [
+        1,
+        0,
+        -874.516,
+        -188.7111,
+        10.752,
+        354.55
+      ],
+      [
+        2,
+        0,
+        -955.8781,
+        -312.4386,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -1012.7565,
+        -293.905,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -995.6458,
+        -364.9033,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -986.0084,
+        -404.8923,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -913.687,
+        -270.0291,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -896.5763,
+        -341.0273,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -886.9388,
+        -381.0164,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -988.6274,
+        -220.3288,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -908.4025,
+        -287.816,
+        10.752,
+        283.55
+      ],
+      [
+        1,
+        0,
+        -995.3022,
+        -217.9556,
+        10.752,
+        351.55
+      ],
+      [
+        1,
+        0,
+        -968.0111,
+        -211.2436,
+        10.752,
+        32.55
+      ],
+      [
+        2,
+        0,
+        -1072.538,
+        -340.5539,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -1129.4164,
+        -322.0203,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -1112.3057,
+        -393.0185,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -1102.6683,
+        -433.0076,
+        10.752,
+        13.55
+      ],
+      [
+        3,
+        0,
+        -1030.3469,
+        -298.1443,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -1013.2362,
+        -369.1426,
+        10.752,
+        193.55
+      ],
+      [
+        3,
+        0,
+        -1003.5987,
+        -409.1316,
+        10.752,
+        193.55
+      ],
+      [
+        4,
+        0,
+        -1085.3443,
+        -243.6377,
+        10.752,
+        13.55
+      ],
+      [
+        4,
+        0,
+        -1126.018,
+        -340.2618,
+        10.752,
+        103.55
+      ],
+      [
+        1,
+        0,
+        -1080.4834,
+        -238.4844,
+        10.752,
+        35.55
+      ],
+      [
+        1,
+        0,
+        -1107.8358,
+        -244.9416,
+        10.752,
+        354.55
+      ],
+      [
+        5,
+        0,
+        -1121.7259,
+        -222.63,
+        10.752,
+        79.55
+      ],
+      [
+        5,
+        0,
+        -1109.1006,
+        -228.2761,
+        10.752,
+        154.55
+      ],
+      [
+        5,
+        0,
+        -1075.0619,
+        -211.3839,
+        10.752,
+        211.55
+      ],
+      [
+        5,
+        0,
+        -1062.4367,
+        -217.03,
+        10.752,
+        342.55
+      ],
+      [
+        6,
+        2,
+        -1057.9632,
+        -207.405,
+        10.752,
+        193.55
+      ],
+      [
+        5,
+        0,
+        -1051.6559,
+        -214.2929,
+        10.752,
+        181.55
+      ],
+      [
+        5,
+        0,
+        -1028.398,
+        -200.1378,
+        10.752,
+        343.55
+      ],
+      [
+        5,
+        0,
+        -1015.7727,
+        -205.7839,
+        10.752,
+        170.55
+      ],
+      [
+        6,
+        2,
+        -1011.2993,
+        -196.1589,
+        10.752,
+        109.55
+      ],
+      [
+        5,
+        0,
+        -1004.9919,
+        -203.0468,
+        10.752,
+        265.55
+      ],
+      [
+        5,
+        0,
+        -969.1088,
+        -194.5378,
+        10.752,
+        358.55
+      ],
+      [
+        6,
+        2,
+        -964.6353,
+        -184.9128,
+        10.752,
+        25.55
+      ],
+      [
+        5,
+        0,
+        -958.328,
+        -191.8007,
+        10.752,
+        349.55
+      ],
+      [
+        5,
+        0,
+        -935.0701,
+        -177.6456,
+        10.752,
+        247.55
+      ],
+      [
+        5,
+        0,
+        -922.4448,
+        -183.2917,
+        10.752,
+        186.55
+      ],
+      [
+        6,
+        2,
+        -917.9714,
+        -173.6667,
+        10.752,
+        301.55
+      ],
+      [
+        5,
+        0,
+        -911.664,
+        -180.5546,
+        10.752,
+        73.55
+      ],
+      [
+        5,
+        0,
+        -888.4061,
+        -166.3995,
+        10.752,
+        19.55
+      ],
+      [
+        5,
+        0,
+        -875.7808,
+        -172.0456,
+        10.752,
+        14.55
+      ],
+      [
+        5,
+        0,
+        -841.7421,
+        -155.1534,
+        10.752,
+        151.55
+      ],
+      [
+        5,
+        0,
+        -829.1169,
+        -160.7995,
+        10.752,
+        202.55
+      ],
+      [
+        6,
+        2,
+        -824.6434,
+        -151.1745,
+        10.752,
+        133.55
+      ],
+      [
+        5,
+        0,
+        -818.3361,
+        -158.0624,
+        10.752,
+        241.55
+      ],
+      [
+        5,
+        0,
+        -795.0782,
+        -143.9073,
+        10.752,
+        283.55
+      ],
+      [
+        5,
+        0,
+        -782.4529,
+        -149.5534,
+        10.752,
+        30.55
+      ],
+      [
+        6,
+        2,
+        -777.9795,
+        -139.9284,
+        10.752,
+        49.55
+      ],
+      [
+        5,
+        0,
+        -771.6721,
+        -146.8163,
+        10.752,
+        325.55
+      ],
+      [
+        5,
+        0,
+        -735.789,
+        -138.3073,
+        10.752,
+        218.55
+      ],
+      [
+        5,
+        0,
+        -701.7503,
+        -121.415,
+        10.752,
+        187.55
+      ],
+      [
+        5,
+        0,
+        -689.125,
+        -127.0612,
+        10.752,
+        46.55
+      ],
+      [
+        6,
+        2,
+        -684.6516,
+        -117.4362,
+        10.752,
+        241.55
+      ],
+      [
+        5,
+        0,
+        -678.3442,
+        -124.3241,
+        10.752,
+        133.55
+      ],
+      [
+        5,
+        0,
+        -655.0863,
+        -110.1689,
+        10.752,
+        319.55
+      ],
+      [
+        5,
+        0,
+        -642.461,
+        -115.8151,
+        10.752,
+        234.55
+      ],
+      [
+        5,
+        0,
+        -608.4223,
+        -98.9228,
+        10.752,
+        91.55
+      ],
+      [
+        5,
+        0,
+        -595.7971,
+        -104.569,
+        10.752,
+        62.55
+      ],
+      [
+        6,
+        2,
+        -727.7241,
+        -94.0612,
+        10.752,
+        334.55
+      ],
+      [
+        6,
+        2,
+        -725.8154,
+        -101.2552,
+        2.832,
+        332.55
+      ],
+      [
+        6,
+        2,
+        -741.3749,
+        -115.5732,
+        2.832,
+        332.55
+      ],
+      [
+        6,
+        2,
+        -725.8876,
+        -100.0125,
+        18.672,
+        292.55
+      ]
+    ],
+    "blocks": [
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_parcels.SM_sm01_parcels",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_luggage.SM_sm01_luggage",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_apron.SM_sm01_apron",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_mast.SM_sm01_mast",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_porter.SM_sm01_porter",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_fronds.SM_sm01_fronds",
+      "/Game/Art/Modular/meridian_next_ground_kit/SM_meridian_next_olive_crown.SM_meridian_next_olive_crown"
+    ],
+    "block_part_ids": [
+      "sm01_parcels",
+      "sm01_luggage",
+      "sm01_apron",
+      "sm01_mast",
+      "sm01_porter",
+      "sm01_fronds",
+      "meridian_next_olive_crown"
+    ],
+    "required": [
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_parcels",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_parcels_c",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_porter",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_porter_c",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_apron",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_apron_c",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_mast",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_mast_c",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_luggage",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_luggage_c",
+      "/Game/Art/Modular/SaffronMarket/SM_sm01_fronds"
+    ],
+    "npc_spots": [
+      {
+        "point": [
+          -739.9049,
+          -130.704,
+          10.752
+        ],
+        "facing": [
+          0.234294,
+          -0.972166,
+          0.0
+        ],
+        "role": "worker",
+        "note": "Parcel office",
+        "pose": "serve_side"
+      },
+      {
+        "point": [
+          -738.3627,
+          -132.5789,
+          10.752
+        ],
+        "facing": [
+          -0.552664,
+          0.833404,
+          0.0
+        ],
+        "role": "traveller",
+        "note": "Left luggage",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -736.5479,
+              -133.1393,
+              10.752
+            ],
+            "facing": [
+              0.833404,
+              0.552664,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -733.4879,
+              -132.5067,
+              10.752
+            ],
+            "facing": [
+              0.165908,
+              -0.986141,
+              0.0
+            ],
+            "seconds": 2.32
+          },
+          {
+            "point": [
+              -734.3518,
+              -134.5562,
+              10.752
+            ],
+            "facing": [
+              0.367313,
+              -0.930097,
+              0.0
+            ],
+            "seconds": 4.39
+          },
+          {
+            "point": [
+              -738.6366,
+              -135.5569,
+              10.752
+            ],
+            "facing": [
+              -0.986429,
+              0.164187,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -833.8956,
+          -153.3487,
+          10.752
+        ],
+        "facing": [
+          0.234294,
+          -0.972166,
+          0.0
+        ],
+        "role": "worker",
+        "note": "Parcel office",
+        "pose": "serve_side"
+      },
+      {
+        "point": [
+          -832.3534,
+          -155.2236,
+          10.752
+        ],
+        "facing": [
+          -0.552664,
+          0.833404,
+          0.0
+        ],
+        "role": "traveller",
+        "note": "Left luggage",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -830.5369,
+              -155.7908,
+              10.752
+            ],
+            "facing": [
+              0.833404,
+              0.552664,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -827.4769,
+              -155.1582,
+              10.752
+            ],
+            "facing": [
+              0.165908,
+              -0.986141,
+              0.0
+            ],
+            "seconds": 2.32
+          },
+          {
+            "point": [
+              -828.3408,
+              -157.2077,
+              10.752
+            ],
+            "facing": [
+              0.367313,
+              -0.930097,
+              0.0
+            ],
+            "seconds": 4.39
+          },
+          {
+            "point": [
+              -832.6256,
+              -158.2084,
+              10.752
+            ],
+            "facing": [
+              -0.986429,
+              0.164187,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -973.9512,
+          -187.1425,
+          10.752
+        ],
+        "facing": [
+          0.234294,
+          -0.972166,
+          0.0
+        ],
+        "role": "worker",
+        "note": "Parcel office",
+        "pose": "serve_side"
+      },
+      {
+        "point": [
+          -972.409,
+          -189.0174,
+          10.752
+        ],
+        "facing": [
+          -0.552664,
+          0.833404,
+          0.0
+        ],
+        "role": "traveller",
+        "note": "Left luggage",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -970.6017,
+              -189.5467,
+              10.752
+            ],
+            "facing": [
+              0.833404,
+              0.552664,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -967.5417,
+              -188.9141,
+              10.752
+            ],
+            "facing": [
+              0.165908,
+              -0.986141,
+              0.0
+            ],
+            "seconds": 2.32
+          },
+          {
+            "point": [
+              -968.4056,
+              -190.9636,
+              10.752
+            ],
+            "facing": [
+              0.367313,
+              -0.930097,
+              0.0
+            ],
+            "seconds": 4.39
+          },
+          {
+            "point": [
+              -972.6904,
+              -191.9643,
+              10.752
+            ],
+            "facing": [
+              -0.986429,
+              0.164187,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -1067.762,
+          -209.7778,
+          10.752
+        ],
+        "facing": [
+          0.234294,
+          -0.972166,
+          0.0
+        ],
+        "role": "worker",
+        "note": "Parcel office",
+        "pose": "serve_side"
+      },
+      {
+        "point": [
+          -1066.2198,
+          -211.6527,
+          10.752
+        ],
+        "facing": [
+          -0.552664,
+          0.833404,
+          0.0
+        ],
+        "role": "traveller",
+        "note": "Left luggage",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -1064.4186,
+              -212.1567,
+              10.752
+            ],
+            "facing": [
+              0.833404,
+              0.552664,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -1061.3587,
+              -211.5242,
+              10.752
+            ],
+            "facing": [
+              0.165908,
+              -0.986141,
+              0.0
+            ],
+            "seconds": 2.32
+          },
+          {
+            "point": [
+              -1062.2225,
+              -213.5736,
+              10.752
+            ],
+            "facing": [
+              0.367313,
+              -0.930097,
+              0.0
+            ],
+            "seconds": 4.39
+          },
+          {
+            "point": [
+              -1066.5073,
+              -214.5744,
+              10.752
+            ],
+            "facing": [
+              -0.986429,
+              0.164187,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -622.985,
+          -129.5708,
+          10.752
+        ],
+        "facing": [
+          0.94235,
+          0.334629,
+          0.0
+        ],
+        "role": "mechanic",
+        "note": "Flight supplies",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -623.3041,
+              -128.2087,
+              10.752
+            ],
+            "facing": [
+              0.712639,
+              0.701531,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -619.1592,
+              -127.1439,
+              10.752
+            ],
+            "facing": [
+              -0.007854,
+              -0.999969,
+              0.0
+            ],
+            "seconds": 6.827
+          },
+          {
+            "point": [
+              -615.569,
+              -126.3383,
+              10.752
+            ],
+            "facing": [
+              0.999634,
+              0.027049,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -615.4037,
+              -126.8447,
+              10.752
+            ],
+            "facing": [
+              0.963397,
+              0.268079,
+              0.0
+            ],
+            "seconds": 4.3
+          },
+          {
+            "point": [
+              -616.7035,
+              -127.0428,
+              10.752
+            ],
+            "facing": [
+              0.861186,
+              0.50829,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -622.9831,
+              -128.5973,
+              10.752
+            ],
+            "facing": [
+              0.215588,
+              0.976485,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -752.2287,
+          -160.7188,
+          10.752
+        ],
+        "facing": [
+          -0.995312,
+          -0.096714,
+          0.0
+        ],
+        "role": "mechanic",
+        "note": "Flight supplies",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -752.5652,
+              -159.3609,
+              10.752
+            ],
+            "facing": [
+              -0.953979,
+              0.299873,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -756.7401,
+              -160.3012,
+              10.752
+            ],
+            "facing": [
+              0.462523,
+              -0.886608,
+              0.0
+            ],
+            "seconds": 6.827
+          },
+          {
+            "point": [
+              -760.3031,
+              -161.2195,
+              10.752
+            ],
+            "facing": [
+              -0.902209,
+              -0.431299,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -760.2195,
+              -161.7456,
+              10.752
+            ],
+            "facing": [
+              -0.97975,
+              -0.200223,
+              0.0
+            ],
+            "seconds": 4.3
+          },
+          {
+            "point": [
+              -758.9722,
+              -161.3298,
+              10.752
+            ],
+            "facing": [
+              -0.998188,
+              0.060177,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -752.6739,
+              -159.853,
+              10.752
+            ],
+            "facing": [
+              -0.636751,
+              0.771069,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -856.3048,
+          -185.8014,
+          10.752
+        ],
+        "facing": [
+          0.94235,
+          0.334629,
+          0.0
+        ],
+        "role": "mechanic",
+        "note": "Flight supplies",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -856.6239,
+              -184.4392,
+              10.752
+            ],
+            "facing": [
+              0.712639,
+              0.701531,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -852.479,
+              -183.3744,
+              10.752
+            ],
+            "facing": [
+              -0.007854,
+              -0.999969,
+              0.0
+            ],
+            "seconds": 6.827
+          },
+          {
+            "point": [
+              -848.8888,
+              -182.5689,
+              10.752
+            ],
+            "facing": [
+              0.999634,
+              0.027049,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -848.7235,
+              -183.0752,
+              10.752
+            ],
+            "facing": [
+              0.963397,
+              0.268079,
+              0.0
+            ],
+            "seconds": 4.3
+          },
+          {
+            "point": [
+              -850.0233,
+              -183.2733,
+              10.752
+            ],
+            "facing": [
+              0.861186,
+              0.50829,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -856.3029,
+              -184.8278,
+              10.752
+            ],
+            "facing": [
+              0.215588,
+              0.976485,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -985.5485,
+          -216.9493,
+          10.752
+        ],
+        "facing": [
+          -0.995312,
+          -0.096714,
+          0.0
+        ],
+        "role": "mechanic",
+        "note": "Flight supplies",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -985.885,
+              -215.5914,
+              10.752
+            ],
+            "facing": [
+              -0.953979,
+              0.299873,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -990.0599,
+              -216.5317,
+              10.752
+            ],
+            "facing": [
+              0.462523,
+              -0.886608,
+              0.0
+            ],
+            "seconds": 6.827
+          },
+          {
+            "point": [
+              -993.6229,
+              -217.4501,
+              10.752
+            ],
+            "facing": [
+              -0.902209,
+              -0.431299,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -993.5393,
+              -217.9761,
+              10.752
+            ],
+            "facing": [
+              -0.97975,
+              -0.200223,
+              0.0
+            ],
+            "seconds": 4.3
+          },
+          {
+            "point": [
+              -992.292,
+              -217.5603,
+              10.752
+            ],
+            "facing": [
+              -0.998188,
+              0.060177,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -985.9937,
+              -216.0835,
+              10.752
+            ],
+            "facing": [
+              -0.636751,
+              0.771069,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      },
+      {
+        "point": [
+          -1089.6246,
+          -242.0319,
+          10.752
+        ],
+        "facing": [
+          0.94235,
+          0.334629,
+          0.0
+        ],
+        "role": "mechanic",
+        "note": "Flight supplies",
+        "pose": "stand",
+        "windows": [
+          {
+            "point": [
+              -1089.9437,
+              -240.6697,
+              10.752
+            ],
+            "facing": [
+              0.712639,
+              0.701531,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -1085.7988,
+              -239.605,
+              10.752
+            ],
+            "facing": [
+              -0.007854,
+              -0.999969,
+              0.0
+            ],
+            "seconds": 6.827
+          },
+          {
+            "point": [
+              -1082.2086,
+              -238.7994,
+              10.752
+            ],
+            "facing": [
+              0.999634,
+              0.027049,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -1082.0433,
+              -239.3058,
+              10.752
+            ],
+            "facing": [
+              0.963397,
+              0.268079,
+              0.0
+            ],
+            "seconds": 4.3
+          },
+          {
+            "point": [
+              -1083.3431,
+              -239.5038,
+              10.752
+            ],
+            "facing": [
+              0.861186,
+              0.50829,
+              0.0
+            ],
+            "seconds": 0.0
+          },
+          {
+            "point": [
+              -1089.6227,
+              -241.0583,
+              10.752
+            ],
+            "facing": [
+              0.215588,
+              0.976485,
+              0.0
+            ],
+            "seconds": 0.0
+          }
+        ]
+      }
+    ],
+    "walk_paths": [
+      {
+        "name": "parcels_window_1_0",
+        "points": [
+          [
+            -738.3627,
+            -132.5789,
+            10.752
+          ],
+          [
+            -736.5479,
+            -133.1393,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_1_1",
+        "points": [
+          [
+            -736.5479,
+            -133.1393,
+            10.752
+          ],
+          [
+            -733.4879,
+            -132.5067,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_1_2",
+        "points": [
+          [
+            -733.4879,
+            -132.5067,
+            10.752
+          ],
+          [
+            -734.3518,
+            -134.5562,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_1_3",
+        "points": [
+          [
+            -734.3518,
+            -134.5562,
+            10.752
+          ],
+          [
+            -738.6366,
+            -135.5569,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_1_4",
+        "points": [
+          [
+            -738.6366,
+            -135.5569,
+            10.752
+          ],
+          [
+            -738.3627,
+            -132.5789,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_3_0",
+        "points": [
+          [
+            -832.3534,
+            -155.2236,
+            10.752
+          ],
+          [
+            -830.5369,
+            -155.7908,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_3_1",
+        "points": [
+          [
+            -830.5369,
+            -155.7908,
+            10.752
+          ],
+          [
+            -827.4769,
+            -155.1582,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_3_2",
+        "points": [
+          [
+            -827.4769,
+            -155.1582,
+            10.752
+          ],
+          [
+            -828.3408,
+            -157.2077,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_3_3",
+        "points": [
+          [
+            -828.3408,
+            -157.2077,
+            10.752
+          ],
+          [
+            -832.6256,
+            -158.2084,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_3_4",
+        "points": [
+          [
+            -832.6256,
+            -158.2084,
+            10.752
+          ],
+          [
+            -832.3534,
+            -155.2236,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_5_0",
+        "points": [
+          [
+            -972.409,
+            -189.0174,
+            10.752
+          ],
+          [
+            -970.6017,
+            -189.5467,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_5_1",
+        "points": [
+          [
+            -970.6017,
+            -189.5467,
+            10.752
+          ],
+          [
+            -967.5417,
+            -188.9141,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_5_2",
+        "points": [
+          [
+            -967.5417,
+            -188.9141,
+            10.752
+          ],
+          [
+            -968.4056,
+            -190.9636,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_5_3",
+        "points": [
+          [
+            -968.4056,
+            -190.9636,
+            10.752
+          ],
+          [
+            -972.6904,
+            -191.9643,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_5_4",
+        "points": [
+          [
+            -972.6904,
+            -191.9643,
+            10.752
+          ],
+          [
+            -972.409,
+            -189.0174,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_7_0",
+        "points": [
+          [
+            -1066.2198,
+            -211.6527,
+            10.752
+          ],
+          [
+            -1064.4186,
+            -212.1567,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_7_1",
+        "points": [
+          [
+            -1064.4186,
+            -212.1567,
+            10.752
+          ],
+          [
+            -1061.3587,
+            -211.5242,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_7_2",
+        "points": [
+          [
+            -1061.3587,
+            -211.5242,
+            10.752
+          ],
+          [
+            -1062.2225,
+            -213.5736,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_7_3",
+        "points": [
+          [
+            -1062.2225,
+            -213.5736,
+            10.752
+          ],
+          [
+            -1066.5073,
+            -214.5744,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_7_4",
+        "points": [
+          [
+            -1066.5073,
+            -214.5744,
+            10.752
+          ],
+          [
+            -1066.2198,
+            -211.6527,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_0",
+        "points": [
+          [
+            -622.985,
+            -129.5708,
+            10.752
+          ],
+          [
+            -623.3041,
+            -128.2087,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_1",
+        "points": [
+          [
+            -623.3041,
+            -128.2087,
+            10.752
+          ],
+          [
+            -619.1592,
+            -127.1439,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_2",
+        "points": [
+          [
+            -619.1592,
+            -127.1439,
+            10.752
+          ],
+          [
+            -615.569,
+            -126.3383,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_3",
+        "points": [
+          [
+            -615.569,
+            -126.3383,
+            10.752
+          ],
+          [
+            -615.4037,
+            -126.8447,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_4",
+        "points": [
+          [
+            -615.4037,
+            -126.8447,
+            10.752
+          ],
+          [
+            -616.7035,
+            -127.0428,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_5",
+        "points": [
+          [
+            -616.7035,
+            -127.0428,
+            10.752
+          ],
+          [
+            -622.9831,
+            -128.5973,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_8_6",
+        "points": [
+          [
+            -622.9831,
+            -128.5973,
+            10.752
+          ],
+          [
+            -622.985,
+            -129.5708,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_0",
+        "points": [
+          [
+            -752.2287,
+            -160.7188,
+            10.752
+          ],
+          [
+            -752.5652,
+            -159.3609,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_1",
+        "points": [
+          [
+            -752.5652,
+            -159.3609,
+            10.752
+          ],
+          [
+            -756.7401,
+            -160.3012,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_2",
+        "points": [
+          [
+            -756.7401,
+            -160.3012,
+            10.752
+          ],
+          [
+            -760.3031,
+            -161.2195,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_3",
+        "points": [
+          [
+            -760.3031,
+            -161.2195,
+            10.752
+          ],
+          [
+            -760.2195,
+            -161.7456,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_4",
+        "points": [
+          [
+            -760.2195,
+            -161.7456,
+            10.752
+          ],
+          [
+            -758.9722,
+            -161.3298,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_5",
+        "points": [
+          [
+            -758.9722,
+            -161.3298,
+            10.752
+          ],
+          [
+            -752.6739,
+            -159.853,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_9_6",
+        "points": [
+          [
+            -752.6739,
+            -159.853,
+            10.752
+          ],
+          [
+            -752.2287,
+            -160.7188,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_0",
+        "points": [
+          [
+            -856.3048,
+            -185.8014,
+            10.752
+          ],
+          [
+            -856.6239,
+            -184.4392,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_1",
+        "points": [
+          [
+            -856.6239,
+            -184.4392,
+            10.752
+          ],
+          [
+            -852.479,
+            -183.3744,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_2",
+        "points": [
+          [
+            -852.479,
+            -183.3744,
+            10.752
+          ],
+          [
+            -848.8888,
+            -182.5689,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_3",
+        "points": [
+          [
+            -848.8888,
+            -182.5689,
+            10.752
+          ],
+          [
+            -848.7235,
+            -183.0752,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_4",
+        "points": [
+          [
+            -848.7235,
+            -183.0752,
+            10.752
+          ],
+          [
+            -850.0233,
+            -183.2733,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_5",
+        "points": [
+          [
+            -850.0233,
+            -183.2733,
+            10.752
+          ],
+          [
+            -856.3029,
+            -184.8278,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_10_6",
+        "points": [
+          [
+            -856.3029,
+            -184.8278,
+            10.752
+          ],
+          [
+            -856.3048,
+            -185.8014,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_0",
+        "points": [
+          [
+            -985.5485,
+            -216.9493,
+            10.752
+          ],
+          [
+            -985.885,
+            -215.5914,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_1",
+        "points": [
+          [
+            -985.885,
+            -215.5914,
+            10.752
+          ],
+          [
+            -990.0599,
+            -216.5317,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_2",
+        "points": [
+          [
+            -990.0599,
+            -216.5317,
+            10.752
+          ],
+          [
+            -993.6229,
+            -217.4501,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_3",
+        "points": [
+          [
+            -993.6229,
+            -217.4501,
+            10.752
+          ],
+          [
+            -993.5393,
+            -217.9761,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_4",
+        "points": [
+          [
+            -993.5393,
+            -217.9761,
+            10.752
+          ],
+          [
+            -992.292,
+            -217.5603,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_5",
+        "points": [
+          [
+            -992.292,
+            -217.5603,
+            10.752
+          ],
+          [
+            -985.9937,
+            -216.0835,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_11_6",
+        "points": [
+          [
+            -985.9937,
+            -216.0835,
+            10.752
+          ],
+          [
+            -985.5485,
+            -216.9493,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_0",
+        "points": [
+          [
+            -1089.6246,
+            -242.0319,
+            10.752
+          ],
+          [
+            -1089.9437,
+            -240.6697,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_1",
+        "points": [
+          [
+            -1089.9437,
+            -240.6697,
+            10.752
+          ],
+          [
+            -1085.7988,
+            -239.605,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_2",
+        "points": [
+          [
+            -1085.7988,
+            -239.605,
+            10.752
+          ],
+          [
+            -1082.2086,
+            -238.7994,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_3",
+        "points": [
+          [
+            -1082.2086,
+            -238.7994,
+            10.752
+          ],
+          [
+            -1082.0433,
+            -239.3058,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_4",
+        "points": [
+          [
+            -1082.0433,
+            -239.3058,
+            10.752
+          ],
+          [
+            -1083.3431,
+            -239.5038,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_5",
+        "points": [
+          [
+            -1083.3431,
+            -239.5038,
+            10.752
+          ],
+          [
+            -1089.6227,
+            -241.0583,
+            10.752
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "parcels_window_12_6",
+        "points": [
+          [
+            -1089.6227,
+            -241.0583,
+            10.752
+          ],
+          [
+            -1089.6246,
+            -242.0319,
+            10.752
+          ]
+        ],
+        "closed": false
+      }
+    ],
+    "lights": [
+      {
+        "kind": "airside",
+        "point": [
+          -739.683,
+          -131.6246,
+          13.069
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -833.6737,
+          -154.2694,
+          13.069
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -973.7293,
+          -188.0632,
+          13.069
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -1067.5402,
+          -210.6985,
+          13.069
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -624.7836,
+          -130.2645,
+          14.15
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -750.3116,
+          -160.517,
+          14.15
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -858.1034,
+          -186.4951,
+          14.15
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -983.6314,
+          -216.7475,
+          14.15
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      },
+      {
+        "kind": "airside",
+        "point": [
+          -1091.4232,
+          -242.7256,
+          14.15
+        ],
+        "colour": [
+          1.0,
+          0.808,
+          0.581
+        ],
+        "lumens_suggested": 3860.0,
+        "radius_m": 5.618,
+        "source_radius_m": 0.481
+      }
+    ],
+    "player_spots": {}
+  }
+}

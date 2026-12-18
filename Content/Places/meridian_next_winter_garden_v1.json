@@ -1,0 +1,8611 @@
+{
+  "required": [
+    "/Game/Art/Modular/WinterGarden/SM_wg01_arcade",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_arcade_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_shaft",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_shaft_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_shaft_glass",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_hydro",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_hydro_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_atrium",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_atrium_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_orangery",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_orangery_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_orangery_glass",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_pier",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_pier_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_roses",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_roses_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_lilies",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_lilies_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_bouquets",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_bouquets_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_lift",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_lift_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_crossing",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_crossing_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_exchange",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_exchange_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_rise",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_rise_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_regent",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_regent_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_aventine",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_aventine_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_ribbon",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_ribbon_c",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_harp",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_harp_c",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_counter",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_counter_c"
+  ],
+  "blocks": [
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_tall_civic_streetlamp_7m.SM_mkst_tall_civic_streetlamp_7m",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_exchange.SM_wg01_exchange",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_rise.SM_wg01_rise",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_regent.SM_wg01_regent",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_aventine.SM_wg01_aventine",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_ribbon.SM_wg01_ribbon",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_harp.SM_wg01_harp",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_crossing.SM_wg01_crossing",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_arcade.SM_wg01_arcade",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_shaft.SM_wg01_shaft",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_shaft_glass.SM_wg01_shaft_glass",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_hydro.SM_wg01_hydro",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_atrium.SM_wg01_atrium",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_pier.SM_wg01_pier",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_orangery.SM_wg01_orangery",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_orangery_glass.SM_wg01_orangery_glass",
+    "/Game/Art/Modular/SaffronMarket/SM_sm01_counter.SM_sm01_counter",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_bouquets.SM_wg01_bouquets",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_roses.SM_wg01_roses",
+    "/Game/Art/Modular/WinterGarden/SM_wg01_lilies.SM_wg01_lilies",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_sculpted_planter_tree.SM_mkf_sculpted_planter_tree",
+    "/Game/Art/Modular/meridian_next_ground_kit/SM_meridian_next_olive_crown.SM_meridian_next_olive_crown",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_cafe_bistro_patio_set_3m.SM_mkst_cafe_bistro_patio_set_3m"
+  ],
+  "block_part_ids": [
+    "mkst_tall_civic_streetlamp_7m",
+    "wg01_exchange",
+    "wg01_rise",
+    "wg01_regent",
+    "wg01_aventine",
+    "wg01_ribbon",
+    "wg01_harp",
+    "wg01_crossing",
+    "wg01_arcade",
+    "wg01_shaft",
+    "wg01_shaft_glass",
+    "wg01_hydro",
+    "wg01_atrium",
+    "wg01_pier",
+    "wg01_orangery",
+    "wg01_orangery_glass",
+    "sm01_counter",
+    "wg01_bouquets",
+    "wg01_roses",
+    "wg01_lilies",
+    "mkf_sculpted_planter_tree",
+    "meridian_next_olive_crown",
+    "mkst_cafe_bistro_patio_set_3m"
+  ],
+  "instances": [
+    [
+      0,
+      2,
+      196.7817,
+      322.1272,
+      3.61,
+      6.16
+    ],
+    [
+      1,
+      0,
+      -162.62,
+      343.32,
+      4.0,
+      180.0
+    ],
+    [
+      2,
+      0,
+      -280.55,
+      315.49,
+      4.0,
+      0.0
+    ],
+    [
+      3,
+      0,
+      1.92,
+      680.62,
+      11.0,
+      270.0
+    ],
+    [
+      4,
+      0,
+      -125.2,
+      695.93,
+      11.0,
+      -26.57
+    ],
+    [
+      5,
+      0,
+      215.49,
+      598.72,
+      5.5,
+      270.0
+    ],
+    [
+      6,
+      0,
+      -249.04,
+      560.85,
+      6.5,
+      180.0
+    ],
+    [
+      7,
+      0,
+      207.0815,
+      310.0557,
+      3.45,
+      6.16
+    ],
+    [
+      8,
+      0,
+      229.3168,
+      342.8692,
+      4.179,
+      6.16
+    ],
+    [
+      9,
+      0,
+      229.3168,
+      342.8692,
+      4.179,
+      6.16
+    ],
+    [
+      10,
+      0,
+      229.3168,
+      342.8692,
+      4.179,
+      6.16
+    ],
+    [
+      11,
+      0,
+      199.49,
+      339.65,
+      4.0,
+      6.16
+    ],
+    [
+      12,
+      0,
+      229.3168,
+      342.8692,
+      4.179,
+      6.16
+    ],
+    [
+      13,
+      0,
+      229.3168,
+      342.8692,
+      17.1,
+      6.16
+    ],
+    [
+      14,
+      0,
+      210.7357,
+      340.8637,
+      59.82,
+      6.16
+    ],
+    [
+      15,
+      0,
+      210.7357,
+      340.8637,
+      59.82,
+      6.16
+    ],
+    [
+      16,
+      2,
+      219.4622,
+      349.6318,
+      59.82,
+      6.16
+    ],
+    [
+      17,
+      0,
+      218.1048,
+      338.7613,
+      4.179,
+      96.16
+    ],
+    [
+      17,
+      0,
+      227.2317,
+      338.6199,
+      4.179,
+      276.16
+    ],
+    [
+      17,
+      0,
+      226.3381,
+      345.7069,
+      4.179,
+      254.16
+    ],
+    [
+      17,
+      0,
+      238.8522,
+      336.2582,
+      4.179,
+      43.16
+    ],
+    [
+      17,
+      0,
+      217.3466,
+      343.7739,
+      11.54,
+      96.16
+    ],
+    [
+      17,
+      0,
+      221.0934,
+      336.503,
+      11.54,
+      24.16
+    ],
+    [
+      17,
+      0,
+      230.0568,
+      349.004,
+      11.54,
+      107.16
+    ],
+    [
+      17,
+      0,
+      235.864,
+      351.7842,
+      11.54,
+      335.16
+    ],
+    [
+      17,
+      0,
+      203.4279,
+      344.3919,
+      59.82,
+      6.16
+    ],
+    [
+      17,
+      0,
+      208.3513,
+      344.9233,
+      59.82,
+      6.16
+    ],
+    [
+      18,
+      0,
+      235.2013,
+      334.98,
+      4.179,
+      6.16
+    ],
+    [
+      19,
+      0,
+      235.2004,
+      334.988,
+      11.54,
+      186.16
+    ],
+    [
+      19,
+      0,
+      224.6056,
+      333.8385,
+      11.54,
+      186.16
+    ],
+    [
+      18,
+      0,
+      217.7707,
+      352.7704,
+      11.54,
+      324.16
+    ],
+    [
+      19,
+      0,
+      206.1809,
+      332.7793,
+      59.82,
+      186.16
+    ],
+    [
+      19,
+      0,
+      212.5395,
+      333.6748,
+      59.82,
+      186.16
+    ],
+    [
+      18,
+      0,
+      188.7877,
+      347.9857,
+      59.82,
+      6.16
+    ],
+    [
+      19,
+      0,
+      197.3663,
+      348.9176,
+      59.82,
+      6.16
+    ],
+    [
+      19,
+      0,
+      208.8546,
+      350.1475,
+      59.82,
+      6.16
+    ],
+    [
+      18,
+      0,
+      218.1868,
+      332.1218,
+      59.82,
+      186.16
+    ],
+    [
+      19,
+      0,
+      227.0538,
+      333.1482,
+      59.82,
+      186.16
+    ],
+    [
+      19,
+      0,
+      235.3061,
+      333.9815,
+      59.82,
+      186.16
+    ],
+    [
+      18,
+      0,
+      237.6154,
+      350.0481,
+      59.82,
+      276.16
+    ],
+    [
+      20,
+      2,
+      223.8253,
+      348.5235,
+      4.179,
+      344.16
+    ],
+    [
+      21,
+      2,
+      223.8253,
+      348.5235,
+      4.33,
+      121.16
+    ],
+    [
+      20,
+      2,
+      228.0315,
+      352.7181,
+      4.179,
+      109.16
+    ],
+    [
+      21,
+      2,
+      228.0315,
+      352.7181,
+      4.33,
+      246.16
+    ],
+    [
+      20,
+      2,
+      223.5062,
+      350.6325,
+      11.54,
+      147.16
+    ],
+    [
+      21,
+      2,
+      223.5062,
+      350.6325,
+      11.691,
+      284.16
+    ],
+    [
+      20,
+      2,
+      218.7212,
+      338.8661,
+      11.54,
+      23.16
+    ],
+    [
+      21,
+      2,
+      218.7212,
+      338.8661,
+      11.691,
+      160.16
+    ],
+    [
+      20,
+      2,
+      187.7708,
+      332.4982,
+      59.82,
+      240.16
+    ],
+    [
+      21,
+      2,
+      187.7708,
+      332.4982,
+      59.971,
+      17.16
+    ],
+    [
+      20,
+      2,
+      185.321,
+      346.3613,
+      59.82,
+      37.16
+    ],
+    [
+      21,
+      2,
+      185.321,
+      346.3613,
+      59.971,
+      174.16
+    ],
+    [
+      20,
+      2,
+      193.1156,
+      347.2137,
+      59.82,
+      334.16
+    ],
+    [
+      21,
+      2,
+      193.1156,
+      347.2137,
+      59.971,
+      111.16
+    ],
+    [
+      20,
+      2,
+      201.3381,
+      347.7913,
+      59.82,
+      68.16
+    ],
+    [
+      21,
+      2,
+      201.3381,
+      347.7913,
+      59.971,
+      205.16
+    ],
+    [
+      20,
+      2,
+      212.4299,
+      349.0236,
+      59.82,
+      92.16
+    ],
+    [
+      21,
+      2,
+      212.4299,
+      349.0236,
+      59.971,
+      229.16
+    ],
+    [
+      20,
+      2,
+      201.4977,
+      334.6727,
+      59.82,
+      238.16
+    ],
+    [
+      21,
+      2,
+      201.4977,
+      334.6727,
+      59.971,
+      15.16
+    ],
+    [
+      20,
+      2,
+      235.8232,
+      337.5677,
+      59.82,
+      109.16
+    ],
+    [
+      21,
+      2,
+      235.8232,
+      337.5677,
+      59.971,
+      246.16
+    ],
+    [
+      20,
+      2,
+      216.0834,
+      335.4885,
+      59.82,
+      227.16
+    ],
+    [
+      21,
+      2,
+      216.0834,
+      335.4885,
+      59.971,
+      4.16
+    ],
+    [
+      22,
+      2,
+      226.1786,
+      347.8924,
+      59.82,
+      83.16
+    ],
+    [
+      22,
+      2,
+      231.0259,
+      348.496,
+      59.82,
+      17.16
+    ],
+    [
+      22,
+      2,
+      232.0082,
+      352.8043,
+      59.82,
+      43.16
+    ],
+    [
+      22,
+      2,
+      226.8739,
+      352.2421,
+      59.82,
+      349.16
+    ],
+    [
+      22,
+      2,
+      186.0199,
+      339.7371,
+      59.82,
+      199.16
+    ],
+    [
+      22,
+      2,
+      223.9399,
+      336.8102,
+      11.54,
+      45.16
+    ],
+    [
+      22,
+      2,
+      228.2044,
+      351.9925,
+      11.54,
+      350.16
+    ],
+    [
+      20,
+      2,
+      192.9568,
+      322.6377,
+      3.61,
+      224.703
+    ],
+    [
+      21,
+      2,
+      192.9568,
+      322.6377,
+      3.761,
+      1.703
+    ],
+    [
+      20,
+      2,
+      184.4374,
+      321.6428,
+      3.61,
+      78.894
+    ],
+    [
+      21,
+      2,
+      184.4374,
+      321.6428,
+      3.761,
+      215.894
+    ],
+    [
+      20,
+      2,
+      214.9501,
+      324.8344,
+      3.61,
+      240.437
+    ],
+    [
+      21,
+      2,
+      214.9501,
+      324.8344,
+      3.761,
+      17.437
+    ],
+    [
+      20,
+      2,
+      239.948,
+      327.5686,
+      3.621,
+      307.936
+    ],
+    [
+      21,
+      2,
+      239.948,
+      327.5686,
+      3.772,
+      84.936
+    ],
+    [
+      20,
+      2,
+      184.9783,
+      293.5376,
+      3.61,
+      36.768
+    ],
+    [
+      21,
+      2,
+      184.9783,
+      293.5376,
+      3.761,
+      173.768
+    ],
+    [
+      20,
+      2,
+      199.9363,
+      295.33,
+      3.61,
+      292.856
+    ],
+    [
+      21,
+      2,
+      199.9363,
+      295.33,
+      3.761,
+      69.856
+    ],
+    [
+      20,
+      2,
+      222.795,
+      297.6442,
+      3.623,
+      323.431
+    ],
+    [
+      21,
+      2,
+      222.795,
+      297.6442,
+      3.774,
+      100.431
+    ],
+    [
+      18,
+      0,
+      188.2541,
+      322.7729,
+      3.61,
+      6.16
+    ],
+    [
+      19,
+      0,
+      196.1277,
+      294.0781,
+      3.61,
+      186.16
+    ],
+    [
+      19,
+      0,
+      209.1303,
+      324.9104,
+      3.61,
+      6.16
+    ],
+    [
+      18,
+      0,
+      237.2084,
+      327.9116,
+      3.61,
+      6.16
+    ],
+    [
+      19,
+      0,
+      217.6069,
+      296.8258,
+      3.61,
+      186.16
+    ],
+    [
+      19,
+      0,
+      175.8379,
+      292.537,
+      3.61,
+      186.16
+    ],
+    [
+      17,
+      0,
+      180.7764,
+      321.827,
+      3.61,
+      6.16
+    ],
+    [
+      17,
+      0,
+      195.3,
+      323.47,
+      3.61,
+      6.16
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "garden_window_19_0",
+      "points": [
+        [
+          192.7944,
+          296.5104,
+          3.61
+        ],
+        [
+          193.4348,
+          294.0439,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_19_1",
+      "points": [
+        [
+          193.4348,
+          294.0439,
+          3.61
+        ],
+        [
+          189.1791,
+          293.654,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_19_2",
+      "points": [
+        [
+          189.1791,
+          293.654,
+          3.61
+        ],
+        [
+          186.6268,
+          295.9796,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_19_3",
+      "points": [
+        [
+          186.6268,
+          295.9796,
+          3.61
+        ],
+        [
+          188.8294,
+          296.2324,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_19_4",
+      "points": [
+        [
+          188.8294,
+          296.2324,
+          3.61
+        ],
+        [
+          192.7944,
+          296.5104,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_20_0",
+      "points": [
+        [
+          199.2372,
+          321.2295,
+          3.61
+        ],
+        [
+          194.1391,
+          321.142,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_20_1",
+      "points": [
+        [
+          194.1391,
+          321.142,
+          3.61
+        ],
+        [
+          190.2625,
+          320.622,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_20_2",
+      "points": [
+        [
+          190.2625,
+          320.622,
+          3.61
+        ],
+        [
+          194.4706,
+          320.1679,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_20_3",
+      "points": [
+        [
+          194.4706,
+          320.1679,
+          3.61
+        ],
+        [
+          199.2372,
+          321.2295,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_21_0",
+      "points": [
+        [
+          203.2436,
+          330.7605,
+          4.52
+        ],
+        [
+          202.9944,
+          333.6283,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_21_1",
+      "points": [
+        [
+          202.9944,
+          333.6283,
+          4.52
+        ],
+        [
+          202.7091,
+          335.7036,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_21_2",
+      "points": [
+        [
+          202.7091,
+          335.7036,
+          4.52
+        ],
+        [
+          203.9413,
+          333.6611,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_21_3",
+      "points": [
+        [
+          203.9413,
+          333.6611,
+          4.52
+        ],
+        [
+          203.2436,
+          330.7605,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_22_0",
+      "points": [
+        [
+          219.4373,
+          340.2177,
+          4.179
+        ],
+        [
+          219.0169,
+          343.8798,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_22_1",
+      "points": [
+        [
+          219.0169,
+          343.8798,
+          4.179
+        ],
+        [
+          219.6298,
+          345.4788,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_22_2",
+      "points": [
+        [
+          219.6298,
+          345.4788,
+          4.179
+        ],
+        [
+          219.1959,
+          341.1774,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_22_3",
+      "points": [
+        [
+          219.1959,
+          341.1774,
+          4.179
+        ],
+        [
+          219.4373,
+          340.2177,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_23_0",
+      "points": [
+        [
+          219.3218,
+          341.7904,
+          11.54
+        ],
+        [
+          218.8505,
+          345.1321,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_23_1",
+      "points": [
+        [
+          218.8505,
+          345.1321,
+          11.54
+        ],
+        [
+          219.0199,
+          347.0574,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_23_2",
+      "points": [
+        [
+          219.0199,
+          347.0574,
+          11.54
+        ],
+        [
+          220.3707,
+          341.9036,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_23_3",
+      "points": [
+        [
+          220.3707,
+          341.9036,
+          11.54
+        ],
+        [
+          219.3218,
+          341.7904,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_0",
+      "points": [
+        [
+          193.5655,
+          335.3565,
+          59.82
+        ],
+        [
+          196.7833,
+          336.948,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_1",
+      "points": [
+        [
+          196.7833,
+          336.948,
+          59.82
+        ],
+        [
+          198.3156,
+          340.355,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_2",
+      "points": [
+        [
+          198.3156,
+          340.355,
+          59.82
+        ],
+        [
+          195.9883,
+          344.3232,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_3",
+      "points": [
+        [
+          195.9883,
+          344.3232,
+          59.82
+        ],
+        [
+          198.1727,
+          342.5172,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_4",
+      "points": [
+        [
+          198.1727,
+          342.5172,
+          59.82
+        ],
+        [
+          198.1894,
+          339.3899,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_5",
+      "points": [
+        [
+          198.1894,
+          339.3899,
+          59.82
+        ],
+        [
+          196.1587,
+          336.1091,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_24_6",
+      "points": [
+        [
+          196.1587,
+          336.1091,
+          59.82
+        ],
+        [
+          193.5655,
+          335.3565,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_25_0",
+      "points": [
+        [
+          224.1971,
+          346.2996,
+          59.82
+        ],
+        [
+          225.3036,
+          342.8695,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_25_1",
+      "points": [
+        [
+          225.3036,
+          342.8695,
+          59.82
+        ],
+        [
+          220.2821,
+          343.787,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_25_2",
+      "points": [
+        [
+          220.2821,
+          343.787,
+          59.82
+        ],
+        [
+          222.6415,
+          345.9517,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_25_3",
+      "points": [
+        [
+          222.6415,
+          345.9517,
+          59.82
+        ],
+        [
+          224.1971,
+          346.2996,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_26_0",
+      "points": [
+        [
+          213.9169,
+          330.2971,
+          59.82
+        ],
+        [
+          207.9597,
+          329.4097,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_26_1",
+      "points": [
+        [
+          207.9597,
+          329.4097,
+          59.82
+        ],
+        [
+          201.4016,
+          328.7784,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_26_2",
+      "points": [
+        [
+          201.4016,
+          328.7784,
+          59.82
+        ],
+        [
+          209.0407,
+          329.9066,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_window_26_3",
+      "points": [
+        [
+          209.0407,
+          329.9066,
+          59.82
+        ],
+        [
+          213.9169,
+          330.2971,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_causeway_0",
+      "points": [
+        [
+          206.8347,
+          274.1238,
+          4.971
+        ],
+        [
+          204.9549,
+          291.5406,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_causeway_1",
+      "points": [
+        [
+          204.9549,
+          291.5406,
+          3.61
+        ],
+        [
+          208.7115,
+          294.9524,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_causeway_2",
+      "points": [
+        [
+          208.7115,
+          294.9524,
+          3.61
+        ],
+        [
+          208.5229,
+          296.7003,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_zebra_0",
+      "points": [
+        [
+          208.5229,
+          296.7003,
+          3.61
+        ],
+        [
+          208.2602,
+          299.1342,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_zebra_1",
+      "points": [
+        [
+          208.2602,
+          299.1342,
+          3.61
+        ],
+        [
+          208.2171,
+          299.5338,
+          3.45
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_zebra_2",
+      "points": [
+        [
+          208.2171,
+          299.5338,
+          3.45
+        ],
+        [
+          205.9775,
+          320.2843,
+          3.45
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_zebra_3",
+      "points": [
+        [
+          205.9775,
+          320.2843,
+          3.45
+        ],
+        [
+          205.8985,
+          321.0161,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_zebra_4",
+      "points": [
+        [
+          205.8985,
+          321.0161,
+          3.61
+        ],
+        [
+          205.7437,
+          322.4507,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_0",
+      "points": [
+        [
+          205.7437,
+          322.4507,
+          3.61
+        ],
+        [
+          202.4849,
+          322.8976,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_1",
+      "points": [
+        [
+          202.4849,
+          322.8976,
+          3.61
+        ],
+        [
+          202.4481,
+          323.2387,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_2",
+      "points": [
+        [
+          202.4481,
+          323.2387,
+          3.61
+        ],
+        [
+          202.1398,
+          326.0951,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_3",
+      "points": [
+        [
+          202.1398,
+          326.0951,
+          4.52
+        ],
+        [
+          202.0385,
+          327.0336,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_4",
+      "points": [
+        [
+          202.0385,
+          327.0336,
+          4.52
+        ],
+        [
+          200.6028,
+          329.3399,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_archive_5",
+      "points": [
+        [
+          200.6028,
+          329.3399,
+          4.52
+        ],
+        [
+          199.9761,
+          335.1462,
+          4.52
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sidewalk_0",
+      "points": [
+        [
+          205.7437,
+          322.4507,
+          3.61
+        ],
+        [
+          208.0213,
+          322.8565,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sidewalk_1",
+      "points": [
+        [
+          208.0213,
+          322.8565,
+          3.61
+        ],
+        [
+          209.1421,
+          321.7906,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sidewalk_2",
+      "points": [
+        [
+          209.1421,
+          321.7906,
+          3.61
+        ],
+        [
+          212.2145,
+          322.1202,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sidewalk_3",
+      "points": [
+        [
+          212.2145,
+          322.1202,
+          3.61
+        ],
+        [
+          216.9077,
+          323.0049,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sidewalk_4",
+      "points": [
+        [
+          216.9077,
+          323.0049,
+          3.61
+        ],
+        [
+          220.3308,
+          323.9617,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_0",
+      "points": [
+        [
+          220.3308,
+          323.9617,
+          3.61
+        ],
+        [
+          220.1959,
+          325.2115,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_1",
+      "points": [
+        [
+          220.1959,
+          325.2115,
+          3.61
+        ],
+        [
+          220.0144,
+          326.8927,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_2",
+      "points": [
+        [
+          220.0144,
+          326.8927,
+          4.179
+        ],
+        [
+          219.5608,
+          331.0953,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_3",
+      "points": [
+        [
+          219.5608,
+          331.0953,
+          4.179
+        ],
+        [
+          219.6445,
+          333.8059,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_4",
+      "points": [
+        [
+          219.6445,
+          333.8059,
+          4.179
+        ],
+        [
+          219.6823,
+          335.878,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_5",
+      "points": [
+        [
+          219.6823,
+          335.878,
+          4.179
+        ],
+        [
+          223.2616,
+          336.2643,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_flowers_6",
+      "points": [
+        [
+          223.2616,
+          336.2643,
+          4.179
+        ],
+        [
+          223.0823,
+          337.9256,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_porch_0",
+      "points": [
+        [
+          219.5608,
+          331.0953,
+          4.179
+        ],
+        [
+          219.3042,
+          333.4735,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_porch_1",
+      "points": [
+        [
+          219.3042,
+          333.4735,
+          4.179
+        ],
+        [
+          220.8756,
+          333.6562,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_porch_2",
+      "points": [
+        [
+          220.8756,
+          333.6562,
+          4.179
+        ],
+        [
+          223.5121,
+          333.9427,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_porch_3",
+      "points": [
+        [
+          223.5121,
+          333.9427,
+          4.179
+        ],
+        [
+          223.2616,
+          336.2643,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_porch_4",
+      "points": [
+        [
+          223.2616,
+          336.2643,
+          4.179
+        ],
+        [
+          229.9517,
+          336.9863,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_lift_0",
+      "points": [
+        [
+          231.3299,
+          324.2165,
+          3.61
+        ],
+        [
+          231.0971,
+          326.374,
+          3.61
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_lift_1",
+      "points": [
+        [
+          231.0971,
+          326.374,
+          3.61
+        ],
+        [
+          230.9175,
+          328.0383,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_lift_2",
+      "points": [
+        [
+          230.9175,
+          328.0383,
+          4.179
+        ],
+        [
+          230.4608,
+          332.2697,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_lift_3",
+      "points": [
+        [
+          230.4608,
+          332.2697,
+          4.179
+        ],
+        [
+          229.9517,
+          336.9863,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_lift_4",
+      "points": [
+        [
+          229.9517,
+          336.9863,
+          4.179
+        ],
+        [
+          229.5726,
+          340.4989,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_0",
+      "points": [
+        [
+          229.9517,
+          336.9863,
+          4.179
+        ],
+        [
+          234.6812,
+          337.4968,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_1",
+      "points": [
+        [
+          234.6812,
+          337.4968,
+          4.179
+        ],
+        [
+          234.4671,
+          339.4812,
+          4.179
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_2",
+      "points": [
+        [
+          234.4671,
+          339.4812,
+          4.179
+        ],
+        [
+          233.6715,
+          346.8524,
+          7.8595
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_3",
+      "points": [
+        [
+          233.6715,
+          346.8524,
+          7.8595
+        ],
+        [
+          233.5733,
+          347.7622,
+          7.8595
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_4",
+      "points": [
+        [
+          233.5733,
+          347.7622,
+          7.8595
+        ],
+        [
+          236.4118,
+          348.0685,
+          7.8595
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_5",
+      "points": [
+        [
+          236.4118,
+          348.0685,
+          7.8595
+        ],
+        [
+          236.51,
+          347.1588,
+          7.8595
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_6",
+      "points": [
+        [
+          236.51,
+          347.1588,
+          7.8595
+        ],
+        [
+          237.3056,
+          339.7876,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_7",
+      "points": [
+        [
+          237.3056,
+          339.7876,
+          11.54
+        ],
+        [
+          237.5198,
+          337.8031,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_8",
+      "points": [
+        [
+          237.5198,
+          337.8031,
+          11.54
+        ],
+        [
+          229.9517,
+          336.9863,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_stair_9",
+      "points": [
+        [
+          229.9517,
+          336.9863,
+          11.54
+        ],
+        [
+          229.5726,
+          340.4989,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_graft_0",
+      "points": [
+        [
+          229.5726,
+          340.4989,
+          11.54
+        ],
+        [
+          226.1092,
+          340.2327,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_graft_1",
+      "points": [
+        [
+          226.1092,
+          340.2327,
+          11.54
+        ],
+        [
+          223.7555,
+          340.541,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_graft_2",
+      "points": [
+        [
+          223.7555,
+          340.541,
+          11.54
+        ],
+        [
+          223.3765,
+          344.0526,
+          11.54
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_terrace_0",
+      "points": [
+        [
+          229.5726,
+          340.4989,
+          59.82
+        ],
+        [
+          225.8532,
+          340.7875,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_terrace_1",
+      "points": [
+        [
+          225.8532,
+          340.7875,
+          59.82
+        ],
+        [
+          220.3311,
+          341.5815,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_terrace_2",
+      "points": [
+        [
+          220.3311,
+          341.5815,
+          59.82
+        ],
+        [
+          219.775,
+          346.7336,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_terrace_3",
+      "points": [
+        [
+          219.775,
+          346.7336,
+          59.82
+        ],
+        [
+          219.6667,
+          347.7368,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_terrace_4",
+      "points": [
+        [
+          219.6667,
+          347.7368,
+          59.82
+        ],
+        [
+          219.4492,
+          348.2614,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_0",
+      "points": [
+        [
+          220.3311,
+          341.5815,
+          59.82
+        ],
+        [
+          215.4274,
+          341.3701,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_1",
+      "points": [
+        [
+          215.4274,
+          341.3701,
+          59.82
+        ],
+        [
+          207.5572,
+          340.5207,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_2",
+      "points": [
+        [
+          207.5572,
+          340.5207,
+          59.82
+        ],
+        [
+          199.49,
+          339.65,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_3",
+      "points": [
+        [
+          199.49,
+          339.65,
+          59.82
+        ],
+        [
+          198.2097,
+          337.3383,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_4",
+      "points": [
+        [
+          198.2097,
+          337.3383,
+          59.82
+        ],
+        [
+          195.8192,
+          335.2567,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_5",
+      "points": [
+        [
+          195.8192,
+          335.2567,
+          59.82
+        ],
+        [
+          193.7541,
+          334.1679,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_6",
+      "points": [
+        [
+          193.7541,
+          334.1679,
+          59.82
+        ],
+        [
+          194.2433,
+          329.6352,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_west_7",
+      "points": [
+        [
+          194.2433,
+          329.6352,
+          59.82
+        ],
+        [
+          194.4627,
+          327.603,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_0",
+      "points": [
+        [
+          199.49,
+          339.65,
+          59.82
+        ],
+        [
+          197.7492,
+          343.1424,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_1",
+      "points": [
+        [
+          197.7492,
+          343.1424,
+          59.82
+        ],
+        [
+          194.8101,
+          345.1566,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_2",
+      "points": [
+        [
+          194.8101,
+          345.1566,
+          59.82
+        ],
+        [
+          191.3445,
+          344.7524,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_3",
+      "points": [
+        [
+          191.3445,
+          344.7524,
+          59.82
+        ],
+        [
+          189.1095,
+          342.0409,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_4",
+      "points": [
+        [
+          189.1095,
+          342.0409,
+          59.82
+        ],
+        [
+          188.9867,
+          338.445,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_5",
+      "points": [
+        [
+          188.9867,
+          338.445,
+          59.82
+        ],
+        [
+          191.2474,
+          335.5961,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_pool_6",
+      "points": [
+        [
+          191.2474,
+          335.5961,
+          59.82
+        ],
+        [
+          193.7541,
+          334.1679,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sea_0",
+      "points": [
+        [
+          229.5726,
+          340.4989,
+          59.82
+        ],
+        [
+          229.9602,
+          336.9078,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sea_1",
+      "points": [
+        [
+          229.9602,
+          336.9078,
+          59.82
+        ],
+        [
+          230.5201,
+          331.7199,
+          59.82
+        ]
+      ],
+      "closed": false
+    },
+    {
+      "name": "garden_sea_2",
+      "points": [
+        [
+          230.5201,
+          331.7199,
+          59.82
+        ],
+        [
+          194.4386,
+          327.8257,
+          59.82
+        ]
+      ],
+      "closed": false
+    }
+  ],
+  "lights": [
+    {
+      "kind": "garden",
+      "point": [
+        222.9622,
+        339.0382,
+        6.945
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 7110.0,
+      "radius_m": 4.37,
+      "source_radius_m": 0.541
+    },
+    {
+      "kind": "garden",
+      "point": [
+        222.8688,
+        339.9031,
+        7.379
+      ],
+      "colour": [
+        0.613,
+        0.832,
+        1.0
+      ],
+      "lumens_suggested": 6890.0,
+      "radius_m": 5.43,
+      "source_radius_m": 0.569
+    },
+    {
+      "kind": "garden",
+      "point": [
+        223.2674,
+        345.0637,
+        14.306
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 4984.0,
+      "radius_m": 4.09,
+      "source_radius_m": 0.541
+    },
+    {
+      "kind": "garden",
+      "point": [
+        223.174,
+        345.9287,
+        14.74
+      ],
+      "colour": [
+        0.613,
+        0.832,
+        1.0
+      ],
+      "lumens_suggested": 2182.0,
+      "radius_m": 4.867,
+      "source_radius_m": 0.346
+    },
+    {
+      "kind": "garden",
+      "point": [
+        219.1445,
+        335.8199,
+        8.612
+      ],
+      "colour": [
+        1.0,
+        0.817,
+        0.648
+      ],
+      "lumens_suggested": 14670.0,
+      "radius_m": 7.14,
+      "source_radius_m": 0.687
+    },
+    {
+      "kind": "garden",
+      "point": [
+        229.8251,
+        336.678,
+        8.612
+      ],
+      "colour": [
+        1.0,
+        0.817,
+        0.648
+      ],
+      "lumens_suggested": 15740.0,
+      "radius_m": 7.14,
+      "source_radius_m": 0.687
+    },
+    {
+      "kind": "garden",
+      "point": [
+        221.5403,
+        351.3647,
+        8.612
+      ],
+      "colour": [
+        1.0,
+        0.817,
+        0.648
+      ],
+      "lumens_suggested": 11270.0,
+      "radius_m": 7.0,
+      "source_radius_m": 0.687
+    },
+    {
+      "kind": "garden",
+      "point": [
+        233.6103,
+        350.8399,
+        8.612
+      ],
+      "colour": [
+        1.0,
+        0.817,
+        0.648
+      ],
+      "lumens_suggested": 11270.0,
+      "radius_m": 7.0,
+      "source_radius_m": 0.687
+    },
+    {
+      "kind": "garden",
+      "point": [
+        219.1445,
+        335.8199,
+        15.973
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 4390.0,
+      "radius_m": 6.58,
+      "source_radius_m": 0.573
+    },
+    {
+      "kind": "garden",
+      "point": [
+        229.8251,
+        336.678,
+        15.973
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 4390.0,
+      "radius_m": 6.58,
+      "source_radius_m": 0.573
+    },
+    {
+      "kind": "garden",
+      "point": [
+        221.5403,
+        351.3647,
+        15.973
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 4390.0,
+      "radius_m": 6.58,
+      "source_radius_m": 0.573
+    },
+    {
+      "kind": "garden",
+      "point": [
+        233.6103,
+        350.8399,
+        15.973
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 4390.0,
+      "radius_m": 6.58,
+      "source_radius_m": 0.573
+    },
+    {
+      "kind": "garden",
+      "point": [
+        207.0196,
+        342.5749,
+        64.748
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        193.6288,
+        340.5201,
+        63.3
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        190.6027,
+        336.6581,
+        64.767
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        216.7797,
+        345.4387,
+        64.08
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        229.7007,
+        339.6005,
+        64.181
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        228.5232,
+        349.5697,
+        63.953
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        219.5917,
+        348.4418,
+        62.902
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 6174.0,
+      "radius_m": 7.186,
+      "source_radius_m": 0.51
+    },
+    {
+      "kind": "garden",
+      "point": [
+        199.8692,
+        336.1364,
+        7.451
+      ],
+      "colour": [
+        1.0,
+        0.799,
+        0.549
+      ],
+      "lumens_suggested": 5290.0,
+      "radius_m": 6.91,
+      "source_radius_m": 0.425
+    },
+    {
+      "kind": "garden",
+      "point": [
+        196.1505,
+        332.0759,
+        9.035
+      ],
+      "colour": [
+        1.0,
+        0.824,
+        0.647
+      ],
+      "lumens_suggested": 19260.0,
+      "radius_m": 8.28,
+      "source_radius_m": 0.752
+    },
+    {
+      "kind": "garden",
+      "point": [
+        204.281,
+        332.6668,
+        9.035
+      ],
+      "colour": [
+        1.0,
+        0.794,
+        0.601
+      ],
+      "lumens_suggested": 18310.0,
+      "radius_m": 8.22,
+      "source_radius_m": 0.752
+    },
+    {
+      "kind": "garden",
+      "point": [
+        198.4003,
+        324.4634,
+        8.149
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 12330.0,
+      "radius_m": 6.39,
+      "source_radius_m": 0.481
+    },
+    {
+      "kind": "garden",
+      "point": [
+        203.795,
+        325.0456,
+        8.149
+      ],
+      "colour": [
+        1.0,
+        0.701,
+        0.446
+      ],
+      "lumens_suggested": 12330.0,
+      "radius_m": 6.39,
+      "source_radius_m": 0.481
+    }
+  ],
+  "npc_spots": [
+    {
+      "note": "Seed Archive",
+      "role": "worker",
+      "pose": "serve_side",
+      "point": [
+        199.7222,
+        337.4985,
+        4.52
+      ],
+      "facing": [
+        0.107305,
+        -0.994226,
+        0.0
+      ]
+    },
+    {
+      "note": "Stems and Seeds",
+      "role": "merchant",
+      "pose": "serve_side",
+      "point": [
+        222.8537,
+        340.0433,
+        4.179
+      ],
+      "facing": [
+        0.107305,
+        -0.994226,
+        0.0
+      ]
+    },
+    {
+      "note": "The Graft Room",
+      "role": "trader",
+      "pose": "serve_side",
+      "point": [
+        223.1589,
+        346.0689,
+        11.54
+      ],
+      "facing": [
+        0.107305,
+        -0.994226,
+        0.0
+      ]
+    },
+    {
+      "note": "Sundial Tea",
+      "role": "bartender",
+      "pose": "serve",
+      "point": [
+        219.4247,
+        349.9797,
+        59.82
+      ],
+      "facing": [
+        0.107305,
+        -0.994226,
+        0.0
+      ]
+    },
+    {
+      "note": "Summer collection",
+      "role": "scientist",
+      "pose": "serve_side",
+      "point": [
+        207.0234,
+        342.3258,
+        59.82
+      ],
+      "facing": [
+        0.107305,
+        -0.994226,
+        0.0
+      ]
+    },
+    {
+      "note": "Break 0",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        196.7269,
+        332.3735,
+        4.52
+      ],
+      "facing": [
+        0.984319,
+        0.176398,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 0",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        198.3514,
+        332.5488,
+        4.52
+      ],
+      "facing": [
+        -0.999996,
+        -0.002793,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 1",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        217.5165,
+        348.3315,
+        4.179
+      ],
+      "facing": [
+        0.978724,
+        -0.205179,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 1",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        219.1411,
+        348.5068,
+        4.179
+      ],
+      "facing": [
+        -0.926134,
+        -0.377194,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 2",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        219.1331,
+        334.5644,
+        11.54
+      ],
+      "facing": [
+        0.846565,
+        0.532285,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 2",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        220.7577,
+        334.7398,
+        11.54
+      ],
+      "facing": [
+        -0.928226,
+        0.372016,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 3",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        200.1632,
+        343.1233,
+        59.82
+      ],
+      "facing": [
+        0.91941,
+        0.3933,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 3",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        201.7877,
+        343.2986,
+        59.82
+      ],
+      "facing": [
+        -0.974994,
+        0.222229,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 4",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        220.506,
+        331.4427,
+        59.82
+      ],
+      "facing": [
+        0.966645,
+        -0.256121,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 4",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        222.1306,
+        331.6181,
+        59.82
+      ],
+      "facing": [
+        -0.905124,
+        -0.425147,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 5",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        201.1107,
+        296.6949,
+        3.61
+      ],
+      "facing": [
+        0.955485,
+        0.295041,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 5",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        202.7352,
+        296.8702,
+        3.61
+      ],
+      "facing": [
+        -0.992883,
+        0.119097,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 6",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        218.3247,
+        299.1492,
+        3.61
+      ],
+      "facing": [
+        0.864626,
+        0.502416,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "Break 6",
+      "role": "meridian_citizen_a",
+      "pose": "stand",
+      "point": [
+        219.9493,
+        299.3246,
+        3.61
+      ],
+      "facing": [
+        -0.940644,
+        0.339395,
+        0.0
+      ],
+      "social": true
+    },
+    {
+      "note": "First ferry",
+      "role": "pilot",
+      "pose": "stand",
+      "point": [
+        192.7944,
+        296.5104,
+        3.61
+      ],
+      "facing": [
+        -0.969616,
+        -0.244631,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            193.4348,
+            294.0439,
+            3.61
+          ],
+          "facing": [
+            0.95019,
+            0.311672,
+            0.0
+          ],
+          "seconds": 3.8
+        },
+        {
+          "point": [
+            189.1791,
+            293.654,
+            3.61
+          ],
+          "facing": [
+            -0.107305,
+            0.994226,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            186.6268,
+            295.9796,
+            3.61
+          ],
+          "facing": [
+            -0.756539,
+            0.653949,
+            0.0
+          ],
+          "seconds": 7.6
+        },
+        {
+          "point": [
+            188.8294,
+            296.2324,
+            3.61
+          ],
+          "facing": [
+            0.640646,
+            0.767836,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Flower buyer",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        199.2372,
+        321.2295,
+        3.61
+      ],
+      "facing": [
+        -0.696664,
+        0.717397,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            194.1391,
+            321.142,
+            3.61
+          ],
+          "facing": [
+            -0.604043,
+            0.796952,
+            0.0
+          ],
+          "seconds": 4.3
+        },
+        {
+          "point": [
+            190.2625,
+            320.622,
+            3.61
+          ],
+          "facing": [
+            -0.089937,
+            0.995947,
+            0.0
+          ],
+          "seconds": 8.42
+        },
+        {
+          "point": [
+            194.4706,
+            320.1679,
+            3.61
+          ],
+          "facing": [
+            0.222229,
+            0.974994,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Greenhouse tour",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        203.2436,
+        330.7605,
+        4.52
+      ],
+      "facing": [
+        0.938734,
+        0.344643,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            202.9944,
+            333.6283,
+            4.52
+          ],
+          "facing": [
+            -0.789727,
+            0.613459,
+            0.0
+          ],
+          "seconds": 4.6
+        },
+        {
+          "point": [
+            202.7091,
+            335.7036,
+            4.52
+          ],
+          "facing": [
+            0.679953,
+            0.733255,
+            0.0
+          ],
+          "seconds": 8.1
+        },
+        {
+          "point": [
+            203.9413,
+            333.6611,
+            4.52
+          ],
+          "facing": [
+            -0.055124,
+            0.998479,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Market regular",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        219.4373,
+        340.2177,
+        4.179
+      ],
+      "facing": [
+        -0.855726,
+        -0.51743,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            219.0169,
+            343.8798,
+            4.179
+          ],
+          "facing": [
+            0.881633,
+            0.471935,
+            0.0
+          ],
+          "seconds": 6.4
+        },
+        {
+          "point": [
+            219.6298,
+            345.4788,
+            4.179
+          ],
+          "facing": [
+            0.467004,
+            0.884255,
+            0.0
+          ],
+          "seconds": 9.6
+        },
+        {
+          "point": [
+            219.1959,
+            341.1774,
+            4.179
+          ],
+          "facing": [
+            0.940644,
+            -0.339395,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Canopy guest",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        219.3218,
+        341.7904,
+        11.54
+      ],
+      "facing": [
+        0.119097,
+        0.992883,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            218.8505,
+            345.1321,
+            11.54
+          ],
+          "facing": [
+            -0.855726,
+            -0.51743,
+            0.0
+          ],
+          "seconds": 7.6
+        },
+        {
+          "point": [
+            219.0199,
+            347.0574,
+            11.54
+          ],
+          "facing": [
+            -0.970968,
+            0.239211,
+            0.0
+          ],
+          "seconds": 4.87
+        },
+        {
+          "point": [
+            220.3707,
+            341.9036,
+            11.54
+          ],
+          "facing": [
+            -0.990653,
+            0.136407,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Clock visitor",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        193.5655,
+        335.3565,
+        59.82
+      ],
+      "facing": [
+        -0.360974,
+        0.932576,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            196.7833,
+            336.948,
+            59.82
+          ],
+          "facing": [
+            -0.756539,
+            0.653949,
+            0.0
+          ],
+          "seconds": 3.7
+        },
+        {
+          "point": [
+            198.3156,
+            340.355,
+            59.82
+          ],
+          "facing": [
+            -0.999996,
+            -0.002793,
+            0.0
+          ],
+          "seconds": 8.3
+        },
+        {
+          "point": [
+            195.9883,
+            344.3232,
+            59.82
+          ],
+          "facing": [
+            -0.339395,
+            -0.940644,
+            0.0
+          ],
+          "seconds": 9.8
+        },
+        {
+          "point": [
+            198.1727,
+            342.5172,
+            59.82
+          ],
+          "facing": [
+            -0.977563,
+            -0.210642,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            198.1894,
+            339.3899,
+            59.82
+          ],
+          "facing": [
+            -0.820751,
+            0.571287,
+            0.0
+          ],
+          "seconds": 0.0
+        },
+        {
+          "point": [
+            196.1587,
+            336.1091,
+            59.82
+          ],
+          "facing": [
+            -0.210642,
+            0.977563,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Tea guest",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        224.1971,
+        346.2996,
+        59.82
+      ],
+      "facing": [
+        0.938734,
+        0.344643,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            225.3036,
+            342.8695,
+            59.82
+          ],
+          "facing": [
+            -0.671203,
+            0.741273,
+            0.0
+          ],
+          "seconds": 3.41
+        },
+        {
+          "point": [
+            220.2821,
+            343.787,
+            59.82
+          ],
+          "facing": [
+            -0.055124,
+            0.998479,
+            0.0
+          ],
+          "seconds": 8.6
+        },
+        {
+          "point": [
+            222.6415,
+            345.9517,
+            59.82
+          ],
+          "facing": [
+            -0.998772,
+            0.049547,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    },
+    {
+      "note": "Balcony walker",
+      "role": "traveller",
+      "pose": "stand",
+      "point": [
+        213.9169,
+        330.2971,
+        59.82
+      ],
+      "facing": [
+        0.409286,
+        -0.912406,
+        0.0
+      ],
+      "windows": [
+        {
+          "point": [
+            207.9597,
+            329.4097,
+            59.82
+          ],
+          "facing": [
+            -0.556876,
+            -0.830596,
+            0.0
+          ],
+          "seconds": 5.12
+        },
+        {
+          "point": [
+            201.4016,
+            328.7784,
+            59.82
+          ],
+          "facing": [
+            0.107305,
+            -0.994226,
+            0.0
+          ],
+          "seconds": 11.14
+        },
+        {
+          "point": [
+            209.0407,
+            329.9066,
+            59.82
+          ],
+          "facing": [
+            0.141938,
+            -0.989876,
+            0.0
+          ],
+          "seconds": 0.0
+        }
+      ]
+    }
+  ],
+  "player_spots": {
+    "garden_bridge": {
+      "point": [
+        206.8347,
+        274.1238,
+        4.972
+      ],
+      "facing": [
+        0.01466,
+        0.999893,
+        0.0
+      ],
+      "note": "Winter Garden from the waterfront"
+    },
+    "garden_archive": {
+      "point": [
+        199.9761,
+        335.1462,
+        4.52
+      ],
+      "facing": [
+        -0.107305,
+        0.994226,
+        0.0
+      ],
+      "note": "Seed Archive"
+    },
+    "garden_market": {
+      "point": [
+        223.0823,
+        337.9256,
+        4.179
+      ],
+      "facing": [
+        -0.107305,
+        0.994226,
+        0.0
+      ],
+      "note": "Stems and Seeds"
+    },
+    "garden_graft": {
+      "point": [
+        223.3765,
+        344.0526,
+        11.54
+      ],
+      "facing": [
+        -0.107305,
+        0.994226,
+        0.0
+      ],
+      "note": "The Graft Room"
+    },
+    "garden_tea": {
+      "point": [
+        219.6667,
+        347.7368,
+        59.82
+      ],
+      "facing": [
+        -0.107305,
+        0.994226,
+        0.0
+      ],
+      "note": "Sundial Tea"
+    },
+    "garden_sunset": {
+      "point": [
+        194.46,
+        327.6278,
+        59.82
+      ],
+      "facing": [
+        0.020244,
+        -0.999795,
+        0.0
+      ],
+      "note": "Sea balcony"
+    },
+    "garden_lift": {
+      "point": [
+        229.5726,
+        340.4989,
+        4.179
+      ],
+      "facing": [
+        -0.107305,
+        0.994226,
+        0.0
+      ],
+      "note": "Winter Garden lift"
+    }
+  },
+  "facades": [
+    {
+      "host": 13342,
+      "was": "mkst_tall_civic_streetlamp_7m",
+      "entry": 0,
+      "origin": [
+        201.68,
+        321.9,
+        3.61,
+        6.16
+      ]
+    },
+    {
+      "host": 129,
+      "was": "mc6_cornice_pilaster_slim_145m",
+      "entry": 1,
+      "origin": [
+        -162.62,
+        343.32,
+        4.0,
+        180.0
+      ]
+    },
+    {
+      "host": 130,
+      "was": "mc6_cornice_pilaster_slim_145m",
+      "entry": 2,
+      "origin": [
+        -280.55,
+        315.49,
+        4.0,
+        0.0
+      ]
+    },
+    {
+      "host": 59,
+      "was": "mc6_cornice_pilaster_slim_145m",
+      "entry": 3,
+      "origin": [
+        1.92,
+        680.62,
+        11.0,
+        270.0
+      ]
+    },
+    {
+      "host": 85,
+      "was": "mc6_cornice_pilaster_slim_145m",
+      "entry": 4,
+      "origin": [
+        -125.2,
+        695.93,
+        11.0,
+        -26.57
+      ]
+    },
+    {
+      "host": 69,
+      "was": "mc6_cornice_pilaster_slim_145m",
+      "entry": 5,
+      "origin": [
+        215.49,
+        598.72,
+        5.5,
+        270.0
+      ]
+    },
+    {
+      "host": 110,
+      "was": "mc6_cornice_pilaster_tower_175m",
+      "entry": 6,
+      "origin": [
+        -249.04,
+        560.85,
+        6.5,
+        180.0
+      ]
+    }
+  ],
+  "sidelight": {
+    "index": 106,
+    "was": [
+      201.68,
+      321.9,
+      9.41
+    ],
+    "point": [
+      196.7817,
+      322.1272,
+      9.41
+    ]
+  },
+  "schema": "winter_garden_v1",
+  "base_seed": 202612,
+  "base_version": "meridian_next_v9",
+  "anchor": [
+    199.49,
+    339.65,
+    4.0,
+    6.16
+  ],
+  "elevators": [
+    {
+      "shaft_id": "Garden Lift",
+      "style": "garden",
+      "domain": "passenger",
+      "stops": [
+        {
+          "floor_idx": 0,
+          "label": "Flower Market",
+          "z_m": 4.179,
+          "portal_pos": [
+            229.4831,
+            341.3281,
+            4.179
+          ],
+          "door_facing": [
+            0.107305,
+            -0.994226,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "Canopy Hall",
+          "z_m": 11.54,
+          "portal_pos": [
+            229.4831,
+            341.3281,
+            11.54
+          ],
+          "door_facing": [
+            0.107305,
+            -0.994226,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 2,
+          "label": "Winter Garden",
+          "z_m": 59.82,
+          "portal_pos": [
+            229.4831,
+            341.3281,
+            59.82
+          ],
+          "door_facing": [
+            0.107305,
+            -0.994226,
+            0.0
+          ]
+        }
+      ],
+      "speed_mps": 7.51,
+      "cab_pos": [
+        229.3168,
+        342.8692,
+        4.179
+      ],
+      "cab_size_m": [
+        4.06,
+        2.912,
+        3.06
+      ],
+      "cab_yaw_deg": 6.16,
+      "cab_ue_static_mesh": "/Game/Art/Modular/WinterGarden/SM_wg01_lift.SM_wg01_lift",
+      "mount_call_panels": true,
+      "cab_panel_m": [
+        1.601,
+        -0.642,
+        1.511
+      ],
+      "call_panels": [
+        {
+          "floor_idx": 0,
+          "pos": [
+            230.7855,
+            341.012,
+            5.605
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "pos": [
+            230.7855,
+            341.012,
+            12.966
+          ]
+        },
+        {
+          "floor_idx": 2,
+          "pos": [
+            230.7855,
+            341.012,
+            61.246
+          ]
+        }
+      ]
+    }
+  ],
+  "street": {
+    "required": [
+      "/Game/Art/Modular/WinterGarden/SM_wg01_shelter",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_shelter_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_refuge",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_refuge_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_crown",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_east",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_garden",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_civic",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_tram",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_tram_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_tram_glass",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_scarlet",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_scarlet_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_scarlet_glass",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_wheel",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_step",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_step_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_leaf",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_leaf_c",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_leaf_glass"
+    ],
+    "blocks": [
+      "/Game/Art/Modular/WinterGarden/SM_wg01_refuge.SM_wg01_refuge",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_shelter.SM_wg01_shelter",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_crown.SM_wg01_stop_crown",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_east.SM_wg01_stop_east",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_garden.SM_wg01_stop_garden",
+      "/Game/Art/Modular/WinterGarden/SM_wg01_stop_civic.SM_wg01_stop_civic"
+    ],
+    "block_part_ids": [
+      "wg01_refuge",
+      "wg01_shelter",
+      "wg01_stop_crown",
+      "wg01_stop_east",
+      "wg01_stop_garden",
+      "wg01_stop_civic"
+    ],
+    "instances": [
+      [
+        0,
+        0,
+        147.1701,
+        297.6,
+        3.45,
+        6.16
+      ],
+      [
+        1,
+        0,
+        188.2086,
+        301.0704,
+        3.4499,
+        6.60695
+      ],
+      [
+        2,
+        0,
+        188.2086,
+        301.0704,
+        3.4499,
+        6.60695
+      ],
+      [
+        1,
+        0,
+        237.6773,
+        306.3338,
+        3.4583,
+        5.94316
+      ],
+      [
+        3,
+        0,
+        237.6773,
+        306.3338,
+        3.4583,
+        5.94316
+      ],
+      [
+        1,
+        0,
+        220.9465,
+        318.5057,
+        3.4505,
+        185.93872
+      ],
+      [
+        4,
+        0,
+        220.9465,
+        318.5057,
+        3.4505,
+        185.93872
+      ],
+      [
+        1,
+        0,
+        139.5941,
+        309.1909,
+        3.449,
+        186.59518
+      ],
+      [
+        5,
+        0,
+        139.5941,
+        309.1909,
+        3.449,
+        186.59518
+      ]
+    ],
+    "walk_paths": [
+      {
+        "name": "garden_tram_crown_0",
+        "points": [
+          [
+            185.862,
+            297.8641,
+            3.6339
+          ],
+          [
+            188.544,
+            298.1748,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_crown_1",
+        "points": [
+          [
+            188.544,
+            298.1748,
+            3.6339
+          ],
+          [
+            191.2261,
+            298.4854,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_east_0",
+        "points": [
+          [
+            235.2936,
+            303.1549,
+            3.6423
+          ],
+          [
+            237.9791,
+            303.4345,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_east_1",
+        "points": [
+          [
+            237.9791,
+            303.4345,
+            3.6423
+          ],
+          [
+            240.6647,
+            303.714,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_garden_0",
+        "points": [
+          [
+            223.3304,
+            321.6845,
+            3.6345
+          ],
+          [
+            220.6449,
+            321.4051,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_garden_1",
+        "points": [
+          [
+            220.6449,
+            321.4051,
+            3.6345
+          ],
+          [
+            217.9594,
+            321.1257,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_civic_0",
+        "points": [
+          [
+            141.9413,
+            312.3967,
+            3.633
+          ],
+          [
+            139.2592,
+            312.0866,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_tram_civic_1",
+        "points": [
+          [
+            139.2592,
+            312.0866,
+            3.633
+          ],
+          [
+            136.5771,
+            311.7765,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_garden_stop_0",
+        "points": [
+          [
+            220.3308,
+            323.9617,
+            3.61
+          ],
+          [
+            220.5927,
+            321.5348,
+            3.635
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_0_0",
+        "points": [
+          [
+            185.7721,
+            297.8929,
+            3.6339
+          ],
+          [
+            186.5849,
+            297.3065,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_0_1",
+        "points": [
+          [
+            186.5849,
+            297.3065,
+            3.6339
+          ],
+          [
+            186.51,
+            297.9532,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_0_2",
+        "points": [
+          [
+            186.51,
+            297.9532,
+            3.6339
+          ],
+          [
+            185.7721,
+            297.8929,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_1_0",
+        "points": [
+          [
+            191.1024,
+            298.5103,
+            3.6339
+          ],
+          [
+            190.3954,
+            297.748,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_1_1",
+        "points": [
+          [
+            190.3954,
+            297.748,
+            3.6339
+          ],
+          [
+            190.3205,
+            298.3946,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_1_2",
+        "points": [
+          [
+            190.3205,
+            298.3946,
+            3.6339
+          ],
+          [
+            191.1024,
+            298.5103,
+            3.6339
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_2_0",
+        "points": [
+          [
+            235.204,
+            303.1848,
+            3.6423
+          ],
+          [
+            236.0101,
+            302.589,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_2_1",
+        "points": [
+          [
+            236.0101,
+            302.589,
+            3.6423
+          ],
+          [
+            235.9426,
+            303.2365,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_2_2",
+        "points": [
+          [
+            235.9426,
+            303.2365,
+            3.6423
+          ],
+          [
+            235.204,
+            303.1848,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_3_0",
+        "points": [
+          [
+            240.5412,
+            303.7404,
+            3.6423
+          ],
+          [
+            239.8255,
+            302.9862,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_3_1",
+        "points": [
+          [
+            239.8255,
+            302.9862,
+            3.6423
+          ],
+          [
+            239.758,
+            303.6337,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_3_2",
+        "points": [
+          [
+            239.758,
+            303.6337,
+            3.6423
+          ],
+          [
+            240.5412,
+            303.7404,
+            3.6423
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_4_0",
+        "points": [
+          [
+            223.42,
+            321.6545,
+            3.6345
+          ],
+          [
+            222.614,
+            322.2504,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_4_1",
+        "points": [
+          [
+            222.614,
+            322.2504,
+            3.6345
+          ],
+          [
+            222.6814,
+            321.6029,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_4_2",
+        "points": [
+          [
+            222.6814,
+            321.6029,
+            3.6345
+          ],
+          [
+            223.42,
+            321.6545,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_5_0",
+        "points": [
+          [
+            218.0827,
+            321.0994,
+            3.6345
+          ],
+          [
+            218.7986,
+            321.8535,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_5_1",
+        "points": [
+          [
+            218.7986,
+            321.8535,
+            3.6345
+          ],
+          [
+            218.8659,
+            321.2059,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_5_2",
+        "points": [
+          [
+            218.8659,
+            321.2059,
+            3.6345
+          ],
+          [
+            218.0827,
+            321.0994,
+            3.6345
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_6_0",
+        "points": [
+          [
+            142.0313,
+            312.3678,
+            3.633
+          ],
+          [
+            141.2185,
+            312.9543,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_6_1",
+        "points": [
+          [
+            141.2185,
+            312.9543,
+            3.633
+          ],
+          [
+            141.2934,
+            312.3076,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_6_2",
+        "points": [
+          [
+            141.2934,
+            312.3076,
+            3.633
+          ],
+          [
+            142.0313,
+            312.3678,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_7_0",
+        "points": [
+          [
+            136.7008,
+            311.7515,
+            3.633
+          ],
+          [
+            137.4079,
+            312.5138,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_7_1",
+        "points": [
+          [
+            137.4079,
+            312.5138,
+            3.633
+          ],
+          [
+            137.4827,
+            311.8671,
+            3.633
+          ]
+        ],
+        "closed": false
+      },
+      {
+        "name": "garden_window_7_2",
+        "points": [
+          [
+            137.4827,
+            311.8671,
+            3.633
+          ],
+          [
+            136.7008,
+            311.7515,
+            3.633
+          ]
+        ],
+        "closed": false
+      }
+    ],
+    "lights": [
+      {
+        "kind": "garden",
+        "point": [
+          188.5163,
+          298.4142,
+          6.8919
+        ],
+        "colour": [
+          0.613,
+          0.832,
+          1.0
+        ],
+        "lumens_suggested": 2350.0,
+        "radius_m": 5.37,
+        "source_radius_m": 0.491
+      },
+      {
+        "kind": "garden",
+        "point": [
+          237.9542,
+          303.6742,
+          6.9003
+        ],
+        "colour": [
+          0.613,
+          0.832,
+          1.0
+        ],
+        "lumens_suggested": 2350.0,
+        "radius_m": 5.37,
+        "source_radius_m": 0.491
+      },
+      {
+        "kind": "garden",
+        "point": [
+          220.6698,
+          321.1654,
+          6.8925
+        ],
+        "colour": [
+          0.613,
+          0.832,
+          1.0
+        ],
+        "lumens_suggested": 2350.0,
+        "radius_m": 5.37,
+        "source_radius_m": 0.491
+      },
+      {
+        "kind": "garden",
+        "point": [
+          139.287,
+          311.8472,
+          6.891
+        ],
+        "colour": [
+          0.613,
+          0.832,
+          1.0
+        ],
+        "lumens_suggested": 2350.0,
+        "radius_m": 5.37,
+        "source_radius_m": 0.491
+      }
+    ],
+    "npc_spots": [
+      {
+        "note": "Crown passenger",
+        "role": "traveller",
+        "pose": "stand",
+        "point": [
+          185.7721,
+          297.8929,
+          3.6339
+        ],
+        "facing": [
+          0.282225,
+          0.959348,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              186.5849,
+              297.3065,
+              3.6339
+            ],
+            "facing": [
+              -0.794488,
+              0.607279,
+              0.0
+            ],
+            "seconds": 8.875
+          },
+          {
+            "point": [
+              186.51,
+              297.9532,
+              3.6339
+            ],
+            "facing": [
+              0.315534,
+              0.948914,
+              0.0
+            ],
+            "seconds": 9.245
+          }
+        ]
+      },
+      {
+        "note": "Crown passenger",
+        "role": "pilot",
+        "pose": "stand",
+        "point": [
+          191.1024,
+          298.5103,
+          3.6339
+        ],
+        "facing": [
+          -0.416391,
+          0.909186,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              190.3954,
+              297.748,
+              3.6339
+            ],
+            "facing": [
+              -0.794488,
+              0.607279,
+              0.0
+            ],
+            "seconds": 7.875
+          },
+          {
+            "point": [
+              190.3205,
+              298.3946,
+              3.6339
+            ],
+            "facing": [
+              0.315534,
+              0.948914,
+              0.0
+            ],
+            "seconds": 10.245
+          }
+        ]
+      },
+      {
+        "note": "East passenger",
+        "role": "traveller",
+        "pose": "stand",
+        "point": [
+          235.204,
+          303.1848,
+          3.6423
+        ],
+        "facing": [
+          0.29332,
+          0.956014,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              236.0101,
+              302.589,
+              3.6423
+            ],
+            "facing": [
+              -0.7874,
+              0.616443,
+              0.0
+            ],
+            "seconds": 8.875
+          },
+          {
+            "point": [
+              235.9426,
+              303.2365,
+              3.6423
+            ],
+            "facing": [
+              0.326506,
+              0.945195,
+              0.0
+            ],
+            "seconds": 9.245
+          }
+        ]
+      },
+      {
+        "note": "East passenger",
+        "role": "pilot",
+        "pose": "stand",
+        "point": [
+          240.5412,
+          303.7404,
+          3.6423
+        ],
+        "facing": [
+          -0.40583,
+          0.913948,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              239.8255,
+              302.9862,
+              3.6423
+            ],
+            "facing": [
+              -0.7874,
+              0.616443,
+              0.0
+            ],
+            "seconds": 7.875
+          },
+          {
+            "point": [
+              239.758,
+              303.6337,
+              3.6423
+            ],
+            "facing": [
+              0.326506,
+              0.945195,
+              0.0
+            ],
+            "seconds": 10.245
+          }
+        ]
+      },
+      {
+        "note": "Garden passenger",
+        "role": "traveller",
+        "pose": "stand",
+        "point": [
+          223.42,
+          321.6545,
+          3.6345
+        ],
+        "facing": [
+          -0.293394,
+          -0.955992,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              222.614,
+              322.2504,
+              3.6345
+            ],
+            "facing": [
+              0.787352,
+              -0.616504,
+              0.0
+            ],
+            "seconds": 8.875
+          },
+          {
+            "point": [
+              222.6814,
+              321.6029,
+              3.6345
+            ],
+            "facing": [
+              -0.326579,
+              -0.94517,
+              0.0
+            ],
+            "seconds": 9.245
+          }
+        ]
+      },
+      {
+        "note": "Garden passenger",
+        "role": "pilot",
+        "pose": "stand",
+        "point": [
+          218.0827,
+          321.0994,
+          3.6345
+        ],
+        "facing": [
+          0.405759,
+          -0.91398,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              218.7986,
+              321.8535,
+              3.6345
+            ],
+            "facing": [
+              0.787352,
+              -0.616504,
+              0.0
+            ],
+            "seconds": 7.875
+          },
+          {
+            "point": [
+              218.8659,
+              321.2059,
+              3.6345
+            ],
+            "facing": [
+              -0.326579,
+              -0.94517,
+              0.0
+            ],
+            "seconds": 10.245
+          }
+        ]
+      },
+      {
+        "note": "Civic passenger",
+        "role": "traveller",
+        "pose": "stand",
+        "point": [
+          142.0313,
+          312.3678,
+          3.633
+        ],
+        "facing": [
+          -0.282422,
+          -0.95929,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              141.2185,
+              312.9543,
+              3.633
+            ],
+            "facing": [
+              0.794364,
+              -0.607443,
+              0.0
+            ],
+            "seconds": 8.875
+          },
+          {
+            "point": [
+              141.2934,
+              312.3076,
+              3.633
+            ],
+            "facing": [
+              -0.315729,
+              -0.948849,
+              0.0
+            ],
+            "seconds": 9.245
+          }
+        ]
+      },
+      {
+        "note": "Civic passenger",
+        "role": "pilot",
+        "pose": "stand",
+        "point": [
+          136.7008,
+          311.7515,
+          3.633
+        ],
+        "facing": [
+          0.416204,
+          -0.909271,
+          0.0
+        ],
+        "waiting_for_car": true,
+        "windows": [
+          {
+            "point": [
+              137.4079,
+              312.5138,
+              3.633
+            ],
+            "facing": [
+              0.794364,
+              -0.607443,
+              0.0
+            ],
+            "seconds": 7.875
+          },
+          {
+            "point": [
+              137.4827,
+              311.8671,
+              3.633
+            ],
+            "facing": [
+              -0.315729,
+              -0.948849,
+              0.0
+            ],
+            "seconds": 10.245
+          }
+        ]
+      },
+      {
+        "note": "Q1 motorman",
+        "role": "engineer",
+        "pose": "q1_driver_0",
+        "point": [
+          190.8838,
+          301.3802,
+          3.7959
+        ],
+        "facing": [
+          0.993359,
+          0.115058,
+          0.0
+        ]
+      },
+      {
+        "note": "Q1 motorman",
+        "role": "engineer",
+        "pose": "q1_driver_1",
+        "point": [
+          218.2679,
+          318.2271,
+          3.7965
+        ],
+        "facing": [
+          -0.994633,
+          -0.103465,
+          0.0
+        ]
+      },
+      {
+        "note": "Q1 motorman",
+        "role": "engineer",
+        "pose": "q1_driver_2",
+        "point": [
+          136.9188,
+          308.8815,
+          3.795
+        ],
+        "facing": [
+          -0.993382,
+          -0.114854,
+          0.0
+        ]
+      }
+    ],
+    "player_spots": {
+      "garden_stop_crown": {
+        "point": [
+          188.5676,
+          297.9711,
+          3.6459
+        ],
+        "facing": [
+          -0.115058,
+          0.993359,
+          0.0
+        ],
+        "note": "Crown streetcar stop"
+      },
+      "garden_stop_east": {
+        "point": [
+          238.0003,
+          303.2306,
+          3.6543
+        ],
+        "facing": [
+          -0.103542,
+          0.994625,
+          0.0
+        ],
+        "note": "East streetcar stop"
+      },
+      "garden_stop_garden": {
+        "point": [
+          220.6237,
+          321.609,
+          3.6465
+        ],
+        "facing": [
+          0.103465,
+          -0.994633,
+          0.0
+        ],
+        "note": "Garden streetcar stop"
+      },
+      "garden_stop_civic": {
+        "point": [
+          139.2357,
+          312.2902,
+          3.645
+        ],
+        "facing": [
+          0.114854,
+          -0.993382,
+          0.0
+        ],
+        "note": "Civic streetcar stop"
+      }
+    },
+    "service": {
+      "track": [
+        [
+          127.4857,
+          293.8263,
+          3.4491
+        ],
+        [
+          128.1023,
+          293.9026,
+          3.4491
+        ],
+        [
+          128.717,
+          293.9959,
+          3.449
+        ],
+        [
+          129.3293,
+          294.1103,
+          3.449
+        ],
+        [
+          129.9393,
+          294.2455,
+          3.449
+        ],
+        [
+          130.5469,
+          294.4008,
+          3.449
+        ],
+        [
+          131.1525,
+          294.5756,
+          3.449
+        ],
+        [
+          131.756,
+          294.7687,
+          3.4489
+        ],
+        [
+          132.3577,
+          294.9791,
+          3.4489
+        ],
+        [
+          132.9577,
+          295.2053,
+          3.4489
+        ],
+        [
+          133.5562,
+          295.4459,
+          3.4489
+        ],
+        [
+          134.1534,
+          295.6992,
+          3.4489
+        ],
+        [
+          134.7495,
+          295.9635,
+          3.4489
+        ],
+        [
+          135.3448,
+          296.2367,
+          3.4489
+        ],
+        [
+          135.9394,
+          296.517,
+          3.4489
+        ],
+        [
+          136.5336,
+          296.8023,
+          3.4489
+        ],
+        [
+          137.1277,
+          297.0905,
+          3.4489
+        ],
+        [
+          137.7218,
+          297.3794,
+          3.4489
+        ],
+        [
+          138.3163,
+          297.6669,
+          3.449
+        ],
+        [
+          138.9113,
+          297.9509,
+          3.449
+        ],
+        [
+          139.5071,
+          298.2293,
+          3.449
+        ],
+        [
+          140.1038,
+          298.4999,
+          3.449
+        ],
+        [
+          140.7018,
+          298.761,
+          3.449
+        ],
+        [
+          141.3013,
+          299.0105,
+          3.4491
+        ],
+        [
+          141.9023,
+          299.2468,
+          3.4491
+        ],
+        [
+          142.5052,
+          299.4681,
+          3.4491
+        ],
+        [
+          143.11,
+          299.6731,
+          3.4491
+        ],
+        [
+          143.7168,
+          299.8603,
+          3.4492
+        ],
+        [
+          144.326,
+          300.0288,
+          3.4492
+        ],
+        [
+          144.9374,
+          300.1774,
+          3.4492
+        ],
+        [
+          145.5512,
+          300.3055,
+          3.4493
+        ],
+        [
+          146.1676,
+          300.4126,
+          3.4493
+        ],
+        [
+          146.7864,
+          300.4981,
+          3.4493
+        ],
+        [
+          147.4078,
+          300.5621,
+          3.4494
+        ],
+        [
+          148.0317,
+          300.6047,
+          3.4494
+        ],
+        [
+          148.6581,
+          300.626,
+          3.4494
+        ],
+        [
+          149.287,
+          300.6267,
+          3.4495
+        ],
+        [
+          149.9182,
+          300.6075,
+          3.4495
+        ],
+        [
+          150.5517,
+          300.5692,
+          3.4495
+        ],
+        [
+          151.1874,
+          300.513,
+          3.4496
+        ],
+        [
+          151.8252,
+          300.4402,
+          3.4496
+        ],
+        [
+          152.4648,
+          300.3522,
+          3.4496
+        ],
+        [
+          153.1062,
+          300.2507,
+          3.4497
+        ],
+        [
+          153.7491,
+          300.1373,
+          3.4497
+        ],
+        [
+          154.3933,
+          300.014,
+          3.4498
+        ],
+        [
+          155.0386,
+          299.8827,
+          3.4498
+        ],
+        [
+          155.6849,
+          299.7454,
+          3.4498
+        ],
+        [
+          156.3317,
+          299.6043,
+          3.4499
+        ],
+        [
+          156.9791,
+          299.4615,
+          3.4499
+        ],
+        [
+          157.6265,
+          299.3191,
+          3.4499
+        ],
+        [
+          158.274,
+          299.1794,
+          3.45
+        ],
+        [
+          158.921,
+          299.0444,
+          3.45
+        ],
+        [
+          159.5674,
+          298.9163,
+          3.45
+        ],
+        [
+          160.2127,
+          298.797,
+          3.4501
+        ],
+        [
+          160.8567,
+          298.6884,
+          3.4501
+        ],
+        [
+          161.4992,
+          298.5924,
+          3.4501
+        ],
+        [
+          162.14,
+          298.5106,
+          3.4502
+        ],
+        [
+          162.7788,
+          298.4446,
+          3.4502
+        ],
+        [
+          163.4154,
+          298.3958,
+          3.4502
+        ],
+        [
+          164.0497,
+          298.3653,
+          3.4503
+        ],
+        [
+          164.6816,
+          298.3544,
+          3.4503
+        ],
+        [
+          165.3109,
+          298.3637,
+          3.4503
+        ],
+        [
+          165.9375,
+          298.3939,
+          3.4503
+        ],
+        [
+          166.5613,
+          298.4456,
+          3.4503
+        ],
+        [
+          167.1825,
+          298.5175,
+          3.4504
+        ],
+        [
+          167.803,
+          298.594,
+          3.4504
+        ],
+        [
+          168.4234,
+          298.6706,
+          3.4504
+        ],
+        [
+          169.0436,
+          298.7472,
+          3.4504
+        ],
+        [
+          169.6637,
+          298.8237,
+          3.4504
+        ],
+        [
+          170.2836,
+          298.9003,
+          3.4504
+        ],
+        [
+          170.9034,
+          298.9769,
+          3.4505
+        ],
+        [
+          171.5231,
+          299.0535,
+          3.4505
+        ],
+        [
+          172.1426,
+          299.1301,
+          3.4505
+        ],
+        [
+          172.762,
+          299.2066,
+          3.4505
+        ],
+        [
+          173.3813,
+          299.283,
+          3.4505
+        ],
+        [
+          174.0005,
+          299.3594,
+          3.4505
+        ],
+        [
+          174.6195,
+          299.4357,
+          3.4505
+        ],
+        [
+          175.2384,
+          299.512,
+          3.4505
+        ],
+        [
+          175.8571,
+          299.5881,
+          3.4505
+        ],
+        [
+          176.4758,
+          299.6641,
+          3.4505
+        ],
+        [
+          177.0943,
+          299.74,
+          3.4505
+        ],
+        [
+          177.7127,
+          299.8157,
+          3.4504
+        ],
+        [
+          178.331,
+          299.8913,
+          3.4504
+        ],
+        [
+          178.9491,
+          299.9667,
+          3.4504
+        ],
+        [
+          179.5672,
+          300.042,
+          3.4504
+        ],
+        [
+          180.1851,
+          300.117,
+          3.4504
+        ],
+        [
+          180.8029,
+          300.1919,
+          3.4504
+        ],
+        [
+          181.4206,
+          300.2665,
+          3.4503
+        ],
+        [
+          182.0382,
+          300.341,
+          3.4503
+        ],
+        [
+          182.6557,
+          300.4151,
+          3.4503
+        ],
+        [
+          183.273,
+          300.4891,
+          3.4502
+        ],
+        [
+          183.8903,
+          300.5628,
+          3.4502
+        ],
+        [
+          184.5074,
+          300.6362,
+          3.4502
+        ],
+        [
+          185.1245,
+          300.7093,
+          3.4501
+        ],
+        [
+          185.7414,
+          300.7822,
+          3.4501
+        ],
+        [
+          186.3582,
+          300.8547,
+          3.45
+        ],
+        [
+          186.975,
+          300.9269,
+          3.45
+        ],
+        [
+          187.5917,
+          300.9988,
+          3.4499
+        ],
+        [
+          188.2086,
+          301.0704,
+          3.4499
+        ],
+        [
+          188.8241,
+          301.1415,
+          3.4498
+        ],
+        [
+          189.4397,
+          301.2124,
+          3.4498
+        ],
+        [
+          190.0553,
+          301.283,
+          3.4497
+        ],
+        [
+          190.6711,
+          301.3533,
+          3.4496
+        ],
+        [
+          191.2869,
+          301.4233,
+          3.4496
+        ],
+        [
+          191.9029,
+          301.4931,
+          3.4495
+        ],
+        [
+          192.5189,
+          301.5626,
+          3.4494
+        ],
+        [
+          193.1351,
+          301.6319,
+          3.4494
+        ],
+        [
+          193.7513,
+          301.7009,
+          3.4493
+        ],
+        [
+          194.3677,
+          301.7697,
+          3.4492
+        ],
+        [
+          194.9841,
+          301.8383,
+          3.4492
+        ],
+        [
+          195.6006,
+          301.9066,
+          3.4491
+        ],
+        [
+          196.2172,
+          301.9748,
+          3.449
+        ],
+        [
+          196.8339,
+          302.0427,
+          3.449
+        ],
+        [
+          197.4507,
+          302.1104,
+          3.4489
+        ],
+        [
+          198.0676,
+          302.1779,
+          3.4489
+        ],
+        [
+          198.6846,
+          302.2453,
+          3.4488
+        ],
+        [
+          199.3016,
+          302.3124,
+          3.4487
+        ],
+        [
+          199.9188,
+          302.3794,
+          3.4487
+        ],
+        [
+          200.536,
+          302.4461,
+          3.4486
+        ],
+        [
+          201.1534,
+          302.5127,
+          3.4486
+        ],
+        [
+          201.7708,
+          302.5792,
+          3.4485
+        ],
+        [
+          202.3883,
+          302.6455,
+          3.4485
+        ],
+        [
+          203.0058,
+          302.7116,
+          3.4485
+        ],
+        [
+          203.6235,
+          302.7776,
+          3.4484
+        ],
+        [
+          204.2413,
+          302.8435,
+          3.4484
+        ],
+        [
+          204.8591,
+          302.9092,
+          3.4484
+        ],
+        [
+          205.477,
+          302.9748,
+          3.4483
+        ],
+        [
+          206.095,
+          303.0403,
+          3.4483
+        ],
+        [
+          206.7131,
+          303.1057,
+          3.4483
+        ],
+        [
+          207.3312,
+          303.1709,
+          3.4483
+        ],
+        [
+          207.9495,
+          303.2361,
+          3.4483
+        ],
+        [
+          208.5678,
+          303.3011,
+          3.4483
+        ],
+        [
+          209.1862,
+          303.3661,
+          3.4483
+        ],
+        [
+          209.8047,
+          303.431,
+          3.4483
+        ],
+        [
+          210.4232,
+          303.4958,
+          3.4484
+        ],
+        [
+          211.0418,
+          303.5605,
+          3.4484
+        ],
+        [
+          211.6605,
+          303.6252,
+          3.4484
+        ],
+        [
+          212.2793,
+          303.6898,
+          3.4485
+        ],
+        [
+          212.8982,
+          303.7543,
+          3.4485
+        ],
+        [
+          213.5171,
+          303.8189,
+          3.4486
+        ],
+        [
+          214.1361,
+          303.8833,
+          3.4487
+        ],
+        [
+          214.7551,
+          303.9477,
+          3.4488
+        ],
+        [
+          215.3743,
+          304.0121,
+          3.4488
+        ],
+        [
+          215.9935,
+          304.0765,
+          3.4489
+        ],
+        [
+          216.6128,
+          304.1409,
+          3.449
+        ],
+        [
+          217.2321,
+          304.2052,
+          3.4492
+        ],
+        [
+          217.8516,
+          304.2696,
+          3.4493
+        ],
+        [
+          218.4711,
+          304.3339,
+          3.4494
+        ],
+        [
+          219.0906,
+          304.3983,
+          3.4496
+        ],
+        [
+          219.7102,
+          304.4626,
+          3.4497
+        ],
+        [
+          220.3299,
+          304.527,
+          3.4499
+        ],
+        [
+          220.9497,
+          304.5914,
+          3.4501
+        ],
+        [
+          221.5694,
+          304.6559,
+          3.4503
+        ],
+        [
+          222.1892,
+          304.7203,
+          3.4505
+        ],
+        [
+          222.8089,
+          304.7848,
+          3.4507
+        ],
+        [
+          223.4286,
+          304.8493,
+          3.4509
+        ],
+        [
+          224.0483,
+          304.9138,
+          3.4511
+        ],
+        [
+          224.6679,
+          304.9783,
+          3.4514
+        ],
+        [
+          225.2876,
+          305.0428,
+          3.4516
+        ],
+        [
+          225.9072,
+          305.1073,
+          3.4519
+        ],
+        [
+          226.5268,
+          305.1719,
+          3.4521
+        ],
+        [
+          227.1464,
+          305.2364,
+          3.4524
+        ],
+        [
+          227.766,
+          305.301,
+          3.4527
+        ],
+        [
+          228.3856,
+          305.3656,
+          3.453
+        ],
+        [
+          229.0051,
+          305.4301,
+          3.4533
+        ],
+        [
+          229.6247,
+          305.4947,
+          3.4536
+        ],
+        [
+          230.2442,
+          305.5593,
+          3.454
+        ],
+        [
+          230.8637,
+          305.6239,
+          3.4543
+        ],
+        [
+          231.4832,
+          305.6884,
+          3.4546
+        ],
+        [
+          232.1027,
+          305.753,
+          3.455
+        ],
+        [
+          232.7221,
+          305.8176,
+          3.4553
+        ],
+        [
+          233.3416,
+          305.8821,
+          3.4557
+        ],
+        [
+          233.961,
+          305.9467,
+          3.456
+        ],
+        [
+          234.5804,
+          306.0112,
+          3.4564
+        ],
+        [
+          235.1998,
+          306.0758,
+          3.4568
+        ],
+        [
+          235.8192,
+          306.1403,
+          3.4571
+        ],
+        [
+          236.4386,
+          306.2048,
+          3.4575
+        ],
+        [
+          237.058,
+          306.2693,
+          3.4579
+        ],
+        [
+          237.6773,
+          306.3338,
+          3.4583
+        ],
+        [
+          238.2982,
+          306.3984,
+          3.4587
+        ],
+        [
+          238.9191,
+          306.463,
+          3.4591
+        ],
+        [
+          239.5399,
+          306.5276,
+          3.4595
+        ],
+        [
+          240.1608,
+          306.5922,
+          3.4599
+        ],
+        [
+          240.7816,
+          306.6567,
+          3.4603
+        ],
+        [
+          241.4024,
+          306.7212,
+          3.4608
+        ],
+        [
+          242.0232,
+          306.7857,
+          3.4612
+        ],
+        [
+          242.644,
+          306.8502,
+          3.4616
+        ],
+        [
+          243.2648,
+          306.9147,
+          3.462
+        ],
+        [
+          243.8856,
+          306.9791,
+          3.4624
+        ],
+        [
+          244.5064,
+          307.0435,
+          3.4629
+        ],
+        [
+          245.1271,
+          307.1078,
+          3.4633
+        ],
+        [
+          245.7478,
+          307.1722,
+          3.4637
+        ],
+        [
+          246.3686,
+          307.2364,
+          3.4642
+        ],
+        [
+          246.9893,
+          307.3007,
+          3.4646
+        ],
+        [
+          247.61,
+          307.3649,
+          3.465
+        ],
+        [
+          248.2307,
+          307.4291,
+          3.4655
+        ],
+        [
+          248.8514,
+          307.4932,
+          3.4659
+        ],
+        [
+          249.472,
+          307.5573,
+          3.4664
+        ],
+        [
+          250.0927,
+          307.6214,
+          3.4668
+        ],
+        [
+          250.7133,
+          307.6854,
+          3.4672
+        ],
+        [
+          251.334,
+          307.7494,
+          3.4677
+        ],
+        [
+          251.9546,
+          307.8133,
+          3.4681
+        ],
+        [
+          252.5752,
+          307.8772,
+          3.4685
+        ],
+        [
+          253.1958,
+          307.941,
+          3.469
+        ],
+        [
+          253.8164,
+          308.0048,
+          3.4694
+        ],
+        [
+          254.437,
+          308.0685,
+          3.4698
+        ],
+        [
+          255.0576,
+          308.1321,
+          3.4702
+        ],
+        [
+          255.6782,
+          308.1958,
+          3.4707
+        ],
+        [
+          256.2987,
+          308.2593,
+          3.4711
+        ],
+        [
+          256.9193,
+          308.3228,
+          3.4715
+        ],
+        [
+          257.5399,
+          308.3863,
+          3.4719
+        ],
+        [
+          258.1605,
+          308.4497,
+          3.4723
+        ],
+        [
+          258.7811,
+          308.513,
+          3.4727
+        ],
+        [
+          259.4017,
+          308.5763,
+          3.4732
+        ],
+        [
+          260.0223,
+          308.6396,
+          3.4736
+        ],
+        [
+          260.6429,
+          308.7027,
+          3.474
+        ],
+        [
+          261.2635,
+          308.7659,
+          3.4744
+        ],
+        [
+          261.8841,
+          308.8289,
+          3.4748
+        ],
+        [
+          262.5047,
+          308.8919,
+          3.4752
+        ],
+        [
+          263.1253,
+          308.9549,
+          3.4756
+        ],
+        [
+          263.7459,
+          309.0178,
+          3.476
+        ],
+        [
+          264.3665,
+          309.0806,
+          3.4764
+        ],
+        [
+          264.9872,
+          309.1434,
+          3.4768
+        ],
+        [
+          265.6078,
+          309.2062,
+          3.4773
+        ],
+        [
+          266.2284,
+          309.2688,
+          3.4777
+        ],
+        [
+          266.849,
+          309.3314,
+          3.4781
+        ],
+        [
+          267.4697,
+          309.394,
+          3.4785
+        ],
+        [
+          268.0903,
+          309.4565,
+          3.4789
+        ],
+        [
+          268.7109,
+          309.5189,
+          3.4793
+        ],
+        [
+          269.3316,
+          309.5813,
+          3.4797
+        ],
+        [
+          269.9522,
+          309.6436,
+          3.4802
+        ],
+        [
+          270.5729,
+          309.7059,
+          3.4806
+        ],
+        [
+          271.1935,
+          309.7681,
+          3.481
+        ],
+        [
+          271.8142,
+          309.8302,
+          3.4814
+        ],
+        [
+          272.4348,
+          309.8923,
+          3.4819
+        ],
+        [
+          273.0555,
+          309.9543,
+          3.4823
+        ],
+        [
+          273.6761,
+          310.0162,
+          3.4827
+        ],
+        [
+          274.2968,
+          310.0781,
+          3.4832
+        ],
+        [
+          274.9175,
+          310.1399,
+          3.4836
+        ],
+        [
+          275.5381,
+          310.2017,
+          3.484
+        ],
+        [
+          276.1588,
+          310.2634,
+          3.4845
+        ],
+        [
+          276.7795,
+          310.325,
+          3.4849
+        ],
+        [
+          277.4002,
+          310.3866,
+          3.4854
+        ],
+        [
+          278.0208,
+          310.4481,
+          3.4859
+        ],
+        [
+          278.6415,
+          310.5096,
+          3.4863
+        ],
+        [
+          279.2622,
+          310.5709,
+          3.4868
+        ],
+        [
+          279.8829,
+          310.6322,
+          3.4873
+        ],
+        [
+          280.5036,
+          310.6935,
+          3.4877
+        ],
+        [
+          281.1243,
+          310.7547,
+          3.4882
+        ],
+        [
+          281.745,
+          310.8158,
+          3.4887
+        ],
+        [
+          282.3657,
+          310.8769,
+          3.4892
+        ],
+        [
+          282.9864,
+          310.9378,
+          3.4897
+        ],
+        [
+          283.2375,
+          310.9671,
+          3.4897
+        ],
+        [
+          283.4874,
+          311.0056,
+          3.4897
+        ],
+        [
+          283.7356,
+          311.0531,
+          3.4897
+        ],
+        [
+          283.982,
+          311.1097,
+          3.4897
+        ],
+        [
+          284.2261,
+          311.1752,
+          3.4897
+        ],
+        [
+          284.4677,
+          311.2496,
+          3.4897
+        ],
+        [
+          284.7064,
+          311.3328,
+          3.4897
+        ],
+        [
+          284.9419,
+          311.4247,
+          3.4897
+        ],
+        [
+          285.1739,
+          311.5251,
+          3.4897
+        ],
+        [
+          285.402,
+          311.6339,
+          3.4897
+        ],
+        [
+          285.6261,
+          311.7509,
+          3.4897
+        ],
+        [
+          285.8457,
+          311.8761,
+          3.4897
+        ],
+        [
+          286.0606,
+          312.0092,
+          3.4897
+        ],
+        [
+          286.2705,
+          312.15,
+          3.4897
+        ],
+        [
+          286.4751,
+          312.2984,
+          3.4897
+        ],
+        [
+          286.6741,
+          312.4542,
+          3.4897
+        ],
+        [
+          286.8674,
+          312.6172,
+          3.4897
+        ],
+        [
+          287.0545,
+          312.7871,
+          3.4897
+        ],
+        [
+          287.2353,
+          312.9637,
+          3.4897
+        ],
+        [
+          287.4096,
+          313.1469,
+          3.4897
+        ],
+        [
+          287.577,
+          313.3362,
+          3.4897
+        ],
+        [
+          287.7374,
+          313.5316,
+          3.4897
+        ],
+        [
+          287.8906,
+          313.7327,
+          3.4897
+        ],
+        [
+          288.0363,
+          313.9392,
+          3.4897
+        ],
+        [
+          288.1744,
+          314.1509,
+          3.4897
+        ],
+        [
+          288.3047,
+          314.3675,
+          3.4897
+        ],
+        [
+          288.427,
+          314.5888,
+          3.4897
+        ],
+        [
+          288.5411,
+          314.8143,
+          3.4897
+        ],
+        [
+          288.6468,
+          315.0439,
+          3.4897
+        ],
+        [
+          288.7442,
+          315.2772,
+          3.4897
+        ],
+        [
+          288.8329,
+          315.5139,
+          3.4897
+        ],
+        [
+          288.913,
+          315.7536,
+          3.4897
+        ],
+        [
+          288.9842,
+          315.9962,
+          3.4897
+        ],
+        [
+          289.0465,
+          316.2411,
+          3.4897
+        ],
+        [
+          289.0999,
+          316.4882,
+          3.4897
+        ],
+        [
+          289.1442,
+          316.7371,
+          3.4897
+        ],
+        [
+          289.1793,
+          316.9874,
+          3.4897
+        ],
+        [
+          289.2053,
+          317.2388,
+          3.4897
+        ],
+        [
+          289.2221,
+          317.4911,
+          3.4897
+        ],
+        [
+          289.2297,
+          317.7437,
+          3.4897
+        ],
+        [
+          289.228,
+          317.9965,
+          3.4897
+        ],
+        [
+          289.2171,
+          318.249,
+          3.4897
+        ],
+        [
+          289.197,
+          318.501,
+          3.4897
+        ],
+        [
+          289.1677,
+          318.7521,
+          3.4897
+        ],
+        [
+          289.1293,
+          319.0019,
+          3.4897
+        ],
+        [
+          289.0818,
+          319.2502,
+          3.4897
+        ],
+        [
+          289.0252,
+          319.4965,
+          3.4897
+        ],
+        [
+          288.9596,
+          319.7407,
+          3.4897
+        ],
+        [
+          288.8852,
+          319.9822,
+          3.4897
+        ],
+        [
+          288.802,
+          320.2209,
+          3.4897
+        ],
+        [
+          288.7102,
+          320.4564,
+          3.4897
+        ],
+        [
+          288.6098,
+          320.6884,
+          3.4897
+        ],
+        [
+          288.501,
+          320.9166,
+          3.4897
+        ],
+        [
+          288.384,
+          321.1406,
+          3.4897
+        ],
+        [
+          288.2588,
+          321.3602,
+          3.4897
+        ],
+        [
+          288.1257,
+          321.5751,
+          3.4897
+        ],
+        [
+          287.9849,
+          321.785,
+          3.4897
+        ],
+        [
+          287.8364,
+          321.9896,
+          3.4897
+        ],
+        [
+          287.6806,
+          322.1887,
+          3.4897
+        ],
+        [
+          287.5177,
+          322.3819,
+          3.4897
+        ],
+        [
+          287.3478,
+          322.5691,
+          3.4897
+        ],
+        [
+          287.1711,
+          322.7499,
+          3.4897
+        ],
+        [
+          286.988,
+          322.9241,
+          3.4897
+        ],
+        [
+          286.7987,
+          323.0916,
+          3.4897
+        ],
+        [
+          286.6033,
+          323.252,
+          3.4897
+        ],
+        [
+          286.4022,
+          323.4052,
+          3.4897
+        ],
+        [
+          286.1957,
+          323.5509,
+          3.4897
+        ],
+        [
+          285.984,
+          323.689,
+          3.4897
+        ],
+        [
+          285.7673,
+          323.8192,
+          3.4897
+        ],
+        [
+          285.5461,
+          323.9415,
+          3.4897
+        ],
+        [
+          285.3205,
+          324.0556,
+          3.4897
+        ],
+        [
+          285.091,
+          324.1614,
+          3.4897
+        ],
+        [
+          284.8577,
+          324.2587,
+          3.4897
+        ],
+        [
+          284.621,
+          324.3475,
+          3.4897
+        ],
+        [
+          284.3812,
+          324.4275,
+          3.4897
+        ],
+        [
+          284.1387,
+          324.4988,
+          3.4897
+        ],
+        [
+          283.8937,
+          324.5611,
+          3.4897
+        ],
+        [
+          283.6467,
+          324.6144,
+          3.4897
+        ],
+        [
+          283.3978,
+          324.6587,
+          3.4897
+        ],
+        [
+          283.1475,
+          324.6939,
+          3.4897
+        ],
+        [
+          282.896,
+          324.7199,
+          3.4897
+        ],
+        [
+          282.6438,
+          324.7367,
+          3.4897
+        ],
+        [
+          282.3912,
+          324.7442,
+          3.4897
+        ],
+        [
+          282.1384,
+          324.7426,
+          3.4897
+        ],
+        [
+          281.8859,
+          324.7317,
+          3.4897
+        ],
+        [
+          281.6339,
+          324.7116,
+          3.4897
+        ],
+        [
+          281.0076,
+          324.6501,
+          3.4892
+        ],
+        [
+          280.3814,
+          324.5885,
+          3.4887
+        ],
+        [
+          279.7552,
+          324.5268,
+          3.4882
+        ],
+        [
+          279.129,
+          324.4651,
+          3.4877
+        ],
+        [
+          278.5028,
+          324.4033,
+          3.4872
+        ],
+        [
+          277.8766,
+          324.3414,
+          3.4868
+        ],
+        [
+          277.2504,
+          324.2795,
+          3.4863
+        ],
+        [
+          276.6243,
+          324.2175,
+          3.4858
+        ],
+        [
+          275.9981,
+          324.1554,
+          3.4854
+        ],
+        [
+          275.372,
+          324.0933,
+          3.4849
+        ],
+        [
+          274.7458,
+          324.0311,
+          3.4845
+        ],
+        [
+          274.1197,
+          323.9689,
+          3.484
+        ],
+        [
+          273.4936,
+          323.9066,
+          3.4836
+        ],
+        [
+          272.8675,
+          323.8442,
+          3.4831
+        ],
+        [
+          272.2414,
+          323.7818,
+          3.4827
+        ],
+        [
+          271.6153,
+          323.7193,
+          3.4822
+        ],
+        [
+          270.9892,
+          323.6567,
+          3.4818
+        ],
+        [
+          270.3632,
+          323.5941,
+          3.4814
+        ],
+        [
+          269.7371,
+          323.5314,
+          3.4809
+        ],
+        [
+          269.1111,
+          323.4687,
+          3.4805
+        ],
+        [
+          268.485,
+          323.4059,
+          3.4801
+        ],
+        [
+          267.859,
+          323.343,
+          3.4797
+        ],
+        [
+          267.233,
+          323.2801,
+          3.4793
+        ],
+        [
+          266.607,
+          323.2171,
+          3.4788
+        ],
+        [
+          265.981,
+          323.1541,
+          3.4784
+        ],
+        [
+          265.355,
+          323.091,
+          3.478
+        ],
+        [
+          264.729,
+          323.0278,
+          3.4776
+        ],
+        [
+          264.1031,
+          322.9646,
+          3.4772
+        ],
+        [
+          263.4771,
+          322.9013,
+          3.4768
+        ],
+        [
+          262.8512,
+          322.838,
+          3.4764
+        ],
+        [
+          262.2252,
+          322.7746,
+          3.4759
+        ],
+        [
+          261.5993,
+          322.7111,
+          3.4755
+        ],
+        [
+          260.9734,
+          322.6476,
+          3.4751
+        ],
+        [
+          260.3475,
+          322.5841,
+          3.4747
+        ],
+        [
+          259.7216,
+          322.5204,
+          3.4743
+        ],
+        [
+          259.0957,
+          322.4568,
+          3.4739
+        ],
+        [
+          258.4698,
+          322.393,
+          3.4735
+        ],
+        [
+          257.844,
+          322.3292,
+          3.4731
+        ],
+        [
+          257.2181,
+          322.2654,
+          3.4726
+        ],
+        [
+          256.5923,
+          322.2015,
+          3.4722
+        ],
+        [
+          255.9664,
+          322.1376,
+          3.4718
+        ],
+        [
+          255.3406,
+          322.0736,
+          3.4714
+        ],
+        [
+          254.7148,
+          322.0095,
+          3.471
+        ],
+        [
+          254.0889,
+          321.9454,
+          3.4705
+        ],
+        [
+          253.4631,
+          321.8812,
+          3.4701
+        ],
+        [
+          252.8374,
+          321.817,
+          3.4697
+        ],
+        [
+          252.2116,
+          321.7527,
+          3.4693
+        ],
+        [
+          251.5858,
+          321.6884,
+          3.4688
+        ],
+        [
+          250.9601,
+          321.624,
+          3.4684
+        ],
+        [
+          250.3344,
+          321.5596,
+          3.468
+        ],
+        [
+          249.7087,
+          321.4952,
+          3.4675
+        ],
+        [
+          249.083,
+          321.4307,
+          3.4671
+        ],
+        [
+          248.4574,
+          321.3661,
+          3.4666
+        ],
+        [
+          247.8318,
+          321.3015,
+          3.4662
+        ],
+        [
+          247.2062,
+          321.2369,
+          3.4658
+        ],
+        [
+          246.5806,
+          321.1723,
+          3.4653
+        ],
+        [
+          245.955,
+          321.1076,
+          3.4649
+        ],
+        [
+          245.3295,
+          321.0428,
+          3.4644
+        ],
+        [
+          244.7039,
+          320.9781,
+          3.464
+        ],
+        [
+          244.0784,
+          320.9133,
+          3.4636
+        ],
+        [
+          243.4529,
+          320.8484,
+          3.4631
+        ],
+        [
+          242.8274,
+          320.7836,
+          3.4627
+        ],
+        [
+          242.202,
+          320.7187,
+          3.4623
+        ],
+        [
+          241.5766,
+          320.6538,
+          3.4618
+        ],
+        [
+          240.9511,
+          320.5888,
+          3.4614
+        ],
+        [
+          240.3257,
+          320.5239,
+          3.461
+        ],
+        [
+          239.7004,
+          320.4589,
+          3.4606
+        ],
+        [
+          239.075,
+          320.3939,
+          3.4602
+        ],
+        [
+          238.4496,
+          320.3289,
+          3.4597
+        ],
+        [
+          237.8243,
+          320.2638,
+          3.4593
+        ],
+        [
+          237.199,
+          320.1988,
+          3.4589
+        ],
+        [
+          236.5737,
+          320.1337,
+          3.4585
+        ],
+        [
+          235.9484,
+          320.0686,
+          3.4581
+        ],
+        [
+          235.3232,
+          320.0035,
+          3.4577
+        ],
+        [
+          234.6979,
+          319.9384,
+          3.4573
+        ],
+        [
+          234.0727,
+          319.8732,
+          3.4569
+        ],
+        [
+          233.4475,
+          319.8081,
+          3.4566
+        ],
+        [
+          232.8223,
+          319.743,
+          3.4562
+        ],
+        [
+          232.1971,
+          319.6778,
+          3.4558
+        ],
+        [
+          231.572,
+          319.6127,
+          3.4555
+        ],
+        [
+          230.9468,
+          319.5475,
+          3.4551
+        ],
+        [
+          230.3217,
+          319.4823,
+          3.4548
+        ],
+        [
+          229.6966,
+          319.4172,
+          3.4544
+        ],
+        [
+          229.0715,
+          319.352,
+          3.4541
+        ],
+        [
+          228.4464,
+          319.2869,
+          3.4538
+        ],
+        [
+          227.8213,
+          319.2217,
+          3.4534
+        ],
+        [
+          227.1963,
+          319.1566,
+          3.4531
+        ],
+        [
+          226.5712,
+          319.0914,
+          3.4528
+        ],
+        [
+          225.9462,
+          319.0263,
+          3.4525
+        ],
+        [
+          225.3212,
+          318.9612,
+          3.4523
+        ],
+        [
+          224.6962,
+          318.8961,
+          3.452
+        ],
+        [
+          224.0712,
+          318.831,
+          3.4517
+        ],
+        [
+          223.4462,
+          318.7659,
+          3.4515
+        ],
+        [
+          222.8213,
+          318.7008,
+          3.4512
+        ],
+        [
+          222.1963,
+          318.6358,
+          3.451
+        ],
+        [
+          221.5714,
+          318.5707,
+          3.4507
+        ],
+        [
+          220.9465,
+          318.5057,
+          3.4505
+        ],
+        [
+          220.3208,
+          318.4407,
+          3.4503
+        ],
+        [
+          219.6952,
+          318.3756,
+          3.4501
+        ],
+        [
+          219.0695,
+          318.3106,
+          3.4499
+        ],
+        [
+          218.4438,
+          318.2456,
+          3.4498
+        ],
+        [
+          217.8181,
+          318.1806,
+          3.4496
+        ],
+        [
+          217.1922,
+          318.1156,
+          3.4495
+        ],
+        [
+          216.5663,
+          318.0505,
+          3.4493
+        ],
+        [
+          215.9404,
+          317.9855,
+          3.4492
+        ],
+        [
+          215.3143,
+          317.9205,
+          3.4491
+        ],
+        [
+          214.6882,
+          317.8554,
+          3.449
+        ],
+        [
+          214.062,
+          317.7903,
+          3.4489
+        ],
+        [
+          213.4358,
+          317.7252,
+          3.4488
+        ],
+        [
+          212.8095,
+          317.66,
+          3.4487
+        ],
+        [
+          212.1831,
+          317.5948,
+          3.4486
+        ],
+        [
+          211.5567,
+          317.5295,
+          3.4486
+        ],
+        [
+          210.9302,
+          317.4642,
+          3.4485
+        ],
+        [
+          210.3036,
+          317.3987,
+          3.4484
+        ],
+        [
+          209.677,
+          317.3333,
+          3.4484
+        ],
+        [
+          209.0503,
+          317.2677,
+          3.4484
+        ],
+        [
+          208.4235,
+          317.202,
+          3.4483
+        ],
+        [
+          207.7967,
+          317.1363,
+          3.4483
+        ],
+        [
+          207.1699,
+          317.0704,
+          3.4483
+        ],
+        [
+          206.5429,
+          317.0045,
+          3.4483
+        ],
+        [
+          205.9159,
+          316.9384,
+          3.4483
+        ],
+        [
+          205.2889,
+          316.8722,
+          3.4483
+        ],
+        [
+          204.6618,
+          316.8059,
+          3.4483
+        ],
+        [
+          204.0347,
+          316.7395,
+          3.4483
+        ],
+        [
+          203.4074,
+          316.6729,
+          3.4484
+        ],
+        [
+          202.7802,
+          316.6061,
+          3.4484
+        ],
+        [
+          202.1529,
+          316.5393,
+          3.4484
+        ],
+        [
+          201.5255,
+          316.4722,
+          3.4485
+        ],
+        [
+          200.8981,
+          316.405,
+          3.4485
+        ],
+        [
+          200.2706,
+          316.3377,
+          3.4485
+        ],
+        [
+          199.6431,
+          316.2701,
+          3.4486
+        ],
+        [
+          199.0155,
+          316.2024,
+          3.4486
+        ],
+        [
+          198.3879,
+          316.1345,
+          3.4487
+        ],
+        [
+          197.7602,
+          316.0664,
+          3.4488
+        ],
+        [
+          197.1325,
+          315.9981,
+          3.4488
+        ],
+        [
+          196.5047,
+          315.9295,
+          3.4489
+        ],
+        [
+          195.8769,
+          315.8608,
+          3.4489
+        ],
+        [
+          195.249,
+          315.7918,
+          3.449
+        ],
+        [
+          194.6211,
+          315.7227,
+          3.4491
+        ],
+        [
+          193.9932,
+          315.6532,
+          3.4491
+        ],
+        [
+          193.3652,
+          315.5836,
+          3.4492
+        ],
+        [
+          192.7371,
+          315.5137,
+          3.4493
+        ],
+        [
+          192.1091,
+          315.4435,
+          3.4493
+        ],
+        [
+          191.4809,
+          315.3731,
+          3.4494
+        ],
+        [
+          190.8528,
+          315.3024,
+          3.4495
+        ],
+        [
+          190.2246,
+          315.2315,
+          3.4495
+        ],
+        [
+          189.5963,
+          315.1603,
+          3.4496
+        ],
+        [
+          188.968,
+          315.0888,
+          3.4497
+        ],
+        [
+          188.3397,
+          315.017,
+          3.4497
+        ],
+        [
+          187.7113,
+          314.9449,
+          3.4498
+        ],
+        [
+          187.0829,
+          314.8724,
+          3.4498
+        ],
+        [
+          186.4545,
+          314.7997,
+          3.4499
+        ],
+        [
+          185.826,
+          314.7267,
+          3.4499
+        ],
+        [
+          185.1975,
+          314.6534,
+          3.45
+        ],
+        [
+          184.5691,
+          314.5797,
+          3.45
+        ],
+        [
+          183.9408,
+          314.5057,
+          3.4501
+        ],
+        [
+          183.3127,
+          314.4315,
+          3.4501
+        ],
+        [
+          182.6848,
+          314.357,
+          3.4502
+        ],
+        [
+          182.057,
+          314.2822,
+          3.4502
+        ],
+        [
+          181.4294,
+          314.2072,
+          3.4503
+        ],
+        [
+          180.802,
+          314.132,
+          3.4503
+        ],
+        [
+          180.1747,
+          314.0565,
+          3.4503
+        ],
+        [
+          179.5476,
+          313.9809,
+          3.4503
+        ],
+        [
+          178.9206,
+          313.9051,
+          3.4504
+        ],
+        [
+          178.2938,
+          313.829,
+          3.4504
+        ],
+        [
+          177.6672,
+          313.7528,
+          3.4504
+        ],
+        [
+          177.0407,
+          313.6765,
+          3.4504
+        ],
+        [
+          176.4144,
+          313.6,
+          3.4504
+        ],
+        [
+          175.7882,
+          313.5234,
+          3.4505
+        ],
+        [
+          175.1622,
+          313.4467,
+          3.4505
+        ],
+        [
+          174.5363,
+          313.3699,
+          3.4505
+        ],
+        [
+          173.9106,
+          313.293,
+          3.4505
+        ],
+        [
+          173.285,
+          313.216,
+          3.4505
+        ],
+        [
+          172.6596,
+          313.1389,
+          3.4505
+        ],
+        [
+          172.0343,
+          313.0618,
+          3.4505
+        ],
+        [
+          171.4091,
+          312.9846,
+          3.4505
+        ],
+        [
+          170.7841,
+          312.9075,
+          3.4505
+        ],
+        [
+          170.1593,
+          312.8303,
+          3.4505
+        ],
+        [
+          169.5345,
+          312.7531,
+          3.4505
+        ],
+        [
+          168.91,
+          312.6759,
+          3.4504
+        ],
+        [
+          168.2855,
+          312.5987,
+          3.4504
+        ],
+        [
+          167.6612,
+          312.5216,
+          3.4504
+        ],
+        [
+          167.037,
+          312.4445,
+          3.4504
+        ],
+        [
+          166.413,
+          312.3675,
+          3.4504
+        ],
+        [
+          165.789,
+          312.2905,
+          3.4504
+        ],
+        [
+          165.1652,
+          312.2136,
+          3.4504
+        ],
+        [
+          164.5416,
+          312.1369,
+          3.4503
+        ],
+        [
+          163.9181,
+          312.0602,
+          3.4503
+        ],
+        [
+          163.2947,
+          311.9837,
+          3.4503
+        ],
+        [
+          162.6714,
+          311.9073,
+          3.4503
+        ],
+        [
+          162.0482,
+          311.831,
+          3.4502
+        ],
+        [
+          161.4252,
+          311.7549,
+          3.4502
+        ],
+        [
+          160.8023,
+          311.679,
+          3.4502
+        ],
+        [
+          160.1795,
+          311.6033,
+          3.4502
+        ],
+        [
+          159.5568,
+          311.5277,
+          3.4501
+        ],
+        [
+          158.9342,
+          311.4524,
+          3.4501
+        ],
+        [
+          158.3118,
+          311.3773,
+          3.4501
+        ],
+        [
+          157.6894,
+          311.3024,
+          3.45
+        ],
+        [
+          157.0672,
+          311.2277,
+          3.45
+        ],
+        [
+          156.4449,
+          311.1533,
+          3.45
+        ],
+        [
+          155.8225,
+          311.0791,
+          3.4499
+        ],
+        [
+          155.1999,
+          311.0051,
+          3.4499
+        ],
+        [
+          154.5772,
+          310.9314,
+          3.4499
+        ],
+        [
+          153.9544,
+          310.8577,
+          3.4498
+        ],
+        [
+          153.3314,
+          310.7843,
+          3.4498
+        ],
+        [
+          152.7083,
+          310.711,
+          3.4497
+        ],
+        [
+          152.0851,
+          310.6379,
+          3.4497
+        ],
+        [
+          151.4617,
+          310.5649,
+          3.4497
+        ],
+        [
+          150.8382,
+          310.492,
+          3.4496
+        ],
+        [
+          150.2146,
+          310.4193,
+          3.4496
+        ],
+        [
+          149.5908,
+          310.3467,
+          3.4495
+        ],
+        [
+          148.9669,
+          310.2741,
+          3.4495
+        ],
+        [
+          148.3429,
+          310.2017,
+          3.4495
+        ],
+        [
+          147.7188,
+          310.1293,
+          3.4494
+        ],
+        [
+          147.0945,
+          310.057,
+          3.4494
+        ],
+        [
+          146.4701,
+          309.9848,
+          3.4494
+        ],
+        [
+          145.8456,
+          309.9126,
+          3.4493
+        ],
+        [
+          145.221,
+          309.8404,
+          3.4493
+        ],
+        [
+          144.5962,
+          309.7683,
+          3.4493
+        ],
+        [
+          143.9714,
+          309.6962,
+          3.4492
+        ],
+        [
+          143.3464,
+          309.6241,
+          3.4492
+        ],
+        [
+          142.7213,
+          309.5519,
+          3.4492
+        ],
+        [
+          142.0961,
+          309.4798,
+          3.4491
+        ],
+        [
+          141.4707,
+          309.4076,
+          3.4491
+        ],
+        [
+          140.8453,
+          309.3354,
+          3.4491
+        ],
+        [
+          140.2197,
+          309.2632,
+          3.4491
+        ],
+        [
+          139.5941,
+          309.1909,
+          3.449
+        ],
+        [
+          138.9687,
+          309.1185,
+          3.449
+        ],
+        [
+          138.3433,
+          309.0461,
+          3.449
+        ],
+        [
+          137.7177,
+          308.9736,
+          3.449
+        ],
+        [
+          137.092,
+          308.901,
+          3.449
+        ],
+        [
+          136.4663,
+          308.8283,
+          3.4489
+        ],
+        [
+          135.8404,
+          308.7555,
+          3.4489
+        ],
+        [
+          135.2144,
+          308.6825,
+          3.4489
+        ],
+        [
+          134.5883,
+          308.6094,
+          3.4489
+        ],
+        [
+          133.9621,
+          308.5361,
+          3.4489
+        ],
+        [
+          133.3359,
+          308.4627,
+          3.4489
+        ],
+        [
+          132.7095,
+          308.3891,
+          3.4489
+        ],
+        [
+          132.083,
+          308.3153,
+          3.4489
+        ],
+        [
+          131.4565,
+          308.2413,
+          3.4489
+        ],
+        [
+          130.8298,
+          308.1671,
+          3.4489
+        ],
+        [
+          130.203,
+          308.0927,
+          3.4489
+        ],
+        [
+          129.5762,
+          308.0181,
+          3.449
+        ],
+        [
+          128.9492,
+          307.9432,
+          3.449
+        ],
+        [
+          128.3222,
+          307.8681,
+          3.449
+        ],
+        [
+          127.6951,
+          307.7927,
+          3.449
+        ],
+        [
+          127.0679,
+          307.717,
+          3.449
+        ],
+        [
+          126.4406,
+          307.6411,
+          3.4491
+        ],
+        [
+          125.8132,
+          307.5649,
+          3.4491
+        ],
+        [
+          125.5629,
+          307.5298,
+          3.4491
+        ],
+        [
+          125.314,
+          307.4855,
+          3.4491
+        ],
+        [
+          125.0669,
+          307.4322,
+          3.4491
+        ],
+        [
+          124.822,
+          307.3699,
+          3.4491
+        ],
+        [
+          124.5794,
+          307.2987,
+          3.4491
+        ],
+        [
+          124.3396,
+          307.2187,
+          3.4491
+        ],
+        [
+          124.1029,
+          307.13,
+          3.4491
+        ],
+        [
+          123.8696,
+          307.0327,
+          3.4491
+        ],
+        [
+          123.64,
+          306.927,
+          3.4491
+        ],
+        [
+          123.4145,
+          306.8129,
+          3.4491
+        ],
+        [
+          123.1932,
+          306.6907,
+          3.4491
+        ],
+        [
+          122.9766,
+          306.5604,
+          3.4491
+        ],
+        [
+          122.7648,
+          306.4224,
+          3.4491
+        ],
+        [
+          122.5583,
+          306.2767,
+          3.4491
+        ],
+        [
+          122.3572,
+          306.1235,
+          3.4491
+        ],
+        [
+          122.1618,
+          305.9632,
+          3.4491
+        ],
+        [
+          121.9724,
+          305.7957,
+          3.4491
+        ],
+        [
+          121.7892,
+          305.6215,
+          3.4491
+        ],
+        [
+          121.6126,
+          305.4407,
+          3.4491
+        ],
+        [
+          121.4426,
+          305.2536,
+          3.4491
+        ],
+        [
+          121.2796,
+          305.0604,
+          3.4491
+        ],
+        [
+          121.1238,
+          304.8614,
+          3.4491
+        ],
+        [
+          120.9754,
+          304.6568,
+          3.4491
+        ],
+        [
+          120.8345,
+          304.4469,
+          3.4491
+        ],
+        [
+          120.7013,
+          304.232,
+          3.4491
+        ],
+        [
+          120.5762,
+          304.0125,
+          3.4491
+        ],
+        [
+          120.4591,
+          303.7884,
+          3.4491
+        ],
+        [
+          120.3502,
+          303.5603,
+          3.4491
+        ],
+        [
+          120.2498,
+          303.3283,
+          3.4491
+        ],
+        [
+          120.1579,
+          303.0928,
+          3.4491
+        ],
+        [
+          120.0747,
+          302.8541,
+          3.4491
+        ],
+        [
+          120.0003,
+          302.6126,
+          3.4491
+        ],
+        [
+          119.9347,
+          302.3685,
+          3.4491
+        ],
+        [
+          119.8781,
+          302.1221,
+          3.4491
+        ],
+        [
+          119.8305,
+          301.8739,
+          3.4491
+        ],
+        [
+          119.792,
+          301.624,
+          3.4491
+        ],
+        [
+          119.7627,
+          301.373,
+          3.4491
+        ],
+        [
+          119.7425,
+          301.121,
+          3.4491
+        ],
+        [
+          119.7316,
+          300.8685,
+          3.4491
+        ],
+        [
+          119.7299,
+          300.6157,
+          3.4491
+        ],
+        [
+          119.7374,
+          300.363,
+          3.4491
+        ],
+        [
+          119.7542,
+          300.1108,
+          3.4491
+        ],
+        [
+          119.7802,
+          299.8594,
+          3.4491
+        ],
+        [
+          119.8153,
+          299.609,
+          3.4491
+        ],
+        [
+          119.8595,
+          299.3602,
+          3.4491
+        ],
+        [
+          119.9128,
+          299.1131,
+          3.4491
+        ],
+        [
+          119.9751,
+          298.8681,
+          3.4491
+        ],
+        [
+          120.0463,
+          298.6256,
+          3.4491
+        ],
+        [
+          120.1263,
+          298.3858,
+          3.4491
+        ],
+        [
+          120.215,
+          298.1491,
+          3.4491
+        ],
+        [
+          120.3123,
+          297.9158,
+          3.4491
+        ],
+        [
+          120.4181,
+          297.6862,
+          3.4491
+        ],
+        [
+          120.5321,
+          297.4606,
+          3.4491
+        ],
+        [
+          120.6544,
+          297.2394,
+          3.4491
+        ],
+        [
+          120.7846,
+          297.0227,
+          3.4491
+        ],
+        [
+          120.9227,
+          296.811,
+          3.4491
+        ],
+        [
+          121.0683,
+          296.6044,
+          3.4491
+        ],
+        [
+          121.2215,
+          296.4033,
+          3.4491
+        ],
+        [
+          121.3819,
+          296.2079,
+          3.4491
+        ],
+        [
+          121.5493,
+          296.0185,
+          3.4491
+        ],
+        [
+          121.7235,
+          295.8354,
+          3.4491
+        ],
+        [
+          121.9043,
+          295.6587,
+          3.4491
+        ],
+        [
+          122.0914,
+          295.4888,
+          3.4491
+        ],
+        [
+          122.2846,
+          295.3258,
+          3.4491
+        ],
+        [
+          122.4836,
+          295.17,
+          3.4491
+        ],
+        [
+          122.6882,
+          295.0215,
+          3.4491
+        ],
+        [
+          122.8981,
+          294.8806,
+          3.4491
+        ],
+        [
+          123.113,
+          294.7475,
+          3.4491
+        ],
+        [
+          123.3326,
+          294.6223,
+          3.4491
+        ],
+        [
+          123.5566,
+          294.5052,
+          3.4491
+        ],
+        [
+          123.7847,
+          294.3964,
+          3.4491
+        ],
+        [
+          124.0167,
+          294.296,
+          3.4491
+        ],
+        [
+          124.2522,
+          294.2041,
+          3.4491
+        ],
+        [
+          124.4909,
+          294.1209,
+          3.4491
+        ],
+        [
+          124.7324,
+          294.0464,
+          3.4491
+        ],
+        [
+          124.9766,
+          293.9808,
+          3.4491
+        ],
+        [
+          125.2229,
+          293.9242,
+          3.4491
+        ],
+        [
+          125.4712,
+          293.8766,
+          3.4491
+        ],
+        [
+          125.721,
+          293.8382,
+          3.4491
+        ],
+        [
+          125.9721,
+          293.8088,
+          3.4491
+        ],
+        [
+          126.224,
+          293.7887,
+          3.4491
+        ],
+        [
+          126.4766,
+          293.7777,
+          3.4491
+        ],
+        [
+          126.7293,
+          293.7761,
+          3.4491
+        ],
+        [
+          126.982,
+          293.7836,
+          3.4491
+        ],
+        [
+          127.2342,
+          293.8003,
+          3.4491
+        ],
+        [
+          127.4857,
+          293.8263,
+          3.4491
+        ]
+      ],
+      "stops": [
+        {
+          "label": "Crown Quay",
+          "index": 98
+        },
+        {
+          "label": "East Arcade",
+          "index": 178
+        },
+        {
+          "label": "Winter Garden",
+          "index": 434
+        },
+        {
+          "label": "Parliament",
+          "index": 564
+        }
+      ],
+      "starts": [
+        0,
+        2,
+        3
+      ],
+      "fleet": [
+        "/Game/Art/Modular/WinterGarden/SM_wg01_tram.SM_wg01_tram",
+        "/Game/Art/Modular/WinterGarden/SM_wg01_scarlet.SM_wg01_scarlet",
+        "/Game/Art/Modular/WinterGarden/SM_wg01_tram.SM_wg01_tram"
+      ],
+      "tire": "/Game/Art/Modular/WinterGarden/SM_wg01_wheel.SM_wg01_wheel",
+      "step": "/Game/Art/Modular/WinterGarden/SM_wg01_step.SM_wg01_step",
+      "door": "/Game/Art/Modular/WinterGarden/SM_wg01_leaf.SM_wg01_leaf"
+    }
+  }
+}

@@ -1,0 +1,1599 @@
+{
+  "schema": "starling_post_v1",
+  "port": 0,
+  "origin": [
+    430.39,
+    59.408,
+    -8.64
+  ],
+  "yaw": 0.0,
+  "host": "orbit_highport",
+  "host_sha1": "caba5ad0a532a19c77adf5dda15ae54441e3e68c",
+  "required": [
+    "/Game/Art/Modular/StarlingPost/SM_sp01_transfer",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_transfer_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_lantern",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_lantern_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_orbit",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_orbit_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_quay",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_quay_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_skylark",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_skylark_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_gate",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_gate_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_office",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_deck",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_press",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_press_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_loft",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_loft_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_planet",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_mural",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_blue",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_red",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_shade",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_gear",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_clock",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_hour"
+  ],
+  "bay": {
+    "od01_transfer": {
+      "source": "/Game/Art/Modular/OrbitalDecks/SM_od01_transfer.SM_od01_transfer",
+      "target": "/Game/Art/Modular/StarlingPost/SM_sp01_transfer.SM_sp01_transfer",
+      "kind": "sp01_transfer",
+      "instance": [
+        434.0,
+        71.25,
+        -8.64,
+        0.0
+      ]
+    },
+    "od01_transfer_glass": {
+      "source": "/Game/Art/Modular/OrbitalDecks/SM_od01_transfer_glass.SM_od01_transfer_glass",
+      "target": "/Game/Art/Modular/StarlingPost/SM_sp01_transfer_glass.SM_sp01_transfer_glass",
+      "kind": "sp01_transfer_glass",
+      "instance": [
+        434.0,
+        71.25,
+        -8.64,
+        0.0
+      ]
+    }
+  },
+  "blocks": [
+    "/Game/Art/Modular/StarlingPost/SM_sp01_orbit.SM_sp01_orbit",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_orbit_glass.SM_sp01_orbit_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_press.SM_sp01_press",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_press_glass.SM_sp01_press_glass",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_office.SM_sp01_office",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_deck.SM_sp01_deck",
+    "/Game/Art/Modular/StarlingPost/SM_sp01_planet.SM_sp01_planet",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_designer_accent_armchair_1m.SM_mkhs_designer_accent_armchair_1m"
+  ],
+  "block_part_ids": [
+    "sp01_orbit",
+    "sp01_orbit_glass",
+    "sp01_press",
+    "sp01_press_glass",
+    "sp01_office",
+    "sp01_deck",
+    "sp01_planet",
+    "mkhs_curved_velvet_lounge_sofa_4m",
+    "mkhs_designer_accent_armchair_1m"
+  ],
+  "instances": [
+    [
+      0,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      1,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      2,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      3,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      4,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      5,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      6,
+      1,
+      430.39,
+      59.408,
+      -8.64,
+      0.0
+    ],
+    [
+      7,
+      1,
+      435.807,
+      42.921,
+      -8.64,
+      0.0
+    ],
+    [
+      8,
+      1,
+      438.067,
+      38.818,
+      -8.64,
+      -119.0
+    ],
+    [
+      8,
+      1,
+      432.5,
+      38.89,
+      -8.64,
+      112.0
+    ],
+    [
+      8,
+      1,
+      419.323,
+      35.0,
+      -8.64,
+      -152.0
+    ],
+    [
+      8,
+      1,
+      413.483,
+      35.277,
+      -8.64,
+      151.0
+    ],
+    [
+      8,
+      1,
+      420.099,
+      41.382,
+      -8.64,
+      -97.0
+    ],
+    [
+      8,
+      1,
+      412.763,
+      50.746,
+      -8.64,
+      78.0
+    ],
+    [
+      8,
+      1,
+      436.252,
+      55.69,
+      -8.64,
+      6.0
+    ]
+  ],
+  "player_spots": {
+    "starling_arrival": {
+      "id": "starling_arrival",
+      "point": [
+        421.434,
+        71.552,
+        -8.64
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "starling_door": {
+      "id": "starling_door",
+      "point": [
+        430.39,
+        59.408,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "starling_counter": {
+      "id": "starling_counter",
+      "point": [
+        433.846,
+        48.976,
+        -8.64
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "starling_postmarks": {
+      "id": "starling_postmarks",
+      "point": [
+        426.77,
+        52.677,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "starling_archive": {
+      "id": "starling_archive",
+      "point": [
+        417.513,
+        51.782,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "starling_gate": {
+      "id": "starling_gate",
+      "point": [
+        425.02,
+        35.828,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "starling_sky": {
+      "id": "starling_sky",
+      "point": [
+        415.83,
+        41.546,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "starling_ferry": {
+      "id": "starling_ferry",
+      "point": [
+        430.369,
+        55.277,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "npc_spots": [
+    {
+      "id": "starling_postal_agent",
+      "point": [
+        435.916,
+        48.976,
+        -8.64
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "role": "trader",
+      "pose": "serve_side"
+    },
+    {
+      "id": "starling_printer",
+      "point": [
+        417.513,
+        54.11,
+        -8.64
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "role": "merchant",
+      "pose": "serve_side"
+    },
+    {
+      "id": "starling_observer",
+      "point": [
+        413.513,
+        43.854,
+        -8.64
+      ],
+      "facing": [
+        0.9271838546,
+        -0.3746065934,
+        0.0
+      ],
+      "role": "worker",
+      "pose": "stand",
+      "social": true
+    },
+    {
+      "id": "starling_regular",
+      "point": [
+        415.164,
+        43.265,
+        -8.64
+      ],
+      "facing": [
+        -0.8829475929,
+        0.4694715628,
+        0.0
+      ],
+      "role": "pilot",
+      "pose": "stand",
+      "social": true
+    },
+    {
+      "id": "starling_sorter",
+      "point": [
+        435.532,
+        45.084,
+        -8.64
+      ],
+      "facing": [
+        -0.6691306064,
+        0.7431448255,
+        0.0
+      ],
+      "role": "engineer",
+      "pose": "stand"
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "starling_entry_00",
+      "closed": false,
+      "points": [
+        [
+          421.434,
+          71.552,
+          -8.64
+        ],
+        [
+          430.39,
+          71.25,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_entry_01",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          71.25,
+          -8.64
+        ],
+        [
+          430.39,
+          61.239,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_entry_02",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          61.239,
+          -8.64
+        ],
+        [
+          430.39,
+          57.959,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_post_00",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          57.959,
+          -8.64
+        ],
+        [
+          430.39,
+          52.677,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_post_01",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          52.677,
+          -8.64
+        ],
+        [
+          430.39,
+          48.976,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_post_02",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          48.976,
+          -8.64
+        ],
+        [
+          433.846,
+          48.976,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_ship_00",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          48.976,
+          -8.64
+        ],
+        [
+          425.02,
+          43.238,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_ship_01",
+      "closed": false,
+      "points": [
+        [
+          425.02,
+          43.238,
+          -8.64
+        ],
+        [
+          425.02,
+          35.828,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_cover_00",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          52.677,
+          -8.64
+        ],
+        [
+          426.77,
+          52.677,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_workshop_00",
+      "closed": false,
+      "points": [
+        [
+          426.77,
+          52.677,
+          -8.64
+        ],
+        [
+          426.77,
+          54.072,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_workshop_01",
+      "closed": false,
+      "points": [
+        [
+          426.77,
+          54.072,
+          -8.64
+        ],
+        [
+          424.341,
+          54.072,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_workshop_02",
+      "closed": false,
+      "points": [
+        [
+          424.341,
+          54.072,
+          -8.64
+        ],
+        [
+          422.619,
+          51.782,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_workshop_03",
+      "closed": false,
+      "points": [
+        [
+          422.619,
+          51.782,
+          -8.64
+        ],
+        [
+          417.513,
+          51.782,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_workshop_04",
+      "closed": false,
+      "points": [
+        [
+          417.513,
+          51.782,
+          -8.64
+        ],
+        [
+          417.513,
+          50.998,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_00",
+      "closed": false,
+      "points": [
+        [
+          417.513,
+          50.998,
+          -8.64
+        ],
+        [
+          417.513,
+          46.745,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_01",
+      "closed": false,
+      "points": [
+        [
+          417.513,
+          46.745,
+          -8.64
+        ],
+        [
+          416.274,
+          44.522,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_02",
+      "closed": false,
+      "points": [
+        [
+          416.274,
+          44.522,
+          -8.64
+        ],
+        [
+          415.83,
+          41.546,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_03",
+      "closed": false,
+      "points": [
+        [
+          415.83,
+          41.546,
+          -8.64
+        ],
+        [
+          417.291,
+          38.356,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_04",
+      "closed": false,
+      "points": [
+        [
+          417.291,
+          38.356,
+          -8.64
+        ],
+        [
+          422.251,
+          38.356,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_overlook_05",
+      "closed": false,
+      "points": [
+        [
+          422.251,
+          38.356,
+          -8.64
+        ],
+        [
+          425.02,
+          35.828,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_wait_00",
+      "closed": false,
+      "points": [
+        [
+          433.846,
+          48.976,
+          -8.64
+        ],
+        [
+          431.463,
+          46.675,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_wait_01",
+      "closed": false,
+      "points": [
+        [
+          431.463,
+          46.675,
+          -8.64
+        ],
+        [
+          430.173,
+          44.987,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_wait_02",
+      "closed": false,
+      "points": [
+        [
+          430.173,
+          44.987,
+          -8.64
+        ],
+        [
+          430.368,
+          42.675,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_wait_03",
+      "closed": false,
+      "points": [
+        [
+          430.368,
+          42.675,
+          -8.64
+        ],
+        [
+          430.281,
+          37.785,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_wait_04",
+      "closed": false,
+      "points": [
+        [
+          430.281,
+          37.785,
+          -8.64
+        ],
+        [
+          425.02,
+          35.828,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_stamp_00",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          48.976,
+          -8.64
+        ],
+        [
+          429.923,
+          46.75,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_stamp_01",
+      "closed": false,
+      "points": [
+        [
+          429.923,
+          46.75,
+          -8.64
+        ],
+        [
+          423.903,
+          46.564,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_stamp_02",
+      "closed": false,
+      "points": [
+        [
+          423.903,
+          46.564,
+          -8.64
+        ],
+        [
+          421.669,
+          44.276,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_stamp_03",
+      "closed": false,
+      "points": [
+        [
+          421.669,
+          44.276,
+          -8.64
+        ],
+        [
+          425.02,
+          43.238,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_berth_00",
+      "closed": false,
+      "points": [
+        [
+          430.39,
+          71.25,
+          -8.64
+        ],
+        [
+          442.228,
+          71.25,
+          -8.64
+        ]
+      ]
+    },
+    {
+      "name": "starling_berth_01",
+      "closed": false,
+      "points": [
+        [
+          442.228,
+          71.25,
+          -8.64
+        ],
+        [
+          447.636,
+          71.25,
+          -8.64
+        ]
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "name": "starling_counter",
+      "point": [
+        434.172,
+        49.04,
+        -5.882
+      ],
+      "colour": [
+        1.0,
+        0.873,
+        0.746
+      ],
+      "lumens_suggested": 2639,
+      "radius_m": 3.73,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.28800839,
+            0.0,
+            -0.95762789
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 3.04,
+          "height_m": 0.157,
+          "lumens": 4160,
+          "reach_m": 3.99,
+          "shadow": true,
+          "point": [
+            434.738,
+            48.976,
+            -5.778
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_slots",
+      "point": [
+        436.933,
+        48.736,
+        -5.301
+      ],
+      "colour": [
+        1.0,
+        0.789,
+        0.623
+      ],
+      "lumens_suggested": 1841,
+      "radius_m": 3.46,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.16453942,
+            0.0,
+            -0.98637051
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 1.781,
+          "height_m": 0.148,
+          "lumens": 965,
+          "reach_m": 2.332,
+          "shadow": false,
+          "point": [
+            438.085,
+            47.025,
+            -5.951
+          ]
+        },
+        {
+          "aim": [
+            0.16453942,
+            0.0,
+            -0.98637051
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 1.781,
+          "height_m": 0.148,
+          "lumens": 965,
+          "reach_m": 2.332,
+          "shadow": false,
+          "point": [
+            438.085,
+            48.976,
+            -5.951
+          ]
+        },
+        {
+          "aim": [
+            0.16453942,
+            0.0,
+            -0.98637051
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 1.781,
+          "height_m": 0.148,
+          "lumens": 965,
+          "reach_m": 2.332,
+          "shadow": false,
+          "point": [
+            438.085,
+            50.927,
+            -5.951
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_canopy",
+      "point": [
+        435.701,
+        43.494,
+        -3.74
+      ],
+      "colour": [
+        0.736,
+        0.874,
+        1.0
+      ],
+      "lumens_suggested": 7473,
+      "radius_m": 6.71,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 10400,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            55.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 10400,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            51.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 10400,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            47.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            43.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            39.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            434.235,
+            35.408,
+            -3.149
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_cover",
+      "point": [
+        427.017,
+        52.736,
+        -5.974
+      ],
+      "colour": [
+        1.0,
+        0.873,
+        0.746
+      ],
+      "lumens_suggested": 1384,
+      "radius_m": 3.386,
+      "source_radius_m": 0.318
+    },
+    {
+      "name": "starling_entrance",
+      "point": [
+        431.01,
+        56.871,
+        -4.748
+      ],
+      "colour": [
+        0.736,
+        0.874,
+        1.0
+      ],
+      "lumens_suggested": 3228,
+      "radius_m": 5.67,
+      "source_radius_m": 0.318
+    },
+    {
+      "name": "starling_lounge",
+      "point": [
+        435.201,
+        40.627,
+        -5.649
+      ],
+      "colour": [
+        1.0,
+        0.789,
+        0.623
+      ],
+      "lumens_suggested": 2627,
+      "radius_m": 4.11,
+      "source_radius_m": 0.318
+    },
+    {
+      "name": "starling_front",
+      "point": [
+        425.02,
+        34.862,
+        -5.369
+      ],
+      "colour": [
+        0.736,
+        0.874,
+        1.0
+      ],
+      "lumens_suggested": 3213,
+      "radius_m": 5.35,
+      "source_radius_m": 0.318
+    },
+    {
+      "name": "starling_hall",
+      "point": [
+        425.02,
+        45.687,
+        -3.874
+      ],
+      "colour": [
+        1.0,
+        0.873,
+        0.746
+      ],
+      "lumens_suggested": 8497,
+      "radius_m": 8.46,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            421.283,
+            53.408,
+            -3.394
+          ]
+        },
+        {
+          "aim": [
+            0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            421.283,
+            45.408,
+            -3.394
+          ]
+        },
+        {
+          "aim": [
+            0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            421.283,
+            37.408,
+            -3.394
+          ]
+        },
+        {
+          "aim": [
+            -0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            428.757,
+            53.408,
+            -3.394
+          ]
+        },
+        {
+          "aim": [
+            -0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            428.757,
+            45.408,
+            -3.394
+          ]
+        },
+        {
+          "aim": [
+            -0.43953765,
+            0.0,
+            -0.89822417
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 4.12,
+          "height_m": 0.257,
+          "lumens": 10300,
+          "reach_m": 7.73,
+          "shadow": false,
+          "point": [
+            428.757,
+            37.408,
+            -3.394
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_room",
+      "point": [
+        417.513,
+        52.392,
+        -5.312
+      ],
+      "colour": [
+        1.0,
+        0.873,
+        0.746
+      ],
+      "lumens_suggested": 3892,
+      "radius_m": 4.85,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 6.76,
+          "height_m": 0.211,
+          "lumens": 6700,
+          "reach_m": 4.947,
+          "shadow": true,
+          "point": [
+            416.466,
+            52.439,
+            -5.182
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 6.76,
+          "height_m": 0.211,
+          "lumens": 4980,
+          "reach_m": 4.947,
+          "shadow": false,
+          "point": [
+            420.687,
+            52.439,
+            -5.182
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_gallery",
+      "point": [
+        413.596,
+        51.279,
+        -5.691
+      ],
+      "colour": [
+        1.0,
+        0.789,
+        0.623
+      ],
+      "lumens_suggested": 2272,
+      "radius_m": 4.73,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "width_m": 6.76,
+          "height_m": 0.211,
+          "lumens": 4980,
+          "reach_m": 4.947,
+          "shadow": false,
+          "point": [
+            412.245,
+            52.439,
+            -5.182
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_well",
+      "point": [
+        415.458,
+        42.246,
+        -5.213
+      ],
+      "colour": [
+        0.736,
+        0.874,
+        1.0
+      ],
+      "lumens_suggested": 4811,
+      "radius_m": 6.051,
+      "source_radius_m": 0.318,
+      "panels": [
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624000000000002,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            415.805,
+            43.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624000000000002,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            415.805,
+            39.408,
+            -3.149
+          ]
+        },
+        {
+          "aim": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "width_m": 8.624000000000002,
+          "height_m": 0.157,
+          "lumens": 13100,
+          "reach_m": 7.625,
+          "shadow": false,
+          "point": [
+            415.805,
+            35.408,
+            -3.149
+          ]
+        }
+      ]
+    },
+    {
+      "name": "starling_window",
+      "point": [
+        416.007,
+        36.245,
+        -5.67
+      ],
+      "colour": [
+        1.0,
+        0.789,
+        0.623
+      ],
+      "lumens_suggested": 2716,
+      "radius_m": 4.295,
+      "source_radius_m": 0.318
+    },
+    {
+      "name": "starling_bridge",
+      "point": [
+        427.317,
+        61.279,
+        -5.475
+      ],
+      "colour": [
+        1.0,
+        0.789,
+        0.623
+      ],
+      "lumens_suggested": 1937,
+      "radius_m": 4.67,
+      "source_radius_m": 0.318
+    }
+  ]
+}

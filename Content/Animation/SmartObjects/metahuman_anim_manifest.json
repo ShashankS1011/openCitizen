@@ -1,0 +1,1248 @@
+{
+  "schema": "spacegame_metahuman_anim_manifest_v1",
+  "version": "1.0.0",
+  "target_engine": "5.8.4",
+  "description": "Canonical Phase B MetaHuman + GASP Motion Matching + Motion Warping + Control Rig + RigLogic Facial Animation manifest for SpaceGame. Provides 1:1 animation recipes for every Smart-Object slot_kind in prop_interaction_registry.json, all 4 RigLogic facial mood presets, all 16 locomotion/prop-carry/combat overlays, Epic Fab GASP / MetaHuman import paths, and required UE 5.8.4 Linux plugin activations.",
+  "source_registry": "Content/Animation/SmartObjects/prop_interaction_registry.json",
+  "planet_up_coordinate_policy": {
+    "description": "Characters stand on spherical planets (Arden, Kharis) and banking V7 ships where local Up != world +Z. Trajectory history/prediction, Control Rig Foot-Lock traces (-ActorUp), and Motion Warping sync points are evaluated strictly in character-local tangent space and composed via full 3D FTransform.",
+    "trajectory_frame": "character_tangent_plane_local",
+    "foot_ik_trace_axis": "-ActorUp",
+    "foot_ik_trace_up_cm": 45.0,
+    "foot_ik_trace_down_cm": 60.0,
+    "straighten_spine_disabled_for_metahumans": true,
+    "legacy_sit_astride_retired_for_smart_objects": true
+  },
+  "skeleton_and_retarget_pipeline": {
+    "source_gasp_skeleton": "/Game/Animation/GASP/Characters/UEFN_Mannequin/Meshes/SK_UEFN_Mannequin.SK_UEFN_Mannequin",
+    "legacy_mannequin_skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin",
+    "target_metahuman_body_skeleton": "/Game/MetaHumans/Common/Female/Tall/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "target_metahuman_face_skeleton": "/Game/MetaHumans/Common/Face/Face_Archetype_Skeleton.Face_Archetype_Skeleton",
+    "metahuman_cast_manifest": "Content/MetaHumans/cast.json",
+    "metahuman_assembled_root": "/Game/MetaHumans",
+    "ik_rig_source_gasp": "/Game/Animation/Retargeting/IKR_GASP_UEFN_Mannequin",
+    "ik_rig_source_manny": "/Game/Animation/Retargeting/IKR_Space_Mannequin",
+    "ik_rig_target_metahuman": "/Game/Animation/Retargeting/IKR_Space_MetaHuman_Body",
+    "ik_retargeter_gasp_to_metahuman": "/Game/Animation/Retargeting/RTG_GASP_To_MetaHuman",
+    "ik_retargeter_manny_to_metahuman": "/Game/Animation/Retargeting/RTG_Mannequin_To_MetaHuman",
+    "control_rig_fbik": "/Game/Animation/ControlRig/CR_SpaceMetaHuman_FBIK",
+    "body_anim_bp": "/Game/Animation/Blueprints/ABP_SpaceMetaHuman_Body",
+    "face_anim_bp": "/Game/Animation/Blueprints/ABP_SpaceMetaHuman_Face",
+    "face_anim_bp_near_lod_m": 18.0,
+    "crowd_uro_mid_lod_m": 45.0,
+    "layered_blend_upper_body_bone": "spine_02",
+    "translation_retargeting_policy": {
+      "root": "Animation",
+      "pelvis": "AnimationScaled",
+      "other_bones": "Skeleton"
+    },
+    "epic_fab_import_roots": {
+      "gasp_project_root": "/Game/Animation/GASP",
+      "gasp_raw_mocap": "/Game/Animation/GASP/RawClips",
+      "gasp_retargeted_metahuman": "/Game/Animation/MetaHuman/Locomotion",
+      "gasp_motion_matching": "/Game/Animation/GASP/MotionMatching",
+      "gasp_databases": "/Game/Animation/GASP/Databases",
+      "gasp_choosers": "/Game/Animation/GASP/Choosers",
+      "smart_object_contextual_anims": "/Game/Animation/Contextual",
+      "smart_object_montages": "/Game/Animation/Montages/SmartObjects",
+      "combat_retargeted_metahuman": "/Game/Animation/MetaHuman/Combat",
+      "facial_mood_poses": "/Game/Animation/MetaHuman/FacialMoods"
+    }
+  },
+  "uproject_plugins": {
+    "currently_enabled_in_uproject": [
+      "ProceduralMeshComponent",
+      "PythonScriptPlugin",
+      "EditorScriptingUtilities",
+      "ProceduralVegetationEditor",
+      "Fab",
+      "MetaHumanCharacter",
+      "MetaHumanCrowdContent",
+      "HairStrands",
+      "ChaosClothAsset",
+      "ChaosOutfitAsset",
+      "PoseSearch",
+      "MotionTrajectory",
+      "MotionWarping",
+      "Chooser",
+      "IKRig",
+      "ControlRig",
+      "RigLogic",
+      "MetaHumanCoreTech",
+      "ContextualAnimation",
+      "SmartObjects",
+      "StateTree",
+      "GameplayStateTree"
+    ],
+    "required_for_phase_b_linux_ue58": [
+      {
+        "name": "PoseSearch",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client", "Server"],
+        "purpose": "UE 5.8 Motion Matching runtime (UPoseSearchSchema, UPoseSearchDatabase, FAnimNode_MotionMatching).",
+        "build_cs_module": "PoseSearch"
+      },
+      {
+        "name": "MotionTrajectory",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "Character trajectory history and future prediction samples fed into PoseSearch (evaluated in planet-up tangent space).",
+        "build_cs_module": "MotionTrajectory"
+      },
+      {
+        "name": "MotionWarping",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "UMotionWarpingComponent for exact root-motion alignment to Smart-Object entry/seat/hand sync points.",
+        "build_cs_module": "MotionWarping"
+      },
+      {
+        "name": "Chooser",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "UChooserTable dynamic selection of PoseSearch Databases and contextual overlays by Gait, Stance, CarryMode, and Mood.",
+        "build_cs_module": "Chooser"
+      },
+      {
+        "name": "IKRig",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "UIKRigDefinition & UIKRetargeter for offline batch retargeting of GASP/Manny clips onto metahuman_base_skel.",
+        "build_cs_module": "IKRig"
+      },
+      {
+        "name": "ControlRig",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "CR_SpaceMetaHuman_FBIK Full-Body Foot-Lock IK, stair/catwalk adaptation (-ActorUp), and Hand Contact IK.",
+        "build_cs_module": "ControlRig"
+      },
+      {
+        "name": "RigLogic",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "Runtime MetaHuman DNA RigLogic facial expression solver for Neutral/Cheerful/Defensive/Angry curves (< 18 m LOD).",
+        "build_cs_module": "RigLogicModule"
+      },
+      {
+        "name": "MetaHumanCoreTech",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "Runtime MetaHuman core skeletal/rig utilities companion to MetaHumanCharacter Editor plugin.",
+        "build_cs_module": "MetaHumanCoreTech"
+      },
+      {
+        "name": "ContextualAnimation",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "UContextualAnimSceneAsset Enter -> Loop/Sub-Action -> Exit multi-track sync for props and paired conversations.",
+        "build_cs_module": "ContextualAnimation"
+      },
+      {
+        "name": "SmartObjects",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client"],
+        "purpose": "Optional UE 5.8 SmartObjects interop alongside zero-actor FSpaceSmartObjectRegistry.",
+        "build_cs_module": "SmartObjectsModule"
+      },
+      {
+        "name": "StateTree",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client", "Server"],
+        "purpose": "Vertical Slice 2 circadian daily schedule execution for Port Meridian, Mos Karran, and outpost civilians.",
+        "build_cs_module": "StateTreeModule"
+      },
+      {
+        "name": "GameplayStateTree",
+        "enabled": true,
+        "target_allow_list": ["Editor", "Game", "Client", "Server"],
+        "purpose": "AIController StateTree component integration bridging SpaceNpcLife errands to Smart Objects.",
+        "build_cs_module": "GameplayStateTreeModule"
+      }
+    ],
+    "optional_phase_b_crowd_plugins": [
+      "MassEntity",
+      "MassCrowd",
+      "MassAI",
+      "MetaHumanCrowd"
+    ]
+  },
+  "allowed_hand_ik_modes": [
+    "Left",
+    "Right",
+    "TwoHand",
+    "DrinkGlass",
+    "EatUtensil",
+    "KeypadPress",
+    "HotasStick",
+    "None"
+  ],
+  "conversation_mood_presets": {
+    "Neutral": {
+      "mood": "Neutral",
+      "cpp_enum": "ESpaceNpcMood::Neutral",
+      "facial_pose_asset": "/Game/Animation/MetaHuman/FacialMoods/PA_MH_Mood_Neutral",
+      "upper_body_gesture_montages": [
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Neutral_OpenPalms",
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Neutral_ListenNod"
+      ],
+      "summary_curves": {
+        "mouth_smile": 0.10,
+        "mouth_frown": 0.00,
+        "brow_raise": 0.05,
+        "brow_furrow": 0.04,
+        "eye_squint": 0.06,
+        "jaw_clench": 0.08,
+        "arm_cross_weight": 0.00,
+        "gesture_energy": 0.45
+      },
+      "posture_targets": {
+        "head_tilt_deg": 0.0,
+        "spine_lean_deg": 1.0,
+        "blink_rate_scale": 1.00
+      },
+      "riglogic_curves": {
+        "CTRL_expressions_mouthCornerPullL": 0.10,
+        "CTRL_expressions_mouthCornerPullR": 0.10,
+        "CTRL_expressions_mouthCornerDepressL": 0.00,
+        "CTRL_expressions_mouthCornerDepressR": 0.00,
+        "CTRL_expressions_browRaiseInL": 0.05,
+        "CTRL_expressions_browRaiseInR": 0.05,
+        "CTRL_expressions_browDownL": 0.04,
+        "CTRL_expressions_browDownR": 0.04,
+        "CTRL_expressions_eyeCheekRaiseL": 0.06,
+        "CTRL_expressions_eyeCheekRaiseR": 0.06,
+        "CTRL_expressions_mouthPressU": 0.08,
+        "CTRL_expressions_eyeSquintInnerL": 0.05,
+        "CTRL_expressions_eyeSquintInnerR": 0.05
+      }
+    },
+    "Cheerful": {
+      "mood": "Cheerful",
+      "cpp_enum": "ESpaceNpcMood::Cheerful",
+      "facial_pose_asset": "/Game/Animation/MetaHuman/FacialMoods/PA_MH_Mood_Cheerful",
+      "upper_body_gesture_montages": [
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Cheerful_Flourish",
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Cheerful_LaughNod"
+      ],
+      "summary_curves": {
+        "mouth_smile": 0.72,
+        "mouth_frown": 0.00,
+        "brow_raise": 0.34,
+        "brow_furrow": 0.00,
+        "eye_squint": 0.42,
+        "jaw_clench": 0.05,
+        "arm_cross_weight": 0.00,
+        "gesture_energy": 0.82
+      },
+      "posture_targets": {
+        "head_tilt_deg": 5.5,
+        "spine_lean_deg": 4.5,
+        "blink_rate_scale": 1.05
+      },
+      "riglogic_curves": {
+        "CTRL_expressions_mouthCornerPullL": 0.72,
+        "CTRL_expressions_mouthCornerPullR": 0.72,
+        "CTRL_expressions_mouthCornerDepressL": 0.00,
+        "CTRL_expressions_mouthCornerDepressR": 0.00,
+        "CTRL_expressions_browRaiseInL": 0.34,
+        "CTRL_expressions_browRaiseInR": 0.34,
+        "CTRL_expressions_browDownL": 0.00,
+        "CTRL_expressions_browDownR": 0.00,
+        "CTRL_expressions_eyeCheekRaiseL": 0.42,
+        "CTRL_expressions_eyeCheekRaiseR": 0.42,
+        "CTRL_expressions_mouthPressU": 0.05,
+        "CTRL_expressions_eyeSquintInnerL": 0.36,
+        "CTRL_expressions_eyeSquintInnerR": 0.36
+      }
+    },
+    "Defensive": {
+      "mood": "Defensive",
+      "cpp_enum": "ESpaceNpcMood::Defensive",
+      "facial_pose_asset": "/Game/Animation/MetaHuman/FacialMoods/PA_MH_Mood_Defensive",
+      "upper_body_gesture_montages": [
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Defensive_CrossArms",
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Defensive_PalmsWard"
+      ],
+      "summary_curves": {
+        "mouth_smile": 0.00,
+        "mouth_frown": 0.32,
+        "brow_raise": 0.14,
+        "brow_furrow": 0.48,
+        "eye_squint": 0.24,
+        "jaw_clench": 0.44,
+        "arm_cross_weight": 0.85,
+        "gesture_energy": 0.22
+      },
+      "posture_targets": {
+        "head_tilt_deg": -4.0,
+        "spine_lean_deg": -6.0,
+        "blink_rate_scale": 1.35
+      },
+      "riglogic_curves": {
+        "CTRL_expressions_mouthCornerPullL": 0.00,
+        "CTRL_expressions_mouthCornerPullR": 0.00,
+        "CTRL_expressions_mouthCornerDepressL": 0.32,
+        "CTRL_expressions_mouthCornerDepressR": 0.32,
+        "CTRL_expressions_browRaiseInL": 0.14,
+        "CTRL_expressions_browRaiseInR": 0.14,
+        "CTRL_expressions_browDownL": 0.48,
+        "CTRL_expressions_browDownR": 0.48,
+        "CTRL_expressions_eyeCheekRaiseL": 0.24,
+        "CTRL_expressions_eyeCheekRaiseR": 0.24,
+        "CTRL_expressions_mouthPressU": 0.44,
+        "CTRL_expressions_eyeSquintInnerL": 0.28,
+        "CTRL_expressions_eyeSquintInnerR": 0.28
+      }
+    },
+    "Angry": {
+      "mood": "Angry",
+      "cpp_enum": "ESpaceNpcMood::Angry",
+      "facial_pose_asset": "/Game/Animation/MetaHuman/FacialMoods/PA_MH_Mood_Angry",
+      "upper_body_gesture_montages": [
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Angry_PointFinger",
+        "/Game/Animation/Montages/SmartObjects/AM_Talk_Angry_TenseLean"
+      ],
+      "summary_curves": {
+        "mouth_smile": 0.00,
+        "mouth_frown": 0.68,
+        "brow_raise": 0.00,
+        "brow_furrow": 0.88,
+        "eye_squint": 0.56,
+        "jaw_clench": 0.84,
+        "arm_cross_weight": 0.15,
+        "gesture_energy": 0.92
+      },
+      "posture_targets": {
+        "head_tilt_deg": -2.5,
+        "spine_lean_deg": 7.5,
+        "blink_rate_scale": 0.72
+      },
+      "riglogic_curves": {
+        "CTRL_expressions_mouthCornerPullL": 0.00,
+        "CTRL_expressions_mouthCornerPullR": 0.00,
+        "CTRL_expressions_mouthCornerDepressL": 0.68,
+        "CTRL_expressions_mouthCornerDepressR": 0.68,
+        "CTRL_expressions_browRaiseInL": 0.00,
+        "CTRL_expressions_browRaiseInR": 0.00,
+        "CTRL_expressions_browDownL": 0.88,
+        "CTRL_expressions_browDownR": 0.88,
+        "CTRL_expressions_eyeCheekRaiseL": 0.56,
+        "CTRL_expressions_eyeCheekRaiseR": 0.56,
+        "CTRL_expressions_mouthPressU": 0.84,
+        "CTRL_expressions_eyeSquintInnerL": 0.62,
+        "CTRL_expressions_eyeSquintInnerR": 0.62
+      }
+    }
+  },
+  "slot_kind_recipes": {
+    "sit_office_chair": {
+      "slot_kind": "sit_office_chair",
+      "prop_families": ["office_chair", "workstation_desk", "dining_table", "conference_table"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+        "/Game/Animation/Contextual/CA_Sit_DiningChair"
+      ],
+      "entry_warp_sync_point": "Warp_OfficeChair_Entry",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_OfficeChair",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_OfficeChair_TypeDesk",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_OfficeChair_ReadDatapad",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_OfficeChair_TalkSeated"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_OfficeChair",
+      "upper_body_overlay": "SeatedEngineeringSecondary",
+      "hand_ik_mode": "KeypadPress",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "DeskTerminalOrPartner",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_datapad", "prop_coffee_cup", "prop_noodle_bowl"]
+    },
+    "sit_diner_booth": {
+      "slot_kind": "sit_diner_booth",
+      "prop_families": ["diner_booth"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn"
+      ],
+      "entry_warp_sync_point": "Warp_Booth_SlideIn",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_BoothSlide",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Booth_IdleRelaxed",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Booth_EatBowl",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Booth_DrinkMug",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Booth_TalkPartner"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_BoothSlide",
+      "upper_body_overlay": "SeatedDinerEat",
+      "hand_ik_mode": "EatUtensil",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "PartnerOrTable",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_noodle_bowl", "prop_tin_mug", "prop_datapad"]
+    },
+    "sit_bar_stool_high": {
+      "slot_kind": "sit_bar_stool_high",
+      "prop_families": ["bar_counter"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_BarStool_High"
+      ],
+      "entry_warp_sync_point": "Warp_BarStool_Mount",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_BarStool",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_BarStool_LeanCounter",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_BarStool_SipDrink",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_BarStool_ChatBartender"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_BarStool",
+      "upper_body_overlay": "SeatedBarDrink",
+      "hand_ik_mode": "DrinkGlass",
+      "foot_lock_mode": "FootrestPin",
+      "look_at_target": "BartenderOrDrink",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_tin_mug", "prop_cocktail_glass", "prop_noodle_bowl"]
+    },
+    "sit_plaza_bench": {
+      "slot_kind": "sit_plaza_bench",
+      "prop_families": ["plaza_bench", "transit_bench"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_Bench"
+      ],
+      "entry_warp_sync_point": "Warp_PlazaBench_TurnSit",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_Bench",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bench_RelaxedLook",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bench_CheckDatapad",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bench_SipCoffee",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bench_ChatNeighbor"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_Bench",
+      "upper_body_overlay": "SeatedTransitIdle",
+      "hand_ik_mode": "DrinkGlass",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "CrowdOrPartner",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_coffee_cup", "prop_datapad", "prop_tin_mug"]
+    },
+    "sit_transit_bench": {
+      "slot_kind": "sit_transit_bench",
+      "prop_families": ["transit_vehicle"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_TransitBench"
+      ],
+      "entry_warp_sync_point": "Warp_TransitBench_Seat",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_TransitBench",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Transit_CommuterIdle",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Transit_ReadDatapad",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Transit_WindowGaze"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_TransitBench",
+      "upper_body_overlay": "SeatedTransitIdle",
+      "hand_ik_mode": "None",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "ForwardOrWindow",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_datapad"]
+    },
+    "sit_lounge_low": {
+      "slot_kind": "sit_lounge_low",
+      "prop_families": ["lounge_seating"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_LoungeLow"
+      ],
+      "entry_warp_sync_point": "Warp_LoungeLow_Settle",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_LoungeLow",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Lounge_ReclineDrink",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Lounge_TalkSocial",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Lounge_BrowseDatapad"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_LoungeLow",
+      "upper_body_overlay": "SeatedBarDrink",
+      "hand_ik_mode": "DrinkGlass",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "PartnerOrTable",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_cocktail_glass", "prop_datapad"]
+    },
+    "sit_floor_cushion": {
+      "slot_kind": "sit_floor_cushion",
+      "prop_families": ["floor_cushions"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_FloorCushion"
+      ],
+      "entry_warp_sync_point": "Warp_FloorCushion_Lower",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Sit_FloorCushion",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Cushion_CrossLeggedTea",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Cushion_EatBowl",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Cushion_TalkCircle"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Sit_FloorCushion",
+      "upper_body_overlay": "SeatedDinerEat",
+      "hand_ik_mode": "DrinkGlass",
+      "foot_lock_mode": "CrossLeggedRelaxed",
+      "look_at_target": "PartnerOrTable",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_spice_tea_cup", "prop_noodle_bowl"]
+    },
+    "lie_bunk_sleep": {
+      "slot_kind": "lie_bunk_sleep",
+      "prop_families": ["crew_bunk", "medbay_bed", "bunk_bed", "ship_bunk"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep"
+      ],
+      "entry_warp_sync_point": "Warp_Bunk_SideEdge",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Bunk_LieDown",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bunk_SleepSupine",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bunk_RestSide"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Bunk_SitUpStand",
+      "upper_body_overlay": null,
+      "hand_ik_mode": "None",
+      "foot_lock_mode": "SupineOff",
+      "look_at_target": "None",
+      "conversation_moods": ["Neutral"],
+      "held_prop_pool": []
+    },
+    "stand_vendor_counter": {
+      "slot_kind": "stand_vendor_counter",
+      "prop_families": ["bar_counter", "market_stall"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Bar_TendCounter",
+        "/Game/Animation/Contextual/CA_Vendor_HawkWares"
+      ],
+      "entry_warp_sync_point": "Warp_VendorCounter_Post",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Stand_VendorCounter",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bar_WipeCounter",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Bar_PourServe",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Vendor_PitchCustomer"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Stand_VendorCounter",
+      "upper_body_overlay": "HoldDrinkGlass",
+      "hand_ik_mode": "Right",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "CustomerOrPartner",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_tin_mug", "prop_serving_cloth"]
+    },
+    "stand_kiosk_browse": {
+      "slot_kind": "stand_kiosk_browse",
+      "prop_families": ["holo_kiosk", "vending_kiosk", "comm_booth", "ticket_kiosk", "market_stall", "console_panel"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Stand_KioskTouch"
+      ],
+      "entry_warp_sync_point": "Warp_Kiosk_ScreenStand",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Stand_Kiosk",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Kiosk_TapHolo",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Kiosk_InspectDisplay",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Kiosk_CheckDatapad"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Stand_Kiosk",
+      "upper_body_overlay": "OperateWallPanel",
+      "hand_ik_mode": "KeypadPress",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "ScreenOrConsole",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_datapad"]
+    },
+    "stand_console_operate": {
+      "slot_kind": "stand_console_operate",
+      "prop_families": ["console_panel", "kitchen_counter"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Stand_ConsoleOperate",
+        "/Game/Animation/Contextual/CA_Stand_KitchenPrep"
+      ],
+      "entry_warp_sync_point": "Warp_Console_Stand",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Stand_Console",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Console_TwoHandType",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Console_DiagReadout",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Kitchen_PrepCounter"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Stand_Console",
+      "upper_body_overlay": "OperateWallPanel",
+      "hand_ik_mode": "KeypadPress",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "ScreenOrConsole",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_datapad"]
+    },
+    "stand_workbench_repair": {
+      "slot_kind": "stand_workbench_repair",
+      "prop_families": ["workbench"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Workbench_Repair"
+      ],
+      "entry_warp_sync_point": "Warp_Workbench_Front",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Workbench_Repair",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Workbench_WrenchAdjust",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Workbench_InspectAssembly",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Workbench_CalibrateTool"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Workbench_Repair",
+      "upper_body_overlay": "OperateWallPanel",
+      "hand_ik_mode": "TwoHand",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "WorkbenchAssembly",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_wrench_tool", "prop_datapad"]
+    },
+    "stand_button_press": {
+      "slot_kind": "stand_button_press",
+      "prop_families": ["door_intercom", "elevator_cab", "ship_door_switch", "ship_elevator_panel"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Press_WallButton_R"
+      ],
+      "entry_warp_sync_point": "Warp_WallButton_Reach",
+      "entry_montage_slot": "UpperBody.InteractAction",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Action_PressWallButton_R",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Intercom_BriefHold",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_ElevatorPanel_Confirm"
+      ],
+      "exit_montage_slot": "UpperBody.InteractAction",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_PressWallButton_R",
+      "upper_body_overlay": "OperateWallPanel",
+      "hand_ik_mode": "Right",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "ButtonSocket",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": []
+    },
+    "stand_crate_pickup_drop": {
+      "slot_kind": "stand_crate_pickup_drop",
+      "prop_families": ["cargo_crate"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Crate_Pickup",
+        "/Game/Animation/Contextual/CA_Crate_Drop"
+      ],
+      "entry_warp_sync_point": "Warp_CargoCrate_Lift",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Crate_PickupTwoHand",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Crate_HoldStanding",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Crate_ShiftGrip"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Crate_DropTwoHand",
+      "upper_body_overlay": "CarryCargoCrateTwoHand",
+      "hand_ik_mode": "TwoHand",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "CrateHandles",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_cargo_crate_small"]
+    },
+    "stand_elevator_ride": {
+      "slot_kind": "stand_elevator_ride",
+      "prop_families": ["elevator_cab"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Stand_ElevatorWait"
+      ],
+      "entry_warp_sync_point": "Warp_ElevatorCab_Stand",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Elevator_TurnDoor",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Elevator_CalmWait",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Elevator_WatchIndicator"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Elevator_StepOut",
+      "upper_body_overlay": null,
+      "hand_ik_mode": "None",
+      "foot_lock_mode": "FullPlant",
+      "look_at_target": "DoorOrFloorIndicator",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": []
+    },
+    "sit_pilot_helm": {
+      "slot_kind": "sit_pilot_helm",
+      "prop_families": ["ship_pilot_seat", "ship_pilot", "ship_copilot"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_PilotHelm"
+      ],
+      "entry_warp_sync_point": "Warp_ShipHelm_SideEntry",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Ship_PilotHelm",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_PilotHotasIdle",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_PilotBankThrottle",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_CopilotSwitchboard"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Ship_PilotHelm",
+      "upper_body_overlay": "SeatedPilotPrimary",
+      "hand_ik_mode": "HotasStick",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "ForwardCanopyOrMFD",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": []
+    },
+    "sit_engineering_chair": {
+      "slot_kind": "sit_engineering_chair",
+      "prop_families": ["ship_engineering_seat", "ship_engineer"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_EngineeringStation"
+      ],
+      "entry_warp_sync_point": "Warp_ShipEng_ChairEntry",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Ship_EngineeringChair",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_EngPowerTrim",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_EngDiagConsole",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_EngCommsCheck"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Ship_EngineeringChair",
+      "upper_body_overlay": "SeatedEngineeringSecondary",
+      "hand_ik_mode": "KeypadPress",
+      "foot_lock_mode": "SeatedFloorPlant",
+      "look_at_target": "ScreenOrConsole",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": ["prop_datapad"]
+    },
+    "sit_turret_gunner": {
+      "slot_kind": "sit_turret_gunner",
+      "prop_families": ["ship_turret_seat"],
+      "contextual_anim_assets": [
+        "/Game/Animation/Contextual/CA_Sit_TurretGunner"
+      ],
+      "entry_warp_sync_point": "Warp_ShipTurret_HarnessEntry",
+      "entry_montage_slot": "FullBody.SmartObjectEntry",
+      "entry_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Enter_Ship_TurretChair",
+      "loop_pose_variants": [
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_TurretTrackDual",
+        "/Game/Animation/Montages/SmartObjects/AM_Loop_Ship_TurretFireBrace"
+      ],
+      "exit_montage_slot": "FullBody.SmartObjectExit",
+      "exit_montage_asset": "/Game/Animation/Montages/SmartObjects/AM_Exit_Ship_TurretChair",
+      "upper_body_overlay": "SeatedPilotPrimary",
+      "hand_ik_mode": "HotasStick",
+      "foot_lock_mode": "FootrestPin",
+      "look_at_target": "TurretReticle",
+      "conversation_moods": ["Neutral", "Cheerful", "Defensive", "Angry"],
+      "held_prop_pool": []
+    }
+  },
+  "prop_family_to_slot_kinds": {
+    "bar_counter": ["stand_vendor_counter", "sit_bar_stool_high"],
+    "diner_booth": ["sit_diner_booth"],
+    "plaza_bench": ["sit_plaza_bench"],
+    "transit_bench": ["sit_plaza_bench"],
+    "office_chair": ["sit_office_chair"],
+    "workstation_desk": ["sit_office_chair"],
+    "dining_table": ["sit_office_chair"],
+    "conference_table": ["sit_office_chair"],
+    "lounge_seating": ["sit_lounge_low"],
+    "workbench": ["stand_workbench_repair"],
+    "console_panel": ["stand_console_operate", "stand_kiosk_browse"],
+    "kitchen_counter": ["stand_console_operate"],
+    "market_stall": ["stand_vendor_counter", "stand_kiosk_browse"],
+    "holo_kiosk": ["stand_kiosk_browse"],
+    "vending_kiosk": ["stand_kiosk_browse"],
+    "comm_booth": ["stand_kiosk_browse"],
+    "ticket_kiosk": ["stand_kiosk_browse"],
+    "door_intercom": ["stand_button_press"],
+    "cargo_crate": ["stand_crate_pickup_drop"],
+    "floor_cushions": ["sit_floor_cushion"],
+    "transit_vehicle": ["sit_transit_bench"],
+    "elevator_cab": ["stand_elevator_ride", "stand_button_press"],
+    "crew_bunk": ["lie_bunk_sleep"],
+    "medbay_bed": ["lie_bunk_sleep"],
+    "bunk_bed": ["lie_bunk_sleep"],
+    "ship_pilot_seat": ["sit_pilot_helm"],
+    "ship_engineering_seat": ["sit_engineering_chair"],
+    "ship_turret_seat": ["sit_turret_gunner"]
+  },
+  "locomotion_and_combat_overlays": [
+    {
+      "overlay_id": "RelaxedWalk",
+      "category": "locomotion",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_WalkRelaxed",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "WalkRelaxed",
+        "stance": "Unarmed",
+        "carry_mode": "None",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.0,
+      "inertialization_sec": 0.22,
+      "hand_ik_mode": "None",
+      "target_speed_mps": [0.0, 1.45],
+      "gasp_clip_tags": [
+        "GASP.Unarmed.Idle",
+        "GASP.Unarmed.Walk.Relaxed",
+        "GASP.Starts.Walk",
+        "GASP.Stops.Walk",
+        "GASP.Pivots.Walk",
+        "GASP.TurnInPlace"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Locomotion/Walk/A_Walk_Relaxed_Fwd",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Walk_Relaxed_Loop"
+      ]
+    },
+    {
+      "overlay_id": "BriskWalk",
+      "category": "locomotion",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_WalkBrisk",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "WalkBrisk",
+        "stance": "Unarmed",
+        "carry_mode": "None",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.0,
+      "inertialization_sec": 0.20,
+      "hand_ik_mode": "None",
+      "target_speed_mps": [1.45, 2.15],
+      "gasp_clip_tags": [
+        "GASP.Unarmed.Walk.Brisk",
+        "GASP.Starts.WalkBrisk",
+        "GASP.Stops.WalkBrisk",
+        "GASP.Pivots.90_180",
+        "GASP.Stairs.UpDown"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Locomotion/Walk/A_Walk_Brisk_Fwd",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Walk_Brisk_Loop"
+      ]
+    },
+    {
+      "overlay_id": "Jog",
+      "category": "locomotion",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_JogSprint",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Jog",
+        "stance": "Unarmed",
+        "carry_mode": "None",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.0,
+      "inertialization_sec": 0.18,
+      "hand_ik_mode": "None",
+      "target_speed_mps": [2.15, 6.50],
+      "gasp_clip_tags": [
+        "GASP.Unarmed.Jog",
+        "GASP.Unarmed.Sprint",
+        "GASP.Starts.Jog",
+        "GASP.Stops.JogPlant",
+        "GASP.Pivots.Jog180",
+        "GASP.Stairs.Jog"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Locomotion/Jog/A_Jog_Fwd",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Jog_Loop"
+      ]
+    },
+    {
+      "overlay_id": "CarryCargoCrateTwoHand",
+      "category": "prop_carry",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Carry",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Carry_CargoCrate",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "WalkWeighted",
+        "stance": "Unarmed",
+        "carry_mode": "CargoCrateTwoHand",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 1.0,
+      "inertialization_sec": 0.24,
+      "hand_ik_mode": "TwoHand",
+      "target_speed_mps": [0.0, 1.35],
+      "gasp_clip_tags": [
+        "SpaceGame.Carry.Crate.Idle",
+        "SpaceGame.Carry.Crate.WalkWeighted",
+        "SpaceGame.Carry.Crate.Turns"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Carry/A_CarryCrate_Walk_Fwd",
+        "/Game/Animation/MetaHuman/Locomotion/MH_CarryCrate_UpperOverlay"
+      ]
+    },
+    {
+      "overlay_id": "HoldDrinkGlass",
+      "category": "prop_carry",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_WalkRelaxed",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "WalkRelaxed",
+        "stance": "Unarmed",
+        "carry_mode": "DrinkGlassRight",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.85,
+      "inertialization_sec": 0.22,
+      "hand_ik_mode": "DrinkGlass",
+      "target_speed_mps": [0.0, 1.40],
+      "gasp_clip_tags": [
+        "SpaceGame.Social.HoldDrink.Idle",
+        "SpaceGame.Social.HoldDrink.Sip",
+        "GASP.Unarmed.Walk.Relaxed"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Social/A_HoldDrinkGlass_Pose",
+        "/Game/Animation/MetaHuman/Locomotion/MH_HoldDrinkGlass_UpperOverlay"
+      ]
+    },
+    {
+      "overlay_id": "ArmedPatrolRifleLow",
+      "category": "combat",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Armed_Rifle_LowReady",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "WalkPatrol",
+        "stance": "Rifle",
+        "carry_mode": "RifleTwoHand",
+        "combat_state": "AlertLowReady",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.90,
+      "inertialization_sec": 0.20,
+      "hand_ik_mode": "TwoHand",
+      "target_speed_mps": [0.0, 2.20],
+      "gasp_clip_tags": [
+        "Combat.Rifle.LowReady.Idle",
+        "Combat.Rifle.LowReady.Walk",
+        "Combat.Rifle.LowReady.Pivots"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Combat/Rifle/A_Rifle_LowReady_Walk",
+        "/Game/Animation/MetaHuman/Combat/MH_Rifle_LowReady_UpperOverlay"
+      ]
+    },
+    {
+      "overlay_id": "ArmedAimRifle",
+      "category": "combat",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Armed_Rifle_ADS",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "StrafeCombat",
+        "stance": "Rifle",
+        "carry_mode": "RifleTwoHand",
+        "combat_state": "AimDownSights",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 1.0,
+      "inertialization_sec": 0.16,
+      "hand_ik_mode": "TwoHand",
+      "target_speed_mps": [0.0, 3.60],
+      "gasp_clip_tags": [
+        "Combat.Rifle.ADS.Idle",
+        "Combat.Rifle.ADS.Strafe8Way",
+        "Combat.Rifle.ADS.AimOffset",
+        "Combat.Rifle.FireRecoil",
+        "Combat.Rifle.Reload"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Combat/Rifle/A_Rifle_ADS_Strafe",
+        "/Game/Animation/MetaHuman/Combat/MH_Rifle_ADS_AimOffset"
+      ]
+    },
+    {
+      "overlay_id": "CombatCoverLow",
+      "category": "combat",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_CoverLow",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "CrouchCover",
+        "stance": "Rifle",
+        "carry_mode": "RifleTwoHand",
+        "combat_state": "CoverLow",
+        "seated_mode": "Crouched"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.85,
+      "inertialization_sec": 0.18,
+      "hand_ik_mode": "TwoHand",
+      "target_speed_mps": [0.0, 1.80],
+      "gasp_clip_tags": [
+        "GASP.Crouch.Walk",
+        "Combat.Cover.Low.Idle",
+        "Combat.Cover.Low.PeekOver",
+        "Combat.Cover.Low.BlindFire"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Combat/Cover/A_CoverLow_Idle_Peek",
+        "/Game/Animation/MetaHuman/Combat/MH_CoverLow_Database"
+      ]
+    },
+    {
+      "overlay_id": "CombatCoverHigh",
+      "category": "combat",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_CoverHigh",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "StandCover",
+        "stance": "Rifle",
+        "carry_mode": "RifleTwoHand",
+        "combat_state": "CoverHigh",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.90,
+      "inertialization_sec": 0.18,
+      "hand_ik_mode": "TwoHand",
+      "target_speed_mps": [0.0, 1.50],
+      "gasp_clip_tags": [
+        "Combat.Cover.High.IdleLR",
+        "Combat.Cover.High.LeanPeek",
+        "Combat.Cover.High.EdgeAim"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Combat/Cover/A_CoverHigh_LeanPeek",
+        "/Game/Animation/MetaHuman/Combat/MH_CoverHigh_Database"
+      ]
+    },
+    {
+      "overlay_id": "HandToHandGuard",
+      "category": "combat",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Combat",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Combat_UnarmedCQC",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "StrafeCQC",
+        "stance": "Unarmed",
+        "carry_mode": "None",
+        "combat_state": "HandToHand",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.95,
+      "inertialization_sec": 0.15,
+      "hand_ik_mode": "None",
+      "target_speed_mps": [0.0, 2.80],
+      "gasp_clip_tags": [
+        "Combat.CQC.GuardStance",
+        "Combat.CQC.Strafe",
+        "Combat.CQC.ShoveStrike",
+        "Combat.CQC.BlockParry"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Combat/CQC/A_CQC_Guard_Strafe",
+        "/Game/Animation/MetaHuman/Combat/MH_CQC_Guard_UpperOverlay"
+      ]
+    },
+    {
+      "overlay_id": "SeatedPilotPrimary",
+      "category": "seated_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Seated",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Seated_ShipCrew",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "HotasControl",
+        "combat_state": "Peaceful",
+        "seated_mode": "ShipPilotHelm"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 1.0,
+      "inertialization_sec": 0.22,
+      "hand_ik_mode": "HotasStick",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Ship.Pilot.HotasIdle",
+        "SpaceGame.Ship.Pilot.RollPitchBank",
+        "SpaceGame.Ship.Pilot.ThrottlePush"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/ShipCrew/A_Pilot_Hotas_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Seated_PilotPrimary_Overlay"
+      ]
+    },
+    {
+      "overlay_id": "SeatedEngineeringSecondary",
+      "category": "seated_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Seated",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Seated_ShipCrew",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "ConsoleKeyboard",
+        "combat_state": "Peaceful",
+        "seated_mode": "EngineeringConsole"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.90,
+      "inertialization_sec": 0.22,
+      "hand_ik_mode": "KeypadPress",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Ship.Engineer.ConsoleType",
+        "SpaceGame.Ship.Engineer.PowerDial",
+        "SpaceGame.Office.DeskWork"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/ShipCrew/A_Engineer_Console_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Seated_Engineering_Overlay"
+      ]
+    },
+    {
+      "overlay_id": "SeatedBarDrink",
+      "category": "seated_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Seated",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Seated_CivilianSocial",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "DrinkGlassRight",
+        "combat_state": "Peaceful",
+        "seated_mode": "BarStoolOrLounge"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.90,
+      "inertialization_sec": 0.25,
+      "hand_ik_mode": "DrinkGlass",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Social.BarStool.SipDrink",
+        "SpaceGame.Social.BarStool.LeanTalk",
+        "SpaceGame.Social.Lounge.SipCocktail"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Social/A_Seated_BarDrink_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Seated_BarDrink_Overlay"
+      ]
+    },
+    {
+      "overlay_id": "SeatedDinerEat",
+      "category": "seated_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Seated",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Seated_CivilianSocial",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "EatUtensil",
+        "combat_state": "Peaceful",
+        "seated_mode": "DinerBoothOrCushion"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.90,
+      "inertialization_sec": 0.25,
+      "hand_ik_mode": "EatUtensil",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Social.Diner.EatBowl",
+        "SpaceGame.Social.Diner.TalkGesture",
+        "SpaceGame.Social.Cushion.DrinkTea"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Social/A_Seated_DinerEat_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Seated_DinerEat_Overlay"
+      ]
+    },
+    {
+      "overlay_id": "SeatedTransitIdle",
+      "category": "seated_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Seated",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Seated_CivilianSocial",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "DatapadOptional",
+        "combat_state": "Peaceful",
+        "seated_mode": "BenchOrTransit"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 0.70,
+      "inertialization_sec": 0.25,
+      "hand_ik_mode": "None",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Social.Bench.RelaxedIdle",
+        "SpaceGame.Social.Transit.CommuterIdle",
+        "SpaceGame.Social.Bench.DatapadBrowse"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Social/A_Seated_TransitIdle_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_Seated_TransitIdle_Overlay"
+      ]
+    },
+    {
+      "overlay_id": "OperateWallPanel",
+      "category": "standing_interaction",
+      "pose_search_schema": "/Game/Animation/GASP/MotionMatching/PSS_SpaceMetaHuman_Locomotion",
+      "pose_search_database": "/Game/Animation/GASP/Databases/PSD_Unarmed_WalkRelaxed",
+      "chooser_table": "/Game/Animation/GASP/Choosers/CHT_SpaceMetaHuman_PoseSearch",
+      "chooser_channels": {
+        "gait": "Idle",
+        "stance": "Unarmed",
+        "carry_mode": "None",
+        "combat_state": "Peaceful",
+        "seated_mode": "Standing"
+      },
+      "layered_blend_bone": "spine_02",
+      "upper_body_blend_weight": 1.0,
+      "inertialization_sec": 0.18,
+      "hand_ik_mode": "KeypadPress",
+      "target_speed_mps": [0.0, 0.0],
+      "gasp_clip_tags": [
+        "SpaceGame.Interact.WallPanel.Type",
+        "SpaceGame.Interact.ButtonPress.Right",
+        "SpaceGame.Interact.KioskTouch",
+        "SpaceGame.Interact.WorkbenchTool"
+      ],
+      "expected_gasp_import_paths": [
+        "/Game/Animation/GASP/RawClips/Interact/A_OperateWallPanel_Loop",
+        "/Game/Animation/MetaHuman/Locomotion/MH_OperateWallPanel_UpperOverlay"
+      ]
+    }
+  ]
+}

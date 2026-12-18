@@ -1,0 +1,2216 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "shanty_modular",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Kharis Frontier Shanty & Plastered Adobe Kit (FrontierShanty / shanty_modular)",
+  "ue_content_folder": "/Game/Art/Modular/FrontierShanty",
+  "default_climate": "Arid",
+  "default_wealth": "Frontier",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+  "collision_required": true,
+  "grid_m": 4.0,
+  "grid_h_m": 3.6,
+  "grid_cm": 400.0,
+  "grid_h_cm": 360.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 32,
+  "rows": [
+    {
+      "Name": "fs_wall_adobe_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Adobe Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_adobe_4m.SM_fs_wall_adobe_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_adobe_4m_c.SM_fs_wall_adobe_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 26008,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -27.74,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        51.39,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_wall_arch_door_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Archway Door Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_arch_door_4m.SM_fs_wall_arch_door_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_arch_door_4m_c.SM_fs_wall_arch_door_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 19182,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -28.96,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        88.96,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "Name": "door_portal",
+          "Tag": "door_portal",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_wall_window_shutter_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Shuttered Window Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_window_shutter_4m.SM_fs_wall_window_shutter_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_window_shutter_4m_c.SM_fs_wall_window_shutter_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 19636,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -28.41,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        82.35,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_wall_corrugated_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Corrugated Shanty Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_corrugated_4m.SM_fs_wall_corrugated_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_wall_corrugated_4m_c.SM_fs_wall_corrugated_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 21348,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -201.37,
+        -18.54,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        201.25,
+        31.5,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_emissive_green": "/Game/Materials/PBR/Instances/MI_Emissive_Green"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_corner_buttress_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Corner Buttress 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_corner_buttress_4m.SM_fs_corner_buttress_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_corner_buttress_4m_c.SM_fs_corner_buttress_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 9436,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -70.72,
+        -72.39,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        85.26,
+        85.26,
+        384.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_x",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            56.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_y",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            0.0,
+            56.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_roof_dome_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Adobe Roof Dome 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_dome_4m.SM_fs_roof_dome_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_dome_4m_c.SM_fs_roof_dome_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 20306,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -220.69,
+        -220.69,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        220.69,
+        220.69,
+        270.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "roof_mount",
+          "Tag": "roof_mount",
+          "LocationCm": [
+            0.0,
+            0.0,
+            225.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_roof_terrace_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Roof Terrace 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_terrace_4m.SM_fs_roof_terrace_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_terrace_4m_c.SM_fs_roof_terrace_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 12520,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -201.21,
+        -28.06
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        201.51,
+        336.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            -28.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "roof_mount",
+          "Tag": "roof_mount",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_roof_corrugated_shed_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Corrugated Shed Roof 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_corrugated_shed_4m.SM_fs_roof_corrugated_shed_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_roof_corrugated_shed_4m_c.SM_fs_roof_corrugated_shed_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 12276,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -222.0,
+        -225.14,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        222.0,
+        233.2,
+        102.02
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_foundation_skirt_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Foundation Skirt 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_foundation_skirt_4m.SM_fs_foundation_skirt_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_foundation_skirt_4m_c.SM_fs_foundation_skirt_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 9136,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -251.35,
+        -251.35,
+        -400.0
+      ],
+      "BoundsMaxCm": [
+        251.35,
+        251.35,
+        0.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_curved_bay_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Exterior Shell",
+      "Label": "Curved Adobe Bay 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_curved_bay_4m.SM_fs_curved_bay_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_curved_bay_4m_c.SM_fs_curved_bay_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 11136,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -26.36,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        159.09,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_floor_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Interior Floor 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_floor_4m.SM_fs_int_floor_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_floor_4m_c.SM_fs_int_floor_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 8904,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -200.0,
+        -26.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        200.0,
+        0.46
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_interior_floor": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone"
+      },
+      "Sockets": [
+        {
+          "Name": "interior_floor",
+          "Tag": "interior_floor",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_vault_ceiling_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Vaulted Ceiling 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_vault_ceiling_4m.SM_fs_int_vault_ceiling_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_vault_ceiling_4m_c.SM_fs_int_vault_ceiling_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 6488,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -201.25,
+        255.6
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        201.25,
+        360.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_arch_partition_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Interior Arch Partition 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_arch_partition_4m.SM_fs_int_arch_partition_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_arch_partition_4m_c.SM_fs_int_arch_partition_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 13704,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -32.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        33.2,
+        360.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "Name": "door_portal",
+          "Tag": "door_portal",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_stair_flight_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Stair Flight 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_stair_flight_4m.SM_fs_int_stair_flight_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_stair_flight_4m_c.SM_fs_int_stair_flight_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 12644,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -98.8,
+        -202.32,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        98.8,
+        202.32,
+        456.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
+      },
+      "Sockets": [
+        {
+          "Name": "stair_bottom",
+          "Tag": "stair_bottom",
+          "LocationCm": [
+            0.0,
+            -200.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "stair_top",
+          "Tag": "stair_top",
+          "LocationCm": [
+            0.0,
+            200.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_bar_counter_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Cantina Bar Counter 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_bar_counter_4m.SM_fs_int_bar_counter_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_bar_counter_4m_c.SM_fs_int_bar_counter_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 16736,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -193.0,
+        -44.0,
+        -0.19
+      ],
+      "BoundsMaxCm": [
+        193.0,
+        116.68,
+        320.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_cushion": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_booth_alcove_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Cantina Booth Alcove 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_booth_alcove_4m.SM_fs_int_booth_alcove_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_booth_alcove_4m_c.SM_fs_int_booth_alcove_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 9478,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -143.97,
+        -83.31,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        143.3,
+        78.0,
+        169.14
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_interior_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "kharis_mos_karran__fs_cushion": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_workbench_tech_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Tech Workbench 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_workbench_tech_4m.SM_fs_int_workbench_tech_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_workbench_tech_4m_c.SM_fs_int_workbench_tech_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 3992,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -148.0,
+        -48.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        148.0,
+        56.0,
+        228.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_int_blast_door_frame_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Navigable Interior",
+      "Label": "Blast Door Frame 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_blast_door_frame_4m.SM_fs_int_blast_door_frame_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_blast_door_frame_4m_c.SM_fs_int_blast_door_frame_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 3840,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -35.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        40.0,
+        360.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "kharis_mos_karran__fs_emissive_green": "/Game/Materials/PBR/Instances/MI_Emissive_Green"
+      },
+      "Sockets": [
+        {
+          "Name": "wall_left",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "wall_right",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_bottom",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "Name": "door_portal",
+          "Tag": "door_portal",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_awning_canopy_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Awning Canopy 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_awning_canopy_4m.SM_fs_awning_canopy_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_awning_canopy_4m_c.SM_fs_awning_canopy_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 10860,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -249.09,
+        -219.09,
+        -0.16
+      ],
+      "BoundsMaxCm": [
+        249.09,
+        219.09,
+        356.11
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_canvas_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_canvas_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "alley_span",
+          "Tag": "alley_span",
+          "LocationCm": [
+            0.0,
+            0.0,
+            310.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_market_stall_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Market Stall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_market_stall_4m.SM_fs_market_stall_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_market_stall_4m_c.SM_fs_market_stall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 10694,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -168.0,
+        -86.15,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        169.08,
+        121.5,
+        286.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_canvas_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_canvas_c": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_moisture_vaporator",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Moisture Vaporator",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_moisture_vaporator.SM_fs_moisture_vaporator",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_moisture_vaporator_c.SM_fs_moisture_vaporator_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 10236,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -123.68,
+        -139.49,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        123.68,
+        80.49,
+        672.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_pipe_gantry_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Pipe Gantry 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_pipe_gantry_4m.SM_fs_pipe_gantry_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_pipe_gantry_4m_c.SM_fs_pipe_gantry_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 7946,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -203.21,
+        -44.0,
+        273.0
+      ],
+      "BoundsMaxCm": [
+        203.21,
+        44.0,
+        382.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "alley_span",
+          "Tag": "alley_span",
+          "LocationCm": [
+            0.0,
+            0.0,
+            328.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_crate_cluster_a",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Cargo Crate Cluster A",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_crate_cluster_a.SM_fs_crate_cluster_a",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_crate_cluster_a_c.SM_fs_crate_cluster_a_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 4004,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -86.6,
+        -58.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        85.6,
+        58.0,
+        145.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_canvas_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_junk_generator",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Street Power Generator",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_junk_generator.SM_fs_junk_generator",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_junk_generator_c.SM_fs_junk_generator_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 4880,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -96.0,
+        -55.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        98.96,
+        117.85,
+        247.93
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_street_lantern_post",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Street Lantern Post",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_street_lantern_post.SM_fs_street_lantern_post",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_street_lantern_post_c.SM_fs_street_lantern_post_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 4574,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -28.15,
+        -28.16,
+        0.02
+      ],
+      "BoundsMaxCm": [
+        29.58,
+        129.22,
+        435.76
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_comms_dish_scrap",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Scrap Comms Dish",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_comms_dish_scrap.SM_fs_comms_dish_scrap",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_comms_dish_scrap_c.SM_fs_comms_dish_scrap_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 8280,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -122.0,
+        -80.77,
+        -2.08
+      ],
+      "BoundsMaxCm": [
+        122.0,
+        115.44,
+        279.77
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_courtyard_arch_8m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Courtyard Arch 8m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_courtyard_arch_8m.SM_fs_courtyard_arch_8m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_courtyard_arch_8m_c.SM_fs_courtyard_arch_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 20390,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -413.7,
+        -96.78,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        413.7,
+        96.96,
+        549.76
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_wood": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "alley_span",
+          "Tag": "alley_span",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_water_cistern_tank",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Street & Market",
+      "Label": "Water Cistern Tank",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_water_cistern_tank.SM_fs_water_cistern_tank",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_water_cistern_tank_c.SM_fs_water_cistern_tank_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 9748,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -168.0,
+        -85.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        168.0,
+        91.6,
+        355.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_starport_pad_12m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Frontier Starport",
+      "Label": "Starport Landing Pad 12m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_starport_pad_12m.SM_fs_starport_pad_12m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_starport_pad_12m_c.SM_fs_starport_pad_12m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 9080,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -654.33,
+        -740.66,
+        -399.97
+      ],
+      "BoundsMaxCm": [
+        654.33,
+        654.33,
+        69.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_starport_pad": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "pad_edge_x_neg",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            -600.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "pad_edge_y_neg",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            -600.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "pad_edge_x_pos",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            600.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "pad_edge_y_pos",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            600.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_pad_blast_wall_4m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Frontier Starport",
+      "Label": "Pad Blast Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_pad_blast_wall_4m.SM_fs_pad_blast_wall_4m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_pad_blast_wall_4m_c.SM_fs_pad_blast_wall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 8156,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -88.97,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        163.28,
+        274.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "pad_edge",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            78.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_fuel_skid_hose",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Frontier Starport",
+      "Label": "Fuel Skid & Hose",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_fuel_skid_hose.SM_fs_fuel_skid_hose",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_fuel_skid_hose_c.SM_fs_fuel_skid_hose_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 5656,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -108.0,
+        -77.0,
+        0.2
+      ],
+      "BoundsMaxCm": [
+        306.64,
+        96.64,
+        181.48
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_corrugated_alt": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_painted_metal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "kharis_mos_karran__fs_brushed_metal": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "kharis_mos_karran__fs_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "prop_ground",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "fs_bazaar_plaza_tile_8m",
+      "Culture": "shanty_modular",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Frontier Starport",
+      "Label": "Bazaar Plaza Tile 8m",
+      "StaticMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_bazaar_plaza_tile_8m.SM_fs_bazaar_plaza_tile_8m",
+      "CollisionMesh": "/Game/Art/Modular/FrontierShanty/SM_fs_bazaar_plaza_tile_8m_c.SM_fs_bazaar_plaza_tile_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 22572,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -427.72,
+        -427.78,
+        -400.0
+      ],
+      "BoundsMaxCm": [
+        427.72,
+        427.79,
+        3.96
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "kharis_mos_karran__fs_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "kharis_mos_karran__fs_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "kharis_mos_karran__fs_dark_metal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "kharis_mos_karran__fs_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "kharis_mos_karran__fs_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "kharis_mos_karran__fs_dirt": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt"
+      },
+      "Sockets": [
+        {
+          "Name": "plaza",
+          "Tag": "plaza",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

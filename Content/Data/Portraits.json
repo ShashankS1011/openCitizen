@@ -1,0 +1,137 @@
+{
+  "dock_master": {
+    "from": "/Game/MetaHumans/MHC_dock_master/Face/SKM_MHC_dock_master_FaceMesh.SKM_MHC_dock_master_FaceMesh",
+    "face": "/Game/Portraits/High/MHC_dock_master/Face/SKM_MHC_dock_master_FaceMesh.SKM_MHC_dock_master_FaceMesh",
+    "face_materials": [],
+    "hair": [],
+    "grooms": [
+      {
+        "name": "Hair_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_dock_master/Grooms/Hair_S_CurlyFade.Hair_S_CurlyFade",
+        "binding": "/Game/Portraits/High/MHC_dock_master/Grooms/Hair_S_CurlyFade_Binding.Hair_S_CurlyFade_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair.MI_WI_Hair_S_CurlyFade_Hair",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Cards.MI_WI_Hair_S_CurlyFade_Hair_Cards",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Helmet.MI_WI_Hair_S_CurlyFade_Hair_Helmet"
+        ]
+      },
+      {
+        "name": "Eyebrows_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_dock_master/Grooms/Eyebrows_M_Wide.Eyebrows_M_Wide",
+        "binding": "/Game/Portraits/High/MHC_dock_master/Grooms/Eyebrows_M_Wide_Binding.Eyebrows_M_Wide_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Eyebrows_M_Wide_Hair.MI_WI_Eyebrows_M_Wide_Hair",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Eyebrows_M_Wide_Facial_Hair.MI_WI_Eyebrows_M_Wide_Facial_Hair"
+        ]
+      },
+      {
+        "name": "Eyelashes_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_dock_master/Grooms/Eyelashes_S_Sparse.Eyelashes_S_Sparse",
+        "binding": "/Game/Portraits/High/MHC_dock_master/Grooms/Eyelashes_S_Sparse_Binding.Eyelashes_S_Sparse_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Eyelashes_S_Sparse_Hair.MI_WI_Eyelashes_S_Sparse_Hair"
+        ]
+      },
+      {
+        "name": "Mustache_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_dock_master/Grooms/Mustache_S_Curly.Mustache_S_Curly",
+        "binding": "/Game/Portraits/High/MHC_dock_master/Grooms/Mustache_S_Curly_Binding.Mustache_S_Curly_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Hair.MI_WI_Mustache_S_Curly_Hair",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Facial_Hair.MI_WI_Mustache_S_Curly_Facial_Hair",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Hair_Helmet.MI_WI_Mustache_S_Curly_Hair_Helmet"
+        ]
+      },
+      {
+        "name": "Beard_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_dock_master/Grooms/Beard_S_PencilThin.Beard_S_PencilThin",
+        "binding": "/Game/Portraits/High/MHC_dock_master/Grooms/Beard_S_PencilThin_Binding.Beard_S_PencilThin_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Hair.MI_WI_Beard_S_PencilThin_Hair",
+          "/Game/Portraits/High/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Facial_Hair.MI_WI_Beard_S_PencilThin_Facial_Hair"
+        ]
+      }
+    ]
+  },
+  "mechanic": {
+    "from": "/Game/MetaHumans/MHC_mechanic/Face/SKM_MHC_mechanic_FaceMesh.SKM_MHC_mechanic_FaceMesh",
+    "face": "/Game/Portraits/High/MHC_mechanic/Face/SKM_MHC_mechanic_FaceMesh.SKM_MHC_mechanic_FaceMesh",
+    "face_materials": [],
+    "hair": [],
+    "grooms": [
+      {
+        "name": "Hair_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_mechanic/Grooms/Hair_S_Coil.Hair_S_Coil",
+        "binding": "/Game/Portraits/High/MHC_mechanic/Grooms/Hair_S_Coil_Binding.Hair_S_Coil_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair_Cards.MI_WI_Hair_S_Coil_Hair_Cards",
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair.MI_WI_Hair_S_Coil_Hair",
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair_Helmet.MI_WI_Hair_S_Coil_Hair_Helmet"
+        ]
+      },
+      {
+        "name": "Eyebrows_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_mechanic/Grooms/Eyebrows_M_SlightArch.Eyebrows_M_SlightArch",
+        "binding": "/Game/Portraits/High/MHC_mechanic/Grooms/Eyebrows_M_SlightArch_Binding.Eyebrows_M_SlightArch_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Hair.MI_WI_Eyebrows_M_SlightArch_Hair",
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Facial_Hair.MI_WI_Eyebrows_M_SlightArch_Facial_Hair"
+        ]
+      },
+      {
+        "name": "Eyelashes_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_mechanic/Grooms/Eyelashes_L_SlightCurl.Eyelashes_L_SlightCurl",
+        "binding": "/Game/Portraits/High/MHC_mechanic/Grooms/Eyelashes_L_SlightCurl_Binding.Eyelashes_L_SlightCurl_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_mechanic/Grooms/MI_WI_Eyelashes_L_SlightCurl_Hair.MI_WI_Eyelashes_L_SlightCurl_Hair"
+        ]
+      }
+    ]
+  },
+  "pilot": {
+    "from": "/Game/MetaHumans/MHC_pilot/Face/SKM_MHC_pilot_FaceMesh.SKM_MHC_pilot_FaceMesh",
+    "face": "/Game/Portraits/High/MHC_pilot/Face/SKM_MHC_pilot_FaceMesh.SKM_MHC_pilot_FaceMesh",
+    "face_materials": [],
+    "hair": [],
+    "grooms": [
+      {
+        "name": "Hair_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_pilot/Grooms/Hair_S_Cornrows.Hair_S_Cornrows",
+        "binding": "/Game/Portraits/High/MHC_pilot/Grooms/Hair_S_Cornrows_Binding.Hair_S_Cornrows_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair.MI_WI_Hair_S_Cornrows_Hair",
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair_Helmet.MI_WI_Hair_S_Cornrows_Hair_Helmet",
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair_Cards.MI_WI_Hair_S_Cornrows_Hair_Cards"
+        ]
+      },
+      {
+        "name": "Eyebrows_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_pilot/Grooms/Eyebrows_M_Thick.Eyebrows_M_Thick",
+        "binding": "/Game/Portraits/High/MHC_pilot/Grooms/Eyebrows_M_Thick_Binding.Eyebrows_M_Thick_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Eyebrows_M_Thick_Hair.MI_WI_Eyebrows_M_Thick_Hair",
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Eyebrows_M_Thick_Facial_Hair.MI_WI_Eyebrows_M_Thick_Facial_Hair"
+        ]
+      },
+      {
+        "name": "Eyelashes_GEN_VARIABLE",
+        "groom": "/Game/Portraits/High/MHC_pilot/Grooms/Eyelashes_L_Curl.Eyelashes_L_Curl",
+        "binding": "/Game/Portraits/High/MHC_pilot/Grooms/Eyelashes_L_Curl_Binding.Eyelashes_L_Curl_Binding",
+        "use_cards": false,
+        "materials": [
+          "/Game/Portraits/High/MHC_pilot/Grooms/MI_WI_Eyelashes_L_Curl_Hair.MI_WI_Eyelashes_L_Curl_Hair"
+        ]
+      }
+    ]
+  }
+}

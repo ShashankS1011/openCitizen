@@ -1,0 +1,2084 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "orbital_schema_version": "5.0.0",
+  "site_id": "v5_everus_crescent_highport",
+  "name": "v5_everus_crescent_highport",
+  "title": "Everus Crescent Highport (Ref 1 Match)",
+  "subtitle": "Flagship 270-degree open-crescent orbital highport with twin monolithic dorsal blade pylons, ventral lower centrifuge ring + 8 spherical cryo propellant tanks, sculpted hangar prow, 4 needle outrigger dock arms, and full 10-room interconnected walkable interior.",
+  "station_class": "trade_transit",
+  "is_hero_variant": true,
+  "orbit_body": "Arden",
+  "faction": "Concord",
+  "wealth": 0.92,
+  "seed": 6101,
+  "kind": "station",
+  "archetype": "orbital_v5_trade_transit",
+  "in_orbit": true,
+  "true_360_zero_g": true,
+  "built_from": "modular_v5",
+  "auto_support_pylons": false,
+  "assembled_exterior_glb": "SourceAssets/generated/orbital_v5_stations/everus_crescent_highport_assembled.glb",
+  "assembled_interior_glb": "SourceAssets/generated/orbital_v5_stations/orbital_v5_interconnected_interior_assembled.glb",
+  "bounds": {
+    "x": [
+      -216.22,
+      200.89
+    ],
+    "y": [
+      -226.56,
+      226.79
+    ],
+    "z": [
+      -249.38,
+      231.3
+    ],
+    "span_x_m": 417.1,
+    "span_y_m": 453.4,
+    "span_z_m": 480.7
+  },
+  "counts": {
+    "instances": 27,
+    "unique_parts": 17,
+    "exterior_structural": 17,
+    "interior_rooms": 8,
+    "interior_corridors": 2,
+    "pads": 2,
+    "lights": 10,
+    "npc_spots": 7,
+    "walk_paths": 3,
+    "total_instanced_tris": 241924
+  },
+  "blocks": [
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_central_axle_hub_core.SM_orb5_central_axle_hub_core",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_arc_heavy_90deg.SM_orb5_ring_arc_heavy_90deg",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_endcap_bulkhead.SM_orb5_ring_endcap_bulkhead",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_radial_spoke_truss_72m.SM_orb5_radial_spoke_truss_72m",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_twin_blade_spire_180m.SM_orb5_twin_blade_spire_180m",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ventral_keel_tank_spire_210m.SM_orb5_ventral_keel_tank_spire_210m",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_parallel_hangar_dock_wings_130m.SM_orb5_parallel_hangar_dock_wings_130m",
+    "/Game/Art/Modular/orbital_v5_kit/SM_orb5_outrigger_dock_arm_120m.SM_orb5_outrigger_dock_arm_120m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_central_concourse_36m.SM_orb5_int_central_concourse_36m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_transit_corridor_16m.SM_orb5_int_transit_corridor_16m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_elevator_hub_16m.SM_orb5_int_elevator_hub_16m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_airlock_vestibule_12m.SM_orb5_int_airlock_vestibule_12m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_hangar_bay_48m.SM_orb5_int_hangar_bay_48m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_observation_deck_28m.SM_orb5_int_observation_deck_28m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_ops_control_bridge_24m.SM_orb5_int_ops_control_bridge_24m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_cantina_shops_28m.SM_orb5_int_cantina_shops_28m",
+    "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_crew_quarters_24m.SM_orb5_int_crew_quarters_24m"
+  ],
+  "block_part_ids": [
+    "orb5_central_axle_hub_core",
+    "orb5_ring_arc_heavy_90deg",
+    "orb5_ring_endcap_bulkhead",
+    "orb5_radial_spoke_truss_72m",
+    "orb5_twin_blade_spire_180m",
+    "orb5_ventral_keel_tank_spire_210m",
+    "orb5_parallel_hangar_dock_wings_130m",
+    "orb5_outrigger_dock_arm_120m",
+    "orb5_int_central_concourse_36m",
+    "orb5_int_transit_corridor_16m",
+    "orb5_int_elevator_hub_16m",
+    "orb5_int_airlock_vestibule_12m",
+    "orb5_int_hangar_bay_48m",
+    "orb5_int_observation_deck_28m",
+    "orb5_int_ops_control_bridge_24m",
+    "orb5_int_cantina_shops_28m",
+    "orb5_int_crew_quarters_24m"
+  ],
+  "palette_names": [
+    "native_orbital_v5_exterior",
+    "native_orbital_v5_interior"
+  ],
+  "palettes": {
+    "native_orbital_v5_exterior": {
+      "mode": "native_pbr"
+    },
+    "native_orbital_v5_interior": {
+      "mode": "native_pbr"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      2,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      45.0,
+      0.0,
+      180.0,
+      1.0
+    ],
+    [
+      2,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      3,
+      0,
+      0.0,
+      23.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      3,
+      0,
+      -23.0,
+      0.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      3,
+      0,
+      -0.0,
+      -23.0,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      4,
+      0,
+      0.0,
+      0.0,
+      33.0,
+      15.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      5,
+      0,
+      0.0,
+      0.0,
+      -33.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      3,
+      0,
+      23.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      6,
+      0,
+      71.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9
+    ],
+    [
+      7,
+      0,
+      53.754,
+      101.097,
+      0.0,
+      62.0,
+      0.0,
+      0.0,
+      1.05
+    ],
+    [
+      7,
+      0,
+      -90.227,
+      70.493,
+      0.0,
+      142.0,
+      0.0,
+      0.0,
+      1.15
+    ],
+    [
+      7,
+      0,
+      -85.09,
+      -76.615,
+      0.0,
+      222.0,
+      0.0,
+      0.0,
+      0.95
+    ],
+    [
+      7,
+      0,
+      57.25,
+      -99.16,
+      0.0,
+      300.0,
+      0.0,
+      0.0,
+      1.08
+    ],
+    [
+      8,
+      1,
+      0.0,
+      0.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      9,
+      1,
+      0.0,
+      -26.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      10,
+      1,
+      0.0,
+      -42.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      11,
+      1,
+      0.0,
+      -56.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      12,
+      1,
+      0.0,
+      -80.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      9,
+      1,
+      0.0,
+      26.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      0.0,
+      45.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      14,
+      1,
+      30.0,
+      0.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      15,
+      1,
+      -32.0,
+      0.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      16,
+      1,
+      -20.0,
+      -42.0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "structural_graph": {
+    "nodes": [
+      {
+        "node_id": "ext_00_central_hub",
+        "mesh_id": "orb5_central_axle_hub_core",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_central_axle_hub_core.SM_orb5_central_axle_hub_core",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "central_hub"
+      },
+      {
+        "node_id": "ext_01_c_ring_north",
+        "mesh_id": "orb5_ring_arc_heavy_90deg",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_arc_heavy_90deg.SM_orb5_ring_arc_heavy_90deg",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "c_ring_north"
+      },
+      {
+        "node_id": "ext_02_c_ring_west",
+        "mesh_id": "orb5_ring_arc_heavy_90deg",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_arc_heavy_90deg.SM_orb5_ring_arc_heavy_90deg",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "c_ring_west"
+      },
+      {
+        "node_id": "ext_03_c_ring_south",
+        "mesh_id": "orb5_ring_arc_heavy_90deg",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_arc_heavy_90deg.SM_orb5_ring_arc_heavy_90deg",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "c_ring_south"
+      },
+      {
+        "node_id": "ext_04_endcap_north",
+        "mesh_id": "orb5_ring_endcap_bulkhead",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_endcap_bulkhead.SM_orb5_ring_endcap_bulkhead",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          180.0
+        ],
+        "scale": 1.0,
+        "tag": "endcap_north"
+      },
+      {
+        "node_id": "ext_05_endcap_south",
+        "mesh_id": "orb5_ring_endcap_bulkhead",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ring_endcap_bulkhead.SM_orb5_ring_endcap_bulkhead",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "endcap_south"
+      },
+      {
+        "node_id": "ext_06_spoke_north",
+        "mesh_id": "orb5_radial_spoke_truss_72m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_radial_spoke_truss_72m.SM_orb5_radial_spoke_truss_72m",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          23.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "spoke_north"
+      },
+      {
+        "node_id": "ext_07_spoke_west",
+        "mesh_id": "orb5_radial_spoke_truss_72m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_radial_spoke_truss_72m.SM_orb5_radial_spoke_truss_72m",
+        "layer": "exterior_structural",
+        "pos": [
+          -23.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "spoke_west"
+      },
+      {
+        "node_id": "ext_08_spoke_south",
+        "mesh_id": "orb5_radial_spoke_truss_72m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_radial_spoke_truss_72m.SM_orb5_radial_spoke_truss_72m",
+        "layer": "exterior_structural",
+        "pos": [
+          -0.0,
+          -23.0,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "spoke_south"
+      },
+      {
+        "node_id": "ext_09_dorsal_twin_blades",
+        "mesh_id": "orb5_twin_blade_spire_180m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_twin_blade_spire_180m.SM_orb5_twin_blade_spire_180m",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          33.0
+        ],
+        "rot_deg": [
+          15.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "dorsal_twin_blades"
+      },
+      {
+        "node_id": "ext_10_ventral_tank_keel",
+        "mesh_id": "orb5_ventral_keel_tank_spire_210m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_ventral_keel_tank_spire_210m.SM_orb5_ventral_keel_tank_spire_210m",
+        "layer": "exterior_structural",
+        "pos": [
+          0.0,
+          0.0,
+          -33.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "ventral_tank_keel"
+      },
+      {
+        "node_id": "ext_11_prow_spine_bridge",
+        "mesh_id": "orb5_radial_spoke_truss_72m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_radial_spoke_truss_72m.SM_orb5_radial_spoke_truss_72m",
+        "layer": "exterior_structural",
+        "pos": [
+          23.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "prow_spine_bridge"
+      },
+      {
+        "node_id": "ext_12_hangar_prow",
+        "mesh_id": "orb5_parallel_hangar_dock_wings_130m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_parallel_hangar_dock_wings_130m.SM_orb5_parallel_hangar_dock_wings_130m",
+        "layer": "exterior_structural",
+        "pos": [
+          71.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.9,
+        "tag": "hangar_prow"
+      },
+      {
+        "node_id": "ext_13_outrigger_ne",
+        "mesh_id": "orb5_outrigger_dock_arm_120m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_outrigger_dock_arm_120m.SM_orb5_outrigger_dock_arm_120m",
+        "layer": "exterior_structural",
+        "pos": [
+          53.754,
+          101.097,
+          0.0
+        ],
+        "rot_deg": [
+          62.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.05,
+        "tag": "outrigger_ne"
+      },
+      {
+        "node_id": "ext_14_outrigger_nw",
+        "mesh_id": "orb5_outrigger_dock_arm_120m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_outrigger_dock_arm_120m.SM_orb5_outrigger_dock_arm_120m",
+        "layer": "exterior_structural",
+        "pos": [
+          -90.227,
+          70.493,
+          0.0
+        ],
+        "rot_deg": [
+          142.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.15,
+        "tag": "outrigger_nw"
+      },
+      {
+        "node_id": "ext_15_outrigger_sw",
+        "mesh_id": "orb5_outrigger_dock_arm_120m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_outrigger_dock_arm_120m.SM_orb5_outrigger_dock_arm_120m",
+        "layer": "exterior_structural",
+        "pos": [
+          -85.09,
+          -76.615,
+          0.0
+        ],
+        "rot_deg": [
+          222.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.95,
+        "tag": "outrigger_sw"
+      },
+      {
+        "node_id": "ext_16_outrigger_se",
+        "mesh_id": "orb5_outrigger_dock_arm_120m",
+        "kit": "orb5",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_kit/SM_orb5_outrigger_dock_arm_120m.SM_orb5_outrigger_dock_arm_120m",
+        "layer": "exterior_structural",
+        "pos": [
+          57.25,
+          -99.16,
+          0.0
+        ],
+        "rot_deg": [
+          300.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.08,
+        "tag": "outrigger_se"
+      },
+      {
+        "node_id": "int_concourse",
+        "mesh_id": "orb5_int_central_concourse_36m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_central_concourse_36m.SM_orb5_int_central_concourse_36m",
+        "layer": "interior_room",
+        "pos": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "concourse"
+      },
+      {
+        "node_id": "int_corr_south",
+        "mesh_id": "orb5_int_transit_corridor_16m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_transit_corridor_16m.SM_orb5_int_transit_corridor_16m",
+        "layer": "interior_corridor",
+        "pos": [
+          0.0,
+          -26.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_elevator_hub",
+        "mesh_id": "orb5_int_elevator_hub_16m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_elevator_hub_16m.SM_orb5_int_elevator_hub_16m",
+        "layer": "interior_room",
+        "pos": [
+          0.0,
+          -42.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "elevator_hub"
+      },
+      {
+        "node_id": "int_airlock",
+        "mesh_id": "orb5_int_airlock_vestibule_12m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_airlock_vestibule_12m.SM_orb5_int_airlock_vestibule_12m",
+        "layer": "interior_room",
+        "pos": [
+          0.0,
+          -56.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "airlock"
+      },
+      {
+        "node_id": "int_hangar_bay",
+        "mesh_id": "orb5_int_hangar_bay_48m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_hangar_bay_48m.SM_orb5_int_hangar_bay_48m",
+        "layer": "interior_room",
+        "pos": [
+          0.0,
+          -80.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "hangar"
+      },
+      {
+        "node_id": "int_corr_north",
+        "mesh_id": "orb5_int_transit_corridor_16m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_transit_corridor_16m.SM_orb5_int_transit_corridor_16m",
+        "layer": "interior_corridor",
+        "pos": [
+          0.0,
+          26.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_observation",
+        "mesh_id": "orb5_int_observation_deck_28m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_observation_deck_28m.SM_orb5_int_observation_deck_28m",
+        "layer": "interior_room",
+        "pos": [
+          0.0,
+          45.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "observation"
+      },
+      {
+        "node_id": "int_ops_control",
+        "mesh_id": "orb5_int_ops_control_bridge_24m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_ops_control_bridge_24m.SM_orb5_int_ops_control_bridge_24m",
+        "layer": "interior_room",
+        "pos": [
+          30.0,
+          0.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "ops_control"
+      },
+      {
+        "node_id": "int_cantina_shops",
+        "mesh_id": "orb5_int_cantina_shops_28m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_cantina_shops_28m.SM_orb5_int_cantina_shops_28m",
+        "layer": "interior_room",
+        "pos": [
+          -32.0,
+          0.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "cantina_shops"
+      },
+      {
+        "node_id": "int_crew_quarters",
+        "mesh_id": "orb5_int_crew_quarters_24m",
+        "kit": "orb5_int",
+        "static_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_crew_quarters_24m.SM_orb5_int_crew_quarters_24m",
+        "layer": "interior_room",
+        "pos": [
+          -20.0,
+          -42.0,
+          -4.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "tag": "crew_quarters"
+      }
+    ]
+  },
+  "interior_graph": {
+    "root_room_id": "int_concourse",
+    "connected_component_pct": 100.0,
+    "max_portal_gap_m": 0.0,
+    "portal_clear_size_m": [
+      6.0,
+      4.2
+    ],
+    "walkable_floor_z_m": -3.6,
+    "rooms": [
+      {
+        "room_id": "int_concourse",
+        "mesh_id": "orb5_int_central_concourse_36m",
+        "role": "concourse",
+        "center_xyz": [
+          0.0,
+          0.0,
+          -4.0
+        ],
+        "size_m": [
+          36.42,
+          36.42,
+          14.0
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 13.6,
+        "portals": [
+          "N",
+          "S",
+          "E",
+          "W"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_central_concourse_36m_c.SM_orb5_int_central_concourse_36m_c"
+      },
+      {
+        "room_id": "int_corr_south",
+        "mesh_id": "orb5_int_transit_corridor_16m",
+        "role": "corridor",
+        "center_xyz": [
+          0.0,
+          -26.0,
+          -4.0
+        ],
+        "size_m": [
+          10.0,
+          16.42,
+          5.2
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 4.8,
+        "portals": [
+          "N",
+          "S"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_transit_corridor_16m_c.SM_orb5_int_transit_corridor_16m_c"
+      },
+      {
+        "room_id": "int_elevator_hub",
+        "mesh_id": "orb5_int_elevator_hub_16m",
+        "role": "elevator_hub",
+        "center_xyz": [
+          0.0,
+          -42.0,
+          -4.0
+        ],
+        "size_m": [
+          16.21,
+          16.42,
+          11.0
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 10.6,
+        "portals": [
+          "N",
+          "S",
+          "W"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_elevator_hub_16m_c.SM_orb5_int_elevator_hub_16m_c"
+      },
+      {
+        "room_id": "int_airlock",
+        "mesh_id": "orb5_int_airlock_vestibule_12m",
+        "role": "airlock",
+        "center_xyz": [
+          0.0,
+          -56.0,
+          -4.0
+        ],
+        "size_m": [
+          12.0,
+          12.42,
+          5.83
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 5.43,
+        "portals": [
+          "N",
+          "S"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_airlock_vestibule_12m_c.SM_orb5_int_airlock_vestibule_12m_c"
+      },
+      {
+        "room_id": "int_hangar_bay",
+        "mesh_id": "orb5_int_hangar_bay_48m",
+        "role": "hangar",
+        "center_xyz": [
+          0.0,
+          -80.0,
+          -4.0
+        ],
+        "size_m": [
+          48.0,
+          36.21,
+          18.0
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 17.6,
+        "portals": [
+          "N"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_hangar_bay_48m_c.SM_orb5_int_hangar_bay_48m_c"
+      },
+      {
+        "room_id": "int_corr_north",
+        "mesh_id": "orb5_int_transit_corridor_16m",
+        "role": "corridor",
+        "center_xyz": [
+          0.0,
+          26.0,
+          -4.0
+        ],
+        "size_m": [
+          10.0,
+          16.42,
+          5.2
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 4.8,
+        "portals": [
+          "N",
+          "S"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_transit_corridor_16m_c.SM_orb5_int_transit_corridor_16m_c"
+      },
+      {
+        "room_id": "int_observation",
+        "mesh_id": "orb5_int_observation_deck_28m",
+        "role": "observation",
+        "center_xyz": [
+          0.0,
+          45.0,
+          -4.0
+        ],
+        "size_m": [
+          28.0,
+          22.21,
+          9.5
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 9.1,
+        "portals": [
+          "S"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_observation_deck_28m_c.SM_orb5_int_observation_deck_28m_c"
+      },
+      {
+        "room_id": "int_ops_control",
+        "mesh_id": "orb5_int_ops_control_bridge_24m",
+        "role": "ops_control",
+        "center_xyz": [
+          30.0,
+          0.0,
+          -4.0
+        ],
+        "size_m": [
+          24.21,
+          20.0,
+          8.2
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 7.8,
+        "portals": [
+          "W"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_ops_control_bridge_24m_c.SM_orb5_int_ops_control_bridge_24m_c"
+      },
+      {
+        "room_id": "int_cantina_shops",
+        "mesh_id": "orb5_int_cantina_shops_28m",
+        "role": "cantina_shops",
+        "center_xyz": [
+          -32.0,
+          0.0,
+          -4.0
+        ],
+        "size_m": [
+          28.21,
+          20.0,
+          7.8
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 7.4,
+        "portals": [
+          "E"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_cantina_shops_28m_c.SM_orb5_int_cantina_shops_28m_c"
+      },
+      {
+        "room_id": "int_crew_quarters",
+        "mesh_id": "orb5_int_crew_quarters_24m",
+        "role": "crew_quarters",
+        "center_xyz": [
+          -20.0,
+          -42.0,
+          -4.0
+        ],
+        "size_m": [
+          24.21,
+          18.0,
+          5.83
+        ],
+        "walkable_floor_z_m": -3.6,
+        "ceiling_height_m": 5.43,
+        "portals": [
+          "E"
+        ],
+        "collision_mesh": "/Game/Art/Modular/orbital_v5_interior_kit/SM_orb5_int_crew_quarters_24m_c.SM_orb5_int_crew_quarters_24m_c"
+      }
+    ],
+    "doors": [
+      {
+        "from_room": "int_hangar_bay",
+        "to_room": "int_airlock",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          -62.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_airlock",
+        "to_room": "int_elevator_hub",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          -50.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_elevator_hub",
+        "to_room": "int_crew_quarters",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          -8.0,
+          -42.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_elevator_hub",
+        "to_room": "int_corr_south",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          -34.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_corr_south",
+        "to_room": "int_concourse",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          -18.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_concourse",
+        "to_room": "int_ops_control",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          18.0,
+          0.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_concourse",
+        "to_room": "int_cantina_shops",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          -18.0,
+          0.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_concourse",
+        "to_room": "int_corr_north",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          18.0,
+          -3.6
+        ]
+      },
+      {
+        "from_room": "int_corr_north",
+        "to_room": "int_observation",
+        "width_m": 6.0,
+        "height_m": 4.2,
+        "threshold_xyz": [
+          0.0,
+          34.0,
+          -3.6
+        ]
+      }
+    ]
+  },
+  "pads": [
+    {
+      "name": "everus_crescent_highport_internal_hangar_01",
+      "point": [
+        0.0,
+        -82.0,
+        -3.6
+      ],
+      "size_m": [
+        28.0,
+        26.0,
+        14.0
+      ],
+      "bay_class": "internal_pressurized_hangar"
+    },
+    {
+      "name": "everus_crescent_highport_exterior_capital_berth_01",
+      "point": [
+        235.9,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        140.0,
+        80.0,
+        60.0
+      ],
+      "bay_class": "capital_mooring_berth"
+    }
+  ],
+  "spots": [
+    {
+      "id": "hangar_deck_chief",
+      "pose": "stand",
+      "point": [
+        -8.0,
+        -68.0,
+        -3.6
+      ],
+      "yaw": 45.0,
+      "role": "hangar deck officer"
+    },
+    {
+      "id": "customs_officer",
+      "pose": "stand",
+      "point": [
+        -3.2,
+        -56.0,
+        -3.6
+      ],
+      "yaw": 90.0,
+      "role": "airlock customs & security"
+    },
+    {
+      "id": "concourse_greeter",
+      "pose": "stand",
+      "point": [
+        5.0,
+        -5.0,
+        -3.6
+      ],
+      "yaw": 180.0,
+      "role": "central concourse concierge"
+    },
+    {
+      "id": "flight_director",
+      "pose": "stand",
+      "point": [
+        31.5,
+        0.0,
+        -3.6
+      ],
+      "yaw": 270.0,
+      "role": "flight traffic ops director"
+    },
+    {
+      "id": "cantina_bartender",
+      "pose": "stand",
+      "point": [
+        -35.0,
+        6.8,
+        -3.6
+      ],
+      "yaw": 180.0,
+      "role": "spaceport cantina bartender"
+    },
+    {
+      "id": "gear_quartermaster",
+      "pose": "stand",
+      "point": [
+        -39.0,
+        -6.2,
+        -3.6
+      ],
+      "yaw": 0.0,
+      "role": "EVA & ship gear vendor"
+    },
+    {
+      "id": "quarters_medic",
+      "pose": "stand",
+      "point": [
+        -29.0,
+        -42.0,
+        -3.6
+      ],
+      "yaw": 0.0,
+      "role": "hab-ring medical officer"
+    }
+  ],
+  "npc_spots": [
+    {
+      "id": "hangar_deck_chief",
+      "pose": "stand",
+      "point": [
+        -8.0,
+        -68.0,
+        -3.6
+      ],
+      "yaw": 45.0,
+      "role": "hangar deck officer"
+    },
+    {
+      "id": "customs_officer",
+      "pose": "stand",
+      "point": [
+        -3.2,
+        -56.0,
+        -3.6
+      ],
+      "yaw": 90.0,
+      "role": "airlock customs & security"
+    },
+    {
+      "id": "concourse_greeter",
+      "pose": "stand",
+      "point": [
+        5.0,
+        -5.0,
+        -3.6
+      ],
+      "yaw": 180.0,
+      "role": "central concourse concierge"
+    },
+    {
+      "id": "flight_director",
+      "pose": "stand",
+      "point": [
+        31.5,
+        0.0,
+        -3.6
+      ],
+      "yaw": 270.0,
+      "role": "flight traffic ops director"
+    },
+    {
+      "id": "cantina_bartender",
+      "pose": "stand",
+      "point": [
+        -35.0,
+        6.8,
+        -3.6
+      ],
+      "yaw": 180.0,
+      "role": "spaceport cantina bartender"
+    },
+    {
+      "id": "gear_quartermaster",
+      "pose": "stand",
+      "point": [
+        -39.0,
+        -6.2,
+        -3.6
+      ],
+      "yaw": 0.0,
+      "role": "EVA & ship gear vendor"
+    },
+    {
+      "id": "quarters_medic",
+      "pose": "stand",
+      "point": [
+        -29.0,
+        -42.0,
+        -3.6
+      ],
+      "yaw": 0.0,
+      "role": "hab-ring medical officer"
+    }
+  ],
+  "walks": [
+    [
+      [
+        0.0,
+        -80.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -62.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -56.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -50.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -42.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -34.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -26.0,
+        -3.6
+      ],
+      [
+        0.0,
+        -18.0,
+        -3.6
+      ],
+      [
+        6.0,
+        -6.0,
+        -3.6
+      ],
+      [
+        6.0,
+        6.0,
+        -3.6
+      ],
+      [
+        0.0,
+        18.0,
+        -3.6
+      ],
+      [
+        0.0,
+        26.0,
+        -3.6
+      ],
+      [
+        0.0,
+        34.0,
+        -3.6
+      ],
+      [
+        0.0,
+        45.0,
+        -3.6
+      ]
+    ],
+    [
+      [
+        -34.0,
+        0.0,
+        -3.6
+      ],
+      [
+        -18.0,
+        0.0,
+        -3.6
+      ],
+      [
+        -6.0,
+        6.0,
+        -3.6
+      ],
+      [
+        6.0,
+        6.0,
+        -3.6
+      ],
+      [
+        18.0,
+        0.0,
+        -3.6
+      ],
+      [
+        25.0,
+        0.0,
+        -3.6
+      ]
+    ],
+    [
+      [
+        0.0,
+        -42.0,
+        -3.6
+      ],
+      [
+        -8.0,
+        -42.0,
+        -3.6
+      ],
+      [
+        -24.0,
+        -42.0,
+        -3.6
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "hangar_to_observation_main_spine",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          -80.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -62.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -56.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -50.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -42.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -34.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -26.0,
+          -3.6
+        ],
+        [
+          0.0,
+          -18.0,
+          -3.6
+        ],
+        [
+          6.0,
+          -6.0,
+          -3.6
+        ],
+        [
+          6.0,
+          6.0,
+          -3.6
+        ],
+        [
+          0.0,
+          18.0,
+          -3.6
+        ],
+        [
+          0.0,
+          26.0,
+          -3.6
+        ],
+        [
+          0.0,
+          34.0,
+          -3.6
+        ],
+        [
+          0.0,
+          45.0,
+          -3.6
+        ]
+      ]
+    },
+    {
+      "name": "cantina_concourse_ops_cross_axis",
+      "closed": false,
+      "points": [
+        [
+          -34.0,
+          0.0,
+          -3.6
+        ],
+        [
+          -18.0,
+          0.0,
+          -3.6
+        ],
+        [
+          -6.0,
+          6.0,
+          -3.6
+        ],
+        [
+          6.0,
+          6.0,
+          -3.6
+        ],
+        [
+          18.0,
+          0.0,
+          -3.6
+        ],
+        [
+          25.0,
+          0.0,
+          -3.6
+        ]
+      ]
+    },
+    {
+      "name": "elevator_to_crew_quarters_branch",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          -42.0,
+          -3.6
+        ],
+        [
+          -8.0,
+          -42.0,
+          -3.6
+        ],
+        [
+          -24.0,
+          -42.0,
+          -3.6
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "hangar_arrival": {
+      "point": [
+        0.0,
+        -70.0,
+        -3.6
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "concourse": {
+      "point": [
+        0.0,
+        -12.0,
+        -3.6
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "observation_deck": {
+      "point": [
+        0.0,
+        40.0,
+        -3.6
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "ops_bridge": {
+      "point": [
+        22.0,
+        0.0,
+        -3.6
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "cantina": {
+      "point": [
+        -24.0,
+        0.0,
+        -3.6
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "crew_quarters": {
+      "point": [
+        -14.0,
+        -42.0,
+        -3.6
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "lamps": [
+    {
+      "name": "L_hangar",
+      "point": [
+        0.0,
+        -80.0,
+        11.0
+      ],
+      "intensity": 12000.0,
+      "radius_m": 32.0,
+      "rgb": [
+        1.0,
+        0.9,
+        0.76
+      ]
+    },
+    {
+      "name": "L_airlock",
+      "point": [
+        0.0,
+        -56.0,
+        0.5
+      ],
+      "intensity": 2400.0,
+      "radius_m": 12.0,
+      "rgb": [
+        1.0,
+        0.84,
+        0.64
+      ]
+    },
+    {
+      "name": "L_elevator",
+      "point": [
+        0.0,
+        -42.0,
+        5.0
+      ],
+      "intensity": 4200.0,
+      "radius_m": 16.0,
+      "rgb": [
+        0.92,
+        0.96,
+        1.0
+      ]
+    },
+    {
+      "name": "L_corr_south",
+      "point": [
+        0.0,
+        -26.0,
+        0.40000000000000036
+      ],
+      "intensity": 2200.0,
+      "radius_m": 14.0,
+      "rgb": [
+        1.0,
+        0.92,
+        0.82
+      ]
+    },
+    {
+      "name": "L_concourse",
+      "point": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "intensity": 14000.0,
+      "radius_m": 28.0,
+      "rgb": [
+        1.0,
+        0.94,
+        0.86
+      ]
+    },
+    {
+      "name": "L_corr_north",
+      "point": [
+        0.0,
+        26.0,
+        0.40000000000000036
+      ],
+      "intensity": 2200.0,
+      "radius_m": 14.0,
+      "rgb": [
+        1.0,
+        0.92,
+        0.82
+      ]
+    },
+    {
+      "name": "L_observation",
+      "point": [
+        0.0,
+        45.0,
+        4.0
+      ],
+      "intensity": 6800.0,
+      "radius_m": 22.0,
+      "rgb": [
+        1.0,
+        0.9,
+        0.76
+      ]
+    },
+    {
+      "name": "L_ops_bridge",
+      "point": [
+        30.0,
+        0.0,
+        2.8
+      ],
+      "intensity": 5400.0,
+      "radius_m": 18.0,
+      "rgb": [
+        0.72,
+        0.88,
+        1.0
+      ]
+    },
+    {
+      "name": "L_cantina",
+      "point": [
+        -32.0,
+        0.0,
+        2.5999999999999996
+      ],
+      "intensity": 6200.0,
+      "radius_m": 20.0,
+      "rgb": [
+        1.0,
+        0.84,
+        0.62
+      ]
+    },
+    {
+      "name": "L_quarters",
+      "point": [
+        -20.0,
+        -42.0,
+        0.7999999999999998
+      ],
+      "intensity": 3600.0,
+      "radius_m": 18.0,
+      "rgb": [
+        1.0,
+        0.88,
+        0.72
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "name": "L_hangar",
+      "point": [
+        0.0,
+        -80.0,
+        11.0
+      ],
+      "intensity": 12000.0,
+      "radius_m": 32.0,
+      "rgb": [
+        1.0,
+        0.9,
+        0.76
+      ]
+    },
+    {
+      "name": "L_airlock",
+      "point": [
+        0.0,
+        -56.0,
+        0.5
+      ],
+      "intensity": 2400.0,
+      "radius_m": 12.0,
+      "rgb": [
+        1.0,
+        0.84,
+        0.64
+      ]
+    },
+    {
+      "name": "L_elevator",
+      "point": [
+        0.0,
+        -42.0,
+        5.0
+      ],
+      "intensity": 4200.0,
+      "radius_m": 16.0,
+      "rgb": [
+        0.92,
+        0.96,
+        1.0
+      ]
+    },
+    {
+      "name": "L_corr_south",
+      "point": [
+        0.0,
+        -26.0,
+        0.40000000000000036
+      ],
+      "intensity": 2200.0,
+      "radius_m": 14.0,
+      "rgb": [
+        1.0,
+        0.92,
+        0.82
+      ]
+    },
+    {
+      "name": "L_concourse",
+      "point": [
+        0.0,
+        0.0,
+        8.0
+      ],
+      "intensity": 14000.0,
+      "radius_m": 28.0,
+      "rgb": [
+        1.0,
+        0.94,
+        0.86
+      ]
+    },
+    {
+      "name": "L_corr_north",
+      "point": [
+        0.0,
+        26.0,
+        0.40000000000000036
+      ],
+      "intensity": 2200.0,
+      "radius_m": 14.0,
+      "rgb": [
+        1.0,
+        0.92,
+        0.82
+      ]
+    },
+    {
+      "name": "L_observation",
+      "point": [
+        0.0,
+        45.0,
+        4.0
+      ],
+      "intensity": 6800.0,
+      "radius_m": 22.0,
+      "rgb": [
+        1.0,
+        0.9,
+        0.76
+      ]
+    },
+    {
+      "name": "L_ops_bridge",
+      "point": [
+        30.0,
+        0.0,
+        2.8
+      ],
+      "intensity": 5400.0,
+      "radius_m": 18.0,
+      "rgb": [
+        0.72,
+        0.88,
+        1.0
+      ]
+    },
+    {
+      "name": "L_cantina",
+      "point": [
+        -32.0,
+        0.0,
+        2.5999999999999996
+      ],
+      "intensity": 6200.0,
+      "radius_m": 20.0,
+      "rgb": [
+        1.0,
+        0.84,
+        0.62
+      ]
+    },
+    {
+      "name": "L_quarters",
+      "point": [
+        -20.0,
+        -42.0,
+        0.7999999999999998
+      ],
+      "intensity": 3600.0,
+      "radius_m": 18.0,
+      "rgb": [
+        1.0,
+        0.88,
+        0.72
+      ]
+    }
+  ],
+  "approach": {
+    "point": [
+      0.0,
+      506.8,
+      85.0
+    ],
+    "facing": [
+      0.0,
+      -1.0,
+      -0.22
+    ]
+  }
+}

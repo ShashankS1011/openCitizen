@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Meridian • Block study @@EDITION@@</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d161f;color:#edf1ee;font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,footer,nav,.bar,.key{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:13px 22px}header{border-bottom:1px solid #344656}
+h1{font-weight:550;font-size:23px;margin:0;letter-spacing:-.4px}
+b{font-weight:600}small{color:#a4b7c8;display:block;font-size:13px}
+button,select{border:1px solid #3d5566;font:inherit;border-radius:5px;color:#e8f3ef;background:#172734;padding:7px 12px;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{background:#32475a}
+button[aria-pressed=true]{background:#f3b66e;border-color:#ffc997;color:#291c13}
+#viewport{position:relative;overflow:hidden;flex:1;min-height:250px;background:#101c27}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#lens{position:absolute;left:18px;top:18px;padding:12px 15px 10px;pointer-events:none;background:#0e1c27ef;border:1px solid #394c5a;border-radius:6px}
+#lens b{font-size:16px;letter-spacing:.2px}#figures{display:flex;gap:24px;margin-top:9px;font-size:19px;font-variant-numeric:tabular-nums}#figures small{font-size:11px}
+#zoom{position:absolute;bottom:14px;right:14px}#zoom button{font-size:21px;line-height:23px;width:40px}
+.key span{display:flex;gap:6px;align-items:center;font-size:13px}.key i{height:11px;width:11px;border-radius:1px;display:inline-block}
+#all{font-variant-numeric:tabular-nums;color:#ffca91}.bar{gap:3px}
+footer{border-top:1px solid #344656}footer div:nth-child(2){text-align:right}
+@media(max-width:850px){header,footer{padding:9px 12px}header,nav,.key{gap:7px}button,select{font-size:13px;padding:6px 7px}h1{font-size:19px}footer div:nth-child(2){text-align:left}small{font-size:12px}#lens{top:8px;left:8px;padding:7px 10px}#figures{gap:19px;margin-top:3px;font-size:16px}#lens b{font-size:13px}.key span{font-size:12px}#lens small{font-size:10px}}
+</style>
+<header>
+<div><h1>Meridian <span style="color:#89a6bb"> / </span> Block study @@EDITION@@</h1><small id="all"></small></div>
+<nav><select id="jump" aria-label="Focus on a block"><option value="113">Foundry triangle</option><option value="110">Works gallery</option><option value="688">Bath stair</option><option value="711">Button turn</option><option value="689">Lower interchange</option><option value="1039">Foundry lanes</option><option value="35">Civic wedge</option><option value="703">Neon market</option><option value="729">Capitol interchange</option><option value="674">Midtown terrace</option><option value="761">Capitol towers</option><option value="743">Old Town ridge</option><option value="all">Entire city</option></select>
+<div class="bar"><button id="before" aria-pressed="false">Existing</button><button id="after" aria-pressed="true">Proposed</button></div>
+<button id="paths" aria-pressed="true">Walks</button><button id="height" aria-pressed="false">Heights</button></nav></header>
+<div id="viewport"><canvas id="map" aria-label="Map of Meridian showing proposed building envelopes. Drag to pan, wheel to zoom. Select a block for its counts."></canvas>
+<div id="lens"><b id="district"></b><div id="figures"></div></div>
+<div class="bar" id="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="home" aria-label="Recenter view">⌖</button></div></div>
+<footer>
+<div><div class="key"><span><i style="background:#9eafbc"></i>Existing</span><span><i style="background:#f7ad66"></i>New frontage</span><span><i style="background:#9eca94"></i>Gardens</span><span><i style="background:#4ae6df"></i>Through routes</span><span><i style="background:#f390cf"></i>Stairs &amp; bridges</span><span><i style="background:#fff0bc"></i>Room access</span><span><i style="background:#40798a"></i>Lanes</span><span><i style="background:#53866d"></i>Parks</span></div>
+<small>Plan view · Existing shells cut at eye height. New outlines include eaves. Walks show designed routes through the additions.</small></div>
+<div><small>Drag to pan · Select a block · Scroll or pinch to zoom</small><small>Space switches plans. Heights use compressed scale.</small></div>
+</footer>
+<script>
+'use strict';
+const data=@@DATA@@;
+const $=id=>document.getElementById(id), canvas=$('map'),ctx=canvas.getContext('2d',{alpha:false});
+let W,H,x=0,y=0,u=1,selected,proposed=true,height=false,walks=true,queue=false;
+const jump=$('jump');
+const initial=new URLSearchParams(location.search).get('block');
+function navLabel(id){
+ const key=String(id);
+ if(!Array.from(jump.options).some(o=>o.value===key)){
+  if($('blockOption'))$('blockOption').remove();
+  const opt=new Option('Block '+key,key);
+  opt.id='blockOption';jump.add(opt)
+ }
+ jump.value=key
+}
+if(data.blocks.some(b=>b[0]==initial))navLabel(initial);
+function bounds(p){
+ let a=1e6,b=1e6,c=-1e6,d=-1e6;
+ for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);c=Math.max(c,p[i]);b=Math.min(b,p[i+1]);d=Math.max(d,p[i+1])}
+ return [a,b,c,d]
+}
+let sum=0,filled=0,through=0;
+for(const row of data.blocks){row.box=bounds(row[2]);sum+=row[4];filled+=row[4]>0;through+=row[5]}
+for(const row of data.hulls)row.box=bounds(row[0]);
+data.hulls.sort((a,b)=>b.box[1]-a.box[1]);
+for(const row of data.paths)row.box=bounds(row[0]);
+for(const row of data.trails)row.box=bounds(row[1]);
+data.trails.sort((a,b)=>a[2]-b[2]);
+const fmt=q=>q.toLocaleString('en-US');
+$('all').textContent=fmt(sum)+' plots on '+fmt(filled)+' of '+fmt(data.blocks.length)+' blocks';
+function info(){
+ const r=selected;
+ $('district').textContent=r?'No. '+r[0]+'  /  '+r[1].replaceAll('_',' ').replace(/\b\w/g,s=>s.toUpperCase()):'Whole city';
+ const counts=r?[[r[7],'Lot m²'],[r[3],'Old shells'],[proposed?r[4]:0,'New plots'],[proposed?r[5]:0,'Passages']]:
+ [[data.blocks.length,'Blocks'],[proposed?sum:0,'New plots'],[proposed?through:0,'Passages']];
+ $('figures').innerHTML=counts.map(([n,k])=>'<div>'+fmt(n)+'<small>'+k+'</small></div>').join('');
+}
+function request(){if(!queue){queue=true;requestAnimationFrame(paint)}}
+function fit(id){
+ selected=data.blocks.find(v=>v[0]==id);
+ const [a,b,c,d]=selected?selected.box:[-3850,-900,3850,2950];
+ x=(a+c)/2;y=(b+d)/2;u=.81*Math.min(W/(c-a),(H-85)/(d-b));
+ if(selected)y+=31/u;
+ info();request()
+}
+function size(){
+ W=canvas.clientWidth;H=canvas.clientHeight;
+ const s=Math.min(window.devicePixelRatio,2);
+ canvas.width=Math.round(W*s);canvas.height=Math.round(H*s);ctx.setTransform(s,0,0,s,0,0);fit($('jump').value)
+}
+function px(a){return W/2+(a-x)*u}
+function py(b,z=0){return H/2+((y-b)*(height?.74:1)-z)*u}
+function path(p,z=0){
+ ctx.beginPath();for(let i=0;i<p.length;i+=2)ctx.lineTo(px(p[i]),py(p[i+1],z));
+}
+function draw(p,fill,line,z=0){
+ path(p,z);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(line){ctx.lineWidth=1;ctx.strokeStyle=line;ctx.stroke()}
+}
+function trace(p,col,w){path(p);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function live(box,m=0){return px(box[2])>=-m&&px(box[0])<=W+m&&py(box[3])<=H+m&&py(box[1])>=-m}
+function paint(){
+ queue=false;ctx.fillStyle='#101c27';ctx.fillRect(0,0,W,H);
+ for(const r of data.blocks)if(live(r.box)){
+  draw(r[2],r===selected?'#344959':'#253646',u>.45?'#465a69':null)
+ }
+ for(const [p,w,t] of data.paths)if(!t&&live(bounds(p)))trace(p,'#40798a',w*u);
+ for(const p of data.parks)if(live(bounds(p)))draw(p,'#53866d');
+ for(const r of data.paths)if(r[2]&&live(r.box)){trace(r[0],'#475967',r[1]*u);trace(r[0],'#8099a5',Math.max(.7,u*.7))}
+ for(const row of data.hulls){
+  const [poly,h,type,shop]=row;
+  const z=height?Math.min(85,h*.39):0;
+  if(!live(row.box,z*u)||type!==0&&type!==4&&!proposed)continue;
+  const col=type===0?(h<18?'#8196a6':h<52?'#a3b3bf':h<90?'#c2cfd3':'#d1dce0'):type===5?'#9eca94':type===4?'#647d8e':type===2?'#ed845e':'#f7ad66';
+  if(z){
+   for(let i=0;i<poly.length;i+=2){
+    const j=(i+2)%poly.length;
+    const a=poly[i],b=poly[i+1],c=poly[j],d=poly[j+1];
+    ctx.fillStyle=type===0||type===4?'#506675':'#9a593d';
+    ctx.beginPath();ctx.moveTo(px(a),py(b));ctx.lineTo(px(c),py(d));ctx.lineTo(px(c),py(d,z));ctx.lineTo(px(a),py(b,z));ctx.closePath();ctx.fill()
+   }
+  }
+  draw(poly,col,u>.55?'#122332':null,z);
+  if(!height&&walks&&u>.8&&shop?.length)trace(shop,'#ffe3b299',Math.max(1,u*.61));
+ }
+ if(proposed&&!height&&walks&&u>.36){
+  ctx.lineJoin='round';ctx.lineCap='round';
+  for(const row of data.trails){
+   if(!live(row.box,6))continue;
+   const [id,p,k]=row;
+   if(k===3&&u<1.8)continue;
+   const size=Math.max(1.6,(k===3?.51:k===1?1.28:.88)*u);
+   trace(p,k===3?'#a56d49':'#214045',size+Math.max(.87,size*.44));
+   trace(p,k===3?'#fff0bc':k===2?'#f390cf':'#4ae6df',size)
+  }
+  ctx.lineJoin='miter';ctx.lineCap='butt';
+ }
+ if(selected)draw(selected[2],null,'#cce8ee');
+ const step=[1,2,5,10,20,50,100,200,500,1000,2000].find(a=>a*u>=55)||2000;
+ ctx.fillStyle='#d5e6ed';ctx.font='12px monospace';ctx.fillText(step+' m',20,H-26);ctx.fillRect(20,H-20,step*u,2)
+}
+function zoom(f,c=W/2,d=H/2){
+ let v=Math.max(.028,Math.min(49,u*f));x+=(c-W/2)*(1/u-1/v);y-=(d-H/2)*(1/u-1/v)/(height?.74:1);u=v;request()
+}
+function compare(v){proposed=v;$('before').setAttribute('aria-pressed',!v);$('after').setAttribute('aria-pressed',v);info();request()}
+$('before').onclick=()=>compare(false);$('after').onclick=()=>compare(true);
+$('paths').onclick=()=>{walks=!walks;$('paths').setAttribute('aria-pressed',walks);request()};
+$('height').onclick=()=>{height=!height;$('height').setAttribute('aria-pressed',height);$('paths').disabled=height;request()};
+$('jump').onchange=e=>fit(e.target.value);$('in').onclick=()=>zoom(1.6);$('out').onclick=()=>zoom(1/1.6);$('home').onclick=()=>fit(selected?.[0]??'all');
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();compare(!proposed)}});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0037),e.offsetX,e.offsetY)},{passive:false});
+const pts=new Map();let moved=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);moved=pts.size>1?12:0};
+canvas.onpointermove=e=>{
+ const old=pts.get(e.pointerId);if(!old)return;
+ pts.set(e.pointerId,e);const a=e.offsetX-old.offsetX,b=e.offsetY-old.offsetY;
+ moved+=Math.hypot(a,b);
+ if(pts.size===2){
+  const other=Array.from(pts.values()).find(p=>p.pointerId!==e.pointerId);
+  const dist=v=>Math.hypot(v.offsetX-other.offsetX,v.offsetY-other.offsetY);
+  zoom(dist(e)/Math.max(1,dist(old)),(e.offsetX+other.offsetX)/2,(e.offsetY+other.offsetY)/2)
+ }else{x-=a/u;y+=b/u/(height?.74:1);request()}
+};
+canvas.onpointercancel=e=>pts.delete(e.pointerId);
+canvas.onpointerup=e=>{
+ pts.delete(e.pointerId);if(moved>5)return;
+ for(const r of data.blocks)if(live(r.box)){
+  path(r[2]);if(ctx.isPointInPath(e.offsetX*canvas.width/W,e.offsetY*canvas.height/H)){selected=r;navLabel(r[0]);info();request();return}
+ }
+};
+window.addEventListener('resize',size);size();
+</script></html>

@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "planet": "Kharis",
+  "archetype": "Desert",
+  "stamp_count": 10,
+  "resolution": 1024,
+  "total_disk_bytes": 62915200,
+  "total_ram_base_mib": 60.0,
+  "total_ram_mipped_mib": 80.0,
+  "stamps": [
+    {
+      "id": "kharis_mesa_monument_valley",
+      "file": "kharis_mesa_monument_valley.pstamp",
+      "title": "Monument Valley / Hunts Mesa",
+      "provenance": {
+        "location": "Monument Valley, AZ/UT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.905,
+        "lon": -110.035,
+        "zoom": 15,
+        "raw_px_m": 3.82,
+        "raw_elevation_min_m": 1548.96,
+        "raw_elevation_max_m": 1968.07,
+        "raw_relief_m": 419.11,
+        "flat_fraction": 0.0033,
+        "p95_slope_deg": 64.4
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -130.87,
+        "max_delta_m": 257.2,
+        "delta_relief_m": 388.08,
+        "quant_step_mm": 5.92,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3451,
+          "talus": 0.5515,
+          "wear": 0.3804,
+          "strata": 0.4526
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 1.0,
+          "RockyHighland": 0.75
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.05
+      }
+    },
+    {
+      "id": "kharis_canyon_grand_canyon",
+      "file": "kharis_canyon_grand_canyon.pstamp",
+      "title": "Grand Canyon Vishnu Amphitheater",
+      "provenance": {
+        "location": "Grand Canyon, AZ (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.075,
+        "lon": -111.965,
+        "zoom": 15,
+        "raw_px_m": 3.861,
+        "raw_elevation_min_m": 886.86,
+        "raw_elevation_max_m": 2177.53,
+        "raw_relief_m": 1290.67,
+        "flat_fraction": 0.0001,
+        "p95_slope_deg": 62.9
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -255.74,
+        "max_delta_m": 334.7,
+        "delta_relief_m": 590.44,
+        "quant_step_mm": 9.01,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3088,
+          "talus": 0.6708,
+          "wear": 0.3461,
+          "strata": 0.5408
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 1.0,
+          "RockyHighland": 0.9
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "kharis_slot_zion_canyon",
+      "file": "kharis_slot_zion_canyon.pstamp",
+      "title": "Zion Navajo Sandstone Walls",
+      "provenance": {
+        "location": "Zion Canyon / Angels Landing, UT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 37.269,
+        "lon": -112.948,
+        "zoom": 15,
+        "raw_px_m": 3.802,
+        "raw_elevation_min_m": 1302.14,
+        "raw_elevation_max_m": 2152.41,
+        "raw_relief_m": 850.27,
+        "flat_fraction": 0.0071,
+        "p95_slope_deg": 74.1
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4000.0,
+        "texel_size_m": 3.906,
+        "min_delta_m": -405.67,
+        "max_delta_m": 416.95,
+        "delta_relief_m": 822.62,
+        "quant_step_mm": 12.55,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3094,
+          "talus": 0.6244,
+          "wear": 0.4958,
+          "strata": 0.6777
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.35
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "kharis_badlands_shiprock",
+      "file": "kharis_badlands_shiprock.pstamp",
+      "title": "Capitol Reef Arid Badlands",
+      "provenance": {
+        "location": "Capitol Reef / Waterpocket Fold, UT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 38.285,
+        "lon": -111.245,
+        "zoom": 15,
+        "raw_px_m": 3.75,
+        "raw_elevation_min_m": 1614.95,
+        "raw_elevation_max_m": 2082.78,
+        "raw_relief_m": 467.83,
+        "flat_fraction": 0.0017,
+        "p95_slope_deg": 56.5
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -188.62,
+        "max_delta_m": 247.07,
+        "delta_relief_m": 435.69,
+        "quant_step_mm": 6.65,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001880",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3435,
+          "talus": 0.4102,
+          "wear": 0.3167,
+          "strata": 0.4489
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 0.95,
+          "DesertDunes": 0.55,
+          "RockyHighland": 0.8
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "kharis_dunes_kelso_algodones",
+      "file": "kharis_dunes_kelso_algodones.pstamp",
+      "title": "Great Sand Dunes Star Erg",
+      "provenance": {
+        "location": "Great Sand Dunes, CO (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 37.768,
+        "lon": -105.552,
+        "zoom": 15,
+        "raw_px_m": 3.776,
+        "raw_elevation_min_m": 2445.16,
+        "raw_elevation_max_m": 2662.52,
+        "raw_relief_m": 217.36,
+        "flat_fraction": 0.0001,
+        "p95_slope_deg": 29.4
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3600.0,
+        "texel_size_m": 3.516,
+        "min_delta_m": -52.38,
+        "max_delta_m": 61.09,
+        "delta_relief_m": 113.47,
+        "quant_step_mm": 1.73,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000800",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.43,
+          "talus": 0.153,
+          "wear": 0.3608,
+          "strata": 0.0952
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertDunes": 1.0
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.55
+        ],
+        "recommended_height_gain": 1.1
+      }
+    },
+    {
+      "id": "kharis_mesa_canyonlands",
+      "file": "kharis_mesa_canyonlands.pstamp",
+      "title": "Canyonlands Island in the Sky",
+      "provenance": {
+        "location": "Canyonlands / Monument Basin, UT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 38.348,
+        "lon": -109.855,
+        "zoom": 15,
+        "raw_px_m": 3.747,
+        "raw_elevation_min_m": 1304.36,
+        "raw_elevation_max_m": 1918.24,
+        "raw_relief_m": 613.88,
+        "flat_fraction": 0.0017,
+        "p95_slope_deg": 46.1
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -195.28,
+        "max_delta_m": 246.45,
+        "delta_relief_m": 441.73,
+        "quant_step_mm": 6.74,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.372,
+          "talus": 0.4498,
+          "wear": 0.2412,
+          "strata": 0.3483
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 1.0,
+          "RockyHighland": 0.7
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "kharis_dunes_barchan_erg",
+      "file": "kharis_dunes_barchan_erg.pstamp",
+      "title": "Transverse & Barchan Dune Sea",
+      "provenance": {
+        "location": "Great Sand Dunes SW Erg, CO (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 37.742,
+        "lon": -105.595,
+        "zoom": 15,
+        "raw_px_m": 3.778,
+        "raw_elevation_min_m": 2342.55,
+        "raw_elevation_max_m": 2485.21,
+        "raw_relief_m": 142.65,
+        "flat_fraction": 0.0016,
+        "p95_slope_deg": 16.0
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3600.0,
+        "texel_size_m": 3.516,
+        "min_delta_m": -26.89,
+        "max_delta_m": 41.59,
+        "delta_relief_m": 68.48,
+        "quant_step_mm": 1.04,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000800",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3994,
+          "talus": 0.0,
+          "wear": 0.3451,
+          "strata": 0.0
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertDunes": 1.0
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.6
+        ],
+        "recommended_height_gain": 1.15
+      }
+    },
+    {
+      "id": "kharis_alluvial_death_valley",
+      "file": "kharis_alluvial_death_valley.pstamp",
+      "title": "Panamint Desert Alluvial Fans",
+      "provenance": {
+        "location": "Death Valley / Panamint Range, CA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.225,
+        "lon": -116.955,
+        "zoom": 15,
+        "raw_px_m": 3.854,
+        "raw_elevation_min_m": 215.75,
+        "raw_elevation_max_m": 1045.65,
+        "raw_relief_m": 829.89,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 34.9
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -135.18,
+        "max_delta_m": 223.42,
+        "delta_relief_m": 358.61,
+        "quant_step_mm": 5.47,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001880",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4006,
+          "talus": 0.5303,
+          "wear": 0.4342,
+          "strata": 0.319
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertDunes": 0.75,
+          "DesertMesa": 0.85,
+          "RockyHighland": 0.8
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.5
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "kharis_playa_escarpment_badwater",
+      "file": "kharis_playa_escarpment_badwater.pstamp",
+      "title": "Badwater Salt-Basin Escarpment",
+      "provenance": {
+        "location": "Death Valley / Black Mountains, CA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.365,
+        "lon": -116.805,
+        "zoom": 15,
+        "raw_px_m": 3.847,
+        "raw_elevation_min_m": -39.63,
+        "raw_elevation_max_m": 824.48,
+        "raw_relief_m": 864.11,
+        "flat_fraction": 0.0002,
+        "p95_slope_deg": 40.5
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -133.3,
+        "max_delta_m": 134.06,
+        "delta_relief_m": 267.36,
+        "quant_step_mm": 4.08,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001880",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3282,
+          "talus": 0.4211,
+          "wear": 0.3328,
+          "strata": 0.318
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 0.9,
+          "RockyHighland": 0.95,
+          "DesertDunes": 0.5
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "kharis_hoodoos_bryce_amphitheater",
+      "file": "kharis_hoodoos_bryce_amphitheater.pstamp",
+      "title": "Bryce Hoodoo Rim & Desert Fins",
+      "provenance": {
+        "location": "Bryce Canyon Amphitheater, UT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 37.624,
+        "lon": -112.142,
+        "zoom": 15,
+        "raw_px_m": 3.784,
+        "raw_elevation_min_m": 2037.57,
+        "raw_elevation_max_m": 2541.85,
+        "raw_relief_m": 504.28,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 43.9
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4000.0,
+        "texel_size_m": 3.906,
+        "min_delta_m": -78.18,
+        "max_delta_m": 182.87,
+        "delta_relief_m": 261.05,
+        "quant_step_mm": 3.98,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00001080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4387,
+          "talus": 0.5325,
+          "wear": 0.3868,
+          "strata": 0.4214
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "DesertMesa": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.35
+        ],
+        "recommended_height_gain": 1.0
+      }
+    }
+  ]
+}

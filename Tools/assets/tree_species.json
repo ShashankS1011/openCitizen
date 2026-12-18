@@ -1,0 +1,257 @@
+{
+  "comment": "Tree species grown from code by Tools/blender/make_tree.py (run for all by Tools/assets/build_generated_trees.py). preset: a Sapling Tree Gen species. sapling: settings changed from that preset; leaves and leafScale make the foliage a few thousand twig-sized cards instead of single leaves, tube_sides and tube_segments (optional) set how finely the trunk and branches are meshed. leaf: a scanned sheet of single leaves (grid: columns, rows; points: which way the leaf tips point on the sheet) and how they are laid out on a twig. bark: a scanned bark, its tint and how many metres one repeat covers.",
+  "species": [
+    {
+      "id": "oak",
+      "preset": "black_oak",
+      "variants": 2,
+      "seed": 3,
+      "sapling": {
+        "leaves": 4,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0,
+        "baseSize": 0.28,
+        "ratio": 0.026
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet016/LeafSet016_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet016/LeafSet016_1K-JPG_Opacity.jpg",
+        "grid": [
+          3,
+          2
+        ],
+        "points": "up",
+        "leaves_per_twig": 28,
+        "leaf_length": 0.3,
+        "leaf_aspect": 0.7,
+        "side_shoots": 3,
+        "brightness": 0.75
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/jolcham_oak_bark_01/jolcham_oak_bark_01_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/jolcham_oak_bark_01/jolcham_oak_bark_01_nor_dx_1k.jpg",
+        "repeat_m": 1.4
+      }
+    },
+    {
+      "id": "birch",
+      "preset": "silver_birch",
+      "variants": 2,
+      "seed": 5,
+      "sapling": {
+        "leaves": 4,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet014/LeafSet014_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet014/LeafSet014_1K-JPG_Opacity.jpg",
+        "grid": [
+          3,
+          2
+        ],
+        "points": "up",
+        "leaves_per_twig": 30,
+        "leaf_length": 0.24,
+        "leaf_aspect": 0.6,
+        "side_shoots": 3,
+        "brightness": 0.75
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/bark_platanus/bark_platanus_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/bark_platanus/bark_platanus_nor_dx_1k.jpg",
+        "repeat_m": 1.0,
+        "tint": [
+          1.5,
+          1.5,
+          1.45
+        ]
+      }
+    },
+    {
+      "id": "aspen",
+      "preset": "quaking_aspen",
+      "variants": 2,
+      "seed": 7,
+      "sapling": {
+        "leaves": 6,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet023/LeafSet023_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet023/LeafSet023_1K-JPG_Opacity.jpg",
+        "grid": [
+          2,
+          3
+        ],
+        "points": "right",
+        "leaves_per_twig": 26,
+        "leaf_length": 0.24,
+        "leaf_aspect": 0.85,
+        "side_shoots": 3,
+        "brightness": 0.75
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/bark_platanus/bark_platanus_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/bark_platanus/bark_platanus_nor_dx_1k.jpg",
+        "repeat_m": 1.0,
+        "tint": [
+          1.3,
+          1.3,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "poplar",
+      "preset": "lombardy_poplar",
+      "variants": 2,
+      "seed": 9,
+      "sapling": {
+        "leaves": 4,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet023/LeafSet023_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet023/LeafSet023_1K-JPG_Opacity.jpg",
+        "grid": [
+          2,
+          3
+        ],
+        "points": "right",
+        "leaves_per_twig": 28,
+        "leaf_length": 0.24,
+        "leaf_aspect": 0.85,
+        "side_shoots": 3,
+        "brightness": 0.75
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/bark_brown_02/bark_brown_02_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/bark_brown_02/bark_brown_02_nor_dx_1k.jpg",
+        "repeat_m": 1.2
+      }
+    },
+    {
+      "id": "willow",
+      "preset": "weeping_willow",
+      "variants": 2,
+      "seed": 11,
+      "sapling": {
+        "leaves": 9,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet018/LeafSet018_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet018/LeafSet018_1K-JPG_Opacity.jpg",
+        "grid": [
+          3,
+          1
+        ],
+        "points": "up",
+        "leaves_per_twig": 26,
+        "leaf_length": 0.36,
+        "leaf_aspect": 0.3,
+        "side_shoots": 2,
+        "brightness": 0.75
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/bark_willow/bark_willow_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/bark_willow/bark_willow_nor_dx_1k.jpg",
+        "repeat_m": 1.4
+      }
+    },
+    {
+      "id": "maple",
+      "preset": "acer",
+      "variants": 2,
+      "seed": 13,
+      "sapling": {
+        "leaves": 9,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet027/LeafSet027_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet027/LeafSet027_1K-JPG_Opacity.jpg",
+        "grid": [
+          3,
+          3
+        ],
+        "points": "up",
+        "leaves_per_twig": 26,
+        "leaf_length": 0.3,
+        "leaf_aspect": 0.95,
+        "side_shoots": 3,
+        "brightness": 0.85
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/bark_brown_02/bark_brown_02_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/bark_brown_02/bark_brown_02_nor_dx_1k.jpg",
+        "repeat_m": 1.2
+      }
+    },
+    {
+      "id": "pine",
+      "preset": "monterey_pine",
+      "variants": 2,
+      "seed": 15,
+      "sapling": {
+        "leaves": 4,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet019/LeafSet019_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet019/LeafSet019_1K-JPG_Opacity.jpg",
+        "grid": [
+          1,
+          3
+        ],
+        "points": "right",
+        "leaves_per_twig": 9,
+        "leaf_length": 0.55,
+        "leaf_aspect": 0.4,
+        "side_shoots": 2,
+        "brightness": 0.7
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/pine_bark/pine_bark_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/pine_bark/pine_bark_nor_dx_1k.jpg",
+        "repeat_m": 1.4
+      }
+    },
+    {
+      "id": "fir",
+      "preset": "douglas_fir",
+      "variants": 2,
+      "seed": 17,
+      "sapling": {
+        "leaves": 4,
+        "leafScale": 0.9,
+        "leafScaleX": 1.0
+      },
+      "leaf": {
+        "color": "SourceAssets/ambientcg/LeafSet019/LeafSet019_1K-JPG_Color.jpg",
+        "alpha": "SourceAssets/ambientcg/LeafSet019/LeafSet019_1K-JPG_Opacity.jpg",
+        "grid": [
+          1,
+          3
+        ],
+        "points": "right",
+        "leaves_per_twig": 9,
+        "leaf_length": 0.55,
+        "leaf_aspect": 0.4,
+        "side_shoots": 2,
+        "brightness": 0.6
+      },
+      "bark": {
+        "color": "SourceAssets/polyhaven/pine_bark/pine_bark_diff_1k.jpg",
+        "normal_dx": "SourceAssets/polyhaven/pine_bark/pine_bark_nor_dx_1k.jpg",
+        "repeat_m": 1.4
+      }
+    }
+  ]
+}

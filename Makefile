@@ -1,0 +1,51 @@
+# Standalone build of the engine-independent planet core, its tests and the preview tool.
+# This does not need Unreal. The same sources under Source/PlanetCore are compiled by
+# Unreal's own build system once the project exists.
+#
+#   make test      build and run the core tests
+#   make map       build the planet_map preview tool (Intermediate/Standalone/planet_map)
+#   make clean
+
+CXX ?= clang++
+OUT := Intermediate/Standalone
+
+# Mirrors the constraints Unreal compiles gameplay modules with: no exceptions, no RTTI,
+# shadowing and narrowing conversions treated as errors.
+CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Wfloat-conversion -Wshorten-64-to-32 -Werror \
+            -fno-exceptions -fno-rtti -ISource/PlanetCore/Public
+
+CORE_SRC := $(wildcard Source/PlanetCore/Private/Core/*.cpp)
+CORE_HDR := $(wildcard Source/PlanetCore/Public/*.h Source/PlanetCore/Private/Core/*.inl)
+TEST_SRC := $(wildcard Tests/PlanetCore/*.cpp)
+TEST_HDR := $(wildcard Tests/PlanetCore/*.h)
+TEST_HDR += Source/SpaceGame/Private/PlanetFieldCardVisibility.h $(wildcard Source/SpaceGame/Private/Ground*.h)
+MAP_SRC := $(wildcard Tools/planet_map/*.cpp)
+
+.PHONY: test test-orbit map clean
+
+test: $(OUT)/core_tests
+	$(OUT)/core_tests
+
+test-orbit: $(OUT)/orbital_approach
+	$(OUT)/orbital_approach
+
+FLIGHT_SRC := Source/SpaceGame/Private
+$(OUT)/orbital_approach: $(CORE_SRC) $(CORE_HDR) Tests/Flight/OrbitalApproach.cpp \
+        $(FLIGHT_SRC)/SpaceFlightModel.cpp $(FLIGHT_SRC)/SpaceOrbitalApproach.h $(FLIGHT_SRC)/SpaceMeadowApproach.h \
+        Source/SpaceGame/Public/SpaceFlightModel.h
+	@mkdir -p $(OUT)
+	$(CXX) $(CXXFLAGS) -ffp-contract=off -I$(FLIGHT_SRC) -ISource/SpaceGame/Public \
+	    Tests/Flight/OrbitalApproach.cpp $(FLIGHT_SRC)/SpaceFlightModel.cpp $(CORE_SRC) -o $@
+
+map: $(OUT)/planet_map
+
+$(OUT)/core_tests: $(CORE_SRC) $(CORE_HDR) $(TEST_SRC) $(TEST_HDR)
+	@mkdir -p $(OUT)
+	$(CXX) $(CXXFLAGS) -ITests/PlanetCore $(CORE_SRC) $(TEST_SRC) -o $@
+
+$(OUT)/planet_map: $(CORE_SRC) $(CORE_HDR) $(MAP_SRC)
+	@mkdir -p $(OUT)
+	$(CXX) $(CXXFLAGS) $(CORE_SRC) $(MAP_SRC) -o $@
+
+clean:
+	rm -rf $(OUT)

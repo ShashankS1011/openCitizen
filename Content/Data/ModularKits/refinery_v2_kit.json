@@ -1,0 +1,1301 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "refinery_v2",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Mega-Refinery V2 (100 m Catalytic Towers, Smelter & Cargo Spaceport)",
+  "ue_content_folder": "/Game/Art/Modular/refinery_v2",
+  "default_climate": "Volcanic",
+  "default_wealth": "Frontier",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+  "collision_required": true,
+  "grid_m": 8.0,
+  "grid_h_m": 4.0,
+  "grid_cm": 800.0,
+  "grid_h_cm": 400.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 24,
+  "rows": [
+    {
+      "Name": "rf2_cracker_base_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_cracker_base_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cracker_base_16m.SM_rf2_cracker_base_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cracker_base_16m_c.SM_rf2_cracker_base_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 82748,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -820.0,
+        -820.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        820.0,
+        820.0,
+        1602.8
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_furnace": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "top_stack",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            1600.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_cracker_tower_seg_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_cracker_tower_seg_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cracker_tower_seg_16m.SM_rf2_cracker_tower_seg_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cracker_tower_seg_16m_c.SM_rf2_cracker_tower_seg_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 152344,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -730.6,
+        -730.6,
+        -48.5
+      ],
+      "BoundsMaxCm": [
+        730.6,
+        730.6,
+        1705.3
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_cream": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_furnace": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": [
+        {
+          "Name": "bot_stack",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "Name": "top_stack",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            1600.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_flare_exhaust_crown_24m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_flare_exhaust_crown_24m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_flare_exhaust_crown_24m.SM_rf2_flare_exhaust_crown_24m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_flare_exhaust_crown_24m_c.SM_rf2_flare_exhaust_crown_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 33472,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -579.6,
+        -589.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        579.6,
+        579.6,
+        2404.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_furnace": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": [
+        {
+          "Name": "bot_stack",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_cryo_tank_sphere_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_cryo_tank_sphere_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cryo_tank_sphere_16m.SM_rf2_cryo_tank_sphere_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cryo_tank_sphere_16m_c.SM_rf2_cryo_tank_sphere_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 33214,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -810.0,
+        -810.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        810.0,
+        810.0,
+        1876.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_cream": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "pipe_s",
+          "Tag": "pipe",
+          "LocationCm": [
+            0.0,
+            -800.0,
+            280.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "pipe_n",
+          "Tag": "pipe",
+          "LocationCm": [
+            0.0,
+            800.0,
+            280.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_silo_battery_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_silo_battery_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_silo_battery_16m.SM_rf2_silo_battery_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_silo_battery_16m_c.SM_rf2_silo_battery_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 32850,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -810.0,
+        -810.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        810.0,
+        810.0,
+        2034.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "conveyor_w",
+          "Tag": "conveyor",
+          "LocationCm": [
+            -800.0,
+            0.0,
+            700.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "conveyor_e",
+          "Tag": "conveyor",
+          "LocationCm": [
+            800.0,
+            0.0,
+            700.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_pipe_viaduct_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_pipe_viaduct_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_pipe_viaduct_16m.SM_rf2_pipe_viaduct_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_pipe_viaduct_16m_c.SM_rf2_pipe_viaduct_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 36780,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -813.2,
+        -380.0,
+        -640.0
+      ],
+      "BoundsMaxCm": [
+        813.2,
+        330.0,
+        1119.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "span_w",
+          "Tag": "pipe_viaduct",
+          "LocationCm": [
+            -800.0,
+            0.0,
+            700.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "span_e",
+          "Tag": "pipe_viaduct",
+          "LocationCm": [
+            800.0,
+            0.0,
+            700.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_heat_exchanger_bank_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_heat_exchanger_bank_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_heat_exchanger_bank_16m.SM_rf2_heat_exchanger_bank_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_heat_exchanger_bank_16m_c.SM_rf2_heat_exchanger_bank_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 43774,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -915.0,
+        -764.5,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        915.0,
+        610.0,
+        1002.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_smelter_furnace_bay_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_refinery_towers",
+      "Label": "rf2_smelter_furnace_bay_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_smelter_furnace_bay_16m.SM_rf2_smelter_furnace_bay_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_smelter_furnace_bay_16m_c.SM_rf2_smelter_furnace_bay_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 28182,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -810.0,
+        -1080.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        810.0,
+        810.0,
+        1946.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_furnace": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_cargo_pad_24m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_cargo_pad_24m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cargo_pad_24m.SM_rf2_cargo_pad_24m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cargo_pad_24m_c.SM_rf2_cargo_pad_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 14114,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1220.0,
+        -1276.5,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        1220.0,
+        1220.0,
+        644.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_asphalt_apron": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_pad_surface": "/Game/Materials/PBR/Instances/MI_PBR_PadTarmac",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "pad_center",
+          "Tag": "ship_pad",
+          "LocationCm": [
+            0.0,
+            0.0,
+            96.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_straddle_gantry_crane_24m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_straddle_gantry_crane_24m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_straddle_gantry_crane_24m.SM_rf2_straddle_gantry_crane_24m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_straddle_gantry_crane_24m_c.SM_rf2_straddle_gantry_crane_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 98874,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1353.2,
+        -570.0,
+        -7.0
+      ],
+      "BoundsMaxCm": [
+        1353.2,
+        570.0,
+        2564.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_glass_armored": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_iso_container_stack_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_iso_container_stack_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_iso_container_stack_8m.SM_rf2_iso_container_stack_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_iso_container_stack_8m_c.SM_rf2_iso_container_stack_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 23106,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -380.0,
+        -295.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        384.7,
+        295.0,
+        593.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_cream": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_corrugated_rust": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_cargo_warehouse_bay_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_cargo_warehouse_bay_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cargo_warehouse_bay_16m.SM_rf2_cargo_warehouse_bay_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_cargo_warehouse_bay_16m_c.SM_rf2_cargo_warehouse_bay_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 22642,
+      "CollisionTriangles": 48,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -820.0,
+        -1057.4,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        820.0,
+        620.0,
+        1390.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_corrugated_rust": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_apron_slab_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_apron_slab_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_apron_slab_16m.SM_rf2_apron_slab_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_apron_slab_16m_c.SM_rf2_apron_slab_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 5316,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -800.0,
+        -800.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        800.0,
+        49.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_asphalt_apron": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_fuel_transfer_skid_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_fuel_transfer_skid_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_fuel_transfer_skid_8m.SM_rf2_fuel_transfer_skid_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_fuel_transfer_skid_8m_c.SM_rf2_fuel_transfer_skid_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 17164,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -395.0,
+        -275.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        430.0,
+        275.0,
+        553.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_cream": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_rubber_matte": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_freight_conveyor_bridge_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_freight_conveyor_bridge_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_freight_conveyor_bridge_16m.SM_rf2_freight_conveyor_bridge_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_freight_conveyor_bridge_16m_c.SM_rf2_freight_conveyor_bridge_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 27944,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -813.2,
+        -347.5,
+        -630.0
+      ],
+      "BoundsMaxCm": [
+        813.2,
+        275.0,
+        943.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_corrugated_rust": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_rubber_matte": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "span_w",
+          "Tag": "conveyor",
+          "LocationCm": [
+            -800.0,
+            0.0,
+            680.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "span_e",
+          "Tag": "conveyor",
+          "LocationCm": [
+            800.0,
+            0.0,
+            680.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_floodlight_tower_24m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_cargo_starport",
+      "Label": "rf2_floodlight_tower_24m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_floodlight_tower_24m.SM_rf2_floodlight_tower_24m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_floodlight_tower_24m_c.SM_rf2_floodlight_tower_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 30502,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -240.0,
+        -240.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        240.0,
+        240.0,
+        2684.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_hall_truss_16m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_hall_truss_16m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_hall_truss_16m.SM_rf2_int_hall_truss_16m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_hall_truss_16m_c.SM_rf2_int_hall_truss_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 40536,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -860.0,
+        -402.3,
+        -60.0
+      ],
+      "BoundsMaxCm": [
+        860.0,
+        402.3,
+        1277.5
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_int_wall_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "hall_s",
+          "Tag": "hall_span",
+          "LocationCm": [
+            0.0,
+            -400.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "hall_n",
+          "Tag": "hall_span",
+          "LocationCm": [
+            0.0,
+            400.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "rf2_int_hall_wall_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_hall_wall_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_hall_wall_8m.SM_rf2_int_hall_wall_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_hall_wall_8m_c.SM_rf2_int_hall_wall_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 16374,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -403.0,
+        -78.0,
+        -10.0
+      ],
+      "BoundsMaxCm": [
+        403.0,
+        64.0,
+        1210.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_int_wall_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "rf2_glass_armored": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_catwalk_stair_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_catwalk_stair_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_catwalk_stair_8m.SM_rf2_int_catwalk_stair_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_catwalk_stair_8m_c.SM_rf2_int_catwalk_stair_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 7680,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -131.0,
+        -11.1
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        212.0,
+        511.2
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_blast_gate_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_blast_gate_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_blast_gate_8m.SM_rf2_int_blast_gate_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_blast_gate_8m_c.SM_rf2_int_blast_gate_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 6146,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -107.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        97.6,
+        800.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_int_wall_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_smelter_core_unit",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_smelter_core_unit",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_smelter_core_unit.SM_rf2_int_smelter_core_unit",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_smelter_core_unit_c.SM_rf2_int_smelter_core_unit_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 29080,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -404.6,
+        -413.6,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        404.6,
+        402.7,
+        1167.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_brutal": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_copper_pipe": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_emissive_furnace": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_control_overlook_8m",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_control_overlook_8m",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_control_overlook_8m.SM_rf2_int_control_overlook_8m",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_control_overlook_8m_c.SM_rf2_int_control_overlook_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 12598,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -418.0,
+        -422.5,
+        -332.3
+      ],
+      "BoundsMaxCm": [
+        418.0,
+        342.0,
+        443.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_int_wall_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "rf2_glass_armored": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_logistics_console",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_logistics_console",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_logistics_console.SM_rf2_int_logistics_console",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_logistics_console_c.SM_rf2_int_logistics_console_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 11908,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -207.5,
+        -64.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        207.5,
+        146.2,
+        218.1
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_rubber_matte": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_int_wall_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_Refinery"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "rf2_int_cargo_pallet_loader",
+      "Culture": "refinery_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_navigable_interiors",
+      "Label": "rf2_int_cargo_pallet_loader",
+      "StaticMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_cargo_pallet_loader.SM_rf2_int_cargo_pallet_loader",
+      "CollisionMesh": "/Game/Art/Modular/refinery_v2/SM_rf2_int_cargo_pallet_loader_c.SM_rf2_int_cargo_pallet_loader_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 9866,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -384.0,
+        -184.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        306.0,
+        102.0,
+        398.7
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Frontier",
+      "MaterialSlotMappings": {
+        "rf2_steel_hull": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_accent": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_alt": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_steel_cream": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_gunmetal": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "rf2_raw_steel": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "rf2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "rf2_hazard_yellow": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "rf2_rubber_matte": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "rf2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "rf2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "rf2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    }
+  ]
+}

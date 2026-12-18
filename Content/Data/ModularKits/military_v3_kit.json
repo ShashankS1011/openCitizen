@@ -1,0 +1,1341 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "military_v3",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Military Citadel V3 (Sherman-Scale Bastion, Viaduct & Hangar Deck)",
+  "ue_content_folder": "/Game/Art/Modular/military_v3",
+  "default_climate": "Arctic",
+  "default_wealth": "Pristine",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+  "collision_required": true,
+  "grid_m": 8.0,
+  "grid_h_m": 4.0,
+  "grid_cm": 800.0,
+  "grid_h_cm": 400.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 26,
+  "rows": [
+    {
+      "Name": "mc3_viaduct_pier_60m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_viaduct_pier_60m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_viaduct_pier_60m.SM_mc3_viaduct_pier_60m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_viaduct_pier_60m_c.SM_mc3_viaduct_pier_60m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 61132,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -780.0,
+        -780.0,
+        -6000.0
+      ],
+      "BoundsMaxCm": [
+        780.0,
+        780.0,
+        0.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "deck_mount",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_cantilever_deck_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_cantilever_deck_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_cantilever_deck_16m.SM_mc3_cantilever_deck_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_cantilever_deck_16m_c.SM_mc3_cantilever_deck_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 50252,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -855.0,
+        -804.2,
+        -661.1
+      ],
+      "BoundsMaxCm": [
+        855.0,
+        804.2,
+        27.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_deck_wet": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "deck_n",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            800.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "deck_s",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            -800.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_cantilever_nose_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_cantilever_nose_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_cantilever_nose_16m.SM_mc3_cantilever_nose_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_cantilever_nose_16m_c.SM_mc3_cantilever_nose_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 33620,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -800.0,
+        -1101.0,
+        -655.2
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        803.2,
+        66.2
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_deck_wet": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "deck_attach",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            800.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_capital_pad_24m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_capital_pad_24m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_capital_pad_24m.SM_mc3_capital_pad_24m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_capital_pad_24m_c.SM_mc3_capital_pad_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 35768,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1237.9,
+        -1237.9,
+        -500.6
+      ],
+      "BoundsMaxCm": [
+        1237.9,
+        1237.9,
+        446.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_pad_surface": "/Game/Materials/PBR/Instances/MI_PBR_PadTarmac",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "pad_center",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_hangar_trench_arch_24m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_hangar_trench_arch_24m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_hangar_trench_arch_24m.SM_mc3_hangar_trench_arch_24m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_hangar_trench_arch_24m_c.SM_mc3_hangar_trench_arch_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 45432,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1400.0,
+        -759.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        1400.0,
+        465.5,
+        2297.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "portal_s",
+          "Tag": "door_portal",
+          "LocationCm": [
+            0.0,
+            -450.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_hangar_roof_truss_24m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_hangar_roof_truss_24m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_hangar_roof_truss_24m.SM_mc3_hangar_roof_truss_24m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_hangar_roof_truss_24m_c.SM_mc3_hangar_roof_truss_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 57892,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1209.0,
+        -800.0,
+        -457.5
+      ],
+      "BoundsMaxCm": [
+        1209.0,
+        800.0,
+        382.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_control_monolith_48m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_control_monolith_48m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_control_monolith_48m.SM_mc3_control_monolith_48m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_control_monolith_48m_c.SM_mc3_control_monolith_48m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 63124,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -953.3,
+        -960.1,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        953.3,
+        960.1,
+        5647.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_tower_slit_lit": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "skybridge_e",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            580.0,
+            0.0,
+            2280.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "skybridge_w",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -580.0,
+            0.0,
+            2280.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_garrison_block_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_garrison_block_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_garrison_block_16m.SM_mc3_garrison_block_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_garrison_block_16m_c.SM_mc3_garrison_block_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 29088,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -847.5,
+        -906.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        847.5,
+        847.5,
+        2257.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_tower_slit_lit": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": [
+        {
+          "Name": "roof",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            1440.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_angled_hangar_bay_24m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_angled_hangar_bay_24m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_angled_hangar_bay_24m.SM_mc3_angled_hangar_bay_24m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_angled_hangar_bay_24m_c.SM_mc3_angled_hangar_bay_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 33544,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1279.0,
+        -1116.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        1279.0,
+        1000.0,
+        1595.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_deck_wet": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_armored_skybridge_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_armored_skybridge_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_armored_skybridge_16m.SM_mc3_armored_skybridge_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_armored_skybridge_16m_c.SM_mc3_armored_skybridge_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 17912,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -819.4,
+        -277.8,
+        -295.7
+      ],
+      "BoundsMaxCm": [
+        819.4,
+        277.8,
+        571.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_int_floor": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": [
+        {
+          "Name": "end_w",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -800.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "end_e",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            800.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "mc3_laser_approach_emitter",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_laser_approach_emitter",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter.SM_mc3_laser_approach_emitter",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter_c.SM_mc3_laser_approach_emitter_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 7480,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -124.8,
+        -8942.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        124.8,
+        144.6,
+        527.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_laser_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_laser_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_ribbon_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_ext_mc3_ribbon_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_skybeam_emitter_tower",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_megastructure",
+      "Label": "mc3_skybeam_emitter_tower",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_skybeam_emitter_tower.SM_mc3_skybeam_emitter_tower",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_skybeam_emitter_tower_c.SM_mc3_skybeam_emitter_tower_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 23052,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -534.0,
+        -534.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        534.0,
+        534.0,
+        16500.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_skybeam_core": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_skybeam_haze": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_orbital_railgun_turret",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_weapons_eng",
+      "Label": "mc3_orbital_railgun_turret",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_orbital_railgun_turret.SM_mc3_orbital_railgun_turret",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_orbital_railgun_turret_c.SM_mc3_orbital_railgun_turret_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 23372,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -626.3,
+        -1511.4,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        626.3,
+        626.3,
+        1745.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_fuel_coolant_farm_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_weapons_eng",
+      "Label": "mc3_fuel_coolant_farm_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m_c.SM_mc3_fuel_coolant_farm_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 33060,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -803.0,
+        -801.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        803.0,
+        801.0,
+        1309.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_blast_deflector_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_weapons_eng",
+      "Label": "mc3_blast_deflector_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_blast_deflector_16m.SM_mc3_blast_deflector_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_blast_deflector_16m_c.SM_mc3_blast_deflector_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 14320,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -804.0,
+        -322.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        804.0,
+        322.0,
+        401.7
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_deck_gantry_flood_mast",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_weapons_eng",
+      "Label": "mc3_deck_gantry_flood_mast",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_deck_gantry_flood_mast.SM_mc3_deck_gantry_flood_mast",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_deck_gantry_flood_mast_c.SM_mc3_deck_gantry_flood_mast_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 21056,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -230.0,
+        -381.3,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        230.0,
+        144.8,
+        1857.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_ext_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_ext_mc3_concrete": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "MC3M_vesper_ext_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_ext_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_ext_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_ext_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_ext_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_ext_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_ext_mc3_emissive_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_hangar_vault_rib_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_hangar_vault_rib_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_hangar_vault_rib_16m.SM_mc3_int_hangar_vault_rib_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_hangar_vault_rib_16m_c.SM_mc3_int_hangar_vault_rib_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 22008,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -865.0,
+        -109.7,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        865.0,
+        76.1,
+        1441.8
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_hangar_wall_8m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_hangar_wall_8m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_hangar_wall_8m.SM_mc3_int_hangar_wall_8m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_hangar_wall_8m_c.SM_mc3_int_hangar_wall_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 15794,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -404.0,
+        -71.4,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        404.0,
+        68.0,
+        1440.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "MC3M_vesper_int_mc3_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "MC3M_vesper_int_mc3_screen_ops": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_blast_gate_16m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_blast_gate_16m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_blast_gate_16m.SM_mc3_int_blast_gate_16m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_blast_gate_16m_c.SM_mc3_int_blast_gate_16m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 10444,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -810.0,
+        -136.1,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        810.0,
+        75.0,
+        1440.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_catwalk_stair_8m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_catwalk_stair_8m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_catwalk_stair_8m.SM_mc3_int_catwalk_stair_8m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_catwalk_stair_8m_c.SM_mc3_int_catwalk_stair_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 6132,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -5.0,
+        -408.8,
+        -5.0
+      ],
+      "BoundsMaxCm": [
+        229.0,
+        405.5,
+        472.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_deck_floor_8m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_deck_floor_8m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_deck_floor_8m.SM_mc3_int_deck_floor_8m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_deck_floor_8m_c.SM_mc3_int_deck_floor_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 4124,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -400.0,
+        -56.0
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        400.0,
+        8.6
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "MC3M_vesper_int_mc3_int_floor": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_cove_ceiling_8m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_cove_ceiling_8m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_cove_ceiling_8m.SM_mc3_int_cove_ceiling_8m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_cove_ceiling_8m_c.SM_mc3_int_cove_ceiling_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 7332,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -400.0,
+        -34.2
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        400.0,
+        77.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_white": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_warroom_viewport_8m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_warroom_viewport_8m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_warroom_viewport_8m.SM_mc3_int_warroom_viewport_8m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_warroom_viewport_8m_c.SM_mc3_int_warroom_viewport_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 7636,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -413.0,
+        -52.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        413.0,
+        130.5,
+        721.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_fleet_holo_table",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_fleet_holo_table",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_fleet_holo_table.SM_mc3_int_fleet_holo_table",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_fleet_holo_table_c.SM_mc3_int_fleet_holo_table_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 10800,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -339.1,
+        -339.1,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        339.1,
+        339.1,
+        271.9
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_int_floor": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_int_mc3_glass_dark": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "MC3M_vesper_int_mc3_holo_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_holo_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "MC3M_vesper_int_mc3_holo_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "MC3M_vesper_int_mc3_screen_tactical": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar",
+        "MC3M_vesper_int_mc3_screen_ops": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_tactical_console",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_tactical_console",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_tactical_console.SM_mc3_int_tactical_console",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_tactical_console_c.SM_mc3_int_tactical_console_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 6750,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -187.0,
+        -145.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        187.0,
+        62.5,
+        182.1
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_composite_seat": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "MC3M_vesper_int_mc3_screen_tactical": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar",
+        "MC3M_vesper_int_mc3_screen_ops": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mc3_int_armory_corridor_4m",
+      "Culture": "military_v3",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_interiors",
+      "Label": "mc3_int_armory_corridor_4m",
+      "StaticMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_armory_corridor_4m.SM_mc3_int_armory_corridor_4m",
+      "CollisionMesh": "/Game/Art/Modular/military_v3/SM_mc3_int_armory_corridor_4m_c.SM_mc3_int_armory_corridor_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 4742,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -202.0,
+        -42.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        202.0,
+        64.0,
+        420.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arctic_Pristine",
+      "MaterialSlotMappings": {
+        "MC3M_vesper_int_mc3_armor_dark": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_armor_slate": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_steel_truss": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "MC3M_vesper_int_mc3_hull_plated": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "MC3M_vesper_int_mc3_mech_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_chrome_piston": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "MC3M_vesper_int_mc3_hazard_amber": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "MC3M_vesper_int_mc3_int_wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "MC3M_vesper_int_mc3_cable_black": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "MC3M_vesper_int_mc3_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_int_mc3_glass_dark": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "MC3M_vesper_int_mc3_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "MC3M_vesper_int_mc3_emissive_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "MC3M_vesper_int_mc3_screen_tactical": "/Game/Materials/PBR/Instances/MI_UIScreen_MilitaryRadar"
+      },
+      "Sockets": []
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+SourceAssets/generated/loc_kit/meridian_next_chunks_kit/meridian_next_chunk_14_c.glb
+SourceAssets/generated/loc_kit/meridian_next_chunks_kit/meridian_next_chunk_17_c.glb
+SourceAssets/generated/loc_kit/meridian_next_chunks_kit/meridian_next_chunk_18_c.glb
+SourceAssets/generated/loc_kit/tern_house/th01_pier_c.glb

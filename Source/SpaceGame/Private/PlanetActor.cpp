@@ -1,0 +1,7355 @@
+#include "PlanetActor.h"
+#include "Async/ParallelFor.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "Misc/PackageName.h"
+
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "HAL/CriticalSection.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/Paths.h"
+#include "TextureResource.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/Material.h"
+#include "PixelFormat.h"
+#include "PlanetBiomeRuntime.h"
+#include "PlanetChunkMesh.h"
+#include "PlanetGrassPages.h"
+#include "PlanetCubeSphere.h"
+#include "PlanetNoise.h"
+#include "PlanetPreview.h"
+#include "PlanetTracks.h"
+#include "PlanetQuadtree.h"
+#include "PlanetScatter.h"
+#include "PlanetIslandCanopy.h"
+#include "PlanetForest.h"
+#include "PlanetMeadowGrid.h"
+#include "PlanetGrove.h"
+#include "PlanetPavement.h"
+#include "PlanetSurfaceScans.h"
+#include "PlanetRushes.h"
+#include "PlanetWoodland.h"
+#include "PlanetStamps.h"
+#include "PlanetTreeProfile.h"
+#include "PlanetUnreal.h"
+#include "Engine/World.h"
+#include "ProceduralMeshComponent.h"
+#include "Tasks/Task.h"
+#include <initializer_list>
+#include <string>
+
+namespace
+{
+	const TCHAR* TerrainMaterialPath = TEXT("/Game/Planet/M_PlanetGround.M_PlanetGround");
+	const TCHAR* SeaMaterialPath = TEXT("/Game/Planet/M_Sea.M_Sea");
+	const TCHAR* RockMaterialPath = TEXT("/Game/Space/M_Rock.M_Rock");
+	const TCHAR* CliffMaterialPath = TEXT("/Game/Planet/Cliffs/M_CliffRock.M_CliffRock");
+	const TCHAR* TreeMaterialPath = TEXT("/Game/Planet/M_TreePreview.M_TreePreview");
+
+	// Fallback tree when the scanned ones are missing: the engine's unit cone, 100 cm tall and
+	// 100 cm across, centred on its middle.
+	const TCHAR* ConeMeshPath = TEXT("/Engine/BasicShapes/Cone.Cone");
+	// Megascans folders are scanned FIRST so any Megascans foliage/rocks placed under
+	// /Game/Megascans/ automatically augment or supersede Poly Haven meshes without colliding
+	// with Tools/unreal/build_content.py's /Game/Planet cleanup.
+	const TCHAR* MegascansTreeFolder = TEXT("/Game/Megascans/Trees");
+	const TCHAR* MegascansCoverFolder = TEXT("/Game/Megascans/Cover");
+	const TCHAR* MegascansFoliageFolder = TEXT("/Game/Megascans/Foliage");
+	const TCHAR* MegascansRocksFolder = TEXT("/Game/Megascans/Rocks");
+	const TCHAR* MegascansFabFolder = TEXT("/Game/Fab/Megascans");
+	// Every static mesh named SM_* in these folders is a tree, ground cover, or sculpted cliff formation
+	// (made by Tools/unreal/build_content.py).
+	const TCHAR* TreeFolder = TEXT("/Game/Planet/Trees");
+	const TCHAR* CoverFolder = TEXT("/Game/Planet/Cover");
+	const TCHAR* CliffFolder = TEXT("/Game/Planet/Cliffs");
+
+	// Legacy mesh fallback only. Native Nanite plants have no draw cutoff.
+	constexpr int32 TreeFadeStartCm = 180000;
+	constexpr int32 TreeFadeEndCm = 240000;
+
+	// Continuous keeps every tuft as a separate transform. Rooted uses the
+	// same scans, grouping 50 neighbouring tufts in each Nanite mesh.
+	enum class EFieldCover : int32 { Baseline, Stands, Dense, Continuous, Rooted, Meadow };
+	EFieldCover FieldCover()
+	{
+		static const auto Mode = []()
+		{
+			int32 Requested = int32(EFieldCover::Continuous);
+			FParse::Value(FCommandLine::Get(), TEXT("FieldCover="), Requested);
+			return static_cast<EFieldCover>(FMath::Clamp(Requested, 0, 5));
+		}();
+		return Mode;
+	}
+
+	double MeadowRangeM()
+	{
+		static const double Range = []()
+		{
+			float Radius = 88.f;
+			FParse::Value(FCommandLine::Get(), TEXT("FullGrassM="), Radius);
+			return FMath::Clamp(double(Radius), 48., 400.);
+		}();
+		return Range;
+	}
+
+	bool FullFrameGrass()
+	{
+		static const bool bRequested = FParse::Param(FCommandLine::Get(), TEXT("AutoQA"))
+			&& (FParse::Param(FCommandLine::Get(), TEXT("FullFrameGrass")) || FParse::Param(FCommandLine::Get(), TEXT("FieldControl")))
+			&& FieldCover() == EFieldCover::Continuous;
+		return bRequested;
+	}
+
+	bool OpenFieldDraw()
+	{
+		// The cell selection is the residency budget. Nanite chooses visible
+		// geometry within each resident batch. Never trim it a second time.
+		static const bool bOpen=!FParse::Param(FCommandLine::Get(), TEXT("PriorNaturalCull"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("NoFieldDrawLimit"));
+		return bOpen;
+	}
+
+	// Use an exactly representable grid for the coarse position. The shader
+	// reduces rotated and rectangular repeats to fractional turns per block.
+	// A separate small offset preserves sub-millimetre texels in the patch.
+	constexpr double TextureSnapCm = 9600.0;
+
+	// Runtime A/B toggle for real-Lidar spherical terrain stamps (also overridable via -NoLidarStamps).
+	TAutoConsoleVariable<int32> CVarLidarStamps(
+		TEXT("r.SpaceGame.LidarStamps"),
+		1,
+		TEXT("Enable real-Lidar spherical terrain stamps and TErosion masks (0 = procedural baseline, 1 = Lidar stamps)."),
+		FConsoleVariableDelegate::CreateLambda([](IConsoleVariable* Var)
+		{
+			const bool bCliOff = FParse::Param(FCommandLine::Get(), TEXT("NoLidarStamps"));
+			planet::setLidarStampsEnabled(!bCliOff && Var && Var->GetInt() != 0);
+		}),
+		ECVF_Default);
+
+	const TCHAR* StampManifestSubpathForTerrain(const planet::EPlanetTerrainKind Kind)
+	{
+		switch (Kind)
+		{
+		case planet::EPlanetTerrainKind::Earthlike: return TEXT("Terrain/Stamps/arden/arden_stamps_manifest.json");
+		case planet::EPlanetTerrainKind::Desert:    return TEXT("Terrain/Stamps/kharis/kharis_stamps_manifest.json");
+		case planet::EPlanetTerrainKind::Alpine:    return TEXT("Terrain/Stamps/vesper/vesper_stamps_manifest.json");
+		case planet::EPlanetTerrainKind::Volcanic:  return TEXT("Terrain/Stamps/cinder/cinder_stamps_manifest.json");
+		default: return nullptr;
+		}
+	}
+
+	FCriticalSection GStampBankMutex;
+	TMap<uint8, std::shared_ptr<const planet::StampBank>> GStampBankCache;
+}
+
+EPlanetArchetype FPlanetVisualConfig::ArchetypeFromTerrain(const planet::EPlanetTerrainKind Kind)
+{
+	switch (Kind)
+	{
+	case planet::EPlanetTerrainKind::Moon: return EPlanetArchetype::Moon;
+	case planet::EPlanetTerrainKind::Volcanic: return EPlanetArchetype::Volcanic;
+	case planet::EPlanetTerrainKind::IceMoon: return EPlanetArchetype::IceMoon;
+	case planet::EPlanetTerrainKind::Desert: return EPlanetArchetype::Desert;
+	case planet::EPlanetTerrainKind::Alpine: return EPlanetArchetype::Alpine;
+	case planet::EPlanetTerrainKind::Ocean: return EPlanetArchetype::Ocean;
+	case planet::EPlanetTerrainKind::Toxic: return EPlanetArchetype::Toxic;
+	default: return EPlanetArchetype::Earthlike;
+	}
+}
+
+planet::TerrainParams FPlanetVisualConfig::MakeTerrainForArchetype(const EPlanetArchetype InArchetype, const double RadiusM, const uint32 Seed)
+{
+	switch (InArchetype)
+	{
+	case EPlanetArchetype::Moon: return planet::makeMoonParams(RadiusM, Seed);
+	case EPlanetArchetype::Volcanic: return planet::makeCinderParams(RadiusM, Seed);
+	case EPlanetArchetype::IceMoon: return planet::makeIceMoonParams(RadiusM, Seed);
+	case EPlanetArchetype::Desert: return planet::makeDesertParams(RadiusM, Seed);
+	case EPlanetArchetype::Alpine: return planet::makeAlpineParams(RadiusM, Seed);
+	case EPlanetArchetype::Ocean: return planet::makeOceanParams(RadiusM, Seed);
+	case EPlanetArchetype::Toxic: return planet::makeToxicParams(RadiusM, Seed);
+	default: return planet::makeEarthlikeParams(RadiusM, Seed);
+	}
+}
+
+FPlanetVisualConfig FPlanetVisualConfig::MakeVisualConfig(const EPlanetArchetype InArchetype)
+{
+	FPlanetVisualConfig V;
+	V.Archetype = InArchetype;
+	switch (InArchetype)
+	{
+	case EPlanetArchetype::Earthlike:
+		V.bBare = false;
+		V.BiomeTint = FLinearColor(1.0f, 1.0f, 1.0f, 1.f);
+		V.BiomeMode = 0.0f;
+		V.WetShoreStrength = 1.0f;
+		V.RoughnessScale = 1.0f;
+		V.bHasWater = true;
+		V.WaterDeepColor = FLinearColor(0.020f, 0.078f, 0.20f, 1.f);
+		V.WaterShallowColor = FLinearColor(0.06f, 0.26f, 0.32f, 1.f);
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 30.f;
+		V.Atmo.RayleighTint = FLinearColor(0.24f, 0.56f, 1.0f, 1.f);
+		V.Atmo.RayleighScale = 1.0f;
+		V.Atmo.MieScale = 1.0f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.25f, 0.30f, 0.22f, 1.f);
+		V.Atmo.bHasClouds = true;
+		V.Atmo.CloudCoverage = 0.50f;
+		V.Atmo.CloudDensity = 1.0f;
+		V.Atmo.CloudTint = FLinearColor(1.0f, 1.0f, 1.0f, 1.f);
+		V.Atmo.CloudAltKm = 4.6f;
+		V.Atmo.FogDensity = 0.00011f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.46f, 0.62f, 0.68f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(1.0f, 0.76f, 0.42f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.12f;
+		V.Atmo.FogStartDistanceM = 480.f;
+		V.Atmo.MieAnisotropy = 0.84f;
+		V.Atmo.AerialPerspectiveScale = 0.62f;
+		V.SkyTint = FLinearColor(0.38f, 0.62f, 0.48f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.30f, 0.60f, 1.0f, 1.f);
+		V.SkyAtmoStrength = 0.85f;
+		V.SkyOceanSpec = 0.65f;
+		V.SkyCloudAmount = 0.50f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Moon.T_Moon");
+		break;
+
+	case EPlanetArchetype::Moon:
+		V.bBare = true;
+		V.BareTint = FLinearColor(0.44f, 0.44f, 0.455f, 1.f);
+		V.BareDark = 0.80f;
+		V.BiomeTint = V.BareTint;
+		V.BiomeMode = 0.0f;
+		V.WetShoreStrength = 0.0f;
+		V.RoughnessScale = 1.05f;
+		V.bHasWater = false;
+		V.Atmo.bHasAtmosphere = false;
+		V.Atmo.bHasClouds = false;
+		V.Atmo.FogDensity = 0.0f;
+		V.Atmo.FogMaxOpacity = 0.0f;
+		V.Atmo.AerialPerspectiveScale = 0.0f;
+		V.bTintRocks = true;
+		V.RockTint = FLinearColor(0.50f, 0.50f, 0.52f, 1.f);
+		V.RockDesaturate = 0.92f;
+		V.RockRoughness = 0.92f;
+		V.SkyTint = FLinearColor(0.62f, 0.61f, 0.60f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.60f, 0.60f, 0.62f, 1.f);
+		V.SkyAtmoStrength = 0.0f;
+		V.SkyOceanSpec = 0.0f;
+		V.SkyCloudAmount = 0.0f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Moon.T_Moon");
+		break;
+
+	case EPlanetArchetype::Volcanic:
+		V.bBare = true;
+		V.BareTint = FLinearColor(0.34f, 0.15f, 0.075f, 1.f);
+		V.BareDark = 0.16f;
+		V.BiomeTint = FLinearColor(0.95f, 0.36f, 0.12f, 1.f);
+		V.BiomeMode = 4.0f;
+		V.LavaLevelM = 1050.f;
+		V.LavaGlow = 1.85f;
+		V.WetShoreStrength = 0.0f;
+		V.RoughnessScale = 0.90f;
+		V.bHasWater = false;
+		V.bLavaOcean = false;
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 18.f;
+		V.Atmo.RayleighTint = FLinearColor(0.85f, 0.32f, 0.12f, 1.f);
+		V.Atmo.RayleighScale = 0.35f;
+		V.Atmo.MieScale = 1.60f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.14f, 0.07f, 0.04f, 1.f);
+		V.Atmo.bHasClouds = false;
+		V.Atmo.FogDensity = 0.00072f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.42f, 0.20f, 0.12f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(1.0f, 0.52f, 0.22f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.40f;
+		V.Atmo.FogStartDistanceM = 180.f;
+		V.Atmo.MieAnisotropy = 0.78f;
+		V.Atmo.AerialPerspectiveScale = 1.25f;
+		V.bTintRocks = true;
+		V.RockTint = FLinearColor(0.14f, 0.125f, 0.125f, 1.f);
+		V.RockDesaturate = 0.88f;
+		V.RockRoughness = 0.65f;
+		V.SkyTint = FLinearColor(0.55f, 0.36f, 0.27f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.95f, 0.35f, 0.12f, 1.f);
+		V.SkyAtmoStrength = 0.35f;
+		V.SkyOceanSpec = 0.0f;
+		V.SkyCloudAmount = 0.0f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Cinder.T_Cinder");
+		break;
+
+	case EPlanetArchetype::IceMoon:
+		V.bBare = true;
+		V.BareTint = FLinearColor(0.46f, 0.53f, 0.64f, 1.f);
+		V.BareDark = 0.50f;
+		V.BiomeTint = FLinearColor(0.76f, 0.88f, 1.0f, 1.f);
+		V.BiomeMode = 5.0f;
+		V.WetShoreStrength = 0.0f;
+		V.RoughnessScale = 0.58f;
+		V.bHasWater = false;
+		V.Atmo.bHasAtmosphere = false;
+		V.Atmo.bHasClouds = false;
+		V.Atmo.FogDensity = 0.0f;
+		V.Atmo.FogMaxOpacity = 0.0f;
+		V.Atmo.AerialPerspectiveScale = 0.0f;
+		V.bTintRocks = true;
+		V.RockTint = FLinearColor(0.80f, 0.92f, 1.06f, 1.f);
+		V.RockDesaturate = 0.80f;
+		V.RockRoughness = 0.34f;
+		V.SkyTint = FLinearColor(0.82f, 0.90f, 1.0f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.62f, 0.82f, 1.0f, 1.f);
+		V.SkyAtmoStrength = 0.18f;
+		V.SkyOceanSpec = 0.25f;
+		V.SkyCloudAmount = 0.0f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Moon.T_Moon");
+		break;
+
+	case EPlanetArchetype::Desert:
+		V.bBare = false;
+		V.BareTint = FLinearColor(0.78f, 0.48f, 0.26f, 1.f);
+		V.BareDark = 0.62f;
+		V.BiomeTint = FLinearColor(1.04f, 0.76f, 0.42f, 1.f);
+		V.BiomeMode = 1.0f;
+		V.WetShoreStrength = 0.0f;
+		V.RoughnessScale = 0.96f;
+		V.bHasWater = false;
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 26.f;
+		V.Atmo.RayleighTint = FLinearColor(0.92f, 0.58f, 0.28f, 1.f);
+		V.Atmo.RayleighScale = 0.85f;
+		V.Atmo.MieScale = 2.20f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.52f, 0.32f, 0.16f, 1.f);
+		V.Atmo.bHasClouds = true;
+		V.Atmo.CloudCoverage = 0.18f;
+		V.Atmo.CloudDensity = 0.65f;
+		V.Atmo.CloudTint = FLinearColor(1.0f, 0.88f, 0.72f, 1.f);
+		V.Atmo.CloudAltKm = 8.5f;
+		V.Atmo.FogDensity = 0.00058f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.92f, 0.72f, 0.46f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(1.0f, 0.82f, 0.46f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.36f;
+		V.Atmo.FogStartDistanceM = 220.f;
+		V.Atmo.MieAnisotropy = 0.84f;
+		V.Atmo.AerialPerspectiveScale = 1.25f;
+		V.bTintRocks = true;
+		V.RockTint = FLinearColor(0.68f, 0.36f, 0.18f, 1.f);
+		V.RockDesaturate = 0.25f;
+		V.RockRoughness = 0.88f;
+		V.SkyTint = FLinearColor(0.86f, 0.58f, 0.32f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.95f, 0.64f, 0.32f, 1.f);
+		V.SkyAtmoStrength = 0.68f;
+		V.SkyOceanSpec = 0.0f;
+		V.SkyCloudAmount = 0.18f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Cinder.T_Cinder");
+		break;
+
+	case EPlanetArchetype::Alpine:
+		V.bBare = false;
+		V.BiomeTint = FLinearColor(0.86f, 0.96f, 0.92f, 1.f);
+		V.BiomeMode = 2.0f;
+		V.WetShoreStrength = 0.85f;
+		V.RoughnessScale = 0.88f;
+		V.bHasWater = true;
+		V.WaterDeepColor = FLinearColor(0.012f, 0.045f, 0.11f, 1.f);
+		V.WaterShallowColor = FLinearColor(0.05f, 0.22f, 0.28f, 1.f);
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 24.f;
+		V.Atmo.RayleighTint = FLinearColor(0.20f, 0.55f, 1.0f, 1.f);
+		V.Atmo.RayleighScale = 0.92f;
+		V.Atmo.MieScale = 0.75f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.34f, 0.40f, 0.38f, 1.f);
+		V.Atmo.bHasClouds = true;
+		V.Atmo.CloudCoverage = 0.32f;
+		V.Atmo.CloudDensity = 0.85f;
+		V.Atmo.CloudTint = FLinearColor(0.95f, 0.98f, 1.0f, 1.f);
+		V.Atmo.CloudAltKm = 5.5f;
+		V.Atmo.FogDensity = 0.00032f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.66f, 0.80f, 0.94f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(1.0f, 0.88f, 0.66f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.26f;
+		V.Atmo.FogStartDistanceM = 300.f;
+		V.Atmo.MieAnisotropy = 0.82f;
+		V.Atmo.AerialPerspectiveScale = 1.05f;
+		V.SkyTint = FLinearColor(0.48f, 0.66f, 0.58f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.30f, 0.66f, 1.0f, 1.f);
+		V.SkyAtmoStrength = 0.72f;
+		V.SkyOceanSpec = 0.35f;
+		V.SkyCloudAmount = 0.32f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Moon.T_Moon");
+		break;
+
+	case EPlanetArchetype::Ocean:
+		V.bBare = false;
+		V.BiomeTint = FLinearColor(0.88f, 1.0f, 0.94f, 1.f);
+		V.BiomeMode = 3.0f;
+		V.WetShoreStrength = 1.25f;
+		V.RoughnessScale = 0.85f;
+		V.bHasWater = true;
+		V.WaterDeepColor = FLinearColor(0.015f, 0.16f, 0.34f, 1.f);
+		V.WaterShallowColor = FLinearColor(0.08f, 0.72f, 0.76f, 1.f);
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 32.f;
+		V.Atmo.RayleighTint = FLinearColor(0.16f, 0.48f, 1.0f, 1.f);
+		V.Atmo.RayleighScale = 1.15f;
+		V.Atmo.MieScale = 1.10f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.22f, 0.56f, 0.78f, 1.f);
+		V.Atmo.bHasClouds = true;
+		V.Atmo.CloudCoverage = 0.45f;
+		V.Atmo.CloudDensity = 1.15f;
+		V.Atmo.CloudTint = FLinearColor(0.98f, 0.99f, 1.0f, 1.f);
+		V.Atmo.CloudAltKm = 6.0f;
+		V.Atmo.FogDensity = 0.00045f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.54f, 0.80f, 0.94f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(1.0f, 0.88f, 0.62f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.30f;
+		V.Atmo.FogStartDistanceM = 260.f;
+		V.Atmo.MieAnisotropy = 0.82f;
+		V.Atmo.AerialPerspectiveScale = 1.15f;
+		V.SkyTint = FLinearColor(0.16f, 0.48f, 0.78f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.22f, 0.58f, 1.0f, 1.f);
+		V.SkyAtmoStrength = 0.95f;
+		V.SkyOceanSpec = 0.95f;
+		V.SkyCloudAmount = 0.45f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Moon.T_Moon");
+		break;
+
+	case EPlanetArchetype::Toxic:
+		V.bBare = false;
+		V.BareTint = FLinearColor(0.56f, 0.60f, 0.22f, 1.f);
+		V.BareDark = 0.42f;
+		V.BiomeTint = FLinearColor(0.78f, 0.84f, 0.28f, 1.f);
+		V.BiomeMode = 5.0f;
+		V.LavaLevelM = -10000.f;
+		V.LavaGlow = 0.35f;
+		V.WetShoreStrength = 0.65f;
+		V.RoughnessScale = 0.90f;
+		V.bHasWater = true;
+		V.WaterDeepColor = FLinearColor(0.12f, 0.18f, 0.03f, 1.f);
+		V.WaterShallowColor = FLinearColor(0.38f, 0.48f, 0.08f, 1.f);
+		V.Atmo.bHasAtmosphere = true;
+		V.Atmo.AtmoHeightKm = 28.f;
+		V.Atmo.RayleighTint = FLinearColor(0.68f, 0.80f, 0.22f, 1.f);
+		V.Atmo.RayleighScale = 1.25f;
+		V.Atmo.MieScale = 2.60f;
+		V.Atmo.GroundAlbedo = FLinearColor(0.30f, 0.34f, 0.10f, 1.f);
+		V.Atmo.bHasClouds = true;
+		V.Atmo.CloudCoverage = 0.68f;
+		V.Atmo.CloudDensity = 1.30f;
+		V.Atmo.CloudTint = FLinearColor(0.86f, 0.90f, 0.48f, 1.f);
+		V.Atmo.CloudAltKm = 5.0f;
+		V.Atmo.FogDensity = 0.00088f;
+		V.Atmo.FogInscatteringColor = FLinearColor(0.56f, 0.64f, 0.24f, 1.f);
+		V.Atmo.FogDirectionalInscatteringColor = FLinearColor(0.94f, 0.90f, 0.36f, 1.f);
+		V.Atmo.FogMaxOpacity = 0.45f;
+		V.Atmo.FogStartDistanceM = 160.f;
+		V.Atmo.MieAnisotropy = 0.76f;
+		V.Atmo.AerialPerspectiveScale = 1.35f;
+		V.bTintRocks = true;
+		V.RockTint = FLinearColor(0.34f, 0.38f, 0.16f, 1.f);
+		V.RockDesaturate = 0.72f;
+		V.RockRoughness = 0.78f;
+		V.SkyTint = FLinearColor(0.62f, 0.68f, 0.28f, 1.f);
+		V.SkyAtmoTint = FLinearColor(0.72f, 0.84f, 0.24f, 1.f);
+		V.SkyAtmoStrength = 0.85f;
+		V.SkyOceanSpec = 0.22f;
+		V.SkyCloudAmount = 0.65f;
+		V.SkySurfaceTexture = TEXT("/Game/Space/T_Cinder.T_Cinder");
+		break;
+	}
+	return V;
+}
+
+// One kind of ground cover: where it grows, how thickly, and how far from the camera it is
+// drawn. Each kind dissolves between FadeStartM and RangeM, so there is never a hard edge.
+// Its meshes are the ones named SM_<Name>_* (made by Tools/unreal/build_content.py).
+struct FCoverKind
+{
+	const TCHAR* Name;
+	double NodeEdgeM;   // size of the quadtree node instances are scattered in
+	int32 CellShift;    // a cell (one set of components, built and removed together) is 2^CellShift nodes across
+	double FadeStartM;
+	double RangeM;
+	double SinkM;            // how far the base is pushed into the ground
+	double ForestMin;        // grows only where tree cover (0..1) is within these bounds
+	double ForestMax;
+	double RiverDistanceMin; // minimum distance from river channels (0 disables)
+	bool bCastShadow;
+	bool bSolid;             // can be stood on and bumped into (needs collision shapes on its meshes)
+	bool bGeological;        // rock/crag/boulder layer that accepts world rock tinting
+	bool bTalusCluster;      // cluster richly on foothill/mountain-base talus & riverbanks, sparse field stones on flat meadows
+	bool bCliffFormation;    // sculpted 3D alpine cliff wall, ridge outcrop, or coastal cliff using M_CliffRock
+	planet::ScatterLayer Rules;
+	double MinDrawM = 0.; // skip enlarged stands up close
+	double Spread = 1.;
+};
+
+// One terrain patch, computed on a background thread and handed to Unreal on the game thread.
+struct FPlanetPatch
+{
+	TSharedPtr<planet::grass::PagePatch, ESPMode::ThreadSafe> FieldGround;
+	uint64 Key = 0;
+	FVector OriginCm = FVector::ZeroVector;
+	TArray<FVector> Vertices;
+	TArray<FVector> Normals;
+	TArray<FLinearColor> Weights;
+	TArray<FVector2D> UV0;
+	TArray<FVector2D> UV1;
+	TArray<FVector2D> UV2;
+	TArray<FVector2D> UV3;
+	TArray<int32> Triangles;
+	TArray<FVector> SeaVertices;
+	TArray<FVector> SeaNormals;
+	TArray<FVector2D> OceanAxis[3];
+	TArray<FVector2D> CurrentMps;
+	TArray<FLinearColor> SeaColors; // red freshwater, green shelf depth, blue basin depth
+	TArray<int32> SeaTriangles;
+	// The detail picture (see planet::ChunkDetail), as BGRA bytes, with its smaller copies.
+	int32 DetailSize = 0;
+	TArray<TArray<uint8>> DetailMips;
+	// Optional real-Lidar erosion masks as BGRA bytes (B=Wear, G=Talus, R=Flow, A=Strata) with mips.
+	TArray<TArray<uint8>> ErosionMips;
+	FVector DetailEast = FVector::ZeroVector;
+	FVector DetailNorth = FVector::ZeroVector;
+	FVector DetailUp = FVector::ZeroVector;
+	FVector TextureOriginM = FVector::ZeroVector;
+	// Smoothly edge-blended multi-biome classification at this patch's center.
+	planet::ResolvedBiome Biome;
+};
+
+// The instances of one cell of trees or ground cover, placed relative to the cell's origin.
+struct FPlanetCell
+{
+	int32 Layer = 0;
+	uint64 Key = 0;
+	FVector OriginCm = FVector::ZeroVector;
+	planet::ERuntimeBiomeId DominantBiome = planet::ERuntimeBiomeId::Unknown;
+	TArray<TArray<FTransform>> Transforms; // per mesh of the layer
+	TArray<TArray<FVector4f>> Soil;       // dry soil, shade, gust phase and individual age
+};
+
+#include "PlanetGrove.inl"
+
+void APlanetActor::TraceFlightMaterials(int32 ViewNumber) const
+{
+	UE_LOG(LogTemp, Display, TEXT("[flight-surface] survey #%d ground=%s visible=%d ready=%d pending=%d queued=%d exchanges=%d"),
+		ViewNumber, *GetNameSafe(TerrainMaterial.Get()), ShownChunks.Num(), ReadyChunks.Num(),
+		PendingChunks.Num(), ChunkLaunchQueue.Num(), ExchangesLeft);
+}
+
+// Everything the background threads read, and the queues they deliver into. Set up once in
+// Configure and not changed afterwards, apart from the queues. It outlives the actor if work
+// is still running when the actor goes.
+struct FPlanetStream
+{
+	TSharedPtr<const planet::TerrainModel, ESPMode::ThreadSafe> Model;
+	TSharedPtr<const planet::BiomeRegistry, ESPMode::ThreadSafe> BiomeRegistry;
+	EPlanetArchetype Archetype = EPlanetArchetype::Earthlike;
+	bool bBuildWater = true;
+	bool bFieldSurface = false;
+	TSharedPtr<FPlanetGrove,ESPMode::ThreadSafe> Grove;
+	bool bIslandCanopy = false;
+	bool bStrataCliffs = false;
+	// Mutable only on the game thread. Never read this footprint cache on workers.
+	bool bIslandCutsDirty = true;
+	planet::island::Clearings IslandCuts;
+
+	bool bCones = false;
+	TArray<int32> TreeKind;     // per tree mesh: 0 temperate broadleaf, 1 conifer, 2 dry-country, 3 tropical/island
+	TArray<float> TreeWeight;   // how often each is picked relative to the others of its kind
+	struct FTreeAsset
+	{
+		planet::Timber Kind;
+		double HeightM;
+	};
+	TArray<FTreeAsset> TreeAssets; // Game-thread bounds and measured trunk class copied to scatter jobs
+
+	// Per-ERuntimeBiomeId isolated tree pools (indices into TreeMeshes + weights).
+	TArray<TArray<int32>> BiomeTreeMeshes;
+	TArray<TArray<float>> BiomeTreeWeights;
+
+	struct FFragment
+	{
+		FVector AnchorCm;
+		double WidthCm;
+		double HeightCm;
+		int32 Index;
+	};
+	TArray<FFragment> Stones;
+	TArray<FFragment> Straw;
+
+	TArray<FCoverKind> Kinds;
+	TArray<TArray<int32>> KindMeshes;      // per kind: indices into the actor's cover meshes
+	TArray<TArray<float>> KindWeights;     // per kind: how often each of those is picked
+	TArray<TArray<float>> KindMeshRadiusM; // per kind: horizontal footprint half-extent (m) at scale 1
+	TArray<TArray<float>> KindMeshHeightM; // per kind: vertical height (m) at scale 1
+
+	// Per-ERuntimeBiomeId isolated cover pools: [BiomeIdx][KindIndex] -> local indices into KindMeshes[KindIndex].
+	TArray<TArray<TArray<int32>>> BiomeKindMeshes;
+	TArray<TArray<TArray<float>>> BiomeKindWeights;
+	// CoverMeshes indices loaded from Megascans (keep native photogrammetry PBR materials instead of generic rock tint).
+	TSet<int32> MegascansCoverMeshIndices;
+	TSet<int32> GroundHuggingMeshIndices; // low rosettes whose basal plane follows the soil
+
+	TQueue<FPlanetPatch, EQueueMode::Mpsc> Patches;
+
+	// Retain the ground-before-vegetation rule during a large jump.
+	bool bFillingHorizon = false;
+	double MissingSince = -1., RefiningSince = -1., NextTerrainTrace = 0.;
+	TQueue<FPlanetCell, EQueueMode::Mpsc> Cells;
+};
+
+namespace
+{
+	FCoverKind MakeKind(const TCHAR* Name, const uint32 LayerId, const double SpacingM, const double NodeEdgeM,
+		const int32 CellShift, const double FadeStartM, const double RangeM)
+	{
+		FCoverKind Kind{Name, NodeEdgeM, CellShift, FadeStartM, RangeM, 0.02, 0.0, 1.0, 0.0, false, false, false, false, false, {}};
+		Kind.Rules.layerId = LayerId;
+		Kind.Rules.spacingM = SpacingM;
+		Kind.Rules.maxSlopeDeg = 38.0;
+		Kind.Rules.minTempC = 1.0;
+		Kind.Rules.maxTempC = 45.0;
+		Kind.Rules.minMoisture = 0.12;
+		Kind.Rules.densityScale = 0.97;
+		Kind.Rules.clusterWavelengthM = 0.0;
+		Kind.Rules.scaleMin = 0.8f;
+		Kind.Rules.scaleMax = 1.35f;
+		return Kind;
+	}
+
+	bool ArchetypeHasTrees(const EPlanetArchetype Archetype)
+	{
+		return Archetype == EPlanetArchetype::Earthlike || Archetype == EPlanetArchetype::Alpine || Archetype == EPlanetArchetype::Ocean;
+	}
+
+	TArray<FCoverKind> MakeCoverKindsForArchetype(const EPlanetArchetype Archetype, const bool bRooted)
+	{
+		TArray<FCoverKind> Kinds;
+		const bool bIsMoon = Archetype == EPlanetArchetype::Moon;
+		const bool bIsIceMoon = Archetype == EPlanetArchetype::IceMoon;
+		const bool bIsAirlessMoon = bIsMoon || bIsIceMoon;
+		const bool bIsVolcanic = Archetype == EPlanetArchetype::Volcanic;
+		const bool bBareWorld = bIsAirlessMoon || bIsVolcanic;
+		const bool bHasFoliage = Archetype == EPlanetArchetype::Earthlike || Archetype == EPlanetArchetype::Alpine || Archetype == EPlanetArchetype::Ocean;
+		const bool bIsDesert = Archetype == EPlanetArchetype::Desert;
+		const bool bIsToxic = Archetype == EPlanetArchetype::Toxic;
+		const bool bIsAlpine = Archetype == EPlanetArchetype::Alpine;
+		const bool bIsOcean = Archetype == EPlanetArchetype::Ocean;
+
+		if (bHasFoliage)
+		{
+			// Keep the original metre spacing near the walker. The wider bands
+			// below are only registered for Nanite scans from the same biome.
+			FCoverKind GrassNear = MakeKind(TEXT("grass_near"), 10, 0.30, 8.0, 1, 18.0, 26.0);
+			FCoverKind GrassMid = MakeKind(TEXT("grass_mid"), 11, 0.48, 16.0, 1, 50.0, 72.0);
+			FCoverKind GrassFar = MakeKind(TEXT("grass_far"), 12, 0.85, 32.0, 1, 115.0, 160.0);
+			GrassNear.bCastShadow = false;
+			GrassMid.bCastShadow = false;
+			GrassFar.bCastShadow = false;
+			GrassNear.Rules.minAltitudeM = bIsOcean ? 0.50 : 0.75;
+			GrassMid.Rules.minAltitudeM = bIsOcean ? 0.65 : 0.95;
+			GrassFar.Rules.minAltitudeM = bIsOcean ? 0.90 : 1.25;
+			GrassNear.Rules.densityScale = 1.0;
+			GrassMid.Rules.densityScale = 1.0;
+			GrassFar.Rules.densityScale = 1.0;
+			GrassNear.Rules.scaleMin = 0.78f;
+			GrassNear.Rules.scaleMax = 1.18f;
+			GrassMid.Rules.scaleMin = 0.72f;
+			GrassMid.Rules.scaleMax = 1.12f;
+			GrassFar.Rules.scaleMin = 0.75f;
+			GrassFar.Rules.scaleMax = 1.15f;
+			if (bIsAlpine)
+			{
+				GrassNear.Rules.minTempC = -4.0;
+				GrassMid.Rules.minTempC = -4.0;
+				GrassFar.Rules.minTempC = -4.0;
+			}
+			const bool bOpenCountry = !bIsOcean && FieldCover() != EFieldCover::Baseline;
+			if (bOpenCountry)
+			{
+				GrassFar.RangeM = FieldCover() == EFieldCover::Dense ? 440. : 212.;
+			}
+			const bool bMeadow = FieldCover() == EFieldCover::Meadow && Archetype == EPlanetArchetype::Earthlike;
+			if (Archetype == EPlanetArchetype::Earthlike)
+			{
+				GrassNear.Rules = planet::meadowLayer(10);
+				GrassMid.Rules = planet::meadowLayer(11);
+				GrassFar.Rules = planet::meadowLayer(12);
+			}
+			if ((FieldCover() == EFieldCover::Continuous || FieldCover() == EFieldCover::Meadow) && !bIsOcean)
+			{
+				// Keep all three detailed scans throughout the loaded area, with
+				// identical spacing and footprints to those beside the camera.
+				float CellRadius = 158.f;
+				FParse::Value(FCommandLine::Get(),TEXT("FullGrassM="),CellRadius);
+				GrassNear.RangeM = GrassMid.RangeM = GrassFar.RangeM = bMeadow ? MeadowRangeM() : FMath::Clamp(CellRadius,48.f,400.f);
+				// Same scatter nodes and seeds. Batch small neighbours together
+				// for upload without changing a single surviving plant.
+				GrassNear.CellShift = bMeadow ? 1 : 2;
+				GrassMid.CellShift = bMeadow ? 0 : 1;
+				GrassFar.CellShift = bMeadow ? 0 : 1;
+			}
+			if (bRooted)
+			{
+				// One mesh covers pi*1.01554^2 square metres. All four
+				// species share a fixed pitch. Biome density still applies.
+				float Radius=690.f;
+				FParse::Value(FCommandLine::Get(),TEXT("FullGrassM="),Radius);
+				FCoverKind Bed = GrassNear;
+				Bed.Name = TEXT("grass_bed");
+				Bed.NodeEdgeM = 64.;
+				Bed.CellShift = 0;
+				Bed.RangeM = FMath::Clamp(Radius,48.f,1600.f);
+				Bed.FadeStartM = .85*Bed.RangeM;
+				Bed.Rules.layerId = 15;
+				Bed.Rules.spacingM = 1.80;
+				Bed.Rules.jitterScale = .325; // +/-13% so rooted neighbours overlap
+				Bed.Rules.scaleMin = .916f;
+				Bed.Rules.scaleMax = 1.084f;
+				Kinds.Add(Bed);
+			}
+			else
+			{
+				Kinds.Add(GrassNear);
+				Kinds.Add(GrassMid);
+				Kinds.Add(GrassFar);
+			}
+			if (!bRooted && bOpenCountry && (FieldCover() == EFieldCover::Stands || FieldCover() == EFieldCover::Rooted))
+			{
+				// Cover several distinct fans of blades per placement once the
+				// individual stems are subpixel. New bands sample their own sites
+				// but inherit the same water, heat and slope limits as grass_far.
+				FCoverKind Fans = GrassFar;
+				Fans.Name = TEXT("grass_fans");
+				Fans.Rules.layerId = 13;
+				Fans.Rules.spacingM = 1.86;
+				Fans.NodeEdgeM = 64.;
+				Fans.MinDrawM = 108.;
+				Fans.FadeStartM = 312.;
+				Fans.RangeM = 452.;
+				Fans.Spread = 1.68;
+				Kinds.Add(Fans);
+				FCoverKind Patches = Fans;
+				Patches.Name = TEXT("grass_patches");
+				Patches.Rules.layerId = 14;
+				Patches.Rules.spacingM = 4.14;
+				Patches.NodeEdgeM = 128.;
+				Patches.MinDrawM = 258.;
+				Patches.FadeStartM = 610.;
+				Patches.RangeM = 868.;
+				Patches.Spread = 2.63;
+				Kinds.Add(Patches);
+			}
+
+			// Optional, distance-independent control for matched density trials.
+			// No other vegetation, random draws, or streaming radii are touched.
+			float GrassFraction=1.f;
+			if (FParse::Value(FCommandLine::Get(),TEXT("GrassFraction="),GrassFraction))
+			{
+				for (FCoverKind& Grass : Kinds)
+				{
+					if (!FCString::Strncmp(Grass.Name,TEXT("grass_"),6))
+					{
+						Grass.Rules.densityScale *= FMath::Clamp(GrassFraction,0.f,1.f);
+					}
+				}
+			}
+
+			// Leafy plants, meadow herbs & heather tufts standing in the grass, in clustered drifts.
+			FCoverKind Plant = MakeKind(TEXT("plant"), 21, 1.35, 16.0, 1, 32.0, 46.0);
+			Plant.bCastShadow = false;
+			Plant.Rules.minAltitudeM = bIsOcean ? 0.65 : 1.5;
+			Plant.Rules.densityScale = 0.72;
+			Plant.Rules.clusterWavelengthM = bIsOcean ? 14.0 : 18.0;
+			Plant.Rules.scaleMin = 0.75f;
+			Plant.Rules.scaleMax = 1.25f;
+			if (bIsAlpine)
+			{
+				Plant.Rules.minTempC = -3.0;
+			}
+			Kinds.Add(Plant);
+
+			// Wildflowers in vibrant clustered sunlit open-meadow drifts (scaled cleanly for knee-high grass).
+			FCoverKind Flower = MakeKind(TEXT("flower"), 22, bIsOcean ? 2.1 : 2.6, 32.0, 1, 65.0, 95.0);
+			Flower.SinkM = -0.01;
+			Flower.ForestMax = bIsOcean ? 0.85 : 0.34;
+			Flower.bCastShadow = false;
+			Flower.Rules.minAltitudeM = bIsOcean ? 0.65 : 1.5;
+			Flower.Rules.maxSlopeDeg = bIsOcean ? 26.0 : 24.0;
+			Flower.Rules.minTempC = bIsAlpine ? -1.5 : 1.0;
+			Flower.Rules.densityScale = 0.95;
+			Flower.Rules.clusterWavelengthM = bIsOcean ? 16.0 : 22.0;
+			Flower.Rules.scaleMin = bIsOcean ? 1.30f : 1.35f;
+			Flower.Rules.scaleMax = bIsOcean ? 2.00f : 2.05f;
+			Kinds.Add(Flower);
+
+			// Ferns: forest floors & shady riverbanks on Earthlike/Alpine, lush tropical islet carpets on Ocean.
+			FCoverKind Fern = MakeKind(TEXT("fern"), 20, bIsOcean ? 1.35 : 1.55, 32.0, 0, 46.0, 66.0);
+			Fern.SinkM = 0.03;
+			Fern.ForestMin = bIsOcean ? 0.0 : bIsAlpine ? 0.1 : 0.3;
+			Fern.bCastShadow = false;
+			Fern.Rules.minAltitudeM = bIsOcean ? 0.70 : 1.5;
+			Fern.Rules.maxSlopeDeg = 35.0;
+			Fern.Rules.minTempC = bIsAlpine ? -3.0 : 4.0;
+			Fern.Rules.minMoisture = bIsOcean ? 0.14 : 0.22;
+			Fern.Rules.densityScale = bIsOcean ? 0.92 : 0.90;
+			Fern.Rules.clusterWavelengthM = bIsOcean ? 13.0 : 16.0;
+			Fern.Rules.scaleMin = bIsOcean ? 0.75f : 0.72f;
+			Fern.Rules.scaleMax = bIsOcean ? 1.25f : 1.20f;
+			Kinds.Add(Fern);
+
+			// Knee- to waist-high bushes & low meadow heather shrubs (contact AO via Lumen, no VSM shadow bloat).
+			FCoverKind Bush = MakeKind(TEXT("bush"), 23, bIsOcean ? 2.4 : 2.2, 64.0, 1, 130.0, 175.0);
+			Bush.SinkM = 0.05;
+			Bush.bCastShadow = false;
+			Bush.Rules.minAltitudeM = bIsOcean ? 0.95 : 2.4;
+			Bush.Rules.minTempC = bIsAlpine ? -4.0 : 1.0;
+			Bush.Rules.densityScale = bIsOcean ? 0.68 : 0.74;
+			Bush.Rules.clusterWavelengthM = bIsOcean ? 24.0 : 34.0;
+			Bush.Rules.scaleMax = 1.35f;
+			Kinds.Add(Bush);
+
+			// Head-high shrubs, mostly at the edge of the woods and out in the open.
+			FCoverKind Thicket = MakeKind(TEXT("thicket"), 24, 6.0, 64.0, 1, 220.0, 300.0);
+			Thicket.SinkM = 0.08;
+			Thicket.ForestMax = 0.8;
+			Thicket.bCastShadow = true;
+			Thicket.Rules.minAltitudeM = bIsOcean ? 1.2 : 1.5;
+			Thicket.Rules.minTempC = bIsAlpine ? -4.0 : 1.0;
+			Thicket.Rules.densityScale = 0.5;
+			Thicket.Rules.clusterWavelengthM = 90.0;
+			Thicket.Rules.scaleMax = 1.5f;
+			Kinds.Add(Thicket);
+
+			// Fallen branches & twigs under trees and washed onto gravel bars / wooded riverbanks.
+			FCoverKind Branch = MakeKind(TEXT("branch"), 25, 1.9, 32.0, 0, 48.0, 68.0);
+			Branch.ForestMin = bIsOcean ? 0.0 : 0.3;
+			Branch.bCastShadow = false;
+			Branch.Rules.minAltitudeM = bIsOcean ? 0.75 : 1.5;
+			Branch.Rules.minTempC = bIsAlpine ? -4.0 : 1.0;
+			Branch.Rules.densityScale = bIsOcean ? 0.65 : 0.92;
+			Kinds.Add(Branch);
+
+			// Stumps, root clusters, and fallen mossy trunks in woods and along riverbanks/lakeshores
+			// (rare, tasteful woodland accents — never a dense stump plantation).
+			FCoverKind DeadWood = MakeKind(TEXT("deadwood"), 26, 14.5, 64.0, 1, 140.0, 190.0);
+			DeadWood.SinkM = 0.08;
+			DeadWood.ForestMin = bIsOcean ? 0.0 : 0.35;
+			DeadWood.bCastShadow = true;
+			DeadWood.bSolid = true;
+			DeadWood.Rules.minAltitudeM = bIsOcean ? 0.85 : 1.5;
+			DeadWood.Rules.minTempC = bIsAlpine ? -4.0 : 1.0;
+			DeadWood.Rules.maxSlopeDeg = 28.0;
+			DeadWood.Rules.densityScale = bIsOcean ? 0.32 : 0.28;
+			DeadWood.Rules.scaleMin = 0.80f;
+			DeadWood.Rules.scaleMax = 1.25f;
+			Kinds.Add(DeadWood);
+
+			// Big-leaved tropical understory (anthurium & calathea): rich across tropical Ocean islets
+			// and humid volcanic slopes, and in wet shady woods/riverbanks on Earthlike (excluded on Alpine).
+			if (!bIsAlpine)
+			{
+				FCoverKind Understory = MakeKind(TEXT("understory"), 27, bIsOcean ? 1.45 : 2.1, 32.0, 0, bIsOcean ? 60.0 : 48.0, bIsOcean ? 86.0 : 68.0);
+				Understory.ForestMin = bIsOcean ? 0.0 : 0.35;
+				Understory.bCastShadow = false;
+				Understory.Rules.minAltitudeM = bIsOcean ? 0.65 : 1.5;
+				Understory.Rules.minMoisture = bIsOcean ? 0.14 : 0.35;
+				Understory.Rules.densityScale = bIsOcean ? 0.94 : 0.82;
+				Understory.Rules.clusterWavelengthM = bIsOcean ? 12.0 : 18.0;
+				Understory.Rules.scaleMin = bIsOcean ? 0.95f : 0.8f;
+				Understory.Rules.scaleMax = bIsOcean ? 1.70f : 1.35f;
+				Kinds.Add(Understory);
+			}
+		}
+
+		// Deeply recessed 3D strata buttresses (walls only, zero spires) embedded into steep
+		// mountain faces, desert sandstone canyon walls, volcanic caldera scarps, lunar crater walls,
+		// and glacial ice crevasse faces (slope > 42 deg).
+		FCoverKind MegaCliff = MakeKind(TEXT("megacliff"), 37,
+			(bBareWorld || bIsDesert) ? 118.0 : 165.0, 256.0, 3, 3600.0, 4800.0);
+		MegaCliff.SinkM = 7.5;
+		MegaCliff.RiverDistanceMin = bHasFoliage ? 120.0 : 0.0;
+		MegaCliff.bCastShadow = true;
+		MegaCliff.bSolid = true;
+		MegaCliff.bGeological = true;
+		MegaCliff.bCliffFormation = true;
+		MegaCliff.Rules.minAltitudeM = (bBareWorld || bIsDesert) ? -1.0e5 : 220.0;
+		MegaCliff.Rules.minSlopeDeg = (bBareWorld || bIsDesert) ? 42.0 : 46.0;
+		MegaCliff.Rules.maxSlopeDeg = 84.0;
+		MegaCliff.Rules.minTempC = -400.0;
+		MegaCliff.Rules.maxTempC = 800.0;
+		MegaCliff.Rules.minMoisture = -1.0;
+		MegaCliff.Rules.densityScale = bIsVolcanic ? 0.70 : bIsAirlessMoon ? 0.66 : bIsDesert ? 0.58 : 0.45;
+		MegaCliff.Rules.clusterWavelengthM = (bBareWorld || bIsDesert) ? 280.0 : 420.0;
+		MegaCliff.Rules.scaleMin = 0.72f;
+		MegaCliff.Rules.scaleMax = (bBareWorld || bIsDesert) ? 1.25f : 1.15f;
+		Kinds.Add(MegaCliff);
+
+		// Grounded rocky outcrop spines on rolling meadows, lunar/ice pressure ridges, volcanic basalt
+		// shoulders, and rocky desert badlands (kept off smooth golden desert sand dunes in BuildCoverCell).
+		FCoverKind RidgeCrest = MakeKind(TEXT("ridgecrest"), 38, bBareWorld ? 88.0 : 115.0, 256.0, 1, 1450.0, 2100.0);
+		RidgeCrest.SinkM = 2.6;
+		RidgeCrest.ForestMax = 0.22;
+		RidgeCrest.RiverDistanceMin = bHasFoliage ? 90.0 : 0.0;
+		RidgeCrest.bCastShadow = true;
+		RidgeCrest.bSolid = true;
+		RidgeCrest.bGeological = true;
+		RidgeCrest.bCliffFormation = true;
+		RidgeCrest.Rules.minAltitudeM = (bBareWorld || bIsDesert) ? -1.0e5 : 25.0;
+		RidgeCrest.Rules.maxAltitudeM = (bBareWorld || bIsDesert) ? 1.0e9 : 340.0;
+		RidgeCrest.Rules.minSlopeDeg = bBareWorld ? 7.5 : bIsDesert ? 16.0 : 6.0;
+		RidgeCrest.Rules.maxSlopeDeg = bBareWorld ? 32.0 : bIsDesert ? 34.0 : 25.0;
+		RidgeCrest.Rules.minTempC = -400.0;
+		RidgeCrest.Rules.maxTempC = 800.0;
+		RidgeCrest.Rules.minMoisture = -1.0;
+		RidgeCrest.Rules.densityScale = bBareWorld ? 0.46 : bIsDesert ? 0.36 : 0.30;
+		RidgeCrest.Rules.clusterWavelengthM = bBareWorld ? 190.0 : 300.0;
+		RidgeCrest.Rules.scaleMin = 0.65f;
+		RidgeCrest.Rules.scaleMax = bBareWorld ? 1.25f : 1.10f;
+		Kinds.Add(RidgeCrest);
+
+		// Rare coastal sea-cliff rock strata recessed flush into genuinely steep rocky coastal bluffs.
+		if (bHasFoliage)
+		{
+			FCoverKind ShoreCliff = MakeKind(TEXT("shorecliff"), 39, bIsOcean ? 58.0 : 75.0, 128.0, 1, 650.0, 950.0);
+			ShoreCliff.SinkM = 3.2;
+			ShoreCliff.RiverDistanceMin = 50.0;
+			ShoreCliff.bCastShadow = true;
+			ShoreCliff.bSolid = true;
+			ShoreCliff.bGeological = true;
+			ShoreCliff.bCliffFormation = true;
+			ShoreCliff.Rules.minAltitudeM = 2.0;
+			ShoreCliff.Rules.maxAltitudeM = 140.0;
+			ShoreCliff.Rules.minSlopeDeg = bIsOcean ? 34.0 : 38.0;
+			ShoreCliff.Rules.maxSlopeDeg = 78.0;
+			ShoreCliff.Rules.minTempC = -400.0;
+			ShoreCliff.Rules.maxTempC = 800.0;
+			ShoreCliff.Rules.minMoisture = -1.0;
+			ShoreCliff.Rules.densityScale = bIsOcean ? 0.42 : 0.28;
+			ShoreCliff.Rules.clusterWavelengthM = 220.0;
+			ShoreCliff.Rules.scaleMin = 0.60f;
+			ShoreCliff.Rules.scaleMax = 1.05f;
+			Kinds.Add(ShoreCliff);
+		}
+
+		// Solid watertight angular crag boulders & weathered rock outcrops (scale 1.2..2.2):
+		// - Airless moons (Moon/IceMoon): large angular impact blocks clustered around crater rims & ridges.
+		// - Volcanic (Cinder): dense angular obsidian/basalt crag clusters.
+		// - Desert (Kharis): terracotta sandstone crags strictly on rocky canyon/mesa walls (never in dune ergs).
+		FCoverKind Crag = MakeKind(TEXT("crag"), 31,
+			bIsVolcanic ? 12.0 : bIsAirlessMoon ? 13.0 : bIsToxic ? 15.0 : 20.0,
+			128.0, 1, bBareWorld ? 850.0 : 750.0, bBareWorld ? 1200.0 : 1050.0);
+		Crag.SinkM = bBareWorld ? 0.34 : 0.40;
+		Crag.bCastShadow = true;
+		Crag.bSolid = true;
+		Crag.bGeological = true;
+		Crag.Rules.minAltitudeM = (bBareWorld || bIsDesert) ? -1.0e5 : 3.0;
+		Crag.Rules.minSlopeDeg = bIsAirlessMoon ? 6.0 : bIsVolcanic ? 9.0 : bIsDesert ? 22.0 : bIsToxic ? 15.0 : 18.0;
+		Crag.Rules.maxSlopeDeg = bBareWorld ? 64.0 : bHasFoliage ? 34.0 : 54.0;
+		Crag.Rules.minTempC = -400.0;
+		Crag.Rules.maxTempC = 800.0;
+		Crag.Rules.minMoisture = -1.0;
+		Crag.Rules.densityScale = bIsVolcanic ? 0.80 : bIsAirlessMoon ? 0.78 : bIsToxic ? 0.68 : 0.56;
+		Crag.Rules.clusterWavelengthM = bBareWorld ? 105.0 : 210.0;
+		Crag.Rules.scaleMin = 1.20f;
+		Crag.Rules.scaleMax = 2.20f;
+		Kinds.Add(Crag);
+
+		// Rounded mossy boulders, water-worn cobbles & warm coral reef shore rocks clustered around
+		// beaches (clamped to >= -0.06 m on Ocean coral reef shelves, >= -0.04 m on Earthlike/Alpine
+		// wet sand) AND freshwater riverbanks/lakeshores (down to -0.14 m along shallow riverbed edges).
+		if (bHasFoliage || bIsToxic)
+		{
+			FCoverKind ShoreRock = MakeKind(TEXT("shorerock"), 32, bIsOcean ? 2.6 : 3.8, 64.0, 1, 160.0, 230.0);
+			ShoreRock.SinkM = 0.24;
+			ShoreRock.bCastShadow = true;
+			ShoreRock.bSolid = true;
+			ShoreRock.bGeological = true;
+			ShoreRock.Rules.minAltitudeM = -0.14;
+			ShoreRock.Rules.maxAltitudeM = 1.0e9;
+			ShoreRock.Rules.maxSlopeDeg = 58.0;
+			ShoreRock.Rules.minTempC = -400.0;
+			ShoreRock.Rules.maxTempC = 800.0;
+			ShoreRock.Rules.minMoisture = -1.0;
+			ShoreRock.Rules.densityScale = bIsOcean ? 0.96 : 0.88;
+			ShoreRock.Rules.clusterWavelengthM = bIsOcean ? 16.0 : 22.0;
+			ShoreRock.Rules.scaleMin = bIsOcean ? 0.24f : 0.28f;
+			ShoreRock.Rules.scaleMax = bIsOcean ? 1.85f : 1.75f;
+			Kinds.Add(ShoreRock);
+		}
+
+		// Dry country / desert flora (quiver trees, didelta scrub, succulents, terracotta boulders)
+		// & angular impact/basalt boulder fields on bare worlds.
+		if (Archetype == EPlanetArchetype::Earthlike || bIsDesert || bIsToxic || bBareWorld)
+		{
+			const auto Dry = [bIsDesert, bIsToxic, bBareWorld](FCoverKind Kind, const double MaxMoisture)
+			{
+				Kind.Rules.minMoisture = -1.0;
+				Kind.Rules.maxMoisture = (bIsDesert || bIsToxic || bBareWorld) ? 2.0 : MaxMoisture;
+				Kind.Rules.minTempC = bBareWorld ? -400.0 : bIsToxic ? -50.0 : bIsDesert ? -10.0 : 8.0;
+				Kind.Rules.maxTempC = bBareWorld ? 800.0 : bIsToxic ? 120.0 : 85.0;
+				return Kind;
+			};
+			if (Archetype == EPlanetArchetype::Earthlike || bIsDesert)
+			{
+				FCoverKind AridTree = Dry(MakeKind(TEXT("aridtree"), 33, bIsDesert ? 24.0 : 24.0, 128.0, 1, 550.0, 780.0), 0.40);
+				AridTree.SinkM = 0.12;
+				AridTree.bCastShadow = true;
+				AridTree.bSolid = true;
+				AridTree.Rules.minAltitudeM = bIsDesert ? -1.0e5 : 1.5;
+				AridTree.Rules.maxAltitudeM = bIsDesert ? 1900.0 : 1.0e9;
+				AridTree.Rules.maxSlopeDeg = bIsDesert ? 32.0 : 38.0;
+				AridTree.Rules.densityScale = bIsDesert ? 0.52 : 0.70;
+				AridTree.Rules.clusterWavelengthM = bIsDesert ? 170.0 : 300.0;
+				AridTree.Rules.scaleMin = bIsDesert ? 0.85f : 0.80f;
+				AridTree.Rules.scaleMax = bIsDesert ? 1.65f : 1.50f;
+				Kinds.Add(AridTree);
+			}
+			if (Archetype == EPlanetArchetype::Earthlike || bIsDesert || bIsToxic)
+			{
+				FCoverKind AridBush = Dry(MakeKind(TEXT("aridbush"), 34, bIsToxic ? 11.0 : bIsDesert ? 5.2 : 6.0, 64.0, 1, 180.0, 260.0), 0.42);
+				AridBush.SinkM = 0.06;
+				AridBush.bCastShadow = true;
+				AridBush.Rules.minAltitudeM = bIsDesert ? -1.0e5 : 1.5;
+				AridBush.Rules.densityScale = bIsToxic ? 0.28 : bIsDesert ? 0.56 : 0.55;
+				AridBush.Rules.clusterWavelengthM = bIsDesert ? 46.0 : 60.0;
+				AridBush.Rules.scaleMin = 0.75f;
+				AridBush.Rules.scaleMax = bIsDesert ? 1.55f : 1.35f;
+				Kinds.Add(AridBush);
+
+				FCoverKind AridPlant = Dry(MakeKind(TEXT("aridplant"), 35, bIsToxic ? 3.2 : 1.65, 16.0, 1, 34.0, 48.0), 0.42);
+				AridPlant.Rules.minAltitudeM = bIsDesert ? -1.0e5 : 1.5;
+				AridPlant.Rules.densityScale = bIsToxic ? 0.25 : bIsDesert ? 0.52 : 0.50;
+				AridPlant.Rules.clusterWavelengthM = 16.0;
+				AridPlant.Rules.scaleMin = 0.80f;
+				AridPlant.Rules.scaleMax = bIsDesert ? 1.50f : 1.35f;
+				Kinds.Add(AridPlant);
+			}
+
+			// Terracotta Namaqualand desert boulders on Desert; angular mid-scale impact/basalt boulder fields
+			// (11..12 m spacing, wide 0.28..2.35 scale) on Moon, IceMoon, and Volcanic.
+			FCoverKind AridRock = Dry(MakeKind(TEXT("aridrock"), 36,
+				bIsVolcanic ? 10.5 : bIsAirlessMoon ? 11.5 : bIsDesert ? 9.5 : 13.5,
+				64.0, 1, bBareWorld ? 340.0 : 280.0, bBareWorld ? 480.0 : 390.0), 0.46);
+			AridRock.SinkM = bBareWorld ? 0.34 : 0.28;
+			AridRock.bCastShadow = true;
+			AridRock.bSolid = true;
+			AridRock.bGeological = true;
+			AridRock.bTalusCluster = bHasFoliage;
+			AridRock.Rules.minAltitudeM = (bBareWorld || bIsDesert) ? -1.0e5 : 0.5;
+			AridRock.Rules.maxSlopeDeg = bHasFoliage ? 34.0 : 65.0;
+			AridRock.Rules.densityScale = bIsVolcanic ? 0.78 : bIsAirlessMoon ? 0.76 : bIsDesert ? 0.68 : 0.68;
+			AridRock.Rules.clusterWavelengthM = bBareWorld ? 68.0 : bIsDesert ? 64.0 : 95.0;
+			AridRock.Rules.scaleMin = bIsAirlessMoon ? 0.28f : bIsDesert ? 0.35f : 0.48f;
+			AridRock.Rules.scaleMax = bIsAirlessMoon ? 2.35f : bIsVolcanic ? 2.15f : bIsDesert ? 2.05f : 1.85f;
+			Kinds.Add(AridRock);
+		}
+
+		// Boulders, cobbles & cliff-base talus/scree aprons (omitted on Desert so Kharis uses 100%
+		// terracotta aridrock boulders + sandstone crags/cliffs with ZERO mossy Arden stones).
+		// On Moon & IceMoon, dense near-to-mid regolith/ice cobble & boulder fields (scale 0.25..1.85)
+		// give walking on airless worlds the exact physical ground density of Arden!
+		if (!bIsDesert)
+		{
+			FCoverKind Rock = MakeKind(TEXT("rock"), 30,
+				bIsAirlessMoon ? 3.8 : bIsVolcanic ? 4.8 : bHasFoliage ? 8.2 : 9.5,
+				bIsAirlessMoon ? 32.0 : bIsVolcanic ? 48.0 : 64.0,
+				1,
+				bIsAirlessMoon ? 130.0 : bIsVolcanic ? 150.0 : bHasFoliage ? 180.0 : 140.0,
+				bIsAirlessMoon ? 185.0 : bIsVolcanic ? 215.0 : bHasFoliage ? 260.0 : 200.0);
+			Rock.SinkM = bBareWorld ? 0.26 : 0.16;
+			Rock.bCastShadow = true;
+			Rock.bSolid = true;
+			Rock.bGeological = true;
+			Rock.bTalusCluster = bHasFoliage;
+			Rock.Rules.minAltitudeM = bBareWorld ? -1.0e5 : 0.5;
+			Rock.Rules.maxSlopeDeg = bHasFoliage ? 34.0 : 70.0;
+			Rock.Rules.minTempC = -400.0;
+			Rock.Rules.maxTempC = 800.0;
+			Rock.Rules.minMoisture = -1.0;
+			Rock.Rules.densityScale = bIsAirlessMoon ? 0.68 : bIsVolcanic ? 0.72 : bHasFoliage ? 0.68 : 0.45;
+			Rock.Rules.clusterWavelengthM = bBareWorld ? 42.0 : bHasFoliage ? 58.0 : 75.0;
+			Rock.Rules.scaleMin = bIsAirlessMoon ? 0.25f : bIsVolcanic ? 0.28f : bHasFoliage ? 0.38f : 0.5f;
+			Rock.Rules.scaleMax = bIsAirlessMoon ? 1.85f : bIsVolcanic ? 1.70f : bHasFoliage ? 1.85f : 1.50f;
+			Kinds.Add(Rock);
+		}
+
+		// Dedicated ground-debris / scree / pebble / driftwood / volcanic-slag scatter layer
+		// (rare tasteful accents on woodland worlds so stumps/logs never carpet the forest floor).
+		FCoverKind Debris = MakeKind(TEXT("debris"), 40, bHasFoliage ? 15.5 : (bBareWorld ? 6.5 : 8.5), 32.0, 1, 75.0, 145.0);
+		Debris.SinkM = 0.08;
+		Debris.bCastShadow = false;
+		Debris.bSolid = false;
+		Debris.bGeological = true;
+		Debris.bTalusCluster = bHasFoliage;
+		Debris.Rules.minAltitudeM = (bBareWorld || bIsDesert) ? -1.0e5 : 0.4;
+		Debris.Rules.maxSlopeDeg = bHasFoliage ? 30.0 : 40.0;
+		Debris.Rules.minTempC = -400.0;
+		Debris.Rules.maxTempC = 800.0;
+		Debris.Rules.minMoisture = -1.0;
+		Debris.Rules.densityScale = bHasFoliage ? 0.18 : 0.48;
+		Debris.Rules.clusterWavelengthM = bHasFoliage ? 52.0 : 36.0;
+		Debris.Rules.scaleMin = 0.35f;
+		Debris.Rules.scaleMax = bHasFoliage ? 1.05f : 1.25f;
+		Kinds.Add(Debris);
+		if (Archetype == EPlanetArchetype::Earthlike && !FParse::Param(FCommandLine::Get(), TEXT("NoReedBeds")))
+		{
+			FCoverKind Reeds = MakeKind(TEXT("reedbed"), 28, 3.1, 32., 0, 58., 86.);
+			Reeds.bCastShadow = true;
+			Kinds.Add(Reeds);
+		}
+		if (Archetype == EPlanetArchetype::Earthlike && !FParse::Param(FCommandLine::Get(), TEXT("NoWoodland")))
+		{
+			// Use the walking surface's leaf level for the fallen material.
+			if (!FParse::Param(FCommandLine::Get(),TEXT("NoDuff")))
+			{
+				Kinds.Add(MakeKind(TEXT("litter"), 29, .5, 19., 0, 11., 15.));
+			}
+			if (!FParse::Param(FCommandLine::Get(),TEXT("NoSaplings")))
+			{
+				FCoverKind Young = MakeKind(TEXT("saplings"), 30, 4.1, 48., 0, 52., 72.);
+				Young.bCastShadow = true;
+				Kinds.Add(Young);
+			}
+		}
+		if (!FParse::Param(FCommandLine::Get(),TEXT("PriorShingle")))
+		{
+			// Same level as the mesh beneath a walker. These small pieces
+			// sit on the exact drawn triangle and never affect collision.
+			FCoverKind Shingle=MakeKind(TEXT("shingle"),75,1.,19.,0,32.,44.);
+			Shingle.bCastShadow=true;
+			Shingle.SinkM=0.;
+			Kinds.Add(Shingle);
+		}
+		return Kinds;
+	}
+
+	// How often a mesh is picked among those of its kind, where it should not be an even draw.
+	float CoverMeshWeight(const FString& Name, const bool bMegascans)
+	{
+		float Weight = 1.f;
+		if (Name.Contains(TEXT("grass_near_tall")) || Name.Contains(TEXT("rooibos")))
+		{
+			Weight = 1.5f;
+		}
+		else if (Name.Contains(TEXT("flower_heliophila")))
+		{
+			Weight = 2.0f;
+		}
+		else if (Name.Contains(TEXT("Stump")) || Name.Contains(TEXT("stump")))
+		{
+			Weight = 0.20f;
+		}
+		else if (Name.Contains(TEXT("grass_near_mid")) || Name.Contains(TEXT("dead_tree_trunk")))
+		{
+			Weight = 0.5f;
+		}
+		return bMegascans ? Weight * 2.f : Weight;
+	}
+
+	// Only instantiate the solid base of the closest stems.
+	constexpr double TrunkRangeM = 130.0;
+
+	constexpr double TreeScatterEdgeM = 200.0;
+	// Assemble 4x4 of the same scatter nodes per component. Wider forests
+	// retain the exact trunk locations with fewer per-species HISM trees.
+	constexpr int32 TreeCellShift = 2;
+	constexpr double TreeSpacingM = 13.8; // airy old-growth spacing & dappled sunlight gaps (~20% fewer instances than 12.4 m)
+
+	planet::ScatterLayer MakeForestScatterLayer()
+	{
+		planet::ScatterLayer Forest = planet::forestLayer();
+		Forest.spacingM = TreeSpacingM;
+		// The scatter's variant number is used as a random draw; which tree it means depends on the climate.
+		Forest.variantCount = 4096;
+		return Forest;
+	}
+
+	// Streaming radius controls CPU placement work, independent of renderer LOD.
+	double TreeRangeM(const double AltitudeM)
+	{
+		const double FadeEndM = TreeFadeEndCm * 0.01;
+		// A valley can expose the opposite slope all the way to the tree
+		// fade. Switching to the shorter ground radius cut a visible line.
+		static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("PriorTreeReach"));
+		if (OpenFieldDraw() && !bOld)
+		{
+			static const double StreamRadius = [FadeEndM]()
+			{
+				float Requested=4500.f;
+				FParse::Value(FCommandLine::Get(),TEXT("ForestStreamM="),Requested);
+				return FMath::Clamp(double(Requested),FadeEndM,8000.);
+			}();
+			return StreamRadius;
+		}
+		if (AltitudeM > FadeEndM) { return 0.; }
+		return bOld ? FMath::Clamp(1350.0 + AltitudeM * 18.0, 1350.0, FadeEndM) : FadeEndM;
+	}
+
+	// The quadtree nodes at Level within RangeM of a point on the ground, seamlessly crossing
+	// cube-face edges and 3-face corners so trees and rocks never drop along face seams.
+	TArray<planet::NodeId> NodesAround(const planet::Vec3d& GroundDir, const double RadiusM, const int Level, const double RangeM)
+	{
+		std::vector<planet::NodeId> RawNodes;
+		planet::nodesWithinRange(GroundDir, RadiusM, Level, RangeM, RawNodes);
+		TArray<planet::NodeId> Nodes;
+		Nodes.Reserve(static_cast<int32>(RawNodes.size()));
+		for (const planet::NodeId& Node : RawNodes)
+		{
+			Nodes.Add(Node);
+		}
+		return Nodes;
+	}
+
+	// Calls Visit for each of the 4^Shift nodes, Shift levels down, that tile Cell.
+	template <typename FVisit>
+	void ForEachNodeOf(const planet::NodeId& Cell, const int32 Shift, FVisit&& Visit)
+	{
+		const uint32 Across = 1u << Shift;
+		for (uint32 Y = 0; Y < Across; ++Y)
+		{
+			for (uint32 X = 0; X < Across; ++X)
+			{
+				planet::NodeId Node;
+				Node.face = Cell.face;
+				Node.level = static_cast<uint8>(Cell.level + Shift);
+				Node.x = (Cell.x << Shift) + X;
+				Node.y = (Cell.y << Shift) + Y;
+				Visit(Node);
+			}
+		}
+	}
+
+	// Where a cell's components sit: on the ground at the middle of the cell.
+	planet::Vec3d CellOriginM(const planet::TerrainModel& Terrain, const planet::NodeId& Cell)
+	{
+		const planet::Vec3d Dir = planet::nodeCenterDirection(Cell);
+		const double GroundH = Terrain.heightAt(Dir);
+		return Dir * (Terrain.radiusM() + (Terrain.params().living ? FMath::Max(GroundH, 0.0) : GroundH));
+	}
+
+	// Upright on the planet, turned by Yaw about the local vertical.
+	FQuat UprightRotation(const FVector& Up, const float YawRad)
+	{
+		return FRotationMatrix::MakeFromZ(Up).ToQuat() * FQuat(FVector::UpVector, YawRad);
+	}
+
+	// Conservative deep-ocean fast skip for Ocean worlds (Pelagos): if a cell's 3x3 sample grid
+	// (center, 4 corners, 4 edge midpoints) is entirely deep open-ocean seafloor (< -40 m), no
+	// terrestrial tree, grass, flower, or shoreline rock can exist inside it — avoiding thousands
+	// of wasted Terrain.sampleAt() calls over open water around island outposts like Tidewatch.
+	bool IsDeepOceanCell(const planet::TerrainModel& Terrain, const planet::NodeId& Cell, const double CellEdgeM)
+	{
+		if (CellEdgeM > 260.0)
+		{
+			return false;
+		}
+		const planet::NodeBounds B = planet::nodeBounds(Cell);
+		const double DeepFloorM = -40.0;
+		for (int32 Iy = 0; Iy < 3; ++Iy)
+		{
+			const double V = B.v0 + B.size * (0.5 * static_cast<double>(Iy));
+			for (int32 Ix = 0; Ix < 3; ++Ix)
+			{
+				const double U = B.u0 + B.size * (0.5 * static_cast<double>(Ix));
+				const planet::Vec3d Dir = planet::faceUvToDirection(Cell.face, U, V);
+				if (Terrain.heightAt(Dir) > DeepFloorM)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	// Smooth, deterministic 2-octave 2D value noise in [-1, +1] for organic wavy grass-clearing fringes.
+	double ClearingValueNoise2D(const double X, const double Y, const uint64 Seed)
+	{
+		const int64 Ix = FMath::FloorToInt64(X);
+		const int64 Iy = FMath::FloorToInt64(Y);
+		const double Fx = X - static_cast<double>(Ix);
+		const double Fy = Y - static_cast<double>(Iy);
+		const double U = Fx * Fx * (3.0 - 2.0 * Fx);
+		const double V = Fy * Fy * (3.0 - 2.0 * Fy);
+		const auto HashCorner = [Seed](const int64 Cx, const int64 Cy) -> double
+		{
+			const uint64 H = planet::mix64(
+				(static_cast<uint64>(Cx) * 0x9E3779B97F4A7C15ull)
+				^ (static_cast<uint64>(Cy) * 0xBF58476D1CE4E5B9ull)
+				^ Seed);
+			return planet::hashToUnit(H) * 2.0 - 1.0;
+		};
+		const double N00 = HashCorner(Ix, Iy);
+		const double N10 = HashCorner(Ix + 1, Iy);
+		const double N01 = HashCorner(Ix, Iy + 1);
+		const double N11 = HashCorner(Ix + 1, Iy + 1);
+		const double Nx0 = FMath::Lerp(N00, N10, U);
+		const double Nx1 = FMath::Lerp(N01, N11, U);
+		return FMath::Lerp(Nx0, Nx1, V);
+	}
+
+	double ClearingEdgeNoise2DWithSeeds(const double Xcm, const double Ycm, const uint64 SeedA, const uint64 SeedB)
+	{
+		const double Broad = ClearingValueNoise2D(Xcm / 220.0, Ycm / 220.0, SeedA);
+		const double Fine = ClearingValueNoise2D(Xcm / 75.0, Ycm / 75.0, SeedB);
+		return FMath::Clamp(Broad * 0.68 + Fine * 0.32, -1.0, 1.0);
+	}
+
+	void LoadMeshes(const TCHAR* Folder, TArray<FAssetData>& OutAssets, const bool bRecursive = false, const bool bRequireSmPrefix = true)
+	{
+		IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+		Registry.ScanPathsSynchronous({FString(Folder)});
+		TArray<FAssetData> Found;
+		Registry.GetAssetsByPath(FName(Folder), Found, bRecursive);
+		const FTopLevelAssetPath StaticMeshClassPath = UStaticMesh::StaticClass()->GetClassPathName();
+		Found.RemoveAll([&StaticMeshClassPath, bRequireSmPrefix](const FAssetData& Asset)
+		{
+			if (Asset.AssetClassPath != StaticMeshClassPath)
+			{
+				return true;
+			}
+			return bRequireSmPrefix && !Asset.AssetName.ToString().StartsWith(TEXT("SM_"));
+		});
+		Found.Sort([](const FAssetData& A, const FAssetData& B) { return A.AssetName.LexicalLess(B.AssetName); });
+		OutAssets.Append(Found);
+	}
+
+	// --- background work: nothing below this line and above the actor touches Unreal objects ---
+
+	// Build identical mip chains for the live grid and the completed survey.
+	void PackSurfaceMaps(const planet::ChunkDetail& Detail, FPlanetPatch& Patch)
+	{
+		Patch.DetailSize = Detail.size;
+		Patch.DetailEast = PlanetUnreal::Direction(Detail.east);
+		Patch.DetailNorth = PlanetUnreal::Direction(Detail.north);
+		Patch.DetailUp = PlanetUnreal::Direction(Detail.up);
+		TArray<uint8>& Top = Patch.DetailMips.AddDefaulted_GetRef();
+		Top.SetNumUninitialized(Detail.size * Detail.size * 4);
+		for (int32 Texel = 0; Texel < Detail.size * Detail.size; ++Texel)
+		{
+			// Stored blue, green, red, alpha; the material reads lean east as red (ch 2), north as green (ch 1).
+			Top[Texel * 4 + 0] = Detail.texels[Texel * 4 + 2];
+			Top[Texel * 4 + 1] = Detail.texels[Texel * 4 + 1];
+			Top[Texel * 4 + 2] = Detail.texels[Texel * 4 + 0];
+			Top[Texel * 4 + 3] = Detail.texels[Texel * 4 + 3];
+		}
+		for (int32 Size = Detail.size; Size > 1;)
+		{
+			const int32 Half = FMath::Max(Size / 2, 1);
+			const TArray<uint8>& From = Patch.DetailMips.Last();
+			TArray<uint8> Smaller;
+			Smaller.SetNumUninitialized(Half * Half * 4);
+			for (int32 Y = 0; Y < Half; ++Y)
+			{
+				for (int32 X = 0; X < Half; ++X)
+				{
+					const int32 X1 = FMath::Min(X * 2 + 1, Size - 1);
+					const int32 Y1 = FMath::Min(Y * 2 + 1, Size - 1);
+					const int32 Offsets[4] = {
+						(Y * 2 * Size + X * 2) * 4,
+						(Y * 2 * Size + X1) * 4,
+						(Y1 * Size + X * 2) * 4,
+						(Y1 * Size + X1) * 4
+					};
+					// Linearly average scalar masks (channel 0 = rock, channel 3 = snow/dryness).
+					const int32 SumB = From[Offsets[0] + 0] + From[Offsets[1] + 0] + From[Offsets[2] + 0] + From[Offsets[3] + 0];
+					const int32 SumA = From[Offsets[0] + 3] + From[Offsets[1] + 3] + From[Offsets[2] + 3] + From[Offsets[3] + 3];
+					Smaller[(Y * Half + X) * 4 + 0] = static_cast<uint8>((SumB + 2) / 4);
+					Smaller[(Y * Half + X) * 4 + 3] = static_cast<uint8>((SumA + 2) / 4);
+
+					// Renormalize the 3D tangent-space normal vector (R = east, G = north, U = sqrt(1 - e^2 - n^2))
+					// across the 2x2 footprint to eliminate normal-map mip darkening and crease artifacts.
+					double SumEast = 0.0;
+					double SumNorth = 0.0;
+					double SumUp = 0.0;
+					for (int32 SampleIdx = 0; SampleIdx < 4; ++SampleIdx)
+					{
+						const double LeanNorth = (static_cast<double>(From[Offsets[SampleIdx] + 1]) - 128.0) / 127.0;
+						const double LeanEast = (static_cast<double>(From[Offsets[SampleIdx] + 2]) - 128.0) / 127.0;
+						const double LeanUp = FMath::Sqrt(FMath::Max(0.0, 1.0 - LeanEast * LeanEast - LeanNorth * LeanNorth));
+						SumEast += LeanEast;
+						SumNorth += LeanNorth;
+						SumUp += LeanUp;
+					}
+					const double NormLen = FMath::Sqrt(SumEast * SumEast + SumNorth * SumNorth + SumUp * SumUp);
+					const double OutEast = NormLen > 1.0e-6 ? SumEast / NormLen : 0.0;
+					const double OutNorth = NormLen > 1.0e-6 ? SumNorth / NormLen : 0.0;
+					Smaller[(Y * Half + X) * 4 + 1] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(128.0 + 127.0 * OutNorth), 1, 255));
+					Smaller[(Y * Half + X) * 4 + 2] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt32(128.0 + 127.0 * OutEast), 1, 255));
+				}
+			}
+			Patch.DetailMips.Add(MoveTemp(Smaller));
+			Size = Half;
+		}
+
+		// Pack optional real-Lidar erosion masks (Flow, Talus, Wear, Strata) into PF_B8G8R8A8 mips
+		// directly from buildChunkDetail's already-fetched samples (zero extra sampleAt() loops!).
+		if (Detail.erosionTexels.size() == static_cast<size_t>(Detail.size) * static_cast<size_t>(Detail.size) * 4u)
+		{
+			TArray<uint8>& ErosionTop = Patch.ErosionMips.AddDefaulted_GetRef();
+			ErosionTop.SetNumUninitialized(Detail.size * Detail.size * 4);
+			for (int32 Texel = 0; Texel < Detail.size * Detail.size; ++Texel)
+			{
+				// PF_B8G8R8A8 layout: byte 0 -> .b (Wear), byte 1 -> .g (Talus), byte 2 -> .r (Flow), byte 3 -> .a (Strata).
+				ErosionTop[Texel * 4 + 0] = Detail.erosionTexels[Texel * 4 + 2]; // B = Wear
+				ErosionTop[Texel * 4 + 1] = Detail.erosionTexels[Texel * 4 + 1]; // G = Talus
+				ErosionTop[Texel * 4 + 2] = Detail.erosionTexels[Texel * 4 + 0]; // R = Flow
+				ErosionTop[Texel * 4 + 3] = Detail.erosionTexels[Texel * 4 + 3]; // A = Strata
+			}
+			for (int32 Size = Detail.size; Size > 1;)
+			{
+				const int32 Half = FMath::Max(Size / 2, 1);
+				const TArray<uint8>& From = Patch.ErosionMips.Last();
+				TArray<uint8> Smaller;
+				Smaller.SetNumUninitialized(Half * Half * 4);
+				for (int32 Y = 0; Y < Half; ++Y)
+				{
+					for (int32 X = 0; X < Half; ++X)
+					{
+						const int32 X1 = FMath::Min(X * 2 + 1, Size - 1);
+						const int32 Y1 = FMath::Min(Y * 2 + 1, Size - 1);
+						const int32 Offsets[4] = {
+							(Y * 2 * Size + X * 2) * 4,
+							(Y * 2 * Size + X1) * 4,
+							(Y1 * Size + X * 2) * 4,
+							(Y1 * Size + X1) * 4
+						};
+						uint8* Dst = &Smaller[(Y * Half + X) * 4];
+						for (int32 Ch = 0; Ch < 4; ++Ch)
+						{
+							const int32 Sum = From[Offsets[0] + Ch] + From[Offsets[1] + Ch]
+								+ From[Offsets[2] + Ch] + From[Offsets[3] + Ch];
+							Dst[Ch] = static_cast<uint8>((Sum + 2) / 4);
+						}
+					}
+				}
+				Patch.ErosionMips.Add(MoveTemp(Smaller));
+				Size = Half;
+			}
+		}
+	}
+
+	void BuildPatch(const planet::TerrainModel& Terrain, const planet::BiomeRegistry* Biomes, const bool bAllowWater,
+		const planet::NodeId& Node, bool bFieldSurface, bool bIslandCanopy, FPlanetPatch& Patch)
+	{
+		const double Radius = Terrain.radiusM();
+		if (Biomes)
+		{
+			const planet::Vec3d CenterDir = planet::nodeCenterDirection(Node);
+			const planet::TerrainSample CenterSample = Terrain.sampleAt(CenterDir, 20.0);
+			const double CenterSlope = Terrain.slopeDegAt(CenterDir, 8.0);
+			Patch.Biome = Biomes->resolveAt(Terrain, CenterDir, CenterSample, CenterSlope);
+		}
+		planet::ChunkMesh Mesh;
+		planet::ChunkMeshParams MeshParams;
+		static const bool bStrataLOD = FParse::Param(FCommandLine::Get(), TEXT("StrataLOD"));
+		if (bStrataLOD) { MeshParams = planet::strataLandscape(Terrain, Node); }
+		else { MeshParams.resolution = planet::landscapeResolution(Terrain, Node); }
+		MeshParams.skirts = !FParse::Param(FCommandLine::Get(), TEXT("NoSkirts")); // (to look at the joins bare)
+		planet::buildChunkMesh(Terrain, Node, MeshParams, Mesh);
+		const bool bLivingArden = Terrain.params().terrainKind == planet::EPlanetTerrainKind::Earthlike && Terrain.params().living;
+		const bool bMeadow = FieldCover() == EFieldCover::Meadow && bLivingArden;
+		const bool bGrassSites = FullFrameGrass() && bLivingArden;
+		static const bool bShelteredMeadow = !FParse::Param(FCommandLine::Get(), TEXT("PriorSedge"))
+			&& !FParse::Param(FCommandLine::Get(), TEXT("NoWoodland")) && !FParse::Param(FCommandLine::Get(), TEXT("NoDuff"));
+
+		Patch.OriginCm = PlanetUnreal::Position(Mesh.origin);
+		const FVector SnapCm(FMath::FloorToDouble(Patch.OriginCm.X / TextureSnapCm) * TextureSnapCm,
+			FMath::FloorToDouble(Patch.OriginCm.Y / TextureSnapCm) * TextureSnapCm,
+			FMath::FloorToDouble(Patch.OriginCm.Z / TextureSnapCm) * TextureSnapCm);
+
+		const int32 VertexCount = static_cast<int32>(Mesh.positions.size());
+		const int32 PerSide = MeshParams.resolution + 1;
+		if (bFieldSurface && bLivingArden)
+		{
+			Patch.FieldGround = MakeShared<planet::grass::PagePatch, ESPMode::ThreadSafe>();
+			Patch.FieldGround->node = Node;
+			Patch.FieldGround->origin = Mesh.origin;
+			Patch.FieldGround->resolution = MeshParams.resolution;
+			Patch.FieldGround->vertices.resize(Mesh.surfaceVertexCount);
+		}
+		Patch.Vertices.SetNumUninitialized(VertexCount);
+		Patch.Normals.SetNumUninitialized(VertexCount);
+		Patch.Weights.SetNumUninitialized(VertexCount);
+		Patch.TextureOriginM = SnapCm * .01;
+		Patch.UV0.SetNumUninitialized(VertexCount);
+		Patch.UV1.SetNumUninitialized(VertexCount);
+		Patch.UV2.SetNumUninitialized(VertexCount);
+		Patch.UV3.SetNumUninitialized(VertexCount);
+		bool bHasWater = false;
+		for (int32 V = 0; V < VertexCount; ++V)
+		{
+			const planet::Vec3d Local = planet::toDouble(Mesh.positions[V]);
+			const planet::Vec3d Normal = planet::toDouble(Mesh.normals[V]);
+			const planet::Vec3d Dir = planet::normalized(Mesh.origin + Local);
+			planet::TerrainSample At;
+			At.heightM = static_cast<double>(Mesh.heights[V]);
+			At.waterHeightM = static_cast<double>(Mesh.waters[V]);
+			// Use the same drainage, scree and exposed-ridge inputs as the
+			// trees. Reuse the sample taken at this tile's displayed LOD.
+			Mesh.masks[V].applyToGround(At);
+			const double SlopeDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(planet::dot(Normal, Dir), -1.0, 1.0)));
+			bHasWater = bHasWater || (bAllowWater && At.underWater());
+
+			Patch.Vertices[V] = PlanetUnreal::Position(Local);
+			Patch.Normals[V] = PlanetUnreal::Direction(Normal);
+			if (V >= static_cast<int32>(Mesh.surfaceVertexCount) && FParse::Param(FCommandLine::Get(), TEXT("SkirtsUp")))
+			{
+				// (To see the skirts for what they are: stood up out of the ground instead of hung under it.)
+				Patch.Vertices[V] = PlanetUnreal::Position(Local + Dir * (Mesh.cellSizeM * 6.0));
+			}
+
+			// Keep the vertex channels for older ground material packages. Current
+			// terrain derives metres from the full-precision local position.
+			const FVector P = (Patch.OriginCm + Patch.Vertices[V] - SnapCm) * 0.01;
+			// (Four pairs of numbers can ride on a vertex: the position takes three numbers, the
+			// climate two, and the last pair says where the vertex is on the patch's detail picture.)
+			Patch.UV0[V] = FVector2D(P.X, P.Y);
+
+			const planet::GroundMix Mix = planet::groundMixAt(Terrain, Dir, At, SlopeDeg);
+			// Only the combined rock + snow fraction is needed for the
+			// weight denominator. Their separate masks come from Detail.
+			// Alpha carries a signed lake/river bank height every 2 cm,
+			// independently of the biome, slope, and rock material.
+			const double Bank = At.waterHeightM > .1 ? At.heightM-At.waterHeightM : 3.;
+			Patch.Weights[V] = FLinearColor(static_cast<float>(Mix.forestFloor),
+				static_cast<float>(FMath::Clamp(Mix.rock + Mix.snow,0.,1.)),static_cast<float>(Mix.sand),
+				static_cast<float>(FMath::Clamp((128.+Bank*50.)/255.,0.,1.)));
+			Patch.UV1[V] = FVector2D(P.Z, Mix.dryness);
+			if (bIslandCanopy)
+			{
+				// The Ocean variant consumes the two free meadow channels.
+				// Preserve UV2 for the original litter, beach and signed water heights.
+				const auto Grove = planet::island::grove(Terrain, Dir, At, SlopeDeg);
+				Patch.UV0[V] = FVector2D(Grove.chance, Grove.suitability);
+			}
+			if (Patch.FieldGround)
+			{
+				// The geometric and optical forms are driven by one site and the
+				// same moisture, growth and tree shelter on the visible terrain.
+				const auto Site = planet::meadowSiteAt(Terrain, Biomes, Dir, At, SlopeDeg);
+				const auto Field = planet::meadowFootprintForSite(Terrain, Site, Dir, At, Mix.forest, Mesh.cellSizeM, bShelteredMeadow);
+				Patch.UV0[V] = FVector2D(Field.projectedDensity,Field.pasture);
+				Patch.UV1[V].X = Field.aspect;
+				if (V < static_cast<int32>(Mesh.surfaceVertexCount))
+				{
+					Patch.FieldGround->vertices[V] = {Mesh.positions[V],float(Site.density),float(Site.pasture),float(Mix.forest),float(At.flowMask)};
+				}
+			}
+			else if (bGrassSites)
+			{
+				// A site count is independent of the blade width and the lens.
+				// Deposit growth on each tile after interpolation on the drawn mesh.
+				const auto Site = planet::meadowSiteAt(Terrain, Biomes, Dir, At, SlopeDeg);
+				Patch.UV0[V] = FVector2D(Site.density, Site.pasture);
+				Patch.UV1[V].X = At.flowMask;
+			}
+			else if (bMeadow)
+			{
+				// New materials derive their projection from the precise position.
+				// The three free components now carry the field the walker sees.
+				const auto Field = planet::meadowFootprintAt(Terrain, Biomes, Dir, At, SlopeDeg, Mix.forest, Mesh.cellSizeM, bShelteredMeadow);
+				Patch.UV0[V] = FVector2D(Field.projectedDensity, Field.pasture);
+				Patch.UV1[V].X = Field.aspect;
+			}
+			Patch.UV2[V] = FVector2D(Mix.forest, At.heightM);
+			const int32 Surface = static_cast<int32>(Mesh.surfaceVertexCount);
+			if (V < Surface)
+			{
+				Patch.UV3[V] = FVector2D((V % PerSide) / static_cast<double>(PerSide - 1), (V / PerSide) / static_cast<double>(PerSide - 1));
+			}
+			else
+			{
+				// A skirt vertex hangs from a border vertex and looks the same; buildChunkMesh lays the skirts out as four
+				// aprons and then four curtains, each set in this order: bottom, right, top (right to left), left (top to bottom).
+				const int32 K = (V - Surface) % PerSide;
+				const int32 Strip = ((V - Surface) / PerSide) % 4;
+				const int32 Last = PerSide - 1;
+				const int32 I = Strip == 0 ? K : Strip == 1 ? Last : Strip == 2 ? Last - K : 0;
+				const int32 J = Strip == 0 ? 0 : Strip == 1 ? K : Strip == 2 ? Last : Last - K;
+				Patch.UV3[V] = FVector2D(I / static_cast<double>(Last), J / static_cast<double>(Last));
+			}
+		}
+
+		// Geometry and final control maps travel together. Waiting for an
+		// idle flight queue to sharpen a visible patch can starve indefinitely.
+		planet::ChunkDetail Detail;
+		planet::buildChunkDetail(Terrain, Node, planet::chunkDetailResolution(Node, Radius, MeshParams), Detail);
+		PackSurfaceMaps(Detail, Patch);
+
+		const int32 IndexCount = static_cast<int32>(Mesh.indices.size());
+		Patch.Triangles.SetNumUninitialized(IndexCount);
+		for (int32 I = 0; I < IndexCount; ++I)
+		{
+			Patch.Triangles[I] = static_cast<int32>(Mesh.indices[I]);
+		}
+
+		if (bHasWater)
+		{
+			// The water: the same patch laid on the surface of the sea or river, without the
+			// skirt. Where a vertex has no water its surface stays safely under the ground: strictly
+			// flat at sea level (0.0) on ocean patches so low beaches & islets never get diagonal
+			// white water tears, and safely below freshwater level on inland lake/river patches.
+			const int32 SurfaceVertices = static_cast<int32>(Mesh.surfaceVertexCount);
+			const int32 SurfaceIndices = static_cast<int32>(Mesh.surfaceIndexCount);
+			Patch.SeaVertices.SetNumUninitialized(SurfaceVertices);
+			Patch.SeaNormals.SetNumUninitialized(SurfaceVertices);
+			// A packed tangent basis can quantize the radial coordinate by
+			// kilometres at this radius. Use the three previously empty UV
+			// pairs for coarse and fine parts of a unit vector, both small
+			// enough for the half-precision procedural vertex buffer.
+			for (auto& Axis : Patch.OceanAxis) { Axis.SetNumUninitialized(SurfaceVertices); }
+			Patch.CurrentMps.SetNumZeroed(SurfaceVertices);
+			Patch.SeaColors.SetNumUninitialized(SurfaceVertices);
+			// On patches holding an inland lake or river, keep dry cliff/bank vertices safely below the
+			// water surface rather than jumping up to Height - 3 m (which creates vertical water combs).
+			double PatchFreshFloor = 0.0;
+			bool bHasFreshWater = false;
+			for (int32 V = 0; V < SurfaceVertices; ++V)
+			{
+				const double W = static_cast<double>(Mesh.waters[V]);
+				if (W > 0.5)
+				{
+					PatchFreshFloor = bHasFreshWater ? FMath::Min(PatchFreshFloor, W) : W;
+					bHasFreshWater = true;
+				}
+			}
+			for (int32 V = 0; V < SurfaceVertices; ++V)
+			{
+				const planet::Vec3d Dir = planet::normalized(Mesh.origin + planet::toDouble(Mesh.positions[V]));
+				const double Height = static_cast<double>(Mesh.heights[V]);
+				const double Water = static_cast<double>(Mesh.waters[V]);
+				const double DryLevel = bHasFreshWater
+					? FMath::Min(Height - 4.0, PatchFreshFloor - 2.0)
+					: 0.0;
+				const double Level = Water > planet::kNoWaterM * 0.5 ? Water : DryLevel;
+				Patch.SeaVertices[V] = PlanetUnreal::Position(Dir * (Radius + Level) - Mesh.origin);
+				Patch.SeaNormals[V] = PlanetUnreal::Direction(Dir);
+				for (int32 Axis = 0; Axis < 3; ++Axis)
+				{
+					const double Scaled = Patch.SeaNormals[V][Axis] * 1024.;
+					const double Whole = FMath::RoundToDouble(Scaled);
+					Patch.OceanAxis[Axis][V] = FVector2D(Whole, Scaled-Whole);
+				}
+				// Pass the same bathymetry to both water shaders. The signed
+				// inshore channel interpolates through zero on sloping beaches.
+				// A coarser second channel covers open water down to 3.8 km.
+				const double Depth = Level - Height;
+				if (Water > .1 && Depth > -1. && Mesh.cellSizeM < 48. && Terrain.hydrology().isBuilt())
+				{
+					planet::Vec3d Drift, FreeSurface;
+					const auto Channel = Terrain.hydrology().riverAt(Dir,&Drift,&FreeSurface);
+					if (Channel.found && FMath::Abs(Channel.waterHeightM-Water) < 1.)
+					{
+						const FVector& Radial = Patch.SeaNormals[V];
+						const FVector Pole = FMath::Abs(Radial.Z) < .98 ? FVector::UpVector : FVector::ForwardVector;
+						const FVector Across = Pole.Cross(Radial).GetSafeNormal();
+						const FVector Speed = PlanetUnreal::Direction(Drift);
+						Patch.CurrentMps[V] = FVector2D(Speed.Dot(Across),Speed.Dot(Radial.Cross(Across)));
+						// The UV basis remains radial. Use the physical water
+						// gradient only for the local lighting normal.
+						Patch.SeaNormals[V] = PlanetUnreal::Direction(FreeSurface);
+					}
+				}
+				Patch.SeaColors[V] = FLinearColor(static_cast<float>(FMath::Clamp(Level, 0., 1.)),
+					static_cast<float>(FMath::Clamp((Depth + 51.) / 306., 0., 1.)),
+					static_cast<float>(FMath::Clamp(Depth / 3825., 0., 1.)),
+					// Signed shore depth. Keep zero at byte 128 and 1 cm
+					// resolution on either side of every water crossing.
+					static_cast<float>(FMath::Clamp((128. + Depth*100.)/255., 0., 1.)));
+			}
+			Patch.SeaTriangles.SetNumUninitialized(SurfaceIndices);
+			for (int32 I = 0; I < SurfaceIndices; ++I)
+			{
+				Patch.SeaTriangles[I] = static_cast<int32>(Mesh.indices[I]);
+			}
+		}
+	}
+
+	// Picks a tree mesh for a place strictly matching the planet archetype:
+	// - Ocean (Pelagos): 100% Tropical/Island trees (Kind == 3: island_tree_01/02/03, jacaranda, tree_small_02).
+	// - Alpine (Vesper): 100% Cold Boreal Conifers (Kind == 1: fir, pine, fir_tree_01, fir_sapling_medium).
+	// - Earthlike (Arden): authentic northern temperate broadleaf (0) + conifer (1) + dry (2) mix (no tropical island trees).
+	int32 PickTree(const FPlanetStream& Stream, const double TemperatureC, const double Moisture, const double DrawKind, const double DrawMesh)
+	{
+		const int32 MeshCount = Stream.TreeWeight.Num();
+		int32 Order[4];
+		if (Stream.Archetype == EPlanetArchetype::Ocean)
+		{
+			Order[0] = 3; Order[1] = 0; Order[2] = 2; Order[3] = 1;
+		}
+		else if (Stream.Archetype == EPlanetArchetype::Alpine)
+		{
+			Order[0] = 1; Order[1] = 0; Order[2] = 2; Order[3] = 3;
+		}
+		else
+		{
+			const double DryShare = 1.0 - FMath::SmoothStep(0.30, 0.50, Moisture);
+			const double ConiferShare = 1.0 - FMath::SmoothStep(8.0, 19.0, TemperatureC);
+			if (DrawKind < DryShare)
+			{
+				Order[0] = 2; Order[1] = 0; Order[2] = 1; Order[3] = 3;
+			}
+			else if ((DrawKind - DryShare) / FMath::Max(1.0 - DryShare, 1e-6) < ConiferShare)
+			{
+				Order[0] = 1; Order[1] = 0; Order[2] = 2; Order[3] = 3;
+			}
+			else
+			{
+				Order[0] = 0; Order[1] = 1; Order[2] = 2; Order[3] = 3;
+			}
+		}
+		// The wanted kind, or the next best that exists.
+		for (const int32 Kind : Order)
+		{
+			double Total = 0.0;
+			for (int32 Index = 0; Index < MeshCount; ++Index)
+			{
+				Total += Stream.TreeKind[Index] == Kind ? Stream.TreeWeight[Index] : 0.0;
+			}
+			if (Total <= 0.0)
+			{
+				continue;
+			}
+			double Remaining = DrawMesh * Total;
+			int32 Last = 0;
+			for (int32 Index = 0; Index < MeshCount; ++Index)
+			{
+				if (Stream.TreeKind[Index] != Kind)
+				{
+					continue;
+				}
+				Last = Index;
+				Remaining -= Stream.TreeWeight[Index];
+				if (Remaining <= 0.0)
+				{
+					return Index;
+				}
+			}
+			return Last;
+		}
+		return 0;
+	}
+
+	// Deterministic tropical archipelago tree scatter for Ocean worlds (Pelagos):
+	// keeps curving white sand beaches & sandbar spits crisp and clean below 1.15 m, crowns tiny
+	// sandy cays with 1-4 swaying palms on their central mound, and carpets larger tropical island
+	// interiors with lush, continuous palm & island-tree canopies.
+	void ScatterOceanTreeNode(const planet::TerrainModel& Terrain, const planet::NodeId& Node,
+		std::vector<planet::ScatterInstance>& OutInstances)
+	{
+		const double Radius = Terrain.radiusM();
+		const planet::NodeBounds Bounds = planet::nodeBounds(Node);
+		const double EdgeM = planet::nodeEdgeLengthM(Node, Radius);
+		constexpr double OceanTreeSpacingM = planet::island::spacingM;
+		const int32 GridCells = FMath::Clamp(FMath::RoundToInt32(EdgeM / OceanTreeSpacingM), 1, 256);
+		const double CellUv = Bounds.size / static_cast<double>(GridCells);
+
+		const uint64 LayerKey = (static_cast<uint64>(Terrain.params().seed) << 32) | 109ull;
+		const uint64 NodeSeed = planet::mix64(planet::packNodeId(Node) ^ planet::mix64(LayerKey));
+
+		auto NextUnit = [](uint64& State) -> double
+		{
+			State = planet::mix64(State);
+			return planet::hashToUnit(State);
+		};
+
+		for (int32 Cy = 0; Cy < GridCells; ++Cy)
+		{
+			for (int32 Cx = 0; Cx < GridCells; ++Cx)
+			{
+				const uint64 CellIdx = static_cast<uint64>(Cy) * static_cast<uint64>(GridCells) + static_cast<uint64>(Cx);
+				uint64 RngState = NodeSeed + CellIdx * 0x9E3779B97F4A7C15ull;
+
+				const double JitterU = 0.12 + 0.76 * NextUnit(RngState);
+				const double JitterV = 0.12 + 0.76 * NextUnit(RngState);
+				const double KeepDraw = NextUnit(RngState);
+				const double YawDraw = NextUnit(RngState);
+				const double ScaleDraw = NextUnit(RngState);
+				const double VariantDraw = NextUnit(RngState);
+
+				const double U = Bounds.u0 + CellUv * (static_cast<double>(Cx) + JitterU);
+				const double V = Bounds.v0 + CellUv * (static_cast<double>(Cy) + JitterV);
+				const planet::Vec3d Dir = planet::faceUvToDirection(Node.face, U, V);
+
+				const planet::TerrainSample Sample = Terrain.sampleAt(Dir);
+				if (Sample.underWater())
+				{
+					continue;
+				}
+				const double AboveM = planet::heightAboveWaterM(Sample);
+				const double SlopeDeg = Terrain.slopeDegAt(Dir);
+				const double MinTreeAltM = planet::island::lowWaterLimitM(SlopeDeg);
+				const double Density = planet::island::grove(Terrain, Dir, Sample, SlopeDeg).chance;
+				if (KeepDraw >= Density)
+				{
+					continue;
+				}
+
+				const double IsletScaleFactor = 0.80 + 0.26 * planet::smoothstep(MinTreeAltM, 6.5, AboveM);
+				const double TreeScale = FMath::Lerp(0.80, 1.28, ScaleDraw) * IsletScaleFactor;
+
+				planet::ScatterInstance Inst;
+				Inst.position = Dir * (Radius + Sample.heightM);
+				Inst.up = planet::toFloat(Dir);
+				Inst.yawRad = static_cast<float>(YawDraw * 2.0 * planet::kPi);
+				Inst.scale = static_cast<float>(TreeScale);
+				const uint32 Pick = static_cast<uint32>(VariantDraw * 4096.0);
+				Inst.variant = Pick < 4096u ? Pick : 4095u;
+				OutInstances.push_back(Inst);
+			}
+		}
+	}
+
+	// Picks a weighted mesh index from a per-biome pool, returning INDEX_NONE if empty.
+	int32 PickWeightedFromPool(const TArray<int32>& Pool, const TArray<float>& Weights, const double UnitDraw)
+	{
+		if (Pool.IsEmpty() || Pool.Num() != Weights.Num())
+		{
+			return INDEX_NONE;
+		}
+		double Total = 0.0;
+		for (const float W : Weights)
+		{
+			Total += W;
+		}
+		if (Total <= 0.0)
+		{
+			return Pool[0];
+		}
+		double Rem = FMath::Clamp(UnitDraw, 0.0, 0.999999) * Total;
+		for (int32 i = 0; i < Pool.Num(); ++i)
+		{
+			Rem -= Weights[i];
+			if (Rem <= 0.0)
+			{
+				return Pool[i];
+			}
+		}
+		return Pool.Last();
+	}
+
+	// Rendering and nearby collision both resolve the same weighted, biome-filtered stand.
+	// A biome that rejects a tree must also reject its invisible collision cylinder.
+	int32 TreeMeshAt(const FPlanetStream& Stream, const planet::ScatterInstance& Tree, const planet::Vec3d& Dir,
+		const planet::ScatterGround* Ground)
+	{
+		if (Stream.bCones)
+		{
+			return 0;
+		}
+		const planet::TerrainModel& Terrain = *Stream.Model;
+		const double Radius = Terrain.radiusM();
+		const planet::BiomeRegistry* Biomes = Stream.BiomeRegistry.Get();
+		const bool bOceanWorld = Stream.Archetype == EPlanetArchetype::Ocean;
+		const bool bHasBiomeTreePools = Biomes && !bOceanWorld
+			&& Stream.BiomeTreeMeshes.Num() == static_cast<int32>(planet::ERuntimeBiomeId::Count);
+		const double DrawKind = static_cast<double>(Tree.variant % 64u) / 64.0;
+		// Trees of a kind grow together: across a stand a few hundred metres wide only a
+		// narrow band of the species is drawn from, and the band shifts from stand to stand.
+		const double Stand = 0.5 + 0.5 * planet::gradientNoise3(Dir * (Radius / 420.0), Terrain.params().seed + 8000u);
+		// A minority of trees use the whole species range. This keeps the boundaries
+		// of a stand irregular and makes room for saplings among mature trees.
+		const double Sample = static_cast<double>(Tree.variant / 64u) / 64.0;
+		const double DrawMesh = DrawKind < 0.24 ? Sample : FMath::Frac(Stand * 2.3 + Sample * 0.50);
+
+		int32 PickedTreeIdx = INDEX_NONE;
+		if (bHasBiomeTreePools)
+		{
+			const planet::TerrainSample TreeSample = Ground ? Ground->sample : Terrain.sampleAt(Dir);
+			const planet::ResolvedBiome Resolved = Biomes->resolveAt(Terrain, Dir, TreeSample,
+				Ground ? Ground->slopeDeg : Terrain.slopeDegAt(Dir));
+			const uint64 EdgeHash = planet::mix64(static_cast<uint64>(Tree.variant) * 0x9E3779B97F4A7C15ull
+				^ static_cast<uint64>(FMath::RoundToInt32(Tree.yawRad * 4096.0f)));
+			const double EdgeDraw = planet::hashToUnit(EdgeHash);
+			const planet::ERuntimeBiomeId ActiveBiome = (EdgeDraw < static_cast<double>(Resolved.primaryWeight))
+				? Resolved.primary
+				: Resolved.secondary;
+			if (const planet::BiomeDefinition* Def = Biomes->findBiome(ActiveBiome))
+			{
+				if (!Def->slot(planet::EBiomeScatterSlot::Trees).enabled)
+				{
+					return INDEX_NONE;
+				}
+				const int32 BIdx = static_cast<int32>(ActiveBiome);
+				PickedTreeIdx = PickWeightedFromPool(Stream.BiomeTreeMeshes[BIdx], Stream.BiomeTreeWeights[BIdx], DrawMesh);
+				if (PickedTreeIdx == INDEX_NONE)
+				{
+					return INDEX_NONE;
+				}
+			}
+		}
+		if (PickedTreeIdx == INDEX_NONE)
+		{
+			const double HeightM = planet::length(Tree.position) - Radius;
+			const planet::Climate Climate = Terrain.climateAt(Dir, HeightM);
+			PickedTreeIdx = PickTree(Stream, Climate.temperatureC, Climate.moisture, DrawKind, DrawMesh);
+		}
+		return PickedTreeIdx;
+	}
+
+	struct FTreePlacement
+	{
+		planet::TreeShape Shape;
+		FQuat Rotation;
+		FVector Base;
+	};
+
+	// Renderer and collision stream on different grids. Both start at the same
+	// world-space root and use the same roll, independent of visit order or LOD.
+	FTreePlacement PlaceTree(const FPlanetStream& Stream, int32 Index, const planet::ScatterInstance& Tree,
+		const FVector& Up, const FVector& Foot)
+	{
+		const FPlanetStream::FTreeAsset& Asset = Stream.TreeAssets[Index];
+		const uint64 Angle = static_cast<uint64>(FMath::RoundToInt32(Tree.yawRad * 65536.f));
+		const double Draw = planet::hashToUnit(planet::mix64((Angle << 16) ^ Tree.variant));
+		const planet::TreeShape Shape = planet::shapeTree(Asset.Kind, Asset.HeightM, Tree.scale, Draw);
+		return {Shape, UprightRotation(Up, Tree.yawRad) * FQuat(FVector::RightVector, Shape.leanRad),
+			Foot - Up * (Shape.sinkM * 100.)};
+	}
+
+	void BuildTreeCell(const FPlanetStream& Stream, const planet::NodeId& Cell, FPlanetCell& Out)
+	{
+		const planet::TerrainModel& Terrain = *Stream.Model;
+		const planet::BiomeRegistry* Biomes = Stream.BiomeRegistry.Get();
+		const double Radius = Terrain.radiusM();
+		const planet::Vec3d OriginM = CellOriginM(Terrain, Cell);
+		Out.OriginCm = PlanetUnreal::Position(OriginM);
+		Out.Transforms.SetNum(Stream.TreeWeight.Num());
+		if (Biomes)
+		{
+			const planet::Vec3d CellDir = planet::nodeCenterDirection(Cell);
+			const planet::TerrainSample CellSample = Terrain.sampleAt(CellDir, 15.0);
+			Out.DominantBiome = Biomes->resolveAt(Terrain, CellDir, CellSample, Terrain.slopeDegAt(CellDir, 6.0)).primary;
+		}
+
+		const planet::ScatterLayer Forest = MakeForestScatterLayer();
+		const bool bOceanWorld = Stream.Archetype == EPlanetArchetype::Ocean;
+		std::vector<planet::ScatterInstance> Instances;
+		std::vector<planet::ScatterGround> Grounds;
+		ForEachNodeOf(Cell, TreeCellShift, [&](const planet::NodeId& Node)
+		{
+			Instances.clear();
+			Grounds.clear();
+			if (bOceanWorld)
+			{
+				if (IsDeepOceanCell(Terrain, Node, planet::nodeEdgeLengthM(Node, Radius)))
+				{
+					return;
+				}
+				ScatterOceanTreeNode(Terrain, Node, Instances);
+			}
+			else
+			{
+				planet::scatterForestNode(Terrain, Node, Forest, Instances, &Grounds);
+			}
+			for (size_t Index=0; Index<Instances.size(); ++Index)
+			{
+				const auto& Tree=Instances[Index];
+				const planet::Vec3d Dir = planet::normalized(Tree.position);
+				const FVector Up = PlanetUnreal::Direction(Dir);
+				const FVector Foot = PlanetUnreal::Position(Tree.position - OriginM);
+				if (Stream.bCones)
+				{
+					// The engine's cone is 1 m tall and wide, centred on its middle.
+					const FQuat Rotation = UprightRotation(Up, Tree.yawRad);
+					const double HeightM = 11.0 * Tree.scale * 1.30;
+					const double WidthM = 4.8 * Tree.scale * 1.30;
+					Out.Transforms[0].Add(FTransform(Rotation, Foot + Up * ((HeightM * 0.5 + 0.8) * 100.0), FVector(WidthM, WidthM, HeightM)));
+					continue;
+				}
+				const int32 PickedTreeIdx = TreeMeshAt(Stream, Tree, Dir, Index<Grounds.size() ? &Grounds[Index] : nullptr);
+				if (PickedTreeIdx == INDEX_NONE)
+				{
+					continue;
+				}
+				const FTreePlacement Pose = PlaceTree(Stream, PickedTreeIdx, Tree, Up, Foot);
+				Out.Transforms[PickedTreeIdx].Add(FTransform(Pose.Rotation, Pose.Base,
+					FVector(Pose.Shape.radial, Pose.Shape.radial, Pose.Shape.vertical)));
+			}
+		});
+	}
+
+	// Tree trunks as plain posts, for bumping into: the same trees BuildTreeCell places, one
+	// scatter node at a time. Only the ground near the player gets these.
+	void BuildTrunkCell(const FPlanetStream& Stream, const planet::NodeId& Cell, FPlanetCell& Out)
+	{
+		const planet::TerrainModel& Terrain = *Stream.Model;
+		const planet::Vec3d OriginM = CellOriginM(Terrain, Cell);
+		Out.OriginCm = PlanetUnreal::Position(OriginM);
+		Out.Transforms.SetNum(1);
+		const planet::ScatterLayer Forest = MakeForestScatterLayer();
+		std::vector<planet::ScatterInstance> Instances;
+		std::vector<planet::ScatterGround> Grounds;
+		if (Stream.Archetype == EPlanetArchetype::Ocean)
+		{
+			if (IsDeepOceanCell(Terrain, Cell, planet::nodeEdgeLengthM(Cell, Terrain.radiusM())))
+			{
+				return;
+			}
+			ScatterOceanTreeNode(Terrain, Cell, Instances);
+		}
+		else
+		{
+			planet::scatterForestNode(Terrain, Cell, Forest, Instances, &Grounds);
+		}
+		for (size_t Index=0; Index<Instances.size(); ++Index)
+		{
+			const auto& Tree=Instances[Index];
+			const planet::Vec3d Dir = planet::normalized(Tree.position);
+			const int32 MeshIndex = TreeMeshAt(Stream, Tree, Dir, Index<Grounds.size() ? &Grounds[Index] : nullptr);
+			if (MeshIndex == INDEX_NONE)
+			{
+				continue;
+			}
+			const FVector Up = PlanetUnreal::Direction(Dir);
+			const FVector Foot = PlanetUnreal::Position(Tree.position - OriginM);
+			const FTreePlacement Pose = PlaceTree(Stream, MeshIndex, Tree, Up, Foot);
+			const double Width = Pose.Shape.trunkDiameterM;
+			const double Height = Pose.Shape.postHeightM;
+			Out.Transforms[0].Add(FTransform(Pose.Rotation, Pose.Base + Pose.Rotation.GetUpVector() * (Height * 50.),
+				FVector(Width, Width, Height)));
+		}
+	}
+
+	// Custom deterministic shoreline & riparian boulder/cobble scatter spanning both coastal beaches
+	// (clamped to AboveM >= -0.04 m on wet sand, never out in open surf) and inland freshwater
+	// riverbanks/lakeshores at any elevation (AboveM >= -0.14 m along shallow cobble shoals).
+	void ScatterShoreRockNode(const planet::TerrainModel& Terrain, const EPlanetArchetype Archetype,
+		const planet::NodeId& Node, const planet::ScatterLayer& Rules, std::vector<planet::ScatterInstance>& OutInstances)
+	{
+		const double Radius = Terrain.radiusM();
+		const planet::NodeBounds Bounds = planet::nodeBounds(Node);
+		const double EdgeM = planet::nodeEdgeLengthM(Node, Radius);
+		const int32 GridCells = FMath::Clamp(FMath::RoundToInt32(EdgeM / Rules.spacingM), 1, 256);
+		const double CellUv = Bounds.size / static_cast<double>(GridCells);
+		const bool bOceanWorld = Archetype == EPlanetArchetype::Ocean;
+		const double MaxCoastAltM = bOceanWorld ? 12.0 : 8.5;
+
+		const uint64 LayerKey = (static_cast<uint64>(Terrain.params().seed) << 32) | static_cast<uint64>(Rules.layerId);
+		const uint64 NodeSeed = planet::mix64(planet::packNodeId(Node) ^ planet::mix64(LayerKey));
+		const uint32 ClusterSeed = Terrain.params().seed + 7000u + Rules.layerId * 977u;
+
+		auto NextUnit = [](uint64& State) -> double
+		{
+			State = planet::mix64(State);
+			return planet::hashToUnit(State);
+		};
+
+		for (int32 Cy = 0; Cy < GridCells; ++Cy)
+		{
+			for (int32 Cx = 0; Cx < GridCells; ++Cx)
+			{
+				const uint64 CellIdx = static_cast<uint64>(Cy) * static_cast<uint64>(GridCells) + static_cast<uint64>(Cx);
+				uint64 RngState = NodeSeed + CellIdx * 0x9E3779B97F4A7C15ull;
+
+				const double JitterU = 0.1 + 0.8 * NextUnit(RngState);
+				const double JitterV = 0.1 + 0.8 * NextUnit(RngState);
+				const double KeepDraw = NextUnit(RngState);
+				const double YawDraw = NextUnit(RngState);
+				const double ScaleDraw = NextUnit(RngState);
+				const double VariantDraw = NextUnit(RngState);
+				const double AnchorDraw = NextUnit(RngState);
+
+				const double U = Bounds.u0 + CellUv * (static_cast<double>(Cx) + JitterU);
+				const double V = Bounds.v0 + CellUv * (static_cast<double>(Cy) + JitterV);
+				const planet::Vec3d Dir = planet::faceUvToDirection(Node.face, U, V);
+
+				const planet::TerrainSample Sample = Terrain.sampleAt(Dir);
+				const double AboveM = planet::heightAboveWaterM(Sample);
+				const bool bFreshWater = Sample.waterHeightM > 0.5;
+				const double MinAboveM = bFreshWater ? -0.14 : (bOceanWorld ? -0.06 : -0.04);
+				if (AboveM < MinAboveM)
+				{
+					continue;
+				}
+				const double CoastalBand = !bFreshWater
+					? (1.0 - planet::smoothstep(bOceanWorld ? 1.8 : 2.6, MaxCoastAltM, AboveM))
+					: 0.0;
+				const double FreshShoreBand = bFreshWater
+					? (1.0 - planet::smoothstep(2.2, 4.4, AboveM))
+					: 0.0;
+				const double RiverBankBand = (Sample.riverDistanceM < 18.0 && AboveM < 6.5)
+					? (1.0 - planet::smoothstep(5.5, 16.0, Sample.riverDistanceM)) * (1.0 - planet::smoothstep(3.2, 6.5, AboveM))
+					: 0.0;
+				const double WaterlineMask = FMath::Max3(CoastalBand, FreshShoreBand, RiverBankBand);
+				if (WaterlineMask <= 0.01)
+				{
+					continue;
+				}
+
+				const double SlopeDeg = Terrain.slopeDegAt(Dir);
+				if (SlopeDeg >= Rules.maxSlopeDeg)
+				{
+					continue;
+				}
+
+				// Organic 22 m shoal-pocket mask so dense clusters of 4-10 cobbles & anchor boulders
+				// form natural rocky gravel bars alternating with mossy grassy/sandy stretches.
+				const double ShoalBroad = planet::gradientNoise3(Dir * (Radius / Rules.clusterWavelengthM), ClusterSeed);
+				const double ShoalFine = planet::gradientNoise3(Dir * (Radius / 8.5), ClusterSeed + 31u);
+				const double ShoalMask = planet::smoothstep(-0.06, 0.34, ShoalBroad * 0.72 + ShoalFine * 0.28);
+				// Fade density smoothly right up to the clamped shoreline edge (-0.04 m ocean, -0.14 m freshwater).
+				const double ShallowFade = 0.45 + 0.55 * planet::smoothstep(MinAboveM, 0.25, AboveM);
+
+				double Density = Rules.densityScale * WaterlineMask * ShallowFade * (0.06 + 0.94 * ShoalMask);
+				Density *= 1.0 - planet::smoothstep(Rules.maxSlopeDeg * 0.65, Rules.maxSlopeDeg, SlopeDeg);
+				if (KeepDraw >= Density)
+				{
+					continue;
+				}
+
+				// Wide scale mix (0.28..1.75): bias smaller water-worn cobbles near the water edge
+				// with occasional big mossy anchor boulders (1.20..1.75) along the wet shoreline apron.
+				double RockScale = 0.0;
+				const bool bWaterEdgeZone = AboveM >= MinAboveM && AboveM <= 0.80;
+				if (bWaterEdgeZone && ShoalMask > 0.30 && AnchorDraw > (bOceanWorld ? 0.70 : 0.76))
+				{
+					RockScale = FMath::Lerp(1.20, static_cast<double>(Rules.scaleMax), ScaleDraw);
+				}
+				else if (bFreshWater && AboveM < -0.05)
+				{
+					// Skip tiny pebbles that would sit completely submerged below the freshwater waterline.
+					continue;
+				}
+				else if (AboveM < 1.35)
+				{
+					const double CobbleBias = FMath::Pow(ScaleDraw, 1.85);
+					RockScale = FMath::Lerp(static_cast<double>(Rules.scaleMin), 1.15, CobbleBias);
+				}
+				else
+				{
+					const double BankBias = FMath::Pow(ScaleDraw, 1.40);
+					RockScale = FMath::Lerp(static_cast<double>(Rules.scaleMin), static_cast<double>(Rules.scaleMax) * 0.92, BankBias);
+				}
+
+				planet::ScatterInstance Inst;
+				Inst.position = Dir * (Radius + Sample.heightM);
+				Inst.up = planet::toFloat(Dir);
+				Inst.yawRad = static_cast<float>(YawDraw * 2.0 * planet::kPi);
+				Inst.scale = static_cast<float>(RockScale);
+				const uint32 Variants = Rules.variantCount > 0u ? Rules.variantCount : 1u;
+				const uint32 Pick = static_cast<uint32>(VariantDraw * static_cast<double>(Variants));
+				Inst.variant = Pick < Variants ? Pick : Variants - 1u;
+				OutInstances.push_back(Inst);
+			}
+		}
+	}
+
+	void BuildCoverCell(const FPlanetStream& Stream, const int32 KindIndex, const planet::NodeId& Cell, FPlanetCell& Out)
+	{
+		const planet::TerrainModel& Terrain = *Stream.Model;
+		const planet::BiomeRegistry* Biomes = Stream.BiomeRegistry.Get();
+		const double Radius = Terrain.radiusM();
+		const FCoverKind& Kind = Stream.Kinds[KindIndex];
+		const TArray<float>& Weights = Stream.KindWeights[KindIndex];
+		double TotalWeight = 0.0;
+		for (const float Weight : Weights)
+		{
+			TotalWeight += Weight;
+		}
+		const planet::Vec3d OriginM = CellOriginM(Terrain, Cell);
+		Out.OriginCm = PlanetUnreal::Position(OriginM);
+		Out.Transforms.SetNum(Weights.Num());
+		Out.Soil.SetNum(Weights.Num());
+		if (FCString::Strcmp(Kind.Name,TEXT("shingle"))==0)
+		{
+			if (Weights.IsEmpty()) return;
+			std::vector<planet::PavementItem> Grains;
+			static const bool bRiverStones=FParse::Param(FCommandLine::Get(),TEXT("RiverStones"));
+			planet::scatterPavement(Terrain,Cell,Grains,bRiverStones);
+			for (const auto& Grain : Grains)
+			{
+				const bool bPlant=Grain.kind==planet::PavementKind::DryGrass;
+				const auto& Pool=bPlant ? Stream.Straw : Stream.Stones;
+				if (Pool.IsEmpty()) continue;
+				const auto& Piece=Grain.form;
+				const auto& Shape=Pool[Piece.variant % uint32(Pool.Num())];
+				const double Width=double(Piece.scale)*100./Shape.WidthCm;
+				const FVector Size(Width,Width*Grain.depthScale,Width*Grain.heightScale);
+				const FVector Normal=PlanetUnreal::Direction(planet::toDouble(Piece.up));
+				const FQuat Orientation=UprightRotation(Normal,Piece.yawRad);
+				const FVector Contact=PlanetUnreal::Position(Piece.position-OriginM);
+				FVector Root=Shape.AnchorCm;
+				Root.Z+=Shape.HeightCm*Grain.sink;
+				Out.Transforms[Shape.Index].Emplace(Orientation,Contact-Orientation.RotateVector(Root*Size),Size);
+				Out.Soil[Shape.Index].Emplace(bPlant ? .79f : .33f,.2f,0.f,.43f);
+			}
+			return;
+		}
+		const bool bFirs = FCString::Strcmp(Kind.Name,TEXT("saplings")) == 0;
+		if (bFirs || FCString::Strcmp(Kind.Name,TEXT("litter")) == 0)
+		{
+			if (Weights.IsEmpty()) return;
+			const auto Centre = planet::nodeCenterDirection(Cell);
+			const auto Site = Terrain.sampleAt(Centre, 3.);
+			if (Biomes)
+			{
+				Out.DominantBiome = Biomes->resolveAt(Terrain,Centre,Site,Terrain.slopeDegAt(Centre,6.)).primary;
+			}
+			const bool bPines = Out.DominantBiome == planet::ERuntimeBiomeId::Arden_ConiferHighlands;
+			if (bFirs)
+			{
+				std::vector<planet::ScatterInstance> Plants;
+				planet::scatterSaplings(Terrain,Cell,bPines,Plants);
+				for (const auto& Tree : Plants)
+				{
+					const int32 Variant = static_cast<int32>(Tree.variant);
+					if (!Weights.IsValidIndex(Variant)) continue;
+					const double Height = Stream.KindMeshHeightM[KindIndex][Variant];
+					const FVector Up = PlanetUnreal::Direction(planet::toDouble(Tree.up));
+					const FVector Root = PlanetUnreal::Position(Tree.position-OriginM) - Up*(2.4+Tree.scale*2.);
+					Out.Transforms[Variant].Emplace(UprightRotation(Up,Tree.yawRad),Root,FVector(Tree.scale/Height));
+					Out.Soil[Variant].Emplace(.0f,.0f,.0f,.0f);
+				}
+			}
+			else
+			{
+				std::vector<planet::ForestFloorItem> Floor;
+				planet::scatterForestFloor(Terrain,Cell,bPines,Floor);
+				for (const auto& Item : Floor)
+				{
+					const auto& Group = Item.form;
+					const int32 Variant = static_cast<int32>(Group.variant);
+					if (!Weights.IsValidIndex(Variant)) continue;
+					const FVector Up = PlanetUnreal::Direction(planet::toDouble(Group.up));
+					Out.Transforms[Variant].Emplace(UprightRotation(Up,Group.yawRad),
+						PlanetUnreal::Position(Group.position-OriginM),FVector(Group.scale));
+					Out.Soil[Variant].Emplace(Item.dryness,Item.shade,Item.phase,Item.age);
+				}
+			}
+			return;
+		}
+		if (FCString::Strcmp(Kind.Name, TEXT("reedbed")) == 0)
+		{
+			if (Weights.IsEmpty()) return;
+			std::vector<planet::BankPlant> Colony;
+			planet::scatterRushes(Terrain, Cell, Colony);
+			for (const planet::BankPlant& Plant : Colony)
+			{
+				const auto& Root = Plant.form;
+				const int32 Variant = static_cast<int32>(Root.variant);
+				if (!Weights.IsValidIndex(Variant)) continue;
+				const FVector Up = PlanetUnreal::Direction(planet::normalized(Root.position));
+				Out.Transforms[Variant].Emplace(UprightRotation(Up, Root.yawRad),
+					PlanetUnreal::Position(Root.position - OriginM), FVector(Root.scale));
+				Out.Soil[Variant].Emplace(Plant.dry, Plant.shade, Plant.phase, Plant.age);
+			}
+			return;
+		}
+		if (Stream.Archetype == EPlanetArchetype::Ocean && IsDeepOceanCell(Terrain, Cell, planet::nodeEdgeLengthM(Cell, Radius)))
+		{
+			return;
+		}
+		const planet::EBiomeScatterSlot CoverSlot = FPlanetBiomeRuntime::ScatterSlotForCoverKindName(Kind.Name);
+		const bool bHasBiomeCoverPools = Biomes
+			&& Biomes->findPlanet(Terrain.params().terrainKind) != nullptr
+			&& CoverSlot != planet::EBiomeScatterSlot::Count
+			&& Stream.BiomeKindMeshes.Num() == static_cast<int32>(planet::ERuntimeBiomeId::Count);
+		if (bHasBiomeCoverPools)
+		{
+			const planet::Vec3d CellDir = planet::nodeCenterDirection(Cell);
+			const planet::TerrainSample CellSample = Terrain.sampleAt(CellDir, 12.0);
+			Out.DominantBiome = Biomes->resolveAt(Terrain, CellDir, CellSample, Terrain.slopeDegAt(CellDir, 6.0)).primary;
+		}
+
+		const planet::ScatterLayer Forest = planet::forestLayer();
+		planet::ScatterLayer Rules = Kind.Rules;
+		Rules.variantCount = 4096; // used as a random draw for picking the mesh
+		const bool bForestMatters = Kind.ForestMin > 0.0 || Kind.ForestMax < 1.0;
+		const bool bIsMegaCliff = Kind.bCliffFormation && FCString::Strcmp(Kind.Name, TEXT("megacliff")) == 0;
+		const bool bIsRidgeCrest = Kind.bCliffFormation && FCString::Strcmp(Kind.Name, TEXT("ridgecrest")) == 0;
+		const bool bIsShoreCliff = Kind.bCliffFormation && !bIsMegaCliff && !bIsRidgeCrest;
+		const bool bIsGrassNear = FCString::Strcmp(Kind.Name, TEXT("grass_near")) == 0;
+		const bool bIsGrassMid = FCString::Strcmp(Kind.Name, TEXT("grass_mid")) == 0;
+		const bool bIsGrassFar = FCString::Strcmp(Kind.Name, TEXT("grass_far")) == 0
+			|| Kind.MinDrawM > 0.;
+		const bool bIsBed = FCString::Strcmp(Kind.Name, TEXT("grass_bed")) == 0;
+		const bool bIsGrass = bIsGrassNear || bIsGrassMid || bIsGrassFar || bIsBed;
+		const bool bIsShoreRock = FCString::Strcmp(Kind.Name, TEXT("shorerock")) == 0;
+		const bool bIsCragLayer = FCString::Strcmp(Kind.Name, TEXT("crag")) == 0;
+		const bool bIsRockLayer = FCString::Strcmp(Kind.Name, TEXT("rock")) == 0;
+		const bool bIsPlant = FCString::Strcmp(Kind.Name, TEXT("plant")) == 0;
+		const bool bIsFlower = FCString::Strcmp(Kind.Name, TEXT("flower")) == 0;
+		const bool bIsFern = FCString::Strcmp(Kind.Name, TEXT("fern")) == 0;
+		const bool bIsBush = FCString::Strcmp(Kind.Name, TEXT("bush")) == 0;
+		const bool bIsBranch = FCString::Strcmp(Kind.Name, TEXT("branch")) == 0;
+		const bool bIsDeadWood = FCString::Strcmp(Kind.Name, TEXT("deadwood")) == 0;
+		const bool bIsUnderstory = FCString::Strcmp(Kind.Name, TEXT("understory")) == 0;
+		const bool bIsAridTree = FCString::Strcmp(Kind.Name, TEXT("aridtree")) == 0;
+		const bool bIsAridBush = FCString::Strcmp(Kind.Name, TEXT("aridbush")) == 0;
+		const bool bIsAridPlant = FCString::Strcmp(Kind.Name, TEXT("aridplant")) == 0;
+		const bool bIsAridRock = FCString::Strcmp(Kind.Name, TEXT("aridrock")) == 0;
+		static const bool bSnowPlants = !FParse::Param(FCommandLine::Get(), TEXT("PriorSnowPlants"));
+		const bool bAlpineWorld = Stream.Archetype == EPlanetArchetype::Alpine;
+		Rules.snowSensitive = bSnowPlants && (bAlpineWorld || Stream.Archetype == EPlanetArchetype::Earthlike)
+			&& (bIsGrass || bIsFlower || bIsPlant || bIsFern || bIsUnderstory);
+		const bool bHasFoliageWorld = ArchetypeHasTrees(Stream.Archetype);
+		const bool bIsOceanWorld = Stream.Archetype == EPlanetArchetype::Ocean;
+		const bool bIsDesertWorld = Stream.Archetype == EPlanetArchetype::Desert;
+		const bool bIsAirlessMoon = Stream.Archetype == EPlanetArchetype::Moon || Stream.Archetype == EPlanetArchetype::IceMoon;
+		const bool bIsVolcanicWorld = Stream.Archetype == EPlanetArchetype::Volcanic;
+		const bool bIsDesertCover = bIsDesertWorld
+			&& (bIsAridTree || bIsAridBush || bIsAridPlant || bIsAridRock || bIsRidgeCrest || bIsMegaCliff || bIsCragLayer);
+		const bool bHasErosionStamps = Terrain.hasActiveStamps();
+		const bool bNeedsSample = bHasBiomeCoverPools || Kind.RiverDistanceMin > 0.0 || Kind.bTalusCluster || bIsShoreRock
+			|| bIsFern || bIsBush || bIsBranch || bIsDeadWood || bIsUnderstory
+			|| bIsDesertCover
+			|| (bHasErosionStamps && (bIsGrass || bIsFlower || bIsCragLayer || bIsRidgeCrest || bIsMegaCliff || bIsRockLayer || bIsAridRock))
+			|| ((bIsAirlessMoon || bIsVolcanicWorld) && (bIsRockLayer || bIsAridRock || bIsCragLayer));
+		std::vector<planet::ScatterInstance> Instances;
+		// Reuse the scatter pass's terrain sample and four slope probes for every survivor.
+		std::vector<planet::ScatterGround> Grounds;
+		const bool bAlpineGrass = bIsGrass && bAlpineWorld && Rules.snowSensitive;
+		const bool bLivingFloor = bAlpineGrass || (Stream.Archetype == EPlanetArchetype::Earthlike
+			&& (bIsGrass || bIsFern || bIsBush || bIsBranch || bIsDeadWood || bIsUnderstory));
+		ForEachNodeOf(Cell, Kind.CellShift, [&](const planet::NodeId& Node)
+		{
+			Instances.clear();
+			if (bIsShoreRock)
+			{
+				ScatterShoreRockNode(Terrain, Stream.Archetype, Node, Rules, Instances);
+			}
+			else
+			{
+				Grounds.clear();
+				planet::scatterNode(Terrain, Node, Rules, Instances, &Grounds);
+			}
+			for (size_t ItemIndex = 0; ItemIndex < Instances.size(); ++ItemIndex)
+			{
+				const planet::ScatterInstance& Item = Instances[ItemIndex];
+				const planet::Vec3d Dir = planet::normalized(Item.position);
+				const planet::ScatterGround* Ground = bIsShoreRock ? nullptr : &Grounds[ItemIndex];
+				const double HeightM = planet::length(Item.position) - Radius;
+				if (Kind.bCliffFormation && Terrain.siteAt(Dir) > 0.05)
+				{
+					continue;
+				}
+				planet::TerrainSample LocalSample;
+				double AboveWaterM = HeightM;
+				if (bNeedsSample)
+				{
+					LocalSample = Ground ? Ground->sample : Terrain.sampleAt(Dir);
+					AboveWaterM = planet::heightAboveWaterM(LocalSample);
+				}
+				if (Kind.RiverDistanceMin > 0.0 && LocalSample.riverDistanceM < Kind.RiverDistanceMin)
+				{
+					continue;
+				}
+
+				const bool bNearFreshShore = LocalSample.waterHeightM > 0.0 && AboveWaterM >= 0.0 && AboveWaterM < 3.5;
+				const bool bRiparianTimber = (bIsDeadWood || bIsBranch)
+					&& ((LocalSample.riverDistanceM < 16.0 && AboveWaterM >= 0.0 && AboveWaterM < 3.5) || bNearFreshShore);
+				const bool bOuterRiparianTimber = (bIsDeadWood || bIsBranch) && !bRiparianTimber
+					&& LocalSample.riverDistanceM < 24.0 && AboveWaterM >= 0.0 && AboveWaterM < 5.5;
+				const bool bRiparianBank = (bIsFern || bIsBush || bIsUnderstory)
+					&& ((LocalSample.riverDistanceM < 20.0 && AboveWaterM >= 0.0 && AboveWaterM < 5.5)
+						|| (LocalSample.waterHeightM > 0.0 && AboveWaterM >= 0.0 && AboveWaterM < 4.5));
+				const bool bFlowGullyFoliage = bHasErosionStamps && (bIsFern || bIsBush || bIsUnderstory)
+					&& LocalSample.flowMask > 0.28f;
+				const bool bRiparianFoliage = bRiparianBank || bFlowGullyFoliage
+					|| ((bIsFern || bIsBush || bIsUnderstory) && LocalSample.riverDistanceM < 30.0 && AboveWaterM >= 0.0 && AboveWaterM < 7.5);
+				const bool bHasRiparianBoost = bRiparianTimber || bOuterRiparianTimber || bRiparianFoliage;
+
+				const bool bNeedsForestCover = (bForestMatters && !bHasRiparianBoost) || (bIsBush && !bRiparianBank)
+					|| bIsPlant || bLivingFloor;
+				double TreeCover = 0.0;
+				if (bNeedsForestCover)
+				{
+					const double SlopeForForest = Ground ? Ground->slopeDeg : Terrain.slopeDegAt(Dir);
+					TreeCover = planet::scatterDensityAt(Terrain, Forest, Dir,
+						Ground ? Ground->sample : LocalSample, SlopeForForest);
+					if (bForestMatters && !bHasRiparianBoost && (TreeCover < Kind.ForestMin || TreeCover > Kind.ForestMax))
+					{
+						continue;
+					}
+				}
+
+				const uint64 ItemHash = planet::mix64(static_cast<uint64>(Item.variant) * 0x9E3779B97F4A7C15ull
+					^ static_cast<uint64>(FMath::RoundToInt32(Item.yawRad * 4096.0f))
+					^ (static_cast<uint64>(Kind.Rules.layerId) * 0xBF58476D1CE4E5B9ull));
+				const double ItemRand = planet::hashToUnit(ItemHash);
+				planet::GroundGrowth Growth;
+				if (bLivingFloor)
+				{
+					Growth = planet::groundGrowthAt(Dir * Radius, Terrain.params().seed, TreeCover, LocalSample.flowMask);
+					if (bIsGrass)
+					{
+						static const bool bShelter = !FParse::Param(FCommandLine::Get(), TEXT("PriorSedge"))
+							&& !FParse::Param(FCommandLine::Get(), TEXT("NoWoodland"))
+							&& !FParse::Param(FCommandLine::Get(), TEXT("NoDuff"));
+						if (bAlpineGrass)
+						{
+							// Vesper's exposed hollows carry shorter grass, with thin
+							// straw tips near the drifts. Share scale across all three LODs.
+							Growth.grassHeight *= .77;
+							Growth.grassSpread *= .85;
+							Growth.senescence = .22 + .62 * Growth.senescence;
+						}
+						else if (bShelter) { planet::shelterForestFloor(Growth,Dir*Radius,Terrain.params().seed,TreeCover); }
+						if (planet::hashToUnit(planet::mix64(ItemHash ^ 0xB541AEC3ull)) > Growth.grassChance)
+						{
+							continue;
+						}
+					}
+				}
+
+				float ScaleMult = 1.0f;
+				double CoastalDryBoost = 0.0;
+				bool bMeadowStone = false;
+				double FlowerDrift = 0.0;
+
+				// Riparian bank boosts & open-meadow heather pockets: keep lush fallen driftwood,
+				// branches, ferns, and clustered shrubs along riverbanks/lakeshores while shaping
+				// open-meadow bushes/plants into low heather pockets beside wildflower drifts.
+				if (bIsDeadWood)
+				{
+					if (bRiparianTimber)
+					{
+						ScaleMult = 1.08f;
+					}
+					else if (ItemRand > (bOuterRiparianTimber ? 0.42 : 0.12 + 0.62 * Growth.litter))
+					{
+						continue;
+					}
+				}
+				else if (bIsBranch)
+				{
+					if (bRiparianTimber)
+					{
+						ScaleMult = 1.06f;
+					}
+					else if (ItemRand > (bOuterRiparianTimber ? 0.58 : 0.21 + 0.68 * Growth.litter))
+					{
+						continue;
+					}
+				}
+				else if (bIsFern)
+				{
+					if (bIsOceanWorld)
+					{
+						if (AboveWaterM < 0.70)
+						{
+							continue;
+						}
+						const double TropicFernClump = planet::smoothstep(-0.30, 0.28,
+							planet::gradientNoise3(Dir * (Radius / 13.0), Terrain.params().seed + 9241u));
+						if (ItemRand > (0.34 + 0.66 * TropicFernClump))
+						{
+							continue;
+						}
+						ScaleMult = static_cast<float>(0.96 + 0.24 * TropicFernClump);
+					}
+					else if (bRiparianBank)
+					{
+						const double FernClump = planet::smoothstep(-0.35, 0.20,
+							planet::gradientNoise3(Dir * (Radius / 12.0), Terrain.params().seed + 9241u));
+						if (ItemRand > (0.48 + 0.52 * FernClump))
+						{
+							continue;
+						}
+						ScaleMult = 1.14f;
+					}
+					else if (bRiparianFoliage)
+					{
+						if (ItemRand > 0.72)
+						{
+							continue;
+						}
+						ScaleMult = 1.06f;
+					}
+					else if (ItemRand > (bLivingFloor ? 0.05 + 0.95 * Growth.fronds : 0.46))
+					{
+						continue;
+					}
+					else if (bLivingFloor)
+					{
+						ScaleMult = static_cast<float>(1.00 + 0.64 * Growth.fronds);
+					}
+				}
+				else if (bIsBush)
+				{
+					if (bRiparianBank)
+					{
+						const double BankClump = planet::smoothstep(-0.32, 0.24,
+							planet::gradientNoise3(Dir * (Radius / 16.0), Terrain.params().seed + 9277u));
+						if (ItemRand > (0.46 + 0.54 * BankClump))
+						{
+							continue;
+						}
+						ScaleMult = 1.06f;
+					}
+					else if (TreeCover < 0.25)
+					{
+						// Scattered low heather/scrub pockets in open meadows alongside wildflower drifts.
+						const double HeatherNoise = planet::gradientNoise3(Dir * (Radius / 24.0), Terrain.params().seed + 9341u);
+						const double HeatherPocket = planet::smoothstep(0.02, 0.42, HeatherNoise);
+						if (ItemRand > (0.08 + 0.76 * HeatherPocket))
+						{
+							continue;
+						}
+						ScaleMult = 0.72f;
+					}
+					else if (!bRiparianFoliage && ItemRand > (bLivingFloor ? 0.16 + 0.77 * Growth.fronds : 0.56))
+					{
+						continue;
+					}
+				}
+				else if (bIsPlant)
+				{
+					if (TreeCover < 0.25)
+					{
+						// Co-locate leafy meadow plants & heather tufts around open-meadow scrub pockets.
+						const double PlantHeatherNoise = planet::gradientNoise3(Dir * (Radius / 24.0), Terrain.params().seed + 9341u);
+						const double PlantHeatherPocket = planet::smoothstep(-0.08, 0.35, PlantHeatherNoise);
+						if (ItemRand > (0.22 + 0.78 * PlantHeatherPocket))
+						{
+							continue;
+						}
+						ScaleMult = static_cast<float>(0.92 + 0.26 * PlantHeatherPocket);
+					}
+				}
+				else if (bIsFlower)
+				{
+					// Keep wildflowers strictly off steep 24+ deg faces (fine 4 m check) and boost
+					// sunlit open-meadow drifts so vibrant blooms rise cleanly above the grass canopy.
+					if (Terrain.slopeDegAt(Dir, 4.0) > 24.0)
+					{
+						continue;
+					}
+					const double SunlitMeadow = 1.0 - planet::smoothstep(0.08, 0.34, TreeCover);
+					const double DriftNoise = planet::gradientNoise3(Dir * (Radius / 22.0), Terrain.params().seed + 9397u);
+					FlowerDrift = SunlitMeadow * planet::smoothstep(-0.18, 0.32, DriftNoise);
+					ScaleMult = static_cast<float>(0.96 + 0.18 * FlowerDrift);
+				}
+				else if (bIsUnderstory)
+				{
+					if (bIsOceanWorld)
+					{
+						if (AboveWaterM < 0.65)
+						{
+							continue;
+						}
+						const double TropicUnderClump = planet::smoothstep(-0.28, 0.30,
+							planet::gradientNoise3(Dir * (Radius / 12.0), Terrain.params().seed + 9463u));
+						if (ItemRand > (0.36 + 0.64 * TropicUnderClump))
+						{
+							continue;
+						}
+						ScaleMult = static_cast<float>(0.96 + 0.28 * TropicUnderClump);
+					}
+					else if (!bRiparianFoliage)
+					{
+						if (Terrain.climateAt(Dir, HeightM).moisture < 0.43 || ItemRand > 0.16 + 0.8 * Growth.fronds)
+						{
+							continue;
+						}
+					}
+				}
+				else if (bIsDesertCover)
+				{
+					// Desert (Kharis): inside smooth golden dune ergs (duneProvinceAt > 0.35, mountain < 0.22),
+					// skip all rocks, shrubs, trees, and cliff meshes on dune slopes (> 8 deg) and keep even
+					// flat interdune troughs 90%+ pure windswept golden sand (MAWI look), while preserving rich
+					// quiver-tree/succulent/terracotta-boulder oases in rocky canyons and mesa bases (< 0.35).
+					const double DuneProvince = Terrain.duneProvinceAt(Dir);
+					const double DesertFineSlope = Terrain.slopeDegAt(Dir, 4.0);
+					const double DesertBroadSlope = Terrain.slopeDegAt(Dir, 28.0);
+					const double DesertMaxSlope = FMath::Max(DesertFineSlope, DesertBroadSlope);
+					const bool bInDuneErg = DuneProvince > 0.35 && LocalSample.mountain < 0.22;
+					if (bInDuneErg)
+					{
+						if (bIsRidgeCrest || bIsMegaCliff || bIsCragLayer || DesertFineSlope > 8.0)
+						{
+							continue;
+						}
+						// Even flat interdune troughs stay >= 90% pure windswept sand.
+						const double InterduneNoise = planet::gradientNoise3(Dir * (Radius / 55.0), Terrain.params().seed + 9511u);
+						const double InterdunePocket = planet::smoothstep(0.28, 0.68, InterduneNoise)
+							* (1.0 - planet::smoothstep(3.5, 8.0, DesertFineSlope))
+							* (1.0 - planet::smoothstep(0.35, 0.72, DuneProvince));
+						const double DuneKeep = 0.02 + 0.08 * InterdunePocket;
+						if (ItemRand > DuneKeep)
+						{
+							continue;
+						}
+						if (bIsAridRock)
+						{
+							ScaleMult = 0.68f;
+						}
+					}
+					else if (!bIsMegaCliff && !bIsRidgeCrest && !bIsCragLayer)
+					{
+						// Rocky canyon fringes, mesa bases, and badland washes: rich desert oasis & terracotta talus!
+						const double RockyWash = planet::smoothstep(-0.18, 0.36,
+							planet::gradientNoise3(Dir * (Radius / 48.0), Terrain.params().seed + 9529u));
+						const double FringeKeep = FMath::Clamp(0.45 + 0.55 * RockyWash + planet::smoothstep(14.0, 30.0, DesertMaxSlope) * 0.25, 0.0, 1.0);
+						if (ItemRand > FringeKeep)
+						{
+							continue;
+						}
+						if (bIsAridRock)
+						{
+							ScaleMult = static_cast<float>(0.85 + 0.40 * planet::smoothstep(16.0, 36.0, DesertMaxSlope));
+						}
+					}
+				}
+				else if ((bIsAirlessMoon || bIsVolcanicWorld) && (bIsRockLayer || bIsAridRock || bIsCragLayer))
+				{
+					// Arden-level airless moon (Hale / Pale) & volcanic (Cinder) multi-scale rock/boulder fields:
+					// cluster angular boulders & tiny regolith/ice cobbles richly around crater rims, rille edges,
+					// fracture lips, and rocky ridges while keeping wide power-law scale variety (0.25..2.4).
+					const double BareFineSlope = Terrain.slopeDegAt(Dir, 4.0);
+					const double BareBroadSlope = Terrain.slopeDegAt(Dir, 28.0);
+					const double BareEffSlope = FMath::Max(BareFineSlope, BareBroadSlope);
+					const double RimRidgeMask = FMath::Max(
+						planet::smoothstep(6.0, 22.0, BareEffSlope),
+						planet::smoothstep(0.12, 0.45, LocalSample.mountain) * 0.90);
+					const double EjectaField = planet::smoothstep(-0.22, 0.38,
+						planet::gradientNoise3(Dir * (Radius / 82.0), Terrain.params().seed + 9601u));
+					const double LocalClump = planet::smoothstep(-0.25, 0.35,
+						planet::gradientNoise3(Dir * (Radius / 18.0), Terrain.params().seed + 9619u));
+					const double BareCluster = FMath::Max(RimRidgeMask, EjectaField * (0.45 + 0.55 * LocalClump));
+					const double BaseFloor = bIsRockLayer ? 0.34 : bIsAridRock ? 0.26 : 0.20;
+					const double BareKeep = FMath::Clamp(BaseFloor + (1.0 - BaseFloor) * BareCluster, 0.0, 1.0);
+					if (ItemRand > BareKeep)
+					{
+						continue;
+					}
+					// Power-law size modulation: abundant small regolith/ice cobbles beside occasional massive angular impact blocks.
+					const uint64 SizeHash = planet::mix64(ItemHash ^ 0xD1B54A32D192ED03ull);
+					const double SizeUnit = planet::hashToUnit(SizeHash);
+					if (bIsRockLayer)
+					{
+						ScaleMult = static_cast<float>(0.52 + 0.72 * FMath::Pow(SizeUnit, 1.75) + 0.18 * RimRidgeMask);
+					}
+					else
+					{
+						ScaleMult = static_cast<float>(0.62 + 0.58 * FMath::Pow(SizeUnit, 1.35) + 0.20 * RimRidgeMask);
+					}
+				}
+
+				if (bIsGrass && HeightM < 6.5)
+				{
+					// Organic noise-clustered coastal marram-grass transition across the upper beach apron
+					// so grass drifts naturally onto sandy shores instead of stopping on a straight contour.
+					const uint32 CoastalSeed = Terrain.params().seed + 9137u;
+					const double BroadPatch = planet::gradientNoise3(Dir * (Radius / 26.0), CoastalSeed);
+					const double FineClump = planet::gradientNoise3(Dir * (Radius / 7.5), CoastalSeed + 19u);
+					const double EffCoastAlt = HeightM + BroadPatch * (bIsOceanWorld ? 0.85 : 1.45) + FineClump * (bIsOceanWorld ? 0.45 : 0.75);
+					const double ApronKeep = bIsOceanWorld
+						? planet::smoothstep(0.80, 2.35, EffCoastAlt)
+						: planet::smoothstep(1.10, 4.60, EffCoastAlt);
+					const uint64 CoastHash = planet::mix64(static_cast<uint64>(Item.variant) * 0xBF58476D1CE4E5B9ull
+						^ static_cast<uint64>(FMath::RoundToInt32(Item.yawRad * 4096.0f)) ^ 0x94D049BB133111EBull);
+					if (planet::hashToUnit(CoastHash) > ApronKeep)
+					{
+						continue;
+					}
+					ScaleMult = static_cast<float>(0.68 + 0.32 * planet::smoothstep(bIsOceanWorld ? 0.60 : 1.35, bIsOceanWorld ? 2.60 : 5.20, EffCoastAlt));
+					CoastalDryBoost = (1.0 - planet::smoothstep(bIsOceanWorld ? 0.55 : 1.15, bIsOceanWorld ? 2.40 : 5.40, EffCoastAlt)) * (bIsOceanWorld ? 0.35 : 0.72);
+				}
+				if (Kind.bTalusCluster)
+				{
+					// Cluster boulders richly on foothill slopes (10-44 deg), mountain bases, and river/lake banks,
+					// plus subtle low-profile mossy stone pockets on rolling open grassy hills (5-28 deg).
+					const double FineSlope = Terrain.slopeDegAt(Dir, 4.0);
+					const double BroadSlope = Terrain.slopeDegAt(Dir, 30.0);
+					if (bHasFoliageWorld)
+					{
+						// Hard-skip loose boulders on steep >34 deg alpine/cliff faces across fine and mid scales
+						// so small boulders never perch or float above steep mountain cliffs.
+						const double MidSlope = Terrain.slopeDegAt(Dir, 12.0);
+						if (FMath::Max3(FineSlope, Terrain.slopeDegAt(Dir), MidSlope) > 34.0)
+						{
+							continue;
+						}
+					}
+					const double EffSlope = FMath::Max(FineSlope, BroadSlope);
+					const double TalusSlope = planet::smoothstep(8.0, 18.0, EffSlope) * (1.0 - 0.35 * planet::smoothstep(38.0, 46.0, EffSlope));
+					const double MountainApron = planet::smoothstep(0.15, 0.50, LocalSample.mountain) * 0.85;
+					const double RiverApron = 1.0 - planet::smoothstep(6.0, 42.0, LocalSample.riverDistanceM);
+					const double LakeApron = (LocalSample.waterHeightM > planet::kNoWaterM * 0.5 && AboveWaterM < 5.0) ? 0.65 : 0.0;
+					const double WaterApron = FMath::Max(RiverApron, LakeApron);
+					const bool bMeadowHill = bIsRockLayer && FineSlope >= 5.0 && FineSlope <= 28.0
+						&& LocalSample.mountain < 0.35 && WaterApron < 0.35;
+					const double KnollNoise = bMeadowHill
+						? planet::gradientNoise3(Dir * (Radius / 36.0), Terrain.params().seed + 9421u)
+						: -1.0;
+					const double MeadowKnoll = bMeadowHill ? planet::smoothstep(0.02, 0.50, KnollNoise) * 0.78 : 0.0;
+					// Real-Lidar erosion-guided boulder clustering: concentrate scree boulders strongly on
+					// talusMask > 0.25 cliff-base aprons and cobbles inside moist flowMask > 0.30 gullies!
+					const double ErosionTalus = (bHasErosionStamps && LocalSample.stampWeight > 0.05f)
+						? planet::smoothstep(0.22, 0.65, static_cast<double>(LocalSample.talusMask)) * planet::smoothstep(6.0, 16.0, EffSlope)
+						: 0.0;
+					const double ErosionFlowCobble = (bHasErosionStamps && LocalSample.stampWeight > 0.05f)
+						? planet::smoothstep(0.28, 0.72, static_cast<double>(LocalSample.flowMask)) * 0.78
+						: 0.0;
+					const double ClusterPeak = FMath::Max(
+						FMath::Max(FMath::Max3(TalusSlope, MountainApron, WaterApron), MeadowKnoll),
+						FMath::Max(ErosionTalus, ErosionFlowCobble));
+					const double KeepChance = FMath::Clamp(0.14 + 0.86 * ClusterPeak, 0.14, 1.0);
+					const uint64 KeepHash = planet::mix64(static_cast<uint64>(Item.variant) * 0x9E3779B97F4A7C15ull ^ static_cast<uint64>(FMath::RoundToInt32(Item.yawRad * 1000.0f)));
+					if (planet::hashToUnit(KeepHash) > KeepChance)
+					{
+						continue;
+					}
+					if (bMeadowHill && MeadowKnoll >= FMath::Max(TalusSlope * 0.85, MountainApron) && ErosionTalus < 0.25)
+					{
+						bMeadowStone = true;
+						ScaleMult = static_cast<float>(0.58 + 0.30 * MeadowKnoll);
+					}
+					else
+					{
+						ScaleMult = static_cast<float>(1.0 + 0.35 * TalusSlope + 0.28 * ErosionTalus);
+					}
+				}
+
+				// Erosion-mask-guided 3D scatter for exposed wear crests, banded cliffs, and meadow grass/flowers.
+				if (bHasErosionStamps && LocalSample.stampWeight > 0.05f)
+				{
+					if (bIsCragLayer || bIsRidgeCrest)
+					{
+						const double WearAffinity = 0.28 + 0.72 * planet::smoothstep(0.18, 0.68, static_cast<double>(LocalSample.wearMask));
+						if (ItemRand > WearAffinity)
+						{
+							continue;
+						}
+						ScaleMult *= static_cast<float>(0.92 + 0.22 * LocalSample.wearMask);
+					}
+					else if (bIsMegaCliff)
+					{
+						const double StrataAffinity = 0.45 + 0.55 * planet::smoothstep(0.14, 0.62, static_cast<double>(LocalSample.strataMask));
+						if (ItemRand > StrataAffinity)
+						{
+							continue;
+						}
+					}
+					else if (bIsGrass || bIsFlower)
+					{
+						// Thin grass & wildflowers cleanly off active steep talus scree and wind-scoured bare rock crests
+						// while keeping calm low-slope meadows and moist flow swales lush.
+						const double FloraSlope = Terrain.slopeDegAt(Dir, 4.0);
+						const double SteepFactor = planet::smoothstep(9.0, 20.0, FloraSlope);
+						const double BareScree = planet::smoothstep(0.42, 0.78, static_cast<double>(LocalSample.talusMask)) * SteepFactor;
+						const double BareCrest = planet::smoothstep(0.46, 0.80, static_cast<double>(LocalSample.wearMask)) * SteepFactor;
+						const double FloraKeep = FMath::Clamp((1.0 - 0.80 * BareScree) * (1.0 - 0.82 * BareCrest), 0.08, 1.0);
+						if (FloraKeep < 0.99 && ItemRand > FloraKeep)
+						{
+							continue;
+						}
+					}
+				}
+
+				const double CliffStepM = bIsMegaCliff ? 12.0 : 8.0;
+				const double CliffSlopeDeg = Kind.bCliffFormation ? Terrain.slopeDegAt(Dir, CliffStepM) : 0.0;
+				// Enforce strict geometric slope gates for cliff formations so PlanetScatter's soft
+				// minSlopeDeg skirt never leaks megacliffs/shorecliffs onto smooth hillsides.
+				if (bIsMegaCliff && CliffSlopeDeg < 42.0)
+				{
+					continue;
+				}
+				if (bIsShoreCliff && CliffSlopeDeg < 34.0)
+				{
+					continue;
+				}
+				if (bIsRidgeCrest && (CliffSlopeDeg < FMath::Max(5.5, Kind.Rules.minSlopeDeg - 0.5)
+					|| CliffSlopeDeg > Kind.Rules.maxSlopeDeg + 1.0))
+				{
+					continue;
+				}
+
+				int32 Mesh = INDEX_NONE;
+				planet::ERuntimeBiomeId ItemBiome = Out.DominantBiome;
+				if (bHasBiomeCoverPools)
+				{
+					const double BiomeSlope = Kind.bCliffFormation ? CliffSlopeDeg
+						: (Ground ? Ground->slopeDeg : Terrain.slopeDegAt(Dir));
+					const planet::ResolvedBiome Resolved = Biomes->resolveAt(Terrain, Dir, LocalSample, BiomeSlope);
+					const uint64 EdgeHash = planet::mix64(ItemHash ^ 0x517CC1B727220A95ull);
+					const double EdgeDraw = planet::hashToUnit(EdgeHash);
+					const planet::ERuntimeBiomeId ActiveBiome = (EdgeDraw < static_cast<double>(Resolved.primaryWeight))
+						? Resolved.primary
+						: Resolved.secondary;
+					ItemBiome = ActiveBiome;
+					if (const planet::BiomeDefinition* Def = Biomes->findBiome(ActiveBiome))
+					{
+						if (!Def->slot(CoverSlot).enabled)
+						{
+							continue;
+						}
+						const int32 BIdx = static_cast<int32>(ActiveBiome);
+						if (Stream.BiomeKindMeshes[BIdx].IsValidIndex(KindIndex)
+							&& !Stream.BiomeKindMeshes[BIdx][KindIndex].IsEmpty())
+						{
+							Mesh = PickWeightedFromPool(
+								Stream.BiomeKindMeshes[BIdx][KindIndex],
+								Stream.BiomeKindWeights[BIdx][KindIndex],
+								static_cast<double>(Item.variant) / 4096.0);
+						}
+						else
+						{
+							// Strictly isolated: if this biome has zero meshes registered for this kind, do not leak another biome's mesh.
+							continue;
+						}
+					}
+				}
+				if (Mesh == INDEX_NONE)
+				{
+					Mesh = Weights.Num() - 1;
+					double Draw = static_cast<double>(Item.variant) / 4096.0 * TotalWeight;
+					for (int32 Candidate = 0; Candidate < Weights.Num(); ++Candidate)
+					{
+						Draw -= Weights[Candidate];
+						if (Draw <= 0.0)
+						{
+							Mesh = Candidate;
+							break;
+						}
+					}
+				}
+
+				const FVector Up = PlanetUnreal::Direction(Dir);
+				const float EffScale = Item.scale * ScaleMult;
+				double SinkM = Kind.SinkM;
+				FVector RecessCm = FVector::ZeroVector;
+				FVector CliffPlaneN = FVector::ZeroVector;
+				FVector ScaleVec(EffScale);
+				// Normalize grass height from actual mesh bounds so both 0.35 m Poly Haven tufts and
+				// 0.90-1.25 m Megascans clumps sit at natural knee/shin height (~0.25-0.44 m), while
+				// keeping lush meadow tuft breadth across mid/far crossed cards.
+				if (bIsBed)
+				{
+					// Width of each plant is already baked. Scaling a whole bed
+					// like a single blade opens gaps between adjoining patches.
+					const double Span = 1.15*FMath::Lerp(1., Growth.grassSpread, .19);
+					ScaleVec = FVector(Span,Span,EffScale * Growth.grassHeight);
+					SinkM = .022;
+				}
+				else if (bIsGrass)
+				{
+					const float RawGrassHeightM = (Stream.KindMeshHeightM.IsValidIndex(KindIndex) && Stream.KindMeshHeightM[KindIndex].IsValidIndex(Mesh))
+						? Stream.KindMeshHeightM[KindIndex][Mesh]
+						: 0.42f;
+					const bool bTallPastureBiome = (ItemBiome == planet::ERuntimeBiomeId::Arden_FoothillFarmland);
+					if (bTallPastureBiome)
+					{
+						// Foothill farmland / wild pasture: let rough_meadow_grass_skfjj & wild_grass_vczndjqja
+						// stand at natural waist-high tall pasture / wheatfield height (~0.75-0.95 m).
+						const float TargetHeightM = bIsGrassNear ? 0.78f : (bIsGrassMid ? 0.84f : 0.90f);
+						const float HeightNorm = FMath::Clamp(TargetHeightM / FMath::Max(RawGrassHeightM, 0.35f), 0.65f, 1.12f);
+						const float HorizBoost = bIsGrassNear ? 1.12f : (bIsGrassMid ? 1.24f : 1.38f);
+						ScaleVec = FVector(EffScale * HorizBoost, EffScale * HorizBoost, EffScale * HeightNorm);
+					}
+					else
+					{
+						// Natural Arden meadows / highlands / marsh (wild_grass_vlkhcbxia native 0.20-0.54 m):
+						// preserve native short-tuft proportions (never over-squash) with generous overlapping
+						// horizontal spread across near, mid, and far rings so meadows stay lush out to 160 m.
+						const float TargetMeadowHeightM = bIsGrassNear ? 0.38f : (bIsGrassMid ? 0.42f : 0.46f);
+						const float HeightNorm = FMath::Clamp(TargetMeadowHeightM / FMath::Max(RawGrassHeightM, 0.30f), 0.75f, 1.08f);
+						const float HorizBoost = bIsGrassNear ? 1.38f : (bIsGrassMid ? 1.68f : 2.35f);
+						ScaleVec = FVector(EffScale * HorizBoost, EffScale * HorizBoost, EffScale * HeightNorm);
+					}
+					const double Across = Growth.grassSpread * Kind.Spread;
+					ScaleVec *= FVector(Across, Across, Growth.grassHeight * (1. + .14 * (Kind.Spread - 1.)));
+				}
+				else if (bLivingFloor && (bIsFern || bIsUnderstory))
+				{
+					// One compact rosette scan supplies both mature fronds
+					// and the lower juveniles around a clearing. Break up
+					// repeated crowns with unequal growth along each axis.
+					const double Age = planet::hashToUnit(planet::mix64(ItemHash ^ 0xDABE69AF41ull));
+					const double Long = planet::hashToUnit(planet::mix64(ItemHash ^ 0xBC40FA9128ull));
+					const double Size = (bIsFern ? .60 : .40) + (.46 + .16*Growth.fronds) * Age;
+					ScaleVec *= FVector(Size*(.83+.33*Long), Size*(1.17-.33*Long), Size*(.89+.24*Age));
+				}
+				else if (bIsFlower)
+				{
+					// Slightly broaden wildflower clump footprints so blooms read vibrantly across meadows.
+					ScaleVec = FVector(EffScale * 1.10f, EffScale * 1.10f, EffScale * 0.92f);
+				}
+				// Dry shrubs and rosettes can share a scatter pool. Only the wide,
+				// low crowns need all their leaf roots seated on the local slope.
+				const bool bRosette = bIsAridPlant && Stream.KindMeshes[KindIndex].IsValidIndex(Mesh)
+					&& Stream.GroundHuggingMeshIndices.Contains(Stream.KindMeshes[KindIndex][Mesh]);
+				// The restored grass crowns have many real roots across the mesh.
+				// Rotate their contact plane about the original placement point.
+				const bool bAlpineClump = bAlpineWorld && (bIsGrassMid || bIsGrassFar)
+					&& Stream.KindMeshes[KindIndex].IsValidIndex(Mesh)
+					&& Stream.GroundHuggingMeshIndices.Contains(Stream.KindMeshes[KindIndex][Mesh]);
+				const FVector RootUp = (bIsBed || bRosette || bAlpineClump) && Ground
+					? PlanetUnreal::Direction(planet::toDouble(Ground->normal)).GetSafeNormal() : Up;
+				if (bRosette)
+				{
+					// The crown includes up to 16 mm of uneven basal stem.
+					// Embed in the slope normal so that width never adds a gap.
+					SinkM = .020 * EffScale;
+				}
+				FQuat Rot = UprightRotation(RootUp, Item.yawRad);
+				if (Kind.bCliffFormation)
+				{
+					const double SlopeSin = FMath::Sin(FMath::DegreesToRadians(FMath::Clamp(CliffSlopeDeg, 0.0, 82.0)));
+					const planet::Vec3d Pole = FMath::Abs(Dir.z) < 0.99 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
+					const planet::Vec3d TanE = planet::normalized(planet::cross(Pole, Dir));
+					const planet::Vec3d TanN = planet::cross(Dir, TanE);
+					const double StepArc = CliffStepM / Radius;
+					const double dE = (Terrain.heightAt(planet::normalized(Dir + TanE * StepArc))
+						- Terrain.heightAt(planet::normalized(Dir - TanE * StepArc))) / (2.0 * CliffStepM);
+					const double dN = (Terrain.heightAt(planet::normalized(Dir + TanN * StepArc))
+						- Terrain.heightAt(planet::normalized(Dir - TanN * StepArc))) / (2.0 * CliffStepM);
+
+					// Exact downhill gradient vector in the planet tangent plane.
+					const planet::Vec3d DownhillPlanet = -TanE * dE - TanN * dN;
+					const double GradLen = planet::length(DownhillPlanet);
+					const FVector SurfNormal = PlanetUnreal::Direction(planet::normalized(Dir + DownhillPlanet));
+					CliffPlaneN = SurfNormal;
+					// Stay upright along planet Up with gentle 15% lean into the hillside slope.
+					const FVector TiltedUp = FMath::Lerp(Up, SurfNormal, 0.15f).GetSafeNormal();
+					const FVector DownhillUnreal = GradLen > 1.0e-4
+						? PlanetUnreal::Direction(DownhillPlanet * (1.0 / GradLen))
+						: FQuat(Up, Item.yawRad).RotateVector(PlanetUnreal::Direction(TanE));
+
+					const double JitterUnit = FMath::Sin(static_cast<double>(Item.yawRad) * 3.7);
+					if (bIsRidgeCrest)
+					{
+						// Grounded rocky meadow outcrop aligned along the hill contour, deeply sunk into grass.
+						const FVector ContourDir = FVector::CrossProduct(Up, DownhillUnreal).GetSafeNormal();
+						const double FlipSign = FMath::Cos(static_cast<double>(Item.yawRad) * 2.3) >= 0.0 ? 1.0 : -1.0;
+						const FVector SpineAxis = ContourDir.IsNearlyZero() ? DownhillUnreal : ContourDir * FlipSign;
+						const float JitterRad = static_cast<float>(FMath::DegreesToRadians(25.0 * JitterUnit));
+						Rot = FRotationMatrix::MakeFromZX(TiltedUp, SpineAxis).ToQuat() * FQuat(FVector::UpVector, JitterRad);
+						ScaleVec = FVector(EffScale * 1.18f, EffScale * 1.10f, EffScale * 0.72f);
+						SinkM = Kind.SinkM + 4.2 * static_cast<double>(EffScale) * SlopeSin;
+					}
+					else
+					{
+						// Broad, low-profile cliff strata buttresses recessed deeply INTO the cliff face
+						// along -DownhillUnreal so only natural strata ribs protrude cleanly.
+						const float JitterRad = static_cast<float>(FMath::DegreesToRadians(14.0 * JitterUnit));
+						Rot = FRotationMatrix::MakeFromZY(TiltedUp, -DownhillUnreal).ToQuat() * FQuat(FVector::UpVector, JitterRad);
+						if (bIsMegaCliff)
+						{
+							ScaleVec = FVector(EffScale * 1.45f, EffScale * 1.30f, EffScale * 0.52f);
+							SinkM = Kind.SinkM + 18.0 * static_cast<double>(EffScale) * SlopeSin;
+							RecessCm = -DownhillUnreal * (9.5 * static_cast<double>(EffScale) * SlopeSin * 100.0);
+						}
+						else
+						{
+							ScaleVec = FVector(EffScale * 1.15f, EffScale * 1.05f, EffScale * 0.70f);
+							SinkM = Kind.SinkM + 7.5 * static_cast<double>(EffScale) * SlopeSin;
+							RecessCm = -DownhillUnreal * (4.8 * static_cast<double>(EffScale) * SlopeSin * 100.0);
+						}
+					}
+				}
+				else if (Kind.bGeological)
+				{
+					// Embed rocks & outcrops deeply using exact Radius * tan(slope) plus downhill
+					// perimeter and convex-ridge probes so steep alpine cliffs never show floating rocks.
+					const double Slope2M = Terrain.slopeDegAt(Dir, 2.0);
+					const double Slope4M = Terrain.slopeDegAt(Dir, 4.0);
+					const double Slope12M = Terrain.slopeDegAt(Dir, 12.0);
+					const double LocalSlopeDeg = FMath::Max(Slope2M, Slope4M);
+					const double MaxSlopeDeg = FMath::Max(LocalSlopeDeg, Slope12M);
+					if (bHasFoliageWorld && (bIsRockLayer || bIsAridRock || bIsCragLayer) && MaxSlopeDeg > 34.0)
+					{
+						continue;
+					}
+
+					double MeadowExtraSinkM = 0.0;
+					if (bIsCragLayer)
+					{
+						if (bIsAirlessMoon || bIsVolcanicWorld)
+						{
+							// Angular impact blocks and jagged volcanic crags keep crisp boulder proportions.
+							ScaleVec = FVector(EffScale * 1.08f, EffScale * 1.05f, EffScale * 0.90f);
+						}
+						else
+						{
+							// Grounded chunky alpine outcrops (avoid thin flat pancakes that overhang steep slopes).
+							ScaleVec = FVector(EffScale * 1.05f, EffScale * 1.05f, EffScale * 0.88f);
+						}
+					}
+					else if (bIsShoreRock && LocalSlopeDeg < 20.0)
+					{
+						// Rounded wave-worn coastal & river stones/cobbles nestled naturally into gravel and sand.
+						ScaleVec = FVector(EffScale * 1.12f, EffScale * 1.08f, EffScale * 0.72f);
+					}
+					else if (bMeadowStone)
+					{
+						// Subtle low-profile embedded mossy stones nestled into open grassy hills.
+						ScaleVec = FVector(EffScale * 1.12f, EffScale * 1.06f, EffScale * 0.62f);
+						MeadowExtraSinkM = 0.12 * static_cast<double>(EffScale);
+					}
+
+					const double FallbackFootRadiusM = bIsCragLayer ? 1.70 : bIsShoreRock ? 1.05 : 1.35;
+					const double FallbackHeightM = bIsCragLayer ? 1.45 : bIsShoreRock ? 0.90 : 1.10;
+					const double RawRadiusM = (Stream.KindMeshRadiusM.IsValidIndex(KindIndex) && Stream.KindMeshRadiusM[KindIndex].IsValidIndex(Mesh))
+						? static_cast<double>(Stream.KindMeshRadiusM[KindIndex][Mesh])
+						: FallbackFootRadiusM;
+					const double RawHeightM = (Stream.KindMeshHeightM.IsValidIndex(KindIndex) && Stream.KindMeshHeightM[KindIndex].IsValidIndex(Mesh))
+						? static_cast<double>(Stream.KindMeshHeightM[KindIndex][Mesh])
+						: FallbackHeightM;
+					const double BoulderRadiusM = RawRadiusM * static_cast<double>(FMath::Max(ScaleVec.X, ScaleVec.Y));
+					const double BoulderHeightM = RawHeightM * static_cast<double>(ScaleVec.Z);
+
+					const planet::Vec3d Pole = FMath::Abs(Dir.z) < 0.99 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
+					const planet::Vec3d TanE = planet::normalized(planet::cross(Pole, Dir));
+					const planet::Vec3d TanN = planet::cross(Dir, TanE);
+					const double StepArc = 4.0 / Radius;
+					const double dE = (Terrain.heightAt(planet::normalized(Dir + TanE * StepArc))
+						- Terrain.heightAt(planet::normalized(Dir - TanE * StepArc))) / 8.0;
+					const double dN = (Terrain.heightAt(planet::normalized(Dir + TanN * StepArc))
+						- Terrain.heightAt(planet::normalized(Dir - TanN * StepArc))) / 8.0;
+					const planet::Vec3d DownhillPlanet = -TanE * dE - TanN * dN;
+					const double GradLen = planet::length(DownhillPlanet);
+					const planet::Vec3d DownhillDir = GradLen > 1.0e-4 ? (DownhillPlanet * (1.0 / GradLen)) : TanE;
+					const FVector DownhillUnreal = PlanetUnreal::Direction(DownhillDir);
+					const FVector SurfNormal = PlanetUnreal::Direction(planet::normalized(Dir + DownhillPlanet));
+
+					// Exact downhill tangent drop (Radius * tan(slope)) + direct perimeter height probe
+					// so convex cliff lips & steep alpine shoulders NEVER leave an air gap below a rock!
+					const double SlopeRad = FMath::DegreesToRadians(FMath::Clamp(LocalSlopeDeg, 0.0, 70.0));
+					const double SlopeTan = FMath::Tan(SlopeRad);
+					const double TangentDropM = BoulderRadiusM * SlopeTan;
+					const double ProbeArc = FMath::Max(BoulderRadiusM, 1.0) / Radius;
+					const double HDown = Terrain.heightAt(planet::normalized(Dir + DownhillDir * ProbeArc));
+					const planet::Vec3d CrossDir = planet::normalized(planet::cross(Dir, DownhillDir));
+					const double HSideA = Terrain.heightAt(planet::normalized(Dir + CrossDir * ProbeArc));
+					const double HSideB = Terrain.heightAt(planet::normalized(Dir - CrossDir * ProbeArc));
+					const double MinFootHeightM = FMath::Min3(HDown, HSideA, HSideB);
+					const double DirectDropM = FMath::Max(0.0, HeightM - MinFootHeightM);
+					const double RequiredSlopeDropM = FMath::Max(TangentDropM, DirectDropM);
+
+					double BaseSinkM = 0.0;
+					if (bIsShoreRock)
+					{
+						// Deeper embedment on ocean coasts (0.24 * EffScale) vs freshwater river/lake shoals
+						// (0.20 * EffScale) so coastal boulders and riverbed cobbles sit solidly planted.
+						const bool bFreshShoreRock = LocalSample.waterHeightM > 0.5;
+						BaseSinkM = (bFreshShoreRock ? 0.20 : 0.24) * static_cast<double>(EffScale);
+					}
+					else
+					{
+						BaseSinkM = Kind.SinkM * FMath::Max(0.85, static_cast<double>(EffScale) * 0.75);
+					}
+					SinkM = BaseSinkM + RequiredSlopeDropM + MeadowExtraSinkM;
+
+					if ((bIsRockLayer || bIsShoreRock || bIsAridRock || bIsCragLayer) && MaxSlopeDeg > 28.0)
+					{
+						// Extra embedment and uphill recess into steep >28 deg slopes so rocks sit securely below the downhill tangent.
+						const double SteepBlend = planet::smoothstep(28.0, 36.0, MaxSlopeDeg);
+						SinkM += TangentDropM * 0.25 * SteepBlend;
+						RecessCm = -DownhillUnreal * (BoulderRadiusM * 0.22 * SteepBlend * 100.0);
+					}
+					if (bIsCragLayer)
+					{
+						// Distant crags (visible out to 750..1050 m) sit over coarser terrain LOD triangles:
+						// absorb convex ridge chord undershoot so distant alpine crags never appear to hover!
+						const double RidgeArc = 8.0 / Radius;
+						const double HAvg8M = 0.25 * (
+							Terrain.heightAt(planet::normalized(Dir + TanE * RidgeArc))
+							+ Terrain.heightAt(planet::normalized(Dir - TanE * RidgeArc))
+							+ Terrain.heightAt(planet::normalized(Dir + TanN * RidgeArc))
+							+ Terrain.heightAt(planet::normalized(Dir - TanN * RidgeArc)));
+						const double ConvexityDropM = FMath::Max(0.0, HeightM - HAvg8M);
+						SinkM += ConvexityDropM;
+					}
+					if (bHasFoliageWorld && (bIsRockLayer || bIsAridRock || bIsCragLayer) && SinkM >= BoulderHeightM * 0.82)
+					{
+						// Skip loose rocks on sharp convex cliff lips where grounding requires burying >82% of the mesh.
+						continue;
+					}
+
+					const float TiltAlpha = bIsCragLayer ? 0.42f : 0.32f;
+					const FVector TiltedUp = FMath::Lerp(Up, SurfNormal, TiltAlpha).GetSafeNormal();
+					Rot = UprightRotation(TiltedUp, Item.yawRad);
+				}
+				const FVector Location = PlanetUnreal::Position(Item.position - OriginM) - (bRosette ? RootUp : Up) * (SinkM * 100.0) + RecessCm;
+				const double Moisture = Terrain.climateAt(Dir, HeightM).moisture;
+				const double DrynessVal = FMath::Max(1.0 - planet::smoothstep(0.2, 0.6, Moisture), CoastalDryBoost);
+				Out.Transforms[Mesh].Add(FTransform(Rot, Location, ScaleVec));
+				const float Age = static_cast<float>(planet::hashToUnit(planet::mix64(ItemHash ^ 0xDABE69AF41ull)));
+				if (Kind.bCliffFormation && Stream.bStrataCliffs)
+				{
+					// Terrain contact plane in metres relative to the recessed
+					// mesh origin. Retain the full grade before any artistic tilt.
+					const double Offset = CliffPlaneN.Dot(RecessCm*.01 - Up*SinkM);
+					Out.Soil[Mesh].Add(FVector4f(FVector3f(CliffPlaneN),static_cast<float>(Offset)));
+				}
+				else
+				{
+					Out.Soil[Mesh].Add(FVector4f(static_cast<float>(DrynessVal), static_cast<float>(Growth.shade),
+						static_cast<float>(Growth.phase), static_cast<float>(.52 * Age + .48 * Growth.senescence)));
+				}
+				if (bIsFlower && FlowerDrift > 0.35)
+				{
+					// Add a tight same-species companion bloom in peak sunlit open-meadow drifts
+					// so wildflowers form rich natural patches blooming above the grass canopy.
+					const uint64 CompHash = planet::mix64(ItemHash ^ 0xA0761D6478BD642Full);
+					const double CompAngle = planet::hashToUnit(CompHash) * 2.0 * planet::kPi;
+					const double CompDistM = 0.55 + 0.60 * planet::hashToUnit(planet::mix64(CompHash));
+					const planet::Vec3d CompPole = FMath::Abs(Dir.z) < 0.99 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
+					const planet::Vec3d CompTanE = planet::normalized(planet::cross(CompPole, Dir));
+					const planet::Vec3d CompTanN = planet::cross(Dir, CompTanE);
+					const planet::Vec3d CompDir = planet::normalized(Dir
+						+ (CompTanE * FMath::Cos(CompAngle) + CompTanN * FMath::Sin(CompAngle)) * (CompDistM / Radius));
+					const planet::TerrainSample CompSample = Terrain.sampleAt(CompDir);
+					if (planet::heightAboveWaterM(CompSample) >= 0.9 && Terrain.slopeDegAt(CompDir, 4.0) <= 24.0)
+					{
+						const FVector CompUp = PlanetUnreal::Direction(CompDir);
+						const planet::Vec3d CompPosM = CompDir * (Radius + CompSample.heightM);
+						const FVector CompLoc = PlanetUnreal::Position(CompPosM - OriginM) - CompUp * (SinkM * 100.0);
+						const float CompYaw = Item.yawRad + 2.1f;
+						const FQuat CompRot = UprightRotation(CompUp, CompYaw);
+						const double CompScaleFactor = 0.82 + 0.24 * planet::hashToUnit(planet::mix64(CompHash ^ 0xE7037ED1A0B428DBull));
+						Out.Transforms[Mesh].Add(FTransform(CompRot, CompLoc, ScaleVec * CompScaleFactor));
+						Out.Soil[Mesh].Add(FVector4f(static_cast<float>(DrynessVal),0.f,0.f,Age));
+					}
+				}
+			}
+		});
+	}
+}
+
+APlanetActor::APlanetActor()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Root->SetMobility(EComponentMobility::Movable);
+	SetRootComponent(Root);
+}
+
+bool APlanetActor::HasActiveStreamWork() const
+{
+	if (bHasCamera || !ShownChunks.IsEmpty() || !ReadyChunks.IsEmpty()
+		|| !WantedChunks.IsEmpty() || !PendingChunks.IsEmpty() || !ChunkLaunchQueue.IsEmpty())
+	{
+		return true;
+	}
+	for (const FLayer& Layer : Layers)
+	{
+		if (!Layer.Cells.IsEmpty() || !Layer.Wanted.IsEmpty() || !Layer.Pending.IsEmpty() || !Layer.LaunchQueue.IsEmpty())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void APlanetActor::CommitUpdatedTerrainModel(const TSharedPtr<planet::TerrainModel, ESPMode::ThreadSafe>& UpdatedModel)
+{
+	ResetFieldPages();
+	Model = UpdatedModel;
+	if (Stream.IsValid())
+	{
+		TSharedPtr<FPlanetStream, ESPMode::ThreadSafe> UpdatedStream = MakeShared<FPlanetStream, ESPMode::ThreadSafe>();
+		UpdatedStream->Model = UpdatedModel;
+		UpdatedStream->BiomeRegistry = Stream->BiomeRegistry;
+		UpdatedStream->Archetype = Stream->Archetype;
+		UpdatedStream->bBuildWater = Stream->bBuildWater;
+		UpdatedStream->bFieldSurface = Stream->bFieldSurface;
+		UpdatedStream->Grove = Stream->Grove;
+		UpdatedStream->bIslandCanopy = Stream->bIslandCanopy;
+		UpdatedStream->bStrataCliffs = Stream->bStrataCliffs;
+		UpdatedStream->bCones = Stream->bCones;
+		UpdatedStream->TreeKind = Stream->TreeKind;
+		UpdatedStream->TreeWeight = Stream->TreeWeight;
+		UpdatedStream->TreeAssets = Stream->TreeAssets;
+		UpdatedStream->Stones = Stream->Stones;
+		UpdatedStream->Straw = Stream->Straw;
+		UpdatedStream->BiomeTreeMeshes = Stream->BiomeTreeMeshes;
+		UpdatedStream->BiomeTreeWeights = Stream->BiomeTreeWeights;
+		UpdatedStream->Kinds = Stream->Kinds;
+		UpdatedStream->KindMeshes = Stream->KindMeshes;
+		UpdatedStream->KindWeights = Stream->KindWeights;
+		UpdatedStream->KindMeshRadiusM = Stream->KindMeshRadiusM;
+		UpdatedStream->KindMeshHeightM = Stream->KindMeshHeightM;
+		UpdatedStream->BiomeKindMeshes = Stream->BiomeKindMeshes;
+		UpdatedStream->BiomeKindWeights = Stream->BiomeKindWeights;
+		UpdatedStream->MegascansCoverMeshIndices = Stream->MegascansCoverMeshIndices;
+		UpdatedStream->GroundHuggingMeshIndices = Stream->GroundHuggingMeshIndices;
+		Stream = MoveTemp(UpdatedStream);
+	}
+
+	for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ShownChunks)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->DestroyComponent();
+		}
+	}
+	ShownChunks.Reset();
+	for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ReadyChunks)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->DestroyComponent();
+		}
+	}
+	ReadyChunks.Reset();
+	for (TObjectPtr<UProceduralMeshComponent>& Retired : PendingDestroyChunks)
+	{
+		if (Retired)
+		{
+			Retired->DestroyComponent();
+		}
+	}
+	PendingDestroyChunks.Reset();
+	PatchExchanges.clear();
+	ExchangesLeft = 0;
+	WantedChunks.Reset();
+	PendingChunks.Reset();
+	ChunkLaunchQueue.Reset();
+
+	CellRetirements.reset();
+	bDirtyMeadow = true;
+	CellLaunches.reset();
+	for (FLayer& Layer : Layers)
+	{
+		for (TPair<uint64, TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>>& CellPair : Layer.Cells)
+		{
+			for (UHierarchicalInstancedStaticMeshComponent* Comp : CellPair.Value)
+			{
+				if (Comp)
+				{
+					Comp->DestroyComponent();
+				}
+			}
+		}
+		Layer.Cells.Reset();
+		Layer.CellInstances.Reset();
+		Layer.Wanted.Reset();
+		Layer.PreviousWanted.Reset();
+		Layer.Pending.Reset();
+		Layer.LaunchQueue.Reset();
+	}
+	for (FClearing& Clearing : Clearings)
+	{
+		Clearing.Hidden.Reset();
+	}
+	TreeCount = 0;
+	CoverCount = 0;
+	bHasCamera = false;
+	bVistaTerrainHintDirty = true;
+	bVistaLayerHintDirty = true;
+	bUpToDate = false;
+}
+
+double APlanetActor::AddSite(const planet::Vec3d& GroundDir, const double RadiusM, const double BlendM,
+	const double PitOuterHalfM, const double PitInnerHalfM, const double PitDepthM)
+{
+	if (!Model.IsValid())
+	{
+		return 0.0;
+	}
+
+	// Fast startup path (before the planet has streamed any chunks or scatter tasks): mutate in-place.
+	if (!HasActiveStreamWork())
+	{
+		return const_cast<planet::TerrainModel&>(*Model).addSite(
+			GroundDir, RadiusM, BlendM, PitOuterHalfM, PitInnerHalfM, PitDepthM).heightM;
+	}
+
+	// Thread-safe runtime site flattening: clone TerrainModel & FPlanetStream so any in-flight worker tasks
+	// finish safely against their immutable snapshot, then invalidate cached chunks & cover cells for rebuild.
+	TSharedPtr<planet::TerrainModel, ESPMode::ThreadSafe> UpdatedModel =
+		MakeShared<planet::TerrainModel, ESPMode::ThreadSafe>(*Model);
+	const double SiteHeightM = UpdatedModel->addSite(
+		GroundDir, RadiusM, BlendM, PitOuterHalfM, PitInnerHalfM, PitDepthM).heightM;
+	CommitUpdatedTerrainModel(UpdatedModel);
+	return SiteHeightM;
+}
+
+double APlanetActor::AddMicroGradedSite(const planet::Vec3d& SiteDir, const planet::Vec3d& SiteNorth,
+	const double OuterBoundRadiusM, const TArray<planet::TerrainModel::SitePadPatch>& Patches)
+{
+	if (!Model.IsValid())
+	{
+		return 0.0;
+	}
+
+	std::vector<planet::TerrainModel::SitePadPatch> StdPatches;
+	StdPatches.reserve(static_cast<size_t>(Patches.Num()));
+	for (const planet::TerrainModel::SitePadPatch& Patch : Patches)
+	{
+		StdPatches.push_back(Patch);
+	}
+
+	if (!HasActiveStreamWork())
+	{
+		return const_cast<planet::TerrainModel&>(*Model).addMicroGradedSite(
+			SiteDir, SiteNorth, OuterBoundRadiusM, StdPatches).heightM;
+	}
+
+	TSharedPtr<planet::TerrainModel, ESPMode::ThreadSafe> UpdatedModel =
+		MakeShared<planet::TerrainModel, ESPMode::ThreadSafe>(*Model);
+	const double SiteHeightM = UpdatedModel->addMicroGradedSite(
+		SiteDir, SiteNorth, OuterBoundRadiusM, StdPatches).heightM;
+	CommitUpdatedTerrainModel(UpdatedModel);
+	return SiteHeightM;
+}
+
+double APlanetActor::AddTerracedCitySite(const planet::Vec3d& SiteDir, const planet::Vec3d& SiteNorth,
+	const planet::TerrainModel::SiteTerraceField& Field,
+	const TArray<planet::TerrainModel::SitePadPatch>& PadPatches)
+{
+	if (!Model.IsValid())
+	{
+		return 0.0;
+	}
+
+	std::vector<planet::TerrainModel::SitePadPatch> StdPatches;
+	StdPatches.reserve(static_cast<size_t>(PadPatches.Num()));
+	for (const planet::TerrainModel::SitePadPatch& Patch : PadPatches)
+	{
+		StdPatches.push_back(Patch);
+	}
+
+	if (!HasActiveStreamWork())
+	{
+		return const_cast<planet::TerrainModel&>(*Model).addTerracedCitySite(
+			SiteDir, SiteNorth, Field, StdPatches).heightM;
+	}
+
+	TSharedPtr<planet::TerrainModel, ESPMode::ThreadSafe> UpdatedModel =
+		MakeShared<planet::TerrainModel, ESPMode::ThreadSafe>(*Model);
+	const double SiteHeightM = UpdatedModel->addTerracedCitySite(
+		SiteDir, SiteNorth, Field, StdPatches).heightM;
+	CommitUpdatedTerrainModel(UpdatedModel);
+	return SiteHeightM;
+}
+
+planet::Vec3d APlanetActor::ToPlanetM(const FVector& WorldCm) const
+{
+	return PlanetUnreal::ToPlanetPosition(WorldCm - GetActorLocation());
+}
+
+FString APlanetActor::DescribeLocalCover(const FVector& LensCm, const double RangeM) const
+{
+	if (!Stream || !Model)
+	{
+		return TEXT("inactive");
+	}
+	const planet::Vec3d Dir = planet::normalized(ToPlanetM(LensCm));
+	const planet::TerrainSample At = Model->sampleAt(Dir);
+	const planet::Climate Region = Model->climateAt(Dir, At.heightM);
+	const double Slope = Model->slopeDegAt(Dir);
+	const double Forest = planet::forestCoverAt(*Model, Dir, At, Slope);
+	const FVector GroundCm = GetActorLocation() + PlanetUnreal::Position(Dir * (Model->radiusM() + At.heightM));
+	FString Summary = FString::Printf(TEXT("agl=%.2f site=%.3f slope=%.1f temp=%.1f wet=%.2f forest=%.2f"),
+		planet::length(ToPlanetM(LensCm)) - Model->radiusM() - At.heightM, Model->siteAt(Dir), Slope,
+		Region.temperatureC, Region.moisture, Forest);
+	if (BiomeRegistry)
+	{
+		const auto Biome = BiomeRegistry->resolveAt(*Model, Dir, At, Slope);
+		Summary += FString::Printf(TEXT(" %s"), ANSI_TO_TCHAR(planet::BiomeRegistry::biomeIdToString(Biome.primary)));
+	}
+	const double RangeCm = RangeM * 100.;
+	double RenderHeightCm;
+	int32 RenderLevel;
+	VisibleGround(GroundCm, RenderHeightCm, RenderLevel);
+	Summary += FString::Printf(TEXT(" mesh=%.2fcm L%d/%d retiring=%d"), RenderHeightCm, RenderLevel, MaxLevel, CellRetirements.count());
+	const bool bTraceBands = FParse::Param(FCommandLine::Get(), TEXT("TraceFieldCover"));
+	int32 Fans[6] = {};
+	int64 DirectInView = 0;
+	double LastDirectInViewM = 0.;
+	int64 Grouped = SurveyGroups + FieldGroups, GrassRecords = Grouped + FieldRoots, GrassTufts = SurveyTufts + FieldRootCount;
+	double LastTreeM = 0., LastGrassM = FMath::Max(SurveyLastM,FieldEndM);
+	for (int32 Index = 0; Index + 1 < Layers.Num(); ++Index)
+	{
+		const FLayer& Layer = Layers[Index];
+		int32 Count = 0;
+		TSet<UStaticMesh*> Meshes;
+		double Best = RangeCm * RangeCm;
+		FVector Close = FVector::ZeroVector;
+		FString Nearest;
+		double Tip = 0.;
+		const bool bGrassBand = Index > 0 && FCString::Strncmp(Stream->Kinds[Index-1].Name, TEXT("grass_"),6) == 0;
+		for (const auto& Cell : Layer.Cells)
+		{
+			for (UHierarchicalInstancedStaticMeshComponent* Batch : Cell.Value)
+			{
+				if (bTraceBands && Batch && (Index == 0 || bGrassBand))
+				{
+					// Count only meshes actually present inside their component's
+					// draw interval. GPU frustum and occlusion tests come later.
+					const bool bGrouped = bGrassBand && Batch->GetStaticMesh() &&
+						Batch->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Patch_MS_"));
+					const FVector Eye = Batch->GetComponentTransform().InverseTransformPosition(LensCm);
+					for (int32 I = 0; I < Batch->GetInstanceCount(); ++I)
+					{
+						FTransform Transform;
+						if (!Batch->GetInstanceTransform(I,Transform,false) || Transform.GetScale3D().X <= .01) { continue; }
+						const double Cm = FVector::Dist(Transform.GetLocation(),Eye);
+						if (Cm < Batch->InstanceMinDrawDistance ||
+							(Batch->InstanceEndCullDistance > 0 && Cm > Batch->InstanceEndCullDistance)) { continue; }
+						const double Metres = .01 * Cm;
+						if (!Index) { LastTreeM = FMath::Max(LastTreeM,Metres); }
+						else
+						{
+							++GrassRecords;
+							if (GrassLens.IsSet() && !bGrouped && GrassLens->intersects(
+								ToPlanetM(Batch->GetComponentTransform().TransformPosition(Transform.GetLocation())),0.))
+							{
+								++DirectInView;
+								LastDirectInViewM = FMath::Max(LastDirectInViewM,Metres);
+							}
+							if (bGrouped) { ++Grouped; }
+							GrassTufts += bGrouped ? 50 : 1;
+							LastGrassM = FMath::Max(LastGrassM,Metres);
+							++Fans[Metres < 80. ? 0 : Metres < 160. ? 1 : Metres < 320. ? 2 :
+								Metres < 480. ? 3 : Metres < 640. ? 4 : 5];
+						}
+					}
+				}
+				if (!Batch || !Batch->Bounds.GetBox().ExpandBy(RangeCm).IsInside(GroundCm))
+				{
+					continue;
+				}
+				const FVector Local = Batch->GetComponentTransform().InverseTransformPosition(GroundCm);
+				for (int32 I = 0; I < Batch->GetInstanceCount(); ++I)
+				{
+					FTransform T;
+					if (Batch->GetInstanceTransform(I, T, false) && T.GetScale3D().X > 0.01
+						&& FVector::DistSquared(T.GetLocation(), Local) <= RangeCm * RangeCm)
+					{
+						++Count;
+						Meshes.Add(Batch->GetStaticMesh());
+						const double Sq = FVector::DistSquared(T.GetLocation(), Local);
+						if (Sq < Best && Index == 1 && Batch->GetStaticMesh())
+						{
+							Best = Sq;
+							const FTransform InWorld = T * Batch->GetComponentTransform();
+							Close = InWorld.GetLocation();
+							Nearest = Batch->GetStaticMesh()->GetName();
+							const FBox Box = Batch->GetStaticMesh()->GetBoundingBox();
+							Tip = FVector::DotProduct(InWorld.TransformVector(FVector::UpVector * Box.Max.Z), UpAt(Close));
+						}
+					}
+				}
+			}
+		}
+		if (Count || Index < 4)
+		{
+			const TCHAR* Name = Index ? Stream->Kinds[Index - 1].Name : TEXT("tree");
+			Summary += FString::Printf(TEXT(" %s=%d/%d"), Name, Count, Meshes.Num());
+			if (!Nearest.IsEmpty())
+			{
+				double Drawn;
+				int32 Depth;
+				VisibleGround(Close, Drawn, Depth);
+				Summary += FString::Printf(TEXT("(%s %.0fcm root=%.2fcm tip=%.2fcm L%d)"), *Nearest,
+					FMath::Sqrt(Best), -Drawn, Tip-Drawn, Depth);
+			}
+		}
+	}
+	if (bTraceBands)
+	{
+		Summary += FString::Printf(TEXT(" records=%lld grouped=%lld clumps=%lld"),GrassRecords,Grouped,GrassTufts);
+		if (GrassLens.IsSet())
+		{
+			Summary += FString::Printf(TEXT(" directInFrame=%lld directLast=%.2fm groupedTufts=%lld"),DirectInView,LastDirectInViewM,SurveyTufts + FieldRootCount - FieldRoots);
+		}
+		if (FieldMode) { Summary += FString::Printf(TEXT(" fieldMode=%d cards=%d roots=%d"),FieldMode,FieldCards,FieldRoots); }
+		Summary += FString::Printf(TEXT(" field=%.1fm treeline=%.1fm grass80/160/320/480/640/more=%d/%d/%d/%d/%d/%d"),
+			LastGrassM, LastTreeM, Fans[0], Fans[1], Fans[2], Fans[3], Fans[4], Fans[5]);
+	}
+	return Summary;
+}
+
+planet::WeatherClimate APlanetActor::Climate() const
+{
+	planet::WeatherClimate Region;
+	const FPlanetAtmoConfig& Air = VisualConfig.Atmo;
+	Region.radiusM = Model ? Model->radiusM() : 0.;
+	Region.seed = Model ? Model->params().seed : 0u;
+	Region.coverage = Air.bHasClouds ? Air.CloudCoverage : 0.;
+	Region.atmosphereTopM = Air.bHasAtmosphere ? Air.AtmoHeightKm * 1000. : 0.;
+	Region.density = Air.bHasAtmosphere ? FMath::Max(.1f, Air.CloudDensity) : 0.;
+	Region.cloudFloorM = FMath::Clamp(Air.CloudAltKm * .55, 2.5, 6.) * 1000. - 650.;
+	const auto Type = VisualConfig.Archetype;
+	Region.waterCycle = Air.bHasClouds && (Type == EPlanetArchetype::Earthlike || Type == EPlanetArchetype::Alpine
+		|| Type == EPlanetArchetype::Ocean || Type == EPlanetArchetype::IceMoon);
+	static const planet::WeatherPattern Pattern = []()
+	{
+		FString Name;
+		FParse::Value(FCommandLine::Get(), TEXT("WeatherQA="), Name);
+		if (Name.Equals(TEXT("clear"), ESearchCase::IgnoreCase)) return planet::WeatherPattern::Clear;
+		if (Name.Equals(TEXT("rain"), ESearchCase::IgnoreCase)) return planet::WeatherPattern::Rain;
+		if (Name.Equals(TEXT("snow"), ESearchCase::IgnoreCase)) return planet::WeatherPattern::Snow;
+		return planet::WeatherPattern::Natural;
+	}();
+	Region.pattern = Pattern;
+	if (Type == EPlanetArchetype::Earthlike && Region.seed == 42u && FMath::Abs(Region.radiusM-640000.) < 1.)
+	{
+		static const bool bPlanetWide = FParse::Param(FCommandLine::Get(), TEXT("WeatherEverywhere"));
+		if (!bPlanetWide) { Region.showerCentre = planet::kArdenValley; }
+		Region.lowCentre = planet::kArdenLow;
+	}
+	switch (VisualConfig.Archetype)
+	{
+	case EPlanetArchetype::Volcanic: Region.speedMps = 21.; break;
+	case EPlanetArchetype::Desert: Region.speedMps = 18.; break;
+	case EPlanetArchetype::Alpine: Region.speedMps = 15.; break;
+	case EPlanetArchetype::Ocean: Region.speedMps = 22.; break;
+	case EPlanetArchetype::Toxic: Region.speedMps = -23.; break;
+	case EPlanetArchetype::IceMoon: Region.speedMps = 10.; break;
+	default: break;
+	}
+	return Region;
+}
+
+planet::Weather APlanetActor::WeatherAt(const FVector& WorldCm) const
+{
+	const UWorld* World = GetWorld();
+	const auto Region = Climate();
+	const auto P = ToPlanetM(WorldCm);
+	auto Air = planet::weatherAt(Region, P, World ? World->GetTimeSeconds() : 0.);
+	if (Air.shower > 0. && Model)
+	{
+		const auto Local = Model->climateAt(planet::normalized(P), planet::length(P) - Region.radiusM);
+		Air.snowFraction = planet::snowFraction(Local.temperatureC, Region.pattern);
+	}
+	return Air;
+}
+
+FVector APlanetActor::WindMpsAt(const FVector& WorldCm) const
+{
+	return PlanetUnreal::Direction(WeatherAt(WorldCm).windMps);
+}
+
+FVector APlanetActor::FromPlanetM(const planet::Vec3d& PlanetM) const
+{
+	return GetActorLocation() + PlanetUnreal::Position(PlanetM);
+}
+
+double APlanetActor::HeightAboveGroundM(const FVector& WorldCm) const
+{
+	const planet::Vec3d At = ToPlanetM(WorldCm);
+	const double SurfaceH = Model->heightAt(planet::normalized(At));
+	const double FloorH = (VisualConfig.bHasWater && !bBare) ? FMath::Max(SurfaceH, 0.0) : SurfaceH;
+	return planet::length(At) - Model->radiusM() - FloorH;
+}
+
+FVector APlanetActor::GroundUnder(const FVector& WorldCm) const
+{
+	const planet::Vec3d Dir = planet::normalized(ToPlanetM(WorldCm));
+	// (Worlds with an ocean stop at sea level; dry worlds' basins and craters go as deep as they go.)
+	const double High = Model->heightAt(Dir);
+	const double FloorH = (VisualConfig.bHasWater && !bBare) ? FMath::Max(High, 0.0) : High;
+	return FromPlanetM(Dir * (Model->radiusM() + FloorH));
+}
+
+const UMaterialInterface* APlanetActor::VisibleSurfaceMaterial(const FVector& Eye) const
+{
+	const UMaterialInterface* Found=nullptr;
+	FVector Point;
+	int32 Level=INDEX_NONE;
+	const FVector Up=UpAt(Eye);
+	// Aim the diagnostic ray at the actual surface. A fixed 600 m probe
+	// could never identify a high flight's terrain material. Keep a short
+	// segment around the radial sample even when the observer is in orbit.
+	if (!Model || ShownChunks.IsEmpty()) { return nullptr; }
+	const planet::Vec3d At=ToPlanetM(Eye);
+	const double Radius=planet::length(At);
+	if (Radius<1.) { return nullptr; }
+	const double GroundRadius=Model->radiusM()+Model->heightAt(planet::normalized(At));
+	const FVector Target=Eye-Up*((Radius-GroundRadius)*100.);
+	const double PadCm=100.*FMath::Clamp(.002*FMath::Abs(Radius-GroundRadius),600.,5000.);
+	TraceDrawnSection(Target+Up*PadCm,Target-Up*PadCm,Point,Level,0,&Found);
+	return Found;
+}
+
+bool APlanetActor::VisibleGround(const FVector& AboveCm, double& OutHeightCm, int32& OutLevel) const
+{
+	// Physics may still have a parent tile, or no collider for a newly
+	// promoted tile. Test the mesh section referenced by the renderer.
+	OutHeightCm = 0.;
+	OutLevel = INDEX_NONE;
+	const FVector UpAxis = UpAt(AboveCm);
+	constexpr double ProbeCm = 1250.;
+	FVector Contact;
+	if (!TraceDrawnGround(AboveCm + ProbeCm*UpAxis, AboveCm - ProbeCm*UpAxis, Contact, OutLevel)) { return false; }
+	OutHeightCm = FVector::DotProduct(Contact-AboveCm, UpAxis);
+	return true;
+}
+
+bool APlanetActor::TraceDrawnGround(const FVector& FromCm, const FVector& ToCm, FVector& PointCm, int32& OutLevel) const
+{
+	return TraceDrawnSection(FromCm, ToCm, PointCm, OutLevel, 0);
+}
+
+bool APlanetActor::TraceDrawnWater(const FVector& FromCm, const FVector& ToCm, FVector& PointCm, int32& OutLevel) const
+{
+	return TraceDrawnSection(FromCm, ToCm, PointCm, OutLevel, 1);
+}
+
+bool APlanetActor::TraceDrawnSection(const FVector& FromCm, const FVector& ToCm, FVector& PointCm, int32& OutLevel,
+	const int32 SectionIndex, const UMaterialInterface** HitMaterial) const
+{
+	OutLevel = INDEX_NONE;
+	const FVector Delta = ToCm-FromCm;
+	double Nearest = Delta.SizeSquared();
+	if (Nearest < UE_SMALL_NUMBER || Delta.ContainsNaN()) { return false; }
+	const FBox Span = FBox(FromCm.ComponentMin(ToCm), FromCm.ComponentMax(ToCm)).ExpandBy(.25);
+	for (const auto& Entry : ShownChunks)
+	{
+		UProceduralMeshComponent* Tile = Entry.Value.Get();
+		if (!Tile || !Tile->IsVisible() || !Tile->Bounds.GetBox().Intersect(Span)) { continue; }
+		if (Tile->GetNumSections() <= SectionIndex) { continue; }
+		const FProcMeshSection* Section = Tile->GetProcMeshSection(SectionIndex);
+		if (!Section || !Section->bSectionVisible) { continue; }
+		const auto& Vertices = Section->ProcVertexBuffer;
+		const auto& Indices = Section->ProcIndexBuffer;
+		const FTransform& ToWorld = Tile->GetComponentTransform();
+		const FVector Start = ToWorld.InverseTransformPosition(FromCm);
+		const FVector End = ToWorld.InverseTransformPosition(ToCm);
+		if (!FMath::LineBoxIntersection(Section->SectionLocalBox.ExpandBy(.25), Start, End, End - Start)) { continue; }
+		for (int32 Index = 2; Index < Indices.Num(); Index += 3)
+		{
+			FVector Point, Normal;
+			if (FMath::SegmentTriangleIntersection(Start, End, Vertices[Indices[Index - 2]].Position,
+				Vertices[Indices[Index - 1]].Position, Vertices[Indices[Index]].Position, Point, Normal))
+			{
+				const FVector At = ToWorld.TransformPosition(Point);
+				const double Distance2 = FVector::DistSquared(At, FromCm);
+				if (Distance2 <= Nearest)
+				{
+					PointCm = At;
+					Nearest = Distance2;
+					if (HitMaterial) { *HitMaterial=Tile->GetMaterial(SectionIndex); }
+					OutLevel = static_cast<int32>(planet::unpackNodeId(Entry.Key).level);
+				}
+			}
+		}
+	}
+	return OutLevel != INDEX_NONE;
+}
+
+void APlanetActor::ResetRuntimeState()
+{
+	ClearGrassSurvey();
+	ResetFieldPages();
+	FieldMode = 0;
+	bFieldFailed = false;
+	MeadowLive = nullptr;
+	MeadowLiveLevel = INDEX_NONE;
+	bDirtyMeadow = true;
+	for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ShownChunks)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->DestroyComponent();
+		}
+	}
+	ShownChunks.Reset();
+	for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ReadyChunks)
+	{
+		if (Pair.Value)
+		{
+			Pair.Value->DestroyComponent();
+		}
+	}
+	ReadyChunks.Reset();
+	for (TObjectPtr<UProceduralMeshComponent>& Retired : PendingDestroyChunks)
+	{
+		if (Retired)
+		{
+			Retired->DestroyComponent();
+		}
+	}
+	PendingDestroyChunks.Reset();
+	PatchExchanges.clear();
+	ExchangesLeft = 0;
+	WantedChunks.Reset();
+	PendingChunks.Reset();
+	ChunkLaunchQueue.Reset();
+
+	CellRetirements.reset();
+	CellLaunches.reset();
+	for (FLayer& Layer : Layers)
+	{
+		for (TPair<uint64, TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>>& CellPair : Layer.Cells)
+		{
+			for (UHierarchicalInstancedStaticMeshComponent* Comp : CellPair.Value)
+			{
+				if (Comp)
+				{
+					Comp->DestroyComponent();
+				}
+			}
+		}
+		Layer.Cells.Reset();
+		Layer.CellInstances.Reset();
+		Layer.Wanted.Reset();
+		Layer.PreviousWanted.Reset();
+		Layer.Pending.Reset();
+		Layer.LaunchQueue.Reset();
+	}
+	Layers.Reset();
+
+	for (UHierarchicalInstancedStaticMeshComponent* Comp : WarmUpComponents)
+	{
+		if (Comp)
+		{
+			Comp->DestroyComponent();
+		}
+	}
+	WarmUpComponents.Reset();
+	Clearings.Reset();
+	ClearingById.Reset();
+	ClearingGrid.Reset();
+	LargeClearings.Reset();
+	TreeMeshes.Reset();
+	CoverMeshes.Reset();
+	Understory.Reset();
+	LastBreezeTime = -1.;
+	SeaDynamicMaterial = nullptr;
+	OrbitSeaMaterial = nullptr;
+	SeaSampleTime = -1.;
+	LastSeaOrbitBlend = -1.0f;
+	bUseOrbitSea = false;
+	RockTintMaterial = nullptr;
+	CliffMaterial = nullptr;
+	BiomeSurfaceTextures.Reset();
+	DefaultGrain = {};
+	LooseGrain = {};
+	SurfaceScanMaps.Reset();
+	BiomeRockMaterials.Reset();
+	BiomeCliffMaterials.Reset();
+	bVistaFrustumActive = false;
+	bVistaFastUpload = false;
+	bVistaTerrainHintDirty = false;
+	bVistaLayerHintDirty = false;
+	bHasCamera = false;
+	bUpToDate = false;
+	TreeCount = 0;
+	CoverCount = 0;
+	WorstMs = FVector::ZeroVector;
+}
+
+void APlanetActor::Configure(const double RadiusM, const uint32 Seed)
+{
+	Configure(planet::makeEarthlikeParams(RadiusM, Seed));
+}
+
+void APlanetActor::Configure(const planet::TerrainParams& Params)
+{
+	const EPlanetArchetype DerivedArchetype = FPlanetVisualConfig::ArchetypeFromTerrain(Params.terrainKind);
+	FPlanetVisualConfig DerivedVisual = FPlanetVisualConfig::MakeVisualConfig(DerivedArchetype);
+	DerivedVisual.bBare = !Params.living;
+	ApplyConfiguration(Params, DerivedVisual);
+}
+
+void APlanetActor::ConfigurePlanet(const planet::TerrainParams& InTerrain, const FPlanetVisualConfig& InVisual, const FVector& InCenterCm)
+{
+	SetActorLocation(InCenterCm);
+	ApplyConfiguration(InTerrain, InVisual);
+}
+
+bool APlanetActor::AreLidarStampsEnabled()
+{
+	if (FParse::Param(FCommandLine::Get(), TEXT("NoLidarStamps")))
+	{
+		return false;
+	}
+	return CVarLidarStamps.GetValueOnAnyThread() != 0 && planet::isLidarStampsEnabled();
+}
+
+void APlanetActor::SetTier2ErosionModes(const float InWeight, const float InDebugMask)
+{
+	Tier2ErosionWeight = FMath::Clamp(InWeight, 0.0f, 1.0f);
+	Tier2DebugMask = FMath::Clamp(InDebugMask, 0.0f, 1.0f);
+	auto ApplyToChunkMap = [this](TMap<uint64, TObjectPtr<UProceduralMeshComponent>>& ChunkMap)
+	{
+		for (auto& Pair : ChunkMap)
+		{
+			if (UProceduralMeshComponent* Chunk = Pair.Value.Get())
+			{
+				if (UMaterialInstanceDynamic* Ground = Cast<UMaterialInstanceDynamic>(Chunk->GetMaterial(0)))
+				{
+					Ground->SetScalarParameterValue(TEXT("Tier2ErosionWeight"), Tier2ErosionWeight);
+					Ground->SetScalarParameterValue(TEXT("Tier2DebugMask"), Tier2DebugMask);
+				}
+			}
+		}
+	};
+	ApplyToChunkMap(ShownChunks);
+	ApplyToChunkMap(ReadyChunks);
+}
+
+planet::ResolvedBiome APlanetActor::ResolveBiomeAtWorldPos(const FVector& WorldCm) const
+{
+	if (!Model.IsValid() || !BiomeRegistry.IsValid())
+	{
+		return planet::ResolvedBiome{};
+	}
+	const planet::Vec3d Dir = planet::normalized(ToPlanetM(WorldCm));
+	const planet::TerrainSample Sample = Model->sampleAt(Dir);
+	const double SlopeDeg = Model->slopeDegAt(Dir);
+	return BiomeRegistry->resolveAt(*Model, Dir, Sample, SlopeDeg);
+}
+
+planet::ResolvedBiome APlanetActor::ResolveBiomeAtLatLon(const double LatDeg, const double LonDeg) const
+{
+	if (!Model.IsValid() || !BiomeRegistry.IsValid())
+	{
+		return planet::ResolvedBiome{};
+	}
+	return BiomeRegistry->resolveAtLatLon(*Model, LatDeg, LonDeg);
+}
+
+planet::ERuntimeBiomeId APlanetActor::ResolveBiomeForStamp(const FString& StampId) const
+{
+	if (!BiomeRegistry.IsValid() || !Model.IsValid())
+	{
+		return planet::ERuntimeBiomeId::Unknown;
+	}
+	const std::string PlanetId = planet::BiomeRegistry::planetIdForTerrainKind(Model->params().terrainKind);
+	const FTCHARToUTF8 StampUtf8(*StampId);
+	return BiomeRegistry->resolveByLidarStampId(PlanetId, std::string(StampUtf8.Get(), StampUtf8.Length()));
+}
+
+planet::ERuntimeBiomeId APlanetActor::ResolveBiomeForSettlementTarget(const FString& BiomeTarget) const
+{
+	if (!BiomeRegistry.IsValid() || !Model.IsValid())
+	{
+		return planet::ERuntimeBiomeId::Unknown;
+	}
+	const std::string PlanetId = planet::BiomeRegistry::planetIdForTerrainKind(Model->params().terrainKind);
+	const FTCHARToUTF8 TargetUtf8(*BiomeTarget);
+	return BiomeRegistry->resolveBySettlementTarget(PlanetId, std::string(TargetUtf8.Get(), TargetUtf8.Length()));
+}
+
+FString APlanetActor::GetActiveBiomeIdAtWorldPos(const FVector& WorldCm) const
+{
+	const planet::ResolvedBiome Resolved = ResolveBiomeAtWorldPos(WorldCm);
+	return FString(UTF8_TO_TCHAR(planet::BiomeRegistry::biomeIdToString(Resolved.primary)));
+}
+
+std::shared_ptr<const planet::StampBank> APlanetActor::GetStampBankForTerrain(const planet::EPlanetTerrainKind Kind)
+{
+	const TCHAR* Subpath = StampManifestSubpathForTerrain(Kind);
+	if (!Subpath)
+	{
+		return nullptr;
+	}
+	const uint8 Key = static_cast<uint8>(Kind);
+	{
+		FScopeLock Lock(&GStampBankMutex);
+		if (std::shared_ptr<const planet::StampBank>* Cached = GStampBankCache.Find(Key))
+		{
+			return *Cached;
+		}
+	}
+
+	const FString FullPath = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / Subpath);
+	if (!FPaths::FileExists(FullPath))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[stamps] manifest not found: %s (falling back to procedural terrain)"), *FullPath);
+		FScopeLock Lock(&GStampBankMutex);
+		GStampBankCache.Add(Key, nullptr);
+		return nullptr;
+	}
+
+	const double T0 = FPlatformTime::Seconds();
+	std::shared_ptr<planet::StampBank> Loaded = std::make_shared<planet::StampBank>();
+	const FTCHARToUTF8 PathUtf8(*FullPath);
+	const bool bOk = Loaded->loadManifest(std::string(PathUtf8.Get(), PathUtf8.Length()));
+	const double ElapsedMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+
+	std::shared_ptr<const planet::StampBank> Result = bOk ? std::shared_ptr<const planet::StampBank>(Loaded) : nullptr;
+	if (Result)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[stamps] loaded %zu Lidar stamps (%zu dramatic + %zu calm, %.1f MiB mipped) from %s in %.1f ms"),
+			Result->count(), Result->dramaticCount(), Result->calmCount(),
+			static_cast<double>(Result->memoryBytes()) / (1024.0 * 1024.0), *FullPath, ElapsedMs);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[stamps] failed parsing manifest: %s"), *FullPath);
+	}
+
+	FScopeLock Lock(&GStampBankMutex);
+	if (std::shared_ptr<const planet::StampBank>* Existing = GStampBankCache.Find(Key))
+	{
+		return *Existing;
+	}
+	GStampBankCache.Add(Key, Result);
+	return Result;
+}
+
+void APlanetActor::ApplyConfiguration(const planet::TerrainParams& InParams, const FPlanetVisualConfig& InVisual)
+{
+	ResetRuntimeState();
+
+	planet::TerrainParams EffectiveParams = InParams;
+	if (FParse::Param(FCommandLine::Get(), TEXT("ClassicRelief")))
+	{
+		EffectiveParams.regionalRelief = false;
+	}
+	const bool bCliNoStamps = FParse::Param(FCommandLine::Get(), TEXT("NoLidarStamps"));
+	if (bCliNoStamps)
+	{
+		planet::setLidarStampsEnabled(false);
+		EffectiveParams.enableLidarStamps = false;
+	}
+	else
+	{
+		planet::setLidarStampsEnabled(CVarLidarStamps.GetValueOnGameThread() != 0);
+	}
+	if (EffectiveParams.enableLidarStamps && !EffectiveParams.stampBank && AreLidarStampsEnabled())
+	{
+		EffectiveParams.stampBank = GetStampBankForTerrain(EffectiveParams.terrainKind);
+	}
+
+	const double RadiusM = EffectiveParams.radiusM;
+	VisualConfig = InVisual;
+	Tier2ErosionWeight = FParse::Param(FCommandLine::Get(), TEXT("NoLidarErosion")) ? 0.0f : 1.0f;
+	Tier2DebugMask = FParse::Param(FCommandLine::Get(), TEXT("LidarErosionDebug")) ? 1.0f : 0.0f;
+	bBare = InVisual.bBare || !EffectiveParams.living;
+	BareTint = InVisual.BareTint;
+	BareDark = InVisual.BareDark;
+	bHasTrees = ArchetypeHasTrees(InVisual.Archetype);
+
+	// A first visit samples the whole drainage basin before scenery can
+	// be placed. These samples only read the immutable stamps and terrain
+	// parameters. Keep the flood and flow reductions in their stable order.
+	const double SurveyStart = FPlatformTime::Seconds();
+	planet::TerrainModel::SurveyBatches Survey = nullptr;
+	if (!FParse::Param(FCommandLine::Get(),TEXT("SerialDrainage")) && IsInGameThread())
+	{
+		Survey = [](int Count, const std::function<void(int)>& Sample)
+		{
+			ParallelFor(TEXT("SpaceSurveyDrainage"), Count, 1,
+				[&Sample](int32 Batch) { Sample(Batch); }, EParallelForFlags::Unbalanced);
+		};
+	}
+	Model = MakeShared<const planet::TerrainModel, ESPMode::ThreadSafe>(EffectiveParams, Survey);
+	if (EffectiveParams.rivers)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[drainage] %d cells, %d channels, workers=%d %.1fms"),
+			Model->hydrology().cellCount(), Model->hydrology().riverSegmentCount(),
+			int32(Survey!=nullptr), (FPlatformTime::Seconds()-SurveyStart)*1000.);
+	}
+	BiomeRegistry = FPlanetBiomeRuntime::GetBiomeRegistry();
+	const TSharedPtr<const FPlanetMegascansCatalog, ESPMode::ThreadSafe> MegascansCatalog =
+		FPlanetBiomeRuntime::GetMegascansCatalog();
+	const planet::PlanetBiomeSet* ActivePlanetBiomes = BiomeRegistry.IsValid()
+		? BiomeRegistry->findPlanet(EffectiveParams.terrainKind)
+		: nullptr;
+	// The finest patches are about 19 m across (0.6 m between vertices), whatever the planet's size.
+	MaxLevel = planet::levelForEdgeLength(RadiusM, 19.0);
+	Stream = MakeShared<FPlanetStream, ESPMode::ThreadSafe>();
+	Stream->Model = Model;
+	Stream->BiomeRegistry = BiomeRegistry;
+	Stream->Archetype = InVisual.Archetype;
+	Stream->bBuildWater = (InVisual.bHasWater || InVisual.bLavaOcean) && !bBare;
+	constexpr int32 BiomeEnumCount = static_cast<int32>(planet::ERuntimeBiomeId::Count);
+	Stream->BiomeTreeMeshes.SetNum(BiomeEnumCount);
+	Stream->BiomeTreeWeights.SetNum(BiomeEnumCount);
+	Stream->BiomeKindMeshes.SetNum(BiomeEnumCount);
+	Stream->BiomeKindWeights.SetNum(BiomeEnumCount);
+
+	// Only the living, mode-zero graph has the same static inputs as
+	// this material. All patch-specific layers still bind below.
+	const bool bArdenGround = !bBare && InVisual.Archetype == EPlanetArchetype::Earthlike
+		&& InVisual.BiomeMode == 0.f && FParse::Param(FCommandLine::Get(), TEXT("ArdenGround"));
+	TerrainMaterial = nullptr;
+	KarrisYardGround = nullptr;
+	if (bArdenGround)
+	{
+		// Select the live material first. Loading the old flight derivatives
+		// on an older installation would reintroduce the plain middle band.
+		int32 Mode = 0;
+		if (FParse::Value(FCommandLine::Get(), TEXT("ArdenGrassLOD="), Mode)
+			&& Mode >= 1 && Mode <= 4 && !FullFrameGrass() && FieldCover() == EFieldCover::Continuous
+			&& EffectiveParams.living && EffectiveParams.terrainKind == planet::EPlanetTerrainKind::Earthlike && MaxLevel == 16)
+		{
+			const FString Package = TEXT("/Game/Planet/M_PlanetGround_Arden_Sward41");
+			UMaterialInterface* FieldBase = FPackageName::DoesPackageExist(Package)
+				? LoadObject<UMaterialInterface>(nullptr, *(Package + TEXT(".M_PlanetGround_Arden_Sward41"))) : nullptr;
+			UTexture* Detail = nullptr;
+			if (FieldBase && FieldBase->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Detail")), Detail) && Detail)
+			{
+				TerrainMaterial = FieldBase;
+				FieldMode = Mode;
+				Stream->bFieldSurface = true; // projected density and aspect are vertex channels in every mode
+				UE_LOG(LogTemp, Display, TEXT("[field-pages] enabled mode=%d"), Mode);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[field-pages] Sward41 unavailable, using full ground with native scatter"));
+			}
+		}
+	}
+	if (bArdenGround && !TerrainMaterial && FPackageName::DoesPackageExist(TEXT("/Game/Planet/M_PlanetGround_Arden")))
+	{
+		TerrainMaterial = LoadObject<UMaterialInterface>(nullptr,
+			TEXT("/Game/Planet/M_PlanetGround_Arden.M_PlanetGround_Arden"));
+	}
+	if (!TerrainMaterial)
+	{
+		TerrainMaterial = LoadObject<UMaterialInterface>(nullptr, TerrainMaterialPath);
+	}
+	// The derivative is optional and retains the universal Ocean ground and
+	// shore. Its calibration is specific to the 510 km island tree grid.
+	if (!bBare && InVisual.Archetype == EPlanetArchetype::Ocean && InVisual.BiomeMode == 3.f
+		&& EffectiveParams.terrainKind == planet::EPlanetTerrainKind::Ocean && EffectiveParams.living
+		&& FMath::Abs(RadiusM - 510000.) < .01 && OpenFieldDraw()
+		&& !FParse::Param(FCommandLine::Get(),TEXT("PriorTreeReach"))
+		&& FParse::Param(FCommandLine::Get(),TEXT("PelagosCanopy")))
+	{
+		const FString Package = TEXT("/Game/Planet/M_PlanetGround_PelagosCanopy30");
+		FLinearColor Marker;
+		UTexture* Map = nullptr;
+		UMaterialInterface* Tropical = FPackageName::DoesPackageExist(Package)
+			? LoadObject<UMaterialInterface>(nullptr, *(Package + TEXT(".M_PlanetGround_PelagosCanopy30"))) : nullptr;
+		if (Tropical && Tropical->GetVectorParameterValue(FMaterialParameterInfo(TEXT("PelagosCut30")), Marker)
+			&& Marker.R == -30.f && Tropical->GetTextureParameterValue(FMaterialParameterInfo(TEXT("MeadowLive")), Map)
+			&& Map && Tropical->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Detail")), Map) && Map)
+		{
+			TerrainMaterial = Tropical;
+			Stream->bIslandCanopy = true;
+			UE_LOG(LogTemp, Display, TEXT("[island-stand] enabled range=%.1f m"), TreeRangeM(0.));
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[island-stand] Missing compatible material, preserving Ocean ground")); }
+	}
+	// Compile-time climate values come from the same full UE graph. No
+	// per-patch weights, textures, erosion or distance thresholds change.
+	// A different wet-shore calibration keeps the original program.
+	const bool bAllClimates = FParse::Param(FCommandLine::Get(), TEXT("BiomeShaders"));
+	const bool bDesertOnly = InVisual.Archetype == EPlanetArchetype::Desert
+		&& FParse::Param(FCommandLine::Get(), TEXT("KharisGround"));
+	if (TerrainMaterial && !bArdenGround && (bAllClimates || bDesertOnly))
+	{
+		struct FClimate
+		{
+			EPlanetArchetype Kind;
+			float Mode;
+			bool bBareGround;
+			bool bDry;
+			const TCHAR* Variant;
+		};
+		static constexpr FClimate Profiles[] = {
+			{EPlanetArchetype::Desert,   1.f, false, true,  TEXT("Desert")},
+			{EPlanetArchetype::Alpine,   2.f, false, false, TEXT("Alpine")},
+			{EPlanetArchetype::Moon,     0.f, true,  true,  TEXT("Moon")},
+			{EPlanetArchetype::IceMoon,  5.f, true,  true,  TEXT("IceMoon")},
+			{EPlanetArchetype::Volcanic, 4.f, true,  true,  TEXT("Volcanic")},
+			{EPlanetArchetype::Toxic,    5.f, false, false, TEXT("Toxic")},
+			{EPlanetArchetype::Ocean,    3.f, false, false, TEXT("Ocean")},
+		};
+		for (const FClimate& Profile : Profiles)
+		{
+			if (Profile.Kind != InVisual.Archetype || Profile.Mode != InVisual.BiomeMode
+				|| Profile.bBareGround != bBare || (Profile.bDry && InVisual.WetShoreStrength != 0.f)) { continue; }
+			const TCHAR* Variant = Stream->bIslandCanopy ? TEXT("Islands") : Profile.Variant;
+			const FString MaterialName = FString::Printf(TEXT("M_PlanetGround_%s34"), Variant);
+			const FString Package = TEXT("/Game/Planet/") + MaterialName;
+			UMaterialInterface* Specialized = FPackageName::DoesPackageExist(Package)
+				? LoadObject<UMaterialInterface>(nullptr, *(Package + TEXT(".") + MaterialName)) : nullptr;
+			UTexture* Map = nullptr;
+			FLinearColor Marker;
+			const bool bReady = Specialized && Specialized->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Detail")), Map)
+				&& Map && (!Stream->bIslandCanopy ||
+					(Specialized->GetVectorParameterValue(FMaterialParameterInfo(TEXT("PelagosCut30")), Marker)
+						&& Marker.R == -30.f && Specialized->GetTextureParameterValue(FMaterialParameterInfo(TEXT("MeadowLive")), Map) && Map));
+			if (bReady) { TerrainMaterial = Specialized; }
+			UE_LOG(LogTemp, Display, TEXT("[biome-shaders] %s active=%d source=%s"), Variant, int32(bReady),
+				*GetNameSafe(TerrainMaterial.Get()));
+			break;
+		}
+	}
+	if (bArdenGround)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[ArdenGround] material=%s"), *GetPathNameSafe(TerrainMaterial.Get()));
+	}
+	MeadowMask = PastureMask = nullptr;
+	if ((FieldMode || FieldCover() == EFieldCover::Meadow) && InVisual.Archetype == EPlanetArchetype::Earthlike)
+	{
+		auto ReadMask = [](const TCHAR* Name) -> UTexture2D*
+		{
+			const FString Package = FString(TEXT("/Game/Planet/Ground/")) + Name;
+			if (!FPackageName::DoesPackageExist(Package)) { return nullptr; }
+			return LoadObject<UTexture2D>(nullptr, *(Package + TEXT(".") + Name));
+		};
+		MeadowMask = ReadMask(TEXT("T_ArdenField_Meadow"));
+		PastureMask = ReadMask(TEXT("T_ArdenField_Pasture"));
+		UE_LOG(LogTemp, Display, TEXT("[Meadow] %s + %s radius=%.1fm ready=%d"),
+			*GetNameSafe(MeadowMask.Get()), *GetNameSafe(PastureMask.Get()), MeadowRangeM(), int32(MeadowMask && PastureMask));
+	}
+	SeaMaterial = LoadObject<UMaterialInterface>(nullptr, SeaMaterialPath);
+	TreeMaterial = LoadObject<UMaterialInterface>(nullptr, TreeMaterialPath);
+	if (!TerrainMaterial || !SeaMaterial || !TreeMaterial)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Planet materials are missing. Run python3 Tools/ue.py content."));
+	}
+
+	if (SeaMaterial && (InVisual.bHasWater || InVisual.bLavaOcean))
+	{
+		SeaDynamicMaterial = UMaterialInstanceDynamic::Create(SeaMaterial, this);
+		SeaDynamicMaterial->SetVectorParameterValue(TEXT("DeepColor"), InVisual.WaterDeepColor);
+		SeaDynamicMaterial->SetVectorParameterValue(TEXT("ShallowColor"), InVisual.WaterShallowColor);
+		SeaDynamicMaterial->SetScalarParameterValue(TEXT("LavaOcean"), InVisual.bLavaOcean ? 1.f : 0.f);
+		SeaDynamicMaterial->SetScalarParameterValue(TEXT("LavaGlow"), InVisual.LavaGlow);
+		if (FParse::Param(FCommandLine::Get(), TEXT("UnfilteredSea")))
+		{
+			SeaDynamicMaterial->SetScalarParameterValue(TEXT("SlopeFilter"), 0.f);
+		}
+		LastSeaOrbitBlend = -1.0f;
+		bUseOrbitSea = false;
+	}
+	if (SeaDynamicMaterial && InVisual.bHasWater && !InVisual.bLavaOcean)
+	{
+		// The far ocean drops refraction, but retains shelves, sediment and
+		// the same sun response as the water during descent. Old installations
+		// without the orbital material keep the ordinary water shader.
+		if (FPackageName::DoesPackageExist(TEXT("/Game/Planet/M_OrbitalOcean")))
+		{
+			if (UMaterialInterface* FarWater = LoadObject<UMaterialInterface>(nullptr,
+				TEXT("/Game/Planet/M_OrbitalOcean.M_OrbitalOcean")))
+			{
+				OrbitSeaMaterial = UMaterialInstanceDynamic::Create(FarWater, this);
+			}
+		}
+		for (UMaterialInstanceDynamic* WaterMID : {SeaDynamicMaterial.Get(), OrbitSeaMaterial.Get()})
+		{
+			if (!WaterMID) { continue; }
+			WaterMID->SetVectorParameterValue(TEXT("BasinColor"), InVisual.WaterDeepColor);
+			WaterMID->SetVectorParameterValue(TEXT("ShelfColor"), InVisual.WaterShallowColor);
+			WaterMID->SetScalarParameterValue(TEXT("SeaRadiusKm"), static_cast<float>(Terrain().radiusM() * .001));
+		}
+	}
+
+	if (InVisual.bTintRocks)
+	{
+		if (UMaterialInterface* BaseRockMat = LoadObject<UMaterialInterface>(nullptr, RockMaterialPath))
+		{
+			RockTintMaterial = UMaterialInstanceDynamic::Create(BaseRockMat, this);
+			RockTintMaterial->SetVectorParameterValue(TEXT("Tint"), InVisual.RockTint);
+			RockTintMaterial->SetScalarParameterValue(TEXT("Desaturate"), InVisual.RockDesaturate);
+			RockTintMaterial->SetScalarParameterValue(TEXT("Roughness"), InVisual.RockRoughness);
+		}
+	}
+
+	// Resolve once for the world and all its biome instances. The trial
+	// never supplies a different instance layout to the original master.
+	UMaterialInterface* CliffParent = nullptr;
+	if (FParse::Param(FCommandLine::Get(),TEXT("StrataCliffs")) &&
+		(InVisual.Archetype==EPlanetArchetype::Earthlike || InVisual.Archetype==EPlanetArchetype::Desert))
+	{
+		CliffParent = LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Planet/Cliffs/M_CliffStrata.M_CliffStrata"));
+		Stream->bStrataCliffs = CliffParent!=nullptr;
+		UE_LOG(LogTemp,Display,TEXT("[cliff-strata] %s active=%d"),*GetName(),int32(Stream->bStrataCliffs));
+	}
+	if (!CliffParent) { CliffParent=LoadObject<UMaterialInterface>(nullptr,CliffMaterialPath); }
+	if (UMaterialInterface* BaseCliffMat = CliffParent)
+	{
+		CliffMaterial = UMaterialInstanceDynamic::Create(BaseCliffMat, this);
+		FLinearColor CliffRockTint(1.0f, 0.98f, 0.94f, 1.f);
+		FLinearColor CliffMossTint(0.065f, 0.105f, 0.030f, 1.f);
+		float CliffMossAmount = 0.0f;
+		float CliffSnowAmount = 0.0f;
+		float CliffDesaturate = 0.0f;
+		float CliffRoughnessScale = 1.0f;
+		switch (InVisual.Archetype)
+		{
+		case EPlanetArchetype::Earthlike:
+			CliffRockTint = FLinearColor(1.0f, 0.98f, 0.94f, 1.f);
+			CliffMossAmount = 0.85f;
+			CliffMossTint = FLinearColor(0.065f, 0.105f, 0.030f, 1.f);
+			CliffSnowAmount = 0.0f;
+			break;
+		case EPlanetArchetype::Alpine:
+			CliffRockTint = FLinearColor(0.88f, 0.92f, 0.98f, 1.f);
+			CliffMossAmount = 0.35f;
+			CliffMossTint = FLinearColor(0.055f, 0.095f, 0.035f, 1.f);
+			CliffSnowAmount = 0.85f;
+			break;
+		case EPlanetArchetype::Ocean:
+			CliffRockTint = FLinearColor(0.76f, 0.78f, 0.82f, 1.f);
+			CliffMossAmount = 0.90f;
+			CliffMossTint = FLinearColor(0.045f, 0.110f, 0.032f, 1.f);
+			break;
+		case EPlanetArchetype::Desert:
+			CliffRockTint = FLinearColor(1.48f, 0.42f, 0.20f, 1.f);
+			CliffDesaturate = 0.04f;
+			break;
+		case EPlanetArchetype::Volcanic:
+			CliffRockTint = FLinearColor(0.24f, 0.22f, 0.24f, 1.f);
+			CliffDesaturate = 0.82f;
+			CliffRoughnessScale = 0.78f;
+			break;
+		case EPlanetArchetype::IceMoon:
+			CliffRockTint = FLinearColor(1.25f, 1.42f, 1.65f, 1.f);
+			CliffDesaturate = 0.85f;
+			CliffRoughnessScale = 0.45f;
+			break;
+		case EPlanetArchetype::Moon:
+			CliffRockTint = FLinearColor(0.72f, 0.72f, 0.75f, 1.f);
+			CliffDesaturate = 0.96f;
+			break;
+		case EPlanetArchetype::Toxic:
+			CliffRockTint = FLinearColor(1.12f, 1.05f, 0.62f, 1.f);
+			break;
+		}
+		CliffMaterial->SetVectorParameterValue(TEXT("RockTint"), CliffRockTint);
+		CliffMaterial->SetScalarParameterValue(TEXT("MossAmount"), CliffMossAmount);
+		CliffMaterial->SetVectorParameterValue(TEXT("MossTint"), CliffMossTint);
+		CliffMaterial->SetScalarParameterValue(TEXT("SnowAmount"), CliffSnowAmount);
+		CliffMaterial->SetScalarParameterValue(TEXT("Desaturate"), CliffDesaturate);
+		CliffMaterial->SetScalarParameterValue(TEXT("RoughnessScale"), CliffRoughnessScale);
+		CliffMaterial->SetVectorParameterValue(TEXT("PlanetCenter"), FLinearColor(GetActorLocation()));
+	}
+
+	// Keep the scan textures for each biome and fallback rock/cliff materials.
+	if (ActivePlanetBiomes)
+	{
+		UMaterialInterface* BaseRockMat = LoadObject<UMaterialInterface>(nullptr, RockMaterialPath);
+		UMaterialInterface* BaseCliffMat = CliffParent;
+		for (const planet::BiomeDefinition& BiomeDef : ActivePlanetBiomes->biomes)
+		{
+			const uint8 BKey = static_cast<uint8>(BiomeDef.runtimeId);
+			if (MegascansCatalog.IsValid())
+			{
+				if (UMaterialInterface* SurfaceOverride =
+					FPlanetBiomeRuntime::LoadBiomeSurfaceMaterialOverride(*MegascansCatalog, BiomeDef.runtimeId))
+				{
+					FBiomeMegascansSurfaceTextures SurfTex;
+					UTexture* BcTex = nullptr;
+					UTexture* NorTex = nullptr;
+					UTexture* OrmTex = nullptr;
+					SurfaceOverride->GetTextureParameterValue(FMaterialParameterInfo(TEXT("BaseColorMap")), BcTex);
+					SurfaceOverride->GetTextureParameterValue(FMaterialParameterInfo(TEXT("NormalMap")), NorTex);
+					SurfaceOverride->GetTextureParameterValue(FMaterialParameterInfo(TEXT("ORMMap")), OrmTex);
+					if (BcTex)
+					{
+						SurfTex.BaseColor = BcTex;
+						SurfTex.Normal = NorTex;
+						SurfTex.ORM = OrmTex;
+						if (NorTex && OrmTex)
+						{
+							if (const auto* Scan=PlanetSurfaceScans::Scales().Find(BcTex->GetFName()))
+							{
+								SurfTex.Relief=Scan->Profile;
+							}
+						}
+						for (UTexture* T : {BcTex, NorTex, OrmTex})
+						{
+							if (T) { SurfaceScanMaps.AddUnique(T); }
+							if (UTexture2D* T2D = Cast<UTexture2D>(T))
+							{
+								T2D->NeverStream = true;
+							}
+						}
+						BiomeSurfaceTextures.Add(BKey, SurfTex);
+					}
+				}
+			}
+			if (BaseRockMat && InVisual.bTintRocks)
+			{
+				UMaterialInstanceDynamic* BiomeRockMid = UMaterialInstanceDynamic::Create(BaseRockMat, this);
+				const FLinearColor BRockTint(
+					static_cast<float>(BiomeDef.visual.rockTint.x),
+					static_cast<float>(BiomeDef.visual.rockTint.y),
+					static_cast<float>(BiomeDef.visual.rockTint.z), 1.0f);
+				BiomeRockMid->SetVectorParameterValue(TEXT("Tint"), BRockTint);
+				BiomeRockMid->SetScalarParameterValue(TEXT("Desaturate"), BiomeDef.visual.rockDesaturate);
+				BiomeRockMid->SetScalarParameterValue(TEXT("Roughness"), BiomeDef.visual.rockRoughness);
+				BiomeRockMaterials.Add(BKey, BiomeRockMid);
+			}
+			if (BaseCliffMat)
+			{
+				UMaterialInstanceDynamic* BiomeCliffMid = UMaterialInstanceDynamic::Create(BaseCliffMat, this);
+				FLinearColor BCliffTint(
+					static_cast<float>(BiomeDef.visual.cliffTint.x),
+					static_cast<float>(BiomeDef.visual.cliffTint.y),
+					static_cast<float>(BiomeDef.visual.cliffTint.z), 1.0f);
+				float BCliffDesat = BiomeDef.visual.rockDesaturate;
+				if (InVisual.Archetype == EPlanetArchetype::Desert)
+				{
+					BCliffTint = FLinearColor(1.48f, 0.42f, 0.20f, 1.0f);
+					BCliffDesat = 0.04f;
+				}
+				BiomeCliffMid->SetVectorParameterValue(TEXT("RockTint"), BCliffTint);
+				BiomeCliffMid->SetScalarParameterValue(TEXT("MossAmount"), BiomeDef.visual.cliffMossAmount);
+				BiomeCliffMid->SetVectorParameterValue(TEXT("MossTint"), FLinearColor(0.060f, 0.102f, 0.030f, 1.f));
+				BiomeCliffMid->SetScalarParameterValue(TEXT("SnowAmount"), BiomeDef.visual.cliffSnowAmount);
+				BiomeCliffMid->SetScalarParameterValue(TEXT("Desaturate"), BCliffDesat);
+				BiomeCliffMid->SetScalarParameterValue(TEXT("RoughnessScale"), BiomeDef.visual.roughnessMult);
+				BiomeCliffMid->SetVectorParameterValue(TEXT("PlanetCenter"), FLinearColor(GetActorLocation()));
+				BiomeCliffMaterials.Add(BKey, BiomeCliffMid);
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("[biomes] wired %d/%zu Megascans triplanar surface sets (planet=%s)"),
+			BiomeSurfaceTextures.Num(), ActivePlanetBiomes->biomes.size(),
+			UTF8_TO_TCHAR(ActivePlanetBiomes->displayName.c_str()));
+	}
+
+	// Sediment is deposited independently of the terrain patch's dominant
+	// biome. On worlds without an authored scan table we still use the full
+	// measured response, keeping the world's own palette and erosion masks.
+	auto LoadGrain=[this](const TCHAR* Name, FBiomeMegascansSurfaceTextures& Set)
+	{
+		const auto* Source=PlanetSurfaceScans::Scales().Find(FName(Name));
+		if (!Source || !FPackageName::DoesPackageExist(Source->Prefix+TEXT("_ORM"))) { return; }
+		auto Map=[&](const TCHAR* Tag)
+		{
+			const FString Path=Source->Prefix+Tag;
+			UTexture2D* Tex=LoadObject<UTexture2D>(nullptr,*(Path+TEXT(".")+FPaths::GetCleanFilename(Path)));
+			if (Tex)
+			{
+				Tex->NeverStream=true;
+				SurfaceScanMaps.AddUnique(Tex);
+			}
+			return Tex;
+		};
+		Set.BaseColor=Map(TEXT("_BC"));
+		Set.Normal=Map(TEXT("_N"));
+		Set.ORM=Map(TEXT("_ORM"));
+		if (Set.BaseColor && Set.Normal && Set.ORM)
+		{
+			Set.Relief=Source->Profile;
+		}
+		else { Set={}; }
+	};
+	const TCHAR* Base = TEXT("T_GravelGroundVixscfddw_BC");
+	const TCHAR* Loose = TEXT("T_IcelandicFineLavaSandSmtrcjdp_BC");
+	switch (InVisual.Archetype)
+	{
+	case EPlanetArchetype::Earthlike:
+		Base=TEXT("T_SoilMudSgekddoa_BC");
+		Loose=TEXT("T_WildGrassPjwgw0_BC");
+		break;
+	case EPlanetArchetype::Desert:
+		Base=TEXT("T_BrightDesertSandSjzkfega_BC");
+		Loose=TEXT("T_DryRippledSandVl3jdcpg_BC");
+		break;
+	case EPlanetArchetype::Alpine: case EPlanetArchetype::IceMoon:
+		Base=TEXT("T_TundraLichenedRockVjbode1mw_BC");
+		Loose=TEXT("T_FreshWindsweptSnowUehnaazn_BC");
+		break;
+	case EPlanetArchetype::Volcanic:
+		Base=TEXT("T_IcelandicBlackGravelTcflbekn_BC");
+		break;
+	case EPlanetArchetype::Ocean:
+		Base=TEXT("T_ForestFloorVmcjadofw_BC");
+		Loose=TEXT("T_BrightDesertSandSjzkfega_BC");
+		break;
+	case EPlanetArchetype::Toxic:
+		Base=TEXT("T_DryCrackedMudWdrecez_BC");
+		break;
+	default: break;
+	}
+	LoadGrain(Base,DefaultGrain);
+	LoadGrain(Loose,LooseGrain);
+	if (InVisual.Archetype==EPlanetArchetype::Desert)
+	{
+		FBiomeMegascansSurfaceTextures Crust;
+		LoadGrain(TEXT("T_DryCrackedMudWdrecez_BC"),Crust);
+		if (Crust.BaseColor)
+		{
+			BiomeSurfaceTextures.Add(static_cast<uint8>(planet::ERuntimeBiomeId::Kharis_GravelSaltFlats),Crust);
+		}
+	}
+
+	// Optional dielectric and transmission maps stay paired with their
+	// actual scan source. Most dry rock and sand sets have no such map.
+	auto AddOptics = [this](FBiomeMegascansSurfaceTextures& Set)
+	{
+		if (!Set.BaseColor || Set.Relief.R <= .01f) { return; }
+		const auto* Data = PlanetSurfaceScans::Scales().Find(Set.BaseColor->GetFName());
+		if (!Data) { return; }
+		const FString Package = Data->Prefix + TEXT("_Optics");
+		if (FPackageName::DoesPackageExist(Package))
+		{
+			const FString Path = Package + TEXT(".") + FPaths::GetCleanFilename(Package);
+			if (auto* Texture = LoadObject<UTexture2D>(nullptr,*Path))
+			{
+				Set.Optics = Texture;
+				SurfaceScanMaps.AddUnique(Texture);
+			}
+		}
+	};
+	AddOptics(DefaultGrain);
+	AddOptics(LooseGrain);
+	for (auto& Entry : BiomeSurfaceTextures) { AddOptics(Entry.Value); }
+
+	// Trees (cataloged & scanned Megascans first, strictly biome-isolated, then Poly Haven fallback).
+	if (bHasTrees)
+	{
+		// Track which biomes received native Megascans trees so they switch automatically to photogrammetry.
+		TSet<uint8> BiomesWithMegascansTrees;
+		auto AddTreeToBiomePool = [this](const planet::ERuntimeBiomeId BiomeId, UStaticMesh* Mesh, const int32 KindVal, const float Weight)
+		{
+			if (!Mesh)
+			{
+				return;
+			}
+			int32 TreeIdx = TreeMeshes.IndexOfByKey(Mesh);
+			if (TreeIdx == INDEX_NONE)
+			{
+				TreeIdx = TreeMeshes.Add(Mesh);
+				Stream->TreeKind.Add(KindVal);
+				Stream->TreeWeight.Add(Weight);
+			}
+			const int32 BIdx = static_cast<int32>(BiomeId);
+			if (Stream->BiomeTreeMeshes.IsValidIndex(BIdx) && !Stream->BiomeTreeMeshes[BIdx].Contains(TreeIdx))
+			{
+				Stream->BiomeTreeMeshes[BIdx].Add(TreeIdx);
+				Stream->BiomeTreeWeights[BIdx].Add(Weight);
+			}
+		};
+
+		// 1. Load per-biome Megascans trees from megascans_catalog.json (zero-rename auto-catalog).
+		if (ActivePlanetBiomes && MegascansCatalog.IsValid())
+		{
+			for (const planet::BiomeDefinition& BiomeDef : ActivePlanetBiomes->biomes)
+			{
+				if (!BiomeDef.slot(planet::EBiomeScatterSlot::Trees).enabled)
+				{
+					continue;
+				}
+				TArray<UStaticMesh*> CatalogTrees;
+				FPlanetBiomeRuntime::LoadBiomeSlotMegascansMeshes(
+					*MegascansCatalog, BiomeDef.runtimeId, planet::EBiomeScatterSlot::Trees, CatalogTrees);
+				const int32 DefaultKind = (BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_ConiferHighlands
+					|| BiomeDef.runtimeId == planet::ERuntimeBiomeId::Vesper_FrozenTundra) ? 1 : 0;
+				for (UStaticMesh* Mesh : CatalogTrees)
+				{
+					AddTreeToBiomePool(BiomeDef.runtimeId, Mesh, DefaultKind, 2.0f);
+					BiomesWithMegascansTrees.Add(static_cast<uint8>(BiomeDef.runtimeId));
+				}
+			}
+		}
+
+		// 2. Scan /Game/Megascans/{Trees,Foliage} directly for drop-in trees even before cataloging.
+		TArray<FAssetData> MegascansTrees;
+		LoadMeshes(MegascansTreeFolder, MegascansTrees, true, false);
+		LoadMeshes(MegascansFoliageFolder, MegascansTrees, true, false);
+		for (const FAssetData& Asset : MegascansTrees)
+		{
+			planet::ERuntimeBiomeId TargetBiome = planet::ERuntimeBiomeId::Unknown;
+			planet::EBiomeScatterSlot TargetSlot = planet::EBiomeScatterSlot::Count;
+			if (!FPlanetBiomeRuntime::ClassifyMegascansMeshForPlanet(
+				Asset.PackagePath.ToString(), Asset.AssetName.ToString(),
+				EffectiveParams.terrainKind, TargetBiome, TargetSlot)
+				|| TargetSlot != planet::EBiomeScatterSlot::Trees)
+			{
+				continue;
+			}
+			if (UStaticMesh* Mesh = Cast<UStaticMesh>(Asset.GetAsset()))
+			{
+				const FString Lower = Asset.AssetName.ToString().ToLower();
+				const int32 KindVal = (Lower.Contains(TEXT("fir")) || Lower.Contains(TEXT("pine")) || Lower.Contains(TEXT("spruce"))) ? 1 : 0;
+				AddTreeToBiomePool(TargetBiome, Mesh, KindVal, 2.0f);
+				BiomesWithMegascansTrees.Add(static_cast<uint8>(TargetBiome));
+			}
+		}
+
+		// 3. The highland catalog contains only two mature alders. Mix in the real
+		// fir scans, pines and younger cohorts even when those alders are installed.
+		TArray<FAssetData> PolyTrees;
+		LoadMeshes(TreeFolder, PolyTrees, false, true);
+		for (const FAssetData& Asset : PolyTrees)
+		{
+			const FString Name = Asset.AssetName.ToString();
+			const FString Lower = Name.ToLower();
+			UStaticMesh* Mesh = Cast<UStaticMesh>(Asset.GetAsset());
+			if (!Mesh)
+			{
+				continue;
+			}
+			int32 KindVal = 0; // Temperate Broadleaf (oak, birch, aspen, poplar, willow, maple)
+			if (Lower.Contains(TEXT("island_tree")) || Lower.Contains(TEXT("jacaranda")) || Lower.Contains(TEXT("tree_small_02")))
+			{
+				KindVal = 3; // Tropical / Island
+			}
+			else if (Lower.Contains(TEXT("fir")) || Lower.Contains(TEXT("pine")) || Lower.Contains(TEXT("spruce")))
+			{
+				KindVal = 1; // Conifer
+			}
+			else if (Lower.Contains(TEXT("searsia")) || Lower.Contains(TEXT("acacia")))
+			{
+				KindVal = 2; // Dry
+			}
+			float BaseWeight = 1.0f;
+			if (KindVal == 3)
+			{
+				BaseWeight = Lower.Contains(TEXT("island_tree")) ? 1.25f
+					: Lower.Contains(TEXT("jacaranda")) ? 0.75f : 0.65f;
+			}
+			else if (Lower.Contains(TEXT("maple")))
+			{
+				BaseWeight = 0.15f;
+			}
+			else if (Lower.Contains(TEXT("fir_tree_01")) || Lower.Contains(TEXT("willow")) || Lower.Contains(TEXT("poplar")))
+			{
+				BaseWeight = 0.35f;
+			}
+			else if (Lower.Contains(TEXT("fir_sapling")))
+			{
+				BaseWeight = 0.75f;
+			}
+			const int32 TreeIdx = TreeMeshes.Add(Mesh);
+			Stream->TreeKind.Add(KindVal);
+			Stream->TreeWeight.Add(BaseWeight);
+
+			if (ActivePlanetBiomes)
+			{
+				for (const planet::BiomeDefinition& BiomeDef : ActivePlanetBiomes->biomes)
+				{
+					const uint8 BKey = static_cast<uint8>(BiomeDef.runtimeId);
+					const bool bHighlandFir = BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_ConiferHighlands
+						&& KindVal == 1;
+					if ((BiomesWithMegascansTrees.Contains(BKey) && !bHighlandFir)
+						|| !BiomeDef.slot(planet::EBiomeScatterSlot::Trees).enabled
+						|| !FPlanetBiomeRuntime::IsFallbackTreeKindCompatibleWithBiome(KindVal, BiomeDef.runtimeId))
+					{
+						continue;
+					}
+					Stream->BiomeTreeMeshes[BKey].Add(TreeIdx);
+					const float HighlandWeight = Lower.Contains(TEXT("fir_tree_01")) ? 2.2f :
+						(Lower.Contains(TEXT("sapling")) ? 0.90f : Lower.Contains(TEXT("pine")) ? 0.65f : 0.36f);
+					Stream->BiomeTreeWeights[BKey].Add(bHighlandFir ? HighlandWeight : BaseWeight);
+				}
+			}
+		}
+
+		if (TreeMeshes.IsEmpty())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("No tree meshes found; drawing cones."));
+			Stream->bCones = true;
+			TreeMeshes.Add(LoadObject<UStaticMesh>(nullptr, ConeMeshPath));
+			Stream->TreeKind.Add(1);
+			Stream->TreeWeight.Add(1.f);
+		}
+		for (const UStaticMesh* Mesh : TreeMeshes)
+		{
+			const FString Name = Mesh ? Mesh->GetName().ToLower() : FString();
+			const double HeightM = Mesh && !Stream->bCones ? FMath::Max(0.15, Mesh->GetBounds().BoxExtent.Z * 0.02) : 11.;
+			Stream->TreeAssets.Add(FPlanetStream::FTreeAsset{planet::timberForMesh(TCHAR_TO_UTF8(*Name)), HeightM});
+		}
+	}
+
+	// Ground cover & geological scatter on ALL worlds (strictly biome-isolated on hero planets).
+	// Require the complete set before selecting a grouped grass layer. An
+	// uncooked project can still use all of the original biome-specific tufts.
+	TMap<FName,UStaticMesh*> Rooted;
+	if (FieldCover() == EFieldCover::Rooted && InVisual.Archetype == EPlanetArchetype::Earthlike && ActivePlanetBiomes && MegascansCatalog.IsValid())
+	{
+		for (const TCHAR* SourceName : {TEXT("SM_MS_WildGrassVlkhcbxia"), TEXT("SM_MS_RoughMeadowGrassSkfjj"),
+			TEXT("SM_MS_WildGrassVczndjqja"), TEXT("SM_MS_SwampGrassTefocd1r")})
+		{
+			const FString Name = FString(TEXT("SM_Patch_")) + FString(SourceName).RightChop(3);
+			const FString Path = TEXT("/Game/Planet/GrassPatches/") + Name;
+			if (FPackageName::DoesPackageExist(Path))
+			{
+				UStaticMesh* Bed = LoadObject<UStaticMesh>(nullptr, *(Path + TEXT(".") + Name));
+				if (Bed && Bed->HasValidNaniteData()) { Rooted.Add(FName(SourceName),Bed); }
+			}
+		}
+		UE_LOG(LogTemp,Display,TEXT("[Groundcover] Arden grouped grass %d/4 native Nanite scans, %s"), Rooted.Num(),
+			Rooted.Num()==4 ? TEXT("50 rooted clumps per instance") : TEXT("individual tuft fallback"));
+		if (Rooted.Num()!=4) { Rooted.Reset(); }
+	}
+	Stream->Kinds = MakeCoverKindsForArchetype(InVisual.Archetype, !Rooted.IsEmpty());
+	if (FieldCover() == EFieldCover::Meadow && InVisual.Archetype == EPlanetArchetype::Earthlike && !(MeadowMask && PastureMask))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Meadow] Missing mask pair, preserving full range and standard terrain"));
+		for (FCoverKind& Layer : Stream->Kinds)
+		{
+			if (Layer.Rules.layerId >= 10 && Layer.Rules.layerId <= 12)
+			{
+				Layer.RangeM = FMath::Max(Layer.RangeM, 158.);
+			}
+		}
+	}
+	Stream->KindMeshes.SetNum(Stream->Kinds.Num());
+	Stream->KindWeights.SetNum(Stream->Kinds.Num());
+	Stream->KindMeshRadiusM.SetNum(Stream->Kinds.Num());
+	Stream->KindMeshHeightM.SetNum(Stream->Kinds.Num());
+	for (int32 BIdx = 0; BIdx < BiomeEnumCount; ++BIdx)
+	{
+		Stream->BiomeKindMeshes[BIdx].SetNum(Stream->Kinds.Num());
+		Stream->BiomeKindWeights[BIdx].SetNum(Stream->Kinds.Num());
+	}
+
+	// Track which (BiomeId, Slot) pairs received Megascans meshes so they seamlessly take over from fallbacks.
+	TSet<uint16> BiomeSlotsWithMegascans;
+	auto MakeBiomeSlotKey = [](const planet::ERuntimeBiomeId BiomeId, const planet::EBiomeScatterSlot Slot) -> uint16
+	{
+		return static_cast<uint16>((static_cast<uint16>(BiomeId) << 4) | static_cast<uint16>(Slot));
+	};
+
+	auto RegisterCoverMeshForKind = [this](const int32 KindIndex, UStaticMesh* Mesh, const float Weight, const bool bMegascans,
+		const planet::ERuntimeBiomeId SpecificBiome)
+	{
+		if (!Mesh || !Stream->Kinds.IsValidIndex(KindIndex))
+		{
+			return;
+		}
+		const int32 MeshIdx = CoverMeshes.AddUnique(Mesh);
+		if (FCString::Strcmp(Stream->Kinds[KindIndex].Name, TEXT("aridplant")) == 0)
+		{
+			const FString Name = Mesh->GetName();
+			if (Name.StartsWith(TEXT("SM_aridplant_cheiridopsis_succulent_"))
+				|| Name.StartsWith(TEXT("SM_aridplant_crystalline_iceplant_")))
+			{
+				Stream->GroundHuggingMeshIndices.Add(MeshIdx);
+			}
+		}
+		if (!bMegascans && Stream->Archetype == EPlanetArchetype::Alpine)
+		{
+			const FString Name = Mesh->GetName();
+			// Restrict to SM_grass_mid_[a-e] and SM_grass_far_[a-e].
+			if (Name.Len() == 14 && Name[13] >= 'a' && Name[13] <= 'e'
+				&& (Name.StartsWith(TEXT("SM_grass_mid_")) || Name.StartsWith(TEXT("SM_grass_far_"))))
+			{
+				Stream->GroundHuggingMeshIndices.Add(MeshIdx);
+			}
+		}
+		if (bMegascans)
+		{
+			Stream->MegascansCoverMeshIndices.Add(MeshIdx);
+			// Keep source scans untouched. A planet with no generated
+			// variant continues to use the mesh's own material.
+			static const bool bOriginal = FParse::Param(FCommandLine::Get(), TEXT("StaticGroundcover"));
+			FString SourceName = Mesh->GetName();
+			if (SourceName.StartsWith(TEXT("SM_Patch_MS_"))) { SourceName.RemoveAt(3, 6); }
+			if (!bOriginal && Stream->Archetype == EPlanetArchetype::Earthlike
+				&& !Understory.Contains(MeshIdx) && SourceName.StartsWith(TEXT("SM_MS_")))
+			{
+				const FString Name = TEXT("MI_") + SourceName.Mid(3);
+				const FString Package = TEXT("/Game/Planet/Growth/") + Name;
+				if (FPackageName::DoesPackageExist(Package))
+				{
+					if (auto* Plant = LoadObject<UMaterialInterface>(nullptr, *(Package + TEXT(".") + Name)))
+					{
+						auto* Dynamic = UMaterialInstanceDynamic::Create(Plant, this);
+						Understory.Add(MeshIdx, Dynamic);
+						UE_LOG(LogTemp, Display, TEXT("[Groundcover] %s shared material"), *Name);
+					}
+				}
+			}
+		}
+		int32 LocalIdx = Stream->KindMeshes[KindIndex].IndexOfByKey(MeshIdx);
+		if (LocalIdx == INDEX_NONE)
+		{
+			const FBoxSphereBounds MeshBounds = Mesh->GetBounds();
+			const float MeshRadiusM = FMath::Max(
+				static_cast<float>(FMath::Max(MeshBounds.BoxExtent.X, MeshBounds.BoxExtent.Y) * 0.01),
+				0.45f);
+			const float MeshHeightM = FMath::Max(
+				static_cast<float>(MeshBounds.BoxExtent.Z * 0.02),
+				0.35f);
+			LocalIdx = Stream->KindMeshes[KindIndex].Add(MeshIdx);
+			Stream->KindWeights[KindIndex].Add(Weight);
+			Stream->KindMeshRadiusM[KindIndex].Add(MeshRadiusM);
+			Stream->KindMeshHeightM[KindIndex].Add(MeshHeightM);
+		}
+		if (SpecificBiome != planet::ERuntimeBiomeId::Unknown)
+		{
+			const int32 BIdx = static_cast<int32>(SpecificBiome);
+			if (Stream->BiomeKindMeshes.IsValidIndex(BIdx)
+				&& !Stream->BiomeKindMeshes[BIdx][KindIndex].Contains(LocalIdx))
+			{
+				Stream->BiomeKindMeshes[BIdx][KindIndex].Add(LocalIdx);
+				Stream->BiomeKindWeights[BIdx][KindIndex].Add(Weight);
+			}
+		}
+	};
+
+	// Preserve local geology. Pick the unbroken, scan-complete specimens
+	// whose proportions still read well when reduced to angular fragments.
+	const int32 MineralLayer=Stream->Kinds.IndexOfByPredicate([](const FCoverKind& K)
+	{
+		return FCString::Strcmp(K.Name,TEXT("shingle"))==0;
+	});
+	if (MineralLayer!=INDEX_NONE)
+	{
+		auto Specimen=[&](const TCHAR* Folder, const TCHAR* Name, bool bPlant=false)
+		{
+			const FString Package=FString::Printf(TEXT("/Game/Art/Megascans/%s/%s/SM_MS_%s"),Folder,Name,Name);
+			UStaticMesh* Mesh=FPackageName::DoesPackageExist(Package)
+				? LoadObject<UStaticMesh>(nullptr,*FString::Printf(TEXT("%s.SM_MS_%s"),*Package,Name)) : nullptr;
+			if (!Mesh || !Mesh->GetMaterial(0)) { return; }
+			const auto Bounds=Mesh->GetBounds();
+			const double Width=2.*FMath::Max(Bounds.BoxExtent.X,Bounds.BoxExtent.Y);
+			if (Width<1. || Bounds.BoxExtent.Z<.1) { return; }
+			RegisterCoverMeshForKind(MineralLayer,Mesh,1.f,true,planet::ERuntimeBiomeId::Unknown);
+			const int32 Local=Stream->KindMeshes[MineralLayer].IndexOfByKey(CoverMeshes.IndexOfByKey(Mesh));
+			if (Local==INDEX_NONE) { return; }
+			FPlanetStream::FFragment Shape;
+			Shape.Index=Local;
+			Shape.WidthCm=Width;
+			Shape.HeightCm=Bounds.BoxExtent.Z*2.;
+			Shape.AnchorCm=FVector(Bounds.Origin.X,Bounds.Origin.Y,Bounds.Origin.Z-Bounds.BoxExtent.Z);
+			(bPlant ? Stream->Straw : Stream->Stones).Add(Shape);
+		};
+		switch (InVisual.Archetype)
+		{
+		case EPlanetArchetype::Desert:
+			Specimen(TEXT("3DAssets/KharisDesertWesternRock"),TEXT("DesertWesternRockSmall06Uk4pdco"));
+			Specimen(TEXT("3DAssets/KharisDesertWesternRock"),TEXT("DesertWesternRockSmall10Ulmsfeu"));
+			Specimen(TEXT("3DAssets/KharisDesertWesternRock"),TEXT("DesertWesternRockMedium15Ulmfcft"));
+			Specimen(TEXT("Plants/Kharis"),TEXT("DryGrassTbbqejqr"),true);
+			Specimen(TEXT("Plants/Kharis"),TEXT("GrassSlbm1"),true);
+			break;
+		case EPlanetArchetype::Volcanic: case EPlanetArchetype::Toxic:
+			Specimen(TEXT("3DAssets/CinderVolcanicBoulder"),TEXT("TundraIcelandicRockBoulderVolcanicSmall04Yh3naco"));
+			Specimen(TEXT("3DAssets/CinderVolcanicBoulder"),TEXT("TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj"));
+			Specimen(TEXT("3DAssets/CinderVolcanicBoulder"),TEXT("TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga"));
+			break;
+		case EPlanetArchetype::Earthlike: case EPlanetArchetype::Ocean:
+			Specimen(TEXT("3DAssets/ArdenNordicBeachBoulder"),TEXT("NordicBeachBoulderVebhcduva"));
+			Specimen(TEXT("3DAssets/ArdenMossyForestBoulder"),TEXT("MossyForestBoulderWgptdfh"));
+			Specimen(TEXT("3DAssets/ArdenMossyForestBoulder"),TEXT("MossyForestBoulderWgptafd"));
+			break;
+		default:
+			Specimen(TEXT("3DAssets/VesperTundraBoulder"),TEXT("TundraBoulderViusbhwaw"));
+			Specimen(TEXT("3DAssets/VesperTundraBoulder"),TEXT("TundraBoulderVixtbhndw"));
+			break;
+		}
+		UE_LOG(LogTemp,Display,TEXT("[field] R=%.0fkm shingle=%d grass=%d"),
+			RadiusM/1000.,Stream->Stones.Num(),Stream->Straw.Num());
+	}
+
+	// Each ecological scatterer assigns its own zero-based species IDs.
+	// Register a set atomically, so a missing mesh cannot shift those IDs.
+	const auto AttachSet = [&](const TCHAR* LayerName, const TCHAR* Folder,
+		std::initializer_list<const TCHAR*> Keys, bool bProfile)
+	{
+		const int32 Layer = Stream->Kinds.IndexOfByPredicate([&](const FCoverKind& K)
+		{
+			return FCString::Strcmp(K.Name, LayerName) == 0;
+		});
+		if (Layer == INDEX_NONE) return;
+		TArray<UStaticMesh*> Group;
+		for (const TCHAR* Key : Keys)
+		{
+			const FString Package = FString::Printf(TEXT("/Game/Planet/%s/SM_%s"), Folder, Key);
+			UStaticMesh* Mesh = FPackageName::DoesPackageExist(Package) ?
+				LoadObject<UStaticMesh>(nullptr,*FString::Printf(TEXT("%s.SM_%s"),*Package,Key)) : nullptr;
+			if (!Mesh || !Mesh->GetMaterial(0))
+			{
+				UE_LOG(LogTemp,Display,TEXT("[Groundcover] %s missing %s"),LayerName,*Package);
+				return;
+			}
+			Group.Add(Mesh);
+		}
+		UMaterialInstanceDynamic* Growth = bProfile ?
+			UMaterialInstanceDynamic::Create(Group[0]->GetMaterial(0),this) : nullptr;
+		for (UStaticMesh* Mesh : Group)
+		{
+			RegisterCoverMeshForKind(Layer, Mesh, 1.f, false, planet::ERuntimeBiomeId::Unknown);
+			if (Growth) { Understory.Add(CoverMeshes.IndexOfByKey(Mesh),Growth); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[Groundcover] %s loaded, %d variants"),LayerName,Group.Num());
+	};
+	AttachSet(TEXT("reedbed"),TEXT("Growth"),
+		{TEXT("rush_01"),TEXT("rush_02"),TEXT("sedge_01"),TEXT("sedge_02"),TEXT("sedge_03")},true);
+	AttachSet(TEXT("litter"),TEXT("Growth"),
+		{TEXT("floor_needles"),TEXT("floor_cone"),TEXT("floor_oak"),TEXT("floor_maple"),
+		 TEXT("floor_sorrel")},true);
+	AttachSet(TEXT("saplings"),TEXT("Trees"),
+		{TEXT("fir_sapling_medium_a"),TEXT("fir_sapling_medium_b"),TEXT("fir_sapling_medium_c")},false);
+
+	// 1. Register Megascans meshes from megascans_catalog.json strictly per (BiomeId, Slot).
+	if (ActivePlanetBiomes && MegascansCatalog.IsValid())
+	{
+		const planet::EBiomeScatterSlot CoverSlots[5] = {
+			planet::EBiomeScatterSlot::Rocks,
+			planet::EBiomeScatterSlot::Cliffs,
+			planet::EBiomeScatterSlot::Debris,
+			planet::EBiomeScatterSlot::Bushes,
+			planet::EBiomeScatterSlot::Grass
+		};
+		for (const planet::BiomeDefinition& BiomeDef : ActivePlanetBiomes->biomes)
+		{
+			for (const planet::EBiomeScatterSlot Slot : CoverSlots)
+			{
+				if (!BiomeDef.slot(Slot).enabled)
+				{
+					continue;
+				}
+				TArray<UStaticMesh*> CatalogMeshes;
+				FPlanetBiomeRuntime::LoadBiomeSlotMegascansMeshes(*MegascansCatalog, BiomeDef.runtimeId, Slot, CatalogMeshes);
+				if (CatalogMeshes.IsEmpty())
+				{
+					continue;
+				}
+				bool bRegisteredAnyForSlot = false;
+				for (int32 KindIdx = 0; KindIdx < Stream->Kinds.Num(); ++KindIdx)
+				{
+					if (FPlanetBiomeRuntime::ScatterSlotForCoverKindName(Stream->Kinds[KindIdx].Name) != Slot)
+					{
+						continue;
+					}
+					const bool bIsNonNearGrass = (Slot == planet::EBiomeScatterSlot::Grass
+						&& FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("grass_near")) != 0);
+					const bool bIsBranchLayer = FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("branch")) == 0;
+					const bool bIsFernOrUnderstoryLayer =
+						FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("fern")) == 0
+						|| FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("understory")) == 0;
+					const bool bIsFlatRockOrCliffLayer =
+						(Slot == planet::EBiomeScatterSlot::Rocks || Slot == planet::EBiomeScatterSlot::Cliffs);
+					for (UStaticMesh* Mesh : CatalogMeshes)
+					{
+						// 100% Opaque Contoured Nanite Megascans grass seamlessly covers ALL 3 rings (0-130 m!)
+						// with sub-pixel cluster LOD and zero alpha overdraw; only skip non-Nanite meshes in mid/far!
+						if (bIsNonNearGrass && (!Mesh || !Mesh->HasValidNaniteData()))
+						{
+							continue;
+						}
+						const FString MeshNameLower = Mesh ? Mesh->GetName().ToLower() : FString();
+						// Enforce per-biome Arden grass identity cleanly (immune to stale packaged JSON):
+						// - RiverMeadows & ConiferHighlands -> native short lush green wild_grass_vlkhcbxia ONLY
+						// - FoothillFarmland -> tall pasture/prairie skfjj & vczndjqja ONLY
+						// - CoastalMarsh -> swamp_grass_tefocd1r ONLY
+						if (Slot == planet::EBiomeScatterSlot::Grass)
+						{
+							if (BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_RiverMeadows
+								|| BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_ConiferHighlands)
+							{
+								if (!MeshNameLower.Contains(TEXT("vlkhcbxia")))
+								{
+									continue;
+								}
+							}
+							else if (BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_FoothillFarmland)
+							{
+								if (!MeshNameLower.Contains(TEXT("skfjj")) && !MeshNameLower.Contains(TEXT("vczndjqja")))
+								{
+									continue;
+								}
+							}
+							else if (BiomeDef.runtimeId == planet::ERuntimeBiomeId::Arden_CoastalMarsh)
+							{
+								if (!MeshNameLower.Contains(TEXT("tefocd1r")))
+								{
+									continue;
+								}
+							}
+						}
+						// Never put 2m vertical stumps or large fallen logs into the dense small-twig 'branch' layer!
+						if (bIsBranchLayer
+							&& (MeshNameLower.Contains(TEXT("stump"))
+								|| MeshNameLower.Contains(TEXT("fallen"))
+								|| MeshNameLower.Contains(TEXT("trunk"))))
+						{
+							continue;
+						}
+						// Keep Lady Ferns in shady woodland 'fern'/'understory' layers — never carpet open
+						// sunlit flower/plant/bush meadows wall-to-wall with waist-high ferns!
+						if (MeshNameLower.Contains(TEXT("fern")) && !bIsFernOrUnderstoryLayer)
+						{
+							continue;
+						}
+						// Exclude thin one-sided photogrammetry cliff/formation shells whose open backs float as
+						// paper arches on curved planetary terrain; keep solid 360-deg closed Quixel boulders,
+						// rock clusters, desert rocks, and snow piles!
+						if (bIsFlatRockOrCliffLayer
+							&& (MeshNameLower.Contains(TEXT("cliff"))
+								|| MeshNameLower.Contains(TEXT("formation"))
+								|| MeshNameLower.Contains(TEXT("outcrop"))
+								|| MeshNameLower.Contains(TEXT("spire"))
+								|| MeshNameLower.Contains(TEXT("ledge"))))
+						{
+							continue;
+						}
+						const float SlotWeight = MeshNameLower.Contains(TEXT("stump"))
+							? 0.45f
+							: (MeshNameLower.Contains(TEXT("deadshrub")) ? 0.65f : 2.0f);
+						if (!Rooted.IsEmpty() && Slot == planet::EBiomeScatterSlot::Grass)
+						{
+							Mesh = Mesh ? Rooted.FindRef(Mesh->GetFName()) : nullptr;
+							if (!Mesh) { continue; }
+						}
+						RegisterCoverMeshForKind(KindIdx, Mesh, SlotWeight, true, BiomeDef.runtimeId);
+						if (Slot == planet::EBiomeScatterSlot::Grass
+							&& FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("grass_near")) == 0)
+						{
+							UE_LOG(LogTemp, Display, TEXT("[biomes] grass_near registered: biome=%s mesh=%s nanite=%d"),
+								ANSI_TO_TCHAR(planet::BiomeRegistry::biomeIdToString(BiomeDef.runtimeId)), *Mesh->GetName(),
+								Mesh->HasValidNaniteData() ? 1 : 0);
+						}
+						bRegisteredAnyForSlot = true;
+					}
+				}
+				// Let Megascans exclusively own geological Rocks (and Grass when populated), while
+				// blending Megascans Bushes/Debris WITH existing woodland wildflowers & Kharis oasis/desert flora
+				// so Kharis keeps its agave/scrub/oasis palms and Arden keeps open meadow wildflowers!
+				if (bRegisteredAnyForSlot
+					&& Slot != planet::EBiomeScatterSlot::Bushes
+					&& Slot != planet::EBiomeScatterSlot::Debris)
+				{
+					BiomeSlotsWithMegascans.Add(MakeBiomeSlotKey(BiomeDef.runtimeId, Slot));
+				}
+			}
+		}
+	}
+
+	// 2. Scan /Game/Megascans/{Cover,Rocks,Foliage} & /Game/Fab/Megascans directly with strict planet/biome isolation.
+	TArray<FAssetData> MegascansCover;
+	LoadMeshes(MegascansCoverFolder, MegascansCover, true, false);
+	LoadMeshes(MegascansRocksFolder, MegascansCover, true, false);
+	LoadMeshes(MegascansFoliageFolder, MegascansCover, true, false);
+	LoadMeshes(MegascansFabFolder, MegascansCover, true, false);
+	for (const FAssetData& Asset : MegascansCover)
+	{
+		const FString Name = Asset.AssetName.ToString();
+		const FString Lower = Name.ToLower();
+		const FString PkgLower = Asset.PackagePath.ToString().ToLower();
+		if (Lower.Contains(TEXT("megacliff_spire")) || Lower.Contains(TEXT("crag_rock_face"))
+			|| Lower.Contains(TEXT("crag_mountainside")) || Lower.Contains(TEXT("crag_drone_rock"))
+			|| Lower.Contains(TEXT("_tier_0")) || PkgLower.Contains(TEXT("/raw/")))
+		{
+			continue;
+		}
+		planet::ERuntimeBiomeId TargetBiome = planet::ERuntimeBiomeId::Unknown;
+		planet::EBiomeScatterSlot TargetSlot = planet::EBiomeScatterSlot::Count;
+		if (!FPlanetBiomeRuntime::ClassifyMegascansMeshForPlanet(
+			Asset.PackagePath.ToString(), Name, EffectiveParams.terrainKind, TargetBiome, TargetSlot)
+			|| TargetSlot == planet::EBiomeScatterSlot::Trees)
+		{
+			continue;
+		}
+		UStaticMesh* Mesh = Cast<UStaticMesh>(Asset.GetAsset());
+		if (!Mesh)
+		{
+			continue;
+		}
+		const float Weight = CoverMeshWeight(Name, true);
+		for (int32 KindIdx = 0; KindIdx < Stream->Kinds.Num(); ++KindIdx)
+		{
+			if (FPlanetBiomeRuntime::ScatterSlotForCoverKindName(Stream->Kinds[KindIdx].Name) == TargetSlot)
+			{
+				if (TargetSlot == planet::EBiomeScatterSlot::Grass
+					&& FCString::Strcmp(Stream->Kinds[KindIdx].Name, TEXT("grass_near")) != 0)
+				{
+					continue;
+				}
+				RegisterCoverMeshForKind(KindIdx, Mesh, Weight, true, TargetBiome);
+			}
+		}
+		BiomeSlotsWithMegascans.Add(MakeBiomeSlotKey(TargetBiome, TargetSlot));
+	}
+
+	// 3. Register Poly Haven / sculpted cliff fallbacks for biomes/slots not yet populated by Megascans.
+	TArray<FAssetData> PolyCover;
+	LoadMeshes(CoverFolder, PolyCover, false, true);
+	TArray<FAssetData> CliffAssets;
+	LoadMeshes(CliffFolder, CliffAssets, false, true);
+
+	// Keep the existing catalogue, weights and order so a seed selects the
+	// same outcrop on a mixed install. Change only the referenced geometry.
+	TMap<FName, UStaticMesh*> Bedrock;
+	if (Stream->bStrataCliffs && FParse::Param(FCommandLine::Get(), TEXT("Bedrock")))
+	{
+		for (const FAssetData& Asset : CliffAssets)
+		{
+			const FString Name = Asset.AssetName.ToString();
+			if (!Name.StartsWith(TEXT("SM_megacliff_wall_")) && !Name.StartsWith(TEXT("SM_ridgecrest_spine_"))
+				&& !Name.StartsWith(TEXT("SM_shorecliff_ledge_"))) { continue; }
+			const FString Package = TEXT("/Game/Planet/Bedrock/") + Name;
+			if (!FPackageName::DoesPackageExist(Package)) { continue; }
+			UStaticMesh* Solid = LoadObject<UStaticMesh>(nullptr, *(Package + TEXT(".") + Name));
+			if (Solid && Solid->HasValidNaniteData()) { Bedrock.Add(Asset.AssetName, Solid); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[bedrock] %s %d/8 native Nanite outcrops, %s"), *GetName(), Bedrock.Num(),
+			Bedrock.Num() == 8 ? TEXT("deep roots") : TEXT("original kit"));
+		if (Bedrock.Num() != 8) { Bedrock.Reset(); }
+	}
+
+	const int32 CragKindIndex = Stream->Kinds.IndexOfByPredicate(
+		[](const FCoverKind& K) { return FCString::Strcmp(K.Name, TEXT("crag")) == 0; });
+	const bool bDesertArch = InVisual.Archetype == EPlanetArchetype::Desert;
+	const bool bTintedOrDryCrag = InVisual.bTintRocks || bDesertArch;
+
+	const auto RegisterFallbackCover = [&](const TArray<FAssetData>& Assets)
+	{
+		for (const FAssetData& Asset : Assets)
+		{
+			const FString Name = Asset.AssetName.ToString();
+			const FString Lower = Name.ToLower();
+			// Skip protruding megacliff spires and open-backed single-sided photogrammetry rock sheets
+			// (which show hollow shredded backs or paper arches when placed on slopes).
+			if (Lower.Contains(TEXT("megacliff_spire")) || Lower.Contains(TEXT("crag_rock_face"))
+				|| Lower.Contains(TEXT("crag_mountainside")) || Lower.Contains(TEXT("crag_drone_rock")))
+			{
+				continue;
+			}
+			const int32 KindIndex = Stream->Kinds.IndexOfByPredicate(
+				[&Name](const FCoverKind& K) { return Name.StartsWith(FString::Printf(TEXT("SM_%s_"), K.Name)); });
+			// Map solid watertight angular boulders into Crag so Crag never uses hollow photogrammetry sheets
+			// (on Desert, Crag strictly receives terracotta SM_aridrock_boulder_* with zero mossy rocks).
+			const bool bSolidAridBoulder = Lower.StartsWith(TEXT("sm_aridrock_boulder_"));
+			const bool bSolidMossBoulder = Lower.Contains(TEXT("rock_moss_set_01_rock01"))
+				|| Lower.Contains(TEXT("rock_moss_set_01_rock02"))
+				|| Lower.Contains(TEXT("rock_moss_set_01_rock03"));
+			const bool bAlsoCrag = CragKindIndex != INDEX_NONE && KindIndex != CragKindIndex
+				&& ((bSolidAridBoulder && bTintedOrDryCrag) || (bSolidMossBoulder && !bDesertArch));
+
+			if (KindIndex == INDEX_NONE && !bAlsoCrag) { continue; }
+			UStaticMesh* Mesh = Bedrock.FindRef(Asset.AssetName);
+			if (!Mesh) { Mesh = Cast<UStaticMesh>(Asset.GetAsset()); }
+			if (!Mesh)
+			{
+				continue;
+			}
+			const float Weight = CoverMeshWeight(Name, false);
+			auto AddFallbackToEligibleBiomes = [&](const int32 TargetKindIdx)
+			{
+				if (TargetKindIdx == INDEX_NONE)
+				{
+					return;
+				}
+				RegisterCoverMeshForKind(TargetKindIdx, Mesh, Weight, false, planet::ERuntimeBiomeId::Unknown);
+				if (!ActivePlanetBiomes)
+				{
+					return;
+				}
+				const planet::EBiomeScatterSlot Slot = FPlanetBiomeRuntime::ScatterSlotForCoverKindName(Stream->Kinds[TargetKindIdx].Name);
+				for (const planet::BiomeDefinition& BiomeDef : ActivePlanetBiomes->biomes)
+				{
+					if (BiomeSlotsWithMegascans.Contains(MakeBiomeSlotKey(BiomeDef.runtimeId, Slot)))
+					{
+						continue; // Megascans 100% Opaque Contoured Nanite photogrammetry owns this biome slot across all rings!
+					}
+					if (!FPlanetBiomeRuntime::IsFallbackCoverMeshCompatibleWithBiome(Name, Stream->Kinds[TargetKindIdx].Name, BiomeDef.runtimeId))
+					{
+						continue;
+					}
+					RegisterCoverMeshForKind(TargetKindIdx, Mesh, Weight, false, BiomeDef.runtimeId);
+				}
+			};
+			AddFallbackToEligibleBiomes(KindIndex);
+			if (bAlsoCrag)
+			{
+				AddFallbackToEligibleBiomes(CragKindIndex);
+			}
+		}
+	};
+	RegisterFallbackCover(PolyCover);
+	RegisterFallbackCover(CliffAssets);
+
+	// Layer 0 is the trees; each kind of ground cover follows; last come the tree trunks for
+	// bumping into.
+	TrunkMesh = bHasTrees ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")) : nullptr;
+	Layers.SetNum(2 + Stream->Kinds.Num());
+	const auto SetCells = [RadiusM](FLayer& Layer, const double NodeEdgeM, const int32 Shift)
+	{
+		Layer.CellLevel = FMath::Max(planet::levelForEdgeLength(RadiusM, NodeEdgeM) - Shift, 0);
+		planet::NodeId Any;
+		Any.level = static_cast<uint8>(Layer.CellLevel);
+		Layer.CellEdgeM = planet::nodeEdgeLengthM(Any, RadiusM);
+	};
+	SetCells(Layers[0], TreeScatterEdgeM, TreeCellShift);
+	SetCells(Layers.Last(), TreeScatterEdgeM, 0);
+	for (int32 KindIndex = 0; KindIndex < Stream->Kinds.Num(); ++KindIndex)
+	{
+		FLayer& Layer = Layers[1 + KindIndex];
+		const FCoverKind& Kind = Stream->Kinds[KindIndex];
+		SetCells(Layer, Kind.NodeEdgeM, Kind.CellShift);
+		Layer.GrassTier = Kind.Rules.layerId >= 10 && Kind.Rules.layerId <= 12 ? int32(Kind.Rules.layerId)-10 : INDEX_NONE;
+		Layer.MeadowTier = INDEX_NONE;
+		if (!FieldMode && MeadowMask && PastureMask && Kind.Rules.layerId >= 10 && Kind.Rules.layerId <= 12)
+		{
+			Layer.MeadowTier = int32(Kind.Rules.layerId) - 10;
+			MeadowLiveLevel = FMath::Max(MeadowLiveLevel, Layer.CellLevel);
+		}
+	}
+	// Continuous grass leaves the residency ring free for the optional
+	// forest canopy on the same ground surface.
+	const bool bCrownProjection=FParse::Param(FCommandLine::Get(),TEXT("ArdenCrowns"));
+	const bool bGroveRequest=(FieldMode==1 || FieldMode==2)
+		&& (bCrownProjection || FParse::Param(FCommandLine::Get(),TEXT("ArdenGrove")))
+		&& Stream->bFieldSurface && bHasTrees && !Stream->bCones
+		&& OpenFieldDraw() && TreeRangeM(0.)>=4500. && Layers[0].CellLevel==planet::grove::level
+		&& FMath::Abs(RadiusM-planet::grove::radiusM)<.01 && MeadowLiveLevel==INDEX_NONE
+		&& !FParse::Param(FCommandLine::Get(),TEXT("PriorMeadowGrid"))
+		&& !FParse::Param(FCommandLine::Get(),TEXT("ReferenceGroundCost"));
+	if (bGroveRequest) { MeadowLiveLevel=Layers[0].CellLevel; }
+	if (MeadowLiveLevel != INDEX_NONE && !FParse::Param(FCommandLine::Get(), TEXT("PriorMeadowGrid")))
+	{
+		namespace M = planet::meadow;
+		MeadowLive = UTexture2D::CreateTransient(M::width, M::height, PF_G8);
+		if (MeadowLive)
+		{
+			MeadowLive->SRGB = false;
+			MeadowLive->Filter = TF_Bilinear;
+			MeadowLive->AddressX = TA_Wrap;
+			MeadowLive->AddressY = TA_Clamp;
+			MeadowLive->NeverStream = true;
+			FByteBulkData& Bulk = MeadowLive->GetPlatformData()->Mips[0].BulkData;
+			FMemory::Memzero(Bulk.Lock(LOCK_READ_WRITE), M::count);
+			Bulk.Unlock();
+			MeadowLive->UpdateResource();
+			UE_LOG(LogTemp, Display, TEXT("[Meadow] live field grid %dx%d at L%d"), M::width, M::height, MeadowLiveLevel);
+		}
+	}
+	if (bGroveRequest)
+	{
+		// Keep the full grass surface if the canopy inputs are incomplete.
+		auto State=MakeShared<FPlanetGrove,ESPMode::ThreadSafe>();
+		auto* GroveBase=FPlanetGrove::Load(bCrownProjection ? TEXT("Crowns41") : TEXT("Grove41"));
+		if (MeadowLive && GroveBase && State->Measure(*Stream,TreeMeshes))
+		{
+			Stream->Grove=State;
+			UE_LOG(LogTemp,Display,TEXT("[ArdenGrove] canopy material %s"), *GetNameSafe(GroveBase));
+			State->Live=MeadowLive.Get();
+			TerrainMaterial=GroveBase;
+			Layers[0].MeadowTier=0; // reuse dirty tracking only, never a grass layer
+			bDirtyMeadow=true;
+			UE_LOG(LogTemp,Display,TEXT("[ArdenGrove] active L%d range=%.1f alder side=%.3f top=%.3f high-alder side=%.3f top=%.3f mask=%.0f"),
+				MeadowLiveLevel,TreeRangeM(0.),State->Broad.R,State->Broad.G,State->High.R,State->High.G,State->Broad.B);
+		}
+		else
+		{
+			MeadowLive=nullptr;
+			MeadowLiveLevel=INDEX_NONE;
+			UE_LOG(LogTemp,Warning,TEXT("[ArdenGrove] Retaining Sward41 (canopy material or tree pool unavailable)"));
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("Planet (archetype %d, R=%.0f km): %d tree meshes, %d ground-cover meshes"),
+		static_cast<int32>(InVisual.Archetype), RadiusM / 1000.0, TreeMeshes.Num(), CoverMeshes.Num());
+
+	if (FParse::Param(FCommandLine::Get(),TEXT("TraceFieldCover")))
+	{
+		int32 NativeTrees=0,NativePlants=0;
+		for (const auto& Tree : TreeMeshes) { NativeTrees+=int32(Tree && Tree->HasValidNaniteData()); }
+		for (const auto& Plant : CoverMeshes) { NativePlants+=int32(Plant && Plant->HasValidNaniteData()); }
+		for (const auto& Tree : TreeMeshes)
+		{
+			if (Tree && !Tree->HasValidNaniteData())
+			{
+				UE_LOG(LogTemp,Display,TEXT("[field] fallback tree %s"),*Tree->GetPathName());
+			}
+		}
+		for (const auto& Plant : CoverMeshes)
+		{
+			if (Plant && !Plant->HasValidNaniteData())
+			{
+				UE_LOG(LogTemp,Display,TEXT("[field] fallback cover %s"),*Plant->GetPathName());
+			}
+		}
+		UE_LOG(LogTemp,Display,TEXT("[field] R=%.0fkm NaniteTrees=%d/%d NaniteCover=%d/%d endCull=%d mode=%d"),
+			RadiusM/1000.,NativeTrees,TreeMeshes.Num(),NativePlants,CoverMeshes.Num(),int32(!OpenFieldDraw()),int32(FieldCover()));
+	}
+
+	// The first time a kind of tree or plant is drawn, the graphics card's programs for it are
+	// put together, and the frame waits: a stall of up to several seconds the first time a
+	// forest or a meadow comes into view. So one of each is put in the scene now, at the
+	// planet's centre where nothing can see it, and that work is done while the game starts.
+	const auto WarmUp = [this](UStaticMesh* Mesh, const bool bPlant)
+	{
+		if (!Mesh)
+		{
+			return;
+		}
+		UHierarchicalInstancedStaticMeshComponent* One = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+		One->SetMobility(EComponentMobility::Movable);
+		One->SetupAttachment(Root);
+		One->SetStaticMesh(Mesh);
+		One->SetCollisionProfileName(TEXT("NoCollision"));
+		One->SetCanEverAffectNavigation(false);
+		if (bPlant)
+		{
+			One->SetNumCustomDataFloats(1);
+		}
+		One->RegisterComponent();
+		One->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.01)));
+		WarmUpComponents.Add(One);
+	};
+	for (UStaticMesh* Mesh : TreeMeshes)
+	{
+		WarmUp(Mesh, false);
+	}
+	for (UStaticMesh* Mesh : CoverMeshes)
+	{
+		WarmUp(Mesh, true);
+	}
+}
+
+void APlanetActor::SetVistaFrustumHint(const planet::Vec3d& CamForwardPlanet, const double HalfFovRad, const bool bFastUpload)
+{
+	const double Len = planet::length(CamForwardPlanet);
+	bVistaFrustumActive = Len > 1.0e-4;
+	if (bVistaFrustumActive)
+	{
+		VistaCamForward = CamForwardPlanet * (1.0 / Len);
+	}
+	VistaHalfFovRad = FMath::Clamp(HalfFovRad, 0.1, planet::kPi);
+	bVistaFastUpload = bFastUpload;
+	bVistaTerrainHintDirty = true;
+	bVistaLayerHintDirty = true;
+	bUpToDate = false;
+}
+
+void APlanetActor::ClearVistaFrustumHint()
+{
+	if (bVistaFrustumActive || bVistaFastUpload)
+	{
+		bVistaTerrainHintDirty = true;
+		bVistaLayerHintDirty = true;
+	}
+	bVistaFrustumActive = false;
+	bVistaFastUpload = false;
+}
+
+bool APlanetActor::IsSettled() const
+{
+	return bUpToDate;
+}
+
+bool APlanetActor::GroveEnabled() const
+{
+	return Stream && Stream->Grove.IsValid();
+}
+
+bool APlanetActor::IslandCanopyEnabled() const
+{
+	return Stream && Stream->bIslandCanopy;
+}
+
+// Rebuild the angular footprint list once after changes, including a whole
+// settlement registered in the same frame. Do not filter any tree instances.
+void APlanetActor::RefreshIslandCuts()
+{
+	Stream->bIslandCutsDirty = false;
+	auto& Cuts = Stream->IslandCuts;
+	Cuts.reset();
+	for (const FClearing& Clearing : Clearings)
+	{
+		const double Pad = Clearing.bTreesAndRocksOnly && !Clearing.bLanding ? 0. : 420.;
+		std::array<planet::Vec3d,4> Corners;
+		for (int32 I=0; I<4; ++I)
+		{
+			const double X = I==1 || I==2 ? Clearing.Box.Max.X + Pad : Clearing.Box.Min.X - Pad;
+			const double Y = I>=2 ? Clearing.Box.Max.Y + Pad : Clearing.Box.Min.Y - Pad;
+			Corners[I] = PlanetUnreal::ToPlanetPosition(Clearing.Frame.TransformPosition(FVector(X,Y,0.)));
+		}
+		Cuts.add(Corners);
+	}
+	const auto Refresh = [this](const auto& Chunks)
+	{
+		for (const auto& Pair : Chunks)
+		{
+			if (auto* Chunk = Pair.Value.Get())
+			{
+				if (auto* Ground = Cast<UMaterialInstanceDynamic>(Chunk->GetMaterial(0)))
+				{
+					BindIslandCuts(Pair.Key, Ground);
+				}
+			}
+		}
+	};
+	Refresh(ShownChunks);
+	Refresh(ReadyChunks);
+}
+
+void APlanetActor::BindIslandCuts(uint64 Key, UMaterialInstanceDynamic* Ground)
+{
+	const auto Crop = Stream->IslandCuts.raster(planet::unpackNodeId(Key),Model->radiusM());
+	if (Crop.side==0)
+	{
+		Ground->SetVectorParameterValue(TEXT("PelagosCut30"), FLinearColor(-30.f,0.f,0.f,1.f));
+		return;
+	}
+	UTexture2D* Mask = UTexture2D::CreateTransient(Crop.side,Crop.side,PF_G8);
+	if (!Mask)
+	{
+		// Never shade a pad with a missing clearance mask.
+		Ground->SetVectorParameterValue(TEXT("PelagosCut30"), FLinearColor(-31.f,0.f,0.f,1.f));
+		return;
+	}
+	Mask->SRGB = false;
+	Mask->CompressionSettings = TC_Masks;
+	Mask->Filter = TF_Bilinear;
+	Mask->AddressX = Mask->AddressY = TA_Clamp;
+	Mask->NeverStream = true;
+	FByteBulkData& Bulk = Mask->GetPlatformData()->Mips[0].BulkData;
+	void* Dest = Bulk.Lock(LOCK_READ_WRITE);
+	FMemory::Memcpy(Dest,Crop.pixels.data(),Crop.pixels.size());
+	Bulk.Unlock();
+	Mask->UpdateResource();
+	Ground->SetTextureParameterValue(TEXT("MeadowLive"), Mask);
+	Ground->SetVectorParameterValue(TEXT("PelagosCut30"), FLinearColor(Crop.x,Crop.y,Crop.scale,1.f));
+}
+
+void APlanetActor::UpdateFor(const planet::Vec3d& CameraPlanetM)
+{
+	check(Model);
+	if (Stream && Stream->bIslandCanopy && Stream->bIslandCutsDirty) { RefreshIslandCuts(); }
+	// Over water the sea surface is the ground the camera's height is measured from.
+	const double SurfaceH = Model->heightAt(planet::normalized(CameraPlanetM));
+	const double GroundHeightM = (VisualConfig.bHasWater && !bBare) ? FMath::Max(SurfaceH, 0.0) : SurfaceH;
+	const double AltitudeM = planet::length(CameraPlanetM) - (Model->radiusM() + GroundHeightM);
+	UpdateSeaMaterialForAltitude(AltitudeM, CameraPlanetM);
+	if (AltitudeM < 450. && !Understory.IsEmpty()) { UpdateUnderstory(CameraPlanetM); }
+
+	const double T0 = FPlatformTime::Seconds();
+	// Select before upload so a teleport cannot register a finished HISM batch
+	// for the old view. Keep retiring departures even after the eye stops.
+	UpdateLayers(CameraPlanetM, GroundHeightM);
+	if (CellRetirements.count() > 0)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(SpaceRetireCover);
+		CellRetirements.drain(GFrameCounter, bVistaFastUpload,
+			[this](int32 Index, uint64 Key) { return Layers[Index].Wanted.Contains(Key); },
+			[this](int32 Index, uint64 Key) { RemoveCell(Layers[Index], Index, Key); });
+	}
+	const double T1 = FPlatformTime::Seconds();
+	ShowFinishedWork();
+	if (bDirtyMeadow && MeadowLive) { UpdateMeadowResidency(CameraPlanetM); }
+	const double T2 = FPlatformTime::Seconds();
+	UpdateTerrain(CameraPlanetM, GroundHeightM);
+	const double T3 = FPlatformTime::Seconds();
+	PumpBackgroundQueues();
+	// The unbounded photographic reference needs a complete silhouette
+	// for its occlusion pass. Live fields only need local, visible ground.
+	const bool bFieldCurrent = !FieldMode || (!ShownChunks.IsEmpty()
+		&& (FieldMode != 4 || WantedChunks.IsEmpty()) && StreamField());
+	const double T4 = FPlatformTime::Seconds();
+	const double TotalMs = (T4 - T0) * 1000.0;
+	const FVector CostsMs = FVector(T2 - T1, T3 - T2, (T1 - T0) + (T4 - T3)) * 1000.0;
+	if (TotalMs > 15.0 && !bVistaFastUpload)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[planet-perf] UpdateFor %.1f ms (show=%.1f terrain=%.1f layers=%.1f arch=%d chunks=%d clearings=%d)"),
+			TotalMs, CostsMs.X, CostsMs.Y, CostsMs.Z,
+			static_cast<int32>(VisualConfig.Archetype), ShownChunks.Num(), Clearings.Num());
+	}
+	WorstMs = WorstMs.ComponentMax(CostsMs);
+	bHasCamera = true;
+	static const bool bTraceTerrain = FParse::Param(FCommandLine::Get(), TEXT("TraceFlightGround"));
+	if (bTraceTerrain) { TraceTerrainCoverage(CameraPlanetM, AltitudeM); }
+
+	if (bVistaFrustumActive)
+	{
+		// In -VistaFast frustum mode, wait only on desired in-frustum patches and layer cells
+		// (ignoring discarded out-of-frustum background tasks from an earlier camera angle).
+		bUpToDate = bFieldCurrent && !ShownChunks.IsEmpty()
+			&& !bVistaTerrainHintDirty && !bVistaLayerHintDirty
+			&& WantedChunks.IsEmpty() && ReadyChunks.IsEmpty() && ChunkLaunchQueue.IsEmpty();
+		for (const FLayer& Layer : Layers)
+		{
+			if (!Layer.LaunchQueue.IsEmpty())
+			{
+				bUpToDate = false;
+				break;
+			}
+			for (const uint64 Key : Layer.Pending)
+			{
+				if (Layer.Wanted.Contains(Key))
+				{
+					bUpToDate = false;
+					break;
+				}
+			}
+			if (!bUpToDate)
+			{
+				break;
+			}
+			for (const uint64 Key : Layer.Wanted)
+			{
+				if (!Layer.Cells.Contains(Key))
+				{
+					bUpToDate = false;
+					break;
+				}
+			}
+			if (!bUpToDate)
+			{
+				break;
+			}
+		}
+	}
+	else
+	{
+		// Only report settled once at least one terrain patch is shown, ZERO terrain patches are
+		// pending/queued/ready to swap, and EVERY wanted foliage/grass/cover cell is populated!
+		bUpToDate = bFieldCurrent && !ShownChunks.IsEmpty()
+			&& WantedChunks.IsEmpty() && ReadyChunks.IsEmpty()
+			&& PendingChunks.IsEmpty() && ChunkLaunchQueue.IsEmpty();
+		for (const FLayer& Layer : Layers)
+		{
+			if (!bUpToDate)
+			{
+				break;
+			}
+			if (!Layer.Pending.IsEmpty() || !Layer.LaunchQueue.IsEmpty())
+			{
+				bUpToDate = false;
+				break;
+			}
+			for (const uint64 Key : Layer.Wanted)
+			{
+				if (!Layer.Cells.Contains(Key))
+				{
+					bUpToDate = false;
+					break;
+				}
+			}
+		}
+	}
+}
+
+void APlanetActor::PumpBackgroundQueues()
+{
+	// Keep the terrain queue bounded so obsolete work drains quickly on
+	// retarget. Nanite streaming and IO still take priority over builders.
+	constexpr int32 MaxInFlightChunks = 4;
+	while (PendingChunks.Num() < MaxInFlightChunks && !ChunkLaunchQueue.IsEmpty())
+	{
+		const planet::NodeId Leaf = ChunkLaunchQueue[0];
+		ChunkLaunchQueue.RemoveAt(0, EAllowShrinking::No);
+		const uint64 Key = planet::packNodeId(Leaf);
+		if (!WantedChunks.Contains(Key) || ShownChunks.Contains(Key) || ReadyChunks.Contains(Key) || PendingChunks.Contains(Key))
+		{
+			continue;
+		}
+		PendingChunks.Add(Key);
+		UE::Tasks::Launch(UE_SOURCE_LOCATION, [Shared = Stream, Leaf, Key]()
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(SpaceBuildPlanetChunk);
+			FPlanetPatch Patch;
+			Patch.Key = Key;
+			BuildPatch(*Shared->Model, Shared->BiomeRegistry.Get(), Shared->bBuildWater, Leaf, Shared->bFieldSurface, Shared->bIslandCanopy, Patch);
+			Shared->Patches.Enqueue(MoveTemp(Patch));
+		}, UE::Tasks::ETaskPriority::BackgroundLow);
+	}
+
+	constexpr int32 MaxInFlightCells = 3;
+	int32 TotalPendingCells = 0;
+	for (const FLayer& Layer : Layers)
+	{
+		TotalPendingCells += Layer.Pending.Num();
+	}
+	static const bool bSerial = FParse::Param(FCommandLine::Get(),TEXT("SerialCover"));
+	if (bSerial) { CellLaunches.reset(); }
+	CellLaunches.schedule(Layers.Num(), MaxInFlightCells - TotalPendingCells, [this](const int32 LayerIndex)
+	{
+		FLayer& Layer = Layers[LayerIndex];
+		const bool bTrunks = (LayerIndex == Layers.Num() - 1);
+		while (!Layer.LaunchQueue.IsEmpty())
+		{
+			const planet::NodeId Node = Layer.LaunchQueue.Pop(EAllowShrinking::No);
+			const uint64 Key = planet::packNodeId(Node);
+			if (!Layer.Wanted.Contains(Key) || Layer.Cells.Contains(Key) || Layer.Pending.Contains(Key))
+			{
+				continue;
+			}
+			// A horizon stand-in can be hundreds of metres below the
+			// analytic surface. Keep this cell on the queue until local
+			// relief is visible. Other layers can work in the meantime.
+			// Final terrain, including a naturally coarse distant LOD,
+			// never has to wait. The collision layer follows the trees.
+			if (!bVistaFastUpload && ExchangesLeft > 0 && Stream->bFillingHorizon
+				&& TerrainDepthAt(planet::nodeCenterDirection(Node)) < FMath::Max(6,MaxLevel-7))
+			{
+				Layer.LaunchQueue.Add(Node);
+				return false;
+			}
+			Layer.Pending.Add(Key);
+			UE::Tasks::Launch(UE_SOURCE_LOCATION, [Shared = Stream, Node, Key, LayerIndex, bTrunks]()
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(SpaceBuildPlanetCell);
+				FPlanetCell Cell;
+				Cell.Layer = LayerIndex;
+				Cell.Key = Key;
+				if (bTrunks)
+				{
+					BuildTrunkCell(*Shared, Node, Cell);
+				}
+				else if (LayerIndex == 0)
+				{
+					BuildTreeCell(*Shared, Node, Cell);
+				}
+				else
+				{
+					BuildCoverCell(*Shared, LayerIndex - 1, Node, Cell);
+				}
+				Shared->Cells.Enqueue(MoveTemp(Cell));
+			}, UE::Tasks::ETaskPriority::BackgroundLow);
+			return true;
+		}
+		return false;
+	});
+}
+
+void APlanetActor::SetCaravanFrame(const FTransform& City, bool bFringe)
+{
+	// Site JSON uses forward and negative right. The ground material
+	// already carries the patch position in Unreal axes, in metres.
+	CaravanCentreM = PlanetUnreal::Direction(ToPlanetM(City.GetLocation()));
+	CaravanForward = City.GetUnitAxis(EAxis::X);
+	CaravanAcross = -City.GetUnitAxis(EAxis::Y);
+
+	// This runs after Configure chose the active climate. Only a complete
+	// installation on the corresponding ground variant can extend the yards.
+	KarrisYardGround = nullptr;
+	if (!bFringe || !TerrainMaterial || VisualConfig.Archetype != EPlanetArchetype::Desert
+		|| FParse::Param(FCommandLine::Get(), TEXT("NoKharisFringeWear"))) { return; }
+	const FString Parent = FPackageName::ObjectPathToPackageName(TerrainMaterial->GetPathName());
+	if (Parent != TEXT("/Game/Planet/M_PlanetGround") && Parent != TEXT("/Game/Planet/M_PlanetGround_Desert34"))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[kharis-fringe] Keeping unrecognised ground %s"), *Parent);
+		return;
+	}
+	const FString Package = Parent + TEXT("_Yards36");
+	const FString Path = Package + TEXT(".") + FPackageName::GetShortName(Package);
+	UMaterialInterface* Yard = FPackageName::DoesPackageExist(Package)
+		? LoadObject<UMaterialInterface>(nullptr, *Path) : nullptr;
+	UTexture* Survey = nullptr;
+	UTexture* Detail = nullptr;
+	if (Yard && Yard->GetTextureParameterValue(FMaterialParameterInfo(TEXT("KarrisYards36")), Survey)
+		&& Survey && Survey->GetPathName() == TEXT("/Game/Planet/Ground/T_KarrisYards36.T_KarrisYards36")
+		&& Yard->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Detail")), Detail) && Detail)
+	{
+		KarrisYardGround = Yard;
+	}
+	UE_LOG(LogTemp, Display, TEXT("[kharis-fringe] wear=%d source=%s"), int32(KarrisYardGround != nullptr), *Parent);
+}
+
+void APlanetActor::UpdateMeadowResidency(const planet::Vec3d& CameraPlanetM)
+{
+	namespace M = planet::meadow;
+	if (!MeadowLive->GetResource()) { return; }
+	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceMeadowResidency);
+	// Use the cells actually uploaded, including ones retiring over the next
+	// few frames. Using the requested set leaves holes while workers finish.
+	auto Bytes = MakeShared<TArray<uint8>, ESPMode::ThreadSafe>();
+	Bytes->SetNumZeroed(M::count);
+	const planet::Vec3d EyeDir = planet::normalized(CameraPlanetM);
+	bool bTransition=false;
+	if (Stream && Stream->Grove)
+	{
+		bTransition=Stream->Grove->Draw(Bytes->GetData(),EyeDir,Layers[0].CellInstances);
+	}
+	else
+	{
+		const double MaxRadius = MeadowRangeM() + 120.;
+		for (const FLayer& Layer : Layers)
+		{
+			if (Layer.MeadowTier == INDEX_NONE) { continue; }
+			for (const auto& Entry : Layer.CellInstances)
+			{
+				const auto Cell = planet::unpackNodeId(Entry.Key);
+				// A teleport can leave retiring cells at the same wrapped address.
+				if (planet::length(planet::nodeCenterDirection(Cell) - EyeDir) * Model->radiusM() > MaxRadius) { continue; }
+				M::stamp(Bytes->GetData(), Cell, MeadowLiveLevel, Layer.MeadowTier);
+			}
+		}
+	}
+	static const FUpdateTextureRegion2D Whole(0, 0, 0, 0, M::width, M::height);
+	// Keep the source alive through the deferred RHI upload.
+	MeadowLive->UpdateTextureRegions(0, 1, &Whole, M::width, 1, Bytes->GetData(),
+		[Bytes](uint8*, const FUpdateTextureRegion2D*) { (void)Bytes; });
+	bDirtyMeadow = bTransition;
+}
+
+void APlanetActor::ShowFinishedWork()
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(SpacePlanetUpload);
+	// Each upload is atomic. Check the time and count limits between
+	// uploads, then report any work item that consumed more than 6 ms.
+	static const bool bTraceUploads = FParse::Param(FCommandLine::Get(), TEXT("AutoQA")) ||
+		FParse::Param(FCommandLine::Get(), TEXT("TracePlanetUploads"));
+	static const bool bSingleSoilUpdates = FParse::Param(FCommandLine::Get(), TEXT("SingleSoilUpdates"));
+	const double Now = FPlatformTime::Seconds();
+	// Recover a newly exposed horizon quickly, even if a different hemisphere
+	// of this planet has already been rendered.
+	const bool bInitialPlanetFill = ShownChunks.IsEmpty() || ExchangesLeft > 48;
+	const double PatchDeadline = Now + (bVistaFastUpload ? 0.150 : (bInitialPlanetFill ? 0.0035 : 0.0020));
+	const double Deadline = Now + (bVistaFastUpload ? 0.150 : 0.0020);
+	int32 PatchesLeft = bVistaFastUpload ? 64 : (bInitialPlanetFill ? 4 : 2);
+	int32 CellsLeft = bVistaFastUpload ? 64 : 2;
+	int32 TreeCellsLeft = bVistaFastUpload ? 64 : 1;
+	int32 HismCompsUploaded = 0;
+	const TArray<FProcMeshTangent> NoTangents;
+
+	// If a legacy caller mutated BareTint after Configure(), keep rock tint synchronized on bare worlds.
+	if (RockTintMaterial && bBare && !BareTint.Equals(VisualConfig.BareTint, 1e-3f))
+	{
+		RockTintMaterial->SetVectorParameterValue(TEXT("Tint"), BareTint);
+	}
+
+	const auto ApplyMaps = [this](UProceduralMeshComponent* Chunk, FPlanetPatch& Patch)
+	{
+		if (TerrainMaterial)
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadMaps);
+			// Each patch draws with its own copy of the ground material, holding its detail picture.
+			UTexture2D* Detail = UTexture2D::CreateTransient(Patch.DetailSize, Patch.DetailSize, PF_B8G8R8A8);
+			Detail->SRGB = false;
+			Detail->CompressionSettings = TC_Masks; // numbers, not colours; the kind the material expects
+			Detail->Filter = TF_Trilinear;
+			Detail->AddressX = TA_Clamp;
+			Detail->AddressY = TA_Clamp;
+			Detail->NeverStream = true;
+			FTexturePlatformData* Data = Detail->GetPlatformData();
+			for (int32 Level = 0, Size = Patch.DetailSize; Level < Patch.DetailMips.Num(); ++Level, Size = FMath::Max(Size / 2, 1))
+			{
+				if (Level > 0)
+				{
+					Data->Mips.Add(new FTexture2DMipMap(Size, Size, 1));
+				}
+				FByteBulkData& Bulk = Data->Mips[Level].BulkData;
+				const TArray<uint8>& Bytes = Patch.DetailMips[Level];
+				Bulk.Lock(LOCK_READ_WRITE);
+				void* To = Bulk.Realloc(Bytes.Num());
+				FMemory::Memcpy(To, Bytes.GetData(), Bytes.Num());
+				Bulk.Unlock();
+			}
+			Detail->UpdateResource();
+			UMaterialInterface* SourceMaterial = TerrainMaterial.Get();
+			// Never combine pieces of unrelated captures. A missing channel
+			// falls back to the planet's complete substrate, then its base material.
+			const auto Ready = [](const FBiomeMegascansSurfaceTextures* Scan)
+			{
+				return Scan && Scan->BaseColor && Scan->Normal && Scan->ORM && Scan->Relief.R > .01f;
+			};
+			const auto* Surface = BiomeSurfaceTextures.Find(static_cast<uint8>(Patch.Biome.primary));
+			if (Ready(&DefaultGrain) && (!Ready(Surface) || Surface->BaseColor == LooseGrain.BaseColor))
+			{
+				Surface = &DefaultGrain;
+			}
+			// The caravan yard extends the same desert material with a local route mask.
+			if (KarrisYardGround && !CaravanForward.IsZero())
+			{
+				const double YardEdgeM = planet::nodeEdgeLengthM(planet::unpackNodeId(Patch.Key), Model->radiusM());
+				if ((Patch.TextureOriginM - CaravanCentreM).SizeSquared() < FMath::Square(800. + 1.4 * YardEdgeM))
+				{
+					SourceMaterial = KarrisYardGround.Get();
+				}
+			}
+			UMaterialInstanceDynamic* Ground = UMaterialInstanceDynamic::Create(SourceMaterial, Chunk);
+			Ground->SetTextureParameterValue(TEXT("Detail"), Detail);
+			if (!Patch.ErosionMips.IsEmpty())
+			{
+				UTexture2D* Erosion = UTexture2D::CreateTransient(Patch.DetailSize, Patch.DetailSize, PF_B8G8R8A8);
+				Erosion->SRGB = false;
+				Erosion->CompressionSettings = TC_Masks;
+				Erosion->Filter = TF_Trilinear;
+				Erosion->AddressX = TA_Clamp;
+				Erosion->AddressY = TA_Clamp;
+				Erosion->NeverStream = true;
+				FTexturePlatformData* ErosionData = Erosion->GetPlatformData();
+				for (int32 Level = 0, Size = Patch.DetailSize; Level < Patch.ErosionMips.Num(); ++Level, Size = FMath::Max(Size / 2, 1))
+				{
+					if (Level > 0)
+					{
+						ErosionData->Mips.Add(new FTexture2DMipMap(Size, Size, 1));
+					}
+					FByteBulkData& Bulk = ErosionData->Mips[Level].BulkData;
+					const TArray<uint8>& Bytes = Patch.ErosionMips[Level];
+					Bulk.Lock(LOCK_READ_WRITE);
+					void* To = Bulk.Realloc(Bytes.Num());
+					FMemory::Memcpy(To, Bytes.GetData(), Bytes.Num());
+					Bulk.Unlock();
+				}
+				Erosion->UpdateResource();
+				Ground->SetTextureParameterValue(TEXT("Erosion"), Erosion);
+			}
+			else
+			{
+				if (!FlatErosionTexture)
+				{
+					FlatErosionTexture = UTexture2D::CreateTransient(4, 4, PF_B8G8R8A8);
+					FlatErosionTexture->SRGB = false;
+					FlatErosionTexture->CompressionSettings = TC_Masks;
+					FlatErosionTexture->Filter = TF_Bilinear;
+					FlatErosionTexture->AddressX = TA_Clamp;
+					FlatErosionTexture->AddressY = TA_Clamp;
+					FlatErosionTexture->NeverStream = true;
+					FByteBulkData& Bulk = FlatErosionTexture->GetPlatformData()->Mips[0].BulkData;
+					Bulk.Lock(LOCK_READ_WRITE);
+					void* To = Bulk.Realloc(4 * 4 * 4);
+					FMemory::Memzero(To, 4 * 4 * 4);
+					Bulk.Unlock();
+					FlatErosionTexture->UpdateResource();
+				}
+				Ground->SetTextureParameterValue(TEXT("Erosion"), FlatErosionTexture);
+			}
+			Ground->SetScalarParameterValue(TEXT("Texels"), static_cast<float>(Patch.DetailSize));
+			Ground->SetVectorParameterValue(TEXT("East"), FLinearColor(Patch.DetailEast));
+			Ground->SetVectorParameterValue(TEXT("North"), FLinearColor(Patch.DetailNorth));
+			Ground->SetVectorParameterValue(TEXT("Up"), FLinearColor(Patch.DetailUp));
+			Ground->SetVectorParameterValue(TEXT("TextureOriginM"), FLinearColor(Patch.TextureOriginM));
+			const FVector PatchOffsetM = Patch.OriginCm * .01 - Patch.TextureOriginM;
+			Ground->SetVectorParameterValue(TEXT("PatchOffsetM"), FLinearColor(PatchOffsetM));
+			if (!CaravanForward.IsZero())
+			{
+				const FVector DeltaM = Patch.TextureOriginM - CaravanCentreM;
+				const double EdgeM = planet::nodeEdgeLengthM(planet::unpackNodeId(Patch.Key),Model->radiusM());
+				if (DeltaM.SizeSquared() < FMath::Square(2950. + 1.4*EdgeM))
+				{
+					Ground->SetVectorParameterValue(TEXT("WayLocal"), FLinearColor(
+						float(DeltaM.Dot(CaravanForward)),float(DeltaM.Dot(CaravanAcross)),CaravanTracks ? 2.f : 1.f,0.f));
+					Ground->SetVectorParameterValue(TEXT("WayForward"),FLinearColor(CaravanForward));
+					Ground->SetVectorParameterValue(TEXT("WayAcross"),FLinearColor(CaravanAcross));
+				}
+			}
+			Ground->SetScalarParameterValue(TEXT("Bare"), bBare ? 1.f : 0.f);
+			Ground->SetVectorParameterValue(TEXT("BareTint"), BareTint);
+			Ground->SetScalarParameterValue(TEXT("BareDark"), BareDark);
+			// Rich multi-biome shader parameters (smoothly edge-blended across primary & secondary biomes).
+			FLinearColor PatchBiomeTint = VisualConfig.BiomeTint;
+			float PatchRoughnessScale = VisualConfig.RoughnessScale;
+			if (BiomeRegistry.IsValid() && Patch.Biome.primary != planet::ERuntimeBiomeId::Unknown)
+			{
+				const FBlendedBiomeVisual Blended =
+					FPlanetBiomeRuntime::ComputeBlendedBiomeVisual(*BiomeRegistry, Patch.Biome);
+				PatchBiomeTint = FLinearColor(
+					VisualConfig.BiomeTint.R * Blended.GroundTint.R,
+					VisualConfig.BiomeTint.G * Blended.GroundTint.G,
+					VisualConfig.BiomeTint.B * Blended.GroundTint.B,
+					1.0f);
+				PatchRoughnessScale = FMath::Clamp(VisualConfig.RoughnessScale * Blended.RoughnessMult, 0.35f, 1.35f);
+			}
+			Ground->SetVectorParameterValue(TEXT("BiomeTint"), PatchBiomeTint);
+			Ground->SetScalarParameterValue(TEXT("BiomeMode"), VisualConfig.BiomeMode);
+			Ground->SetScalarParameterValue(TEXT("LavaLevelM"), VisualConfig.LavaLevelM);
+			Ground->SetScalarParameterValue(TEXT("LavaGlow"), VisualConfig.LavaGlow);
+			Ground->SetScalarParameterValue(TEXT("WetShoreStrength"), VisualConfig.WetShoreStrength);
+			Ground->SetScalarParameterValue(TEXT("RoughnessScale"), PatchRoughnessScale);
+			Ground->SetScalarParameterValue(TEXT("Tier2ErosionWeight"), Tier2ErosionWeight);
+			Ground->SetScalarParameterValue(TEXT("Tier2DebugMask"), Tier2DebugMask);
+			static const bool bNoParallax = FParse::Param(FCommandLine::Get(), TEXT("FlatSurfaceScan"));
+			if (bNoParallax) { Ground->SetScalarParameterValue(TEXT("ParallaxAmount"),0.f); }
+			if (Ready(Surface))
+			{
+				Ground->SetTextureParameterValue(TEXT("BiomeSurfD"),Surface->BaseColor.Get());
+				Ground->SetTextureParameterValue(TEXT("BiomeSurfN"),Surface->Normal.Get());
+				Ground->SetTextureParameterValue(TEXT("BiomeSurfORM"),Surface->ORM.Get());
+				Ground->SetVectorParameterValue(TEXT("ScanProfile"),Surface->Relief);
+				FLinearColor Optical(0.f,0.f,0.f,1.f);
+				if (Surface->Optics)
+				{
+					Ground->SetTextureParameterValue(TEXT("ScanOptics"),Surface->Optics.Get());
+					Optical.R=1.f;
+				}
+				if (Ready(&LooseGrain) && LooseGrain.BaseColor != Surface->BaseColor)
+				{
+					Ground->SetTextureParameterValue(TEXT("LooseD"),LooseGrain.BaseColor.Get());
+					Ground->SetTextureParameterValue(TEXT("LooseN"),LooseGrain.Normal.Get());
+					Ground->SetTextureParameterValue(TEXT("LooseORM"),LooseGrain.ORM.Get());
+					Ground->SetVectorParameterValue(TEXT("LooseProfile"),LooseGrain.Relief);
+					if (LooseGrain.Optics)
+					{
+						Ground->SetTextureParameterValue(TEXT("LooseOptics"),LooseGrain.Optics.Get());
+						Optical.G=1.f;
+					}
+				}
+				Ground->SetVectorParameterValue(TEXT("OpticalMaps"),Optical);
+			}
+			static const bool bOldForest = FParse::Param(FCommandLine::Get(), TEXT("NoWoodland"))
+				|| FParse::Param(FCommandLine::Get(), TEXT("NoMoss"));
+			if (bOldForest) { Ground->SetScalarParameterValue(TEXT("WoodlandStrength"),0.f); }
+			static const bool bNoCanopy = FParse::Param(FCommandLine::Get(), TEXT("PriorGrassCanopy"));
+			if (Stream->Grove) { Stream->Grove->Bind(Ground,Patch.Key); }
+			if (FieldMode || bFieldFailed) { SetFieldParameters(Ground); }
+			else if (bNoCanopy) { Ground->SetScalarParameterValue(TEXT("CanopyStrength"),0.f); }
+			else if (MeadowMask && PastureMask)
+			{
+				static const FLinearColor FieldSettings = []()
+				{
+					float Gain = 1.f;
+					FParse::Value(FCommandLine::Get(), TEXT("MeadowGain="), Gain);
+					const bool bInspect = FParse::Param(FCommandLine::Get(), TEXT("MeadowView"));
+					return FLinearColor(float(MeadowRangeM()), FMath::Clamp(Gain, .15f, 3.f), bInspect ? 1.f : 0.f);
+				}();
+				Ground->SetTextureParameterValue(TEXT("CanopyMeadow"), MeadowMask.Get());
+				Ground->SetTextureParameterValue(TEXT("CanopyPasture"), PastureMask.Get());
+				Ground->SetVectorParameterValue(TEXT("MeadowView"), FieldSettings);
+				if (MeadowLive)
+				{
+					const auto Grid = planet::meadow::address(planet::unpackNodeId(Patch.Key), MeadowLiveLevel);
+					Ground->SetTextureParameterValue(TEXT("MeadowLive"), MeadowLive.Get());
+					Ground->SetVectorParameterValue(TEXT("MeadowGrid"), FLinearColor(Grid.x, Grid.y, Grid.span));
+				}
+				Ground->SetScalarParameterValue(TEXT("CanopyStrength"), 1.f);
+			}
+			if (Stream->bIslandCanopy)
+			{
+				static const int32 MaskMode = []()
+				{
+					int32 Mode = 0;
+					if (FParse::Param(FCommandLine::Get(),TEXT("AutoQA")))
+					{
+						FParse::Value(FCommandLine::Get(),TEXT("PelagosCanopyMask="),Mode);
+					}
+					return FMath::Clamp(Mode,0,4);
+				}();
+				Ground->SetVectorParameterValue(TEXT("MeadowView"), FLinearColor(0.f,float(TreeRangeM(0.)),-float(MaskMode),1.f));
+				BindIslandCuts(Patch.Key,Ground);
+			}
+			static const bool bOldRiverbed = FParse::Param(FCommandLine::Get(), TEXT("PriorRiverbed"));
+			if (bOldRiverbed) { Ground->SetScalarParameterValue(TEXT("BedStrength"),0.f); }
+			static const bool bOldErg = FParse::Param(FCommandLine::Get(), TEXT("PriorDunes"));
+			if (bOldErg) { Ground->SetScalarParameterValue(TEXT("ErgStrength"),0.f); }
+			// Biome scans supply textures to the ground. Replacing the MID
+			// here would discard its erosion, patch frame and other layers.
+			UMaterialInterface* FinalChunkMat = Ground;
+#if !UE_BUILD_SHIPPING
+			// A diagnostic reference for GPU cost. Keep geometry, depth, instance
+			// distribution, render settings and the complete map upload unchanged.
+			static const bool bMeasureGround = FParse::Param(FCommandLine::Get(), TEXT("AutoQA"))
+				&& FParse::Param(FCommandLine::Get(), TEXT("ReferenceGroundCost"));
+			if (bMeasureGround)
+			{
+				FinalChunkMat = UMaterial::GetDefaultMaterial(MD_Surface);
+			}
+#endif
+			Chunk->SetMaterial(0, FinalChunkMat);
+		}
+	};
+
+	FPlanetPatch Patch;
+	while (PatchesLeft > 0 && FPlatformTime::Seconds() < PatchDeadline && Stream->Patches.Dequeue(Patch))
+	{
+		PendingChunks.Remove(Patch.Key);
+		if (!WantedChunks.Contains(Patch.Key) || ShownChunks.Contains(Patch.Key) || ReadyChunks.Contains(Patch.Key))
+		{
+			continue;
+		}
+		TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadPatch);
+		const double BeginPatch = FPlatformTime::Seconds();
+		--PatchesLeft;
+		UProceduralMeshComponent* Chunk = NewObject<UProceduralMeshComponent>(this);
+		Chunk->SetMobility(EComponentMobility::Movable);
+		Chunk->SetupAttachment(Root);
+		// Each patch sits at its own origin, so its vertices are small numbers however large the planet is.
+		Chunk->SetRelativeLocation(Patch.OriginCm);
+		// The two finest levels, which is the ground within a stone's throw of the camera, are
+		// solid: things can stand on them and be hit. Their collision is prepared off the game thread.
+		const int32 PatchLevel = static_cast<int32>(planet::unpackNodeId(Patch.Key).level);
+		const bool bSolid = PatchLevel >= MaxLevel - 1;
+		Chunk->bUseAsyncCooking = true;
+		Chunk->SetCollisionObjectType(ECC_WorldStatic);
+		Chunk->SetCollisionResponseToAllChannels(ECR_Block);
+		Chunk->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		Chunk->SetCanEverAffectNavigation(false);
+		// Procedural terrain isn't in Lumen's surface cache; skip unnecessary indirect/SDF/far-shadow passes,
+		// and treat terrain patches as background for occlusion queries so hardware occlusion precision limits
+		// on remote planets (10^11-10^12 cm LWC coordinates) NEVER falsely cull chunks into checkerboard holes,
+		// while still acting as occluders (bUseAsOccluder=true) for hidden forests/cover behind ridges.
+		Chunk->bAffectDynamicIndirectLighting = false;
+		Chunk->bAffectDistanceFieldLighting = false;
+		Chunk->bCastFarShadow = false;
+		Chunk->bNeverDistanceCull = true;
+		Chunk->bTreatAsBackgroundForOcclusion = true;
+		Chunk->SetBoundsScale(1.4f);
+		// The planet-wide shells share too many pages with the sky for VSM.
+		// Restrict terrain casters to the requested local LOD rings. Water
+		// sections share a component with their bed and must stay transparent.
+		static const int32 ShadowRings = []()
+		{
+			int32 Depth = 0;
+			FParse::Value(FCommandLine::Get(), TEXT("SunRidges="), Depth);
+			return FMath::Clamp(Depth, 0, 8);
+		}();
+		static const bool bSkipAirless = FParse::Param(FCommandLine::Get(), TEXT("BareNoShadow"));
+		Chunk->SetCastShadow(ShadowRings > 0 && PatchLevel > MaxLevel - ShadowRings
+			&& Patch.SeaVertices.IsEmpty() && !(bBare && bSkipAirless));
+		Chunk->bUseAsOccluder = true;
+		// Hidden until the whole set it belongs to is ready.
+		Chunk->SetVisibility(false);
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadSection);
+			Chunk->RegisterComponent();
+			Chunk->CreateMeshSection_LinearColor(0, Patch.Vertices, Patch.Triangles, Patch.Normals, Patch.UV0, Patch.UV1, Patch.UV2,
+				Patch.UV3, Patch.Weights, NoTangents, bSolid, false);
+		}
+		const double GroundReady = FPlatformTime::Seconds();
+		ApplyMaps(Chunk, Patch);
+		const double MapsReady = FPlatformTime::Seconds();
+		if (!Patch.SeaVertices.IsEmpty())
+		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadSea);
+			Chunk->CreateMeshSection_LinearColor(1, Patch.SeaVertices, Patch.SeaTriangles, Patch.SeaNormals,
+				Patch.OceanAxis[0], Patch.OceanAxis[1], Patch.OceanAxis[2], Patch.CurrentMps, Patch.SeaColors,
+				NoTangents, false, false);
+			UMaterialInterface* ActiveSeaMat = (bUseOrbitSea && OrbitSeaMaterial)
+				? static_cast<UMaterialInterface*>(OrbitSeaMaterial.Get())
+				: (SeaDynamicMaterial ? static_cast<UMaterialInterface*>(SeaDynamicMaterial.Get()) : SeaMaterial.Get());
+			if (ActiveSeaMat)
+			{
+				Chunk->SetMaterial(1, ActiveSeaMat);
+			}
+		}
+		if (FieldMode && FieldMode != 3 && Patch.FieldGround) { FieldGround.Add(Patch.Key, MoveTemp(Patch.FieldGround)); }
+		ReadyChunks.Add(Patch.Key, Chunk);
+		if (bTraceUploads && FPlatformTime::Seconds() - BeginPatch > .006)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[planet-work] level=%d solid=%d size=%d ground=%.2f maps=%.2f sea=%.2f ms"),
+				PatchLevel, bSolid, Patch.DetailSize, (GroundReady-BeginPatch)*1000., (MapsReady-GroundReady)*1000.,
+				(FPlatformTime::Seconds()-MapsReady)*1000.);
+		}
+	}
+
+	FPlanetCell Cell;
+	while (CellsLeft > 0 && FPlatformTime::Seconds() < Deadline && Stream->Cells.Dequeue(Cell))
+	{
+		if (!Layers.IsValidIndex(Cell.Layer))
+		{
+			continue;
+		}
+		FLayer& Layer = Layers[Cell.Layer];
+		Layer.Pending.Remove(Cell.Key);
+		if (!Layer.Wanted.Contains(Cell.Key) || Layer.Cells.Contains(Cell.Key))
+		{
+			continue;
+		}
+		TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadCover);
+		const double BeginCell = FPlatformTime::Seconds();
+		const bool bTrees = Cell.Layer == 0;
+		const bool bTrunks = Cell.Layer == Layers.Num() - 1;
+		const FCoverKind* Kind = bTrees || bTrunks ? nullptr : &Stream->Kinds[Cell.Layer - 1];
+		TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Components = Layer.Cells.Add(Cell.Key);
+		int32 Total = 0;
+		for (int32 Index = 0; Index < Cell.Transforms.Num(); ++Index)
+		{
+			TArray<FTransform>& Transforms = Cell.Transforms[Index];
+			if (Transforms.IsEmpty())
+			{
+				continue;
+			}
+			const bool bSolid = bTrunks || (Kind && Kind->bSolid);
+			const bool bIsTreeLayer = bTrees || bTrunks;
+			const bool bIsSolidOrTree = bIsTreeLayer || bSolid;
+			bool bDeferLanding = false;
+			if (!bIsTreeLayer)
+			{
+				// Sweep the postern and caravan roads before hiding cover for
+				// temporary landing clearings. Stones small enough to sit in
+				// a wheel rut remain on both the track and its shoulders.
+				if (CaravanTracks && Kind && FCString::Strcmp(Kind->Name,TEXT("shingle"))!=0 &&
+					(Cell.OriginCm*.01-CaravanCentreM).SizeSquared() < FMath::Square(3150.))
+				{
+					const bool bPlant=FCString::Strcmp(Kind->Name,TEXT("aridplant"))==0 ||
+						FCString::Strcmp(Kind->Name,TEXT("aridtree"))==0 ||
+						FCString::Strcmp(Kind->Name,TEXT("aridbush"))==0;
+					const auto* Mesh=CoverMeshes[Stream->KindMeshes[Cell.Layer-1][Index]].Get();
+					const double Radius=Mesh ? Mesh->GetBoundingBox().GetExtent().Size2D()*.01 : 0.;
+					// Keep each per-instance tint and gust phase paired with its root.
+					const int32 Original=Transforms.Num();
+					check(Cell.Soil[Index].Num()==Original);
+					for (int32 I=Original-1; I>=0; --I)
+					{
+						const auto& T=Transforms[I];
+						const FVector Delta=(Cell.OriginCm+T.GetLocation())*.01-CaravanCentreM;
+						const double Allowance=FMath::Clamp(Radius*T.GetScale3D().GetAbsMax(),.08,4.);
+						if (!bPlant && !bSolid && Allowance<.22) { continue; }
+						if (!CaravanTracks->swept(Delta.Dot(CaravanForward),Delta.Dot(CaravanAcross),
+							Allowance+(bPlant ? 1.32 : .28))) { continue; }
+						Transforms.RemoveAtSwap(I,1,EAllowShrinking::No);
+						Cell.Soil[Index].RemoveAtSwap(I,1,EAllowShrinking::No);
+					}
+					const int32 Removed=Original-Transforms.Num();
+					static const bool bTraceTracks=FParse::Param(FCommandLine::Get(),TEXT("TraceTrackBed"));
+					if (Removed && bTraceTracks)
+					{
+						UE_LOG(LogTemp,Display,TEXT("[caravan] swept %d %s"),Removed,Kind->Name);
+					}
+					if (!Transforms.Num()) { continue; }
+				}
+				// Pre-filter decorative cover batches BEFORE allocating a UHierarchicalInstancedStaticMeshComponent
+				// so 100%-cleared batches inside dense megacities (Port Meridian 9,115 clearings) create
+				// ZERO UObject/PendingKill GC churn and ZERO empty render proxies.
+				ApplyClearingsToTransforms(Cell.OriginCm, Transforms, nullptr, false, bIsSolidOrTree, &bDeferLanding);
+				bool bAnyVisible = false;
+				for (const FTransform& T : Transforms)
+				{
+					if (T.GetScale3D().X > 0.01)
+					{
+						bAnyVisible = true;
+						break;
+					}
+				}
+				if (!bAnyVisible)
+				{
+					continue;
+				}
+			}
+			UHierarchicalInstancedStaticMeshComponent* Instances = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
+			Instances->SetMobility(EComponentMobility::Movable);
+			Instances->SetupAttachment(Root);
+			// Instances are stored relative to the component, so it sits in the middle of its cell.
+			Instances->SetRelativeLocation(Cell.OriginCm);
+			Instances->SetStaticMesh(bTrunks ? TrunkMesh.Get() : bTrees ? TreeMeshes[Index].Get() : CoverMeshes[Stream->KindMeshes[Cell.Layer - 1][Index]].Get());
+			Instances->SetCollisionProfileName(bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
+			bool bHasLeafData = false;
+			bool bHasCliffData = false;
+			Instances->SetCanEverAffectNavigation(false);
+			const bool bNativeField=OpenFieldDraw() && !bTrunks && Instances->GetStaticMesh()
+				&& Instances->GetStaticMesh()->HasValidNaniteData();
+			// Keep HISM distance fading on the older masked and billboard paths.
+			if (bTrunks)
+			{
+				// Felt, not seen: the tree drawn at the same spot is what the player looks at.
+				Instances->SetVisibility(false);
+				Instances->SetCastShadow(false);
+			}
+			else if (bTrees)
+			{
+#if !UE_BUILD_SHIPPING
+				// Same generated stand, collision, ground-cover exclusions and
+				// streaming. Only the rendering of the tree components changes.
+				static const bool bMeasureWithoutTrees = FParse::Param(FCommandLine::Get(), TEXT("AutoQA"))
+					&& FParse::Param(FCommandLine::Get(), TEXT("ReferenceNoTrees"));
+				if (bMeasureWithoutTrees)
+				{
+					Instances->SetVisibility(false);
+					Instances->SetCastShadow(false);
+				}
+#endif
+				if (Stream->bCones && TreeMaterial)
+				{
+					Instances->SetMaterial(0, TreeMaterial);
+				}
+				// Native Nanite trees remain intact throughout the streamed stand.
+				Instances->bEvaluateWorldPositionOffset = false;
+				Instances->bAffectDynamicIndirectLighting = false;
+				Instances->bAffectDistanceFieldLighting = false;
+				Instances->bUseAsOccluder = false;
+				Instances->bCastFarShadow = false;
+				if (!bNativeField) { Instances->SetCullDistances(TreeFadeStartCm, TreeFadeEndCm); }
+			}
+			else
+			{
+				const bool bIsGrass = FCString::Strncmp(Kind->Name, TEXT("grass_"), 6) == 0;
+				Instances->SetCastShadow(Kind->bCastShadow);
+				double MinDrawM = Kind->MinDrawM;
+				double RangeM = Kind->RangeM;
+				if (bIsGrass && (FieldCover() == EFieldCover::Stands || FieldCover() == EFieldCover::Rooted) &&
+					FCString::Strcmp(Kind->Name, TEXT("grass_bed")) != 0 &&
+					(Kind->RangeM > 160. || (Kind->Rules.layerId == 11 && Stream->Archetype == EPlanetArchetype::Earthlike)))
+				{
+					// Stationary offsets per patch avoid a single circular skyline
+					// when the Nanite path only consumes an end distance.
+					const uint64 Key = planet::mix64(Cell.Key ^ (uint64(Kind->Rules.layerId) << 42)
+						^ (uint64(Index + 1) * 0xCF2426DD900EDC3Full));
+					RangeM *= .79 + .21 * planet::hashToUnit(Key);
+					MinDrawM *= .81 + .27 * planet::hashToUnit(planet::mix64(Key));
+				}
+				Instances->InstanceMinDrawDistance = FMath::RoundToInt32(MinDrawM * 100.);
+				if (!bNativeField)
+				{
+					Instances->SetCullDistances(FMath::RoundToInt32(FMath::Min(Kind->FadeStartM, .88 * RangeM) * 100.),
+						FMath::RoundToInt32(RangeM * 100.));
+				}
+				Instances->SetNumCustomDataFloats(1);
+				if (bIsGrass)
+				{
+					// Sway grass blades smoothly near the camera; skip WPO math past 24 m where
+					// sub-pixel wind motion is invisible.
+					Instances->WorldPositionOffsetDisableDistance = 2400;
+					Instances->bAffectDynamicIndirectLighting = false;
+					Instances->bAffectDistanceFieldLighting = false;
+					Instances->bUseAsOccluder = false;
+					Instances->bCastFarShadow = false;
+				}
+				else
+				{
+					Instances->bEvaluateWorldPositionOffset = false;
+					if (Kind->bCliffFormation)
+					{
+						Instances->bAffectDistanceFieldLighting = false;
+						Instances->bCastFarShadow = false;
+					}
+					else if (!Kind->bGeological)
+					{
+						Instances->bAffectDynamicIndirectLighting = false;
+						Instances->bAffectDistanceFieldLighting = false;
+						Instances->bUseAsOccluder = false;
+						Instances->bCastFarShadow = false;
+					}
+				}
+				const int32 CoverMeshIdx = Stream->KindMeshes[Cell.Layer - 1][Index];
+				const bool bIsMegascansMesh = Stream->MegascansCoverMeshIndices.Contains(CoverMeshIdx);
+				if (auto* Plant = Understory.Find(CoverMeshIdx); Plant && Plant->Get())
+				{
+					bHasLeafData = true;
+					Instances->SetNumCustomDataFloats(4);
+					Instances->SetMaterial(0, Plant->Get());
+					// Preserve Nanite's fixed-function path for the two far rings.
+					Instances->bEvaluateWorldPositionOffset = !bIsGrass || FCString::Strcmp(Kind->Name, TEXT("grass_near")) == 0
+						|| FCString::Strcmp(Kind->Name, TEXT("grass_bed")) == 0;
+					Instances->WorldPositionOffsetDisableDistance = 2200;
+				}
+				// Preserve native high-res Megascans PBR materials; harmonize volcanic & desert boulders into
+				// Cinder's obsidian black and Kharis's deep iron-oxide redrock while preserving their original maps.
+				if (bIsMegascansMesh)
+				{
+					if (Kind->bGeological
+						&& (Stream->Archetype == EPlanetArchetype::Volcanic
+							|| Stream->Archetype == EPlanetArchetype::Desert))
+					{
+						if (UMaterialInterface* BaseMsMat = Instances->GetMaterial(0))
+						{
+							UMaterialInstanceDynamic* HarmonizedMsMid = UMaterialInstanceDynamic::Create(BaseMsMat, Instances);
+							if (Stream->Archetype == EPlanetArchetype::Volcanic)
+							{
+								HarmonizedMsMid->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.22f, 0.20f, 0.21f, 1.0f));
+								HarmonizedMsMid->SetScalarParameterValue(TEXT("RoughnessScale"), 1.15f);
+							}
+							else
+							{
+								// Deep Monument-Valley / Jakku iron-oxide redrock sandstone tint on Kharis boulders
+								HarmonizedMsMid->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.84f, 0.36f, 0.20f, 1.0f));
+								HarmonizedMsMid->SetScalarParameterValue(TEXT("RoughnessScale"), 1.08f);
+							}
+							Instances->SetMaterial(0, HarmonizedMsMid);
+						}
+					}
+				}
+				else
+				{
+					const uint8 BiomeKey = static_cast<uint8>(Cell.DominantBiome);
+					if (Kind->bCliffFormation)
+					{
+						UMaterialInstanceDynamic* ChosenCliffMat = nullptr;
+						if (TObjectPtr<UMaterialInstanceDynamic>* FoundCliff = BiomeCliffMaterials.Find(BiomeKey))
+						{
+							ChosenCliffMat = FoundCliff->Get();
+						}
+						if (!ChosenCliffMat)
+						{
+							ChosenCliffMat = CliffMaterial.Get();
+						}
+						if (ChosenCliffMat)
+						{
+							bHasCliffData = Stream->bStrataCliffs;
+							if (bHasCliffData) { Instances->SetNumCustomDataFloats(8); }
+							Instances->SetMaterial(0, ChosenCliffMat);
+						}
+					}
+					else if (Kind->bGeological)
+					{
+						const bool bKeepDesertTerracotta = (Stream->Archetype == EPlanetArchetype::Desert)
+							&& (FCString::Strcmp(Kind->Name, TEXT("aridrock")) == 0 || FCString::Strcmp(Kind->Name, TEXT("crag")) == 0);
+						if (!bKeepDesertTerracotta)
+						{
+							UMaterialInstanceDynamic* ChosenRockMat = nullptr;
+							if (TObjectPtr<UMaterialInstanceDynamic>* FoundRock = BiomeRockMaterials.Find(BiomeKey))
+							{
+								ChosenRockMat = FoundRock->Get();
+							}
+							if (!ChosenRockMat)
+							{
+								ChosenRockMat = RockTintMaterial.Get();
+							}
+							if (ChosenRockMat)
+							{
+								Instances->SetMaterial(0, ChosenRockMat);
+							}
+						}
+					}
+				}
+			}
+			// Pre-filter clearing footprints directly on Transforms via our 24 m spatial hash BEFORE
+			// AddInstances so dense outpost/city cells (Tidewatch 1,152 clearings, Meridian 8,233 clearings)
+			// never run O(Clearings x Instances) GetInstanceTransform/UpdateInstanceTransform loops on the
+			// Game Thread, and build each HISM cluster tree once asynchronously.
+			if (bIsTreeLayer || bDeferLanding)
+			{
+				// Store reversible masks on the actual component even if the
+				// ship arrived before the terrain batch finished streaming.
+				ApplyClearingsToTransforms(Cell.OriginCm, Transforms, Instances, bIsTreeLayer, true);
+			}
+			Instances->bAutoRebuildTreeOnInstanceChanges = false;
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadInstances);
+				Instances->RegisterComponent();
+				Instances->AddInstances(Transforms, false, false, false);
+			}
+			if (Kind)
+			{
+				TRACE_CPUPROFILER_EVENT_SCOPE(SpaceUploadSoil);
+				const TArray<FVector4f>& Soil = Cell.Soil[Index];
+				check(Soil.Num() == Transforms.Num());
+				// Before the initial cluster tree build, a single range
+				// invalidation suffices for all four custom data channels.
+				if (bHasCliffData)
+				{
+					// Pack only the sparse wall instances. Use planet coordinates
+					// in double precision until the last conversion. The high
+					// part is used for slow weathering, the low radial coordinate
+					// and object-space offsets preserve individual beds.
+					for (int32 I=0; I<Transforms.Num(); ++I)
+					{
+						const FVector AtM=(Cell.OriginCm+Transforms[I].GetLocation())*.01;
+						const FVector4f& Plane=Soil[I];
+						const float Values[]={float(AtM.X),float(AtM.Y),float(AtM.Z),
+							float(AtM.Size()-Stream->Model->radiusM()),Plane.X,Plane.Y,Plane.Z,Plane.W};
+						Instances->SetCustomData(I,MakeArrayView(Values),false);
+					}
+				}
+				else if (!bSingleSoilUpdates && !Instances->IsAsyncBuilding() && !Soil.IsEmpty())
+				{
+					static_assert(sizeof(FVector4f) == sizeof(float) * 4);
+					TArray<float,TInlineAllocator<256>> Single;
+					if (!bHasLeafData)
+					{
+						Single.Reserve(Soil.Num());
+						for (const FVector4f& V : Soil) { Single.Add(V.X); }
+					}
+					const TConstArrayView<float> Values = bHasLeafData
+						? TConstArrayView<float>(&Soil[0].X, Soil.Num()*4) : TConstArrayView<float>(Single);
+					auto* BaseInstances = static_cast<UInstancedStaticMeshComponent*>(Instances);
+					BaseInstances->SetCustomData(0, Soil.Num()-1, Values, false);
+				}
+				else for (int32 Instance = 0; Instance < Soil.Num(); ++Instance)
+				{
+					const FVector4f& V = Soil[Instance];
+					if (bHasLeafData)
+					{
+						const float Values[] = { V.X, V.Y, V.Z, V.W };
+						Instances->SetCustomData(Instance, MakeArrayView(Values), false);
+					}
+					else { Instances->SetCustomDataValue(Instance, 0, V.X, false); }
+				}
+			}
+			Instances->BuildTreeIfOutdated(true, false);
+			Instances->MarkRenderStateDirty();
+			Components.Add(Instances);
+			++HismCompsUploaded;
+			Total += Transforms.Num();
+		}
+		if (bTraceUploads && FPlatformTime::Seconds() - BeginCell > .006)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[planet-work] layer=%d batches=%d instances=%d cost=%.2f ms"),
+				Cell.Layer, Components.Num(), Total, (FPlatformTime::Seconds()-BeginCell)*1000.);
+		}
+		CellsLeft -= Total > 0 ? 1 : 0;
+		Layer.CellInstances.Add(Cell.Key, Total);
+		if (Layer.MeadowTier != INDEX_NONE) { bDirtyMeadow = true; }
+		if (!bTrunks)
+		{
+			(bTrees ? TreeCount : CoverCount) += Total;
+		}
+		else
+		{
+			Layer.CellInstances[Cell.Key] = 0; // trunks are not counted with what is drawn
+		}
+		if (!bVistaFastUpload && Total > 0)
+		{
+			if (bTrees)
+			{
+				--TreeCellsLeft;
+				if (TreeCellsLeft <= 0)
+				{
+					// Never stack a second tree cell or extra cover cells onto the same frame as a
+					// multi-mesh Nanite forest cell upload (#31_arden_conifer_forest P99 smoothness).
+					break;
+				}
+			}
+			if (HismCompsUploaded >= 6)
+			{
+				break;
+			}
+		}
+	}
+}
+
+void APlanetActor::PromoteReadyTerrainChunks(bool bRetargeted)
+{
+	auto DeferDestroyChunk = [this](TObjectPtr<UProceduralMeshComponent>& Comp)
+	{
+		if (!Comp)
+		{
+			return;
+		}
+		if (bVistaFastUpload)
+		{
+			Comp->DestroyComponent();
+		}
+		else
+		{
+			Comp->SetVisibility(false);
+			Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			PendingDestroyChunks.Add(Comp);
+		}
+	};
+
+	// Drain retired terrain chunks smoothly (<= 3/frame) so destroying 60+ far-side patches after a
+	// cross-planet teleport never stalls the Vulkan RenderThread (#19 Kharis, #34 Vesper).
+	if (!PendingDestroyChunks.IsEmpty())
+	{
+		const int32 DestroyBudget = bVistaFastUpload ? PendingDestroyChunks.Num() : FMath::Min(PendingDestroyChunks.Num(), 3);
+		for (int32 Idx = 0; Idx < DestroyBudget; ++Idx)
+		{
+			TObjectPtr<UProceduralMeshComponent> Retired = PendingDestroyChunks.Pop(EAllowShrinking::No);
+			if (Retired)
+			{
+				Retired->DestroyComponent();
+			}
+		}
+	}
+
+	// Discard any stale ready chunks that are no longer wanted.
+	for (auto It = ReadyChunks.CreateIterator(); It; ++It)
+	{
+		if (!WantedChunks.Contains(It.Key()))
+		{
+			FieldGround.Remove(It.Key());
+			DeferDestroyChunk(It.Value());
+			It.RemoveCurrent();
+		}
+	}
+
+	if (WantedChunks.IsEmpty()) { return; }
+	// An exchange is atomic only over its own footprint. Neither another
+	// hillside nor a grass asset request can hold a completed split back.
+	const int32 MaxSwaps = bVistaFastUpload ? 1024 : 6;
+	int32 Used = 0;
+	TArray<uint64,TInlineAllocator<16>> ChangedTiles;
+	if (!ReadyChunks.IsEmpty())
+	{
+		// Exchanges are nearest first. A leaf over empty space has no
+		// dependencies. Splits and merges reveal their entire replacement
+		// before retiring anything, even when a frame budget ends mid-group.
+		for (planet::PatchExchange& Change : PatchExchanges)
+		{
+			if (Change.reveal.empty()) { continue; }
+			// A refinement may depend on a temporary sibling of the
+			// landing patch that is still on the worker queue.
+			if (Change.retire.size() == 1 && !ShownChunks.Contains(Change.retire.front())) { continue; }
+			const int32 Cost = static_cast<int32>(Change.reveal.size() + Change.retire.size());
+			bool bComplete = true;
+			for (const uint64 Key : Change.reveal)
+			{
+				if (!ReadyChunks.Contains(Key)) { bComplete = false; break; }
+			}
+			if (!bComplete) { continue; }
+			if (Used > 0 && Used + Cost > MaxSwaps) { break; }
+			for (const uint64 Key : Change.reveal)
+			{
+				TObjectPtr<UProceduralMeshComponent> Patch = ReadyChunks.FindAndRemoveChecked(Key);
+				Patch->SetVisibility(true);
+				ShownChunks.Add(Key, Patch);
+				if (FieldState) { ChangedTiles.Add(Key); }
+			}
+			for (const uint64 Key : Change.retire)
+			{
+				FieldGround.Remove(Key);
+				if (FieldState) { ChangedTiles.Add(Key); }
+				TObjectPtr<UProceduralMeshComponent> Patch = ShownChunks.FindAndRemoveChecked(Key);
+				DeferDestroyChunk(Patch);
+			}
+			Change.reveal.clear();
+			--ExchangesLeft;
+			Used += Cost;
+			if (Used >= MaxSwaps || ReadyChunks.IsEmpty()) { break; }
+		}
+	}
+
+	// A long flight can change the target repeatedly without finishing the
+	// horizon. Only keep old terrain that a pending exchange still covers.
+	// Otherwise every previous horizon can accumulate in ShownChunks.
+	const bool bFinished = ExchangesLeft == 0 && ReadyChunks.IsEmpty();
+	if (bRetargeted || bFinished)
+	{
+		TSet<uint64> StillCovering;
+		if (!bFinished)
+		{
+			for (const auto& Change : PatchExchanges)
+			{
+				if (Change.reveal.empty()) { continue; }
+				for (const uint64 Key : Change.retire) { StillCovering.Add(Key); }
+			}
+		}
+		for (auto It = ShownChunks.CreateIterator(); It; ++It)
+		{
+			const uint64 Key = It.Key();
+			if (WantedChunks.Contains(Key) || StillCovering.Contains(Key)) { continue; }
+			if (FieldState) { ChangedTiles.Add(Key); }
+			FieldGround.Remove(Key);
+			DeferDestroyChunk(It.Value());
+			It.RemoveCurrent();
+		}
+	}
+	if (bFinished)
+	{
+		WantedChunks.Reset();
+		PatchExchanges.clear();
+	}
+	if (!ChangedTiles.IsEmpty()) { FieldTerrainChanged(ChangedTiles); }
+}
+
+void APlanetActor::TraceTerrainCoverage(const planet::Vec3d& Eye, double AltitudeM) const
+{
+	// Measure the patch under the actual eye separately from distant
+	// work. "Settled" also includes scatter and invisible retiring cells.
+	const int32 Visible = TerrainDepthAt(Eye);
+	int32 Target = Visible;
+	if (!WantedChunks.IsEmpty())
+	{
+		auto Tile = planet::nodeContaining(planet::normalized(Eye), MaxLevel);
+		while (Tile.level && !WantedChunks.Contains(planet::packNodeId(Tile)))
+		{
+			Tile.x >>= 1;
+			Tile.y >>= 1;
+			--Tile.level;
+		}
+		if (Tile.level) { Target = Tile.level; }
+	}
+	const double Now = FPlatformTime::Seconds();
+	const bool bMissing = Visible == INDEX_NONE;
+	const bool bRefining = !bMissing && Visible < Target;
+	if (bMissing && Stream->MissingSince < 0.) { Stream->MissingSince = Now; }
+	if (bRefining && Stream->RefiningSince < 0.) { Stream->RefiningSince = Now; }
+	const double Missing = Stream->MissingSince < 0. ? 0. : Now - Stream->MissingSince;
+	const double Refining = Stream->RefiningSince < 0. ? 0. : Now - Stream->RefiningSince;
+	if (FMath::Max(Missing, Refining) >= .25 && (Now >= Stream->NextTerrainTrace
+		|| (!bMissing && Missing > 0.) || (!bRefining && Refining > 0.)))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[terrain-coverage] world=%s agl=%.1fm shown=%d target=%d missing=%.3fs refining=%.3fs ready=%d building=%d queued=%d exchanges=%d"),
+			*GetName(), AltitudeM, Visible, Target, Missing, Refining, ReadyChunks.Num(), PendingChunks.Num(), ChunkLaunchQueue.Num(), ExchangesLeft);
+		Stream->NextTerrainTrace = Now + 1.;
+	}
+	if (!bMissing) { Stream->MissingSince = -1.; }
+	if (!bRefining) { Stream->RefiningSince = -1.; }
+}
+
+bool APlanetActor::NeedsTerrainBackdrop() const
+{
+	if (ShownChunks.IsEmpty()) { return true; }
+	for (const auto& Change : PatchExchanges)
+	{
+		if (Change.reveal.empty()) { continue; }
+		// A split already has a covering parent. An addition has none.
+		// On a merge, horizon culling may have omitted some old children.
+		if (Change.retire.empty()) { return true; }
+		if (Change.reveal.size() != 1) { continue; }
+		// Measure coverage in finest-level cells. A normal four-child
+		// merge covers its parent exactly and needs no sky draw.
+		const auto Area = [](uint64 Key)
+		{
+			return uint64(1) << (2 * (planet::kMaxQuadtreeLevel - planet::unpackNodeId(Key).level));
+		};
+		uint64 Covered = 0;
+		for (uint64 Key : Change.retire) { Covered += Area(Key); }
+		if (Covered < Area(Change.reveal.front())) { return true; }
+	}
+	return false;
+}
+
+bool APlanetActor::HasTerrainAt(const planet::Vec3d& CameraPlanetM) const
+{
+	return TerrainDepthAt(CameraPlanetM)!=INDEX_NONE;
+}
+
+int32 APlanetActor::TerrainDepthAt(const planet::Vec3d& CameraPlanetM) const
+{
+	if (!Model || ShownChunks.IsEmpty()) { return INDEX_NONE; }
+	planet::NodeId Leaf = planet::nodeContaining(planet::normalized(CameraPlanetM), MaxLevel);
+	while (true)
+	{
+		if (ShownChunks.Contains(planet::packNodeId(Leaf))) { return Leaf.level; }
+		if (!Leaf.level) { return INDEX_NONE; }
+		Leaf.x >>= 1;
+		Leaf.y >>= 1;
+		--Leaf.level;
+	}
+}
+
+void APlanetActor::UpdateTerrain(const planet::Vec3d& CameraPlanetM, const double GroundHeightM)
+{
+	const double Radius = Model->radiusM();
+	const double GroundRadiusM = Radius + GroundHeightM;
+	const double AltitudeM = planet::length(CameraPlanetM) - GroundRadiusM;
+	const double TravelM = planet::length(CameraPlanetM - TerrainCamera);
+	// Keep a local split stable long enough to finish. Once its nearest
+	// leaf is visible, a moving camera can request the next one without
+	// waiting for hundreds of unrelated horizon tiles. Large jumps bypass
+	// this guard. Measure flight clearance above the local ground.
+	const double FinestEdgeM = planet::nodeEdgeLengthM({0,static_cast<uint8>(MaxLevel),0,0},Radius);
+	const bool bTrackFlight = !WantedChunks.IsEmpty() && TravelM > FMath::Max(FinestEdgeM, .18 * AltitudeM)
+		&& ShownChunks.Contains(TerrainFocusKey);
+	const bool bForceReselect = bVistaTerrainHintDirty || bTrackFlight || (bHasCamera
+		&& planet::shouldRetargetTerrain(TerrainCamera, CameraPlanetM, GroundRadiusM));
+	// Keep draining retired components after the last exchange. Reuse ready
+	// meshes on a large jump and discard only those outside the new request.
+	if (!bForceReselect && (!WantedChunks.IsEmpty() || !PendingDestroyChunks.IsEmpty()))
+	{
+		PromoteReadyTerrainChunks();
+		if (!WantedChunks.IsEmpty()) { return; }
+	}
+	if (bHasCamera && !bForceReselect && TravelM < FMath::Max(0.5, AltitudeM * 0.02))
+	{
+		return;
+	}
+	bVistaTerrainHintDirty = false;
+	TerrainCamera = CameraPlanetM;
+
+	planet::LodParams Lod;
+	Lod.radiusM = Radius;
+	// On a dry world, a basin can lie below the datum. Using zero
+	// there disables horizon rejection and queues all six cube faces.
+	Lod.minHeightM = Stream->bBuildWater ? 0. : FMath::Min(0., Model->minHeightM());
+	Lod.maxHeightM = Model->maxHeightM();
+	// Retain at least level 4 when the whole planet is in view. Spacing
+	// still depends on radius and the location on the cube face.
+	Lod.minLevel = 4;
+	Lod.maxLevel = MaxLevel;
+	Lod.splitDistanceFactor = 1.18; // crisp 3D mountain crags, buttresses, and coastal cliffs in the distance
+	std::vector<planet::NodeId> Leaves;
+	planet::selectLeaves(CameraPlanetM, GroundHeightM, Lod, Leaves);
+
+	if (bVistaFrustumActive)
+	{
+		// -VistaFast only: keep all patches in the 360-deg near/shadow/reflection ring, all coarse
+		// horizon-shell patches (level <= 5) in the forward hemisphere so distant ocean/planet horizons
+		// remain 100% continuous, plus any finer patch whose bounding sphere overlaps the expanded frustum cone.
+		const double MaxConeAngleRad = VistaHalfFovRad + FMath::DegreesToRadians(26.0);
+		const bool bHasSeaFloor = VisualConfig.bHasWater && !bBare;
+		std::vector<planet::NodeId> VisibleLeaves;
+		VisibleLeaves.reserve(Leaves.size());
+		for (const planet::NodeId& Leaf : Leaves)
+		{
+			const planet::Vec3d LeafDir = planet::nodeCenterDirection(Leaf);
+			const double RawLeafH = Model->heightAt(LeafDir);
+			const double LeafH = bHasSeaFloor ? FMath::Max(RawLeafH, 0.0) : RawLeafH;
+			const planet::Vec3d PatchCenterM = LeafDir * (Radius + LeafH);
+			const planet::Vec3d ToPatchM = PatchCenterM - CameraPlanetM;
+			const double DistM = planet::length(ToPatchM);
+			const double PatchEdgeM = planet::nodeEdgeLengthM(Leaf, Radius);
+			const double NearRingM = FMath::Max(260.0, PatchEdgeM * 2.0);
+			if (DistM <= NearRingM)
+			{
+				VisibleLeaves.push_back(Leaf);
+				continue;
+			}
+			const double CosAngle = FMath::Clamp(planet::dot(ToPatchM * (1.0 / DistM), VistaCamForward), -1.0, 1.0);
+			if (Leaf.level <= 5 && CosAngle >= -0.15)
+			{
+				VisibleLeaves.push_back(Leaf);
+				continue;
+			}
+			const double PatchRadiusM = PatchEdgeM * 0.90;
+			const double AngleRad = FMath::Acos(CosAngle);
+			const double AngularRadiusRad = FMath::Asin(FMath::Clamp(PatchRadiusM / FMath::Max(DistM, 1.0), 0.0, 1.0));
+			if (AngleRad - AngularRadiusRad <= MaxConeAngleRad)
+			{
+				VisibleLeaves.push_back(Leaf);
+			}
+		}
+		Leaves.swap(VisibleLeaves);
+	}
+
+	bool bChanged = static_cast<int32>(Leaves.size()) != ShownChunks.Num();
+	if (!bChanged && !bForceReselect)
+	{
+		for (const planet::NodeId& Leaf : Leaves)
+		{
+			if (!ShownChunks.Contains(planet::packNodeId(Leaf))) { bChanged = true; break; }
+		}
+		if (!bChanged) { return; }
+	}
+	// Evaluate the spherical projection once per leaf, not in the comparator.
+	struct FPriority { double DistanceSq; planet::NodeId Leaf; };
+	TArray<FPriority> Ordered;
+	Ordered.Reserve(static_cast<int32>(Leaves.size()));
+	for (const planet::NodeId& Leaf : Leaves)
+	{
+		const planet::Vec3d Gap = planet::nodeCenterDirection(Leaf) * GroundRadiusM - CameraPlanetM;
+		Ordered.Add({planet::dot(Gap, Gap), Leaf});
+	}
+	Ordered.Sort([](const FPriority& A, const FPriority& B) { return A.DistanceSq < B.DistanceSq; });
+	TerrainFocusKey = Ordered.IsEmpty() ? MAX_uint64 : planet::packNodeId(Ordered[0].Leaf);
+	Leaves.clear();
+	WantedChunks.Reset();
+	ChunkLaunchQueue.Reset();
+	for (const FPriority& Entry : Ordered)
+	{
+		const uint64 Key = planet::packNodeId(Entry.Leaf);
+		WantedChunks.Add(Key);
+		Leaves.push_back(Entry.Leaf);
+		if (!ShownChunks.Contains(Key) && !ReadyChunks.Contains(Key) && !PendingChunks.Contains(Key))
+		{
+			ChunkLaunchQueue.Add(Entry.Leaf);
+		}
+	}
+	std::vector<uint64_t> Displayed;
+	Displayed.reserve(ShownChunks.Num());
+	for (const auto& Pair : ShownChunks) { Displayed.push_back(Pair.Key); }
+	PatchExchanges = planet::planPatchExchanges(Displayed, Leaves);
+	Stream->bFillingHorizon = false;
+	if (!bVistaFastUpload)
+	{
+		// Seed uncovered sky with distant terrain. Splits over existing
+		// ground always keep their parent until the replacement is complete.
+		std::vector<planet::NodeId> Near;
+		if (AltitudeM < 1200.)
+		{
+			Near = planet::stageLandingTiles(PatchExchanges, Displayed, FMath::Max(4, MaxLevel-7));
+		}
+		const int32 HorizonLevel = AltitudeM > .10 * Radius ? 2 : (AltitudeM > .02 * Radius ? 3 : 5);
+		auto Horizon = planet::stageHorizon(PatchExchanges, Displayed, HorizonLevel);
+		Stream->bFillingHorizon = !Horizon.empty() || !Near.empty();
+		if (AltitudeM < 8200.)
+		{
+			// A single orbital parent may cover an entire valley. Build
+			// the branch down to the eye first, including all its siblings,
+			// even if the horizon was already covered before the descent.
+			const auto Detail = planet::stageNearGround(PatchExchanges, Leaves);
+			Near.insert(Near.end(), Detail.begin(), Detail.end());
+			const auto Access = planet::landingAccess(PatchExchanges, Leaves);
+			Horizon.insert(Horizon.begin(), Access.begin(), Access.end());
+		}
+		Near.insert(Near.begin(), Horizon.begin(), Horizon.end());
+		if (!Near.empty())
+		{
+			// Keep the final requests alive. A cached fine child may
+			// arrive before its temporary parent without being lost.
+			TArray<planet::NodeId> First;
+			TSet<uint64> Priority;
+			for (const auto& Leaf : Near)
+			{
+				const uint64 Key = planet::packNodeId(Leaf);
+				if (Priority.Contains(Key)) { continue; }
+				Priority.Add(Key);
+				WantedChunks.Add(Key);
+				if (!ShownChunks.Contains(Key) && !ReadyChunks.Contains(Key) && !PendingChunks.Contains(Key))
+				{
+					First.Add(Leaf);
+				}
+			}
+			for (const auto& Leaf : ChunkLaunchQueue)
+			{
+				if (!Priority.Contains(planet::packNodeId(Leaf))) { First.Add(Leaf); }
+			}
+			ChunkLaunchQueue = MoveTemp(First);
+			UE_LOG(LogTemp, Verbose, TEXT("[Terrain] Priority %d of %d, %d in flight"),
+				Priority.Num(), WantedChunks.Num(), PendingChunks.Num());
+		}
+	}
+	ExchangesLeft = static_cast<int32>(PatchExchanges.size());
+	if (bForceReselect || ExchangesLeft == 0)
+	{
+		PromoteReadyTerrainChunks(bForceReselect);
+	}
+}
+
+void APlanetActor::UpdateUnderstory(const planet::Vec3d& CameraPlanetM)
+{
+	if (!GetWorld()) { return; }
+	const double Now = GetWorld()->GetTimeSeconds();
+	const double Dt = Now - LastBreezeTime;
+	if (LastBreezeTime >= 0. && Dt >= 0. && Dt < .10) { return; }
+	const bool bReset = LastBreezeTime < 0. || Dt < 0. || Dt > 1.;
+	LastBreezeTime = Now;
+	const planet::Weather Air = planet::weatherAt(Climate(), CameraPlanetM, Now);
+	const FVector Breeze = PlanetUnreal::Direction(Air.windMps);
+	LastBreeze = bReset ? Breeze : FMath::Lerp(LastBreeze, Breeze, 1. - FMath::Exp(-Dt*2.7));
+	const FLinearColor Wind(static_cast<float>(LastBreeze.X), static_cast<float>(LastBreeze.Y),
+		static_cast<float>(LastBreeze.Z), 1.f);
+	for (const auto& Entry : Understory)
+	{
+		if (Entry.Value) { Entry.Value->SetVectorParameterValue(TEXT("Breeze"), Wind); }
+	}
+}
+
+void APlanetActor::UpdateSeaMaterialForAltitude(const double AltitudeM, const planet::Vec3d& CameraPlanetM)
+{
+	if (!SeaDynamicMaterial || !VisualConfig.bHasWater || VisualConfig.bLavaOcean)
+	{
+		return;
+	}
+	// Finish fading to the far response by 34 km, before the 38–50 km
+	// hysteresis band. Neither direction of travel reveals a material pop.
+	const bool bWantOrbitSea = OrbitSeaMaterial != nullptr && (bUseOrbitSea ? (AltitudeM > 38000.0) : (AltitudeM > 50000.0));
+	if (bWantOrbitSea != bUseOrbitSea)
+	{
+		bUseOrbitSea = bWantOrbitSea;
+		UMaterialInterface* TargetSeaMat = bUseOrbitSea
+			? static_cast<UMaterialInterface*>(OrbitSeaMaterial.Get())
+			: static_cast<UMaterialInterface*>(SeaDynamicMaterial.Get());
+		if (TargetSeaMat)
+		{
+			for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ShownChunks)
+			{
+				if (UProceduralMeshComponent* Chunk = Pair.Value.Get(); Chunk && Chunk->GetNumSections() > 1)
+				{
+					Chunk->SetMaterial(1, TargetSeaMat);
+				}
+			}
+			for (TPair<uint64, TObjectPtr<UProceduralMeshComponent>>& Pair : ReadyChunks)
+			{
+				if (UProceduralMeshComponent* Chunk = Pair.Value.Get(); Chunk && Chunk->GetNumSections() > 1)
+				{
+					Chunk->SetMaterial(1, TargetSeaMat);
+				}
+			}
+		}
+	}
+
+	// Use wind at the sea surface. The wind at the ship may be very
+	// different, especially on the way out of an eyewall. In a continuous
+	// flight short gusts can stir the water but cannot spin the swell.
+	if (AltitudeM < 38000. && GetWorld())
+	{
+		const double Now = GetWorld()->GetTimeSeconds();
+		const double Elapsed = Now - SeaSampleTime;
+		const planet::Vec3d Surface = planet::normalized(CameraPlanetM) * Model->radiusM();
+		const planet::Vec3d Offset = Surface - SeaSampleM;
+		const bool bReset = SeaSampleTime < 0. || Elapsed < 0. || Elapsed > 2.
+			|| planet::dot(Offset, Offset) > 1800.*1800.;
+		if (bReset || Elapsed >= .12)
+		{
+			const planet::Weather Air = planet::weatherAt(Climate(), Surface, Now);
+			const double Respond = bReset ? 1. : 1. - FMath::Exp(-Elapsed / 2.4);
+			SeaBreeze = SeaBreeze + (Air.windMps - SeaBreeze) * Respond;
+			SeaSampleM = Surface;
+			SeaSampleTime = Now;
+			const FVector Wind = PlanetUnreal::Direction(SeaBreeze);
+			SeaDynamicMaterial->SetVectorParameterValue(TEXT("WindSea"), FLinearColor(
+				static_cast<float>(Wind.X), static_cast<float>(Wind.Y), static_cast<float>(Wind.Z), 1.f));
+		}
+	}
+
+	const float OrbitBlend = static_cast<float>(FMath::SmoothStep(5500., 34000., AltitudeM));
+	if (LastSeaOrbitBlend >= 0.f && FMath::Abs(OrbitBlend - LastSeaOrbitBlend) < .003f
+		&& OrbitBlend > 0.f && OrbitBlend < 1.f) { return; }
+	if (LastSeaOrbitBlend == OrbitBlend) { return; }
+	LastSeaOrbitBlend = OrbitBlend;
+	SeaDynamicMaterial->SetScalarParameterValue(TEXT("ShelfBlend"), OrbitBlend);
+
+}
+
+void APlanetActor::IndexClearing(const int32 ClearingIdx, const bool bInsert)
+{
+	const FClearing& Clearing = Clearings[ClearingIdx];
+	if (!Clearing.WorldBounds.IsValid) { return; }
+	if (Clearing.WorldBounds.GetExtent().GetMax() > 16000.)
+	{
+		if (bInsert) { LargeClearings.Add(ClearingIdx); }
+		else { LargeClearings.RemoveSingle(ClearingIdx); }
+		return;
+	}
+	const int32 MinBx = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Min.X / ClearingGridCellCm));
+	const int32 MaxBx = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Max.X / ClearingGridCellCm));
+	const int32 MinBy = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Min.Y / ClearingGridCellCm));
+	const int32 MaxBy = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Max.Y / ClearingGridCellCm));
+	const int32 MinBz = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Min.Z / ClearingGridCellCm));
+	const int32 MaxBz = static_cast<int32>(FMath::FloorToInt64(Clearing.WorldBounds.Max.Z / ClearingGridCellCm));
+	for (int32 Bz = MinBz; Bz <= MaxBz; ++Bz)
+	{
+		for (int32 By = MinBy; By <= MaxBy; ++By)
+		{
+			for (int32 Bx = MinBx; Bx <= MaxBx; ++Bx)
+			{
+				const FIntVector Cell(Bx, By, Bz);
+				if (bInsert)
+				{
+					ClearingGrid.FindOrAdd(Cell).Add(ClearingIdx);
+				}
+				else if (TArray<int32>* Bucket = ClearingGrid.Find(Cell))
+				{
+					Bucket->RemoveSingle(ClearingIdx);
+					if (Bucket->IsEmpty()) { ClearingGrid.Remove(Cell); }
+				}
+			}
+		}
+	}
+}
+
+void APlanetActor::FClearing::Remember(UHierarchicalInstancedStaticMeshComponent* Mesh, int32 At,
+	const FTransform& Before, bool bTree, bool bSolid)
+{
+	// A resident can keep a ship parked while revisiting the same
+	// stream cell many times. Discard records for unloaded cells.
+	if (Hidden.Num() >= 128 && Hidden.Num() % 128 == 0)
+	{
+		Hidden.RemoveAllSwap([](const FHidden& H) { return !H.Mesh.IsValid(); }, EAllowShrinking::No);
+	}
+	Hidden.Add(FHidden{Mesh, At, Before, bTree, bSolid});
+}
+
+void APlanetActor::ApplyClearingsToTransforms(const FVector& Origin, TArray<FTransform>& Transforms,
+	UHierarchicalInstancedStaticMeshComponent* Instances, const bool bIsTreeLayer, const bool bIsSolidOrTree,
+	bool* DeferLanding, int32 IndexOffset)
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceFilterCover);
+	if (Clearings.Num() == 0 || Transforms.IsEmpty())
+	{
+		return;
+	}
+	if (ClearingGrid.IsEmpty() && LargeClearings.IsEmpty())
+	{
+		return;
+	}
+
+	// Compute tight planet-local AABB of this mesh batch so open meadows/forests outside settlements
+	// reject in O(1) without touching a single clearing.
+	FBox InstBounds(ForceInit);
+	for (const FTransform& T : Transforms)
+	{
+		InstBounds += (Origin + T.GetLocation());
+	}
+	if (!InstBounds.IsValid)
+	{
+		return;
+	}
+	TArray<int32,TInlineAllocator<8>> LargeHits;
+	for (int32 I : LargeClearings)
+	{
+		if (Clearings[I].WorldBounds.Intersect(InstBounds)) { LargeHits.Add(I); }
+	}
+	if (LargeHits.IsEmpty())
+	{
+		const int32 MinBx = static_cast<int32>(FMath::FloorToInt64(InstBounds.Min.X / ClearingGridCellCm));
+		const int32 MaxBx = static_cast<int32>(FMath::FloorToInt64(InstBounds.Max.X / ClearingGridCellCm));
+		const int32 MinBy = static_cast<int32>(FMath::FloorToInt64(InstBounds.Min.Y / ClearingGridCellCm));
+		const int32 MaxBy = static_cast<int32>(FMath::FloorToInt64(InstBounds.Max.Y / ClearingGridCellCm));
+		const int32 MinBz = static_cast<int32>(FMath::FloorToInt64(InstBounds.Min.Z / ClearingGridCellCm));
+		const int32 MaxBz = static_cast<int32>(FMath::FloorToInt64(InstBounds.Max.Z / ClearingGridCellCm));
+		const int64 BucketCount = static_cast<int64>(MaxBx - MinBx + 1)
+			* static_cast<int64>(MaxBy - MinBy + 1)
+			* static_cast<int64>(MaxBz - MinBz + 1);
+		if (BucketCount <= 512)
+		{
+			bool bAnyBucket = false;
+			for (int32 Bz = MinBz; Bz <= MaxBz && !bAnyBucket; ++Bz)
+			{
+				for (int32 By = MinBy; By <= MaxBy && !bAnyBucket; ++By)
+				{
+					for (int32 Bx = MinBx; Bx <= MaxBx; ++Bx)
+					{
+						if (ClearingGrid.Contains(FIntVector(Bx, By, Bz)))
+						{
+							bAnyBucket = true;
+							break;
+						}
+					}
+				}
+			}
+			if (!bAnyBucket)
+			{
+				return;
+			}
+		}
+	}
+
+	constexpr double FringeWidthCm = 145.0;
+	constexpr double MaxWarpCm = 45.0;
+
+	auto TestClearing = [&](const int32 ClearingIdx, const int32 InstanceIdx, const FVector& At, FTransform& T) -> bool
+	{
+		FClearing& Clearing = Clearings[ClearingIdx];
+		if (Clearing.bTreesAndRocksOnly && !bIsSolidOrTree)
+		{
+			return false;
+		}
+		if (!Clearing.WorldBounds.IsInsideOrOn(At))
+		{
+			return false;
+		}
+		if (Clearing.bLanding && DeferLanding)
+		{
+			*DeferLanding = true;
+			return false;
+		}
+		const FVector In = Clearing.InvFrame.TransformPosition(At);
+		if (FMath::Abs(In.Z) >= 6000.0)
+		{
+			return false;
+		}
+		const double CanopyPadCm = (bIsTreeLayer && (Clearing.bLanding || !Clearing.bTreesAndRocksOnly)) ? 420.0 : 0.0;
+		const bool bOrganicFeather = !bIsSolidOrTree && !Clearing.bTreesAndRocksOnly;
+		const double MinX = Clearing.Box.Min.X - CanopyPadCm;
+		const double MaxX = Clearing.Box.Max.X + CanopyPadCm;
+		const double MinY = Clearing.Box.Min.Y - CanopyPadCm;
+		const double MaxY = Clearing.Box.Max.Y + CanopyPadCm;
+
+		if (!bOrganicFeather)
+		{
+			if (In.X > MinX && In.X < MaxX && In.Y > MinY && In.Y < MaxY)
+			{
+				if (Instances)
+				{
+					const FTransform Was = T;
+					Clearing.Remember(Instances, InstanceIdx + IndexOffset, Was, bIsTreeLayer, bIsSolidOrTree);
+				}
+				T.SetScale3D(FVector(0.001));
+				T.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+				return true;
+			}
+			return false;
+		}
+
+		const double Dx = FMath::Max(0.0, FMath::Max(MinX - In.X, In.X - MaxX));
+		const double Dy = FMath::Max(0.0, FMath::Max(MinY - In.Y, In.Y - MaxY));
+		const double DistOutsideCm = FMath::Sqrt(Dx * Dx + Dy * Dy);
+		if (DistOutsideCm >= FringeWidthCm + MaxWarpCm)
+		{
+			return false;
+		}
+
+		if (DistOutsideCm <= 0.0)
+		{
+			if (Instances)
+			{
+				const FTransform Was = T;
+				Clearing.Remember(Instances, InstanceIdx + IndexOffset, Was, bIsTreeLayer, bIsSolidOrTree);
+			}
+			T.SetScale3D(FVector(0.001));
+			T.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			return true;
+		}
+
+		const double WarpCm = ClearingEdgeNoise2DWithSeeds(In.X, In.Y, Clearing.NoiseSeedA, Clearing.NoiseSeedB) * MaxWarpCm;
+		const double WarpedDistCm = DistOutsideCm + WarpCm;
+		if (WarpedDistCm >= FringeWidthCm)
+		{
+			return false;
+		}
+
+		if (WarpedDistCm <= 0.0)
+		{
+			if (Instances) { Clearing.Remember(Instances, InstanceIdx + IndexOffset, T, bIsTreeLayer, bIsSolidOrTree); }
+			T.SetScale3D(FVector(0.001));
+			T.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			return true;
+		}
+
+		const double SmoothT = FMath::Clamp(WarpedDistCm / FringeWidthCm, 0.0, 1.0);
+		const double KeepProb = SmoothT * SmoothT * (3.0 - 2.0 * SmoothT);
+		const uint64 InstHash = planet::mix64(
+			(static_cast<uint64>(FMath::RoundToInt64(In.X * 2.0)) * 0x9E3779B97F4A7C15ull)
+			^ (static_cast<uint64>(FMath::RoundToInt64(In.Y * 2.0)) * 0xBF58476D1CE4E5B9ull)
+			^ (static_cast<uint64>(Clearing.Id) * 0x94D049BB133111EBull));
+		if (planet::hashToUnit(InstHash) > KeepProb)
+		{
+			if (Instances) { Clearing.Remember(Instances, InstanceIdx + IndexOffset, T, bIsTreeLayer, bIsSolidOrTree); }
+			T.SetScale3D(FVector(0.001));
+			T.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			return true;
+		}
+
+		const double ScaleTaper = FMath::Lerp(0.35, 1.0, SmoothT * 0.65 + KeepProb * 0.35);
+		if (Instances) { Clearing.Remember(Instances, InstanceIdx + IndexOffset, T, bIsTreeLayer, bIsSolidOrTree); }
+		T.SetScale3D(T.GetScale3D() * ScaleTaper);
+		return false;
+	};
+
+	const int32 Count = Transforms.Num();
+	for (int32 InstanceIdx = 0; InstanceIdx < Count; ++InstanceIdx)
+	{
+		FTransform& T = Transforms[InstanceIdx];
+		if (T.GetScale3D().X < 0.01)
+		{
+			continue;
+		}
+		const FVector At = Origin + T.GetLocation();
+		const FIntVector BucketKey(
+			static_cast<int32>(FMath::FloorToInt64(At.X / ClearingGridCellCm)),
+			static_cast<int32>(FMath::FloorToInt64(At.Y / ClearingGridCellCm)),
+			static_cast<int32>(FMath::FloorToInt64(At.Z / ClearingGridCellCm)));
+		bool bHidden = false;
+		if (const TArray<int32>* Bucket = ClearingGrid.Find(BucketKey))
+		{
+			for (const int32 ClearingIdx : *Bucket)
+			{
+				if (TestClearing(ClearingIdx, InstanceIdx, At, T))
+				{
+					bHidden = true;
+					break;
+				}
+			}
+		}
+		if (!bHidden)
+		{
+			for (const int32 ClearingIdx : LargeHits)
+			{
+				if (TestClearing(ClearingIdx, InstanceIdx, At, T))
+				{
+					break;
+				}
+			}
+		}
+	}
+}
+
+bool APlanetActor::HideIn(FClearing& Clearing, UHierarchicalInstancedStaticMeshComponent* Instances,
+	const double CellEdgeM, const bool bIsTreeLayer, const bool bIsSolidOrTree)
+{
+	if (!Instances || (Clearing.bTreesAndRocksOnly && !bIsSolidOrTree))
+	{
+		return false;
+	}
+	// (Instances are kept against their cell's middle; the clearing against the planet.)
+	const FVector Origin = Instances->GetRelativeLocation();
+	const FVector Middle = Clearing.CachedCenter;
+	// For tall regional trees, add a canopy buffer around buildings/pads so trunks and branches never
+	// clip into walls or landing decks while grass and wildflowers grow right up to the physical curb.
+	const double CanopyPadCm = (bIsTreeLayer && (Clearing.bLanding || !Clearing.bTreesAndRocksOnly)) ? 420.0 : 0.0;
+	// For non-solid ground cover (grass, wildflowers, ferns, herbs), feather the perimeter organically
+	// across a 145 cm fringe warped by +/-45 cm 2D noise with smooth probabilistic thinning + scale taper
+	// (0.35x -> 1.0x) so meadows naturally hug pads, paths, and walls with ZERO straight lawnmower edges.
+	const bool bOrganicFeather = !bIsSolidOrTree && !Clearing.bTreesAndRocksOnly;
+	constexpr double FringeWidthCm = 145.0;
+	constexpr double MaxWarpCm = 45.0;
+	const double OuterPadCm = bOrganicFeather ? (FringeWidthCm + MaxWarpCm) : CanopyPadCm;
+	const double CellRadiusCm = FMath::Max(CellEdgeM * 85.0, 4000.0) + 2500.0;
+	const double MaxDist = CellRadiusCm + Clearing.CachedRadius + OuterPadCm;
+	if (FVector::DistSquared(Origin, Middle) > MaxDist * MaxDist)
+	{
+		return false;
+	}
+	const double MinX = Clearing.Box.Min.X - CanopyPadCm;
+	const double MaxX = Clearing.Box.Max.X + CanopyPadCm;
+	const double MinY = Clearing.Box.Min.Y - CanopyPadCm;
+	const double MaxY = Clearing.Box.Max.Y + CanopyPadCm;
+	bool bAny = false;
+	const int32 Count = Instances->GetInstanceCount();
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		FTransform Was;
+		if (!Instances->GetInstanceTransform(Index, Was, false))
+		{
+			continue;
+		}
+		if (Was.GetScale3D().X < 0.01)
+		{
+			continue;
+		}
+		const FVector At = Origin + Was.GetLocation();
+		if (Clearing.WorldBounds.IsValid && !Clearing.WorldBounds.IsInsideOrOn(At))
+		{
+			continue;
+		}
+		const FVector In = Clearing.InvFrame.TransformPosition(At);
+		if (FMath::Abs(In.Z) >= 6000.0)
+		{
+			continue;
+		}
+		if (!bOrganicFeather)
+		{
+			if (In.X > MinX && In.X < MaxX && In.Y > MinY && In.Y < MaxY)
+			{
+				// Out of sight and out of the way: small, and three hundred metres down.
+				Clearing.Remember(Instances, Index, Was, bIsTreeLayer, bIsSolidOrTree);
+				FTransform Gone = Was;
+				Gone.SetScale3D(FVector(0.001));
+				Gone.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+				Instances->UpdateInstanceTransform(Index, Gone, false, false, true);
+				bAny = true;
+			}
+			continue;
+		}
+
+		// Euclidean distance outside the hard-cleared core footprint (naturally rounds box corners too).
+		const double Dx = FMath::Max(0.0, FMath::Max(MinX - In.X, In.X - MaxX));
+		const double Dy = FMath::Max(0.0, FMath::Max(MinY - In.Y, In.Y - MaxY));
+		const double DistOutsideCm = FMath::Sqrt(Dx * Dx + Dy * Dy);
+		if (DistOutsideCm >= FringeWidthCm + MaxWarpCm)
+		{
+			continue;
+		}
+
+		if (DistOutsideCm <= 0.0)
+		{
+			// Strictly inside physical pad/building/road footprint: 100% hard-cleared.
+			Clearing.Remember(Instances, Index, Was, bIsTreeLayer, bIsSolidOrTree);
+			FTransform Gone = Was;
+			Gone.SetScale3D(FVector(0.001));
+			Gone.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			Instances->UpdateInstanceTransform(Index, Gone, false, false, true);
+			bAny = true;
+			continue;
+		}
+
+		const double WarpCm = ClearingEdgeNoise2DWithSeeds(In.X, In.Y, Clearing.NoiseSeedA, Clearing.NoiseSeedB) * MaxWarpCm;
+		const double WarpedDistCm = DistOutsideCm + WarpCm;
+		if (WarpedDistCm >= FringeWidthCm)
+		{
+			continue;
+		}
+
+		if (WarpedDistCm <= 0.0)
+		{
+			// Inside the organic wavy edge: hide tuft cleanly.
+			Clearing.Remember(Instances, Index, Was, bIsTreeLayer, bIsSolidOrTree);
+			FTransform Gone = Was;
+			Gone.SetScale3D(FVector(0.001));
+			Gone.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			Instances->UpdateInstanceTransform(Index, Gone, false, false, true);
+			bAny = true;
+			continue;
+		}
+
+		const double T = FMath::Clamp(WarpedDistCm / FringeWidthCm, 0.0, 1.0);
+		const double KeepProb = T * T * (3.0 - 2.0 * T);
+		const uint64 InstHash = planet::mix64(
+			(static_cast<uint64>(FMath::RoundToInt64(In.X * 2.0)) * 0x9E3779B97F4A7C15ull)
+			^ (static_cast<uint64>(FMath::RoundToInt64(In.Y * 2.0)) * 0xBF58476D1CE4E5B9ull)
+			^ (static_cast<uint64>(Clearing.Id) * 0x94D049BB133111EBull));
+		if (planet::hashToUnit(InstHash) > KeepProb)
+		{
+			Clearing.Remember(Instances, Index, Was, bIsTreeLayer, bIsSolidOrTree);
+			FTransform Gone = Was;
+			Gone.SetScale3D(FVector(0.001));
+			Gone.AddToTranslation(-At.GetSafeNormal() * 30000.0);
+			Instances->UpdateInstanceTransform(Index, Gone, false, false, true);
+			bAny = true;
+		}
+		else
+		{
+			// Surviving fringe tuft: scale-taper smoothly (0.35x -> 1.0x) into the full meadow!
+			const double ScaleTaper = FMath::Lerp(0.35, 1.0, T * 0.65 + KeepProb * 0.35);
+			Clearing.Remember(Instances, Index, Was, bIsTreeLayer, bIsSolidOrTree);
+			FTransform Tapered = Was;
+			Tapered.SetScale3D(Was.GetScale3D() * ScaleTaper);
+			Instances->UpdateInstanceTransform(Index, Tapered, false, false, true);
+			bAny = true;
+		}
+	}
+	if (bAny)
+	{
+		Instances->MarkRenderStateDirty();
+	}
+	return bAny;
+}
+
+int32 APlanetActor::AddClearing(const FTransform& FrameWorld, const FBox& BoxCm, const bool bTreesAndRocksOnly)
+{
+	return RegisterClearing(FrameWorld, BoxCm, bTreesAndRocksOnly, false);
+}
+
+int32 APlanetActor::AddLandingClearance(const FTransform& FrameWorld, const FBox& BoxCm)
+{
+	return RegisterClearing(FrameWorld, BoxCm, true, true);
+}
+
+int32 APlanetActor::RegisterClearing(const FTransform& FrameWorld, const FBox& BoxCm, bool bTreesAndRocksOnly, bool bLanding)
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceAddClearing);
+	const int32 Index = Clearings.Add(FClearing{});
+	FClearing& Clearing = Clearings[Index];
+	Clearing.Id = NextClearing++;
+	ClearingById.Add(Clearing.Id, Index);
+	Clearing.Frame = FrameWorld.GetRelativeTransform(GetActorTransform());
+	Clearing.InvFrame = Clearing.Frame.Inverse();
+	Clearing.Box = BoxCm;
+	Clearing.CachedCenter = Clearing.Frame.TransformPosition(Clearing.Box.GetCenter());
+	Clearing.CachedRadius = Clearing.Box.GetExtent().Size();
+	Clearing.NoiseSeedA = planet::mix64(static_cast<uint64>(Clearing.Id) ^ 0xA24BAED4963EE407ull);
+	Clearing.NoiseSeedB = planet::mix64(static_cast<uint64>(Clearing.Id) ^ 0x9FB21C651E98DF25ull);
+	Clearing.bTreesAndRocksOnly = bTreesAndRocksOnly;
+	Clearing.bLanding = bLanding;
+	// Conservative planet-local AABB covering the clearing XY footprint (incl. 420 cm tree canopy pad)
+	// and full +/-6000 cm vertical acceptance band used by HideIn/ApplyClearingsToTransforms.
+	const double PadXY = bTreesAndRocksOnly && !bLanding ? 0.0 : 420.0;
+	const FVector LocalMin(Clearing.Box.Min.X - PadXY, Clearing.Box.Min.Y - PadXY, -6000.0);
+	const FVector LocalMax(Clearing.Box.Max.X + PadXY, Clearing.Box.Max.Y + PadXY, 6000.0);
+	FBox Bounds(ForceInit);
+	for (int32 Corner = 0; Corner < 8; ++Corner)
+	{
+		const FVector LocalPt(
+			(Corner & 1) ? LocalMax.X : LocalMin.X,
+			(Corner & 2) ? LocalMax.Y : LocalMin.Y,
+			(Corner & 4) ? LocalMax.Z : LocalMin.Z);
+		Bounds += Clearing.Frame.TransformPosition(LocalPt);
+	}
+	Clearing.WorldBounds = Bounds;
+	IndexClearing(Index, true);
+	if (Stream && Stream->bIslandCanopy) { Stream->bIslandCutsDirty = true; }
+	if (!Clearing.bTreesAndRocksOnly) { InvalidateFieldCut(Clearing.WorldBounds); }
+
+	const int32 NumLayers = Layers.Num();
+	for (int32 LayerIdx = 0; LayerIdx < NumLayers; ++LayerIdx)
+	{
+		FLayer& Layer = Layers[LayerIdx];
+		const bool bIsTreeLayer = (LayerIdx == 0) || (LayerIdx == NumLayers - 1);
+		const bool bIsSolidOrTree = bIsTreeLayer
+			|| (Stream.IsValid() && Stream->Kinds.IsValidIndex(LayerIdx - 1) && Stream->Kinds[LayerIdx - 1].bSolid);
+		if (bTreesAndRocksOnly && !bIsSolidOrTree) { continue; }
+		for (auto& Pair : Layer.Cells)
+		{
+			for (UHierarchicalInstancedStaticMeshComponent* Each : Pair.Value)
+			{
+				if (Each)
+				{
+					const bool bPrevRebuild = Each->bAutoRebuildTreeOnInstanceChanges;
+					Each->bAutoRebuildTreeOnInstanceChanges = false;
+					const bool bModified = HideIn(Clearing, Each, Layer.CellEdgeM, bIsTreeLayer, bIsSolidOrTree);
+					Each->bAutoRebuildTreeOnInstanceChanges = bPrevRebuild;
+					if (bModified)
+					{
+						Each->BuildTreeIfOutdated(true, false);
+					}
+				}
+			}
+		}
+	}
+	return Clearing.Id;
+}
+
+void APlanetActor::RemoveClearing(const int32 Id)
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceRemoveClearing);
+	int32 Found = INDEX_NONE;
+	if (!ClearingById.RemoveAndCopyValue(Id, Found))
+	{
+		return;
+	}
+	// Unindex first. Where hull, ramp and a pad overlap, re-evaluate
+	// solid obstacles against remaining footprints before restoring.
+	IndexClearing(Found, false);
+	if (Stream && Stream->bIslandCanopy) { Stream->bIslandCutsDirty = true; }
+	TSet<UHierarchicalInstancedStaticMeshComponent*> Touched;
+	TArray<FTransform> Restored;
+	Restored.SetNum(1);
+	for (const auto& Each : Clearings[Found].Hidden)
+	{
+		UHierarchicalInstancedStaticMeshComponent* Instances = Each.Mesh.Get();
+		if (!Instances || Each.Index >= Instances->GetInstanceCount()) { continue; }
+		Restored[0] = Each.Before;
+		if (Each.bSolid && Clearings.Num() > 1)
+		{
+			ApplyClearingsToTransforms(Instances->GetRelativeLocation(),Restored,Instances,
+				Each.bTree,true,nullptr,Each.Index);
+			if (Restored[0].GetScale3D().X < .01) { continue; }
+		}
+		Instances->UpdateInstanceTransform(Each.Index, Restored[0], false, false, true);
+		Touched.Add(Instances);
+	}
+	for (UHierarchicalInstancedStaticMeshComponent* Each : Touched)
+	{
+		Each->BuildTreeIfOutdated(true, false);
+		Each->MarkRenderStateDirty();
+	}
+	if (!Clearings[Found].bTreesAndRocksOnly) { InvalidateFieldCut(Clearings[Found].WorldBounds); }
+	Clearings.RemoveAt(Found);
+}
+
+void APlanetActor::RemoveCell(FLayer& Layer, const int32 LayerIndex, const uint64 Key)
+{
+	if (TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>* Components = Layer.Cells.Find(Key))
+	{
+		for (UHierarchicalInstancedStaticMeshComponent* Component : *Components)
+		{
+			if (Component)
+			{
+				Component->DestroyComponent();
+			}
+		}
+		Layer.Cells.Remove(Key);
+	}
+	int32 Count = 0;
+	if (Layer.CellInstances.RemoveAndCopyValue(Key, Count))
+	{
+		if (Layer.MeadowTier != INDEX_NONE) { bDirtyMeadow = true; }
+		(LayerIndex == 0 ? TreeCount : CoverCount) -= Count;
+	}
+}
+
+void APlanetActor::UpdateLayers(const planet::Vec3d& CameraPlanetM, const double GroundHeightM)
+{
+	if (bHasCamera && !bVistaLayerHintDirty && planet::length(CameraPlanetM - LayerCamera) < 1.0)
+	{
+		return;
+	}
+	bVistaLayerHintDirty = false;
+	LayerCamera = CameraPlanetM;
+
+	const double Radius = Model->radiusM();
+	const double GroundRadiusM = Radius + GroundHeightM;
+	const double AltitudeM = planet::length(CameraPlanetM) - GroundRadiusM;
+	const planet::Vec3d GroundDir = planet::normalized(CameraPlanetM);
+	const double FrustumCosCut = bVistaFrustumActive
+		? FMath::Cos(FMath::Min(VistaHalfFovRad + FMath::DegreesToRadians(24.0), planet::kPi))
+		: -2.0;
+
+	struct FLaunchCandidate
+	{
+		planet::NodeId Node;
+		double DistanceM;
+	};
+	TArray<FLaunchCandidate> Candidates;
+	for (int32 LayerIndex = 0; LayerIndex < Layers.Num(); ++LayerIndex)
+	{
+		FLayer& Layer = Layers[LayerIndex];
+		const bool bTrunks = LayerIndex == Layers.Num() - 1;
+		const double RangeM = bTrunks ? TrunkRangeM : LayerIndex == 0 ? TreeRangeM(AltitudeM) : Stream->Kinds[LayerIndex - 1].RangeM;
+		const bool bHasMeshes = (bTrunks || LayerIndex == 0)
+			? (bHasTrees && !TreeMeshes.IsEmpty())
+			: !Stream->KindMeshes[LayerIndex - 1].IsEmpty();
+
+		Swap(Layer.PreviousWanted, Layer.Wanted);
+		Layer.Wanted.Reset();
+		Candidates.Reset();
+		// Use the same slant-distance bound in both tests. Crossing the
+		// nominal range vertically used to evict every intersecting cell
+		// at once, including the nearby cells on the opposite hillside.
+		const bool bFieldCell = bFieldFrustum && GrassLens.IsSet() && Layer.GrassTier != INDEX_NONE;
+		// A conservative bounding sphere includes leaning plants and whole
+		// cells straddling the lens planes. Never crop a clump at the edge.
+		const double BoundM = 1.1 * Layer.CellEdgeM + 3.;
+		const double CellLimitM = RangeM + (bFieldCell ? BoundM : .75 * Layer.CellEdgeM);
+		const double AltitudeLimitM = !bTrunks && OpenFieldDraw() ? CellLimitM : RangeM;
+		if (!(FieldMode && Layer.GrassTier!=INDEX_NONE) && bHasMeshes && RangeM > 0.0 && AltitudeM < AltitudeLimitM)
+		{
+			const double FrustumMinDistM = FMath::Max(110.0, Layer.CellEdgeM * 1.45);
+			for (const planet::NodeId& Node : NodesAround(GroundDir, Radius, Layer.CellLevel, RangeM + Layer.CellEdgeM))
+			{
+				// A cell is wanted while any of it could be within range. Its height is taken as the
+				// ground's under the camera, which is close enough at these distances.
+				const planet::Vec3d CentreDir = planet::nodeCenterDirection(Node);
+				const planet::Vec3d Centre = CentreDir * (bFieldCell ? Radius+Model->heightAt(CentreDir) : GroundRadiusM);
+				if (bFieldCell && !GrassLens->intersects(Centre, BoundM)) { continue; }
+				const planet::Vec3d OffsetToCell = Centre - CameraPlanetM;
+				const double DistToCellM = planet::length(OffsetToCell);
+				if (DistToCellM < CellLimitM)
+				{
+					if (bVistaFrustumActive && DistToCellM > FrustumMinDistM)
+					{
+						const planet::Vec3d DirToCell = OffsetToCell * (1.0 / DistToCellM);
+						if (planet::dot(DirToCell, VistaCamForward) < FrustumCosCut)
+						{
+							continue;
+						}
+					}
+					const uint64 Key = planet::packNodeId(Node);
+					Layer.Wanted.Add(Key);
+					if (!Layer.Cells.Contains(Key) && !Layer.Pending.Contains(Key))
+					{
+						Candidates.Add(FLaunchCandidate{Node, DistToCellM});
+					}
+				}
+			}
+		}
+
+		// Only inspect departures from the last selection. Unfinished jobs
+		// are discarded in ShowFinishedWork unless the eye returns in time.
+		for (const uint64 Key : Layer.PreviousWanted)
+		{
+			if (!Layer.Wanted.Contains(Key))
+			{
+				if (const auto* Components = Layer.Cells.Find(Key))
+				{
+					CellRetirements.enqueue(GFrameCounter, LayerIndex, Key, Components->Num());
+				}
+			}
+		}
+
+		// Sort only missing work and reuse the distances from selection.
+		Candidates.Sort([](const FLaunchCandidate& A, const FLaunchCandidate& B)
+		{
+			return A.DistanceM > B.DistanceM; // the nearest is popped from the back
+		});
+		Layer.LaunchQueue.Reset(Candidates.Num());
+		for (const FLaunchCandidate& Candidate : Candidates)
+		{
+			Layer.LaunchQueue.Add(Candidate.Node);
+		}
+	}
+}

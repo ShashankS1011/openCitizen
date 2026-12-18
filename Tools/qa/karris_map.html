@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mos Karris · Approaches and doorways</title>
+<style>
+:root{color-scheme:dark;--paper:#f7e9d5;--rock:#1c1917;--clay:#e39b60;--dust:#c6b298;--mint:#8ee8d4;--line:#ffffff23;--bg:#191512;--sub:11px ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);color:var(--paper);display:grid;grid-template-columns:clamp(300px,25vw,395px) 1fr;height:100vh;height:100dvh;overflow:hidden}
+button,input{font:inherit;border:0;color:inherit;background:none}
+button{cursor:pointer}
+button:hover{color:white;background:#fff1}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+aside{background:#1d1b19;display:flex;min-height:0;flex-direction:column;box-shadow:8px 0 34px #160f0940;z-index:2}
+header{padding:30px 24px 20px}
+.tag,.sub,small,.number,footer{font:var(--sub);letter-spacing:.1em;text-transform:uppercase}
+.tag{display:flex;align-items:center;gap:10px;color:var(--clay);margin-bottom:19px}
+.emblem{width:24px;height:18px;fill:none;stroke:var(--clay);stroke-width:1.3}
+h1{font:400 clamp(34px,3.4vw,50px)/1 Georgia,serif;letter-spacing:-.045em}
+p{font-size:13px;color:var(--dust);line-height:1.5;margin-top:12px}
+input[type=search]{background:#0003;outline-offset:1px;border:1px solid var(--line);border-radius:5px;width:100%;padding:10px 12px;margin-top:20px}
+input::placeholder{color:#c4af97}
+nav{display:flex;gap:0;padding:0 19px;border-bottom:1px solid var(--line)}
+nav button{padding:2px 7px 12px;font-size:13px;color:var(--dust);border-bottom:2px solid transparent}
+nav button[aria-selected=true]{color:var(--mint);border-bottom-color:var(--mint)}
+#places{flex:1;overflow:auto;scrollbar-width:thin;padding:0 17px 22px;scrollbar-color:#83664a transparent}
+#places button{width:100%;display:flex;align-items:center;border-radius:4px;text-align:left;gap:13px;padding:12px 7px}
+#places button+button{border-top:1px solid #fff1}
+#places button[aria-pressed=true]{background:#8ee8d414;color:var(--mint)}
+#places small{display:block;color:var(--dust);margin-bottom:5px;letter-spacing:.05em;font-size:10px}
+.number{font-size:12px;color:var(--clay);min-width:24px;font-weight:500}
+.name{font-size:14px;font-weight:500}
+.sub{color:var(--dust);margin:25px 7px 12px}
+footer{font-size:10px;letter-spacing:.04em;line-height:1.5;color:var(--dust);padding:14px 24px;background:#171615;border-top:1px solid var(--line)}
+main{position:relative;min-width:0;min-height:0;overflow:hidden;background:#271d17}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.slab{background:rgba(25,22,20,.94);border:1px solid #d4bda239;border-radius:6px;box-shadow:0 4px 15px #160a062a}
+.key{position:absolute;top:20px;left:22px;display:flex;gap:2px;flex-wrap:wrap;padding:4px}
+.key button{display:flex;align-items:center;padding:8px;font-size:12px;border-radius:3px;gap:6px;color:#eadbc9}
+.key button[aria-pressed=false]{opacity:.53;text-decoration:line-through}
+.key i{width:9px;height:9px;background:var(--ink);border-radius:2px}
+.controls{display:grid;position:absolute;right:23px;bottom:27px;overflow:hidden}
+.controls button{font-size:21px;width:40px;height:40px}
+.controls button+button{border-top:1px solid var(--line)}
+.controls button:last-child{font-size:12px}
+#detail{position:absolute;left:22px;bottom:25px;max-width:min(410px,calc(100% - 106px));padding:16px 45px 14px 19px}
+#detail[hidden]{display:none}
+#kind{color:var(--mint);font:var(--sub);text-transform:uppercase;letter-spacing:.07em}
+#detail h2{font:normal 22px Georgia,serif;margin-top:6px}
+#detail p{margin:7px 0 0}
+#dismiss{position:absolute;right:5px;top:6px;font-size:18px;width:32px;height:32px;border-radius:4px}
+#tip{display:none;position:absolute;background:#181717f0;color:var(--paper);font-weight:500;padding:7px 10px;border-radius:3px;pointer-events:none;font-size:13px;box-shadow:0 1px 6px #0005}
+#viewhint{pointer-events:none;font-size:11px;position:absolute;bottom:32px;left:24px;color:#d5bfa4;text-shadow:0 1px 4px #170b00}
+@media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:minmax(0,59fr) minmax(0,41fr)}main{grid-row:1}header{padding:13px 15px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:normal 28px/1 Georgia,serif;letter-spacing:-.05em;flex-shrink:0}.tag,header p,#viewhint{display:none}input[type=search]{margin-top:0;max-width:205px;min-width:70px;padding:9px;font-size:13px}nav{padding-left:8px}nav button{padding-bottom:8px}#places{padding:0 10px 16px}.sub{margin:12px 5px 6px}footer{padding:6px 15px;font-size:9px}.key{top:9px;left:9px}.key button{padding:6px;font-size:11px}#detail{left:8px;bottom:7px;padding:10px 34px 9px 12px;max-width:calc(100% - 71px)}#detail h2{font-size:17px}#detail p{margin-top:4px;font-size:11px}.controls{bottom:8px;right:9px}.controls button{width:36px;height:36px}.controls button:last-child{font-size:11px}}
+</style>
+<aside>
+<header>
+<div class="tag"><svg class="emblem" viewBox="0 0 24 18"><circle cx="12" cy="6.5" r="4"/><path d="m1 15 7-6 8 6m-3-2 5-5 5 7M1 15h22"/></svg> Kharis &nbsp; / &nbsp; City survey</div>
+<h1>Mos Karris</h1>
+<p>Follow six gates into the dunes. Select a gate to trace its track, or zoom inside the walls to find a doorway.</p>
+<input type="search" id="q" aria-label="Find a location" autocomplete="off" placeholder="Search places and trades">
+</header>
+<nav role="tablist" aria-label="Index"><button role="tab" aria-selected="true">Gates &amp; farms</button><button role="tab" aria-selected="false">Doors</button><button role="tab" aria-selected="false">Pads</button></nav>
+<section aria-label="Locations" id="places"></section>
+<footer>Development plan &nbsp; / &nbsp; Build 15<br>Drawn from game data. Tracks show horizontal distance. Terrain can limit access.</footer>
+</aside>
+<main>
+<canvas id="chart" tabindex="0" aria-label="Plan of Mos Karris. Use arrows to pan, plus and minus to zoom, or choose a place from the list."></canvas>
+<div class="slab key">
+<button aria-pressed="true"><i style="--ink:#ffba72"></i>Tracks</button>
+<button aria-pressed="true"><i style="--ink:#e79365"></i>Work yards</button>
+<button aria-pressed="true"><i style="--ink:#8ee8d4"></i>Doors</button>
+</div>
+<div class="controls slab"><button id="inc" aria-label="Zoom in">+</button><button id="dec" aria-label="Zoom out">−</button><button id="home" aria-label="Show the entire city">Fit</button></div>
+<div id="tip"></div>
+<div id="viewhint">Drag to pan &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Toggle layers above</div>
+<section id="detail" class="slab" aria-live="polite" hidden><div id="kind"></div><h2></h2><p></p><button id="dismiss" aria-label="Close location">×</button></section>
+</main>
+<script>
+"use strict";
+const survey=__SURVEY__, $=s=>document.querySelector(s);
+const canvas=$('#chart'),c=canvas.getContext('2d'),tip=$('#tip'),info=$('#detail'),list=$('#places'),q=$('#q');
+const layers=[...document.querySelectorAll('.key button')],tabs=[...document.querySelectorAll('[role=tab]')];
+const {marks,legs}=survey, MINT='#91e3d3', GOLD='#f6b46e', INK='#231a14', BONE='#ffe5c4';
+let w,h,x=0,y=0,z=1,fit,active=-1,tab=0,dirty=false,pristine=true,hits=[];
+const pad=n=>String(n).padStart(2,'0'), code=i=>i<6?'G'+pad(i+1):i<12?'H'+pad(i-5):i<18?'P'+pad(i-11):pad(i-17);
+function leg(i){return i<0?-1:i<6?i:i<12?legs.findIndex(r=>r.end===i-6):-1}
+const on=i=>layers[i].getAttribute('aria-pressed')==='true';
+const screen=(a,b)=>[(a-x)*z+w/2,(y-b)*z+h/2];
+function refresh(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
+function resized(){
+ w=canvas.clientWidth;h=canvas.clientHeight;const d=Math.min(devicePixelRatio,2);
+ canvas.width=Math.round(d*w);canvas.height=Math.round(d*h);c.setTransform(d,0,0,d,0,0);
+ fit=Math.min(w/1900,(h-100)/1410);if(pristine)z=fit;
+ refresh();
+}
+function path(p,col,thick,closed=false,fill=''){
+ c.beginPath();for(const a of p)c.lineTo(...screen(...a));if(closed)c.closePath();
+ if(fill){c.fillStyle=fill;c.fill()} c.lineWidth=thick;c.strokeStyle=col;c.stroke();
+}
+function disk(a,b,r,col,edge=INK,thick=1.4){
+ c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=col;c.fill();if(thick){c.strokeStyle=edge;c.lineWidth=thick;c.stroke()}
+}
+function label(t,a,b,colour,font='500 12px -apple-system,system-ui',align='center'){
+ c.font=font;c.textAlign=align;c.textBaseline='middle';c.strokeStyle='#201712ef';c.lineWidth=4;c.strokeText(t,a,b);c.fillStyle=colour;c.fillText(t,a,b);
+}
+function draw(){
+ dirty=false;hits=[];const small=w<620;
+ const grad=c.createRadialGradient(w*.41,h*.58,1,w*.54,h*.46,Math.max(w,h)*.67);
+ grad.addColorStop(0,'#533a28');grad.addColorStop(1,'#201a16');c.fillStyle=grad;c.fillRect(0,0,w,h);
+ c.lineCap='round';c.lineJoin='round';
+ const tick=z>.9?100:z>.34?200:400;
+ for(let a=Math.floor((x-w/2/z)/tick)*tick;a<=x+w/2/z;a+=tick)for(let b=Math.floor((y-h/2/z)/tick)*tick;b<=y+h/2/z;b+=tick){
+   const [i,j]=screen(a,b);c.fillStyle='#ffdfad31';c.fillRect(i-3,j,7,1);c.fillRect(i,j-3,1,7)
+ }
+ path(survey.wall,'#a48260',Math.max(1,z*4),true,'#372a20');
+ if(on(0))for(let [i,p] of survey.routes.entries()){
+    path(p,i<6?'#d390403d':'#d3904026',Math.max(4,z*(i<6?20:13)));
+    path(p,i<6?'#efae68':'#ac7645',Math.max(1,z*(i<6?4.8:2.7)))
+ }
+ const s=Math.max(1,z*3.55);
+ c.fillStyle='#be99716b';
+ for(const a of survey.buildings){const [u,v]=screen(...a);if(u>-s&&u<w+s&&v>-s&&v<h+s)c.fillRect(u-s/2,v-s/2,s,s)}
+ for(const [width,p] of survey.streets)path(p,width>=8?'#d7b58a97':'#b8956a80',Math.max(.56,width*z*.45));
+ path(survey.wall,'#e9c39b',Math.max(1.3,3*z),true);
+ for(const p of survey.wall)disk(...screen(...p),Math.max(1.8,z*5),'#e7bd86',INK,.65);
+ if(on(1))for(const p of survey.props){
+   const [u,v]=screen(...p),a=Math.max(1.9,z*3.8);c.fillStyle='#ed9262';c.fillRect(u-a/2,v-a/2,a,a);
+ }
+ const current=leg(active);
+ if(current>=0&&on(0)){
+   const p=legs[current].path;path(p,'#17231b',Math.max(6,z*9));path(p,MINT,Math.max(2.8,z*5))
+ }
+ const tags=[];
+ for(let i=marks.length-1;i>=0;i--){
+   const [name,type,a,b]=marks[i], [u,v]=screen(a,b), selected=active===i;
+   if(u<-25||u>w+25||v<-25||v>h+25)continue;
+   if(i>=18&&!on(2)&&!selected)continue;
+   const r=i<6?7:i<12?6:i<18?Math.min(30,Math.max(3.6,15*z)):z<.7?1.9:Math.min(5.5,3.5*z);
+   const paired=current>=0&&(i===current||i===legs[current].end+6);
+   const colour=selected||paired?MINT:i<6?GOLD:i<12?BONE:i<18?'#e7c99c':MINT;
+   if(i>=12&&i<18)disk(u,v,r,'#2d221d',colour,1.5);
+   else disk(u,v,r,colour,INK,r<3?.45:1.65);
+   if(selected){disk(u,v,r+6,'#0000',MINT,1.6);disk(u,v,r+10,'#0000','#98f6dc66',1)}
+   if(i<12||selected||z>.65||i<18) hits.push({i,u,v,r:Math.max(r+3,7)});
+   if(i<12||selected||z>2.3||(i<18&&z>.75)) tags.push({i,u,v,r,colour});
+ }
+ const boxes=[[7,2,small?270:311,small?50:70],[w-70,h-166,w,h]];
+ if(active>=0)boxes.push([8,h-(small?117:148),Math.min(450,w-55),h]);
+ const font=(small?'500 11px':'550 12px')+' -apple-system,system-ui';
+ c.font=font;
+ for(const {i,u,v,r,colour} of tags.sort((a,b)=>a.i===active?-1:b.i===active?1:a.i-b.i)){
+    const title=marks[i][0], tiny=small&&z<.45;
+    const name=tiny?code(i):i<6&&z<.65?title.replace(/ Gate$/,'').replace('North-West','NW').replace('Postern','Gate'):i<12?title.replace(/^(NE|SE|NW|SW) /,''):title.split(' (')[0];
+    const half=c.measureText(name).width*.5+3;
+    for(const [a,b] of [[u,v-r-12],[u,v+r+12],[u+half+r+3,v],[u-half-r-3,v]]){
+       if(a-half<6||a+half>w-6||b<12||b>h-12||boxes.some(([x1,y1,x2,y2])=>a+half>x1&&a-half<x2&&b+10>y1&&b-10<y2))continue;
+       boxes.push([a-half,b-11,a+half,b+11]);label(name,a,b,colour,font);hits.unshift({u:a,v:b,r:9,half,i});break;
+    }
+ }
+ const bar=[10,25,50,100,200,500].filter(a=>a*z<(small?78:117)).pop()||10;
+ const bx=w-28-bar*z,by=small?61:75;
+ c.strokeStyle=BONE;c.lineWidth=1.5;c.beginPath();c.moveTo(bx,by-3);c.lineTo(bx,by+2);c.lineTo(w-28,by+2);c.lineTo(w-28,by-3);c.stroke();
+ label(bar+' m',bx+bar*z/2,by-10,BONE,'11px monospace');
+ if(!small){label('N',w-40,111,BONE,'12px monospace');c.fillStyle=BONE;c.beginPath();c.moveTo(w-40,123);c.lineTo(w-35,142);c.lineTo(w-40,138);c.lineTo(w-45,142);c.fill()}
+}
+
+function setLayer(i,v){layers[i].setAttribute('aria-pressed',String(v));refresh()}
+function select(i,focus=true){
+ active=i;pristine=false;tip.style.display='none';info.hidden=i<0;$('#viewhint').hidden=i>=0;
+ document.querySelectorAll('#places button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+ if(i<0){history.replaceState(null,'',location.href.split('#')[0]+'#overview');refresh();return}
+ const [name,group,a,b,text]=marks[i],r=leg(i),mobile=w<620;
+ $('#kind').textContent=code(i)+'  /  '+group;$('#detail h2').textContent=name;
+ let desc=text+'.',px=a,py=b,zoom=i<18?2:3.4;
+ if(r>=0){
+   const l=legs[r],other=i<6?l.end+6:r,p=l.path;
+   desc+='  '+l.metres+' m along the track to '+marks[other][0]+'.';
+   const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);
+   const a1=Math.min(...xs),b1=Math.max(...xs),a2=Math.min(...ys),b2=Math.max(...ys);
+   zoom=Math.min(2.65,(w-(mobile?104:277))/Math.max(b1-a1,78),(h-(mobile?222:316))/Math.max(b2-a2,118));
+   px=(a1+b1)/2;py=(a2+b2)/2;setLayer(0,true)
+ }else if(i>=18)setLayer(2,true);
+ $('#detail p').textContent=desc;
+ if(focus){z=Math.max(fit,Math.min(7,zoom));x=px;y=py-(mobile?28:33)/z}
+ history.replaceState(null,'',location.href.split('#')[0]+'#'+code(i));
+ refresh();
+}
+function renderList(){
+ const idx=marks.map((m,i)=>i),needle=q.value.trim().toLowerCase();
+ const order=needle?idx.filter(i=>[...marks[i].slice(0,2),marks[i][4],code(i)].join(' ').toLowerCase().includes(needle)):
+ (tab===0?idx.slice(0,12):tab===2?idx.slice(12,18):idx.slice(18).sort((a,b)=>marks[a][0].localeCompare(marks[b][0])));
+ list.replaceChildren();list.scrollTop=0;
+ const heading=text=>{const el=document.createElement('div');el.className='sub';el.textContent=text;list.append(el)};
+ if(needle)heading(order.length===0?'No matching places':order.length+' matches');
+ else if(tab)heading(tab===2?'6 landing pads':'187 mapped thresholds');
+ for(const i of order){
+    if(!needle&&!tab&&(i===0||i===6))heading(i===0?'Six approaches':'Outer homesteads');
+    const b=document.createElement('button');b.dataset.i=i;b.setAttribute('aria-pressed',String(active===i));
+    const n=document.createElement('span');n.className='number';n.textContent=code(i);b.append(n);
+    let t=document.createElement('span');t.className='name';
+    const extra=document.createElement('small'),loc=marks[i],route=leg(i);
+    extra.textContent=route>=0?legs[route].metres+' m · '+code(i<6?legs[route].end+6:route):loc[1]+' · '+((loc[4]||'').split(/[,&]/)[0]);
+    t.append(extra,document.createTextNode(loc[0]));b.append(t);
+    b.addEventListener('click',()=>select(i));list.append(b)
+ }
+}
+function center(){
+ select(-1);pristine=true;x=y=0;z=fit;refresh();
+}
+function change(i){
+ tab=i;q.value='';tabs.forEach((el,j)=>el.setAttribute('aria-selected',String(j===i)));renderList();
+ if(i===1)setLayer(2,true);
+ if(i===0)center();else{select(-1);x=y=0;z=Math.max(fit,Math.min(w/808,(h-120)/607));refresh()}
+}
+function zoom(k,a=w/2,b=h/2){
+ pristine=false;const prev=z;z=Math.min(13,Math.max(fit*.47,z*k));x+=(a-w/2)*(1/prev-1/z);y-=(b-h/2)*(1/prev-1/z);refresh();
+}
+function nearby(a,b){
+ let id=-1,d=1e5;
+ for(const hit of hits){let dx=Math.max(0,Math.abs(a-hit.u)-(hit.half||0)),dist=Math.hypot(dx,b-hit.v);
+ if(dist<=hit.r&&dist<d){id=hit.i;d=dist}}
+ return id;
+}
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0018),e.offsetX,e.offsetY);tip.style.display='none'};
+canvas.onkeydown=e=>{
+ if(['+','=','-'].includes(e.key))zoom(e.key==='-'?.72:1.4);
+ else if(e.key==='Home')center();
+ else if(e.key.startsWith('Arrow')){
+    x+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*58/z;y+=((e.key==='ArrowUp')-(e.key==='ArrowDown'))*58/z;
+    pristine=false;refresh()
+ }else return;
+ e.preventDefault()
+};
+let touches=new Map(),start=null;
+canvas.onpointerdown=e=>{
+ tip.style.display='none';canvas.setPointerCapture(e.pointerId);
+ touches.set(e.pointerId,[e.offsetX,e.offsetY]);start=touches.size===1?[e.offsetX,e.offsetY]:null;
+};
+const distance=()=>{const [[i,j],[a,b]]=[...touches.values()];return Math.hypot(i-a,j-b)};
+canvas.onpointermove=e=>{
+ const a=e.offsetX,b=e.offsetY;
+ if(touches.has(e.pointerId)){
+    const [prevX,prevY]=touches.get(e.pointerId),prev=touches.size===2?distance():0;
+    touches.set(e.pointerId,[a,b]);pristine=false;
+    if(touches.size===1){x-=(a-prevX)/z;y+=(b-prevY)/z;refresh()}
+    if(start&&Math.hypot(a-start[0],b-start[1])>4)start=null;
+    if(prev>5)zoom(distance()/prev);return
+ }
+ if(e.pointerType==='touch')return;
+ const i=nearby(a,b);canvas.style.cursor=i<0?'grab':'pointer';tip.style.display=i<0?'none':'block';
+ if(i>=0){tip.textContent=marks[i][0];tip.style.left=Math.max(5,Math.min(w-tip.offsetWidth-5,a+13))+'px';tip.style.top=Math.max(8,b-37)+'px'}
+};
+canvas.onpointerup=e=>{
+ touches.delete(e.pointerId);
+ if(start){const i=nearby(e.offsetX,e.offsetY);if(i>=0)select(i);else select(-1);start=null}
+};
+canvas.onpointercancel=e=>{touches.delete(e.pointerId);start=null};
+canvas.onpointerleave=()=>{tip.style.display='none'};
+$('#home').onclick=center;$('#inc').onclick=()=>zoom(1.48);$('#dec').onclick=()=>zoom(.67);
+$('#dismiss').onclick=()=>select(-1);
+layers.forEach((b,i)=>b.onclick=()=>setLayer(i,!on(i)));
+tabs.forEach((b,i)=>b.onclick=()=>change(i));q.oninput=renderList;
+q.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';renderList();select(-1)}});
+resized();renderList();
+const initial=marks.findIndex((m,i)=>code(i)===location.hash.slice(1));
+if(initial>=0){change(initial<12?0:initial<18?2:1);select(initial)}
+new ResizeObserver(resized).observe(canvas);
+</script></html>

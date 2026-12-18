@@ -1,0 +1,903 @@
+{
+  "frontier_sha1": "03ec7f2f10c1de9d02d97d35f6bab2cb1170a61f",
+  "schema": "frontier_margins_v1",
+  "sites": {
+    "tycho": {
+      "lights": [
+        {
+          "aim": [
+            0.1377293,
+            -0.8007517,
+            0.5829472
+          ],
+          "axis": [
+            0.9904699,
+            0.1113481,
+            -0.0810614
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.155,
+          "lumens": 58200.0,
+          "module": "fm01_visor",
+          "point": [
+            -24.316,
+            49.161,
+            0.91
+          ],
+          "reach_m": 3.34,
+          "width_m": 0.593
+        },
+        {
+          "aim": [
+            -0.1377293,
+            -0.8007517,
+            0.5829472
+          ],
+          "axis": [
+            0.9904699,
+            -0.1113481,
+            0.0810614
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.155,
+          "lumens": 58200.0,
+          "module": "fm01_visor",
+          "point": [
+            -19.684,
+            49.161,
+            0.91
+          ],
+          "reach_m": 3.34,
+          "width_m": 0.593
+        },
+        {
+          "aim": [
+            0.0,
+            -0.7071068,
+            -0.7071068
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.702,
+            0.392
+          ],
+          "height_m": 0.17,
+          "lumens": 104000.0,
+          "module": "fm01_visor",
+          "point": [
+            -22.0,
+            49.376,
+            3.867
+          ],
+          "reach_m": 4.05,
+          "width_m": 3.488
+        },
+        {
+          "aim": [
+            0.2342921,
+            0.0,
+            -0.9721663
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.174,
+          "lumens": 9100.0,
+          "module": "fm01_visor",
+          "point": [
+            -22.938,
+            43.8,
+            2.481
+          ],
+          "reach_m": 3.53,
+          "width_m": 2.716
+        },
+        {
+          "aim": [
+            -0.2342921,
+            0.0,
+            -0.9721663
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.174,
+          "lumens": 9100.0,
+          "module": "fm01_visor",
+          "point": [
+            -21.062,
+            43.8,
+            2.481
+          ],
+          "reach_m": 3.53,
+          "width_m": 2.716
+        }
+      ],
+      "materials": {
+        "fm01_fines": [
+          "MI_PBR_FM_SinterFines"
+        ],
+        "fm01_visor": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_FM_Lens",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCHull_ChalkLight",
+          "MI_PBR_SCHull_PolarisBlue",
+          "MI_PBR_SCInt_StructuralRib"
+        ]
+      },
+      "parts": {
+        "fm01_fines": [
+          [
+            -10.0,
+            60.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "fm01_visor": [
+          [
+            -22.0,
+            47.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "solid": [
+        "fm01_fines",
+        "fm01_visor"
+      ]
+    },
+    "world_frosthold": {
+      "lights": [
+        {
+          "aim": [
+            -0.83815,
+            0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            0.3818314,
+            0.8578531,
+            0.3439371
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            27.94,
+            -6.7482195,
+            5.7823428
+          ],
+          "reach_m": 3.86,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            -0.83815,
+            0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            0.255422,
+            0.9608226,
+            0.1076081
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            27.94,
+            -3.3741097,
+            7.421325
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            -0.849736,
+            0.0,
+            0.5272085
+          ],
+          "axis": [
+            -0.0638814,
+            0.9926319,
+            -0.1029618
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            27.94,
+            0.0,
+            7.602
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            -0.83815,
+            -0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            -0.294992,
+            0.9387001,
+            -0.1783866
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            27.94,
+            3.3741097,
+            6.6332443
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            -0.83815,
+            -0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            -0.3105655,
+            0.9277497,
+            -0.206953
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            27.94,
+            6.7482195,
+            5.2368064
+          ],
+          "reach_m": 3.86,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            0.83815,
+            -0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            -0.3818314,
+            -0.8578531,
+            0.3439371
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            57.82,
+            6.7482195,
+            5.7823428
+          ],
+          "reach_m": 3.86,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            0.83815,
+            -0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            -0.255422,
+            -0.9608226,
+            0.1076081
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            57.82,
+            3.3741098,
+            7.421325
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            0.849736,
+            0.0,
+            0.5272085
+          ],
+          "axis": [
+            0.0638814,
+            -0.9926319,
+            -0.1029618
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            57.82,
+            0.0,
+            7.602
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            0.83815,
+            0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            0.294992,
+            -0.9387001,
+            -0.1783866
+          ],
+          "colour": [
+            0.795,
+            0.916,
+            1.0
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            57.82,
+            -3.3741097,
+            6.6332443
+          ],
+          "reach_m": 5.29,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            0.83815,
+            0.1645711,
+            0.5200201
+          ],
+          "axis": [
+            0.3105655,
+            -0.9277497,
+            -0.206953
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.142,
+          "lumens": 108000.0,
+          "module": "fm01_crossbeam",
+          "point": [
+            57.82,
+            -6.7482195,
+            5.2368064
+          ],
+          "reach_m": 3.86,
+          "width_m": 1.477
+        },
+        {
+          "aim": [
+            -0.797454,
+            -0.2182203,
+            -0.5625362
+          ],
+          "axis": [
+            -0.2513421,
+            0.96771,
+            -0.0190923
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.149,
+          "lumens": 45400.0,
+          "module": "fm01_porter",
+          "point": [
+            36.396,
+            -4.283,
+            1.85
+          ],
+          "reach_m": 3.27,
+          "width_m": 0.537
+        },
+        {
+          "aim": [
+            0.797454,
+            0.2182203,
+            -0.5625362
+          ],
+          "axis": [
+            0.2513421,
+            -0.96771,
+            -0.0190923
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.149,
+          "lumens": 45400.0,
+          "module": "fm01_porter",
+          "point": [
+            47.604,
+            4.283,
+            1.85
+          ],
+          "reach_m": 3.27,
+          "width_m": 0.537
+        },
+        {
+          "aim": [
+            0.797454,
+            0.2182203,
+            -0.5625362
+          ],
+          "axis": [
+            0.2513421,
+            -0.96771,
+            -0.0190923
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.149,
+          "lumens": 45400.0,
+          "module": "fm01_porter",
+          "point": [
+            59.604,
+            4.283,
+            1.85
+          ],
+          "reach_m": 3.27,
+          "width_m": 0.537
+        }
+      ],
+      "materials": {
+        "fm01_crossbeam": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_FM_Lens",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_feed": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCInt_FloorDeckMatte",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_porter": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_FM_Lens",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_reflector": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCHull_ChalkLight",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_sill": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_tailings": [
+          "MI_PBR_FM_IceTailings"
+        ],
+        "fm01_transfer": [
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_ForgedGunmetal",
+          "MI_PBR_IndustrialAmber",
+          "MI_PBR_SCInt_FloorDeckMatte",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_wheelhouse": [
+          "MI_PBR_FM_CompactedIce"
+        ]
+      },
+      "parts": {
+        "fm01_crossbeam": [
+          [
+            26.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            59.76,
+            0.0,
+            0.0,
+            180.0
+          ]
+        ],
+        "fm01_feed": [
+          [
+            113.5,
+            18.0,
+            0.06,
+            0.0
+          ]
+        ],
+        "fm01_porter": [
+          [
+            35.0,
+            -4.6,
+            0.06,
+            0.0
+          ],
+          [
+            49.0,
+            4.6,
+            0.06,
+            180.0
+          ],
+          [
+            61.0,
+            4.6,
+            0.06,
+            180.0
+          ]
+        ],
+        "fm01_reflector": [
+          [
+            127.0,
+            40.305,
+            0.426,
+            180.0
+          ],
+          [
+            137.0,
+            40.305,
+            0.426,
+            0.0
+          ]
+        ],
+        "fm01_sill": [
+          [
+            94.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "fm01_tailings": [
+          [
+            122.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "fm01_transfer": [
+          [
+            130.0,
+            0.0,
+            0.06,
+            0.0
+          ]
+        ],
+        "fm01_wheelhouse": [
+          [
+            122.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "solid": [
+        "fm01_crossbeam",
+        "fm01_feed",
+        "fm01_porter",
+        "fm01_reflector",
+        "fm01_sill",
+        "fm01_tailings"
+      ]
+    },
+    "world_tidewatch": {
+      "lights": [
+        {
+          "aim": [
+            0.089382,
+            -0.0754781,
+            0.9931334
+          ],
+          "axis": [
+            0.9959974,
+            0.0067735,
+            -0.089125
+          ],
+          "colour": [
+            1.0,
+            0.702,
+            0.392
+          ],
+          "height_m": 0.169,
+          "lumens": 99000.0,
+          "module": "fm01_collector",
+          "point": [
+            40.8793161,
+            -8.3970313,
+            9.0821197
+          ],
+          "reach_m": 6.77,
+          "width_m": 1.322
+        },
+        {
+          "aim": [
+            -0.089382,
+            -0.0754781,
+            0.9931334
+          ],
+          "axis": [
+            0.9959974,
+            -0.0067735,
+            0.089125
+          ],
+          "colour": [
+            1.0,
+            0.702,
+            0.392
+          ],
+          "height_m": 0.169,
+          "lumens": 99000.0,
+          "module": "fm01_collector",
+          "point": [
+            50.3381839,
+            -7.7645313,
+            8.3327447
+          ],
+          "reach_m": 6.77,
+          "width_m": 1.322
+        },
+        {
+          "aim": [
+            0.0,
+            0.1876086,
+            0.9822439
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.312,
+          "lumens": 108000.0,
+          "module": "fm01_collector",
+          "point": [
+            45.31625,
+            -8.998125,
+            7.0328206
+          ],
+          "reach_m": 8.94,
+          "width_m": 3.473
+        },
+        {
+          "aim": [
+            -0.089382,
+            0.0754781,
+            0.9931334
+          ],
+          "axis": [
+            -0.9959974,
+            -0.0067735,
+            -0.089125
+          ],
+          "colour": [
+            1.0,
+            0.702,
+            0.392
+          ],
+          "height_m": 0.169,
+          "lumens": 99000.0,
+          "module": "fm01_basin",
+          "point": [
+            52.2862346,
+            8.7497772,
+            7.8456936
+          ],
+          "reach_m": 6.77,
+          "width_m": 1.322
+        },
+        {
+          "aim": [
+            0.089382,
+            0.0754781,
+            0.9931334
+          ],
+          "axis": [
+            -0.9959974,
+            0.0067735,
+            0.089125
+          ],
+          "colour": [
+            1.0,
+            0.702,
+            0.392
+          ],
+          "height_m": 0.169,
+          "lumens": 99000.0,
+          "module": "fm01_basin",
+          "point": [
+            38.0979329,
+            9.4528009,
+            8.6786239
+          ],
+          "reach_m": 6.77,
+          "width_m": 1.322
+        },
+        {
+          "aim": [
+            0.0,
+            -0.1876086,
+            0.9822439
+          ],
+          "axis": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.891,
+            0.732
+          ],
+          "height_m": 0.312,
+          "lumens": 108000.0,
+          "module": "fm01_basin",
+          "point": [
+            44.9753412,
+            8.998125,
+            6.2621956
+          ],
+          "reach_m": 8.94,
+          "width_m": 3.473
+        }
+      ],
+      "materials": {
+        "fm01_basin": [
+          "MI_PBR_AccentTeal",
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_CopperBrass",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_FM_Lens",
+          "MI_PBR_SCHull_AurelianChalk",
+          "MI_PBR_SCInt_StructuralRib"
+        ],
+        "fm01_collector": [
+          "MI_PBR_AccentTeal",
+          "MI_PBR_BrushedTitanium",
+          "MI_PBR_CopperBrass",
+          "MI_PBR_DarkMetal",
+          "MI_PBR_FM_Guide",
+          "MI_PBR_FM_Lens",
+          "MI_PBR_SCHull_AurelianChalk",
+          "MI_PBR_SCInt_StructuralRib"
+        ]
+      },
+      "parts": {
+        "fm01_basin": [
+          [
+            44.0,
+            0.0,
+            0.06,
+            180.0
+          ]
+        ],
+        "fm01_collector": [
+          [
+            44.0,
+            0.0,
+            0.06,
+            0.0
+          ]
+        ]
+      },
+      "solid": [
+        "fm01_basin",
+        "fm01_collector"
+      ]
+    }
+  }
+}

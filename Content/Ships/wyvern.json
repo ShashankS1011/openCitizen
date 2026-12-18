@@ -1,0 +1,1135 @@
+{
+  "name": "ship_wyvern",
+  "triangles": 242816,
+  "materials": [
+    "hull_primary",
+    "hull_secondary",
+    "hull_accent",
+    "armor_dark",
+    "metal_bare",
+    "metal_dark",
+    "glass",
+    "interior_panel",
+    "interior_dark",
+    "floor_grate",
+    "seat_fabric",
+    "screen",
+    "light_white",
+    "light_red",
+    "light_green",
+    "engine_glow",
+    "hazard",
+    "decal_dark",
+    "rubber",
+    "display_left",
+    "display_centre",
+    "display_right"
+  ],
+  "comment": "Ship space, metres: f forward, r right, u up; the cabin floor is u = 0. Landed, the feet stand on u = -gear_m.",
+  "gear_m": 1.5,
+  "length": 20.37,
+  "width": 15.13,
+  "height": 7.47,
+  "bounds": {
+    "f": [
+      -11.32,
+      9.05
+    ],
+    "r": [
+      -7.57,
+      7.57
+    ],
+    "u": [
+      -1.5,
+      5.97
+    ]
+  },
+  "seat": {
+    "f": 5.1,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "seat_note": "seat is the floor point under the pilot's seat (centreline); the seat stands on a 0.09 m plinth and its cushion top is at u = 0.58",
+  "pilot_eye": {
+    "f": 5.0,
+    "r": 0.0,
+    "u": 1.37
+  },
+  "stand_by_seat": {
+    "f": 4.3,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "second_seats": [
+    {
+      "f": 3.95,
+      "r": -1.0,
+      "u": 0.0,
+      "faces": "forward"
+    },
+    {
+      "f": 3.95,
+      "r": 1.0,
+      "u": 0.0,
+      "faces": "forward"
+    }
+  ],
+  "cabin": {
+    "f": [
+      -3.6,
+      2.97
+    ],
+    "r": [
+      -1.55,
+      1.55
+    ],
+    "u": [
+      0.0,
+      2.36
+    ]
+  },
+  "cockpit": {
+    "f": [
+      3.17,
+      6.05
+    ],
+    "r": [
+      -1.5,
+      1.5
+    ],
+    "u": [
+      0.0,
+      2.15
+    ],
+    "note": "floor narrows forward: half-width 1.5 at f = 3.2, 1.4 at f = 5.3, 1.15 at f = 6.05 (the dash)",
+    "ceiling_note": "2.15 under the overhead panel back to f = 4.0; forward of the bow frame at f = 4.6 the canopy glass falls from 2.1 to 1.9 over the pilot's head (f = 5.0) and 1.4 at the dash"
+  },
+  "canopy": {
+    "panes": 3,
+    "frame_members_across_the_glass": 1,
+    "bow_frame_f": 4.6,
+    "windscreen_f": [
+      4.6,
+      7.3
+    ],
+    "quarter_window_f": [
+      3.4,
+      4.6
+    ],
+    "sill_u": {
+      "4.0": 1.13,
+      "4.6": 1.0,
+      "5.3": 0.89,
+      "6.4": 0.72,
+      "7.3": 0.54
+    },
+    "roof_u": {
+      "4.0": 2.41,
+      "4.6": 2.15,
+      "5.3": 1.8,
+      "6.4": 1.22,
+      "7.3": 0.68
+    }
+  },
+  "interior": {
+    "f": [
+      -3.6,
+      7.23
+    ],
+    "r": [
+      -1.55,
+      1.55
+    ],
+    "u": [
+      0.0,
+      2.36
+    ],
+    "note": "one box round everything you can stand in: cabin, doorway and cockpit"
+  },
+  "door": {
+    "f": 3.07,
+    "half_width": 0.52,
+    "top": 2.06,
+    "note": "open doorway; the door leaf is modelled slid into the wall"
+  },
+  "ramp_foot": {
+    "f": -8.3,
+    "r": 0.0,
+    "u": -1.5
+  },
+  "ramp": {
+    "hinge_f": -3.6,
+    "hinge_u": 0.0,
+    "half_width": 1.55,
+    "split_m": 2.46,
+    "note": "modelled lowered, in two leaves (parts ramp_inner and ramp_outer); shut, the inner leaf stands in the raked door frame"
+  },
+  "parts": [
+    {
+      "name": "door_main_in_r",
+      "file": "part_door_main_in_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -2.1,
+            1.965,
+            -0.49
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 15.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_in_l",
+      "file": "part_door_main_in_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -2.1,
+            -1.965,
+            -0.49
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -15.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_out_r",
+      "file": "part_door_main_out_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -2.1,
+            2.715,
+            -0.49
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -15.0
+        }
+      ]
+    },
+    {
+      "name": "door_main_out_l",
+      "file": "part_door_main_out_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -2.1,
+            -2.715,
+            -0.49
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 15.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose",
+      "file": "part_gear_nose.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "turns": [
+        {
+          "pivot": [
+            6.05,
+            0.0,
+            -0.2
+          ],
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "deg": 90.0
+        },
+        {
+          "pivot": [
+            6.05,
+            0.0,
+            -0.2
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 90.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose_foot",
+      "file": "part_gear_nose_foot.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_nose",
+      "level": true,
+      "pivot": [
+        6.05,
+        0.0,
+        -1.23
+      ]
+    },
+    {
+      "name": "ramp_inner",
+      "file": "part_ramp_inner.glb",
+      "drive": "ramp",
+      "window": [
+        0.0,
+        0.55
+      ],
+      "turns": [
+        {
+          "pivot": [
+            -3.6,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 93.872
+        }
+      ]
+    },
+    {
+      "name": "ramp_outer",
+      "file": "part_ramp_outer.glb",
+      "drive": "ramp",
+      "window": [
+        0.55,
+        1.0
+      ],
+      "parent": "ramp_inner",
+      "turns": [
+        {
+          "pivot": [
+            -5.9687,
+            0.0,
+            -0.6675
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 180.0
+        }
+      ]
+    },
+    {
+      "name": "gear_main_r",
+      "file": "part_gear_main_r.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "slide": [
+        0.0,
+        0.0,
+        0.61
+      ]
+    },
+    {
+      "name": "gear_main_l",
+      "file": "part_gear_main_l.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "slide": [
+        0.0,
+        0.0,
+        0.61
+      ]
+    },
+    {
+      "name": "door_nose_l",
+      "file": "part_door_nose_l.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            6.05,
+            -0.315,
+            -0.45
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 112.0
+        }
+      ]
+    },
+    {
+      "name": "door_nose_r",
+      "file": "part_door_nose_r.glb",
+      "drive": "gear",
+      "window": [
+        0.0,
+        0.3
+      ],
+      "turns": [
+        {
+          "pivot": [
+            6.05,
+            0.315,
+            -0.45
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -110.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose_brace",
+      "file": "part_gear_nose_brace.glb",
+      "drive": "gear",
+      "window": [
+        0.3,
+        1.0
+      ],
+      "parent": "gear_nose",
+      "aim": {
+        "from": [
+          5.07,
+          0.0,
+          -0.33
+        ],
+        "to": [
+          5.95,
+          0.0,
+          -0.721
+        ]
+      },
+      "frame": {
+        "origin": [
+          5.07,
+          0.0,
+          -0.33
+        ],
+        "x": [
+          0.913854,
+          0.0,
+          -0.406042
+        ],
+        "y": [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        "z": [
+          0.406042,
+          0.0,
+          0.913854
+        ],
+        "note": "this part's mesh is in this frame (x along it), not in ship space"
+      }
+    }
+  ],
+  "belly_m": 0.933,
+  "belly_note": "how far the origin stands above flat ground on her belly with the gear up (her lowest point then)",
+  "parts_note": "The ship's moving parts, cut out of the one mesh into meshes of their own in ship space (as built: landed, ramp down). How each moves: see part_motions in Tools/blender/make_ship_v3.py.",
+  "engine_nozzles": [
+    {
+      "name": "boom_aux_left",
+      "point": [
+        -10.94,
+        -2.4,
+        2.22
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.19
+    },
+    {
+      "name": "boom_aux_right",
+      "point": [
+        -10.94,
+        2.4,
+        2.22
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.19
+    },
+    {
+      "name": "nacelle_left",
+      "point": [
+        -3.66,
+        -5.6,
+        1.82
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.6,
+      "pivot": [
+        -0.3,
+        -5.6,
+        1.82
+      ],
+      "pivot_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "nacelle_right",
+      "point": [
+        -3.66,
+        5.6,
+        1.82
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.6,
+      "pivot": [
+        -0.3,
+        5.6,
+        1.82
+      ],
+      "pivot_axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "kind": "beacon",
+      "point": [
+        -1.05,
+        0.0,
+        3.06
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -4.57,
+        -0.9,
+        2.517
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -4.57,
+        0.0,
+        2.517
+      ]
+    },
+    {
+      "kind": "ramp_flood",
+      "point": [
+        -4.57,
+        0.9,
+        2.517
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -1.4,
+        2.945,
+        1.95
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -1.4,
+        -2.945,
+        1.95
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -5.361,
+        2.897,
+        1.998
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -5.361,
+        -2.897,
+        1.998
+      ]
+    },
+    {
+      "kind": "nav_red_port",
+      "point": [
+        -1.92,
+        -7.561,
+        1.82
+      ]
+    },
+    {
+      "kind": "nav_green_starboard",
+      "point": [
+        -1.92,
+        7.561,
+        1.82
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -9.931,
+        2.086,
+        3.384
+      ]
+    },
+    {
+      "kind": "formation",
+      "point": [
+        -9.931,
+        -2.086,
+        3.384
+      ]
+    },
+    {
+      "kind": "nav_white_tail",
+      "point": [
+        -11.314,
+        0.0,
+        4.74
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -1.84,
+        2.34,
+        -0.71
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -1.84,
+        -2.34,
+        -0.71
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        6.31,
+        0.0,
+        -0.63
+      ]
+    },
+    {
+      "kind": "beacon",
+      "point": [
+        0.0,
+        0.0,
+        -0.685
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -2.575,
+        0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -2.575,
+        -0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -1.025,
+        0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -1.025,
+        -0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        0.525,
+        0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        0.525,
+        -0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.075,
+        0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.075,
+        -0.68,
+        2.322
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        3.275,
+        0.0,
+        2.23
+      ]
+    }
+  ],
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices and underside grime",
+    "red_mean": 0.519,
+    "green_mean": 0.346,
+    "red_over_half": 0.531,
+    "green_over_half": 0.372
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "displays": [
+    {
+      "slot": "display_left",
+      "centre": [
+        6.70031,
+        -0.49721,
+        0.67218
+      ],
+      "normal": [
+        -0.89302,
+        0.26114,
+        0.3665
+      ],
+      "up": [
+        0.35177,
+        -0.10286,
+        0.93042
+      ],
+      "width_m": 0.3712,
+      "height_m": 0.232,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 18.01,
+        "bottom_deg_below_horizon": 24.99,
+        "left_deg": -22.28,
+        "right_deg": -10.32
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.274,
+          0.8448
+        ],
+        "top_right": [
+          0.3975,
+          0.8248
+        ],
+        "bottom_right": [
+          0.4004,
+          0.9647
+        ],
+        "bottom_left": [
+          0.2708,
+          0.9949
+        ]
+      }
+    },
+    {
+      "slot": "display_centre",
+      "centre": [
+        6.76049,
+        0.0,
+        0.6783
+      ],
+      "normal": [
+        -0.93074,
+        0.0,
+        0.36569
+      ],
+      "up": [
+        0.36569,
+        0.0,
+        0.93074
+      ],
+      "width_m": 0.56,
+      "height_m": 0.35,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 16.16,
+        "bottom_deg_below_horizon": 26.74,
+        "left_deg": -9.04,
+        "right_deg": 9.04
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.4148,
+          0.7861
+        ],
+        "top_right": [
+          0.5852,
+          0.7861
+        ],
+        "bottom_right": [
+          0.5917,
+          0.9973
+        ],
+        "bottom_left": [
+          0.4083,
+          0.9973
+        ]
+      }
+    },
+    {
+      "slot": "display_right",
+      "centre": [
+        6.70031,
+        0.49721,
+        0.67218
+      ],
+      "normal": [
+        -0.89302,
+        -0.26114,
+        0.3665
+      ],
+      "up": [
+        0.35177,
+        0.10286,
+        0.93042
+      ],
+      "width_m": 0.3712,
+      "height_m": 0.232,
+      "seen_from_eye": {
+        "top_deg_below_horizon": 18.01,
+        "bottom_deg_below_horizon": 24.99,
+        "left_deg": 10.32,
+        "right_deg": 22.28
+      },
+      "in_game_picture": {
+        "top_left": [
+          0.6025,
+          0.8248
+        ],
+        "top_right": [
+          0.726,
+          0.8448
+        ],
+        "bottom_right": [
+          0.7292,
+          0.9949
+        ],
+        "bottom_left": [
+          0.5996,
+          0.9647
+        ]
+      }
+    }
+  ],
+  "displays_note": "The three flight displays on the instrument binnacle, each one flat rectangle with its own material slot. centre, normal (out of the screen, toward the reader) and up (toward the picture's top) are in ship space [f, r, u]; the picture's right is normal x up taken in Unreal's axes (x = f, y = r, z = u). On these faces alone the UV map is not the box projection: it runs 0 to 1 across the rectangle, and in the glb (0, 0) is the top-left corner as the pilot sees it and (1, 1) the bottom-right. seen_from_eye is measured at the middle of each edge (negative = left of straight ahead); in_game_picture gives the corners in a 84 degree wide 16:9 picture looking straight ahead from pilot_eye, as fractions of its width and height from the top-left.",
+  "walk_check": {
+    "ramp_design_slope_deg": 17.37,
+    "steepest_slope_deg": 19.01,
+    "largest_step_m": 0.032,
+    "ramp_deck_width_m": 3.44,
+    "headroom_m": {
+      "ramp": 2.36,
+      "cabin": 2.29,
+      "door": 2.06,
+      "cockpit": 2.14
+    },
+    "clear_width_m": {
+      "ramp": 3.07,
+      "cabin": 1.63,
+      "door": 0.98,
+      "cockpit": 1.44
+    }
+  },
+  "view_check": {
+    "forward": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "up": 1.0,
+    "down_forward": 0.41,
+    "down_over_nose_deg": {
+      "stopped_by_-90": "metal_dark at [5.0, -1.6, 1.0]",
+      "-90": 13.1,
+      "stopped_by_-60": "hull_primary at [5.83, -1.43, 0.86]",
+      "-60": 17.0,
+      "stopped_by_-40": "hull_primary at [6.49, -1.25, 0.76]",
+      "-40": 17.4,
+      "stopped_by_-20": "hull_secondary at [7.29, -0.83, 0.64]",
+      "-20": 16.5,
+      "stopped_by_0": "hull_secondary at [7.29, 0.0, 0.74]",
+      "0": 15.2,
+      "stopped_by_20": "hull_secondary at [7.29, 0.83, 0.64]",
+      "20": 16.5,
+      "stopped_by_40": "hull_primary at [6.49, 1.25, 0.76]",
+      "40": 17.4,
+      "stopped_by_60": "hull_primary at [5.83, 1.43, 0.86]",
+      "60": 17.0,
+      "stopped_by_90": "metal_dark at [5.0, 1.6, 1.0]",
+      "90": 13.1
+    },
+    "down_forward_note": "down_forward counts lines of sight that leave through the glass whether they end on the sky or on the ship's own nose. The instrument binnacle stands in front of nose only (see binnacle: no sky is lost).",
+    "binnacle": {
+      "note": "degrees below the horizon, from the pilot's eye, along each azimuth (degrees right of straight ahead)",
+      "azimuth_deg": [
+        -60,
+        -56,
+        -52,
+        -48,
+        -44,
+        -40,
+        -36,
+        -32,
+        -28,
+        -24,
+        -20,
+        -16,
+        -12,
+        -8,
+        -4,
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60
+      ],
+      "lowest_sky_over_hull_alone_deg": [
+        17.0,
+        17.2,
+        17.4,
+        17.4,
+        17.4,
+        17.4,
+        17.6,
+        17.6,
+        17.5,
+        17.4,
+        16.5,
+        15.8,
+        15.5,
+        15.3,
+        15.3,
+        15.2,
+        15.3,
+        15.3,
+        15.5,
+        15.8,
+        16.5,
+        17.4,
+        17.5,
+        17.6,
+        17.6,
+        17.4,
+        17.4,
+        17.4,
+        17.4,
+        17.2,
+        17.0
+      ],
+      "lowest_sky_with_binnacle_deg": [
+        17.0,
+        17.2,
+        17.4,
+        17.4,
+        17.4,
+        17.4,
+        17.6,
+        17.6,
+        17.5,
+        17.4,
+        16.5,
+        15.8,
+        15.5,
+        15.3,
+        15.3,
+        15.2,
+        15.3,
+        15.3,
+        15.5,
+        15.8,
+        16.5,
+        17.4,
+        17.5,
+        17.6,
+        17.6,
+        17.4,
+        17.4,
+        17.4,
+        17.4,
+        17.2,
+        17.0
+      ],
+      "top_of_binnacle_deg": [
+        null,
+        null,
+        null,
+        null,
+        20.7,
+        20.2,
+        19.7,
+        19.1,
+        18.4,
+        17.7,
+        17.1,
+        16.5,
+        15.9,
+        15.5,
+        15.6,
+        15.7,
+        15.6,
+        15.5,
+        15.9,
+        16.5,
+        17.1,
+        17.7,
+        18.4,
+        19.1,
+        19.7,
+        20.2,
+        20.7,
+        null,
+        null,
+        null,
+        null
+      ],
+      "least_clearance_under_hull_line_deg": 0.2,
+      "sight_lines_to_the_outside_compared": 19009,
+      "of_those_hidden_by_binnacle": 0,
+      "sight_lines_from_outside_that_find_it_poking_through_the_hull": 0,
+      "share_of_each_display_in_plain_sight": {
+        "display_left": 1.0,
+        "display_centre": 1.0,
+        "display_right": 1.0
+      }
+    }
+  },
+  "headroom_check": {
+    "above_pilot_eye_m": 0.56,
+    "standing_capsule_margin_m": 0.33
+  },
+  "glass_check": {
+    "glass_triangles": 2452,
+    "panes": 8,
+    "panes_inside_out": 0,
+    "panes_not_closed": 0,
+    "flicker_risk_samples": 0,
+    "flicker_risk_note": "glass within 3 mm of another surface facing the same way, where it can be seen",
+    "such_samples_hidden_inside_frames": 75,
+    "next_nearest_parallel_surface_m": 0.0031,
+    "examples": []
+  },
+  "enclosure_check": {
+    "rays_cast": 30000,
+    "rays_escaping_through_hull": 0,
+    "examples": []
+  }
+}

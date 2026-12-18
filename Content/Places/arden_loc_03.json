@@ -1,0 +1,999 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_03",
+  "name": "arden_loc_03",
+  "title": "Frostline Relay",
+  "subtitle": "Remote sub-alpine telemetry mast and armored supply shelter cut into a high slate ridge.",
+  "region": "Northcrown Peaks",
+  "lore": "Remote sub-alpine telemetry mast and armored supply shelter cut into a high slate ridge.",
+  "planet": "Arden",
+  "size_tier": "Tiny",
+  "tier": "tiny",
+  "visual_theme": "concord_civic",
+  "archetype": "tiny_relay_post",
+  "kind": "tiny_relay_post",
+  "town_kind": "Outpost",
+  "biome_target": "highland_ridge",
+  "flat_r": 28.0,
+  "blend_r": 26.0,
+  "flat_radius_m": 28.0,
+  "blend_radius_m": 26.0,
+  "climate": "Temperate",
+  "wealth": 0.44,
+  "faction": "Combine",
+  "seed": 4203,
+  "map_color": [
+    0.46,
+    0.84,
+    0.9
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -22.96,
+      28.41
+    ],
+    "y": [
+      -23.47,
+      19.87
+    ],
+    "z": [
+      -7.44,
+      29.51
+    ],
+    "span_x_m": 51.37,
+    "span_y_m": 43.34,
+    "footprint_span_m": 51.37,
+    "max_r": 28.84
+  },
+  "counts": {
+    "instances": 22,
+    "groundworks_instances": 8,
+    "unique_parts": 18,
+    "clear_boxes": 12,
+    "pads": 1,
+    "npc_spots": 6,
+    "walk_paths": 2,
+    "elevators": 0,
+    "lights": 2,
+    "foundation_embed_m": -7.44,
+    "estimated_triangles": 967300
+  },
+  "blocks": [
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_24m.SM_gw_concrete_terrace_pad_24m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_cargo_pad_apron_36m.SM_rf3_cargo_pad_apron_36m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_metal_walkway_deck_8m.SM_gw_metal_walkway_deck_8m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_access_ramp_12m.SM_gw_access_ramp_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_perimeter_security_fence_12m.SM_gw_perimeter_security_fence_12m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_field_supply_depot_16m.SM_ard_field_supply_depot_16m",
+    "/Game/Art/Modular/MicroKitVariantsW1/SM_mk_comms_dish_assembly__military_heavy.SM_mk_comms_dish_assembly__military_heavy",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_atmo_sensor_spire_34m.SM_ard_atmo_sensor_spire_34m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_cryo_fuel_cart.SM_mkh_cryo_fuel_cart",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_mobile_power_apu_cart.SM_mkh_mobile_power_apu_cart",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_deployable_cover_barricade.SM_mkh_deployable_cover_barricade",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_automated_point_turret.SM_mkh_automated_point_turret",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_field_comms_uplink_case.SM_mkh_field_comms_uplink_case",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_ammo_magazine_crate_bank.SM_mkh_ammo_magazine_crate_bank",
+    "/Game/Art/Modular/MicroKitVariantsW1/SM_mk_floodlight_bank__military_heavy.SM_mk_floodlight_bank__military_heavy",
+    "/Game/Art/Modular/MicroKit/SM_mk_deck_strobe_bollard.SM_mk_deck_strobe_bollard"
+  ],
+  "block_part_ids": [
+    "gw_concrete_terrace_pad_24m",
+    "rf3_cargo_pad_apron_36m",
+    "gw_metal_walkway_deck_8m",
+    "gw_access_ramp_12m",
+    "gw_concrete_terrace_pad_12m",
+    "gw_retaining_embankment_wall_16m",
+    "gw_perimeter_security_fence_12m",
+    "ard_field_supply_depot_16m",
+    "mk_comms_dish_assembly__military_heavy",
+    "ard_atmo_sensor_spire_34m",
+    "mkh_cryo_fuel_cart",
+    "mkh_mobile_power_apu_cart",
+    "mkh_deployable_cover_barricade",
+    "mkh_automated_point_turret",
+    "mkh_field_comms_uplink_case",
+    "mkh_ammo_magazine_crate_bank",
+    "mk_floodlight_bank__military_heavy",
+    "mk_deck_strobe_bollard"
+  ],
+  "palette_names": [
+    "native_temperate_concord_civic",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_concord_civic": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "concord_civic",
+      "wealth": "Prosperous"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      9.899,
+      -4.95,
+      -0.08,
+      135.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      1,
+      0,
+      9.899,
+      -4.95,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      0.62
+    ],
+    [
+      2,
+      0,
+      0.919,
+      4.031,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      0.88
+    ],
+    [
+      3,
+      0,
+      -3.748,
+      8.697,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      0.92
+    ],
+    [
+      4,
+      0,
+      -12.233,
+      2.616,
+      3.3,
+      135.0
+    ],
+    [
+      4,
+      0,
+      -3.748,
+      -5.869,
+      3.3,
+      135.0
+    ],
+    [
+      4,
+      0,
+      -8.273,
+      13.223,
+      3.3,
+      135.0,
+      0.0,
+      0.0,
+      0.62
+    ],
+    [
+      5,
+      0,
+      -12.374,
+      -6.01,
+      3.3,
+      135.0
+    ],
+    [
+      6,
+      0,
+      0.071,
+      -2.051,
+      3.3,
+      135.0,
+      0.0,
+      0.0,
+      0.72
+    ],
+    [
+      7,
+      0,
+      -8.273,
+      -1.909,
+      3.3,
+      135.0,
+      0.0,
+      0.0,
+      0.84
+    ],
+    [
+      8,
+      0,
+      -6.364,
+      -3.818,
+      9.9,
+      160.0
+    ],
+    [
+      9,
+      0,
+      -3.111,
+      -9.899,
+      3.3,
+      210.0,
+      0.0,
+      0.0,
+      0.76
+    ],
+    [
+      10,
+      0,
+      6.788,
+      5.657,
+      0.0,
+      255.0
+    ],
+    [
+      11,
+      0,
+      4.243,
+      7.637,
+      0.0,
+      180.0
+    ],
+    [
+      12,
+      0,
+      -9.475,
+      6.93,
+      3.3,
+      120.0
+    ],
+    [
+      13,
+      0,
+      -2.263,
+      -5.374,
+      3.3,
+      350.0
+    ],
+    [
+      14,
+      0,
+      -13.294,
+      3.96,
+      3.3,
+      15.0
+    ],
+    [
+      15,
+      0,
+      -12.445,
+      7.071,
+      3.3,
+      135.0
+    ],
+    [
+      16,
+      0,
+      -0.212,
+      2.333,
+      0.0,
+      345.0
+    ],
+    [
+      16,
+      0,
+      -9.899,
+      7.92,
+      3.3,
+      335.0
+    ],
+    [
+      17,
+      0,
+      6.01,
+      3.182,
+      0.0,
+      135.0
+    ],
+    [
+      17,
+      0,
+      1.768,
+      -1.061,
+      0.0,
+      135.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      9.9,
+      -4.95,
+      -0.58,
+      13.64,
+      13.64,
+      1.84,
+      135.0
+    ],
+    [
+      9.85,
+      -4.9,
+      0.35,
+      11.76,
+      11.84,
+      2.09,
+      225.0
+    ],
+    [
+      9.9,
+      -4.95,
+      2.5,
+      11.4,
+      11.4,
+      4.5,
+      225.0
+    ],
+    [
+      0.92,
+      4.03,
+      -0.35,
+      4.12,
+      2.03,
+      1.91,
+      135.0
+    ],
+    [
+      -3.75,
+      8.7,
+      1.34,
+      7.35,
+      4.94,
+      3.68,
+      135.0
+    ],
+    [
+      -12.23,
+      2.62,
+      2.76,
+      8.13,
+      8.13,
+      1.96,
+      135.0
+    ],
+    [
+      -3.75,
+      -5.87,
+      2.76,
+      8.13,
+      8.13,
+      1.96,
+      135.0
+    ],
+    [
+      -8.27,
+      13.22,
+      3.06,
+      5.25,
+      5.25,
+      1.5,
+      135.0
+    ],
+    [
+      -12.74,
+      -6.37,
+      2.98,
+      9.65,
+      5.74,
+      2.18,
+      135.0
+    ],
+    [
+      0.07,
+      -2.05,
+      4.5,
+      4.87,
+      1.11,
+      2.85,
+      135.0
+    ],
+    [
+      -7.98,
+      -1.61,
+      5.74,
+      8.11,
+      5.99,
+      4.62,
+      135.0
+    ],
+    [
+      -3.11,
+      -9.9,
+      15.65,
+      4.51,
+      5.1,
+      14.37,
+      210.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "PAD 01",
+      "x": 9.899,
+      "y": -4.95,
+      "z": 0.0,
+      "yaw": 225.0,
+      "radius": 10.4,
+      "centre": [
+        9.899,
+        -4.95,
+        0.0
+      ],
+      "nose": [
+        -0.7071,
+        -0.7071,
+        0.0
+      ],
+      "size_m": 20.8,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 4.808,
+      "y": 1.697,
+      "z": 0.0,
+      "yaw": 315.0,
+      "point": [
+        4.808,
+        1.697,
+        0.0
+      ],
+      "facing": [
+        0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "pad controller by walkway head"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -8.91,
+      "y": 6.93,
+      "z": 3.3,
+      "yaw": 45.0,
+      "point": [
+        -8.91,
+        6.93,
+        3.3
+      ],
+      "facing": [
+        0.7071,
+        0.7071,
+        0.0
+      ],
+      "note": "upper terrace barricade sentry"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": -4.455,
+      "y": 1.909,
+      "z": 3.3,
+      "yaw": 45.0,
+      "point": [
+        -4.455,
+        1.909,
+        3.3
+      ],
+      "facing": [
+        0.7071,
+        0.7071,
+        0.0
+      ],
+      "note": "outpost commander checking relay feeds"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": -12.445,
+      "y": 4.243,
+      "z": 3.3,
+      "yaw": 270.0,
+      "point": [
+        -12.445,
+        4.243,
+        3.3
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "signals analyst at field uplink"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 4.879,
+      "y": 5.728,
+      "z": 0.0,
+      "yaw": 278.13,
+      "point": [
+        4.879,
+        5.728,
+        0.0
+      ],
+      "facing": [
+        0.1414,
+        -0.9899,
+        0.0
+      ],
+      "note": "fueling APU generator"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 0.707,
+      "y": -4.667,
+      "z": 3.3,
+      "yaw": 14.54,
+      "point": [
+        0.707,
+        -4.667,
+        3.3
+      ],
+      "facing": [
+        0.968,
+        0.251,
+        0.0
+      ],
+      "note": "turret watch over ridge"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 4.808,
+      "y": 1.697,
+      "z": 0.0,
+      "yaw": 315.0,
+      "point": [
+        4.808,
+        1.697,
+        0.0
+      ],
+      "facing": [
+        0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "pad controller by walkway head"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -8.91,
+      "y": 6.93,
+      "z": 3.3,
+      "yaw": 45.0,
+      "point": [
+        -8.91,
+        6.93,
+        3.3
+      ],
+      "facing": [
+        0.7071,
+        0.7071,
+        0.0
+      ],
+      "note": "upper terrace barricade sentry"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": -4.455,
+      "y": 1.909,
+      "z": 3.3,
+      "yaw": 45.0,
+      "point": [
+        -4.455,
+        1.909,
+        3.3
+      ],
+      "facing": [
+        0.7071,
+        0.7071,
+        0.0
+      ],
+      "note": "outpost commander checking relay feeds"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": -12.445,
+      "y": 4.243,
+      "z": 3.3,
+      "yaw": 270.0,
+      "point": [
+        -12.445,
+        4.243,
+        3.3
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "signals analyst at field uplink"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 4.879,
+      "y": 5.728,
+      "z": 0.0,
+      "yaw": 278.13,
+      "point": [
+        4.879,
+        5.728,
+        0.0
+      ],
+      "facing": [
+        0.1414,
+        -0.9899,
+        0.0
+      ],
+      "note": "fueling APU generator"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 0.707,
+      "y": -4.667,
+      "z": 3.3,
+      "yaw": 14.54,
+      "point": [
+        0.707,
+        -4.667,
+        3.3
+      ],
+      "facing": [
+        0.968,
+        0.251,
+        0.0
+      ],
+      "note": "turret watch over ridge"
+    }
+  ],
+  "walks": [
+    [
+      [
+        9.899,
+        -4.95,
+        0.0
+      ],
+      [
+        3.748,
+        1.202,
+        0.0
+      ],
+      [
+        1.202,
+        3.748,
+        0.0
+      ],
+      [
+        -0.495,
+        5.445,
+        0.0
+      ],
+      [
+        -3.536,
+        8.485,
+        1.65
+      ],
+      [
+        -6.859,
+        11.809,
+        3.3
+      ],
+      [
+        -10.607,
+        8.061,
+        3.3
+      ],
+      [
+        -4.738,
+        1.626,
+        3.3
+      ],
+      [
+        -10.607,
+        8.061,
+        3.3
+      ],
+      [
+        -6.859,
+        11.809,
+        3.3
+      ],
+      [
+        -3.536,
+        8.485,
+        1.65
+      ],
+      [
+        -0.495,
+        5.445,
+        0.0
+      ],
+      [
+        1.202,
+        3.748,
+        0.0
+      ],
+      [
+        3.748,
+        1.202,
+        0.0
+      ]
+    ],
+    [
+      [
+        -4.738,
+        1.626,
+        3.3
+      ],
+      [
+        -0.707,
+        -2.404,
+        3.3
+      ],
+      [
+        -1.414,
+        -5.94,
+        3.3
+      ],
+      [
+        -4.738,
+        1.626,
+        3.3
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "pad_via_walkway_and_ramp_to_bunker",
+      "closed": false,
+      "points": [
+        [
+          9.899,
+          -4.95,
+          0.0
+        ],
+        [
+          3.748,
+          1.202,
+          0.0
+        ],
+        [
+          1.202,
+          3.748,
+          0.0
+        ],
+        [
+          -0.495,
+          5.445,
+          0.0
+        ],
+        [
+          -3.536,
+          8.485,
+          1.65
+        ],
+        [
+          -6.859,
+          11.809,
+          3.3
+        ],
+        [
+          -10.607,
+          8.061,
+          3.3
+        ],
+        [
+          -4.738,
+          1.626,
+          3.3
+        ],
+        [
+          -10.607,
+          8.061,
+          3.3
+        ],
+        [
+          -6.859,
+          11.809,
+          3.3
+        ],
+        [
+          -3.536,
+          8.485,
+          1.65
+        ],
+        [
+          -0.495,
+          5.445,
+          0.0
+        ],
+        [
+          1.202,
+          3.748,
+          0.0
+        ],
+        [
+          3.748,
+          1.202,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "terrace_perimeter_patrol",
+      "closed": false,
+      "points": [
+        [
+          -4.738,
+          1.626,
+          3.3
+        ],
+        [
+          -0.707,
+          -2.404,
+          3.3
+        ],
+        [
+          -1.414,
+          -5.94,
+          3.3
+        ],
+        [
+          -4.738,
+          1.626,
+          3.3
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": [
+      3.606,
+      1.344,
+      0.0,
+      135.0
+    ],
+    "bike_parking": [
+      8.132,
+      3.889,
+      0.0,
+      170.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "pad",
+      "x": 9.899,
+      "y": -4.95,
+      "z": 5.0,
+      "point": [
+        9.899,
+        -4.95,
+        5.0
+      ],
+      "colour": [
+        0.88,
+        0.94,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "bunker_entry",
+      "x": -5.162,
+      "y": 1.202,
+      "z": 6.8,
+      "point": [
+        -5.162,
+        1.202,
+        6.8
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.58
+      ],
+      "lumens_suggested": 34000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "pad",
+      "x": 9.899,
+      "y": -4.95,
+      "z": 5.0,
+      "point": [
+        9.899,
+        -4.95,
+        5.0
+      ],
+      "colour": [
+        0.88,
+        0.94,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "bunker_entry",
+      "x": -5.162,
+      "y": 1.202,
+      "z": 6.8,
+      "point": [
+        -5.162,
+        1.202,
+        6.8
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.58
+      ],
+      "lumens_suggested": 34000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "approach": {
+    "at": [
+      282.843,
+      56.569,
+      110.0
+    ],
+    "face": [
+      -0.8965,
+      -0.185,
+      -0.4025
+    ],
+    "point": [
+      282.843,
+      56.569,
+      110.0
+    ],
+    "facing": [
+      -0.8965,
+      -0.185,
+      -0.4025
+    ]
+  }
+}

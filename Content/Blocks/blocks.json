@@ -1,0 +1,8167 @@
+{
+  "version": 2,
+  "grid_m": 4.0,
+  "storey_m": 3.6,
+  "wall_m": 0.2,
+  "comment": "Block space, metres: f, r, u. See Tools/blender/blocks_kit.py for how each kind of block lies on the grid.",
+  "roles": {
+    "k_wall": {
+      "base_color": [
+        0.4,
+        0.42,
+        0.43
+      ],
+      "metallic": 0.5,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_wall2": {
+      "base_color": [
+        0.12,
+        0.14,
+        0.17
+      ],
+      "metallic": 0.3,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_inner": {
+      "base_color": [
+        0.3,
+        0.3,
+        0.28
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.6
+    },
+    "k_frame": {
+      "base_color": [
+        0.06,
+        0.065,
+        0.07
+      ],
+      "metallic": 0.8,
+      "roughness": 0.45,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_trim": {
+      "base_color": [
+        0.1,
+        0.105,
+        0.11
+      ],
+      "metallic": 0.6,
+      "roughness": 0.4,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_roof": {
+      "base_color": [
+        0.22,
+        0.23,
+        0.23
+      ],
+      "metallic": 0.6,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_floor": {
+      "base_color": [
+        0.16,
+        0.16,
+        0.15
+      ],
+      "metallic": 0.0,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_base": {
+      "base_color": [
+        0.28,
+        0.27,
+        0.25
+      ],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_base2": {
+      "base_color": [
+        0.085,
+        0.085,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_accent": {
+      "base_color": [
+        0.62,
+        0.2,
+        0.02
+      ],
+      "metallic": 0.1,
+      "roughness": 0.45,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_metal": {
+      "base_color": [
+        0.56,
+        0.57,
+        0.59
+      ],
+      "metallic": 1.0,
+      "roughness": 0.32,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_dark": {
+      "base_color": [
+        0.03,
+        0.03,
+        0.034
+      ],
+      "metallic": 0.6,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_tank": {
+      "base_color": [
+        0.5,
+        0.5,
+        0.46
+      ],
+      "metallic": 0.3,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_pipe": {
+      "base_color": [
+        0.28,
+        0.21,
+        0.09
+      ],
+      "metallic": 0.5,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_fabric": {
+      "base_color": [
+        0.5,
+        0.16,
+        0.05
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_wood": {
+      "base_color": [
+        0.3,
+        0.17,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.76,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_paint": {
+      "base_color": [
+        0.68,
+        0.67,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_hazard": {
+      "base_color": [
+        0.8,
+        0.56,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0
+    },
+    "k_plant": {
+      "base_color": [
+        0.05,
+        0.17,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_soil": {
+      "base_color": [
+        0.09,
+        0.055,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_stock": {
+      "base_color": [
+        0.2,
+        0.14,
+        0.09
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0
+    },
+    "k_lamp": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        30000.0,
+        26000.0,
+        19000.0
+      ],
+      "paint": 0.0
+    },
+    "k_panel": {
+      "base_color": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        4200.0,
+        4400.0,
+        4800.0
+      ],
+      "paint": 0.0
+    },
+    "k_window": {
+      "base_color": [
+        0.3,
+        0.25,
+        0.15
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        2600.0,
+        2000.0,
+        1100.0
+      ],
+      "paint": 0.0
+    },
+    "k_sign": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.3,
+      "glow_nits": [
+        800.0,
+        9000.0,
+        10000.0
+      ],
+      "paint": 0.0
+    },
+    "k_beacon": {
+      "base_color": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        900.0,
+        300.0
+      ],
+      "paint": 0.0
+    },
+    "k_flame": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        22000.0,
+        3000.0
+      ],
+      "paint": 0.0
+    },
+    "k_plasma": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        40000.0,
+        110000.0,
+        240000.0
+      ],
+      "paint": 0.0
+    }
+  },
+  "blocks": {
+    "hab_wall": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid"
+      ],
+      "note": "A plain bay: two armour plates on the canted body, a service hatch low in one.",
+      "triangles": 1236,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.48
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.502,
+        "green_mean": 0.211,
+        "red_over_half": 0.493,
+        "green_over_half": 0.188
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_tech": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "tech"
+      ],
+      "note": "A bay carrying its services outside: a cabinet, a conduit trunk up to the head, a gas bottle in its cradle.",
+      "triangles": 1592,
+      "collision_triangles": 48,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.697
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.505,
+        "green_mean": 0.187,
+        "red_over_half": 0.498,
+        "green_over_half": 0.159
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_vent": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "vent"
+      ],
+      "note": "A bay with an air handler: an eight-sided intake with its fan behind slats, and the exhaust slots above.",
+      "triangles": 1496,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.48
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.44,
+        "green_mean": 0.22,
+        "red_over_half": 0.429,
+        "green_over_half": 0.191
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_port": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window"
+      ],
+      "note": "A bay with a viewport, its blast shutter run up: a lit room behind.",
+      "triangles": 1796,
+      "collision_triangles": 84,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.48
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_lamp",
+        "k_window"
+      ],
+      "wear": {
+        "red_mean": 0.535,
+        "green_mean": 0.195,
+        "red_over_half": 0.53,
+        "green_over_half": 0.168
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_port_open": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window",
+        "open"
+      ],
+      "note": "The same, seen through: for rooms that are gone into.",
+      "triangles": 1784,
+      "collision_triangles": 84,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.48
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.539,
+        "green_mean": 0.197,
+        "red_over_half": 0.533,
+        "green_over_half": 0.174
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_door": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door"
+      ],
+      "note": "A pressure door standing open in its portal: lamp bar, lock panel, chevrons on the threshold.",
+      "triangles": 1744,
+      "collision_triangles": 108,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.95
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.514,
+        "green_mean": 0.209,
+        "red_over_half": 0.507,
+        "green_over_half": 0.18
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            0.9,
+            2.4
+          ],
+          "colour": [
+            0.85,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 11000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_door_shut": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door",
+        "shut"
+      ],
+      "note": "The same, shut and showing red: for buildings that are not gone into.",
+      "triangles": 1768,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.95
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.5,
+        "green_mean": 0.209,
+        "red_over_half": 0.492,
+        "green_over_half": 0.185
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            0.9,
+            2.4
+          ],
+          "colour": [
+            1.0,
+            0.3,
+            0.2
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_front": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "shopfront"
+      ],
+      "note": "An open front the width of the bay under a lit sign: a shop, a bar, a counter on to the street.",
+      "triangles": 1412,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.635
+        ],
+        "u": [
+          -0.01,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.445,
+        "green_mean": 0.172,
+        "red_over_half": 0.432,
+        "green_over_half": 0.137
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            1.0,
+            2.7
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 10000,
+          "radius_m": 9.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hab_wall_bay": {
+      "family": "hab",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "garage"
+      ],
+      "note": "A vehicle bay: a segmented door run up into its housing, warning lamps at the corners, chevrons on the jambs.",
+      "triangles": 976,
+      "collision_triangles": 96,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.6
+        ],
+        "u": [
+          -0.01,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.482,
+        "green_mean": 0.165,
+        "red_over_half": 0.462,
+        "green_over_half": 0.125
+      },
+      "lights": [
+        {
+          "kind": "bay_lamp",
+          "point": [
+            0.0,
+            1.0,
+            3.0
+          ],
+          "colour": [
+            1.0,
+            0.6,
+            0.3
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 9.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hab_rib": {
+      "family": "hab",
+      "kind": "post",
+      "cells": 1,
+      "tags": [
+        "post"
+      ],
+      "note": "The buttress fin at every grid node of a hab wall: it covers where two bays meet, and carries a strip of light.",
+      "triangles": 184,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.185,
+          0.185
+        ],
+        "r": [
+          -0.12,
+          0.785
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.461,
+        "green_mean": 0.108,
+        "red_over_half": 0.459,
+        "green_over_half": 0.077
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_corner": {
+      "family": "hab",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "wall_corner"
+      ],
+      "note": "A faceted pylon at a building's corner, on its own foot.",
+      "triangles": 548,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.878,
+          0.878
+        ],
+        "r": [
+          -0.878,
+          0.878
+        ],
+        "u": [
+          -0.06,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.252,
+        "green_mean": 0.068,
+        "red_over_half": 0.204,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_roof": {
+      "family": "hab",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "roof"
+      ],
+      "note": "A bay of roof deck: four clipped plates on a dark deck, tie-down rails between them.",
+      "triangles": 520,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          0.0,
+          0.26
+        ]
+      },
+      "slots": [
+        "k_inner",
+        "k_frame",
+        "k_roof",
+        "k_dark"
+      ],
+      "wear": {
+        "red_mean": 0.71,
+        "green_mean": 0.235,
+        "red_over_half": 0.746,
+        "green_over_half": 0.134
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_cap": {
+      "family": "hab",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "roof_edge"
+      ],
+      "note": "The roof's edge: an armoured lid sloping back from the wall's head, marker lamps along its lip.",
+      "triangles": 224,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.62,
+          0.352
+        ],
+        "u": [
+          0.0,
+          0.66
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.626,
+        "green_mean": 0.169,
+        "red_over_half": 0.651,
+        "green_over_half": 0.082
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_cap_corner": {
+      "family": "hab",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "roof_corner"
+      ],
+      "note": "Where two lids meet: a low turret, a beacon on it.",
+      "triangles": 344,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.573,
+          0.573
+        ],
+        "r": [
+          -0.573,
+          0.573
+        ],
+        "u": [
+          0.0,
+          0.92
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.368,
+        "green_mean": 0.077,
+        "red_over_half": 0.302,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hab_canopy": {
+      "family": "hab",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "awning"
+      ],
+      "note": "A visor over a door or a shop front: a wedge of roof on two raking arms, lit underneath.",
+      "triangles": 324,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.95,
+          1.95
+        ],
+        "r": [
+          0.3,
+          2.3
+        ],
+        "u": [
+          2.202,
+          3.08
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_panel"
+      ],
+      "wear": {
+        "red_mean": 0.813,
+        "green_mean": 0.053,
+        "red_over_half": 0.824,
+        "green_over_half": 0.0
+      },
+      "lights": [
+        {
+          "kind": "canopy",
+          "point": [
+            0.0,
+            1.3,
+            2.7
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 14000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid"
+      ],
+      "note": "A smooth panelled bay: three panels with their corners clipped, a seam of shadow between.",
+      "triangles": 1092,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.3
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.524,
+        "green_mean": 0.211,
+        "red_over_half": 0.527,
+        "green_over_half": 0.215
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_fins": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "accent"
+      ],
+      "note": "A bay behind raking fins in the building's colour, light between them.",
+      "triangles": 1036,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.499
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.474,
+        "green_mean": 0.225,
+        "red_over_half": 0.481,
+        "green_over_half": 0.229
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_slits": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window"
+      ],
+      "note": "Three tall slits of window, clipped top and bottom: a lit room behind.",
+      "triangles": 1464,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.3
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_window",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.586,
+        "green_mean": 0.222,
+        "red_over_half": 0.6,
+        "green_over_half": 0.185
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_glazed": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window",
+        "open",
+        "glazed"
+      ],
+      "note": "Glass from plinth to fascia behind raking mullions: seen through.",
+      "triangles": 640,
+      "collision_triangles": 60,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.3
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.518,
+        "green_mean": 0.241,
+        "red_over_half": 0.521,
+        "green_over_half": 0.237
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_door": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door"
+      ],
+      "note": "A wide doorway in a lit portal, its glass leaves drawn back, under a blade of canopy.",
+      "triangles": 1452,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          1.891
+        ],
+        "u": [
+          -0.005,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.48,
+        "green_mean": 0.203,
+        "red_over_half": 0.48,
+        "green_over_half": 0.186
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            1.0,
+            2.6
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 16000,
+          "radius_m": 11.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_door_shut": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door",
+        "shut"
+      ],
+      "note": "A service door, shut and showing red.",
+      "triangles": 1544,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.318
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.506,
+        "green_mean": 0.231,
+        "red_over_half": 0.507,
+        "green_over_half": 0.216
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_front": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "shopfront"
+      ],
+      "note": "An open front under a sign of light the width of the bay.",
+      "triangles": 1548,
+      "collision_triangles": 96,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.45
+        ],
+        "u": [
+          -0.005,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.449,
+        "green_mean": 0.198,
+        "red_over_half": 0.447,
+        "green_over_half": 0.19
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            0.9,
+            2.8
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 12000,
+          "radius_m": 9.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_wall_bay": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "garage"
+      ],
+      "note": "A loading bay, its door run up, lit from within its frame.",
+      "triangles": 880,
+      "collision_triangles": 96,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.372
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.519,
+        "green_mean": 0.173,
+        "red_over_half": 0.507,
+        "green_over_half": 0.122
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_pier": {
+      "family": "plaza",
+      "kind": "post",
+      "cells": 1,
+      "tags": [
+        "post"
+      ],
+      "note": "A slim pier at each grid node of a plaza wall, a line of light up its face.",
+      "triangles": 164,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.14,
+          0.14
+        ],
+        "r": [
+          -0.12,
+          0.36
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.634,
+        "green_mean": 0.043,
+        "red_over_half": 0.643,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_corner": {
+      "family": "plaza",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "wall_corner"
+      ],
+      "note": "The corner of a plaza building: clipped, a slot of light down the cut.",
+      "triangles": 584,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.48,
+          0.48
+        ],
+        "r": [
+          -0.48,
+          0.48
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.279,
+        "green_mean": 0.052,
+        "red_over_half": 0.204,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_roof": {
+      "family": "plaza",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "roof"
+      ],
+      "note": "A bay of roof terrace: pale plates on a dark deck.",
+      "triangles": 136,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          0.0,
+          0.25
+        ]
+      },
+      "slots": [
+        "k_inner",
+        "k_roof",
+        "k_dark"
+      ],
+      "wear": {
+        "red_mean": 0.621,
+        "green_mean": 0.275,
+        "red_over_half": 0.629,
+        "green_over_half": 0.229
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_parapet": {
+      "family": "plaza",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "roof_edge"
+      ],
+      "note": "A parapet leaning out over the fascia, a line of light under its lip.",
+      "triangles": 160,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.1,
+          0.42
+        ],
+        "u": [
+          0.0,
+          0.95
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.532,
+        "green_mean": 0.059,
+        "red_over_half": 0.521,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_parapet_corner": {
+      "family": "plaza",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "roof_corner"
+      ],
+      "note": "Where two parapets meet.",
+      "triangles": 220,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.573,
+          0.573
+        ],
+        "r": [
+          -0.573,
+          0.573
+        ],
+        "u": [
+          0.0,
+          1.0
+        ]
+      },
+      "slots": [
+        "k_wall2"
+      ],
+      "wear": {
+        "red_mean": 0.423,
+        "green_mean": 0.039,
+        "red_over_half": 0.5,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "plaza_canopy": {
+      "family": "plaza",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "awning"
+      ],
+      "note": "A blade of canopy along a front, its under-side a field of light.",
+      "triangles": 116,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          0.295,
+          2.291
+        ],
+        "u": [
+          2.861,
+          3.514
+        ]
+      },
+      "slots": [
+        "k_trim",
+        "k_metal",
+        "k_panel"
+      ],
+      "wear": {
+        "red_mean": 0.505,
+        "green_mean": 0.057,
+        "red_over_half": 0.492,
+        "green_over_half": 0.0
+      },
+      "lights": [
+        {
+          "kind": "canopy",
+          "point": [
+            0.0,
+            1.2,
+            2.7
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 14000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "floor_tile": {
+      "family": "any",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "floor"
+      ],
+      "note": "A bay of floor: four deck plates, the ceiling of the room below under it.",
+      "triangles": 508,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          -0.22,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_inner",
+        "k_floor",
+        "k_dark"
+      ],
+      "wear": {
+        "red_mean": 0.488,
+        "green_mean": 0.277,
+        "red_over_half": 0.473,
+        "green_over_half": 0.321
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "slab_tile": {
+      "family": "ground",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "slab"
+      ],
+      "note": "A bay of paving: four cast plates with clipped corners, studs where they meet.",
+      "triangles": 536,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          -0.5,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_base",
+        "k_base2",
+        "k_metal"
+      ],
+      "wear": {
+        "red_mean": 0.448,
+        "green_mean": 0.293,
+        "red_over_half": 0.423,
+        "green_over_half": 0.344
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "slab_edge": {
+      "family": "ground",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "slab_edge"
+      ],
+      "note": "A slab's edge, falling away to the ground so nothing meets a step.",
+      "triangles": 12,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          0.0,
+          0.45
+        ],
+        "u": [
+          -0.5,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_base2"
+      ],
+      "wear": {
+        "red_mean": 0.154,
+        "green_mean": 0.052,
+        "red_over_half": 0.0,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "slab_corner": {
+      "family": "ground",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "slab_corner"
+      ],
+      "note": "The corner of a slab's falling edge.",
+      "triangles": 12,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          0.0,
+          0.45
+        ],
+        "r": [
+          0.0,
+          0.45
+        ],
+        "u": [
+          -0.5,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_base2"
+      ],
+      "wear": {
+        "red_mean": 0.154,
+        "green_mean": 0.052,
+        "red_over_half": 0.0,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "yard_tile": {
+      "family": "ground",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "tarmac"
+      ],
+      "note": "A bay of fused yard: the working ground, dark, with a guide line of studs.",
+      "triangles": 12,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          -0.3,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_base2"
+      ],
+      "wear": {
+        "red_mean": 0.154,
+        "green_mean": 0.052,
+        "red_over_half": 0.0,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "balcony": {
+      "family": "any",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "balcony"
+      ],
+      "note": "A landing along a wall at a floor's level: a deck on raking brackets, railed, its edge alight.",
+      "triangles": 320,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          0.25,
+          1.818
+        ],
+        "u": [
+          -0.897,
+          1.1
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_floor",
+        "k_metal",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.654,
+        "green_mean": 0.165,
+        "red_over_half": 0.647,
+        "green_over_half": 0.128
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "stair": {
+      "family": "any",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "stair"
+      ],
+      "note": "An outside stair along a wall, a storey high: up from the -F end to the +F end, landing at the floor above.",
+      "triangles": 692,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -3.492,
+          4.0
+        ],
+        "r": [
+          0.3,
+          1.853
+        ],
+        "u": [
+          -0.02,
+          4.7
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_floor",
+        "k_metal",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.558,
+        "green_mean": 0.13,
+        "red_over_half": 0.539,
+        "green_over_half": 0.051
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "light_pylon": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "lamp",
+        "street"
+      ],
+      "note": "A street light: a raking blade six metres high, a bar of light under its head, toward +R.",
+      "triangles": 268,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.274,
+          0.274
+        ],
+        "r": [
+          -0.274,
+          1.5
+        ],
+        "u": [
+          0.0,
+          5.95
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.595,
+        "green_mean": 0.098,
+        "red_over_half": 0.707,
+        "green_over_half": 0.014
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            1.2,
+            5.3
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 45000,
+          "radius_m": 22.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "flood_pylon": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "lamp",
+        "yard"
+      ],
+      "note": "A flood pylon, eleven metres: a faceted mast, a head of four light panels turned down toward +R.",
+      "triangles": 700,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.2,
+          1.2
+        ],
+        "r": [
+          -0.462,
+          0.746
+        ],
+        "u": [
+          0.0,
+          10.75
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.524,
+        "green_mean": 0.061,
+        "red_over_half": 0.483,
+        "green_over_half": 0.006
+      },
+      "lights": [
+        {
+          "kind": "flood",
+          "point": [
+            0.0,
+            3.0,
+            9.5
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 160000,
+          "radius_m": 45.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "roof_unit": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "roof_plant"
+      ],
+      "note": "An atmosphere unit for a roof: a clipped housing, an intake ring on top, a status strip.",
+      "triangles": 472,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.0,
+          1.293
+        ],
+        "r": [
+          -0.7,
+          0.72
+        ],
+        "u": [
+          0.0,
+          1.1
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_trim",
+        "k_dark",
+        "k_pipe",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.631,
+        "green_mean": 0.094,
+        "red_over_half": 0.623,
+        "green_over_half": 0.013
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "roof_stack": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "roof_plant"
+      ],
+      "note": "A heat exchanger: a short eight-sided stack of fins.",
+      "triangles": 444,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.333,
+          0.333
+        ],
+        "r": [
+          -0.333,
+          0.333
+        ],
+        "u": [
+          0.0,
+          1.05
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_metal",
+        "k_dark"
+      ],
+      "wear": {
+        "red_mean": 0.432,
+        "green_mean": 0.127,
+        "red_over_half": 0.368,
+        "green_over_half": 0.028
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "roof_cell": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "roof_plant"
+      ],
+      "note": "A storage capsule lying in a cradle: water, air, whatever the building keeps.",
+      "triangles": 708,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.1,
+          1.1
+        ],
+        "r": [
+          -0.497,
+          0.497
+        ],
+        "u": [
+          0.0,
+          1.036
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.493,
+        "green_mean": 0.099,
+        "red_over_half": 0.429,
+        "green_over_half": 0.008
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "collector": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "roof_plant",
+        "solar"
+      ],
+      "note": "A collector wing: a panel of dark cells on a raking arm, tilted toward +R.",
+      "triangles": 308,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.85,
+          1.85
+        ],
+        "r": [
+          -0.702,
+          0.877
+        ],
+        "u": [
+          0.0,
+          1.539
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_trim",
+        "k_dark"
+      ],
+      "wear": {
+        "red_mean": 0.754,
+        "green_mean": 0.136,
+        "red_over_half": 0.725,
+        "green_over_half": 0.069
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "comm_tower": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "mast"
+      ],
+      "note": "A communications tower, ten metres: a faceted spine carrying flat aerial panels, a beacon at its head.",
+      "triangles": 868,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.508,
+          0.508
+        ],
+        "r": [
+          -0.508,
+          0.508
+        ],
+        "u": [
+          0.0,
+          10.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.593,
+        "green_mean": 0.06,
+        "red_over_half": 0.549,
+        "green_over_half": 0.005
+      },
+      "lights": [
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.0,
+            9.6
+          ],
+          "colour": [
+            1.0,
+            0.1,
+            0.05
+          ],
+          "lumens_suggested": 3000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "sensor_dome": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "dish"
+      ],
+      "note": "A sensor dome on a faceted drum.",
+      "triangles": 576,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.739,
+          0.739
+        ],
+        "r": [
+          -0.739,
+          0.739
+        ],
+        "u": [
+          0.0,
+          1.812
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.227,
+        "green_mean": 0.257,
+        "red_over_half": 0.116,
+        "green_over_half": 0.163
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "cargo_cases": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "clutter",
+        "crates"
+      ],
+      "note": "A stack of cargo cases: clipped, banded, each with its latch plate and tell-tale.",
+      "triangles": 800,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.9,
+          0.95
+        ],
+        "r": [
+          -0.51,
+          0.522
+        ],
+        "u": [
+          0.0,
+          1.16
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_accent",
+        "k_dark",
+        "k_tank",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.496,
+        "green_mean": 0.153,
+        "red_over_half": 0.488,
+        "green_over_half": 0.1
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "canisters": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "clutter",
+        "barrels"
+      ],
+      "note": "Three pressure canisters in a rack, a gauge of light on each.",
+      "triangles": 956,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.75,
+          0.75
+        ],
+        "r": [
+          -0.3,
+          0.3
+        ],
+        "u": [
+          0.0,
+          1.16
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_accent",
+        "k_tank",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.301,
+        "green_mean": 0.161,
+        "red_over_half": 0.198,
+        "green_over_half": 0.099
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "cargo_pod": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "clutter",
+        "container"
+      ],
+      "note": "A cargo pod six metres long: clipped in section, ribbed, its end doors toward +F, a tell-tale strip down its flank.",
+      "triangles": 1772,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -3.0,
+          3.07
+        ],
+        "r": [
+          -1.288,
+          1.288
+        ],
+        "u": [
+          0.0,
+          2.63
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.685,
+        "green_mean": 0.153,
+        "red_over_half": 0.686,
+        "green_over_half": 0.092
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "bench": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "street",
+        "seat"
+      ],
+      "note": "A bench cast in one piece, its back toward -R, a line of light under its seat: two can sit.",
+      "triangles": 276,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -0.95,
+          0.95
+        ],
+        "r": [
+          -0.34,
+          0.294
+        ],
+        "u": [
+          0.0,
+          0.95
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.633,
+        "green_mean": 0.228,
+        "red_over_half": 0.632,
+        "green_over_half": 0.174
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            -0.45,
+            0.02,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.45,
+            0.02,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        }
+      ],
+      "walks": []
+    },
+    "table_set": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "street",
+        "seat",
+        "table"
+      ],
+      "note": "A cantilevered sci-fi table on dual faceted pedestals with recessed light inlay, tabletop datapad/glasses, and contoured benches: four can sit.",
+      "triangles": 1504,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -0.9,
+          0.9
+        ],
+        "r": [
+          -0.84,
+          0.84
+        ],
+        "u": [
+          0.0,
+          0.86
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_fabric",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.564,
+        "green_mean": 0.302,
+        "red_over_half": 0.525,
+        "green_over_half": 0.329
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            -0.4,
+            -0.65,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.4,
+            -0.65,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -0.4,
+            0.65,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.4,
+            0.65,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "seat 0.46 m up"
+        }
+      ],
+      "walks": []
+    },
+    "kiosk": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "street",
+        "stall"
+      ],
+      "note": "A trader's kiosk: a counter in a clipped booth under a visor, a sign alight over it, its front toward +R.",
+      "triangles": 784,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.6,
+          1.6
+        ],
+        "r": [
+          -0.95,
+          1.291
+        ],
+        "u": [
+          -0.01,
+          2.72
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_tank",
+        "k_plant",
+        "k_stock",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.669,
+        "green_mean": 0.166,
+        "red_over_half": 0.695,
+        "green_over_half": 0.108
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            1.5,
+            2.2
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 7000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "trader",
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "behind the kiosk's counter"
+        }
+      ],
+      "walks": [
+        [
+          [
+            0.7,
+            0.0,
+            0.0
+          ],
+          [
+            2.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.0,
+            1.8,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "planter": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "street",
+        "green"
+      ],
+      "note": "A terraced sci-fi architectural planter: cantilevered dark plinth, clipped two-tier basin with perimeter light trim, and layered faceted foliage clusters.",
+      "triangles": 1384,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.04,
+          1.04
+        ],
+        "r": [
+          -0.468,
+          0.468
+        ],
+        "u": [
+          0.0,
+          1.688
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_wood",
+        "k_plant",
+        "k_soil",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.255,
+        "green_mean": 0.236,
+        "red_over_half": 0.2,
+        "green_over_half": 0.161
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "bollard": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "street"
+      ],
+      "note": "A marker post with a ring of light.",
+      "triangles": 280,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.148,
+          0.148
+        ],
+        "r": [
+          -0.148,
+          0.148
+        ],
+        "u": [
+          0.0,
+          0.9
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.362,
+        "green_mean": 0.108,
+        "red_over_half": 0.343,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "sign_pylon": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "sign"
+      ],
+      "note": "A sign standing on its own: a tall clipped board alight, read from +R.",
+      "triangles": 1512,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.6,
+          0.6
+        ],
+        "r": [
+          -0.178,
+          0.178
+        ],
+        "u": [
+          0.0,
+          4.2
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.298,
+        "green_mean": 0.078,
+        "red_over_half": 0.294,
+        "green_over_half": 0.039
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            0.9,
+            2.6
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "sign_blade": {
+      "family": "prop",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "sign",
+        "wall_sign"
+      ],
+      "note": "A blade sign standing out from a wall, alight on both faces.",
+      "triangles": 1788,
+      "collision_triangles": 0,
+      "bounds": {
+        "f": [
+          -0.07,
+          0.07
+        ],
+        "r": [
+          0.3,
+          1.6
+        ],
+        "u": [
+          2.45,
+          3.449
+        ]
+      },
+      "slots": [
+        "k_trim",
+        "k_dark",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.318,
+        "green_mean": 0.029,
+        "red_over_half": 0.295,
+        "green_over_half": 0.0
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.4,
+            1.0,
+            2.9
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 3500,
+          "radius_m": 6.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "fence": {
+      "family": "prop",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "fence"
+      ],
+      "note": "Four metres of perimeter: two emitter posts and the field between them, drawn as bars of light.",
+      "triangles": 892,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.185,
+          2.185
+        ],
+        "r": [
+          -0.185,
+          0.185
+        ],
+        "u": [
+          0.0,
+          2.55
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.321,
+        "green_mean": 0.09,
+        "red_over_half": 0.224,
+        "green_over_half": 0.002
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "fence_gate": {
+      "family": "prop",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "fence",
+        "gate"
+      ],
+      "note": "A gateway eight metres wide: two heavy pylons, lamps on their heads, the field between them down.",
+      "triangles": 1076,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -4.462,
+          4.462
+        ],
+        "r": [
+          -0.462,
+          0.462
+        ],
+        "u": [
+          -0.01,
+          3.86
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.283,
+        "green_mean": 0.054,
+        "red_over_half": 0.193,
+        "green_over_half": 0.001
+      },
+      "lights": [
+        {
+          "kind": "gate_lamp",
+          "point": [
+            0.0,
+            0.0,
+            3.6
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 24000,
+          "radius_m": 14.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "barricade": {
+      "family": "prop",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "barrier"
+      ],
+      "note": "Four metres of armoured barricade: two clipped slabs, hazard-banded, a marker lamp on each.",
+      "triangles": 368,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.96,
+          1.96
+        ],
+        "r": [
+          -0.339,
+          0.339
+        ],
+        "u": [
+          0.0,
+          1.0
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_hazard",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.449,
+        "green_mean": 0.101,
+        "red_over_half": 0.44,
+        "green_over_half": 0.033
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "cryo_tank": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "tank",
+        "big"
+      ],
+      "note": "A cryogenic capsule nine metres high: banded, clamped in three raking legs, a gauge of light up its side.",
+      "triangles": 3412,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -3.886,
+          3.886
+        ],
+        "r": [
+          -4.408,
+          2.994
+        ],
+        "u": [
+          0.0,
+          9.3
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_base",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.486,
+        "green_mean": 0.094,
+        "red_over_half": 0.489,
+        "green_over_half": 0.039
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "cell_bank": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "tank"
+      ],
+      "note": "Three storage capsules lying in a cradle, a manifold across their ends, tell-tales along each.",
+      "triangles": 2932,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -3.6,
+          4.181
+        ],
+        "r": [
+          -2.696,
+          2.696
+        ],
+        "u": [
+          0.0,
+          2.095
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.424,
+        "green_mean": 0.124,
+        "red_over_half": 0.348,
+        "green_over_half": 0.071
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "containment": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "tank",
+        "big",
+        "landmark"
+      ],
+      "note": "A containment sphere seven metres through, held in an equatorial coil on four raking legs: what the works makes, glowing through its ports.",
+      "triangles": 4240,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -4.57,
+          4.57
+        ],
+        "r": [
+          -4.57,
+          4.57
+        ],
+        "u": [
+          -0.02,
+          9.26
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_base",
+        "k_dark",
+        "k_tank",
+        "k_beacon",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.346,
+        "green_mean": 0.086,
+        "red_over_half": 0.344,
+        "green_over_half": 0.04
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "colour": [
+            1.0,
+            0.6,
+            0.25
+          ],
+          "lumens_suggested": 120000,
+          "radius_m": 26.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hopper_silo": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "silo"
+      ],
+      "note": "A hopper silo twelve metres high: a faceted bin on four legs, its chute lit, level lamps up its face.",
+      "triangles": 1692,
+      "collision_triangles": 76,
+      "bounds": {
+        "f": [
+          -2.457,
+          2.457
+        ],
+        "r": [
+          -2.457,
+          2.457
+        ],
+        "u": [
+          -0.02,
+          11.6
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_sign",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.459,
+        "green_mean": 0.12,
+        "red_over_half": 0.41,
+        "green_over_half": 0.075
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "conduit_bridge": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "pipes"
+      ],
+      "note": "Eight metres of conduit bridge along F: a sealed trunk on raking pylons five metres up, a line of light along it.",
+      "triangles": 1780,
+      "collision_triangles": 60,
+      "bounds": {
+        "f": [
+          -4.07,
+          4.07
+        ],
+        "r": [
+          -2.17,
+          2.17
+        ],
+        "u": [
+          -0.04,
+          6.135
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.631,
+        "green_mean": 0.132,
+        "red_over_half": 0.626,
+        "green_over_half": 0.094
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "conduit_drop": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "pipes"
+      ],
+      "note": "Where a conduit comes down to the ground: a faceted riser, a valve housing with its lamps, a stub out along +F.",
+      "triangles": 804,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -0.76,
+          2.0
+        ],
+        "r": [
+          -0.82,
+          0.82
+        ],
+        "u": [
+          0.0,
+          5.8
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.595,
+        "green_mean": 0.139,
+        "red_over_half": 0.606,
+        "green_over_half": 0.09
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "refinery_core": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "still",
+        "tall",
+        "landmark"
+      ],
+      "note": "A refining core twenty-four metres high: stacked faceted stages narrowing upward, each in its coil, light running up its seams, a field emitter at its head.",
+      "triangles": 5712,
+      "collision_triangles": 52,
+      "bounds": {
+        "f": [
+          -2.772,
+          2.772
+        ],
+        "r": [
+          -4.0,
+          4.0
+        ],
+        "u": [
+          0.0,
+          25.76
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_base",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign",
+        "k_beacon",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.5,
+        "green_mean": 0.068,
+        "red_over_half": 0.492,
+        "green_over_half": 0.023
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            3.0,
+            8.0
+          ],
+          "colour": [
+            1.0,
+            0.6,
+            0.25
+          ],
+          "lumens_suggested": 90000,
+          "radius_m": 24.0
+        },
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.0,
+            26.0
+          ],
+          "colour": [
+            1.0,
+            0.1,
+            0.05
+          ],
+          "lumens_suggested": 4000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "plasma_vent": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "stack",
+        "tall"
+      ],
+      "note": "A plasma vent twenty-six metres high: a slim faceted mast in three bracing fins, a column of blue fire held over its mouth by ring emitters.",
+      "triangles": 1876,
+      "collision_triangles": 48,
+      "bounds": {
+        "f": [
+          -3.148,
+          3.148
+        ],
+        "r": [
+          -3.6,
+          1.856
+        ],
+        "u": [
+          0.0,
+          28.5
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_base",
+        "k_dark",
+        "k_sign",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.534,
+        "green_mean": 0.13,
+        "red_over_half": 0.534,
+        "green_over_half": 0.059
+      },
+      "lights": [
+        {
+          "kind": "flare",
+          "point": [
+            0.0,
+            0.0,
+            26.0
+          ],
+          "colour": [
+            0.45,
+            0.7,
+            1.0
+          ],
+          "lumens_suggested": 400000,
+          "radius_m": 60.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "radiator_array": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "cooler"
+      ],
+      "note": "A bank of radiator fins eight metres long: tall clipped vanes glowing dull at their roots, on a trunk between two end housings.",
+      "triangles": 1592,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -3.8,
+          3.8
+        ],
+        "r": [
+          -2.1,
+          2.1
+        ],
+        "u": [
+          0.0,
+          5.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_pipe",
+        "k_sign",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.757,
+        "green_mean": 0.044,
+        "red_over_half": 0.757,
+        "green_over_half": 0.006
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            2.6,
+            1.6
+          ],
+          "colour": [
+            1.0,
+            0.5,
+            0.2
+          ],
+          "lumens_suggested": 30000,
+          "radius_m": 12.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "tube_conveyor": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "conveyor"
+      ],
+      "note": "A sealed conveyor tube, level, four metres up.",
+      "triangles": 1260,
+      "collision_triangles": 60,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -2.051,
+          2.051
+        ],
+        "u": [
+          -0.04,
+          4.776
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_stock",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.53,
+        "green_mean": 0.132,
+        "red_over_half": 0.487,
+        "green_over_half": 0.131
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tube_conveyor_rise": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "conveyor",
+        "incline"
+      ],
+      "note": "The same climbing: four metres up at its -F end, six and a half at its +F end.",
+      "triangles": 1260,
+      "collision_triangles": 60,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -2.051,
+          2.051
+        ],
+        "u": [
+          -0.04,
+          7.245
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_stock",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.527,
+        "green_mean": 0.128,
+        "red_over_half": 0.504,
+        "green_over_half": 0.11
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "ore_processor": {
+      "family": "works",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "hopper"
+      ],
+      "note": "An ore processor: a faceted mill on a heavy base, its feed throat on top, a furnace slit alight in its face, a discharge under it.",
+      "triangles": 1804,
+      "collision_triangles": 40,
+      "bounds": {
+        "f": [
+          -3.4,
+          2.4
+        ],
+        "r": [
+          -2.4,
+          2.432
+        ],
+        "u": [
+          0.0,
+          7.62
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_stock",
+        "k_sign",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.506,
+        "green_mean": 0.078,
+        "red_over_half": 0.469,
+        "green_over_half": 0.005
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            3.2,
+            3.6
+          ],
+          "colour": [
+            1.0,
+            0.55,
+            0.2
+          ],
+          "lumens_suggested": 50000,
+          "radius_m": 16.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "beam_rig": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "mine",
+        "tall",
+        "landmark"
+      ],
+      "note": "A cutting rig over a shaft: four raking legs twenty metres high meeting in a head that carries the beam emitter, its beam down the shaft, a collar of light at the shaft's mouth.",
+      "triangles": 3496,
+      "collision_triangles": 88,
+      "bounds": {
+        "f": [
+          -5.511,
+          5.511
+        ],
+        "r": [
+          -5.511,
+          5.511
+        ],
+        "u": [
+          -0.2,
+          19.96
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_sign",
+        "k_beacon",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.47,
+        "green_mean": 0.117,
+        "red_over_half": 0.423,
+        "green_over_half": 0.061
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            0.0,
+            3.0
+          ],
+          "colour": [
+            0.45,
+            0.7,
+            1.0
+          ],
+          "lumens_suggested": 160000,
+          "radius_m": 30.0
+        },
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.0,
+            20.2
+          ],
+          "colour": [
+            1.0,
+            0.1,
+            0.05
+          ],
+          "lumens_suggested": 4000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "power_cell": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "power"
+      ],
+      "note": "A power cell six metres long: a clipped housing on skids, cooling vanes along its back, its core showing through a slit, a bus trunk out of one end.",
+      "triangles": 1652,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -3.2,
+          3.9
+        ],
+        "r": [
+          -1.5,
+          1.55
+        ],
+        "u": [
+          0.0,
+          3.3
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_pipe",
+        "k_sign",
+        "k_beacon",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.717,
+        "green_mean": 0.097,
+        "red_over_half": 0.726,
+        "green_over_half": 0.059
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            2.4,
+            1.4
+          ],
+          "colour": [
+            1.0,
+            0.6,
+            0.25
+          ],
+          "lumens_suggested": 24000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "cargo_lifter": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "crane",
+        "landmark"
+      ],
+      "note": "A cargo lifter: a bridge twelve metres across (along R) on two faceted legs nine high, a field grapple hanging from its carriage, a pod held under it.",
+      "triangles": 1532,
+      "collision_triangles": 72,
+      "bounds": {
+        "f": [
+          -2.2,
+          2.2
+        ],
+        "r": [
+          -7.2,
+          7.2
+        ],
+        "u": [
+          0.0,
+          10.0
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_accent",
+        "k_dark",
+        "k_tank",
+        "k_sign",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.492,
+        "green_mean": 0.107,
+        "red_over_half": 0.464,
+        "green_over_half": 0.095
+      },
+      "lights": [
+        {
+          "kind": "flood",
+          "point": [
+            0.0,
+            0.0,
+            8.4
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 90000,
+          "radius_m": 28.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "pad_24": {
+      "family": "ground",
+      "kind": "free",
+      "cells": 6,
+      "tags": [
+        "pad"
+      ],
+      "note": "A landing pad twenty-four metres across: a fighter's, a courier's.",
+      "triangles": 5284,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -12.5,
+          12.5
+        ],
+        "r": [
+          -12.5,
+          12.5
+        ],
+        "u": [
+          -0.5,
+          1.9
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_base",
+        "k_base2",
+        "k_paint",
+        "k_hazard",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.386,
+        "green_mean": 0.212,
+        "red_over_half": 0.336,
+        "green_over_half": 0.173
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "pad_40": {
+      "family": "ground",
+      "kind": "free",
+      "cells": 10,
+      "tags": [
+        "pad"
+      ],
+      "note": "A landing pad forty metres across: a freighter's.",
+      "triangles": 11844,
+      "collision_triangles": 120,
+      "bounds": {
+        "f": [
+          -20.5,
+          20.5
+        ],
+        "r": [
+          -20.5,
+          20.5
+        ],
+        "u": [
+          -0.5,
+          1.9
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_base",
+        "k_base2",
+        "k_paint",
+        "k_hazard",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.427,
+        "green_mean": 0.258,
+        "red_over_half": 0.384,
+        "green_over_half": 0.227
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "bar_counter": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "bar"
+      ],
+      "note": "A layered sci-fi bar four metres long: canted armoured counter with backlit trim, tap dispenser and glasses, illuminated back-bar alcove, overhead light canopy, and three contoured stools.",
+      "triangles": 4172,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.96,
+          1.9
+        ],
+        "r": [
+          -0.95,
+          1.6
+        ],
+        "u": [
+          0.0,
+          2.94
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_fabric",
+        "k_plant",
+        "k_lamp",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.399,
+        "green_mean": 0.173,
+        "red_over_half": 0.37,
+        "green_over_half": 0.152
+      },
+      "lights": [
+        {
+          "kind": "bar",
+          "point": [
+            0.0,
+            0.3,
+            2.4
+          ],
+          "colour": [
+            1.0,
+            0.8,
+            0.55
+          ],
+          "lumens_suggested": 16000,
+          "radius_m": 9.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            -1.4,
+            1.38,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "bar stool, seat 0.83 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -0.4,
+            1.38,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "bar stool, seat 0.83 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.6,
+            1.38,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "bar stool, seat 0.83 m up"
+        },
+        {
+          "role": "bartender",
+          "point": [
+            0.0,
+            -0.15,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "behind the bar"
+        }
+      ],
+      "walks": [
+        [
+          [
+            0.4,
+            -0.2,
+            0.0
+          ],
+          [
+            1.55,
+            -0.2,
+            0.0
+          ],
+          [
+            1.55,
+            2.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "shop_counter": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "shop"
+      ],
+      "note": "A shop's counter with its terminal, lit shelves of goods behind, someone selling.",
+      "triangles": 1608,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.9,
+          1.9
+        ],
+        "r": [
+          -0.95,
+          0.918
+        ],
+        "u": [
+          0.0,
+          2.5
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_tank",
+        "k_fabric",
+        "k_stock",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.644,
+        "green_mean": 0.235,
+        "red_over_half": 0.635,
+        "green_over_half": 0.263
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "trader",
+          "point": [
+            0.0,
+            -0.1,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "behind the shop's counter"
+        }
+      ],
+      "walks": [
+        [
+          [
+            0.6,
+            -0.12,
+            0.0
+          ],
+          [
+            1.72,
+            -0.12,
+            0.0
+          ],
+          [
+            1.72,
+            1.9,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "workbench": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "workshop"
+      ],
+      "note": "A workbench under a lit tool wall, a part clamped on it, a tool chest beside: a mechanic's place.",
+      "triangles": 676,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.5,
+          2.4
+        ],
+        "r": [
+          -0.98,
+          -0.12
+        ],
+        "u": [
+          0.0,
+          2.3
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_tank",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.551,
+        "green_mean": 0.147,
+        "red_over_half": 0.534,
+        "green_over_half": 0.153
+      },
+      "lights": [
+        {
+          "kind": "bench",
+          "point": [
+            0.0,
+            -0.3,
+            2.4
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 12000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "mechanic",
+          "point": [
+            0.0,
+            0.45,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the workbench"
+        }
+      ],
+      "walks": []
+    },
+    "desk": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "office"
+      ],
+      "note": "A console desk: a clipped slab with a raked display alight on it, a seat behind: the dock master's.",
+      "triangles": 392,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.0,
+          1.0
+        ],
+        "r": [
+          -0.98,
+          0.618
+        ],
+        "u": [
+          0.0,
+          1.3
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.596,
+        "green_mean": 0.127,
+        "red_over_half": 0.586,
+        "green_over_half": 0.053
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "dock_master",
+          "point": [
+            0.0,
+            -0.6,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "behind the desk"
+        }
+      ],
+      "walks": [
+        [
+          [
+            0.5,
+            -0.65,
+            0.0
+          ],
+          [
+            1.4,
+            -0.65,
+            0.0
+          ],
+          [
+            1.4,
+            1.6,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "bunks": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "hab"
+      ],
+      "note": "Two sleeping berths, one over the other, each a lit alcove; a locker at the foot.",
+      "triangles": 708,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.1,
+          1.7
+        ],
+        "r": [
+          -0.5,
+          0.512
+        ],
+        "u": [
+          0.0,
+          2.1
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_dark",
+        "k_fabric",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.468,
+        "green_mean": 0.285,
+        "red_over_half": 0.497,
+        "green_over_half": 0.288
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "shelving": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "store"
+      ],
+      "note": "Cargo racking four metres long: three decks of cases, a tell-tale on each bay.",
+      "triangles": 1452,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.95,
+          1.95
+        ],
+        "r": [
+          -0.55,
+          0.55
+        ],
+        "u": [
+          0.0,
+          3.0
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_accent",
+        "k_tank",
+        "k_stock",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.73,
+        "green_mean": 0.223,
+        "red_over_half": 0.73,
+        "green_over_half": 0.21
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "lamp_strip": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "lamp"
+      ],
+      "note": "A light let down from a ceiling: a clipped pan with a field of light in it. Its top at U = 0.",
+      "triangles": 104,
+      "collision_triangles": 0,
+      "bounds": {
+        "f": [
+          -0.8,
+          0.8
+        ],
+        "r": [
+          -0.2,
+          0.2
+        ],
+        "u": [
+          -0.125,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_trim",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.889,
+        "green_mean": 0.024,
+        "red_over_half": 0.889,
+        "green_over_half": 0.0
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            -0.4
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 16000,
+          "radius_m": 9.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid"
+      ],
+      "note": "A bulkhead bay: three wall panels with clipped corners, a strip of light over them.",
+      "triangles": 804,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.14,
+          0.312
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.635,
+        "green_mean": 0.182,
+        "red_over_half": 0.625,
+        "green_over_half": 0.151
+      },
+      "lights": [
+        {
+          "kind": "hall",
+          "point": [
+            0.0,
+            1.2,
+            2.9
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall_upper": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "upper"
+      ],
+      "note": "The bay above it in a hall two storeys high: panels, and a raking brace carried up toward the roof.",
+      "triangles": 624,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.14,
+          0.312
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.623,
+        "green_mean": 0.199,
+        "red_over_half": 0.615,
+        "green_over_half": 0.138
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall_tech": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "tech"
+      ],
+      "note": "A bay of services: an access panel with its tell-tales, a run of pipes, a locker.",
+      "triangles": 992,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.14,
+          0.562
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_pipe",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.512,
+        "green_mean": 0.184,
+        "red_over_half": 0.493,
+        "green_over_half": 0.133
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall_port": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window"
+      ],
+      "note": "A great viewport on to space: eight-sided, deep-framed, nearly the bay's width.",
+      "triangles": 764,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.2,
+          0.3
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.622,
+        "green_mean": 0.139,
+        "red_over_half": 0.613,
+        "green_over_half": 0.101
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall_door": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door"
+      ],
+      "note": "A pressure door through a bulkhead, standing open.",
+      "triangles": 1452,
+      "collision_triangles": 72,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.22,
+          0.5
+        ],
+        "u": [
+          -0.005,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.644,
+        "green_mean": 0.186,
+        "red_over_half": 0.648,
+        "green_over_half": 0.139
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            0.8,
+            2.4
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "deck_wall_gate": {
+      "family": "deck",
+      "kind": "wall",
+      "cells": 2,
+      "tags": [
+        "gate"
+      ],
+      "note": "A hangar mouth eight metres wide and a storey high, the air held in by a field whose rim glows.",
+      "triangles": 564,
+      "collision_triangles": 60,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -0.35,
+          0.6
+        ],
+        "u": [
+          -0.005,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_hazard",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.417,
+        "green_mean": 0.11,
+        "red_over_half": 0.405,
+        "green_over_half": 0.036
+      },
+      "lights": [
+        {
+          "kind": "gate_lamp",
+          "point": [
+            0.0,
+            1.0,
+            3.0
+          ],
+          "colour": [
+            0.5,
+            0.75,
+            1.0
+          ],
+          "lumens_suggested": 30000,
+          "radius_m": 14.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "deck_rib": {
+      "family": "deck",
+      "kind": "post",
+      "cells": 1,
+      "tags": [
+        "post"
+      ],
+      "note": "The frame at every grid node of a bulkhead: a rib standing into the hall, light up its face.",
+      "triangles": 232,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.16,
+          0.16
+        ],
+        "r": [
+          -0.32,
+          0.596
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.609,
+        "green_mean": 0.036,
+        "red_over_half": 0.637,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "deck_ceiling": {
+      "family": "deck",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "ceiling"
+      ],
+      "note": "A bay of a hall's roof: beams, a field of light let into it, hull plating above.",
+      "triangles": 368,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          -0.4,
+          0.34
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_panel"
+      ],
+      "wear": {
+        "red_mean": 0.706,
+        "green_mean": 0.141,
+        "red_over_half": 0.695,
+        "green_over_half": 0.116
+      },
+      "lights": [
+        {
+          "kind": "hall",
+          "point": [
+            0.0,
+            0.0,
+            -0.6
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 30000,
+          "radius_m": 13.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "lockers": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "plain",
+        "lockers"
+      ],
+      "note": "A row of five lockers, dented and numbered, a bench in front of them.",
+      "triangles": 872,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.88,
+          1.88
+        ],
+        "r": [
+          -0.95,
+          0.4
+        ],
+        "u": [
+          0.0,
+          2.05
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.541,
+        "green_mean": 0.108,
+        "red_over_half": 0.515,
+        "green_over_half": 0.094
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "worker",
+          "point": [
+            -0.8,
+            0.2,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "bench by the lockers, seat 0.46 m up"
+        },
+        {
+          "role": "worker",
+          "point": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "bench by the lockers, seat 0.46 m up"
+        }
+      ],
+      "walks": []
+    },
+    "galley": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "plain",
+        "galley"
+      ],
+      "note": "A galley unit: a heater, a dispenser alight, a sink, shelves of ration packs over.",
+      "triangles": 548,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.8,
+          1.8
+        ],
+        "r": [
+          -0.95,
+          -0.22
+        ],
+        "u": [
+          0.0,
+          2.0
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_fabric",
+        "k_stock",
+        "k_sign",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.499,
+        "green_mean": 0.175,
+        "red_over_half": 0.478,
+        "green_over_half": 0.207
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            2.2
+          ],
+          "colour": [
+            1.0,
+            0.85,
+            0.65
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 6.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "worker",
+          "point": [
+            0.0,
+            0.3,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the galley"
+        }
+      ],
+      "walks": []
+    },
+    "terminal": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "plain",
+        "terminal"
+      ],
+      "note": "A multi-screen sci-fi wall workstation: sculpted side cheeks, dual angled wing displays, raked key deck, overhead visor light, and swivel chair.",
+      "triangles": 1228,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.95,
+          0.88
+        ],
+        "r": [
+          -0.98,
+          0.539
+        ],
+        "u": [
+          0.0,
+          2.259
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_pipe",
+        "k_fabric",
+        "k_lamp",
+        "k_panel",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.536,
+        "green_mean": 0.281,
+        "red_over_half": 0.53,
+        "green_over_half": 0.274
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            -0.2,
+            1.8
+          ],
+          "colour": [
+            0.6,
+            0.92,
+            1.0
+          ],
+          "lumens_suggested": 4000,
+          "radius_m": 4.5
+        }
+      ],
+      "spots": [
+        {
+          "role": "worker",
+          "point": [
+            0.0,
+            0.28,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "chair at the console, seat 0.59 m up"
+        }
+      ],
+      "walks": []
+    },
+    "lounge": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "seat"
+      ],
+      "note": "A lounge seat: a deep clipped sofa round a low table of light, its back toward -R: three can sit.",
+      "triangles": 592,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -1.5,
+          1.5
+        ],
+        "r": [
+          -0.95,
+          1.358
+        ],
+        "u": [
+          0.0,
+          0.95
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_trim",
+        "k_dark",
+        "k_fabric",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.751,
+        "green_mean": 0.173,
+        "red_over_half": 0.782,
+        "green_over_half": 0.119
+      },
+      "lights": [],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            -0.9,
+            -0.2,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "lounge seat, 0.44 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.0,
+            -0.2,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "lounge seat, 0.44 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.9,
+            -0.2,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "lounge seat, 0.44 m up"
+        }
+      ],
+      "walks": []
+    },
+    "display_case": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "display"
+      ],
+      "note": "A display case: a lit plinth under a tall clipped pane, something worth looking at inside.",
+      "triangles": 500,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.7,
+          0.7
+        ],
+        "r": [
+          -0.5,
+          0.518
+        ],
+        "u": [
+          0.0,
+          2.03
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.507,
+        "green_mean": 0.099,
+        "red_over_half": 0.418,
+        "green_over_half": 0.062
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.6,
+            1.6
+          ],
+          "colour": [
+            1.0,
+            0.92,
+            0.8
+          ],
+          "lumens_suggested": 5000,
+          "radius_m": 5.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "holo_table": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "table"
+      ],
+      "note": "A tactical holographic projection table: ribbed octagonal pedestal, angled perimeter touch consoles, recessed optical emitter pit, and multi-ring orbital hologram.",
+      "triangles": 1576,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.035,
+          1.035
+        ],
+        "r": [
+          -1.035,
+          1.035
+        ],
+        "u": [
+          0.0,
+          1.56
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_panel",
+        "k_sign",
+        "k_beacon",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.317,
+        "green_mean": 0.23,
+        "red_over_half": 0.291,
+        "green_over_half": 0.223
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            1.85
+          ],
+          "colour": [
+            0.55,
+            0.88,
+            1.0
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            1.55,
+            0.0,
+            0.0
+          ],
+          "facing": [
+            -1.0,
+            -0.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the chart table"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -0.775,
+            1.342,
+            0.0
+          ],
+          "facing": [
+            0.5,
+            -0.866,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the chart table"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -0.775,
+            -1.342,
+            0.0
+          ],
+          "facing": [
+            0.5,
+            0.866,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the chart table"
+        }
+      ],
+      "walks": []
+    },
+    "reception": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "desk"
+      ],
+      "note": "A reception desk: a long curved front alight along its foot, a screen let into its top, someone behind it.",
+      "triangles": 740,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.716,
+          1.716
+        ],
+        "r": [
+          -0.501,
+          0.632
+        ],
+        "u": [
+          0.0,
+          1.1
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.391,
+        "green_mean": 0.136,
+        "red_over_half": 0.391,
+        "green_over_half": 0.156
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.4,
+            2.3
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 11000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "dock_master",
+          "point": [
+            0.0,
+            -0.4,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "behind the reception desk"
+        }
+      ],
+      "walks": [
+        [
+          [
+            0.6,
+            -0.5,
+            0.0
+          ],
+          [
+            2.1,
+            -0.5,
+            0.0
+          ],
+          [
+            2.1,
+            1.6,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "med_bed": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "clinic"
+      ],
+      "note": "A treatment couch under a scanner arm, a monitor alight at its head.",
+      "triangles": 504,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.2,
+          1.05
+        ],
+        "r": [
+          -0.95,
+          0.42
+        ],
+        "u": [
+          0.0,
+          2.01
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.49,
+        "green_mean": 0.27,
+        "red_over_half": 0.472,
+        "green_over_half": 0.236
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.3,
+            1.7
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 8000,
+          "radius_m": 5.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "wall_screen": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "screen"
+      ],
+      "note": "A wide display hung on a wall (the wall 1.1 m toward -R): a dark glass with a chart, a picture and lines of",
+      "triangles": 264,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.5,
+          1.5
+        ],
+        "r": [
+          -1.09,
+          -0.953
+        ],
+        "u": [
+          0.9,
+          2.494
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.2,
+        "green_mean": 0.033,
+        "red_over_half": 0.194,
+        "green_over_half": 0.011
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            -0.4,
+            1.7
+          ],
+          "colour": [
+            0.6,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 5000,
+          "radius_m": 5.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            0.3,
+            0.3,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "reading the wall screen"
+        }
+      ],
+      "walks": []
+    },
+    "vending": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "plain",
+        "vending"
+      ],
+      "note": "A sci-fi automated dispenser against a wall: beveled armored cabinet, glass-fronted backlit showcase with product canisters, side touchpad, illuminated pickup hatch, and glowing marquee.",
+      "triangles": 836,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.74,
+          0.74
+        ],
+        "r": [
+          -1.09,
+          -0.388
+        ],
+        "u": [
+          0.0,
+          2.16
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_plant",
+        "k_lamp",
+        "k_panel",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.278,
+        "green_mean": 0.169,
+        "red_over_half": 0.264,
+        "green_over_half": 0.151
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            1.4
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 4000,
+          "radius_m": 5.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            0.0,
+            0.25,
+            0.0
+          ],
+          "facing": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "stand",
+          "note": "at the dispenser"
+        }
+      ],
+      "walks": []
+    },
+    "pillar_light": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "pillar"
+      ],
+      "note": "A column of light standing on a floor: an eight-sided foot and head, four blades between them with light let",
+      "triangles": 576,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.383,
+          0.383
+        ],
+        "r": [
+          -0.383,
+          0.383
+        ],
+        "u": [
+          0.0,
+          3.1
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.619,
+        "green_mean": 0.146,
+        "red_over_half": 0.7,
+        "green_over_half": 0.053
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            1.8
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "ceiling_duct": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "plain",
+        "ceiling"
+      ],
+      "note": "Under a ceiling (its top at U = 0), along F: a trunk of ducting on hangers, a cable tray beside it.",
+      "triangles": 588,
+      "collision_triangles": 0,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.88,
+          0.75
+        ],
+        "u": [
+          -0.58,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_accent",
+        "k_metal",
+        "k_dark",
+        "k_tank",
+        "k_pipe",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.698,
+        "green_mean": 0.1,
+        "red_over_half": 0.676,
+        "green_over_half": 0.066
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "ceiling_coffer": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "fine",
+        "ceiling"
+      ],
+      "note": "Under a ceiling (its top at U = 0): a coffer of four clipped panels with a cross of soft light between them.",
+      "triangles": 508,
+      "collision_triangles": 0,
+      "bounds": {
+        "f": [
+          -1.7,
+          1.7
+        ],
+        "r": [
+          -1.7,
+          1.7
+        ],
+        "u": [
+          -0.17,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_inner",
+        "k_trim",
+        "k_dark",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.843,
+        "green_mean": 0.08,
+        "red_over_half": 0.848,
+        "green_over_half": 0.061
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "skybridge": {
+      "family": "any",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "bridge",
+        "skybridge"
+      ],
+      "note": "Four metres of covered way between two buildings, along F, its floor at U = 0 (stood at the height of a",
+      "triangles": 980,
+      "collision_triangles": 48,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -1.56,
+          1.56
+        ],
+        "u": [
+          -0.33,
+          2.95
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_roof",
+        "k_floor",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.517,
+        "green_mean": 0.199,
+        "red_over_half": 0.506,
+        "green_over_half": 0.19
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            -0.6
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 14000,
+          "radius_m": 10.0
+        },
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            2.2
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 6.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "arch_pylon": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "gate",
+        "landmark"
+      ],
+      "note": "One leg of a gateway over a street: a faceted pylon eight metres high leaning in toward +R, where the beam",
+      "triangles": 648,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.874,
+          0.874
+        ],
+        "r": [
+          -0.874,
+          2.0
+        ],
+        "u": [
+          0.0,
+          7.72
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_base",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.499,
+        "green_mean": 0.125,
+        "red_over_half": 0.452,
+        "green_over_half": 0.069
+      },
+      "lights": [
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            1.6,
+            4.0
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 12000,
+          "radius_m": 12.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "arch_beam": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "gate",
+        "landmark"
+      ],
+      "note": "Four metres of a gateway's beam, along F, 6.5 m up: a clipped box girder, a board alight on each face with",
+      "triangles": 568,
+      "collision_triangles": 0,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.56,
+          0.56
+        ],
+        "u": [
+          6.44,
+          7.36
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.487,
+        "green_mean": 0.12,
+        "red_over_half": 0.434,
+        "green_over_half": 0.112
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 20000,
+          "radius_m": 14.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "monument": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "landmark",
+        "square"
+      ],
+      "note": "What stands in the middle of a square: a faceted spire nine metres high in two halves, a body of light held",
+      "triangles": 1968,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -2.86,
+          2.86
+        ],
+        "r": [
+          -2.86,
+          2.86
+        ],
+        "u": [
+          0.0,
+          9.12
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_base",
+        "k_base2",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.41,
+        "green_mean": 0.078,
+        "red_over_half": 0.335,
+        "green_over_half": 0.023
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            5.5
+          ],
+          "colour": [
+            0.6,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 40000,
+          "radius_m": 24.0
+        },
+        {
+          "kind": "sign",
+          "point": [
+            2.6,
+            0.0,
+            0.8
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [
+        {
+          "role": "traveller",
+          "point": [
+            2.6,
+            0.0,
+            0.24
+          ],
+          "facing": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "on the monument's step, seat 0.5 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            0.0,
+            2.6,
+            0.24
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "on the monument's step, seat 0.5 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -2.6,
+            0.0,
+            0.24
+          ],
+          "facing": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "on the monument's step, seat 0.5 m up"
+        },
+        {
+          "role": "traveller",
+          "point": [
+            -0.0,
+            -2.6,
+            0.24
+          ],
+          "facing": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "pose": "sit",
+          "note": "on the monument's step, seat 0.5 m up"
+        }
+      ],
+      "walks": [
+        [
+          [
+            3.8,
+            -3.8,
+            0.0
+          ],
+          [
+            3.8,
+            3.8,
+            0.0
+          ],
+          [
+            -3.8,
+            3.8,
+            0.0
+          ],
+          [
+            -3.8,
+            -3.8,
+            0.0
+          ],
+          [
+            3.8,
+            -3.8,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "hull_buttress": {
+      "family": "deck",
+      "kind": "post",
+      "cells": 1,
+      "tags": [
+        "hull",
+        "buttress"
+      ],
+      "note": "Where bay meets bay on a hall's outside: a buttress raking out from the hull's foot to above its roof, light",
+      "triangles": 364,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.34,
+          0.34
+        ],
+        "r": [
+          0.1,
+          1.7
+        ],
+        "u": [
+          0.0,
+          7.83
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.458,
+        "green_mean": 0.094,
+        "red_over_half": 0.449,
+        "green_over_half": 0.045
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            1.5,
+            2.2
+          ],
+          "colour": [
+            0.6,
+            0.95,
+            1.0
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 8.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_cornice": {
+      "family": "deck",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "hull",
+        "cornice"
+      ],
+      "note": "Along the head of a hall's outside wall (its foot at U = 0, the roof's own height): a clipped cornice",
+      "triangles": 588,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.4,
+          0.85
+        ],
+        "u": [
+          -0.36,
+          1.1
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.565,
+        "green_mean": 0.206,
+        "red_over_half": 0.546,
+        "green_over_half": 0.183
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hull_corner": {
+      "family": "deck",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "hull",
+        "corner"
+      ],
+      "note": "The corner of a hall's outside: a faceted tower from the ground to above the roof, light up its outer",
+      "triangles": 1056,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -1.186,
+          1.586
+        ],
+        "r": [
+          -1.186,
+          1.586
+        ],
+        "u": [
+          0.0,
+          9.3
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.196,
+        "green_mean": 0.042,
+        "red_over_half": 0.106,
+        "green_over_half": 0.003
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            1.6,
+            1.6,
+            6.5
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 30000,
+          "radius_m": 18.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_portal": {
+      "family": "deck",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "portal"
+      ],
+      "note": "Round a hangar mouth on the hall's outside: two raking jambs, a hood standing out over the mouth with the",
+      "triangles": 764,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -5.318,
+          5.318
+        ],
+        "r": [
+          0.14,
+          2.62
+        ],
+        "u": [
+          0.0,
+          6.298
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_panel",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.351,
+        "green_mean": 0.07,
+        "red_over_half": 0.344,
+        "green_over_half": 0.039
+      },
+      "lights": [
+        {
+          "kind": "gate_lamp",
+          "point": [
+            0.0,
+            3.2,
+            3.6
+          ],
+          "colour": [
+            0.6,
+            0.85,
+            1.0
+          ],
+          "lumens_suggested": 40000,
+          "radius_m": 18.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "tower_wall": {
+      "family": "tower",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid"
+      ],
+      "note": "A high-rise tower bay: heavy canted armor cladding between vertical blade pilasters, recessed vertical accent light.",
+      "triangles": 1200,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.54
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.502,
+        "green_mean": 0.206,
+        "red_over_half": 0.497,
+        "green_over_half": 0.217
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_wall_glazed": {
+      "family": "tower",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window",
+        "glazed"
+      ],
+      "note": "A high-rise curtain-wall bay: recessed lit windows behind canted armored sun-louvres and vertical mullions.",
+      "triangles": 700,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.38
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_window",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.492,
+        "green_mean": 0.227,
+        "red_over_half": 0.503,
+        "green_over_half": 0.203
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_wall_fins": {
+      "family": "tower",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "solid",
+        "accent"
+      ],
+      "note": "A signature high-rise architectural fin bay: five deep sweeping tapered blades with recessed light channels between them.",
+      "triangles": 1092,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.68
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_inner",
+        "k_trim",
+        "k_accent",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.567,
+        "green_mean": 0.183,
+        "red_over_half": 0.554,
+        "green_over_half": 0.18
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_corner": {
+      "family": "tower",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "wall_corner"
+      ],
+      "note": "A monumental chamfered skyscraper corner pylon with twin recessed light reveals running full storey height.",
+      "triangles": 744,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.684,
+          0.684
+        ],
+        "r": [
+          -0.684,
+          0.684
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_frame",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.334,
+        "green_mean": 0.084,
+        "red_over_half": 0.286,
+        "green_over_half": 0.031
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_crown": {
+      "family": "tower",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "roof_edge",
+        "crown"
+      ],
+      "note": "A sweeping 2.4m-tall skyscraper crown parapet leaning out over the facade with illuminated crest channel and mechanical louvers.",
+      "triangles": 692,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.42,
+          0.781
+        ],
+        "u": [
+          0.0,
+          2.55
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.677,
+        "green_mean": 0.132,
+        "red_over_half": 0.693,
+        "green_over_half": 0.092
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_crown_corner": {
+      "family": "tower",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "roof_corner",
+        "crown"
+      ],
+      "note": "Monumental corner fin turret terminating two tower crowns, with vertical crest blade and aviation beacon.",
+      "triangles": 500,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.905,
+          0.905
+        ],
+        "r": [
+          -0.905,
+          0.905
+        ],
+        "u": [
+          0.0,
+          3.45
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.214,
+        "green_mean": 0.017,
+        "red_over_half": 0.121,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_spire": {
+      "family": "tower",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "mast",
+        "landmark",
+        "spire"
+      ],
+      "note": "An eighteen-metre rooftop skyscraper spire: stepped faceted pedestal, four sweeping aerodynamic fins around a glowing light core, sensor rings, and aviation beacon.",
+      "triangles": 2372,
+      "collision_triangles": 40,
+      "bounds": {
+        "f": [
+          -2.217,
+          2.217
+        ],
+        "r": [
+          -2.217,
+          2.217
+        ],
+        "u": [
+          0.0,
+          18.2
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.46,
+        "green_mean": 0.054,
+        "red_over_half": 0.448,
+        "green_over_half": 0.013
+      },
+      "lights": [
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.0,
+            18.4
+          ],
+          "colour": [
+            1.0,
+            0.12,
+            0.06
+          ],
+          "lumens_suggested": 8000,
+          "radius_m": 16.0
+        },
+        {
+          "kind": "sign",
+          "point": [
+            0.0,
+            0.0,
+            8.0
+          ],
+          "colour": [
+            0.55,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 24000,
+          "radius_m": 20.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "tower_lobby_wall": {
+      "family": "tower",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "window",
+        "open",
+        "lobby"
+      ],
+      "note": "A monumental ground-floor tower lobby bay: dark granite plinth, raking architectural piers, full transparent glazing, illuminated header soffit.",
+      "triangles": 596,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.17,
+          0.58
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_lamp",
+        "k_panel"
+      ],
+      "wear": {
+        "red_mean": 0.523,
+        "green_mean": 0.149,
+        "red_over_half": 0.532,
+        "green_over_half": 0.123
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "tower_lobby_door": {
+      "family": "tower",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "door",
+        "lobby"
+      ],
+      "note": "A grand tower entrance: wide open clipped portal with recessed light reveal, retracted glass leaves, and deep sweeping cantilevered marquee canopy.",
+      "triangles": 940,
+      "collision_triangles": 48,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.14,
+          2.465
+        ],
+        "u": [
+          -0.005,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_panel",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.493,
+        "green_mean": 0.105,
+        "red_over_half": 0.511,
+        "green_over_half": 0.07
+      },
+      "lights": [
+        {
+          "kind": "door_lamp",
+          "point": [
+            0.0,
+            1.4,
+            2.8
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 22000,
+          "radius_m": 13.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "tower_buttress": {
+      "family": "tower",
+      "kind": "post",
+      "cells": 1,
+      "tags": [
+        "post",
+        "buttress"
+      ],
+      "note": "A deep external architectural tower buttress rib standing at a grid node, with glowing spine channel.",
+      "triangles": 188,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -0.18,
+          0.18
+        ],
+        "r": [
+          -0.12,
+          0.98
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.535,
+        "green_mean": 0.038,
+        "red_over_half": 0.558,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "control_tower": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "landmark",
+        "tower",
+        "control"
+      ],
+      "note": "A multi-storey canted air-traffic control tower (19.5 m tall): armoured shaft with three sweeping buttresses, cantilevered 360° glass observation deck, visor roof, and radar masts.",
+      "triangles": 3284,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -4.385,
+          4.385
+        ],
+        "r": [
+          -4.385,
+          4.385
+        ],
+        "u": [
+          0.0,
+          19.62
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_accent",
+        "k_dark",
+        "k_tank",
+        "k_lamp",
+        "k_window",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.391,
+        "green_mean": 0.094,
+        "red_over_half": 0.35,
+        "green_over_half": 0.054
+      },
+      "lights": [
+        {
+          "kind": "beacon",
+          "point": [
+            -1.8,
+            0.0,
+            19.6
+          ],
+          "colour": [
+            1.0,
+            0.12,
+            0.06
+          ],
+          "lumens_suggested": 8000,
+          "radius_m": 16.0
+        },
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            12.6
+          ],
+          "colour": [
+            0.65,
+            0.92,
+            1.0
+          ],
+          "lumens_suggested": 45000,
+          "radius_m": 26.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "pad_gantry": {
+      "family": "works",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "pad",
+        "crane",
+        "landmark"
+      ],
+      "note": "A thirteen-metre landing-pad service gantry and umbilical crane: heavy armoured tower with cantilevered fueling boom projecting toward +R, floodlights, and top beacon.",
+      "triangles": 1500,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.8,
+          1.8
+        ],
+        "r": [
+          -1.597,
+          7.0
+        ],
+        "u": [
+          0.0,
+          12.5
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_base2",
+        "k_accent",
+        "k_dark",
+        "k_pipe",
+        "k_hazard",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.568,
+        "green_mean": 0.113,
+        "red_over_half": 0.555,
+        "green_over_half": 0.077
+      },
+      "lights": [
+        {
+          "kind": "flood",
+          "point": [
+            0.0,
+            5.2,
+            9.2
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 140000,
+          "radius_m": 38.0
+        },
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.3,
+            12.7
+          ],
+          "colour": [
+            1.0,
+            0.12,
+            0.06
+          ],
+          "lumens_suggested": 6000,
+          "radius_m": 12.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "blast_wall": {
+      "family": "prop",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "pad",
+        "barrier"
+      ],
+      "note": "An eight-metre angled thruster blast deflector framing landing pads: canted composite shield (+R faces pad), heavy rear hydraulic struts, hazard trim, and warning lamps.",
+      "triangles": 888,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -1.6,
+          0.656
+        ],
+        "u": [
+          0.0,
+          3.34
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_base2",
+        "k_dark",
+        "k_hazard",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.469,
+        "green_mean": 0.208,
+        "red_over_half": 0.442,
+        "green_over_half": 0.183
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "terrace_wall": {
+      "family": "ground",
+      "kind": "edge",
+      "cells": 1,
+      "tags": [
+        "terrace",
+        "wall"
+      ],
+      "note": "A 4m-wide, 3.6m-tall monumental retaining wall for multi-level elevated plazas: canted architectural concrete face, structural ribs, upper cove light, and integrated parapet guard rail.",
+      "triangles": 628,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.25,
+          0.639
+        ],
+        "u": [
+          -0.4,
+          4.67
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_base",
+        "k_metal",
+        "k_dark",
+        "k_lamp"
+      ],
+      "wear": {
+        "red_mean": 0.527,
+        "green_mean": 0.148,
+        "red_over_half": 0.519,
+        "green_over_half": 0.119
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            1.4,
+            3.3
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 14000,
+          "radius_m": 11.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "terrace_corner": {
+      "family": "ground",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "terrace",
+        "corner"
+      ],
+      "note": "Monumental corner bastion where two elevated terrace walls meet, rising to parapet height with a glowing corner marker.",
+      "triangles": 408,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -0.684,
+          0.684
+        ],
+        "r": [
+          -0.684,
+          0.684
+        ],
+        "u": [
+          -0.4,
+          4.68
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.332,
+        "green_mean": 0.059,
+        "red_over_half": 0.294,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "grand_stair": {
+      "family": "ground",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "terrace",
+        "stair"
+      ],
+      "note": "A 4m-wide monumental terraced staircase climbing a full storey (U = 0..H) from R = +5.6 up to an elevated terrace edge at R = 0, with sculpted cheek walls, central handrail, and riser accent lights.",
+      "triangles": 724,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.038,
+          2.038
+        ],
+        "r": [
+          -0.1,
+          5.8
+        ],
+        "u": [
+          -0.3,
+          4.742
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_floor",
+        "k_base",
+        "k_base2",
+        "k_metal",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.402,
+        "green_mean": 0.058,
+        "red_over_half": 0.358,
+        "green_over_half": 0.006
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            2.8,
+            4.0
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 18000,
+          "radius_m": 14.0
+        }
+      ],
+      "spots": [],
+      "walks": [
+        [
+          [
+            0.0,
+            6.4,
+            0.0
+          ],
+          [
+            0.0,
+            2.8,
+            1.8
+          ],
+          [
+            0.0,
+            -0.8,
+            3.6
+          ]
+        ]
+      ]
+    },
+    "cantilever_bay": {
+      "family": "plaza",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "overhang",
+        "window"
+      ],
+      "note": "An overhanging upper-storey cantilevered bay projecting 1.35 m outward on sculpted raking brackets, with panoramic raked window slit and downward soffit light.",
+      "triangles": 856,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.145,
+          1.44
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_inner",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_panel",
+        "k_window",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.572,
+        "green_mean": 0.159,
+        "red_over_half": 0.576,
+        "green_over_half": 0.132
+      },
+      "lights": [
+        {
+          "kind": "canopy",
+          "point": [
+            0.0,
+            0.85,
+            0.4
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 12000,
+          "radius_m": 10.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "vault_roof": {
+      "family": "plaza",
+      "kind": "tile",
+      "cells": 1,
+      "tags": [
+        "roof",
+        "vault"
+      ],
+      "note": "A faceted sci-fi vaulted roof bay: chamfered arched shell with structural ribs and a central illuminated clerestory ridge.",
+      "triangles": 740,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          0.0,
+          1.74
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_inner",
+        "k_frame",
+        "k_roof",
+        "k_dark",
+        "k_panel"
+      ],
+      "wear": {
+        "red_mean": 0.617,
+        "green_mean": 0.254,
+        "red_over_half": 0.635,
+        "green_over_half": 0.183
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "chamfer_corner": {
+      "family": "plaza",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "wall_corner",
+        "chamfer"
+      ],
+      "note": "A monumental 45° wide chamfered architectural corner bay with vertical glazed slit, raking fins, and recessed light reveal.",
+      "triangles": 732,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -1.035,
+          1.035
+        ],
+        "r": [
+          -1.035,
+          1.035
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_frame",
+        "k_dark",
+        "k_window",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.341,
+        "green_mean": 0.148,
+        "red_over_half": 0.263,
+        "green_over_half": 0.093
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "interior_stair": {
+      "family": "room",
+      "kind": "free",
+      "cells": 1,
+      "tags": [
+        "stair",
+        "interior"
+      ],
+      "note": "An indoor walkable sci-fi staircase climbing one storey (U = 0..H) along F from -1.8 to +1.8: cantilevered treads, glowing riser strips, glass balustrades, and walkable ramp collider.",
+      "triangles": 1152,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -1.893,
+          1.893
+        ],
+        "r": [
+          -0.88,
+          0.88
+        ],
+        "u": [
+          0.0,
+          4.563
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_frame",
+        "k_floor",
+        "k_metal",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.792,
+        "green_mean": 0.07,
+        "red_over_half": 0.784,
+        "green_over_half": 0.01
+      },
+      "lights": [
+        {
+          "kind": "room",
+          "point": [
+            0.0,
+            0.0,
+            3.2
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 9000,
+          "radius_m": 7.0
+        }
+      ],
+      "spots": [],
+      "walks": [
+        [
+          [
+            -2.3,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.8
+          ],
+          [
+            2.3,
+            0.0,
+            3.6
+          ]
+        ]
+      ]
+    },
+    "interior_partition": {
+      "family": "room",
+      "kind": "wall",
+      "cells": 1,
+      "tags": [
+        "interior",
+        "partition"
+      ],
+      "note": "A sleek double-sided interior doorway divider wall: wide clipped portal opening, frosted glass side transoms, and recessed ambient light trim.",
+      "triangles": 632,
+      "collision_triangles": 72,
+      "bounds": {
+        "f": [
+          -2.0,
+          2.0
+        ],
+        "r": [
+          -0.12,
+          0.12
+        ],
+        "u": [
+          0.0,
+          3.6
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall2",
+        "k_trim",
+        "k_dark",
+        "k_lamp",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.592,
+        "green_mean": 0.079,
+        "red_over_half": 0.59,
+        "green_over_half": 0.036
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "monument_arch": {
+      "family": "prop",
+      "kind": "free",
+      "cells": 3,
+      "tags": [
+        "gate",
+        "landmark",
+        "arch"
+      ],
+      "note": "A grand twelve-metre-wide, ten-metre-tall triumphal sci-fi starport concourse arch spanning along R, with canted twin pylons, illuminated soffit ribs, and beacons.",
+      "triangles": 912,
+      "collision_triangles": 24,
+      "bounds": {
+        "f": [
+          -1.3,
+          1.3
+        ],
+        "r": [
+          -7.8,
+          7.8
+        ],
+        "u": [
+          0.0,
+          10.88
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_base2",
+        "k_dark",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.494,
+        "green_mean": 0.07,
+        "red_over_half": 0.496,
+        "green_over_half": 0.006
+      },
+      "lights": [
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            7.6
+          ],
+          "colour": [
+            1.0,
+            0.95,
+            0.85
+          ],
+          "lumens_suggested": 48000,
+          "radius_m": 28.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_keel": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "keel"
+      ],
+      "note": "Eight metres of deep under-deck orbital keel spine along F (U = -6.5..0.0): canted armored keel plates, cross-braced structural truss ribs, and navigation light strips.",
+      "triangles": 1192,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -3.448,
+          3.448
+        ],
+        "u": [
+          -7.6,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.484,
+        "green_mean": 0.11,
+        "red_over_half": 0.472,
+        "green_over_half": 0.048
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hull_keel_cap": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "keel"
+      ],
+      "note": "Sweeping faceted bow/stern prow cap for an orbital station's keel spine, tapering forward along +F for 8 m.",
+      "triangles": 288,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.003
+        ],
+        "r": [
+          -3.196,
+          3.196
+        ],
+        "u": [
+          -6.496,
+          0.0
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.338,
+        "green_mean": 0.049,
+        "red_over_half": 0.292,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hull_radiator": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 4,
+      "tags": [
+        "hull",
+        "radiator"
+      ],
+      "note": "An eighteen-metre ribbed orbital thermal radiator wing boom extending outward along +R: articulated root truss, twin coolant manifolds, 12 glowing heat-dissipation vanes, and wingtip beacon.",
+      "triangles": 1884,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -3.2,
+          3.2
+        ],
+        "r": [
+          -0.0,
+          18.548
+        ],
+        "u": [
+          -1.65,
+          1.65
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_pipe",
+        "k_beacon",
+        "k_flame"
+      ],
+      "wear": {
+        "red_mean": 0.841,
+        "green_mean": 0.058,
+        "red_over_half": 0.839,
+        "green_over_half": 0.015
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            10.0,
+            0.0
+          ],
+          "colour": [
+            1.0,
+            0.48,
+            0.16
+          ],
+          "lumens_suggested": 40000,
+          "radius_m": 22.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_solar_wing": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 4,
+      "tags": [
+        "hull",
+        "solar"
+      ],
+      "note": "A twenty-metre orbital solar/energy collector wing array extending outward along +R: cantilevered structural spine mast, twin framed photovoltaic wings with clipped outer tips, and wingtip strobe.",
+      "triangles": 2144,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -4.6,
+          4.6
+        ],
+        "r": [
+          -1.201,
+          20.366
+        ],
+        "u": [
+          -1.2,
+          1.2
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_trim",
+        "k_metal",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.738,
+        "green_mean": 0.084,
+        "red_over_half": 0.717,
+        "green_over_half": 0.036
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hull_dock_arm": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 4,
+      "tags": [
+        "hull",
+        "dock"
+      ],
+      "note": "A sixteen-metre orbital docking arm extending outward along +R: armored octagonal transfer tube, under-slung structural truss, guide lights, and pressurized airlock docking collar.",
+      "triangles": 1712,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -2.229,
+          2.229
+        ],
+        "r": [
+          -0.0,
+          16.18
+        ],
+        "u": [
+          -0.04,
+          4.44
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_metal",
+        "k_dark",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.568,
+        "green_mean": 0.06,
+        "red_over_half": 0.562,
+        "green_over_half": 0.009
+      },
+      "lights": [
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            16.4,
+            2.2
+          ],
+          "colour": [
+            0.55,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 24000,
+          "radius_m": 18.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_reactor_pod": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "reactor"
+      ],
+      "note": "An external orbital fusion containment pod: armored octagonal containment vessel clamped in twin field-coil rings, glowing plasma vents, radial cooling fins, and structural mounts.",
+      "triangles": 2320,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -3.18,
+          3.18
+        ],
+        "r": [
+          -3.18,
+          3.18
+        ],
+        "u": [
+          -0.6,
+          7.36
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_beacon",
+        "k_flame",
+        "k_plasma"
+      ],
+      "wear": {
+        "red_mean": 0.319,
+        "green_mean": 0.112,
+        "red_over_half": 0.28,
+        "green_over_half": 0.1
+      },
+      "lights": [
+        {
+          "kind": "glow",
+          "point": [
+            0.0,
+            0.0,
+            3.6
+          ],
+          "colour": [
+            0.45,
+            0.78,
+            1.0
+          ],
+          "lumens_suggested": 110000,
+          "radius_m": 32.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_spire": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "spire",
+        "mast"
+      ],
+      "note": "A twenty-two-metre orbital station communications and sensor superstructure mast: armored command drum base, faceted tapering spine, phased-array antenna paddles, emitter rings, and high beacon.",
+      "triangles": 3076,
+      "collision_triangles": 40,
+      "bounds": {
+        "f": [
+          -4.75,
+          4.75
+        ],
+        "r": [
+          -2.772,
+          2.772
+        ],
+        "u": [
+          0.0,
+          22.0
+        ]
+      },
+      "slots": [
+        "glass",
+        "k_wall",
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_tank",
+        "k_window",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.527,
+        "green_mean": 0.049,
+        "red_over_half": 0.516,
+        "green_over_half": 0.013
+      },
+      "lights": [
+        {
+          "kind": "beacon",
+          "point": [
+            0.0,
+            0.0,
+            22.2
+          ],
+          "colour": [
+            1.0,
+            0.12,
+            0.06
+          ],
+          "lumens_suggested": 10000,
+          "radius_m": 18.0
+        },
+        {
+          "kind": "street_lamp",
+          "point": [
+            0.0,
+            0.0,
+            13.5
+          ],
+          "colour": [
+            0.55,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 35000,
+          "radius_m": 24.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_hangar_arch": {
+      "family": "deck",
+      "kind": "free",
+      "cells": 4,
+      "tags": [
+        "hull",
+        "hangar",
+        "landmark"
+      ],
+      "note": "A monumental 20m-wide, 12.5m-tall hooded orbital hangar bay approach portal spanning along R: sweeping canted gantry piers, heavy angled brow hood, approach guide lights, and top beacons.",
+      "triangles": 1008,
+      "collision_triangles": 36,
+      "bounds": {
+        "f": [
+          -2.797,
+          2.797
+        ],
+        "r": [
+          -11.8,
+          11.8
+        ],
+        "u": [
+          0.0,
+          13.0
+        ]
+      },
+      "slots": [
+        "k_wall",
+        "k_wall2",
+        "k_dark",
+        "k_hazard",
+        "k_lamp",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.396,
+        "green_mean": 0.041,
+        "red_over_half": 0.378,
+        "green_over_half": 0.0
+      },
+      "lights": [
+        {
+          "kind": "gate_lamp",
+          "point": [
+            0.0,
+            0.0,
+            8.6
+          ],
+          "colour": [
+            0.65,
+            0.9,
+            1.0
+          ],
+          "lumens_suggested": 120000,
+          "radius_m": 38.0
+        }
+      ],
+      "spots": [],
+      "walks": []
+    },
+    "hull_deck_skirt": {
+      "family": "deck",
+      "kind": "edge",
+      "cells": 2,
+      "tags": [
+        "hull",
+        "skirt"
+      ],
+      "note": "Eight metres of heavy beveled under-deck orbital flight-deck hull skirt (U = -2.8..0.0), giving landing decks thick armored ship-hull mass instead of thin slabs.",
+      "triangles": 612,
+      "collision_triangles": 12,
+      "bounds": {
+        "f": [
+          -4.0,
+          4.0
+        ],
+        "r": [
+          -1.2,
+          1.32
+        ],
+        "u": [
+          -2.95,
+          0.36
+        ]
+      },
+      "slots": [
+        "k_wall2",
+        "k_frame",
+        "k_dark",
+        "k_sign"
+      ],
+      "wear": {
+        "red_mean": 0.56,
+        "green_mean": 0.094,
+        "red_over_half": 0.564,
+        "green_over_half": 0.066
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    },
+    "hull_deck_corner": {
+      "family": "deck",
+      "kind": "corner",
+      "cells": 1,
+      "tags": [
+        "hull",
+        "skirt",
+        "corner"
+      ],
+      "note": "Heavy faceted armored corner bastion for an orbital flight-deck skirt (U = -3.2..+1.4), with under-slung thruster pod and corner navigation beacon.",
+      "triangles": 564,
+      "collision_triangles": 28,
+      "bounds": {
+        "f": [
+          -1.552,
+          1.552
+        ],
+        "r": [
+          -1.552,
+          1.552
+        ],
+        "u": [
+          -3.2,
+          1.5
+        ]
+      },
+      "slots": [
+        "k_frame",
+        "k_sign",
+        "k_beacon"
+      ],
+      "wear": {
+        "red_mean": 0.158,
+        "green_mean": 0.037,
+        "red_over_half": 0.107,
+        "green_over_half": 0.0
+      },
+      "lights": [],
+      "spots": [],
+      "walks": []
+    }
+  }
+}

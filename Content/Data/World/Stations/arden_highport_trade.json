@@ -1,0 +1,6860 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "orbital_schema_version": "1.0.0",
+  "site_id": "arden_highport_trade",
+  "name": "arden_highport_trade",
+  "title": "Arden Highport Transit Hub",
+  "subtitle": "Flagship 440m Concord centrifuge transit hub over Arden with quad docking piers, capital drydock cradle, laser approach lanes, and grand Galleria promenade.",
+  "station_class": "trade_transit",
+  "station_class_label": "Orbital Trade & Transit Hub",
+  "is_hero_variant": true,
+  "orbit_body": "Arden",
+  "faction": "Concord",
+  "wealth": 0.92,
+  "seed": 4101,
+  "kind": "station",
+  "archetype": "orbital_trade_transit",
+  "in_orbit": true,
+  "built_from": "modular_v2",
+  "auto_support_pylons": false,
+  "lighting_profile": {
+    "interior_color_temp_k": 3500,
+    "interior_rgb": [
+      1.0,
+      0.755,
+      0.552
+    ],
+    "exterior_accent_rgb": [
+      0.14,
+      0.88,
+      1.0
+    ],
+    "nav_strobe_rgb": [
+      1.0,
+      0.14,
+      0.08
+    ]
+  },
+  "bounds": {
+    "x": [
+      -321.86,
+      321.86
+    ],
+    "y": [
+      -319.43,
+      361.52
+    ],
+    "z": [
+      -123.5,
+      150.65
+    ],
+    "span_x_m": 643.72,
+    "span_y_m": 680.94,
+    "span_z_m": 274.15,
+    "max_r": 361.52
+  },
+  "counts": {
+    "instances": 90,
+    "unique_parts": 38,
+    "exterior_structural": 30,
+    "interior_rooms": 8,
+    "interior_corridors": 7,
+    "interior_props": 42,
+    "pads": 5,
+    "lights": 41,
+    "npc_spots": 6,
+    "walk_paths": 2,
+    "total_instanced_tris": 3185174,
+    "kits_used": {
+      "city_diversity_interiors_kit": 3,
+      "city_diversity_interiors_kit_w2": 1,
+      "city_diversity_interiors_kit_w3": 2,
+      "micro_kit": 6,
+      "micro_kit_hangar_armory": 2,
+      "micro_kit_high_society": 18,
+      "micro_kit_living_civic": 4,
+      "micro_kit_transit_systems": 12,
+      "military_v3": 9,
+      "orbital_v3": 25,
+      "outpost_interior_military_kit": 8
+    }
+  },
+  "blocks": [
+    "/Game/Art/Modular/orbital_v3/SM_orb3_axial_command_core_120m.SM_orb3_axial_command_core_120m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_comms_sensor_needle_90m.SM_orb3_comms_sensor_needle_90m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_fusion_reactor_bulb_64m.SM_orb3_fusion_reactor_bulb_64m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_radial_spoke_truss_140m.SM_orb3_radial_spoke_truss_140m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_habitat_ring_arc_90deg.SM_orb3_habitat_ring_arc_90deg",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_solar_thermal_wing_140m.SM_orb3_solar_thermal_wing_140m",
+    "/Game/Art/Modular/military_v3/SM_mc3_deck_gantry_flood_mast.SM_mc3_deck_gantry_flood_mast",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_capital_drydock_cradle_110m.SM_orb3_capital_drydock_cradle_110m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_cantilever_docking_arm_80m.SM_orb3_cantilever_docking_arm_80m",
+    "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter.SM_mc3_laser_approach_emitter",
+    "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+    "/Game/Art/Modular/orbital_v3/SM_orb3_galleria_concourse_interior_36m.SM_orb3_galleria_concourse_interior_36m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_hangar_access_airlock_12m.SM_oim_hangar_access_airlock_12m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_starport_observation_lounge_24m.SM_cdi3_interior_starport_observation_lounge_24m",
+    "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_t_junction_8m.SM_oim_corridor_t_junction_8m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_city_cantina_bar_16m.SM_cdi_interior_city_cantina_bar_16m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_covered_market_bazaar_24m.SM_cdi2_interior_covered_market_bazaar_24m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_tech_market_shop_16m.SM_cdi_interior_tech_market_shop_16m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_walkin_apartment_block_18m.SM_cdi3_interior_walkin_apartment_block_18m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_medbay_clinic_16m.SM_cdi_interior_medbay_clinic_16m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_marble_brass_coffee_table_2m.SM_mkhs_marble_brass_coffee_table_2m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_concierge_reception_desk_4m.SM_mkhs_concierge_reception_desk_4m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_brass_wayfinding_monolith_3m.SM_mkhs_brass_wayfinding_monolith_3m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_botanical_glass_terrarium_3m.SM_mkhs_botanical_glass_terrarium_3m",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_luggage_security_scanner_3m.SM_mktr_luggage_security_scanner_3m",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_emergency_comm_pillar_2m.SM_mktr_emergency_comm_pillar_2m",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_transit_route_map_wall_4m.SM_mktr_transit_route_map_wall_4m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_medbay_scanner_bed.SM_mkl_medbay_scanner_bed",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_sleep_bunk_pod_4m.SM_mkl_sleep_bunk_pod_4m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_eva_suit_locker_bay.SM_mkh_eva_suit_locker_bay",
+    "/Game/Art/Modular/MicroKit/SM_mk_int_tactical_console.SM_mk_int_tactical_console",
+    "/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair",
+    "/Game/Art/Modular/MicroKit/SM_mk_int_holo_pedestal.SM_mk_int_holo_pedestal"
+  ],
+  "block_part_ids": [
+    "orb3_axial_command_core_120m",
+    "orb3_comms_sensor_needle_90m",
+    "orb3_fusion_reactor_bulb_64m",
+    "orb3_radial_spoke_truss_140m",
+    "orb3_habitat_ring_arc_90deg",
+    "orb3_fuel_depot_pod_48m",
+    "orb3_solar_thermal_wing_140m",
+    "mc3_deck_gantry_flood_mast",
+    "orb3_capital_drydock_cradle_110m",
+    "orb3_cantilever_docking_arm_80m",
+    "mc3_laser_approach_emitter",
+    "mc3_fuel_coolant_farm_16m",
+    "orb3_galleria_concourse_interior_36m",
+    "oim_corridor_straight_8m",
+    "oim_hangar_access_airlock_12m",
+    "cdi3_interior_starport_observation_lounge_24m",
+    "oim_corridor_t_junction_8m",
+    "cdi_interior_city_cantina_bar_16m",
+    "cdi2_interior_covered_market_bazaar_24m",
+    "cdi_interior_tech_market_shop_16m",
+    "cdi3_interior_walkin_apartment_block_18m",
+    "cdi_interior_medbay_clinic_16m",
+    "mkhs_curved_velvet_lounge_sofa_4m",
+    "mkhs_marble_brass_coffee_table_2m",
+    "mkhs_concierge_reception_desk_4m",
+    "mkhs_upscale_cocktail_bar_4m",
+    "mkhs_brass_wayfinding_monolith_3m",
+    "mkhs_botanical_glass_terrarium_3m",
+    "mktr_ticket_holo_kiosk_2m",
+    "mktr_luggage_security_scanner_3m",
+    "mktr_emergency_comm_pillar_2m",
+    "mktr_transit_route_map_wall_4m",
+    "mkl_medbay_scanner_bed",
+    "mkl_sleep_bunk_pod_4m",
+    "mkh_eva_suit_locker_bay",
+    "mk_int_tactical_console",
+    "mk_int_ergo_chair",
+    "mk_int_holo_pedestal"
+  ],
+  "palette_names": [
+    "native_orbital_aerospace_civic",
+    "native_orbital_civic_interior"
+  ],
+  "palettes": {
+    "native_orbital_aerospace_civic": {
+      "mode": "native_pbr"
+    },
+    "native_orbital_civic_interior": {
+      "mode": "native_pbr"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      1,
+      0,
+      0.0,
+      0.0,
+      59.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      2,
+      0,
+      0.0,
+      0.0,
+      -59.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      3,
+      0,
+      51.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.015
+    ],
+    [
+      3,
+      0,
+      0.0,
+      51.5,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.015
+    ],
+    [
+      3,
+      0,
+      -51.5,
+      0.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.015
+    ],
+    [
+      3,
+      0,
+      0.0,
+      -51.5,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.015
+    ],
+    [
+      4,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      5,
+      0,
+      154.149,
+      154.149,
+      -2.0,
+      135.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      4,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      5,
+      0,
+      -154.149,
+      154.149,
+      -2.0,
+      225.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      4,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      5,
+      0,
+      -154.149,
+      -154.149,
+      -2.0,
+      315.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      4,
+      0,
+      0.0,
+      0.0,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      5,
+      0,
+      154.149,
+      -154.149,
+      -2.0,
+      405.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      6,
+      0,
+      15.556,
+      15.556,
+      46.0,
+      45.0,
+      -7.0,
+      0.0,
+      1.16
+    ],
+    [
+      6,
+      0,
+      -15.556,
+      15.556,
+      -42.0,
+      135.0,
+      7.0,
+      0.0,
+      1.16
+    ],
+    [
+      6,
+      0,
+      -15.556,
+      -15.556,
+      46.0,
+      225.0,
+      -7.0,
+      0.0,
+      1.16
+    ],
+    [
+      6,
+      0,
+      15.556,
+      -15.556,
+      -42.0,
+      315.0,
+      7.0,
+      0.0,
+      1.16
+    ],
+    [
+      5,
+      0,
+      0.0,
+      214.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      7,
+      0,
+      14.0,
+      228.0,
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      7,
+      0,
+      -14.0,
+      228.0,
+      8.0,
+      180.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      8,
+      0,
+      0.0,
+      296.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.12
+    ],
+    [
+      9,
+      0,
+      0.0,
+      -218.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.25
+    ],
+    [
+      10,
+      0,
+      -18.125,
+      -245.5,
+      -4.5,
+      180.0,
+      0.0,
+      0.0,
+      0.62
+    ],
+    [
+      9,
+      0,
+      218.0,
+      0.0,
+      0.0,
+      -90.0,
+      0.0,
+      0.0,
+      1.28
+    ],
+    [
+      10,
+      0,
+      246.16,
+      -18.56,
+      -4.5,
+      -90.0,
+      0.0,
+      0.0,
+      0.62
+    ],
+    [
+      9,
+      0,
+      -218.0,
+      0.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.28
+    ],
+    [
+      10,
+      0,
+      -246.16,
+      18.56,
+      -4.5,
+      90.0,
+      0.0,
+      0.0,
+      0.62
+    ],
+    [
+      11,
+      0,
+      122.0,
+      0.0,
+      5.2,
+      0.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      11,
+      0,
+      -122.0,
+      0.0,
+      5.2,
+      180.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      11,
+      0,
+      0.0,
+      122.0,
+      5.2,
+      90.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      11,
+      0,
+      0.0,
+      -122.0,
+      5.2,
+      270.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      12,
+      1,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      0.0,
+      15.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      14,
+      1,
+      0.0,
+      23.1,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      0.0,
+      -15.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      15,
+      1,
+      0.0,
+      -30.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      16,
+      1,
+      22.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      17,
+      1,
+      34.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      34.0,
+      13.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      18,
+      1,
+      34.0,
+      27.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      16,
+      1,
+      -22.0,
+      0.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      19,
+      1,
+      -34.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      -34.0,
+      12.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      20,
+      1,
+      -34.0,
+      25.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      13,
+      1,
+      -34.0,
+      -12.0,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      21,
+      1,
+      -34.0,
+      -25.0,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      22,
+      1,
+      15.4,
+      8.4,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      23,
+      1,
+      -15.4,
+      8.4,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      24,
+      1,
+      15.4,
+      -8.4,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      25,
+      1,
+      -15.4,
+      -8.4,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      26,
+      1,
+      8.64,
+      4.84,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      27,
+      1,
+      -8.64,
+      4.84,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      28,
+      1,
+      8.64,
+      -4.84,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      29,
+      1,
+      -8.64,
+      -4.84,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      30,
+      1,
+      13.68,
+      6.048,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      31,
+      1,
+      -13.68,
+      6.048,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      32,
+      1,
+      13.68,
+      -6.048,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      33,
+      1,
+      -13.68,
+      -6.048,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      34,
+      1,
+      11.704,
+      7.92,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      35,
+      1,
+      11.704,
+      -7.92,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      36,
+      1,
+      -11.704,
+      7.92,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      37,
+      1,
+      -11.704,
+      -7.92,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      22,
+      1,
+      -4.08,
+      25.888,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      23,
+      1,
+      -4.08,
+      20.312,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      24,
+      1,
+      9.4,
+      -21.6,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      25,
+      1,
+      -9.4,
+      -21.6,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      26,
+      1,
+      9.4,
+      -38.4,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      27,
+      1,
+      -9.4,
+      -38.4,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      28,
+      1,
+      39.4,
+      6.4,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      29,
+      1,
+      28.6,
+      6.4,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      30,
+      1,
+      39.4,
+      -6.4,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      31,
+      1,
+      28.6,
+      -6.4,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      32,
+      1,
+      43.4,
+      34.4,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      33,
+      1,
+      24.6,
+      34.4,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      34,
+      1,
+      43.4,
+      19.6,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      35,
+      1,
+      24.6,
+      19.6,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      36,
+      1,
+      -28.6,
+      5.4,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      37,
+      1,
+      -39.4,
+      5.4,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      22,
+      1,
+      -28.6,
+      -5.4,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      23,
+      1,
+      -39.4,
+      -5.4,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      24,
+      1,
+      -27.6,
+      31.4,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      25,
+      1,
+      -40.4,
+      31.4,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      26,
+      1,
+      -27.6,
+      18.6,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      27,
+      1,
+      -40.4,
+      18.6,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      28,
+      1,
+      -28.6,
+      -18.6,
+      0.0,
+      225.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      29,
+      1,
+      -39.4,
+      -18.6,
+      0.0,
+      315.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      30,
+      1,
+      -28.6,
+      -31.4,
+      0.0,
+      135.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      31,
+      1,
+      -39.4,
+      -31.4,
+      0.0,
+      45.0,
+      0.0,
+      0.0,
+      0.85
+    ]
+  ],
+  "structural_graph": {
+    "root_node_id": "core_hub",
+    "sockets_used": {
+      "spine_fore": [
+        "spoke_fore"
+      ],
+      "spine_aft": [
+        "spoke_aft"
+      ],
+      "port_arm": [
+        "spoke_port"
+      ],
+      "starboard_arm": [
+        "spoke_starboard"
+      ],
+      "dorsal_tower": [
+        "dorsal_comms_needle"
+      ],
+      "ventral_keel": [
+        "ventral_fusion_reactor"
+      ],
+      "hangar_bay": [
+        "fore_capital_drydock",
+        "dock_arm_aft",
+        "dock_arm_aft_laser_guide",
+        "dock_arm_starboard",
+        "dock_arm_starboard_laser_guide",
+        "dock_arm_port",
+        "dock_arm_port_laser_guide"
+      ],
+      "concourse_node": [
+        "hab_ring_arc_0",
+        "hab_ring_arc_1",
+        "hab_ring_arc_2",
+        "hab_ring_arc_3",
+        "int_concourse_main",
+        "int_corr_north",
+        "int_hangar_airlock",
+        "int_corr_south",
+        "int_control_room",
+        "int_junc_east",
+        "int_east_social",
+        "int_corr_east_n",
+        "int_east_annex",
+        "int_junc_west",
+        "int_west_service",
+        "int_corr_west_n",
+        "int_crew_bunks",
+        "int_corr_west_s",
+        "int_west_extra",
+        "int_prop_000_mkhs_curved_velvet_lounge_sofa_4m",
+        "int_prop_001_mkhs_marble_brass_coffee_table_2m",
+        "int_prop_002_mkhs_concierge_reception_desk_4m",
+        "int_prop_003_mkhs_upscale_cocktail_bar_4m",
+        "int_prop_004_mkhs_brass_wayfinding_monolith_3m",
+        "int_prop_005_mkhs_botanical_glass_terrarium_3m",
+        "int_prop_006_mktr_ticket_holo_kiosk_2m",
+        "int_prop_007_mktr_luggage_security_scanner_3m",
+        "int_prop_008_mktr_emergency_comm_pillar_2m",
+        "int_prop_009_mktr_transit_route_map_wall_4m",
+        "int_prop_010_mkl_medbay_scanner_bed",
+        "int_prop_011_mkl_sleep_bunk_pod_4m",
+        "int_prop_012_mkh_eva_suit_locker_bay",
+        "int_prop_013_mk_int_tactical_console",
+        "int_prop_014_mk_int_ergo_chair",
+        "int_prop_015_mk_int_holo_pedestal",
+        "int_prop_016_mkhs_curved_velvet_lounge_sofa_4m",
+        "int_prop_017_mkhs_marble_brass_coffee_table_2m",
+        "int_prop_018_mkhs_concierge_reception_desk_4m",
+        "int_prop_019_mkhs_upscale_cocktail_bar_4m",
+        "int_prop_020_mkhs_brass_wayfinding_monolith_3m",
+        "int_prop_021_mkhs_botanical_glass_terrarium_3m",
+        "int_prop_022_mktr_ticket_holo_kiosk_2m",
+        "int_prop_023_mktr_luggage_security_scanner_3m",
+        "int_prop_024_mktr_emergency_comm_pillar_2m",
+        "int_prop_025_mktr_transit_route_map_wall_4m",
+        "int_prop_026_mkl_medbay_scanner_bed",
+        "int_prop_027_mkl_sleep_bunk_pod_4m",
+        "int_prop_028_mkh_eva_suit_locker_bay",
+        "int_prop_029_mk_int_tactical_console",
+        "int_prop_030_mk_int_ergo_chair",
+        "int_prop_031_mk_int_holo_pedestal",
+        "int_prop_032_mkhs_curved_velvet_lounge_sofa_4m",
+        "int_prop_033_mkhs_marble_brass_coffee_table_2m",
+        "int_prop_034_mkhs_concierge_reception_desk_4m",
+        "int_prop_035_mkhs_upscale_cocktail_bar_4m",
+        "int_prop_036_mkhs_brass_wayfinding_monolith_3m",
+        "int_prop_037_mkhs_botanical_glass_terrarium_3m",
+        "int_prop_038_mktr_ticket_holo_kiosk_2m",
+        "int_prop_039_mktr_luggage_security_scanner_3m",
+        "int_prop_040_mktr_emergency_comm_pillar_2m",
+        "int_prop_041_mktr_transit_route_map_wall_4m"
+      ],
+      "radiator_wing": [
+        "thermal_wing_0",
+        "thermal_wing_1",
+        "thermal_wing_2",
+        "thermal_wing_3"
+      ],
+      "industrial_pod": [
+        "ring_rim_blister_0",
+        "ring_rim_blister_1",
+        "ring_rim_blister_2",
+        "ring_rim_blister_3",
+        "fore_drydock_neck",
+        "drydock_flood_mast_e",
+        "drydock_flood_mast_w",
+        "spoke_aux_e",
+        "spoke_aux_w",
+        "spoke_aux_n",
+        "spoke_aux_s"
+      ]
+    },
+    "nodes": [
+      {
+        "node_id": "core_hub",
+        "mesh_id": "orb3_axial_command_core_120m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_axial_command_core_120m.SM_orb3_axial_command_core_120m",
+        "layer": "exterior_structural",
+        "parent_node_id": null,
+        "attached_socket": null,
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -53.0,
+          -53.0,
+          -60.4
+        ],
+        "world_max": [
+          53.0,
+          53.0,
+          61.15
+        ],
+        "tag": "axial_core"
+      },
+      {
+        "node_id": "dorsal_comms_needle",
+        "mesh_id": "orb3_comms_sensor_needle_90m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_comms_sensor_needle_90m.SM_orb3_comms_sensor_needle_90m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "dorsal_tower",
+        "pos": [
+          0.0,
+          0.0,
+          59.5
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -10.531,
+          -13.471,
+          59.5
+        ],
+        "world_max": [
+          14.98,
+          13.471,
+          150.65
+        ],
+        "tag": "dorsal_comms"
+      },
+      {
+        "node_id": "ventral_fusion_reactor",
+        "mesh_id": "orb3_fusion_reactor_bulb_64m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fusion_reactor_bulb_64m.SM_orb3_fusion_reactor_bulb_64m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "ventral_keel",
+        "pos": [
+          0.0,
+          0.0,
+          -59.5
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -21.5,
+          -21.5,
+          -123.5
+        ],
+        "world_max": [
+          21.5,
+          21.5,
+          -59.5
+        ],
+        "tag": "ventral_reactor"
+      },
+      {
+        "node_id": "spoke_starboard",
+        "mesh_id": "orb3_radial_spoke_truss_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_radial_spoke_truss_140m.SM_orb3_radial_spoke_truss_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "starboard_arm",
+        "pos": [
+          51.5,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.015,
+        "world_min": [
+          51.5,
+          -9.949,
+          -7.308
+        ],
+        "world_max": [
+          193.6,
+          9.949,
+          7.308
+        ],
+        "tag": "radial_spoke"
+      },
+      {
+        "node_id": "spoke_fore",
+        "mesh_id": "orb3_radial_spoke_truss_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_radial_spoke_truss_140m.SM_orb3_radial_spoke_truss_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "spine_fore",
+        "pos": [
+          0.0,
+          51.5,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.015,
+        "world_min": [
+          -9.949,
+          51.5,
+          -7.308
+        ],
+        "world_max": [
+          9.949,
+          193.6,
+          7.308
+        ],
+        "tag": "radial_spoke"
+      },
+      {
+        "node_id": "spoke_port",
+        "mesh_id": "orb3_radial_spoke_truss_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_radial_spoke_truss_140m.SM_orb3_radial_spoke_truss_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "port_arm",
+        "pos": [
+          -51.5,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.015,
+        "world_min": [
+          -193.6,
+          -9.949,
+          -7.308
+        ],
+        "world_max": [
+          -51.5,
+          9.949,
+          7.308
+        ],
+        "tag": "radial_spoke"
+      },
+      {
+        "node_id": "spoke_aft",
+        "mesh_id": "orb3_radial_spoke_truss_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_radial_spoke_truss_140m.SM_orb3_radial_spoke_truss_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "spine_aft",
+        "pos": [
+          0.0,
+          -51.5,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.015,
+        "world_min": [
+          -9.949,
+          -193.6,
+          -7.308
+        ],
+        "world_max": [
+          9.949,
+          -51.5,
+          7.308
+        ],
+        "tag": "radial_spoke"
+      },
+      {
+        "node_id": "hab_ring_arc_0",
+        "mesh_id": "orb3_habitat_ring_arc_90deg",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_habitat_ring_arc_90deg.SM_orb3_habitat_ring_arc_90deg",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_starboard",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -0.731,
+          -11.0,
+          -12.45
+        ],
+        "world_max": [
+          220.949,
+          220.949,
+          16.0
+        ],
+        "tag": "habitat_ring"
+      },
+      {
+        "node_id": "ring_rim_blister_0",
+        "mesh_id": "orb3_fuel_depot_pod_48m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_0",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          154.149,
+          154.149,
+          -2.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.78,
+        "world_min": [
+          134.459,
+          134.459,
+          -10.05
+        ],
+        "world_max": [
+          179.093,
+          179.093,
+          6.05
+        ],
+        "tag": "ring_rim_blister"
+      },
+      {
+        "node_id": "hab_ring_arc_1",
+        "mesh_id": "orb3_habitat_ring_arc_90deg",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_habitat_ring_arc_90deg.SM_orb3_habitat_ring_arc_90deg",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_fore",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -220.949,
+          -0.731,
+          -12.45
+        ],
+        "world_max": [
+          11.0,
+          220.949,
+          16.0
+        ],
+        "tag": "habitat_ring"
+      },
+      {
+        "node_id": "ring_rim_blister_1",
+        "mesh_id": "orb3_fuel_depot_pod_48m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_1",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          -154.149,
+          154.149,
+          -2.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.78,
+        "world_min": [
+          -179.093,
+          134.459,
+          -10.05
+        ],
+        "world_max": [
+          -134.459,
+          179.093,
+          6.05
+        ],
+        "tag": "ring_rim_blister"
+      },
+      {
+        "node_id": "hab_ring_arc_2",
+        "mesh_id": "orb3_habitat_ring_arc_90deg",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_habitat_ring_arc_90deg.SM_orb3_habitat_ring_arc_90deg",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_port",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -220.949,
+          -220.949,
+          -12.45
+        ],
+        "world_max": [
+          0.731,
+          11.0,
+          16.0
+        ],
+        "tag": "habitat_ring"
+      },
+      {
+        "node_id": "ring_rim_blister_2",
+        "mesh_id": "orb3_fuel_depot_pod_48m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_2",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          -154.149,
+          -154.149,
+          -2.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.78,
+        "world_min": [
+          -179.093,
+          -179.093,
+          -10.05
+        ],
+        "world_max": [
+          -134.459,
+          -134.459,
+          6.05
+        ],
+        "tag": "ring_rim_blister"
+      },
+      {
+        "node_id": "hab_ring_arc_3",
+        "mesh_id": "orb3_habitat_ring_arc_90deg",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_habitat_ring_arc_90deg.SM_orb3_habitat_ring_arc_90deg",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_aft",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -11.0,
+          -220.949,
+          -12.45
+        ],
+        "world_max": [
+          220.949,
+          0.731,
+          16.0
+        ],
+        "tag": "habitat_ring"
+      },
+      {
+        "node_id": "ring_rim_blister_3",
+        "mesh_id": "orb3_fuel_depot_pod_48m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_3",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          154.149,
+          -154.149,
+          -2.0
+        ],
+        "rot_deg": [
+          405.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.78,
+        "world_min": [
+          134.459,
+          -179.093,
+          -10.05
+        ],
+        "world_max": [
+          179.093,
+          -134.459,
+          6.05
+        ],
+        "tag": "ring_rim_blister"
+      },
+      {
+        "node_id": "thermal_wing_0",
+        "mesh_id": "orb3_solar_thermal_wing_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_solar_thermal_wing_140m.SM_orb3_solar_thermal_wing_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "radiator_wing",
+        "pos": [
+          15.556,
+          15.556,
+          46.0
+        ],
+        "rot_deg": [
+          45.0,
+          -7.0,
+          0.0
+        ],
+        "scale": 1.16,
+        "world_min": [
+          -2.439,
+          0.001,
+          39.014
+        ],
+        "world_max": [
+          146.002,
+          148.442,
+          72.936
+        ],
+        "tag": "solar_thermal_wing"
+      },
+      {
+        "node_id": "thermal_wing_1",
+        "mesh_id": "orb3_solar_thermal_wing_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_solar_thermal_wing_140m.SM_orb3_solar_thermal_wing_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "radiator_wing",
+        "pos": [
+          -15.556,
+          15.556,
+          -42.0
+        ],
+        "rot_deg": [
+          135.0,
+          7.0,
+          0.0
+        ],
+        "scale": 1.16,
+        "world_min": [
+          -148.442,
+          -2.439,
+          -68.936
+        ],
+        "world_max": [
+          -0.001,
+          146.002,
+          -35.014
+        ],
+        "tag": "solar_thermal_wing"
+      },
+      {
+        "node_id": "thermal_wing_2",
+        "mesh_id": "orb3_solar_thermal_wing_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_solar_thermal_wing_140m.SM_orb3_solar_thermal_wing_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "radiator_wing",
+        "pos": [
+          -15.556,
+          -15.556,
+          46.0
+        ],
+        "rot_deg": [
+          225.0,
+          -7.0,
+          0.0
+        ],
+        "scale": 1.16,
+        "world_min": [
+          -146.002,
+          -148.442,
+          39.014
+        ],
+        "world_max": [
+          2.439,
+          -0.001,
+          72.936
+        ],
+        "tag": "solar_thermal_wing"
+      },
+      {
+        "node_id": "thermal_wing_3",
+        "mesh_id": "orb3_solar_thermal_wing_140m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_solar_thermal_wing_140m.SM_orb3_solar_thermal_wing_140m",
+        "layer": "exterior_structural",
+        "parent_node_id": "core_hub",
+        "attached_socket": "radiator_wing",
+        "pos": [
+          15.556,
+          -15.556,
+          -42.0
+        ],
+        "rot_deg": [
+          315.0,
+          7.0,
+          0.0
+        ],
+        "scale": 1.16,
+        "world_min": [
+          0.001,
+          -146.002,
+          -68.936
+        ],
+        "world_max": [
+          148.442,
+          2.439,
+          -35.014
+        ],
+        "tag": "solar_thermal_wing"
+      },
+      {
+        "node_id": "fore_drydock_neck",
+        "mesh_id": "orb3_fuel_depot_pod_48m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_fuel_depot_pod_48m.SM_orb3_fuel_depot_pod_48m",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_fore",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          0.0,
+          214.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -10.8,
+          189.1,
+          -10.32
+        ],
+        "world_max": [
+          20.325,
+          238.9,
+          10.32
+        ],
+        "tag": "propellant_neck"
+      },
+      {
+        "node_id": "drydock_flood_mast_e",
+        "mesh_id": "mc3_deck_gantry_flood_mast",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_deck_gantry_flood_mast.SM_mc3_deck_gantry_flood_mast",
+        "layer": "exterior_structural",
+        "parent_node_id": "fore_drydock_neck",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          14.0,
+          228.0,
+          8.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          12.045,
+          224.759,
+          8.0
+        ],
+        "world_max": [
+          15.955,
+          229.231,
+          23.785
+        ],
+        "tag": "drydock_flood_mast"
+      },
+      {
+        "node_id": "drydock_flood_mast_w",
+        "mesh_id": "mc3_deck_gantry_flood_mast",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_deck_gantry_flood_mast.SM_mc3_deck_gantry_flood_mast",
+        "layer": "exterior_structural",
+        "parent_node_id": "fore_drydock_neck",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          -14.0,
+          228.0,
+          8.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -15.955,
+          226.769,
+          8.0
+        ],
+        "world_max": [
+          -12.045,
+          231.241,
+          23.785
+        ],
+        "tag": "drydock_flood_mast"
+      },
+      {
+        "node_id": "fore_capital_drydock",
+        "mesh_id": "orb3_capital_drydock_cradle_110m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_capital_drydock_cradle_110m.SM_orb3_capital_drydock_cradle_110m",
+        "layer": "exterior_structural",
+        "parent_node_id": "fore_drydock_neck",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          0.0,
+          296.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.12,
+        "world_min": [
+          -28.998,
+          233.336,
+          -20.832
+        ],
+        "world_max": [
+          28.998,
+          361.52,
+          22.176
+        ],
+        "tag": "capital_drydock_DRYDOCK BAY 01"
+      },
+      {
+        "node_id": "dock_arm_aft",
+        "mesh_id": "orb3_cantilever_docking_arm_80m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_cantilever_docking_arm_80m.SM_orb3_cantilever_docking_arm_80m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_2",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          0.0,
+          -218.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.25,
+        "world_min": [
+          -21.48,
+          -319.425,
+          -9.575
+        ],
+        "world_max": [
+          21.48,
+          -218.0,
+          9.0
+        ],
+        "tag": "docking_arm_PAD 01 SOUTH"
+      },
+      {
+        "node_id": "dock_arm_aft_laser_guide",
+        "mesh_id": "mc3_laser_approach_emitter",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter.SM_mc3_laser_approach_emitter",
+        "layer": "pad_equipment",
+        "parent_node_id": "dock_arm_aft",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          -18.125,
+          -245.5,
+          -4.5
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.62,
+        "world_min": [
+          -18.899,
+          -246.397,
+          -4.5
+        ],
+        "world_max": [
+          -17.351,
+          -190.06,
+          -1.229
+        ],
+        "tag": "laser_approach_array"
+      },
+      {
+        "node_id": "dock_arm_starboard",
+        "mesh_id": "orb3_cantilever_docking_arm_80m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_cantilever_docking_arm_80m.SM_orb3_cantilever_docking_arm_80m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_0",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          218.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          -90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.28,
+        "world_min": [
+          218.0,
+          -21.996,
+          -9.805
+        ],
+        "world_max": [
+          321.859,
+          21.996,
+          9.216
+        ],
+        "tag": "docking_arm_PAD 02 EAST"
+      },
+      {
+        "node_id": "dock_arm_starboard_laser_guide",
+        "mesh_id": "mc3_laser_approach_emitter",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter.SM_mc3_laser_approach_emitter",
+        "layer": "pad_equipment",
+        "parent_node_id": "dock_arm_starboard",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          246.16,
+          -18.56,
+          -4.5
+        ],
+        "rot_deg": [
+          -90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.62,
+        "world_min": [
+          190.72,
+          -19.334,
+          -4.5
+        ],
+        "world_max": [
+          247.057,
+          -17.786,
+          -1.229
+        ],
+        "tag": "laser_approach_array"
+      },
+      {
+        "node_id": "dock_arm_port",
+        "mesh_id": "orb3_cantilever_docking_arm_80m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_cantilever_docking_arm_80m.SM_orb3_cantilever_docking_arm_80m",
+        "layer": "exterior_structural",
+        "parent_node_id": "hab_ring_arc_2",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          -218.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.28,
+        "world_min": [
+          -321.859,
+          -21.996,
+          -9.805
+        ],
+        "world_max": [
+          -218.0,
+          21.996,
+          9.216
+        ],
+        "tag": "docking_arm_PAD 03 WEST"
+      },
+      {
+        "node_id": "dock_arm_port_laser_guide",
+        "mesh_id": "mc3_laser_approach_emitter",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_laser_approach_emitter.SM_mc3_laser_approach_emitter",
+        "layer": "pad_equipment",
+        "parent_node_id": "dock_arm_port",
+        "attached_socket": "hangar_bay",
+        "pos": [
+          -246.16,
+          18.56,
+          -4.5
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.62,
+        "world_min": [
+          -247.057,
+          17.786,
+          -4.5
+        ],
+        "world_max": [
+          -190.72,
+          19.334,
+          -1.229
+        ],
+        "tag": "laser_approach_array"
+      },
+      {
+        "node_id": "spoke_aux_e",
+        "mesh_id": "mc3_fuel_coolant_farm_16m",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_starboard",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          122.0,
+          0.0,
+          5.2
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.82,
+        "world_min": [
+          115.415,
+          -6.568,
+          5.2
+        ],
+        "world_max": [
+          128.585,
+          6.568,
+          15.934
+        ],
+        "tag": "coolant_farm"
+      },
+      {
+        "node_id": "spoke_aux_w",
+        "mesh_id": "mc3_fuel_coolant_farm_16m",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_port",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          -122.0,
+          0.0,
+          5.2
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.82,
+        "world_min": [
+          -128.585,
+          -6.568,
+          5.2
+        ],
+        "world_max": [
+          -115.415,
+          6.568,
+          15.934
+        ],
+        "tag": "coolant_farm"
+      },
+      {
+        "node_id": "spoke_aux_n",
+        "mesh_id": "mc3_fuel_coolant_farm_16m",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_fore",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          0.0,
+          122.0,
+          5.2
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.82,
+        "world_min": [
+          -6.568,
+          115.415,
+          5.2
+        ],
+        "world_max": [
+          6.568,
+          128.585,
+          15.934
+        ],
+        "tag": "coolant_farm"
+      },
+      {
+        "node_id": "spoke_aux_s",
+        "mesh_id": "mc3_fuel_coolant_farm_16m",
+        "kit": "military_v3",
+        "static_mesh": "/Game/Art/Modular/military_v3/SM_mc3_fuel_coolant_farm_16m.SM_mc3_fuel_coolant_farm_16m",
+        "layer": "exterior_structural",
+        "parent_node_id": "spoke_aft",
+        "attached_socket": "industrial_pod",
+        "pos": [
+          0.0,
+          -122.0,
+          5.2
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.82,
+        "world_min": [
+          -6.568,
+          -128.585,
+          5.2
+        ],
+        "world_max": [
+          6.568,
+          -115.415,
+          15.934
+        ],
+        "tag": "coolant_farm"
+      },
+      {
+        "node_id": "int_concourse_main",
+        "mesh_id": "orb3_galleria_concourse_interior_36m",
+        "kit": "orbital_v3",
+        "static_mesh": "/Game/Art/Modular/orbital_v3/SM_orb3_galleria_concourse_interior_36m.SM_orb3_galleria_concourse_interior_36m",
+        "layer": "interior_room",
+        "parent_node_id": "core_hub",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -18.825,
+          -11.825,
+          -0.7
+        ],
+        "world_max": [
+          18.825,
+          11.671,
+          14.55
+        ],
+        "tag": "concourse"
+      },
+      {
+        "node_id": "int_corr_north",
+        "mesh_id": "oim_corridor_straight_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          15.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -4.08,
+          11.0,
+          -0.28
+        ],
+        "world_max": [
+          4.08,
+          19.0,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_hangar_airlock",
+        "mesh_id": "oim_hangar_access_airlock_12m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_hangar_access_airlock_12m.SM_oim_hangar_access_airlock_12m",
+        "layer": "interior_room",
+        "parent_node_id": "int_corr_north",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          23.1,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -6.0,
+          18.94,
+          -0.28
+        ],
+        "world_max": [
+          6.0,
+          27.18,
+          4.0
+        ],
+        "tag": "hangar_airlock"
+      },
+      {
+        "node_id": "int_corr_south",
+        "mesh_id": "oim_corridor_straight_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          -15.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -4.08,
+          -19.0,
+          -0.28
+        ],
+        "world_max": [
+          4.08,
+          -11.0,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_control_room",
+        "mesh_id": "cdi3_interior_starport_observation_lounge_24m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_starport_observation_lounge_24m.SM_cdi3_interior_starport_observation_lounge_24m",
+        "layer": "interior_room",
+        "parent_node_id": "int_corr_south",
+        "attached_socket": "concourse_node",
+        "pos": [
+          0.0,
+          -30.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -12.436,
+          -41.047,
+          -4.0
+        ],
+        "world_max": [
+          12.436,
+          -18.84,
+          12.057
+        ],
+        "tag": "control_room"
+      },
+      {
+        "node_id": "int_junc_east",
+        "mesh_id": "oim_corridor_t_junction_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_t_junction_8m.SM_oim_corridor_t_junction_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          22.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          18.0,
+          -4.08,
+          -0.28
+        ],
+        "world_max": [
+          26.08,
+          4.08,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_east_social",
+        "mesh_id": "cdi_interior_city_cantina_bar_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_city_cantina_bar_16m.SM_cdi_interior_city_cantina_bar_16m",
+        "layer": "interior_room",
+        "parent_node_id": "int_junc_east",
+        "attached_socket": "concourse_node",
+        "pos": [
+          34.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          25.219,
+          -10.02,
+          -4.0
+        ],
+        "world_max": [
+          42.436,
+          8.436,
+          9.1
+        ],
+        "tag": "cantina_promenade"
+      },
+      {
+        "node_id": "int_corr_east_n",
+        "mesh_id": "oim_corridor_straight_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_east_social",
+        "attached_socket": "concourse_node",
+        "pos": [
+          34.0,
+          13.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          29.92,
+          9.0,
+          -0.28
+        ],
+        "world_max": [
+          38.08,
+          17.0,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_east_annex",
+        "mesh_id": "cdi2_interior_covered_market_bazaar_24m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_covered_market_bazaar_24m.SM_cdi2_interior_covered_market_bazaar_24m",
+        "layer": "interior_room",
+        "parent_node_id": "int_corr_east_n",
+        "attached_socket": "concourse_node",
+        "pos": [
+          34.0,
+          27.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          21.564,
+          16.455,
+          -4.0
+        ],
+        "world_max": [
+          46.436,
+          37.436,
+          10.86
+        ],
+        "tag": "trade_bazaar"
+      },
+      {
+        "node_id": "int_junc_west",
+        "mesh_id": "oim_corridor_t_junction_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_t_junction_8m.SM_oim_corridor_t_junction_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -22.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -26.08,
+          -4.08,
+          -0.28
+        ],
+        "world_max": [
+          -18.0,
+          4.08,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_west_service",
+        "mesh_id": "cdi_interior_tech_market_shop_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_tech_market_shop_16m.SM_cdi_interior_tech_market_shop_16m",
+        "layer": "interior_room",
+        "parent_node_id": "int_junc_west",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -34.0,
+          0.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -42.436,
+          -8.92,
+          -4.0
+        ],
+        "world_max": [
+          -25.564,
+          7.436,
+          5.2
+        ],
+        "tag": "tech_shop"
+      },
+      {
+        "node_id": "int_corr_west_n",
+        "mesh_id": "oim_corridor_straight_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -34.0,
+          12.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -38.08,
+          8.0,
+          -0.28
+        ],
+        "world_max": [
+          -29.92,
+          16.0,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_crew_bunks",
+        "mesh_id": "cdi3_interior_walkin_apartment_block_18m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_walkin_apartment_block_18m.SM_cdi3_interior_walkin_apartment_block_18m",
+        "layer": "interior_room",
+        "parent_node_id": "int_corr_west_n",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -34.0,
+          25.0,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -43.407,
+          14.925,
+          -4.0
+        ],
+        "world_max": [
+          -24.593,
+          33.407,
+          10.752
+        ],
+        "tag": "crew_bunks"
+      },
+      {
+        "node_id": "int_corr_west_s",
+        "mesh_id": "oim_corridor_straight_8m",
+        "kit": "outpost_interior_military_kit",
+        "static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_corridor_straight_8m.SM_oim_corridor_straight_8m",
+        "layer": "interior_corridor",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -34.0,
+          -12.0,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -38.08,
+          -16.0,
+          -0.28
+        ],
+        "world_max": [
+          -29.92,
+          -8.0,
+          4.0
+        ],
+        "tag": "corridor"
+      },
+      {
+        "node_id": "int_west_extra",
+        "mesh_id": "cdi_interior_medbay_clinic_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_medbay_clinic_16m.SM_cdi_interior_medbay_clinic_16m",
+        "layer": "interior_room",
+        "parent_node_id": "int_corr_west_s",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -34.0,
+          -25.0,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -42.436,
+          -33.436,
+          -4.0
+        ],
+        "world_max": [
+          -25.564,
+          -15.02,
+          5.2
+        ],
+        "tag": "medbay_clinic"
+      },
+      {
+        "node_id": "int_prop_000_mkhs_curved_velvet_lounge_sofa_4m",
+        "mesh_id": "mkhs_curved_velvet_lounge_sofa_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          15.4,
+          8.4,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          13.585,
+          6.496,
+          0.0
+        ],
+        "world_max": [
+          17.304,
+          10.215,
+          0.799
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_001_mkhs_marble_brass_coffee_table_2m",
+        "mesh_id": "mkhs_marble_brass_coffee_table_2m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_marble_brass_coffee_table_2m.SM_mkhs_marble_brass_coffee_table_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -15.4,
+          8.4,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -16.517,
+          7.283,
+          0.0
+        ],
+        "world_max": [
+          -14.283,
+          9.517,
+          0.844
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_002_mkhs_concierge_reception_desk_4m",
+        "mesh_id": "mkhs_concierge_reception_desk_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_concierge_reception_desk_4m.SM_mkhs_concierge_reception_desk_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          15.4,
+          -8.4,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          13.447,
+          -10.353,
+          0.0
+        ],
+        "world_max": [
+          16.968,
+          -6.832,
+          1.425
+        ],
+        "tag": "concourse_concierge"
+      },
+      {
+        "node_id": "int_prop_003_mkhs_upscale_cocktail_bar_4m",
+        "mesh_id": "mkhs_upscale_cocktail_bar_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -15.4,
+          -8.4,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -17.257,
+          -10.445,
+          0.0
+        ],
+        "world_max": [
+          -13.355,
+          -6.543,
+          2.197
+        ],
+        "tag": "cantina_bar"
+      },
+      {
+        "node_id": "int_prop_004_mkhs_brass_wayfinding_monolith_3m",
+        "mesh_id": "mkhs_brass_wayfinding_monolith_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_brass_wayfinding_monolith_3m.SM_mkhs_brass_wayfinding_monolith_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          8.64,
+          4.84,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          7.954,
+          4.175,
+          0.0
+        ],
+        "world_max": [
+          9.305,
+          5.526,
+          3.24
+        ],
+        "tag": "wayfinding"
+      },
+      {
+        "node_id": "int_prop_005_mkhs_botanical_glass_terrarium_3m",
+        "mesh_id": "mkhs_botanical_glass_terrarium_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_botanical_glass_terrarium_3m.SM_mkhs_botanical_glass_terrarium_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -8.64,
+          4.84,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -10.09,
+          3.39,
+          0.0
+        ],
+        "world_max": [
+          -7.19,
+          6.29,
+          2.728
+        ],
+        "tag": "atrium_flora"
+      },
+      {
+        "node_id": "int_prop_006_mktr_ticket_holo_kiosk_2m",
+        "mesh_id": "mktr_ticket_holo_kiosk_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          8.64,
+          -4.84,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          7.7,
+          -5.78,
+          0.0
+        ],
+        "world_max": [
+          9.559,
+          -3.921,
+          2.308
+        ],
+        "tag": "transit_kiosk"
+      },
+      {
+        "node_id": "int_prop_007_mktr_luggage_security_scanner_3m",
+        "mesh_id": "mktr_luggage_security_scanner_3m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_luggage_security_scanner_3m.SM_mktr_luggage_security_scanner_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -8.64,
+          -4.84,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -10.153,
+          -6.728,
+          0.0
+        ],
+        "world_max": [
+          -6.752,
+          -3.327,
+          2.01
+        ],
+        "tag": "customs_scanner"
+      },
+      {
+        "node_id": "int_prop_008_mktr_emergency_comm_pillar_2m",
+        "mesh_id": "mktr_emergency_comm_pillar_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_emergency_comm_pillar_2m.SM_mktr_emergency_comm_pillar_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          13.68,
+          6.048,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          13.24,
+          5.718,
+          0.0
+        ],
+        "world_max": [
+          14.12,
+          6.378,
+          2.565
+        ],
+        "tag": "comm_pillar"
+      },
+      {
+        "node_id": "int_prop_009_mktr_transit_route_map_wall_4m",
+        "mesh_id": "mktr_transit_route_map_wall_4m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_transit_route_map_wall_4m.SM_mktr_transit_route_map_wall_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -13.68,
+          6.048,
+          0.0
+        ],
+        "rot_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -15.388,
+          5.81,
+          0.0
+        ],
+        "world_max": [
+          -11.972,
+          6.388,
+          2.312
+        ],
+        "tag": "transit_map"
+      },
+      {
+        "node_id": "int_prop_010_mkl_medbay_scanner_bed",
+        "mesh_id": "mkl_medbay_scanner_bed",
+        "kit": "micro_kit_living_civic",
+        "static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_medbay_scanner_bed.SM_mkl_medbay_scanner_bed",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          13.68,
+          -6.048,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          12.353,
+          -6.84,
+          0.0
+        ],
+        "world_max": [
+          14.919,
+          -5.202,
+          2.094
+        ],
+        "tag": "medbay_prop"
+      },
+      {
+        "node_id": "int_prop_011_mkl_sleep_bunk_pod_4m",
+        "mesh_id": "mkl_sleep_bunk_pod_4m",
+        "kit": "micro_kit_living_civic",
+        "static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_sleep_bunk_pod_4m.SM_mkl_sleep_bunk_pod_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -13.68,
+          -6.048,
+          0.0
+        ],
+        "rot_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -15.38,
+          -6.772,
+          0.0
+        ],
+        "world_max": [
+          -11.98,
+          -5.504,
+          2.278
+        ],
+        "tag": "bunk_prop"
+      },
+      {
+        "node_id": "int_prop_012_mkh_eva_suit_locker_bay",
+        "mesh_id": "mkh_eva_suit_locker_bay",
+        "kit": "micro_kit_hangar_armory",
+        "static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_eva_suit_locker_bay.SM_mkh_eva_suit_locker_bay",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          11.704,
+          7.92,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          11.149,
+          6.66,
+          0.0
+        ],
+        "world_max": [
+          12.254,
+          9.18,
+          2.54
+        ],
+        "tag": "airlock_eva"
+      },
+      {
+        "node_id": "int_prop_013_mk_int_tactical_console",
+        "mesh_id": "mk_int_tactical_console",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_tactical_console.SM_mk_int_tactical_console",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          11.704,
+          -7.92,
+          0.0
+        ],
+        "rot_deg": [
+          270.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          11.224,
+          -9.03,
+          0.0
+        ],
+        "world_max": [
+          12.255,
+          -6.81,
+          1.494
+        ],
+        "tag": "ops_console"
+      },
+      {
+        "node_id": "int_prop_014_mk_int_ergo_chair",
+        "mesh_id": "mk_int_ergo_chair",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -11.704,
+          7.92,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -12.064,
+          7.556,
+          0.0
+        ],
+        "world_max": [
+          -11.399,
+          8.284,
+          1.236
+        ],
+        "tag": "ops_chair"
+      },
+      {
+        "node_id": "int_prop_015_mk_int_holo_pedestal",
+        "mesh_id": "mk_int_holo_pedestal",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_holo_pedestal.SM_mk_int_holo_pedestal",
+        "layer": "interior_prop",
+        "parent_node_id": "int_concourse_main",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -11.704,
+          -7.92,
+          0.0
+        ],
+        "rot_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -12.674,
+          -8.89,
+          0.0
+        ],
+        "world_max": [
+          -10.734,
+          -6.95,
+          1.146
+        ],
+        "tag": "ops_holo"
+      },
+      {
+        "node_id": "int_prop_016_mkhs_curved_velvet_lounge_sofa_4m",
+        "mesh_id": "mkhs_curved_velvet_lounge_sofa_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_hangar_airlock",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -4.08,
+          25.888,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -5.895,
+          24.073,
+          0.0
+        ],
+        "world_max": [
+          -2.176,
+          27.792,
+          0.799
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_017_mkhs_marble_brass_coffee_table_2m",
+        "mesh_id": "mkhs_marble_brass_coffee_table_2m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_marble_brass_coffee_table_2m.SM_mkhs_marble_brass_coffee_table_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_hangar_airlock",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -4.08,
+          20.312,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -5.197,
+          19.195,
+          0.0
+        ],
+        "world_max": [
+          -2.963,
+          21.429,
+          0.844
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_018_mkhs_concierge_reception_desk_4m",
+        "mesh_id": "mkhs_concierge_reception_desk_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_concierge_reception_desk_4m.SM_mkhs_concierge_reception_desk_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_control_room",
+        "attached_socket": "concourse_node",
+        "pos": [
+          9.4,
+          -21.6,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          7.832,
+          -23.553,
+          0.0
+        ],
+        "world_max": [
+          11.353,
+          -20.032,
+          1.425
+        ],
+        "tag": "concourse_concierge"
+      },
+      {
+        "node_id": "int_prop_019_mkhs_upscale_cocktail_bar_4m",
+        "mesh_id": "mkhs_upscale_cocktail_bar_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_control_room",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -9.4,
+          -21.6,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -11.445,
+          -23.645,
+          0.0
+        ],
+        "world_max": [
+          -7.543,
+          -19.743,
+          2.197
+        ],
+        "tag": "cantina_bar"
+      },
+      {
+        "node_id": "int_prop_020_mkhs_brass_wayfinding_monolith_3m",
+        "mesh_id": "mkhs_brass_wayfinding_monolith_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_brass_wayfinding_monolith_3m.SM_mkhs_brass_wayfinding_monolith_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_control_room",
+        "attached_socket": "concourse_node",
+        "pos": [
+          9.4,
+          -38.4,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          8.735,
+          -39.065,
+          0.0
+        ],
+        "world_max": [
+          10.086,
+          -37.714,
+          3.24
+        ],
+        "tag": "wayfinding"
+      },
+      {
+        "node_id": "int_prop_021_mkhs_botanical_glass_terrarium_3m",
+        "mesh_id": "mkhs_botanical_glass_terrarium_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_botanical_glass_terrarium_3m.SM_mkhs_botanical_glass_terrarium_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_control_room",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -9.4,
+          -38.4,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -10.85,
+          -39.85,
+          0.0
+        ],
+        "world_max": [
+          -7.95,
+          -36.95,
+          2.728
+        ],
+        "tag": "atrium_flora"
+      },
+      {
+        "node_id": "int_prop_022_mktr_ticket_holo_kiosk_2m",
+        "mesh_id": "mktr_ticket_holo_kiosk_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_social",
+        "attached_socket": "concourse_node",
+        "pos": [
+          39.4,
+          6.4,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          38.481,
+          5.46,
+          0.0
+        ],
+        "world_max": [
+          40.34,
+          7.319,
+          2.308
+        ],
+        "tag": "transit_kiosk"
+      },
+      {
+        "node_id": "int_prop_023_mktr_luggage_security_scanner_3m",
+        "mesh_id": "mktr_luggage_security_scanner_3m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_luggage_security_scanner_3m.SM_mktr_luggage_security_scanner_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_social",
+        "attached_socket": "concourse_node",
+        "pos": [
+          28.6,
+          6.4,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          26.712,
+          4.512,
+          0.0
+        ],
+        "world_max": [
+          30.113,
+          7.913,
+          2.01
+        ],
+        "tag": "customs_scanner"
+      },
+      {
+        "node_id": "int_prop_024_mktr_emergency_comm_pillar_2m",
+        "mesh_id": "mktr_emergency_comm_pillar_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_emergency_comm_pillar_2m.SM_mktr_emergency_comm_pillar_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_social",
+        "attached_socket": "concourse_node",
+        "pos": [
+          39.4,
+          -6.4,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          38.856,
+          -6.944,
+          0.0
+        ],
+        "world_max": [
+          39.944,
+          -5.856,
+          2.565
+        ],
+        "tag": "comm_pillar"
+      },
+      {
+        "node_id": "int_prop_025_mktr_transit_route_map_wall_4m",
+        "mesh_id": "mktr_transit_route_map_wall_4m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_transit_route_map_wall_4m.SM_mktr_transit_route_map_wall_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_social",
+        "attached_socket": "concourse_node",
+        "pos": [
+          28.6,
+          -6.4,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          27.224,
+          -7.849,
+          0.0
+        ],
+        "world_max": [
+          30.049,
+          -5.024,
+          2.312
+        ],
+        "tag": "transit_map"
+      },
+      {
+        "node_id": "int_prop_026_mkl_medbay_scanner_bed",
+        "mesh_id": "mkl_medbay_scanner_bed",
+        "kit": "micro_kit_living_civic",
+        "static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_medbay_scanner_bed.SM_mkl_medbay_scanner_bed",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_annex",
+        "attached_socket": "concourse_node",
+        "pos": [
+          43.4,
+          34.4,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          41.964,
+          32.926,
+          0.0
+        ],
+        "world_max": [
+          44.937,
+          35.898,
+          2.094
+        ],
+        "tag": "medbay_prop"
+      },
+      {
+        "node_id": "int_prop_027_mkl_sleep_bunk_pod_4m",
+        "mesh_id": "mkl_sleep_bunk_pod_4m",
+        "kit": "micro_kit_living_civic",
+        "static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_sleep_bunk_pod_4m.SM_mkl_sleep_bunk_pod_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_annex",
+        "attached_socket": "concourse_node",
+        "pos": [
+          24.6,
+          34.4,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          22.886,
+          32.686,
+          0.0
+        ],
+        "world_max": [
+          26.187,
+          35.987,
+          2.278
+        ],
+        "tag": "bunk_prop"
+      },
+      {
+        "node_id": "int_prop_028_mkh_eva_suit_locker_bay",
+        "mesh_id": "mkh_eva_suit_locker_bay",
+        "kit": "micro_kit_hangar_armory",
+        "static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_eva_suit_locker_bay.SM_mkh_eva_suit_locker_bay",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_annex",
+        "attached_socket": "concourse_node",
+        "pos": [
+          43.4,
+          19.6,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          42.12,
+          18.32,
+          0.0
+        ],
+        "world_max": [
+          44.683,
+          20.883,
+          2.54
+        ],
+        "tag": "airlock_eva"
+      },
+      {
+        "node_id": "int_prop_029_mk_int_tactical_console",
+        "mesh_id": "mk_int_tactical_console",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_tactical_console.SM_mk_int_tactical_console",
+        "layer": "interior_prop",
+        "parent_node_id": "int_east_annex",
+        "attached_socket": "concourse_node",
+        "pos": [
+          24.6,
+          19.6,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          23.425,
+          18.476,
+          0.0
+        ],
+        "world_max": [
+          25.724,
+          20.775,
+          1.494
+        ],
+        "tag": "ops_console"
+      },
+      {
+        "node_id": "int_prop_030_mk_int_ergo_chair",
+        "mesh_id": "mk_int_ergo_chair",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -28.6,
+          5.4,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -29.073,
+          4.888,
+          0.0
+        ],
+        "world_max": [
+          -28.088,
+          5.873,
+          1.236
+        ],
+        "tag": "ops_chair"
+      },
+      {
+        "node_id": "int_prop_031_mk_int_holo_pedestal",
+        "mesh_id": "mk_int_holo_pedestal",
+        "kit": "micro_kit",
+        "static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_holo_pedestal.SM_mk_int_holo_pedestal",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -39.4,
+          5.4,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -40.772,
+          4.028,
+          0.0
+        ],
+        "world_max": [
+          -38.028,
+          6.772,
+          1.146
+        ],
+        "tag": "ops_holo"
+      },
+      {
+        "node_id": "int_prop_032_mkhs_curved_velvet_lounge_sofa_4m",
+        "mesh_id": "mkhs_curved_velvet_lounge_sofa_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -28.6,
+          -5.4,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -30.504,
+          -7.304,
+          0.0
+        ],
+        "world_max": [
+          -26.785,
+          -3.585,
+          0.799
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_033_mkhs_marble_brass_coffee_table_2m",
+        "mesh_id": "mkhs_marble_brass_coffee_table_2m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_marble_brass_coffee_table_2m.SM_mkhs_marble_brass_coffee_table_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_service",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -39.4,
+          -5.4,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -40.517,
+          -6.517,
+          0.0
+        ],
+        "world_max": [
+          -38.283,
+          -4.283,
+          0.844
+        ],
+        "tag": "concourse_lounge"
+      },
+      {
+        "node_id": "int_prop_034_mkhs_concierge_reception_desk_4m",
+        "mesh_id": "mkhs_concierge_reception_desk_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_concierge_reception_desk_4m.SM_mkhs_concierge_reception_desk_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_crew_bunks",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -27.6,
+          31.4,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -29.168,
+          29.447,
+          0.0
+        ],
+        "world_max": [
+          -25.647,
+          32.968,
+          1.425
+        ],
+        "tag": "concourse_concierge"
+      },
+      {
+        "node_id": "int_prop_035_mkhs_upscale_cocktail_bar_4m",
+        "mesh_id": "mkhs_upscale_cocktail_bar_4m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_crew_bunks",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -40.4,
+          31.4,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -42.445,
+          29.355,
+          0.0
+        ],
+        "world_max": [
+          -38.543,
+          33.257,
+          2.197
+        ],
+        "tag": "cantina_bar"
+      },
+      {
+        "node_id": "int_prop_036_mkhs_brass_wayfinding_monolith_3m",
+        "mesh_id": "mkhs_brass_wayfinding_monolith_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_brass_wayfinding_monolith_3m.SM_mkhs_brass_wayfinding_monolith_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_crew_bunks",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -27.6,
+          18.6,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -28.265,
+          17.935,
+          0.0
+        ],
+        "world_max": [
+          -26.914,
+          19.286,
+          3.24
+        ],
+        "tag": "wayfinding"
+      },
+      {
+        "node_id": "int_prop_037_mkhs_botanical_glass_terrarium_3m",
+        "mesh_id": "mkhs_botanical_glass_terrarium_3m",
+        "kit": "micro_kit_high_society",
+        "static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_botanical_glass_terrarium_3m.SM_mkhs_botanical_glass_terrarium_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_crew_bunks",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -40.4,
+          18.6,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -41.85,
+          17.15,
+          0.0
+        ],
+        "world_max": [
+          -38.95,
+          20.05,
+          2.728
+        ],
+        "tag": "atrium_flora"
+      },
+      {
+        "node_id": "int_prop_038_mktr_ticket_holo_kiosk_2m",
+        "mesh_id": "mktr_ticket_holo_kiosk_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_extra",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -28.6,
+          -18.6,
+          0.0
+        ],
+        "rot_deg": [
+          225.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -29.519,
+          -19.54,
+          0.0
+        ],
+        "world_max": [
+          -27.66,
+          -17.681,
+          2.308
+        ],
+        "tag": "transit_kiosk"
+      },
+      {
+        "node_id": "int_prop_039_mktr_luggage_security_scanner_3m",
+        "mesh_id": "mktr_luggage_security_scanner_3m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_luggage_security_scanner_3m.SM_mktr_luggage_security_scanner_3m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_extra",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -39.4,
+          -18.6,
+          0.0
+        ],
+        "rot_deg": [
+          315.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -41.288,
+          -20.488,
+          0.0
+        ],
+        "world_max": [
+          -37.887,
+          -17.087,
+          2.01
+        ],
+        "tag": "customs_scanner"
+      },
+      {
+        "node_id": "int_prop_040_mktr_emergency_comm_pillar_2m",
+        "mesh_id": "mktr_emergency_comm_pillar_2m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_emergency_comm_pillar_2m.SM_mktr_emergency_comm_pillar_2m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_extra",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -28.6,
+          -31.4,
+          0.0
+        ],
+        "rot_deg": [
+          135.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0,
+        "world_min": [
+          -29.144,
+          -31.944,
+          0.0
+        ],
+        "world_max": [
+          -28.056,
+          -30.856,
+          2.565
+        ],
+        "tag": "comm_pillar"
+      },
+      {
+        "node_id": "int_prop_041_mktr_transit_route_map_wall_4m",
+        "mesh_id": "mktr_transit_route_map_wall_4m",
+        "kit": "micro_kit_transit_systems",
+        "static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_transit_route_map_wall_4m.SM_mktr_transit_route_map_wall_4m",
+        "layer": "interior_prop",
+        "parent_node_id": "int_west_extra",
+        "attached_socket": "concourse_node",
+        "pos": [
+          -39.4,
+          -31.4,
+          0.0
+        ],
+        "rot_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "scale": 0.85,
+        "world_min": [
+          -40.776,
+          -32.849,
+          0.0
+        ],
+        "world_max": [
+          -37.951,
+          -30.024,
+          2.312
+        ],
+        "tag": "transit_map"
+      }
+    ]
+  },
+  "interior_graph": {
+    "root_room_id": "int_concourse_main",
+    "min_corridor_width_m": 3.2,
+    "min_door_width_m": 3.2,
+    "min_ceiling_height_m": 4.0,
+    "rooms": [
+      {
+        "room_id": "int_concourse_main",
+        "role": "concourse",
+        "label": "Arden Highport Transit Hub Main Concourse",
+        "mesh_id": "orb3_galleria_concourse_interior_36m",
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "walkable_width_m": 36.0,
+        "walkable_depth_m": 22.0,
+        "ceiling_height_m": 14.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          -18.0,
+          -11.0,
+          18.0,
+          11.0
+        ]
+      },
+      {
+        "room_id": "int_corr_north",
+        "role": "corridor",
+        "label": "North Docking Corridor",
+        "mesh_id": "oim_corridor_straight_8m",
+        "center": [
+          0.0,
+          15.0,
+          0.0
+        ],
+        "walkable_width_m": 4.0,
+        "walkable_depth_m": 8.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 90.0,
+        "walkable_bounds_xy": [
+          -2.0,
+          11.0,
+          2.0,
+          19.0
+        ]
+      },
+      {
+        "room_id": "int_hangar_airlock",
+        "role": "hangar_airlock",
+        "label": "Docking Concourse Airlock",
+        "mesh_id": "oim_hangar_access_airlock_12m",
+        "center": [
+          0.0,
+          23.1,
+          0.0
+        ],
+        "walkable_width_m": 12.0,
+        "walkable_depth_m": 8.2,
+        "ceiling_height_m": 4.2,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          -6.0,
+          19.0,
+          6.0,
+          27.2
+        ]
+      },
+      {
+        "room_id": "int_corr_south",
+        "role": "corridor",
+        "label": "South Ops Corridor",
+        "mesh_id": "oim_corridor_straight_8m",
+        "center": [
+          0.0,
+          -15.0,
+          0.0
+        ],
+        "walkable_width_m": 4.0,
+        "walkable_depth_m": 8.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 90.0,
+        "walkable_bounds_xy": [
+          -2.0,
+          -19.0,
+          2.0,
+          -11.0
+        ]
+      },
+      {
+        "room_id": "int_control_room",
+        "role": "control_room",
+        "label": "Panoramic Observation & Flight Control Lounge",
+        "mesh_id": "cdi3_interior_starport_observation_lounge_24m",
+        "center": [
+          0.0,
+          -30.0,
+          0.0
+        ],
+        "walkable_width_m": 24.0,
+        "walkable_depth_m": 22.0,
+        "ceiling_height_m": 14.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 180.0,
+        "walkable_bounds_xy": [
+          -12.0,
+          -41.0,
+          12.0,
+          -19.0
+        ]
+      },
+      {
+        "room_id": "int_junc_east",
+        "role": "corridor",
+        "label": "East Promenade Junction",
+        "mesh_id": "oim_corridor_t_junction_8m",
+        "center": [
+          22.0,
+          0.0,
+          0.0
+        ],
+        "walkable_width_m": 8.0,
+        "walkable_depth_m": 4.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          18.0,
+          -2.0,
+          26.0,
+          2.0
+        ]
+      },
+      {
+        "room_id": "int_east_social",
+        "role": "cantina_promenade",
+        "label": "Orbital Promenade Cantina",
+        "mesh_id": "cdi_interior_city_cantina_bar_16m",
+        "center": [
+          34.0,
+          0.0,
+          0.0
+        ],
+        "walkable_width_m": 16.0,
+        "walkable_depth_m": 18.0,
+        "ceiling_height_m": 9.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          26.0,
+          -9.0,
+          42.0,
+          9.0
+        ]
+      },
+      {
+        "room_id": "int_corr_east_n",
+        "role": "corridor",
+        "label": "East Annex Corridor",
+        "mesh_id": "oim_corridor_straight_8m",
+        "center": [
+          34.0,
+          13.0,
+          0.0
+        ],
+        "walkable_width_m": 4.0,
+        "walkable_depth_m": 8.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 90.0,
+        "walkable_bounds_xy": [
+          32.0,
+          9.0,
+          36.0,
+          17.0
+        ]
+      },
+      {
+        "room_id": "int_east_annex",
+        "role": "trade_bazaar",
+        "label": "Free-Trade Concourse Bazaar",
+        "mesh_id": "cdi2_interior_covered_market_bazaar_24m",
+        "center": [
+          34.0,
+          27.0,
+          0.0
+        ],
+        "walkable_width_m": 24.0,
+        "walkable_depth_m": 20.0,
+        "ceiling_height_m": 12.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          22.0,
+          17.0,
+          46.0,
+          37.0
+        ]
+      },
+      {
+        "room_id": "int_junc_west",
+        "role": "corridor",
+        "label": "West Services Junction",
+        "mesh_id": "oim_corridor_t_junction_8m",
+        "center": [
+          -22.0,
+          0.0,
+          0.0
+        ],
+        "walkable_width_m": 8.0,
+        "walkable_depth_m": 4.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 180.0,
+        "walkable_bounds_xy": [
+          -26.0,
+          -2.0,
+          -18.0,
+          2.0
+        ]
+      },
+      {
+        "room_id": "int_west_service",
+        "role": "tech_shop",
+        "label": "Avionics & Outfitter Market",
+        "mesh_id": "cdi_interior_tech_market_shop_16m",
+        "center": [
+          -34.0,
+          0.0,
+          0.0
+        ],
+        "walkable_width_m": 16.0,
+        "walkable_depth_m": 16.0,
+        "ceiling_height_m": 8.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          -42.0,
+          -8.0,
+          -26.0,
+          8.0
+        ]
+      },
+      {
+        "room_id": "int_corr_west_n",
+        "role": "corridor",
+        "label": "Crew Quarters Corridor",
+        "mesh_id": "oim_corridor_straight_8m",
+        "center": [
+          -34.0,
+          12.0,
+          0.0
+        ],
+        "walkable_width_m": 4.0,
+        "walkable_depth_m": 8.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 90.0,
+        "walkable_bounds_xy": [
+          -36.0,
+          8.0,
+          -32.0,
+          16.0
+        ]
+      },
+      {
+        "room_id": "int_crew_bunks",
+        "role": "crew_bunks",
+        "label": "Transit Hab Quarters & Medbay",
+        "mesh_id": "cdi3_interior_walkin_apartment_block_18m",
+        "center": [
+          -34.0,
+          25.0,
+          0.0
+        ],
+        "walkable_width_m": 18.0,
+        "walkable_depth_m": 18.0,
+        "ceiling_height_m": 10.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 0.0,
+        "walkable_bounds_xy": [
+          -43.0,
+          16.0,
+          -25.0,
+          34.0
+        ]
+      },
+      {
+        "room_id": "int_corr_west_s",
+        "role": "corridor",
+        "label": "West Med/Tech Corridor",
+        "mesh_id": "oim_corridor_straight_8m",
+        "center": [
+          -34.0,
+          -12.0,
+          0.0
+        ],
+        "walkable_width_m": 4.0,
+        "walkable_depth_m": 8.0,
+        "ceiling_height_m": 4.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 90.0,
+        "walkable_bounds_xy": [
+          -36.0,
+          -16.0,
+          -32.0,
+          -8.0
+        ]
+      },
+      {
+        "room_id": "int_west_extra",
+        "role": "medbay_clinic",
+        "label": "Station Medbay Clinic",
+        "mesh_id": "cdi_interior_medbay_clinic_16m",
+        "center": [
+          -34.0,
+          -25.0,
+          0.0
+        ],
+        "walkable_width_m": 16.0,
+        "walkable_depth_m": 18.0,
+        "ceiling_height_m": 8.0,
+        "floor_z_m": 0.0,
+        "yaw_deg": 180.0,
+        "walkable_bounds_xy": [
+          -42.0,
+          -34.0,
+          -26.0,
+          -16.0
+        ]
+      }
+    ],
+    "doors": [
+      {
+        "from_room": "int_concourse_main",
+        "to_room": "int_corr_north",
+        "center": [
+          0.0,
+          11.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.6,
+        "height_m": 3.4
+      },
+      {
+        "from_room": "int_corr_north",
+        "to_room": "int_hangar_airlock",
+        "center": [
+          0.0,
+          19.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.4,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_concourse_main",
+        "to_room": "int_corr_south",
+        "center": [
+          0.0,
+          -11.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.6,
+        "height_m": 3.4
+      },
+      {
+        "from_room": "int_corr_south",
+        "to_room": "int_control_room",
+        "center": [
+          0.0,
+          -19.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.4,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_concourse_main",
+        "to_room": "int_junc_east",
+        "center": [
+          18.0,
+          0.0,
+          0.0
+        ],
+        "axis": "X",
+        "width_m": 3.6,
+        "height_m": 3.4
+      },
+      {
+        "from_room": "int_junc_east",
+        "to_room": "int_east_social",
+        "center": [
+          26.0,
+          0.0,
+          0.0
+        ],
+        "axis": "X",
+        "width_m": 3.4,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_east_social",
+        "to_room": "int_corr_east_n",
+        "center": [
+          34.0,
+          9.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_corr_east_n",
+        "to_room": "int_east_annex",
+        "center": [
+          34.0,
+          17.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_concourse_main",
+        "to_room": "int_junc_west",
+        "center": [
+          -18.0,
+          0.0,
+          0.0
+        ],
+        "axis": "X",
+        "width_m": 3.6,
+        "height_m": 3.4
+      },
+      {
+        "from_room": "int_junc_west",
+        "to_room": "int_west_service",
+        "center": [
+          -26.0,
+          0.0,
+          0.0
+        ],
+        "axis": "X",
+        "width_m": 3.4,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_west_service",
+        "to_room": "int_corr_west_n",
+        "center": [
+          -34.0,
+          8.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_corr_west_n",
+        "to_room": "int_crew_bunks",
+        "center": [
+          -34.0,
+          16.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_west_service",
+        "to_room": "int_corr_west_s",
+        "center": [
+          -34.0,
+          -8.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      },
+      {
+        "from_room": "int_corr_west_s",
+        "to_room": "int_west_extra",
+        "center": [
+          -34.0,
+          -16.0,
+          0.0
+        ],
+        "axis": "Y",
+        "width_m": 3.2,
+        "height_m": 3.2
+      }
+    ]
+  },
+  "pads": [
+    {
+      "name": "DRYDOCK BAY 01",
+      "x": 0.0,
+      "y": 296.0,
+      "z": 0.0,
+      "yaw": 90.0,
+      "radius": 21.3,
+      "centre": [
+        0.0,
+        296.0,
+        0.0
+      ],
+      "nose": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size_m": 42.6,
+      "clear_height_m": 31.4,
+      "bay_class": "heavy_drydock_or_freight_deck"
+    },
+    {
+      "name": "CAPITAL BERTH ALPHA",
+      "x": 92.0,
+      "y": 312.0,
+      "z": -24.0,
+      "yaw": 90.0,
+      "radius": 48.0,
+      "centre": [
+        92.0,
+        312.0,
+        -24.0
+      ],
+      "nose": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size_m": 96.0,
+      "clear_height_m": 180.0,
+      "bay_class": "capital_mooring_berth"
+    },
+    {
+      "name": "PAD 01 SOUTH",
+      "x": -0.0,
+      "y": -295.5,
+      "z": 0.0,
+      "yaw": 270.0,
+      "radius": 22.5,
+      "centre": [
+        -0.0,
+        -295.5,
+        0.0
+      ],
+      "nose": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "size_m": 45.0,
+      "clear_height_m": 140.0,
+      "bay_class": "standard_cantilever_pad"
+    },
+    {
+      "name": "PAD 02 EAST",
+      "x": 297.36,
+      "y": 0.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "radius": 23.05,
+      "centre": [
+        297.36,
+        0.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 46.1,
+      "clear_height_m": 140.0,
+      "bay_class": "standard_cantilever_pad"
+    },
+    {
+      "name": "PAD 03 WEST",
+      "x": -297.36,
+      "y": 0.0,
+      "z": 0.0,
+      "yaw": 180.0,
+      "radius": 23.05,
+      "centre": [
+        -297.36,
+        0.0,
+        0.0
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 46.1,
+      "clear_height_m": 140.0,
+      "bay_class": "standard_cantilever_pad"
+    }
+  ],
+  "hangar_envelopes": [
+    {
+      "pad_name": "DRYDOCK BAY 01",
+      "bay_class": "heavy_drydock_or_freight_deck",
+      "is_enclosed_cradle": true,
+      "envelope_lwh_m": [
+        121.0,
+        42.6,
+        31.4
+      ],
+      "clearance_min": [
+        -60.5,
+        274.7,
+        -15.7
+      ],
+      "clearance_max": [
+        60.5,
+        317.3,
+        15.7
+      ],
+      "approach_min": [
+        -24.0,
+        380.5,
+        -16.0
+      ],
+      "approach_max": [
+        24.0,
+        428.5,
+        16.0
+      ],
+      "support_node_ids": [
+        "fore_capital_drydock"
+      ],
+      "approach_dir": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "pad_name": "CAPITAL BERTH ALPHA",
+      "bay_class": "capital_mooring_berth",
+      "is_enclosed_cradle": false,
+      "envelope_lwh_m": [
+        180.0,
+        96.0,
+        60.0
+      ],
+      "clearance_min": [
+        44.0,
+        222.0,
+        -22.8
+      ],
+      "clearance_max": [
+        140.0,
+        402.0,
+        37.2
+      ],
+      "approach_min": [
+        68.0,
+        426.0,
+        -6.0
+      ],
+      "approach_max": [
+        116.0,
+        474.0,
+        26.0
+      ],
+      "support_node_ids": [
+        "fore_capital_drydock"
+      ],
+      "approach_dir": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "pad_name": "PAD 01 SOUTH",
+      "bay_class": "standard_cantilever_pad",
+      "is_enclosed_cradle": false,
+      "envelope_lwh_m": [
+        45.0,
+        39.6,
+        24.0
+      ],
+      "clearance_min": [
+        -19.8,
+        -318.0,
+        1.2
+      ],
+      "clearance_max": [
+        19.8,
+        -273.0,
+        25.2
+      ],
+      "approach_min": [
+        -24.0,
+        -389.22,
+        7.12
+      ],
+      "approach_max": [
+        24.0,
+        -341.22,
+        39.12
+      ],
+      "support_node_ids": [
+        "dock_arm_aft",
+        "dock_arm_aft_laser_guide"
+      ],
+      "approach_dir": [
+        -0.0,
+        -0.9889,
+        0.1483
+      ]
+    },
+    {
+      "pad_name": "PAD 02 EAST",
+      "bay_class": "standard_cantilever_pad",
+      "is_enclosed_cradle": false,
+      "envelope_lwh_m": [
+        46.1,
+        40.57,
+        24.0
+      ],
+      "clearance_min": [
+        274.31,
+        -20.284,
+        1.2
+      ],
+      "clearance_max": [
+        320.41,
+        20.284,
+        25.2
+      ],
+      "approach_min": [
+        343.624,
+        -24.0,
+        7.12
+      ],
+      "approach_max": [
+        391.624,
+        24.0,
+        39.12
+      ],
+      "support_node_ids": [
+        "dock_arm_starboard",
+        "dock_arm_starboard_laser_guide"
+      ],
+      "approach_dir": [
+        0.9889,
+        0.0,
+        0.1483
+      ]
+    },
+    {
+      "pad_name": "PAD 03 WEST",
+      "bay_class": "standard_cantilever_pad",
+      "is_enclosed_cradle": false,
+      "envelope_lwh_m": [
+        46.1,
+        40.57,
+        24.0
+      ],
+      "clearance_min": [
+        -320.41,
+        -20.284,
+        1.2
+      ],
+      "clearance_max": [
+        -274.31,
+        20.284,
+        25.2
+      ],
+      "approach_min": [
+        -391.624,
+        -24.0,
+        7.12
+      ],
+      "approach_max": [
+        -343.624,
+        24.0,
+        39.12
+      ],
+      "support_node_ids": [
+        "dock_arm_port",
+        "dock_arm_port_laser_guide"
+      ],
+      "approach_dir": [
+        -0.9889,
+        0.0,
+        0.1483
+      ]
+    }
+  ],
+  "v7_ships_supported": [
+    "bastion_v7",
+    "foundry_v7",
+    "halcyon_v7",
+    "kestrel_v7",
+    "nightjar_v7",
+    "shrike_v7",
+    "sovereign_v7",
+    "wyvern_v7"
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 1.6,
+      "y": 21.9,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        1.6,
+        21.9,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "airlock docking controller"
+    },
+    {
+      "role": "concourse_officer",
+      "pose": "stand",
+      "x": 0.0,
+      "y": 2.2,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        0.0,
+        2.2,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "central concourse welcome desk"
+    },
+    {
+      "role": "flight_controller",
+      "pose": "sit",
+      "x": 0.0,
+      "y": -28.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        0.0,
+        -28.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "control room flight ops"
+    },
+    {
+      "role": "bartender_or_cook",
+      "pose": "stand",
+      "x": 35.5,
+      "y": 1.5,
+      "z": 0.0,
+      "yaw": 225.0,
+      "point": [
+        35.5,
+        1.5,
+        0.0
+      ],
+      "facing": [
+        -0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "cantina or crew mess attendant"
+    },
+    {
+      "role": "quartermaster",
+      "pose": "stand",
+      "x": -35.5,
+      "y": 1.2,
+      "z": 0.0,
+      "yaw": 315.0,
+      "point": [
+        -35.5,
+        1.2,
+        0.0
+      ],
+      "facing": [
+        0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "service shop & gear clerk"
+    },
+    {
+      "role": "crew_engineer",
+      "pose": "stand",
+      "x": -34.0,
+      "y": -23.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        -34.0,
+        -23.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "engineering & medbay specialist"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": 1.6,
+      "y": 21.9,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        1.6,
+        21.9,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "airlock docking controller"
+    },
+    {
+      "role": "concourse_officer",
+      "pose": "stand",
+      "x": 0.0,
+      "y": 2.2,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        0.0,
+        2.2,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "central concourse welcome desk"
+    },
+    {
+      "role": "flight_controller",
+      "pose": "sit",
+      "x": 0.0,
+      "y": -28.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        0.0,
+        -28.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "control room flight ops"
+    },
+    {
+      "role": "bartender_or_cook",
+      "pose": "stand",
+      "x": 35.5,
+      "y": 1.5,
+      "z": 0.0,
+      "yaw": 225.0,
+      "point": [
+        35.5,
+        1.5,
+        0.0
+      ],
+      "facing": [
+        -0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "cantina or crew mess attendant"
+    },
+    {
+      "role": "quartermaster",
+      "pose": "stand",
+      "x": -35.5,
+      "y": 1.2,
+      "z": 0.0,
+      "yaw": 315.0,
+      "point": [
+        -35.5,
+        1.2,
+        0.0
+      ],
+      "facing": [
+        0.7071,
+        -0.7071,
+        0.0
+      ],
+      "note": "service shop & gear clerk"
+    },
+    {
+      "role": "crew_engineer",
+      "pose": "stand",
+      "x": -34.0,
+      "y": -23.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        -34.0,
+        -23.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "engineering & medbay specialist"
+    }
+  ],
+  "walks": [
+    [
+      [
+        0.0,
+        23.1,
+        0.0
+      ],
+      [
+        0.0,
+        15.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -15.0,
+        0.0
+      ],
+      [
+        0.0,
+        -30.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -34.0,
+        25.0,
+        0.0
+      ],
+      [
+        -34.0,
+        0.0,
+        0.0
+      ],
+      [
+        -22.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        22.0,
+        0.0,
+        0.0
+      ],
+      [
+        34.0,
+        0.0,
+        0.0
+      ],
+      [
+        34.0,
+        27.0,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "north_south_concourse_spine",
+      "closed": false,
+      "points": [
+        [
+          0.0,
+          23.1,
+          0.0
+        ],
+        [
+          0.0,
+          15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          -30.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "east_west_promenade_loop",
+      "closed": false,
+      "points": [
+        [
+          -34.0,
+          25.0,
+          0.0
+        ],
+        [
+          -34.0,
+          0.0,
+          0.0
+        ],
+        [
+          -22.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          22.0,
+          0.0,
+          0.0
+        ],
+        [
+          34.0,
+          0.0,
+          0.0
+        ],
+        [
+          34.0,
+          27.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "arrivals": {
+      "point": [
+        0.0,
+        22.1,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "concourse": {
+      "point": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "control_room": {
+      "point": [
+        0.0,
+        -28.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    "social_hub": {
+      "point": [
+        34.0,
+        0.0,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "crew_quarters": {
+      "point": [
+        -34.0,
+        23.5,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  },
+  "lamps": [
+    {
+      "kind": "nav_strobe",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 152.15,
+      "point": [
+        0.0,
+        0.0,
+        152.15
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 180000.0,
+      "radius_m": 55.0
+    },
+    {
+      "kind": "reactor_glow",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -92.0,
+      "point": [
+        0.0,
+        0.0,
+        -92.0
+      ],
+      "colour": [
+        0.2,
+        0.82,
+        1.0
+      ],
+      "lumens_suggested": 190000.0,
+      "radius_m": 55.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": 156.98,
+      "y": 156.98,
+      "z": 13.0,
+      "point": [
+        156.98,
+        156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": -156.98,
+      "y": 156.98,
+      "z": 13.0,
+      "point": [
+        -156.98,
+        156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": -156.98,
+      "y": -156.98,
+      "z": 13.0,
+      "point": [
+        -156.98,
+        -156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": 156.98,
+      "y": -156.98,
+      "z": 13.0,
+      "point": [
+        156.98,
+        -156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 128.69,
+      "y": 128.69,
+      "z": 64.0,
+      "point": [
+        128.69,
+        128.69,
+        64.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -128.69,
+      "y": 128.69,
+      "z": -60.0,
+      "point": [
+        -128.69,
+        128.69,
+        -60.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -128.69,
+      "y": -128.69,
+      "z": 64.0,
+      "point": [
+        -128.69,
+        -128.69,
+        64.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 128.69,
+      "y": -128.69,
+      "z": -60.0,
+      "point": [
+        128.69,
+        -128.69,
+        -60.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 244.48,
+      "z": 12.32,
+      "point": [
+        0.0,
+        244.48,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 296.0,
+      "z": 12.32,
+      "point": [
+        0.0,
+        296.0,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 347.52,
+      "z": 12.32,
+      "point": [
+        0.0,
+        347.52,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "capital_mooring_guide",
+      "x": 92.0,
+      "y": 312.0,
+      "z": -16.0,
+      "point": [
+        92.0,
+        312.0,
+        -16.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 240000.0,
+      "radius_m": 68.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": -0.0,
+      "y": -295.5,
+      "z": 6.5,
+      "point": [
+        -0.0,
+        -295.5,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -0.0,
+      "y": -318.0,
+      "z": 2.2,
+      "point": [
+        -0.0,
+        -318.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": 297.36,
+      "y": 0.0,
+      "z": 6.5,
+      "point": [
+        297.36,
+        0.0,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 320.4,
+      "y": 0.0,
+      "z": 2.2,
+      "point": [
+        320.4,
+        0.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": -297.36,
+      "y": 0.0,
+      "z": 6.5,
+      "point": [
+        -297.36,
+        0.0,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -320.4,
+      "y": 0.0,
+      "z": 2.2,
+      "point": [
+        -320.4,
+        0.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "interior_concourse",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        0.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 30.6,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 0.0,
+      "y": 15.0,
+      "z": 3.2,
+      "point": [
+        0.0,
+        15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_hangar_airlock",
+      "x": 0.0,
+      "y": 23.1,
+      "z": 3.4,
+      "point": [
+        0.0,
+        23.1,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 10.2,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 0.0,
+      "y": -15.0,
+      "z": 3.2,
+      "point": [
+        0.0,
+        -15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_control_room",
+      "x": 0.0,
+      "y": -30.0,
+      "z": 5.2,
+      "point": [
+        0.0,
+        -30.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 20.4,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 22.0,
+      "y": 0.0,
+      "z": 3.2,
+      "point": [
+        22.0,
+        0.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_cantina_promenade",
+      "x": 34.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        34.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 34.0,
+      "y": 13.0,
+      "z": 3.2,
+      "point": [
+        34.0,
+        13.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_trade_bazaar",
+      "x": 34.0,
+      "y": 27.0,
+      "z": 5.2,
+      "point": [
+        34.0,
+        27.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 20.4,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -22.0,
+      "y": 0.0,
+      "z": 3.2,
+      "point": [
+        -22.0,
+        0.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_tech_shop",
+      "x": -34.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 13.6,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -34.0,
+      "y": 12.0,
+      "z": 3.2,
+      "point": [
+        -34.0,
+        12.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_crew_bunks",
+      "x": -34.0,
+      "y": 25.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        25.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -34.0,
+      "y": -12.0,
+      "z": 3.2,
+      "point": [
+        -34.0,
+        -12.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_medbay_clinic",
+      "x": -34.0,
+      "y": -25.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        -25.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_airlock_accent",
+      "x": 0.0,
+      "y": 23.1,
+      "z": 3.4,
+      "point": [
+        0.0,
+        23.1,
+        3.4
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "interior_concourse_hero",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 8.5,
+      "point": [
+        0.0,
+        0.0,
+        8.5
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 115000.0,
+      "radius_m": 32.0,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": -9.36,
+      "y": -4.84,
+      "z": 5.2,
+      "point": [
+        -9.36,
+        -4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": 9.36,
+      "y": -4.84,
+      "z": 5.2,
+      "point": [
+        9.36,
+        -4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": -9.36,
+      "y": 4.84,
+      "z": 5.2,
+      "point": [
+        -9.36,
+        4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": 9.36,
+      "y": 4.84,
+      "z": 5.2,
+      "point": [
+        9.36,
+        4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "nav_strobe",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 152.15,
+      "point": [
+        0.0,
+        0.0,
+        152.15
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 180000.0,
+      "radius_m": 55.0
+    },
+    {
+      "kind": "reactor_glow",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -92.0,
+      "point": [
+        0.0,
+        0.0,
+        -92.0
+      ],
+      "colour": [
+        0.2,
+        0.82,
+        1.0
+      ],
+      "lumens_suggested": 190000.0,
+      "radius_m": 55.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": 156.98,
+      "y": 156.98,
+      "z": 13.0,
+      "point": [
+        156.98,
+        156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": -156.98,
+      "y": 156.98,
+      "z": 13.0,
+      "point": [
+        -156.98,
+        156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": -156.98,
+      "y": -156.98,
+      "z": 13.0,
+      "point": [
+        -156.98,
+        -156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "ring_nav_beacon",
+      "x": 156.98,
+      "y": -156.98,
+      "z": 13.0,
+      "point": [
+        156.98,
+        -156.98,
+        13.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 140000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 128.69,
+      "y": 128.69,
+      "z": 64.0,
+      "point": [
+        128.69,
+        128.69,
+        64.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -128.69,
+      "y": 128.69,
+      "z": -60.0,
+      "point": [
+        -128.69,
+        128.69,
+        -60.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -128.69,
+      "y": -128.69,
+      "z": 64.0,
+      "point": [
+        -128.69,
+        -128.69,
+        64.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 128.69,
+      "y": -128.69,
+      "z": -60.0,
+      "point": [
+        128.69,
+        -128.69,
+        -60.0
+      ],
+      "colour": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "lumens_suggested": 110000.0,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 244.48,
+      "z": 12.32,
+      "point": [
+        0.0,
+        244.48,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 296.0,
+      "z": 12.32,
+      "point": [
+        0.0,
+        296.0,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "hangar_flood",
+      "x": 0.0,
+      "y": 347.52,
+      "z": 12.32,
+      "point": [
+        0.0,
+        347.52,
+        12.32
+      ],
+      "colour": [
+        0.95,
+        0.97,
+        1.0
+      ],
+      "lumens_suggested": 210000.0,
+      "radius_m": 48.0
+    },
+    {
+      "kind": "capital_mooring_guide",
+      "x": 92.0,
+      "y": 312.0,
+      "z": -16.0,
+      "point": [
+        92.0,
+        312.0,
+        -16.0
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 240000.0,
+      "radius_m": 68.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": -0.0,
+      "y": -295.5,
+      "z": 6.5,
+      "point": [
+        -0.0,
+        -295.5,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -0.0,
+      "y": -318.0,
+      "z": 2.2,
+      "point": [
+        -0.0,
+        -318.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": 297.36,
+      "y": 0.0,
+      "z": 6.5,
+      "point": [
+        297.36,
+        0.0,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": 320.4,
+      "y": 0.0,
+      "z": 2.2,
+      "point": [
+        320.4,
+        0.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "hangar_guide",
+      "x": -297.36,
+      "y": 0.0,
+      "z": 6.5,
+      "point": [
+        -297.36,
+        0.0,
+        6.5
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 145000.0,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "nav_strobe",
+      "x": -320.4,
+      "y": 0.0,
+      "z": 2.2,
+      "point": [
+        -320.4,
+        0.0,
+        2.2
+      ],
+      "colour": [
+        1.0,
+        0.16,
+        0.08
+      ],
+      "lumens_suggested": 95000.0,
+      "radius_m": 36.0
+    },
+    {
+      "kind": "interior_concourse",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        0.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 30.6,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 0.0,
+      "y": 15.0,
+      "z": 3.2,
+      "point": [
+        0.0,
+        15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_hangar_airlock",
+      "x": 0.0,
+      "y": 23.1,
+      "z": 3.4,
+      "point": [
+        0.0,
+        23.1,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 10.2,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 0.0,
+      "y": -15.0,
+      "z": 3.2,
+      "point": [
+        0.0,
+        -15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_control_room",
+      "x": 0.0,
+      "y": -30.0,
+      "z": 5.2,
+      "point": [
+        0.0,
+        -30.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 20.4,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 22.0,
+      "y": 0.0,
+      "z": 3.2,
+      "point": [
+        22.0,
+        0.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_cantina_promenade",
+      "x": 34.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        34.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": 34.0,
+      "y": 13.0,
+      "z": 3.2,
+      "point": [
+        34.0,
+        13.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_trade_bazaar",
+      "x": 34.0,
+      "y": 27.0,
+      "z": 5.2,
+      "point": [
+        34.0,
+        27.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 20.4,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -22.0,
+      "y": 0.0,
+      "z": 3.2,
+      "point": [
+        -22.0,
+        0.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_tech_shop",
+      "x": -34.0,
+      "y": 0.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        0.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 13.6,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -34.0,
+      "y": 12.0,
+      "z": 3.2,
+      "point": [
+        -34.0,
+        12.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_crew_bunks",
+      "x": -34.0,
+      "y": 25.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        25.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_corridor",
+      "x": -34.0,
+      "y": -12.0,
+      "z": 3.2,
+      "point": [
+        -34.0,
+        -12.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 6.8,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_medbay_clinic",
+      "x": -34.0,
+      "y": -25.0,
+      "z": 5.2,
+      "point": [
+        -34.0,
+        -25.0,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 15.3,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_airlock_accent",
+      "x": 0.0,
+      "y": 23.1,
+      "z": 3.4,
+      "point": [
+        0.0,
+        23.1,
+        3.4
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "interior_concourse_hero",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 8.5,
+      "point": [
+        0.0,
+        0.0,
+        8.5
+      ],
+      "colour": [
+        1.0,
+        0.755,
+        0.552
+      ],
+      "lumens_suggested": 115000.0,
+      "radius_m": 32.0,
+      "color_temp_k": 3500
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": -9.36,
+      "y": -4.84,
+      "z": 5.2,
+      "point": [
+        -9.36,
+        -4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": 9.36,
+      "y": -4.84,
+      "z": 5.2,
+      "point": [
+        9.36,
+        -4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": -9.36,
+      "y": 4.84,
+      "z": 5.2,
+      "point": [
+        -9.36,
+        4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "interior_promenade_accent",
+      "x": 9.36,
+      "y": 4.84,
+      "z": 5.2,
+      "point": [
+        9.36,
+        4.84,
+        5.2
+      ],
+      "colour": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 42000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "approach": {
+    "point": [
+      0.0,
+      581.5,
+      65.0
+    ],
+    "facing": [
+      0.0,
+      -1.0,
+      -0.25
+    ],
+    "at": [
+      0.0,
+      581.5,
+      65.0
+    ],
+    "face": [
+      0.0,
+      -1.0,
+      -0.25
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+name: Standalone C++ & Pre-Flight Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  planet-core-and-flight:
+    name: PlanetCore C++20, Orbital Flight & Strict UE Pre-Flight
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build & run PlanetCore unit tests (144 tests)
+        run: make test
+
+      - name: Build & run Wyvern orbital approach tests
+        run: make test-orbit
+
+      - name: Run Unreal strict C++ & config pre-flight audit
+        run: python3 Tools/build_v01_linux.py --check-only --strict-cpp

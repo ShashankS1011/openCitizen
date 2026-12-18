@@ -1,0 +1,1809 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "kharis_loc_03",
+  "name": "kharis_loc_03",
+  "title": "Dune-Well Nomad Cache",
+  "subtitle": "Canvas-draped dune-edge nomad refueling & water cache with rusted cistern bladders and sandy landing circle.",
+  "region": "Great Erg Frontier",
+  "lore": "Canvas-draped dune-edge nomad refueling & water cache with rusted cistern bladders and sandy landing circle.",
+  "planet": "Kharis",
+  "size_tier": "Tiny",
+  "tier": "tiny",
+  "visual_theme": "kharis_adobe_shanty",
+  "terrain_style": "sweeping_dunes",
+  "kind": "tiny_nomad_cache",
+  "archetype": "tiny_nomad_cache",
+  "faction": "Sirocco Nomads",
+  "biome_target": "erg_dune_edge",
+  "flat_r": 28.0,
+  "blend_r": 34.0,
+  "flat_radius_m": 28.0,
+  "blend_radius_m": 34.0,
+  "climate": "Arid",
+  "wealth": "Poor",
+  "seed": 7103,
+  "built_from": "kharis_outposts_v1",
+  "in_orbit": false,
+  "no_car_roads": true,
+  "no_helicopter_h": true,
+  "no_trams_or_maglev": true,
+  "map_color": [
+    0.92,
+    0.72,
+    0.42
+  ],
+  "kits_used": [
+    "groundworks_kit",
+    "jakku_village_kit",
+    "micro_kit_frontier",
+    "micro_kit_hangar_armory",
+    "micro_kit_underworld_grunge",
+    "shanty_modular",
+    "shanty_v2"
+  ],
+  "bounds": {
+    "x": [
+      -25.38,
+      24.49
+    ],
+    "y": [
+      -27.06,
+      23.92
+    ],
+    "z": [
+      -4.88,
+      6.72
+    ],
+    "span_x_m": 49.87,
+    "span_y_m": 50.99,
+    "footprint_span_m": 50.99,
+    "max_r": 30.89
+  },
+  "blocks": [
+    "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_bazaar_plaza_tile_8m.SM_fs_bazaar_plaza_tile_8m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_foundation_skirt_4m.SM_fs_foundation_skirt_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_int_floor_4m.SM_fs_int_floor_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_int_vault_ceiling_4m.SM_fs_int_vault_ceiling_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_wall_arch_door_4m.SM_fs_wall_arch_door_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_wall_adobe_4m.SM_fs_wall_adobe_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_curved_bay_4m.SM_fs_curved_bay_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_corner_buttress_4m.SM_fs_corner_buttress_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_int_booth_alcove_4m.SM_fs_int_booth_alcove_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_roof_dome_4m.SM_fs_roof_dome_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_awning_canopy_4m.SM_fs_awning_canopy_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_catenary_awning_4m.SM_mkf_catenary_awning_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_market_stall_4m.SM_fs_market_stall_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_blackmarket_stall_canopy_4m.SM_mku_blackmarket_stall_canopy_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_water_cistern_tank.SM_fs_water_cistern_tank",
+    "/Game/Art/Modular/shanty_v2/SM_sh2_moisture_cistern_cluster.SM_sh2_moisture_cistern_cluster",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_water_cistern_pod.SM_mkf_water_cistern_pod",
+    "/Game/Art/Modular/shanty_modular/SM_fs_fuel_skid_hose.SM_fs_fuel_skid_hose",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_cryo_fuel_cart.SM_mkh_cryo_fuel_cart",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_oil_drum_spill_cluster_2m.SM_mku_oil_drum_spill_cluster_2m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_crate_cluster_a.SM_fs_crate_cluster_a",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/shanty_modular/SM_fs_junk_generator.SM_fs_junk_generator",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_solar_wing_panel_4m.SM_mkf_solar_wing_panel_4m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_moisture_vaporator.SM_fs_moisture_vaporator",
+    "/Game/Art/Modular/shanty_modular/SM_fs_comms_dish_scrap.SM_fs_comms_dish_scrap",
+    "/Game/Art/Modular/shanty_modular/SM_fs_street_lantern_post.SM_fs_street_lantern_post",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_tarp_pavilion_market_8m.SM_jv_tarp_pavilion_market_8m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_low_hoop_tent_storage_6m.SM_jv_low_hoop_tent_storage_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_adobe_tarp_hut_enterable_8m.SM_jv_adobe_tarp_hut_enterable_8m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_salvage_shelter_shack_6m.SM_jv_salvage_shelter_shack_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_scrap_trough_bin_4m.SM_jv_scrap_trough_bin_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_salvage_sorting_bench_4m.SM_jv_salvage_sorting_bench_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_water_drum_barrel_cluster_4m.SM_jv_water_drum_barrel_cluster_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_burlap_sack_cargo_pile_4m.SM_jv_burlap_sack_cargo_pile_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_moisture_still_rig_4m.SM_jv_moisture_still_rig_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_pole_lantern_and_pennant_6m.SM_jv_pole_lantern_and_pennant_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_sandbag_berm_fence_6m.SM_jv_sandbag_berm_fence_6m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_starport_pad_12m.SM_fs_starport_pad_12m",
+    "/Game/Art/Modular/shanty_modular/SM_fs_pad_blast_wall_4m.SM_fs_pad_blast_wall_4m"
+  ],
+  "block_part_ids": [
+    "gw_frontier_boardwalk_12m",
+    "fs_bazaar_plaza_tile_8m",
+    "fs_foundation_skirt_4m",
+    "fs_int_floor_4m",
+    "fs_int_vault_ceiling_4m",
+    "fs_wall_arch_door_4m",
+    "fs_wall_adobe_4m",
+    "fs_curved_bay_4m",
+    "fs_corner_buttress_4m",
+    "fs_int_booth_alcove_4m",
+    "fs_roof_dome_4m",
+    "fs_awning_canopy_4m",
+    "mkf_catenary_awning_4m",
+    "fs_market_stall_4m",
+    "mku_blackmarket_stall_canopy_4m",
+    "fs_water_cistern_tank",
+    "sh2_moisture_cistern_cluster",
+    "mkf_water_cistern_pod",
+    "fs_fuel_skid_hose",
+    "mkh_cryo_fuel_cart",
+    "mku_oil_drum_spill_cluster_2m",
+    "fs_crate_cluster_a",
+    "mkf_strapped_cargo_cluster",
+    "fs_junk_generator",
+    "mkf_solar_wing_panel_4m",
+    "fs_moisture_vaporator",
+    "fs_comms_dish_scrap",
+    "fs_street_lantern_post",
+    "jv_tarp_pavilion_market_8m",
+    "jv_low_hoop_tent_storage_6m",
+    "jv_adobe_tarp_hut_enterable_8m",
+    "jv_salvage_shelter_shack_6m",
+    "jv_scrap_trough_bin_4m",
+    "jv_salvage_sorting_bench_4m",
+    "jv_water_drum_barrel_cluster_4m",
+    "jv_burlap_sack_cargo_pile_4m",
+    "jv_moisture_still_rig_4m",
+    "jv_pole_lantern_and_pennant_6m",
+    "jv_sandbag_berm_fence_6m",
+    "fs_starport_pad_12m",
+    "fs_pad_blast_wall_4m"
+  ],
+  "palette_names": [
+    "kharis_arid_adobe_shanty",
+    "kharis_arid_gritty_interior"
+  ],
+  "palettes": {
+    "kharis_arid_adobe_shanty": {
+      "mode": "kharis_desert_grit",
+      "climate": "Arid",
+      "visual_theme": "kharis_adobe_shanty",
+      "wealth": "Poor",
+      "wear": 0.78,
+      "dust_tint": [
+        0.86,
+        0.64,
+        0.42
+      ]
+    },
+    "kharis_arid_gritty_interior": {
+      "mode": "kharis_desert_grit",
+      "climate": "Arid",
+      "visual_theme": "kharis_gritty_interior",
+      "wealth": "Poor",
+      "wear": 0.76,
+      "dust_tint": [
+        0.82,
+        0.6,
+        0.38
+      ]
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -4.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0,
+      4.5,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      1,
+      0,
+      -10.0,
+      2.0,
+      -0.05,
+      10.0
+    ],
+    [
+      2,
+      0,
+      -14.0,
+      7.5,
+      -0.18,
+      14.0
+    ],
+    [
+      3,
+      1,
+      -14.0,
+      7.5,
+      0.0,
+      14.0
+    ],
+    [
+      4,
+      1,
+      -14.0,
+      7.5,
+      0.0,
+      14.0
+    ],
+    [
+      5,
+      0,
+      -13.516,
+      5.559,
+      0.0,
+      194.0
+    ],
+    [
+      6,
+      0,
+      -14.484,
+      9.441,
+      0.0,
+      14.0
+    ],
+    [
+      6,
+      0,
+      -15.941,
+      7.016,
+      0.0,
+      104.0
+    ],
+    [
+      7,
+      0,
+      -12.059,
+      7.984,
+      0.0,
+      284.0
+    ],
+    [
+      8,
+      0,
+      -15.457,
+      5.076,
+      0.0,
+      14.0
+    ],
+    [
+      8,
+      0,
+      -16.424,
+      8.957,
+      0.0,
+      14.0
+    ],
+    [
+      8,
+      0,
+      -11.576,
+      6.043,
+      0.0,
+      14.0
+    ],
+    [
+      8,
+      0,
+      -12.543,
+      9.924,
+      0.0,
+      14.0
+    ],
+    [
+      9,
+      1,
+      -14.097,
+      7.888,
+      0.0,
+      194.0
+    ],
+    [
+      10,
+      0,
+      -14.0,
+      7.5,
+      3.6,
+      14.0
+    ],
+    [
+      11,
+      0,
+      -12.96,
+      3.328,
+      0.0,
+      14.0
+    ],
+    [
+      11,
+      0,
+      -7.5,
+      5.5,
+      0.0,
+      12.0
+    ],
+    [
+      11,
+      0,
+      -2.5,
+      7.2,
+      0.0,
+      352.0
+    ],
+    [
+      12,
+      0,
+      -12.5,
+      -1.8,
+      0.0,
+      90.0
+    ],
+    [
+      13,
+      0,
+      -7.5,
+      6.2,
+      0.0,
+      180.0
+    ],
+    [
+      14,
+      0,
+      -2.2,
+      7.8,
+      0.0,
+      172.0
+    ],
+    [
+      15,
+      0,
+      -12.0,
+      -6.5,
+      0.0,
+      22.0
+    ],
+    [
+      15,
+      0,
+      -7.5,
+      -7.8,
+      0.0,
+      346.0
+    ],
+    [
+      16,
+      0,
+      -16.8,
+      1.5,
+      0.0,
+      40.0
+    ],
+    [
+      17,
+      0,
+      -3.2,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      18,
+      0,
+      2.2,
+      -3.5,
+      0.0,
+      335.0
+    ],
+    [
+      18,
+      0,
+      4.0,
+      5.2,
+      0.0,
+      220.0
+    ],
+    [
+      19,
+      0,
+      3.5,
+      -8.5,
+      0.0,
+      15.0
+    ],
+    [
+      20,
+      0,
+      -10.0,
+      -4.2,
+      0.0,
+      28.0
+    ],
+    [
+      20,
+      0,
+      1.8,
+      8.2,
+      0.0,
+      315.0
+    ],
+    [
+      21,
+      0,
+      -5.2,
+      3.2,
+      0.0,
+      30.0
+    ],
+    [
+      22,
+      0,
+      -10.5,
+      1.5,
+      0.0,
+      342.0
+    ],
+    [
+      23,
+      0,
+      -17.5,
+      -4.5,
+      0.0,
+      62.0
+    ],
+    [
+      24,
+      0,
+      -16.5,
+      12.5,
+      0.0,
+      165.0
+    ],
+    [
+      25,
+      0,
+      -20.0,
+      8.5,
+      0.0,
+      12.0
+    ],
+    [
+      25,
+      0,
+      5.5,
+      13.0,
+      0.0,
+      88.0
+    ],
+    [
+      26,
+      0,
+      -14.0,
+      7.5,
+      3.6,
+      335.0
+    ],
+    [
+      27,
+      0,
+      -4.2,
+      -2.5,
+      0.0,
+      0.0
+    ],
+    [
+      27,
+      0,
+      -9.8,
+      4.2,
+      0.0,
+      0.0
+    ],
+    [
+      27,
+      0,
+      3.8,
+      -5.5,
+      0.0,
+      0.0
+    ],
+    [
+      27,
+      0,
+      4.8,
+      6.2,
+      0.0,
+      0.0
+    ],
+    [
+      28,
+      0,
+      -6.5,
+      15.5,
+      0.0,
+      12.0
+    ],
+    [
+      28,
+      0,
+      -19.0,
+      15.0,
+      0.0,
+      344.0
+    ],
+    [
+      29,
+      0,
+      -19.5,
+      -10.5,
+      0.0,
+      18.0
+    ],
+    [
+      29,
+      0,
+      3.5,
+      -21.5,
+      0.0,
+      344.0
+    ],
+    [
+      30,
+      0,
+      -3.5,
+      -16.5,
+      0.0,
+      180.0
+    ],
+    [
+      31,
+      0,
+      -12.5,
+      -22.5,
+      0.0,
+      22.0
+    ],
+    [
+      32,
+      0,
+      -13.2,
+      -14.8,
+      0.0,
+      8.0
+    ],
+    [
+      32,
+      0,
+      -1.2,
+      -10.2,
+      0.0,
+      348.0
+    ],
+    [
+      33,
+      0,
+      -8.0,
+      -9.0,
+      0.0,
+      12.0
+    ],
+    [
+      34,
+      0,
+      2.5,
+      13.5,
+      0.0,
+      335.0
+    ],
+    [
+      34,
+      0,
+      -14.5,
+      -10.0,
+      0.0,
+      42.0
+    ],
+    [
+      35,
+      0,
+      4.0,
+      -14.0,
+      0.0,
+      35.0
+    ],
+    [
+      35,
+      0,
+      -1.0,
+      11.5,
+      0.0,
+      332.0
+    ],
+    [
+      36,
+      0,
+      -22.2,
+      2.0,
+      0.0,
+      40.0
+    ],
+    [
+      37,
+      0,
+      2.8,
+      8.8,
+      0.0,
+      345.0
+    ],
+    [
+      37,
+      0,
+      -9.5,
+      -12.8,
+      0.0,
+      20.0
+    ],
+    [
+      37,
+      0,
+      -12.0,
+      11.5,
+      0.0,
+      28.0
+    ],
+    [
+      38,
+      0,
+      -22.5,
+      -4.2,
+      0.0,
+      90.0
+    ],
+    [
+      38,
+      0,
+      -14.5,
+      22.5,
+      0.0,
+      10.0
+    ],
+    [
+      38,
+      0,
+      7.5,
+      -18.5,
+      0.0,
+      325.0
+    ],
+    [
+      39,
+      0,
+      14.0,
+      0.0,
+      0.0,
+      18.0,
+      0.0,
+      0.0,
+      1.22
+    ],
+    [
+      40,
+      0,
+      14.0,
+      9.8,
+      0.0,
+      180.0
+    ],
+    [
+      40,
+      0,
+      23.6,
+      0.0,
+      0.0,
+      90.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -4.0,
+      0.0,
+      -0.51,
+      6.9,
+      2.83,
+      1.99,
+      0.0
+    ],
+    [
+      4.5,
+      0.0,
+      -0.51,
+      6.9,
+      2.83,
+      1.99,
+      0.0
+    ],
+    [
+      -10.0,
+      2.0,
+      -1.03,
+      4.83,
+      4.83,
+      1.52,
+      10.0
+    ],
+    [
+      -14.0,
+      7.5,
+      3.2,
+      3.0,
+      3.0,
+      5.0,
+      14.0
+    ],
+    [
+      -7.5,
+      5.5,
+      1.78,
+      3.04,
+      2.74,
+      2.28,
+      12.0
+    ],
+    [
+      -2.5,
+      7.2,
+      1.78,
+      3.04,
+      2.74,
+      2.28,
+      352.0
+    ],
+    [
+      -7.51,
+      6.02,
+      1.43,
+      2.24,
+      1.59,
+      1.93,
+      180.0
+    ],
+    [
+      -12.01,
+      -6.47,
+      1.77,
+      2.23,
+      1.44,
+      2.27,
+      22.0
+    ],
+    [
+      -7.49,
+      -7.77,
+      1.77,
+      2.23,
+      1.44,
+      2.27,
+      346.0
+    ],
+    [
+      -16.74,
+      1.55,
+      1.72,
+      2.43,
+      1.7,
+      2.21,
+      40.0
+    ],
+    [
+      3.14,
+      -3.83,
+      1.0,
+      2.62,
+      1.42,
+      1.5,
+      335.0
+    ],
+    [
+      3.3,
+      4.49,
+      1.0,
+      2.62,
+      1.42,
+      1.5,
+      220.0
+    ],
+    [
+      -5.2,
+      3.2,
+      1.0,
+      1.41,
+      1.13,
+      1.5,
+      30.0
+    ],
+    [
+      -17.77,
+      -4.34,
+      1.24,
+      1.52,
+      1.41,
+      1.74,
+      62.0
+    ],
+    [
+      -19.94,
+      8.21,
+      3.36,
+      1.79,
+      1.65,
+      3.86,
+      12.0
+    ],
+    [
+      5.79,
+      12.99,
+      3.36,
+      1.79,
+      1.65,
+      3.86,
+      88.0
+    ],
+    [
+      -4.19,
+      -1.99,
+      2.18,
+      0.84,
+      1.34,
+      2.68,
+      0.0
+    ],
+    [
+      -9.79,
+      4.71,
+      2.18,
+      0.84,
+      1.34,
+      2.68,
+      0.0
+    ],
+    [
+      3.81,
+      -4.99,
+      2.18,
+      0.84,
+      1.34,
+      2.68,
+      0.0
+    ],
+    [
+      4.81,
+      6.71,
+      2.18,
+      0.84,
+      1.34,
+      2.68,
+      0.0
+    ],
+    [
+      -6.1,
+      15.29,
+      2.26,
+      5.94,
+      5.83,
+      2.76,
+      12.0
+    ],
+    [
+      -18.75,
+      14.63,
+      2.26,
+      5.94,
+      5.83,
+      2.76,
+      344.0
+    ],
+    [
+      -19.48,
+      -10.43,
+      1.19,
+      4.07,
+      2.92,
+      1.69,
+      18.0
+    ],
+    [
+      3.55,
+      -21.45,
+      1.19,
+      4.07,
+      2.92,
+      1.69,
+      344.0
+    ],
+    [
+      -2.94,
+      -15.77,
+      2.21,
+      4.94,
+      4.58,
+      2.71,
+      180.0
+    ],
+    [
+      -12.28,
+      -23.05,
+      1.58,
+      4.02,
+      3.48,
+      2.08,
+      22.0
+    ],
+    [
+      -13.27,
+      -14.81,
+      1.0,
+      2.66,
+      1.6,
+      1.5,
+      8.0
+    ],
+    [
+      -1.27,
+      -10.19,
+      1.0,
+      2.66,
+      1.6,
+      1.5,
+      348.0
+    ],
+    [
+      -7.92,
+      -9.37,
+      1.43,
+      3.01,
+      1.83,
+      1.93,
+      12.0
+    ],
+    [
+      2.65,
+      13.43,
+      1.0,
+      2.48,
+      2.09,
+      1.5,
+      335.0
+    ],
+    [
+      -14.38,
+      -9.89,
+      1.0,
+      2.48,
+      2.09,
+      1.5,
+      42.0
+    ],
+    [
+      3.94,
+      -13.97,
+      1.01,
+      2.46,
+      2.07,
+      1.51,
+      35.0
+    ],
+    [
+      -1.0,
+      11.57,
+      1.01,
+      2.46,
+      2.07,
+      1.51,
+      332.0
+    ],
+    [
+      -21.78,
+      1.86,
+      2.33,
+      2.47,
+      2.11,
+      2.83,
+      40.0
+    ],
+    [
+      2.66,
+      8.64,
+      2.97,
+      1.83,
+      1.64,
+      3.47,
+      345.0
+    ],
+    [
+      -9.52,
+      -13.01,
+      2.97,
+      1.83,
+      1.64,
+      3.47,
+      20.0
+    ],
+    [
+      -11.99,
+      11.29,
+      2.97,
+      1.83,
+      1.64,
+      3.47,
+      28.0
+    ],
+    [
+      -22.58,
+      -4.2,
+      1.0,
+      3.52,
+      1.39,
+      1.5,
+      90.0
+    ],
+    [
+      -14.51,
+      22.57,
+      1.0,
+      3.52,
+      1.39,
+      1.5,
+      10.0
+    ],
+    [
+      7.54,
+      -18.44,
+      1.0,
+      3.52,
+      1.39,
+      1.5,
+      325.0
+    ],
+    [
+      14.16,
+      -0.5,
+      -0.8,
+      8.53,
+      9.06,
+      2.14,
+      18.0
+    ]
+  ],
+  "counts": {
+    "instances": 65,
+    "shanty_modular_instances": 34,
+    "groundworks_instances": 2,
+    "mine_pit_instances": 0,
+    "interior_instances": 3,
+    "unique_parts": 41,
+    "clear_boxes": 41,
+    "estimated_triangles": 1386094,
+    "pads": 1,
+    "npc_spots": 6,
+    "walk_paths": 1,
+    "elevators": 0,
+    "lights": 5,
+    "foundation_embed_m": -4.88
+  },
+  "pads": [
+    {
+      "name": "NOMAD SAND CIRCLE",
+      "x": 14.0,
+      "y": 0.0,
+      "z": 0.06,
+      "centre": [
+        14.0,
+        0.0,
+        0.06
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 180.0,
+      "yaw_deg": 180.0,
+      "radius": 7.5,
+      "radius_m": 7.5,
+      "size_m": [
+        15.0,
+        15.0
+      ],
+      "clear_h_m": 150.0,
+      "clear_height_m": 150.0,
+      "no_helicopter_h": true,
+      "note": "Dusty dune-edge refueling circle"
+    }
+  ],
+  "approach": {
+    "point": [
+      -170.0,
+      -150.0,
+      72.0
+    ],
+    "facing": [
+      0.7,
+      0.64,
+      -0.32
+    ],
+    "note": "Sweeping dune approach to Dune-Well Nomad Cache"
+  },
+  "lamps": [
+    {
+      "kind": "tent_lantern",
+      "x": -6.0,
+      "y": 3.5,
+      "z": 3.4,
+      "point": [
+        -6.0,
+        3.5,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.32
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "jakku_pavilion_lantern",
+      "x": -6.5,
+      "y": 15.5,
+      "z": 3.2,
+      "point": [
+        -6.5,
+        15.5,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.68,
+        0.28
+      ],
+      "lumens_suggested": 58000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "jakku_pavilion_lantern",
+      "x": -19.0,
+      "y": 15.0,
+      "z": 3.2,
+      "point": [
+        -19.0,
+        15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.66,
+        0.26
+      ],
+      "lumens_suggested": 54000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "jakku_hut_lantern",
+      "x": -3.5,
+      "y": -14.5,
+      "z": 3.0,
+      "point": [
+        -3.5,
+        -14.5,
+        3.0
+      ],
+      "colour": [
+        1.0,
+        0.66,
+        0.26
+      ],
+      "lumens_suggested": 46000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "pad_lantern",
+      "x": 14.0,
+      "y": 0.0,
+      "z": 5.0,
+      "point": [
+        14.0,
+        0.0,
+        5.0
+      ],
+      "colour": [
+        1.0,
+        0.64,
+        0.26
+      ],
+      "lumens_suggested": 60000.0,
+      "radius_m": 22.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "tent_lantern",
+      "x": -6.0,
+      "y": 3.5,
+      "z": 3.4,
+      "point": [
+        -6.0,
+        3.5,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.32
+      ],
+      "lumens_suggested": 68000.0,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "jakku_pavilion_lantern",
+      "x": -6.5,
+      "y": 15.5,
+      "z": 3.2,
+      "point": [
+        -6.5,
+        15.5,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.68,
+        0.28
+      ],
+      "lumens_suggested": 58000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "jakku_pavilion_lantern",
+      "x": -19.0,
+      "y": 15.0,
+      "z": 3.2,
+      "point": [
+        -19.0,
+        15.0,
+        3.2
+      ],
+      "colour": [
+        1.0,
+        0.66,
+        0.26
+      ],
+      "lumens_suggested": 54000.0,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "jakku_hut_lantern",
+      "x": -3.5,
+      "y": -14.5,
+      "z": 3.0,
+      "point": [
+        -3.5,
+        -14.5,
+        3.0
+      ],
+      "colour": [
+        1.0,
+        0.66,
+        0.26
+      ],
+      "lumens_suggested": 46000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "pad_lantern",
+      "x": 14.0,
+      "y": 0.0,
+      "z": 5.0,
+      "point": [
+        14.0,
+        0.0,
+        5.0
+      ],
+      "colour": [
+        1.0,
+        0.64,
+        0.26
+      ],
+      "lumens_suggested": 60000.0,
+      "radius_m": 22.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "trader",
+      "x": -6.8,
+      "y": 4.8,
+      "z": 0.0,
+      "point": [
+        -6.8,
+        4.8,
+        0.0
+      ],
+      "facing": [
+        0.2,
+        -0.9798,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Nomad water & fuel broker under awning"
+    },
+    {
+      "role": "mechanic",
+      "x": 2.8,
+      "y": -2.2,
+      "z": 0.0,
+      "point": [
+        2.8,
+        -2.2,
+        0.0
+      ],
+      "facing": [
+        0.995,
+        0.0995,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Fuel-bladder pump operator"
+    },
+    {
+      "role": "farmer",
+      "x": -11.0,
+      "y": -4.8,
+      "z": 0.0,
+      "point": [
+        -11.0,
+        -4.8,
+        0.0
+      ],
+      "facing": [
+        0.8,
+        0.6,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Cistern valve attendant"
+    },
+    {
+      "role": "guard",
+      "x": -14.2,
+      "y": 3.0,
+      "z": 0.0,
+      "point": [
+        -14.2,
+        3.0,
+        0.0
+      ],
+      "facing": [
+        0.4061,
+        -0.9138,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Dune-edge rifle lookout"
+    },
+    {
+      "role": "dock_master",
+      "x": 5.6,
+      "y": -1.8,
+      "z": 0.0,
+      "point": [
+        5.6,
+        -1.8,
+        0.0
+      ],
+      "facing": [
+        0.9806,
+        0.1961,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Landing circle marshal"
+    },
+    {
+      "role": "traveller",
+      "x": -2.0,
+      "y": 5.5,
+      "z": 0.0,
+      "point": [
+        -2.0,
+        5.5,
+        0.0
+      ],
+      "facing": [
+        -0.5026,
+        -0.8645,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Desert pilot haggling for water"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "trader",
+      "x": -6.8,
+      "y": 4.8,
+      "z": 0.0,
+      "point": [
+        -6.8,
+        4.8,
+        0.0
+      ],
+      "facing": [
+        0.2,
+        -0.9798,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Nomad water & fuel broker under awning"
+    },
+    {
+      "role": "mechanic",
+      "x": 2.8,
+      "y": -2.2,
+      "z": 0.0,
+      "point": [
+        2.8,
+        -2.2,
+        0.0
+      ],
+      "facing": [
+        0.995,
+        0.0995,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Fuel-bladder pump operator"
+    },
+    {
+      "role": "farmer",
+      "x": -11.0,
+      "y": -4.8,
+      "z": 0.0,
+      "point": [
+        -11.0,
+        -4.8,
+        0.0
+      ],
+      "facing": [
+        0.8,
+        0.6,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Cistern valve attendant"
+    },
+    {
+      "role": "guard",
+      "x": -14.2,
+      "y": 3.0,
+      "z": 0.0,
+      "point": [
+        -14.2,
+        3.0,
+        0.0
+      ],
+      "facing": [
+        0.4061,
+        -0.9138,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Dune-edge rifle lookout"
+    },
+    {
+      "role": "dock_master",
+      "x": 5.6,
+      "y": -1.8,
+      "z": 0.0,
+      "point": [
+        5.6,
+        -1.8,
+        0.0
+      ],
+      "facing": [
+        0.9806,
+        0.1961,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Landing circle marshal"
+    },
+    {
+      "role": "traveller",
+      "x": -2.0,
+      "y": 5.5,
+      "z": 0.0,
+      "point": [
+        -2.0,
+        5.5,
+        0.0
+      ],
+      "facing": [
+        -0.5026,
+        -0.8645,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Desert pilot haggling for water"
+    }
+  ],
+  "walks": [
+    [
+      [
+        14.0,
+        0.0,
+        0.06
+      ],
+      [
+        5.0,
+        0.0,
+        0.0
+      ],
+      [
+        -4.0,
+        0.0,
+        0.0
+      ],
+      [
+        -9.0,
+        2.0,
+        0.0
+      ],
+      [
+        -13.226,
+        4.395,
+        0.0
+      ],
+      [
+        -9.0,
+        2.0,
+        0.0
+      ],
+      [
+        -5.0,
+        4.5,
+        0.0
+      ],
+      [
+        -6.5,
+        12.0,
+        0.0
+      ],
+      [
+        -5.0,
+        4.5,
+        0.0
+      ],
+      [
+        -5.0,
+        -5.0,
+        0.0
+      ],
+      [
+        -3.5,
+        -11.5,
+        0.0
+      ],
+      [
+        -5.0,
+        -5.0,
+        0.0
+      ],
+      [
+        4.0,
+        -10.5,
+        0.0
+      ],
+      [
+        -5.0,
+        -5.0,
+        0.0
+      ],
+      [
+        -3.5,
+        -11.5,
+        0.0
+      ],
+      [
+        -5.0,
+        -5.0,
+        0.0
+      ],
+      [
+        -5.0,
+        4.5,
+        0.0
+      ],
+      [
+        -6.5,
+        12.0,
+        0.0
+      ],
+      [
+        -5.0,
+        4.5,
+        0.0
+      ],
+      [
+        -9.0,
+        2.0,
+        0.0
+      ],
+      [
+        -13.226,
+        4.395,
+        0.0
+      ],
+      [
+        -9.0,
+        2.0,
+        0.0
+      ],
+      [
+        -4.0,
+        0.0,
+        0.0
+      ],
+      [
+        5.0,
+        0.0,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "nomad_cache_loop",
+      "points": [
+        [
+          14.0,
+          0.0,
+          0.06
+        ],
+        [
+          5.0,
+          0.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0,
+          0.0
+        ],
+        [
+          -9.0,
+          2.0,
+          0.0
+        ],
+        [
+          -13.226,
+          4.395,
+          0.0
+        ],
+        [
+          -9.0,
+          2.0,
+          0.0
+        ],
+        [
+          -5.0,
+          4.5,
+          0.0
+        ],
+        [
+          -6.5,
+          12.0,
+          0.0
+        ],
+        [
+          -5.0,
+          4.5,
+          0.0
+        ],
+        [
+          -5.0,
+          -5.0,
+          0.0
+        ],
+        [
+          -3.5,
+          -11.5,
+          0.0
+        ],
+        [
+          -5.0,
+          -5.0,
+          0.0
+        ],
+        [
+          4.0,
+          -10.5,
+          0.0
+        ],
+        [
+          -5.0,
+          -5.0,
+          0.0
+        ],
+        [
+          -3.5,
+          -11.5,
+          0.0
+        ],
+        [
+          -5.0,
+          -5.0,
+          0.0
+        ],
+        [
+          -5.0,
+          4.5,
+          0.0
+        ],
+        [
+          -6.5,
+          12.0,
+          0.0
+        ],
+        [
+          -5.0,
+          4.5,
+          0.0
+        ],
+        [
+          -9.0,
+          2.0,
+          0.0
+        ],
+        [
+          -13.226,
+          4.395,
+          0.0
+        ],
+        [
+          -9.0,
+          2.0,
+          0.0
+        ],
+        [
+          -4.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": {
+      "point": [
+        5.5,
+        -2.5,
+        0.1
+      ],
+      "facing": [
+        -0.9536,
+        0.3011,
+        0.0
+      ],
+      "note": "Stepping off nomad landing circle toward shade tents"
+    }
+  }
+}

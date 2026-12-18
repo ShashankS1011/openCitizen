@@ -1,0 +1,1262 @@
+{
+  "name": "kestrel_v7",
+  "display_name": "Kestrel V7",
+  "version": "v7.0_bespoke_haveglass_twin_boom_gunship",
+  "articulation_schema_version": 2,
+  "manufacturer": "Varda Aerospace",
+  "hull_registry": "KESTREL // VA-711",
+  "class": "gunship",
+  "role": "Asymmetric Twin-Boom Long-Range Stealth Recon & Strike Gunship",
+  "seats": 2,
+  "triangles": 4261975,
+  "object_count": 75,
+  "bespoke_ext_instances": 19,
+  "bespoke_ext_parts_used": {
+    "vdv7_kes_asymmetric_boom_intake": 2,
+    "vdv7_kes_canted_tail_stabilizer_root": 2,
+    "vdv7_kes_dorsal_thermal_sink_bay": 4,
+    "vdv7_kes_ew_recon_sensor_cheek": 2,
+    "vdv7_kes_heavy_autocannon_chin_pod": 3,
+    "vdv7_kes_sawtooth_twin_exhaust_trough": 2,
+    "vdv7_kes_stealth_missilerack_bay": 2,
+    "vdv7_kes_twin_boom_crossbrace_trough": 2
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_twin_boom_intakes_and_ew_cheeks",
+      "x_range_m": [
+        0.2,
+        11.4
+      ],
+      "recess_depth_m": 0.2,
+      "bespoke_parts": [
+        "vdv7_kes_asymmetric_boom_intake",
+        "vdv7_kes_ew_recon_sensor_cheek"
+      ]
+    },
+    {
+      "zone": "2_recessed_spine_crossbrace_and_thermal_sinks",
+      "x_range_m": [
+        -9.2,
+        4.4
+      ],
+      "recess_depth_m": 0.18,
+      "bespoke_parts": [
+        "vdv7_kes_twin_boom_crossbrace_trough",
+        "vdv7_kes_dorsal_thermal_sink_bay"
+      ]
+    },
+    {
+      "zone": "3_starboard_autocannon_chin_and_missile_bays",
+      "x_range_m": [
+        -3.6,
+        13.0
+      ],
+      "recess_depth_m": 0.28,
+      "bespoke_parts": [
+        "vdv7_kes_heavy_autocannon_chin_pod",
+        "vdv7_kes_stealth_missilerack_bay"
+      ]
+    },
+    {
+      "zone": "4_canted_tail_roots_and_sawtooth_twin_exhausts",
+      "x_range_m": [
+        -15.2,
+        1.5
+      ],
+      "recess_depth_m": 0.24,
+      "bespoke_parts": [
+        "vdv7_kes_canted_tail_stabilizer_root",
+        "vdv7_kes_sawtooth_twin_exhaust_trough"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "va_cockpit_avionics_firewall",
+    "va_cockpit_ejection_seat",
+    "va_cockpit_holo_hud_dash",
+    "va_cockpit_sidestick_hotas",
+    "va_cockpit_wso_rear_station",
+    "va_ext_cantilever_v_tail_fin",
+    "va_ext_chin_eoir_sensor_pod",
+    "va_ext_external_service_pod",
+    "va_ext_lerx_chine_strake",
+    "va_ext_stealth_landing_gear",
+    "va_ext_swept_wingtip_rcs",
+    "va_int_airlock_ventral_collar",
+    "va_int_boarding_ladder_retractable",
+    "va_int_bulkhead_chevron_door_2m",
+    "va_int_ceiling_stealth_spine_2m",
+    "va_int_corridor_stealth_rib_2m",
+    "va_int_crew_jumpseat_pod_2m",
+    "va_int_floor_grate_spine_2m",
+    "va_sys_capacitor_cell_s1",
+    "va_sys_conduit_flush_run_2m",
+    "va_sys_cryo_cooler_s1",
+    "va_sys_engine_manifold_s2",
+    "va_sys_jump_spool_s1",
+    "va_sys_life_support_compact",
+    "va_sys_power_core_s1",
+    "va_sys_recon_avionics_pack",
+    "va_sys_relay_fuse_panel",
+    "va_sys_shield_emitter_s1"
+  ],
+  "materials": [
+    "KES7_cobalt_sc_ext_armor_stripe_blue",
+    "KES7_mark_sc_ext_armor_stripe_blue",
+    "KES7_ram_sc_ext_greeble_trim",
+    "KES7_sc_ext_va_hull_obsidian_slate",
+    "KES7_sc_ext_va_hull_stealth_carbon",
+    "KES7_ti_sc_ext_armor_light",
+    "KES7_va_accent_crimson",
+    "KES7_va_alcantara_dark",
+    "KES7_va_alcantara_stitch",
+    "KES7_va_canopy_gold_glass",
+    "KES7_va_chrome_rod",
+    "KES7_va_copper_coil",
+    "KES7_va_decal_stencil",
+    "KES7_va_emi_cobalt",
+    "KES7_va_emi_gold",
+    "KES7_va_emi_hud_green",
+    "KES7_va_emi_ice_cyan",
+    "KES7_va_emi_red",
+    "KES7_va_emi_white",
+    "KES7_va_floor_grate",
+    "KES7_va_floor_titanium_deck",
+    "KES7_va_glass_sapphire",
+    "KES7_va_gold_busbar",
+    "KES7_va_hazard_gold",
+    "KES7_va_hose_rubber",
+    "KES7_va_int_frame_carbon",
+    "KES7_va_int_wall_silver",
+    "KES7_va_int_wall_slate",
+    "KES7_va_kestrel_registry",
+    "KES7_va_pipe_coolant_cyan",
+    "KES7_va_pipe_power_gold",
+    "KES7_va_titanium_bare",
+    "KES7_va_titanium_heatblued",
+    "KES7_va_ui_mfd",
+    "vdv7_sc_ext_armor_dark",
+    "vdv7_sc_ext_armor_light",
+    "vdv7_sc_ext_armor_slate",
+    "vdv7_sc_ext_armor_stripe_blue",
+    "vdv7_sc_ext_blast_soot",
+    "vdv7_sc_ext_chrome_piston",
+    "vdv7_sc_ext_emi_ion_blue",
+    "vdv7_sc_ext_emi_slit_amber",
+    "vdv7_sc_ext_optic_lens",
+    "vdv7_sc_ext_pipe_braid",
+    "vdv7_sc_ext_pipe_copper",
+    "vdv7_sc_ext_radar_dielectric",
+    "vdv7_sc_ext_recess_iron",
+    "vdv7_sc_ext_titanium_heatblued",
+    "vdv7_sc_ext_titanium_machined",
+    "vdv7_sc_ext_truss_steel"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 48,
+    "material_count": 50,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "cockpit_sightline_audit": {
+    "eye_pos": [
+      10.12,
+      3.8,
+      1.52
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "kestrel_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "kestrel_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "kestrel_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "kestrel_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "kestrel_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "kestrel_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "kestrel_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "kestrel_v7.glb",
+    "file_bytes": 93420844,
+    "material_count": 45,
+    "materials": [
+      "KES7_sc_ext_va_hull_stealth_carbon",
+      "KES7_ti_sc_ext_armor_light",
+      "KES7_sc_ext_va_hull_obsidian_slate",
+      "KES7_mark_sc_ext_armor_stripe_blue",
+      "KES7_va_accent_crimson",
+      "KES7_ram_sc_ext_greeble_trim",
+      "KES7_va_titanium_bare",
+      "KES7_va_gold_busbar",
+      "KES7_va_copper_coil",
+      "KES7_va_int_frame_carbon",
+      "KES7_va_pipe_power_gold",
+      "KES7_va_pipe_coolant_cyan",
+      "KES7_va_hose_rubber",
+      "KES7_va_emi_ice_cyan",
+      "KES7_va_emi_gold",
+      "KES7_va_emi_hud_green",
+      "KES7_va_ui_mfd",
+      "KES7_va_decal_stencil",
+      "KES7_cobalt_sc_ext_armor_stripe_blue",
+      "KES7_va_chrome_rod",
+      "KES7_va_emi_cobalt",
+      "vdv7_sc_ext_armor_dark",
+      "vdv7_sc_ext_armor_slate",
+      "vdv7_sc_ext_armor_light",
+      "vdv7_sc_ext_recess_iron",
+      "vdv7_sc_ext_truss_steel",
+      "vdv7_sc_ext_titanium_machined",
+      "vdv7_sc_ext_pipe_braid",
+      "vdv7_sc_ext_pipe_copper",
+      "vdv7_sc_ext_emi_slit_amber",
+      "vdv7_sc_ext_armor_stripe_blue",
+      "vdv7_sc_ext_titanium_heatblued",
+      "vdv7_sc_ext_chrome_piston",
+      "vdv7_sc_ext_blast_soot",
+      "vdv7_sc_ext_emi_ion_blue",
+      "KES7_va_hazard_gold",
+      "KES7_va_emi_red",
+      "KES7_va_emi_white",
+      "KES7_va_floor_titanium_deck",
+      "KES7_va_floor_grate",
+      "KES7_va_int_wall_slate",
+      "KES7_va_alcantara_dark",
+      "KES7_va_alcantara_stitch",
+      "KES7_va_titanium_heatblued",
+      "KES7_va_int_wall_silver"
+    ],
+    "primitive_count": 423,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "kestrel_v7_c.glb",
+    "file_bytes": 15112,
+    "material_count": 1,
+    "materials": [
+      "KES7_ram_sc_ext_greeble_trim"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Cabin floor u=0, ground u=-gear_m.",
+  "gear_m": 1.65,
+  "belly_m": 0.56,
+  "length": 33.85,
+  "width": 30.02,
+  "height": 7.36,
+  "bounds": {
+    "f": [
+      -15.191,
+      18.66
+    ],
+    "r": [
+      -11.809,
+      18.21
+    ],
+    "u": [
+      -1.65,
+      5.71
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      1.734,
+      3.201,
+      2.03
+    ],
+    "half": [
+      16.925,
+      15.01,
+      3.68
+    ]
+  },
+  "decks": {
+    "cabin": 0.0,
+    "cockpit": 0.2
+  },
+  "seat": {
+    "f": 10.18,
+    "r": -3.8,
+    "u": 0.2
+  },
+  "pilot_eye": {
+    "f": 10.12,
+    "r": -3.8,
+    "u": 1.52
+  },
+  "stand_by_seat": {
+    "f": 4.2,
+    "r": -0.6,
+    "u": 0.0
+  },
+  "boarding_point": {
+    "f": 4.15,
+    "r": -2.4,
+    "u": -1.65
+  },
+  "boarding_faces": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "rooms": [
+    {
+      "name": "stealth_ops_cabin",
+      "label": "STEALTH OPS CABIN",
+      "box": {
+        "f": [
+          -3.2,
+          3.0
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "aft_engineering",
+      "label": "AFT DRIVE BAY",
+      "box": {
+        "f": [
+          -6.8,
+          -3.3
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "airlock_vestibule",
+      "label": "VENTRAL AIRLOCK",
+      "box": {
+        "f": [
+          3.1,
+          5.1
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "tandem_cockpit",
+      "label": "TANDEM RECON COCKPIT",
+      "box": {
+        "f": [
+          6.1,
+          12.2
+        ],
+        "r": [
+          -4.6,
+          -3.0
+        ],
+        "u": [
+          0.2,
+          2.3
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "ventral_airlock",
+      "between": [
+        "outside",
+        "airlock_vestibule"
+      ],
+      "at": [
+        4.15,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "aft_chevron",
+      "between": [
+        "aft_engineering",
+        "stealth_ops_cabin"
+      ],
+      "at": [
+        -3.25,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_r"
+    },
+    {
+      "name": "fwd_chevron",
+      "between": [
+        "stealth_ops_cabin",
+        "airlock_vestibule"
+      ],
+      "at": [
+        3.05,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_r"
+    }
+  ],
+  "stations": [
+    {
+      "name": "pilot",
+      "role": "pilot",
+      "seat": [
+        10.18,
+        -3.8,
+        0.2
+      ],
+      "stand": [
+        4.2,
+        -0.6,
+        0.0
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wso_recon",
+      "role": "gunner",
+      "seat": [
+        7.28,
+        -3.8,
+        0.44
+      ],
+      "stand": [
+        4.2,
+        -0.6,
+        0.0
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "jumpseat",
+      "role": "crew",
+      "seat": [
+        0.0,
+        -1.35,
+        0.0
+      ],
+      "stand": [
+        0.0,
+        -0.45,
+        0.0
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -1.0,
+        1.42,
+        0.48
+      ],
+      "stand": [
+        -1.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        0.0,
+        1.42,
+        0.48
+      ],
+      "stand": [
+        0.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        1.0,
+        1.42,
+        0.48
+      ],
+      "stand": [
+        1.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.66,
+        0.84
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -1.0,
+        1.42,
+        1.42
+      ],
+      "stand": [
+        -1.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        0.0,
+        1.42,
+        1.44
+      ],
+      "stand": [
+        0.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.67,
+        0.88
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        1.0,
+        1.42,
+        1.44
+      ],
+      "stand": [
+        1.0,
+        0.45,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.88
+      ]
+    },
+    {
+      "name": "engine_manifold",
+      "kind": "engine",
+      "point": [
+        -6.15,
+        -0.0,
+        1.15
+      ],
+      "stand": [
+        -4.85,
+        -0.0,
+        0.0
+      ],
+      "size": [
+        1.46,
+        2.4,
+        2.27
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -4.65,
+        0.78,
+        0.5
+      ],
+      "stand": [
+        -4.2,
+        -0.1,
+        0.0
+      ],
+      "size": [
+        0.94,
+        0.68,
+        0.98
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -2.25,
+        9.8,
+        0.26
+      ],
+      "stand": [
+        -2.25,
+        9.8,
+        -1.65
+      ],
+      "size": [
+        3.14,
+        0.9,
+        0.82
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_manifold",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.56,
+          -1.16,
+          1.28
+        ],
+        "stand": [
+          1.56,
+          -0.45,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.56,
+          -1.16,
+          1.28
+        ],
+        "stand": [
+          1.56,
+          -0.45,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "weapons_capacitor",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          1.56,
+          -1.16,
+          1.28
+        ],
+        "stand": [
+          1.56,
+          -0.45,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.56,
+          -1.16,
+          1.28
+        ],
+        "stand": [
+          1.56,
+          -0.45,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "jump_drive",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.56,
+          -1.16,
+          1.28
+        ],
+        "stand": [
+          1.56,
+          -0.45,
+          0.0
+        ]
+      }
+    }
+  ],
+  "guns": [
+    {
+      "name": "stbd_boom_rail_outer",
+      "point": [
+        15.95,
+        5.08,
+        0.56
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stbd_boom_rail_inner",
+      "point": [
+        15.95,
+        4.52,
+        0.56
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stbd_cheek_rotary_out",
+      "point": [
+        11.75,
+        6.22,
+        0.48
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stbd_cheek_rotary_in",
+      "point": [
+        10.9,
+        3.5,
+        0.36
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "turrets": [
+    {
+      "name": "stbd_chin_rotary_pod",
+      "mount": [
+        10.45,
+        4.8,
+        -0.44
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "wso_recon",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.16,
+        0.0,
+        0.58
+      ],
+      "muzzles_m": [
+        [
+          2.48,
+          -0.28,
+          0.0
+        ],
+        [
+          2.48,
+          0.28,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.22,
+        0.0,
+        1.12
+      ],
+      "yaw_limits_deg": [
+        -60.0,
+        150.0
+      ],
+      "pitch_limits_deg": [
+        -8.0,
+        78.0
+      ],
+      "slew_deg_per_s": 140.0,
+      "recoil_m": 0.1,
+      "base_mesh": "/Game/Art/Ships/V7/Kestrel/Turrets/SM_kestrel_v7_turret_stbd_chin_rotary_pod_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Kestrel/Turrets/SM_kestrel_v7_turret_stbd_chin_rotary_pod_guns"
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "nozzle_port_2d",
+      "point": [
+        -15.18,
+        -3.1,
+        0.88
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.66
+    },
+    {
+      "name": "nozzle_stbd_2d",
+      "point": [
+        -13.78,
+        3.75,
+        0.96
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.66
+    }
+  ],
+  "lights": [
+    {
+      "kind": "cockpit",
+      "point": [
+        10.3,
+        -3.8,
+        1.65
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        0.0,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "engine",
+      "point": [
+        -4.85,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.15,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        10.2,
+        -3.8,
+        -0.6
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        5.8,
+        4.8,
+        -0.6
+      ]
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          4.15,
+          -2.4,
+          -1.65
+        ]
+      },
+      {
+        "at": [
+          4.15,
+          -0.05,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          3.05,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -3.25,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -4.85,
+          -0.0,
+          0.0
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "gear_nose_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_nose_port",
+      "glb": "parts/kestrel_v7_gear_nose_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.25
+      ]
+    },
+    {
+      "name": "gear_main_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_main_port",
+      "glb": "parts/kestrel_v7_gear_main_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.25
+      ]
+    },
+    {
+      "name": "gear_main_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_main_stbd",
+      "glb": "parts/kestrel_v7_gear_main_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.25
+      ]
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_fore_stbd",
+      "glb": "parts/kestrel_v7_gear_fore_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.25
+      ]
+    },
+    {
+      "name": "boarding_ladder",
+      "category": "ladder",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.15,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_boarding_ladder",
+      "glb": "parts/kestrel_v7_boarding_ladder.glb",
+      "slide": [
+        0.0,
+        0.45,
+        1.35
+      ]
+    },
+    {
+      "name": "ventral_airlock_hatch",
+      "category": "airlock_hatch",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "block_simple",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.65
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_ventral_airlock_hatch",
+      "glb": "parts/kestrel_v7_ventral_airlock_hatch.glb",
+      "collider_glb": "parts/kestrel_v7_ventral_airlock_hatch_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            3.15,
+            -0.05,
+            -0.58
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": -95.0
+        }
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "gear_nose_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/kestrel_v7_gear_nose_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_nose_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_main_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/kestrel_v7_gear_main_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_main_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_main_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/kestrel_v7_gear_main_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_main_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/kestrel_v7_gear_fore_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_gear_fore_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "boarding_ladder",
+      "category": "ladder",
+      "drive": "ramp",
+      "glb": "parts/kestrel_v7_boarding_ladder.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_boarding_ladder",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 49358,
+      "material_count": 18
+    },
+    {
+      "name": "ventral_airlock_hatch",
+      "category": "airlock_hatch",
+      "drive": "ramp",
+      "glb": "parts/kestrel_v7_ventral_airlock_hatch.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/Parts/SM_kestrel_v7_ventral_airlock_hatch",
+      "collision_mode": "block_simple",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/kestrel_v7_ventral_airlock_hatch_c.glb",
+      "triangles": 31264,
+      "material_count": 9,
+      "collider_triangles": 12
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "kestrel_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/SM_kestrel_v7_hull_static",
+    "hull_glass_glb": "kestrel_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/SM_kestrel_v7_glass",
+    "hull_glass_triangles": 732,
+    "static_hull_triangles": 3837981,
+    "articulated_parts_triangles": 423262,
+    "combined_triangles": 4261975,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "gear_nose_port": 85660,
+      "gear_main_port": 85660,
+      "gear_main_stbd": 85660,
+      "gear_fore_stbd": 85660,
+      "boarding_ladder": 49358,
+      "ventral_airlock_hatch": 31264
+    },
+    "glass_extraction": {
+      "ship_id": "kestrel_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Kestrel/SM_kestrel_v7_glass",
+      "glb": "kestrel_v7_glass.glb",
+      "objects_modified": 8,
+      "extracted_objects": 8,
+      "extracted_triangles": 732,
+      "extracted_material_slots": [
+        "KES7_va_canopy_gold_glass",
+        "KES7_va_glass_sapphire",
+        "vdv7_sc_ext_optic_lens"
+      ],
+      "static_hull_tris_before": 3838713,
+      "static_hull_tris_after": 3837981,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

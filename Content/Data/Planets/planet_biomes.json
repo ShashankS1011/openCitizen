@@ -1,0 +1,4574 @@
+{
+  "schema_version": "1.0.0",
+  "engine_target": "UE 5.8",
+  "description": "Data-driven multi-biome registry mapping Arden, Kharis, Vesper, and Cinder into 3-5 distinct procedural + real-LiDAR biomes per planet, with PBR terrain surface slots and Megascans natural scatter slots ready for zero-rename drop-in auto-wiring.",
+  "megascans_integration": {
+    "content_root": "/Game/Megascans",
+    "drop_folders": {
+      "surfaces": "Content/Megascans/Surfaces/<Planet>/",
+      "rocks": "Content/Megascans/Rocks/<Biome>/",
+      "debris": "Content/Megascans/Rocks/<Biome>/",
+      "foliage": "Content/Megascans/Foliage/<Biome>/"
+    },
+    "auto_catalog_note": "No manual renaming required. Export or drop Fab/Quixel Megascans packs into the target planet/biome folders; the importer classifies meshes and textures by folder path and filename keywords while enabling HISM/Nanite instancing.",
+    "metal_sampler_limit": 16,
+    "shared_ground_samplers": [
+      "TGrassDSampler",
+      "TDetailSampler"
+    ]
+  },
+  "existing_engine_audit": {
+    "implemented_today": [
+      "8 planet archetypes (EPlanetTerrainKind / EPlanetArchetype) and 6 shader BiomeModes (0..5) in PlanetActor.h/.cpp",
+      "16-value EPlanetBiome enum + multi-scale province noise (macroProvince/mesoPatch/edgePatch) in PlanetTerrain.cpp::biomeAt()",
+      "44 real USGS 3DEP / swisstopo 1024x1024 LiDAR .pstamp height+erosion (Flow/Talus/Wear/Strata) stamps across Arden (14), Kharis (10), Vesper (10), Cinder (10)",
+      "4-channel vertex ground blend (forestFloor/rock/sand/snow + remainder grass) with dryness/forest UVs and Metal-compliant M_PlanetGround micro-detail pass",
+      "Deterministic HISM tree (4 kinds) and ground-cover scatter (~16 FCoverKind layers) with slope-aware boulder grounding and erosion-mask filtering",
+      "Baseline /Game/Megascans/{Trees,Cover,Foliage,Rocks} scan hook in PlanetActor.cpp and build_megascans() in Tools/unreal/build_content.py"
+    ],
+    "missing_for_multi_biome_megascans": [
+      "Per-biome Megascans asset routing: MatchMegascansCoverKind() currently pools all /Game/Megascans/Rocks assets planet-wide without biome or planet isolation",
+      "Per-planet/per-biome PBR terrain surface swapping: M_PlanetGround currently binds one shared 7-layer Poly Haven texture set tint-shifted via BiomeMode",
+      "Sub-biome classification on Kharis (needs Rift Gorges and Gravel/Salt-Pan Hardpack), Vesper (needs Glacier Ice Plains, Frost-Cracked Basalt Ridges, Frozen Tundra), Cinder (needs Obsidian Lava Fields, Black Ash Flats, Sulfurous Fissure Canyons), and Arden (needs Cleared Farmland/Foothill Scrub and Coastal Rocky Shore/Marsh)",
+      "Dedicated ground-debris/scree/pebble/driftwood scatter layer separate from large boulders and deadwood"
+    ]
+  },
+  "planets": {
+    "arden": {
+      "display_name": "Arden",
+      "tagline": "Temperate Frontier World",
+      "phase": 1,
+      "archetype": "Earthlike",
+      "terrain_kind": "Earthlike",
+      "biome_mode": 0,
+      "radius_km": 640.0,
+      "gravity_g": 1.0,
+      "living": true,
+      "has_water": true,
+      "stamp_manifest": "Content/Terrain/Stamps/arden/arden_stamps_manifest.json",
+      "world_manifest": "Content/Places/arden_world_manifest.json",
+      "surfaces_drop_folder": "Content/Megascans/Surfaces/Arden",
+      "biomes": [
+        {
+          "id": "arden_conifer_highlands",
+          "display_name": "Conifer Highlands",
+          "phase": 1,
+          "description": "Dense northern pine and spruce highland forest with mossy granite boulders, fern carpets, and thick needle-litter floor.",
+          "legacy_cpp_biomes": [
+            "BorealForest",
+            "TemperateForest"
+          ],
+          "settlement_biome_targets": [
+            "forest_valley"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              80.0,
+              720.0
+            ],
+            "slope_deg": [
+              4.0,
+              28.0
+            ],
+            "temperature_c": [
+              2.0,
+              14.0
+            ],
+            "moisture": [
+              0.42,
+              1.0
+            ],
+            "province_noise": {
+              "wavelength_m": 6800.0,
+              "range": [
+                0.15,
+                1.0
+              ],
+              "seed_offset": 8100
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.65,
+              "talus": 0.45,
+              "wear": 0.2,
+              "strata": 0.25
+            },
+            "lidar_stamp_ids": [
+              "arden_temperate_olympic",
+              "arden_hills_appalachian",
+              "arden_calm_kettle_woodland"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Forest",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "pine_needle",
+                "forest_floor",
+                "forest_ground",
+                "mossy_soil",
+                "conifer_floor"
+              ],
+              "recommended_fab_search": "Pine Needle Forest Floor / Mossy Forest Ground",
+              "fallback_polyhaven_layer": "Forest",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_ForestFloorVmcjadofw.MI_MS_ForestFloorVmcjadofw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_ForestFloorVmcjadofw.MI_MS_ForestFloorVmcjadofw",
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_NordicMossSe4rwei.MI_MS_NordicMossSe4rwei"
+              ]
+            },
+            {
+              "slot_id": "slope_rock",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "mossy_granite",
+                "nordic_rock",
+                "forest_cliff",
+                "moss_rock"
+              ],
+              "recommended_fab_search": "Mossy Nordic Granite Cliff Surface",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock",
+                "crag"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_ConiferHighlands",
+              "target_pack_count": 3,
+              "spacing_m": 7.5,
+              "scale_range": [
+                0.45,
+                1.9
+              ],
+              "slope_range_deg": [
+                4.0,
+                32.0
+              ],
+              "cull_fade_m": [
+                180.0,
+                260.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "mossy_boulder",
+                "granite_boulder",
+                "forest_rock",
+                "moss_rock"
+              ],
+              "recommended_fab_search": "Mossy Granite Boulder / Nordic Forest Rocks 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_ConiferHighlands",
+              "target_pack_count": 1,
+              "spacing_m": 110.0,
+              "scale_range": [
+                0.75,
+                1.2
+              ],
+              "slope_range_deg": [
+                18.0,
+                42.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "mossy_cliff",
+                "forest_outcrop",
+                "granite_outcrop"
+              ],
+              "recommended_fab_search": "Mossy Granite Cliff Outcrop Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibjbg3/SM_MS_NordicForestCliffLargeXibjbg3.SM_MS_NordicForestCliffLargeXibjbg3",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibldbu/SM_MS_NordicForestCliffLargeXibldbu.SM_MS_NordicForestCliffLargeXibldbu",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibsff1/SM_MS_NordicForestCliffLargeXibsff1.SM_MS_NordicForestCliffLargeXibsff1",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "branch",
+                "deadwood"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_ConiferHighlands",
+              "target_pack_count": 2,
+              "spacing_m": 2.4,
+              "scale_range": [
+                0.75,
+                1.45
+              ],
+              "slope_range_deg": [
+                0.0,
+                28.0
+              ],
+              "cull_fade_m": [
+                60.0,
+                120.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "mossy_log",
+                "fallen_trunk",
+                "stump",
+                "pine_branch",
+                "forest_debris"
+              ],
+              "recommended_fab_search": "Mossy Fallen Log / Forest Tree Stump & Twigs",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa"
+              ]
+            },
+            "trees": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "tree_conifer"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_ConiferHighlands",
+              "target_pack_count": 2,
+              "spacing_m": 12.5,
+              "scale_range": [
+                0.95,
+                1.45
+              ],
+              "slope_range_deg": [
+                0.0,
+                28.0
+              ],
+              "cull_fade_m": [
+                1800.0,
+                2400.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "pine",
+                "spruce",
+                "fir",
+                "conifer",
+                "nordic_tree"
+              ],
+              "recommended_fab_search": "Megascans Trees European Black Pine / Norway Spruce",
+              "megascans_mesh_overrides": [
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02"
+              ]
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "fern",
+                "bush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_ConiferHighlands",
+              "target_pack_count": 2,
+              "spacing_m": 1.6,
+              "scale_range": [
+                0.85,
+                1.55
+              ],
+              "slope_range_deg": [
+                0.0,
+                32.0
+              ],
+              "cull_fade_m": [
+                55.0,
+                95.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "fern",
+                "bracken",
+                "forest_shrub",
+                "bilberry",
+                "heather"
+              ],
+              "recommended_fab_search": "Woodland Fern / Forest Understory Shrubs",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near",
+                "grass_mid"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_ConiferHighlands",
+              "target_pack_count": 1,
+              "spacing_m": 0.65,
+              "scale_range": [
+                0.8,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                30.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                48.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "forest_grass",
+                "woodland_grass",
+                "moss_tuft"
+              ],
+              "recommended_fab_search": "Woodland Grass & Moss Clumps",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/SM_MS_WildGrassVlkhcbxia.SM_MS_WildGrassVlkhcbxia"
+              ]
+            }
+          }
+        },
+        {
+          "id": "arden_river_valley_meadows",
+          "display_name": "River Valley Meadows",
+          "phase": 1,
+          "description": "Lush sunlit rolling grassland valleys, wildflower drifts, reed-lined riverbanks, river pebbles, and scattered birch/alder groves.",
+          "legacy_cpp_biomes": [
+            "GrasslandValley",
+            "FreshwaterShore"
+          ],
+          "settlement_biome_targets": [
+            "meadow",
+            "river_gorge"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              8.0,
+              260.0
+            ],
+            "slope_deg": [
+              0.0,
+              16.0
+            ],
+            "temperature_c": [
+              9.0,
+              24.0
+            ],
+            "moisture": [
+              0.4,
+              0.95
+            ],
+            "province_noise": {
+              "wavelength_m": 12000.0,
+              "range": [
+                -0.55,
+                0.25
+              ],
+              "seed_offset": 8110
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.9,
+              "talus": 0.25,
+              "wear": 0.1,
+              "strata": 0.05
+            },
+            "lidar_stamp_ids": [
+              "arden_valley_glacier_river",
+              "arden_calm_braided_floodplain",
+              "arden_gorge_columbia"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Grass",
+              "tiling_m": 2.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "meadow_grass",
+                "lush_grass",
+                "clover_grass",
+                "wild_grass"
+              ],
+              "recommended_fab_search": "Wild Meadow Grass / Lush Clover Turf Surface",
+              "fallback_polyhaven_layer": "Grass",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_WildGrassPjwgw0.MI_MS_WildGrassPjwgw0",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_WildGrassPjwgw0.MI_MS_WildGrassPjwgw0"
+              ]
+            },
+            {
+              "slot_id": "riverbank_detail",
+              "ground_channel_hint": "Sand",
+              "tiling_m": 1.8,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "river_pebble",
+                "wet_pebble",
+                "gravel_bank",
+                "river_bed"
+              ],
+              "recommended_fab_search": "Riverbank Wet Pebbles & Gravel Surface",
+              "fallback_polyhaven_layer": "Sand",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "shorerock",
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_RiverMeadows",
+              "target_pack_count": 2,
+              "spacing_m": 4.2,
+              "scale_range": [
+                0.3,
+                1.6
+              ],
+              "slope_range_deg": [
+                0.0,
+                26.0
+              ],
+              "cull_fade_m": [
+                160.0,
+                230.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "river_rock",
+                "river_boulder",
+                "smooth_cobble",
+                "stream_stone"
+              ],
+              "recommended_fab_search": "Smooth River Boulders & Cobble Stones 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Arden_RiverMeadows",
+              "target_pack_count": 0,
+              "spacing_m": 140.0,
+              "scale_range": [
+                0.7,
+                1.0
+              ],
+              "slope_range_deg": [
+                35.0,
+                70.0
+              ],
+              "cull_fade_m": [
+                800.0,
+                1200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "branch",
+                "shorerock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_RiverMeadows",
+              "target_pack_count": 1,
+              "spacing_m": 2.8,
+              "scale_range": [
+                0.6,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                45.0,
+                80.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "pebble_scatter",
+                "river_gravel",
+                "drift_branch"
+              ],
+              "recommended_fab_search": "River Pebble & Gravel Scatter Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa"
+              ]
+            },
+            "trees": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "tree_broadleaf"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_RiverMeadows",
+              "target_pack_count": 2,
+              "spacing_m": 22.0,
+              "scale_range": [
+                0.9,
+                1.35
+              ],
+              "slope_range_deg": [
+                0.0,
+                18.0
+              ],
+              "cull_fade_m": [
+                1800.0,
+                2400.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "birch",
+                "alder",
+                "aspen",
+                "willow",
+                "oak",
+                "beech"
+              ],
+              "recommended_fab_search": "Megascans Trees European Aspen / Silver Birch / Black Alder",
+              "megascans_mesh_overrides": [
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_01.SM_BlackAlder_Field_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_02.SM_BlackAlder_Field_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_03.SM_BlackAlder_Field_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_04.SM_BlackAlder_Field_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_05.SM_BlackAlder_Field_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_03.SM_BlackAlder_Forest_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_04.SM_BlackAlder_Forest_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_05.SM_BlackAlder_Forest_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_06.SM_BlackAlder_Forest_06",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_07.SM_BlackAlder_Forest_07",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_08.SM_BlackAlder_Forest_08",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_09.SM_BlackAlder_Forest_09",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_01.SM_BlackAlder_Sapling_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_02.SM_BlackAlder_Sapling_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_03.SM_BlackAlder_Sapling_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_04.SM_BlackAlder_Sapling_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_05.SM_BlackAlder_Sapling_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_06.SM_BlackAlder_Sapling_06"
+              ]
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "flower",
+                "plant",
+                "bush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_RiverMeadows",
+              "target_pack_count": 2,
+              "spacing_m": 1.9,
+              "scale_range": [
+                0.9,
+                1.8
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                70.0,
+                120.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "wildflower",
+                "reed",
+                "cattail",
+                "meadow_bush",
+                "sedge"
+              ],
+              "recommended_fab_search": "Meadow Wildflowers & Riverbank Reeds / Cattails",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near",
+                "grass_mid",
+                "grass_far"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_RiverMeadows",
+              "target_pack_count": 2,
+              "spacing_m": 0.45,
+              "scale_range": [
+                0.9,
+                1.5
+              ],
+              "slope_range_deg": [
+                0.0,
+                26.0
+              ],
+              "cull_fade_m": [
+                36.0,
+                125.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "tall_grass",
+                "meadow_grass",
+                "clover",
+                "field_grass"
+              ],
+              "recommended_fab_search": "Lush Meadow Grass & Tall Field Grass Clusters",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/RoughMeadowGrassSkfjj/SM_MS_RoughMeadowGrassSkfjj.SM_MS_RoughMeadowGrassSkfjj",
+                "/Game/Art/Megascans/Plants/Arden/SwampGrassTefocd1r/SM_MS_SwampGrassTefocd1r.SM_MS_SwampGrassTefocd1r",
+                "/Game/Art/Megascans/Plants/Arden/WildGrassVczndjqja/SM_MS_WildGrassVczndjqja.SM_MS_WildGrassVczndjqja",
+                "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/SM_MS_WildGrassVlkhcbxia.SM_MS_WildGrassVlkhcbxia"
+              ]
+            }
+          }
+        },
+        {
+          "id": "arden_alpine_crags",
+          "display_name": "Alpine Crags & Cloudspire Peaks",
+          "phase": 1,
+          "description": "High-altitude exposed stratified granite cliffs, steep talus/scree aprons, wind-swept alpine scrub, and summit snow patches.",
+          "legacy_cpp_biomes": [
+            "RockyHighland",
+            "AlpineTundra",
+            "SnowPeak"
+          ],
+          "settlement_biome_targets": [
+            "highland_ridge"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              520.0,
+              4200.0
+            ],
+            "slope_deg": [
+              18.0,
+              82.0
+            ],
+            "temperature_c": [
+              -18.0,
+              6.0
+            ],
+            "moisture": [
+              0.15,
+              0.85
+            ],
+            "province_noise": {
+              "wavelength_m": 18000.0,
+              "range": [
+                0.25,
+                1.0
+              ],
+              "seed_offset": 8120
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.25,
+              "talus": 0.9,
+              "wear": 0.95,
+              "strata": 1.0
+            },
+            "lidar_stamp_ids": [
+              "arden_alpine_matterhorn",
+              "arden_alpine_cascades",
+              "arden_highland_yosemite"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "alpine_granite",
+                "cliff_rock",
+                "stratified_rock",
+                "mountain_rock"
+              ],
+              "recommended_fab_search": "Stratified Alpine Granite Cliff Rock 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg"
+              ]
+            },
+            {
+              "slot_id": "snow_cap",
+              "ground_channel_hint": "Snow",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "alpine_snow",
+                "windblown_snow",
+                "rocky_snow"
+              ],
+              "recommended_fab_search": "Windblown Alpine Snow Surface",
+              "fallback_polyhaven_layer": "Snow",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "crag",
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_AlpineCrags",
+              "target_pack_count": 2,
+              "spacing_m": 12.0,
+              "scale_range": [
+                0.7,
+                2.2
+              ],
+              "slope_range_deg": [
+                8.0,
+                42.0
+              ],
+              "cull_fade_m": [
+                400.0,
+                950.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "alpine_boulder",
+                "jagged_granite",
+                "crag_rock",
+                "mountain_boulder"
+              ],
+              "recommended_fab_search": "Sharp Alpine Granite Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVebhcduva/SM_MS_NordicBeachBoulderVebhcduva.SM_MS_NordicBeachBoulderVebhcduva",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVenjcjyqx/SM_MS_NordicBeachBoulderVenjcjyqx.SM_MS_NordicBeachBoulderVenjcjyqx"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff",
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_AlpineCrags",
+              "target_pack_count": 2,
+              "spacing_m": 140.0,
+              "scale_range": [
+                0.8,
+                1.35
+              ],
+              "slope_range_deg": [
+                38.0,
+                82.0
+              ],
+              "cull_fade_m": [
+                3200.0,
+                4600.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "granite_cliff",
+                "mountain_cliff",
+                "cliff_assembly",
+                "rock_wall"
+              ],
+              "recommended_fab_search": "Nordic / Alpine Granite Cliff Wall Modular Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlejebpfa/SM_MS_NordicCoastalCliffUlejebpfa.SM_MS_NordicCoastalCliffUlejebpfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlmiccava/SM_MS_NordicCoastalCliffUlmiccava.SM_MS_NordicCoastalCliffUlmiccava",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffVi5lcjpfa/SM_MS_NordicCoastalCliffVi5lcjpfa.SM_MS_NordicCoastalCliffVi5lcjpfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibjbg3/SM_MS_NordicForestCliffLargeXibjbg3.SM_MS_NordicForestCliffLargeXibjbg3",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibldbu/SM_MS_NordicForestCliffLargeXibldbu.SM_MS_NordicForestCliffLargeXibldbu",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibsff1/SM_MS_NordicForestCliffLargeXibsff1.SM_MS_NordicForestCliffLargeXibsff1"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_AlpineCrags",
+              "target_pack_count": 1,
+              "spacing_m": 3.5,
+              "scale_range": [
+                0.5,
+                1.4
+              ],
+              "slope_range_deg": [
+                12.0,
+                36.0
+              ],
+              "cull_fade_m": [
+                90.0,
+                180.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "scree",
+                "talus",
+                "rock_debris",
+                "shale_rubble"
+              ],
+              "recommended_fab_search": "Alpine Talus & Rock Scree Debris Pile",
+              "megascans_mesh_overrides": []
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Arden_AlpineCrags",
+              "target_pack_count": 0,
+              "spacing_m": 30.0,
+              "scale_range": [
+                0.6,
+                0.9
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                800.0,
+                1200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "bush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_AlpineCrags",
+              "target_pack_count": 1,
+              "spacing_m": 4.5,
+              "scale_range": [
+                0.6,
+                1.15
+              ],
+              "slope_range_deg": [
+                0.0,
+                30.0
+              ],
+              "cull_fade_m": [
+                90.0,
+                150.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "alpine_scrub",
+                "mountain_heather",
+                "dwarf_juniper",
+                "tundra_shrub"
+              ],
+              "recommended_fab_search": "Alpine Heather / Wind-Swept Mountain Scrub",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_AlpineCrags",
+              "target_pack_count": 0,
+              "spacing_m": 1.1,
+              "scale_range": [
+                0.55,
+                0.95
+              ],
+              "slope_range_deg": [
+                0.0,
+                24.0
+              ],
+              "cull_fade_m": [
+                18.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "alpine_tuft",
+                "dry_tundra_grass"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "arden_foothill_farmland",
+          "display_name": "Temperate Foothill Scrub & Cleared Farmland",
+          "phase": 1,
+          "description": "Gentle rolling foothills with cropped dry-green pasture grass, dirt tracks, scattered field rocks, and hedgerow shrubs ideal for secondary towns and poor frontier steads.",
+          "legacy_cpp_biomes": [
+            "SavannaSteppe",
+            "GrasslandValley"
+          ],
+          "settlement_biome_targets": [
+            "meadow"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              25.0,
+              340.0
+            ],
+            "slope_deg": [
+              0.0,
+              14.0
+            ],
+            "temperature_c": [
+              10.0,
+              26.0
+            ],
+            "moisture": [
+              0.22,
+              0.52
+            ],
+            "province_noise": {
+              "wavelength_m": 14000.0,
+              "range": [
+                -1.0,
+                -0.18
+              ],
+              "seed_offset": 8135
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.35,
+              "talus": 0.4,
+              "wear": 0.3,
+              "strata": 0.05
+            },
+            "lidar_stamp_ids": [
+              "arden_calm_palouse_meadows",
+              "arden_plateau_ozark_karst"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Dry",
+              "tiling_m": 2.2,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "patchy_grass",
+                "pasture_grass",
+                "dry_meadow",
+                "scrub_grass"
+              ],
+              "recommended_fab_search": "Patchy Dry Pasture Grass & Soil Surface",
+              "fallback_polyhaven_layer": "Dry",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa"
+              ]
+            },
+            {
+              "slot_id": "dirt_track",
+              "ground_channel_hint": "Bare",
+              "tiling_m": 2.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "dirt_track",
+                "muddy_dirt",
+                "farm_soil",
+                "country_dirt"
+              ],
+              "recommended_fab_search": "Compacted Rural Dirt Track / Frontier Soil Surface",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_FoothillFarmland",
+              "target_pack_count": 1,
+              "spacing_m": 14.0,
+              "scale_range": [
+                0.35,
+                1.15
+              ],
+              "slope_range_deg": [
+                2.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                140.0,
+                210.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "field_stone",
+                "meadow_rock",
+                "limestone_rock"
+              ],
+              "recommended_fab_search": "Scattered Field Stones & Limestone Rocks 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+                "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Arden_FoothillFarmland",
+              "target_pack_count": 0,
+              "spacing_m": 160.0,
+              "scale_range": [
+                0.7,
+                1.0
+              ],
+              "slope_range_deg": [
+                35.0,
+                70.0
+              ],
+              "cull_fade_m": [
+                800.0,
+                1200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "branch"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_FoothillFarmland",
+              "target_pack_count": 0,
+              "spacing_m": 6.0,
+              "scale_range": [
+                0.6,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                18.0
+              ],
+              "cull_fade_m": [
+                40.0,
+                70.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "gravel_clump",
+                "dry_twig"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa"
+              ]
+            },
+            "trees": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "tree_broadleaf",
+                "tree_dry"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_FoothillFarmland",
+              "target_pack_count": 1,
+              "spacing_m": 38.0,
+              "scale_range": [
+                0.85,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                18.0
+              ],
+              "cull_fade_m": [
+                1600.0,
+                2200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "oak",
+                "hawthorn",
+                "field_tree",
+                "hedgerow_tree"
+              ],
+              "recommended_fab_search": "Solitary Temperate Oak / Windbreak Tree",
+              "megascans_mesh_overrides": [
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_01.SM_BlackAlder_Field_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_02.SM_BlackAlder_Field_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_03.SM_BlackAlder_Field_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_04.SM_BlackAlder_Field_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_05.SM_BlackAlder_Field_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_03.SM_BlackAlder_Forest_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_04.SM_BlackAlder_Forest_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_05.SM_BlackAlder_Forest_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_06.SM_BlackAlder_Forest_06",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_07.SM_BlackAlder_Forest_07",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_08.SM_BlackAlder_Forest_08",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_09.SM_BlackAlder_Forest_09",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_01.SM_BlackAlder_Sapling_01",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_02.SM_BlackAlder_Sapling_02",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_03.SM_BlackAlder_Sapling_03",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_04.SM_BlackAlder_Sapling_04",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_05.SM_BlackAlder_Sapling_05",
+                "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_06.SM_BlackAlder_Sapling_06"
+              ]
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "thicket",
+                "bush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_FoothillFarmland",
+              "target_pack_count": 1,
+              "spacing_m": 5.5,
+              "scale_range": [
+                0.8,
+                1.5
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                160.0,
+                240.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "hedgerow",
+                "bramble",
+                "gorse",
+                "foothill_shrub"
+              ],
+              "recommended_fab_search": "Temperate Hedgerow Bramble & Scrub Bushes",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near",
+                "grass_mid",
+                "grass_far"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_FoothillFarmland",
+              "target_pack_count": 1,
+              "spacing_m": 0.6,
+              "scale_range": [
+                0.75,
+                1.25
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                30.0,
+                95.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "short_grass",
+                "dry_grass",
+                "pasture_tuft"
+              ],
+              "recommended_fab_search": "Short Pasture & Dry Field Grass Clusters",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/RoughMeadowGrassSkfjj/SM_MS_RoughMeadowGrassSkfjj.SM_MS_RoughMeadowGrassSkfjj",
+                "/Game/Art/Megascans/Plants/Arden/WildGrassVczndjqja/SM_MS_WildGrassVczndjqja.SM_MS_WildGrassVczndjqja"
+              ]
+            }
+          }
+        },
+        {
+          "id": "arden_coastal_marsh",
+          "display_name": "Coastal Rocky Shore & Marsh Flats",
+          "phase": 1,
+          "description": "Wet dark coastal basalt headlands, tidal shingle beaches, bleached driftwood logs, and wind-bent marram/salt-grass tufts.",
+          "legacy_cpp_biomes": [
+            "CoastalBeach",
+            "CoastalCliff"
+          ],
+          "settlement_biome_targets": [
+            "coast",
+            "fjord_cliff"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              0.0,
+              45.0
+            ],
+            "slope_deg": [
+              0.0,
+              68.0
+            ],
+            "temperature_c": [
+              4.0,
+              22.0
+            ],
+            "moisture": [
+              0.55,
+              1.0
+            ],
+            "province_noise": {
+              "wavelength_m": 8000.0,
+              "range": [
+                -1.0,
+                1.0
+              ],
+              "seed_offset": 8150
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.7,
+              "talus": 0.45,
+              "wear": 0.65,
+              "strata": 0.75
+            },
+            "lidar_stamp_ids": [
+              "arden_coastal_bigsur",
+              "arden_cliff_acadia_coast",
+              "arden_calm_coastal_beach_dunes"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Sand",
+              "tiling_m": 2.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "wet_shingle",
+                "coastal_sand",
+                "dark_pebble",
+                "beach_gravel"
+              ],
+              "recommended_fab_search": "Wet Dark Coastal Shingle & Beach Sand Surface",
+              "fallback_polyhaven_layer": "Sand",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw"
+              ]
+            },
+            {
+              "slot_id": "coastal_cliff_rock",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Arden",
+              "auto_match_keywords": [
+                "coastal_basalt",
+                "sea_cliff",
+                "wet_basalt",
+                "nordic_coast"
+              ],
+              "recommended_fab_search": "Wet Dark Coastal Basalt Cliff Surface",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "shorerock",
+                "shorecliff"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_CoastalMarsh",
+              "target_pack_count": 2,
+              "spacing_m": 3.4,
+              "scale_range": [
+                0.35,
+                1.9
+              ],
+              "slope_range_deg": [
+                0.0,
+                48.0
+              ],
+              "cull_fade_m": [
+                180.0,
+                260.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "coastal_rock",
+                "sea_boulder",
+                "wet_basalt_rock",
+                "tide_rock"
+              ],
+              "recommended_fab_search": "Nordic Coastal Wet Basalt Rocks & Sea Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVebhcduva/SM_MS_NordicBeachBoulderVebhcduva.SM_MS_NordicBeachBoulderVebhcduva",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVenjcjyqx/SM_MS_NordicBeachBoulderVenjcjyqx.SM_MS_NordicBeachBoulderVenjcjyqx"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "shorecliff"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_CoastalMarsh",
+              "target_pack_count": 1,
+              "spacing_m": 70.0,
+              "scale_range": [
+                0.65,
+                1.15
+              ],
+              "slope_range_deg": [
+                32.0,
+                76.0
+              ],
+              "cull_fade_m": [
+                650.0,
+                950.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "sea_cliff",
+                "coastal_cliff",
+                "headland_rock"
+              ],
+              "recommended_fab_search": "Coastal Sea Cliff Basalt Ledge Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlejebpfa/SM_MS_NordicCoastalCliffUlejebpfa.SM_MS_NordicCoastalCliffUlejebpfa",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlmiccava/SM_MS_NordicCoastalCliffUlmiccava.SM_MS_NordicCoastalCliffUlmiccava",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffVi5lcjpfa/SM_MS_NordicCoastalCliffVi5lcjpfa.SM_MS_NordicCoastalCliffVi5lcjpfa"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "deadwood",
+                "branch"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Arden_CoastalMarsh",
+              "target_pack_count": 1,
+              "spacing_m": 6.5,
+              "scale_range": [
+                0.7,
+                1.4
+              ],
+              "slope_range_deg": [
+                0.0,
+                18.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "driftwood",
+                "bleached_log",
+                "sea_debris"
+              ],
+              "recommended_fab_search": "Coastal Bleached Driftwood Logs & Shingle Debris",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+                "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+                "/Game/Fab/Megascans/3D/Forest_American_Ground_Swamp_Mixed_Medium_03_xdntdfz/Medium/SM_xdntdfz_tier_2/StaticMeshes/SM_xdntdfz_tier_2.SM_xdntdfz_tier_2"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Arden_CoastalMarsh",
+              "target_pack_count": 0,
+              "spacing_m": 32.0,
+              "scale_range": [
+                0.8,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Arden_CoastalMarsh",
+              "target_pack_count": 0,
+              "spacing_m": 6.0,
+              "scale_range": [
+                0.7,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near",
+                "grass_mid"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Arden_CoastalMarsh",
+              "target_pack_count": 1,
+              "spacing_m": 0.75,
+              "scale_range": [
+                0.8,
+                1.35
+              ],
+              "slope_range_deg": [
+                0.0,
+                24.0
+              ],
+              "cull_fade_m": [
+                24.0,
+                65.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "marram",
+                "dune_grass",
+                "salt_grass",
+                "coastal_grass",
+                "marsh_grass"
+              ],
+              "recommended_fab_search": "Coastal Marram Dune Grass & Salt-Marsh Tufts",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Arden/SwampGrassTefocd1r/SM_MS_SwampGrassTefocd1r.SM_MS_SwampGrassTefocd1r"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "kharis": {
+      "display_name": "Kharis",
+      "tagline": "Arid Desert World",
+      "phase": 1,
+      "archetype": "Desert",
+      "terrain_kind": "Desert",
+      "biome_mode": 1,
+      "radius_km": 380.0,
+      "gravity_g": 0.78,
+      "living": true,
+      "has_water": false,
+      "stamp_manifest": "Content/Terrain/Stamps/kharis/kharis_stamps_manifest.json",
+      "world_manifest": "Content/Places/kharis_world_manifest.json",
+      "surfaces_drop_folder": "Content/Megascans/Surfaces/Kharis",
+      "biomes": [
+        {
+          "id": "kharis_erg_sand_dunes",
+          "display_name": "Erg Sand Dunes",
+          "phase": 1,
+          "description": "Sweeping wind-rippled golden and ochre star/barchan sand seas with sparse wind-scoured sandstone rock outcrops in interdune troughs.",
+          "legacy_cpp_biomes": [
+            "DesertDunes"
+          ],
+          "settlement_biome_targets": [
+            "dune_basin"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              -50.0,
+              520.0
+            ],
+            "slope_deg": [
+              0.0,
+              32.0
+            ],
+            "temperature_c": [
+              24.0,
+              54.0
+            ],
+            "moisture": [
+              0.0,
+              0.14
+            ],
+            "province_noise": {
+              "wavelength_m": 22000.0,
+              "range": [
+                0.35,
+                1.0
+              ],
+              "seed_offset": 8200
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.15,
+              "talus": 0.1,
+              "wear": 0.55,
+              "strata": 0.05
+            },
+            "lidar_stamp_ids": [
+              "kharis_dunes_kelso_algodones",
+              "kharis_dunes_barchan_erg"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Sand",
+              "tiling_m": 2.0,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "rippled_sand",
+                "desert_sand",
+                "dune_sand",
+                "wind_sand"
+              ],
+              "recommended_fab_search": "Wind Rippled Golden Desert Dune Sand 4K",
+              "fallback_polyhaven_layer": "Sand",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_DryRippledSandVl3jdcpg.MI_MS_DryRippledSandVl3jdcpg"
+              ]
+            },
+            {
+              "slot_id": "interdune_crust",
+              "ground_channel_hint": "Bare",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "fine_sand",
+                "packed_sand",
+                "desert_floor"
+              ],
+              "recommended_fab_search": "Fine Windswept Desert Sand Flat Surface",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_ErgDunes",
+              "target_pack_count": 1,
+              "spacing_m": 28.0,
+              "scale_range": [
+                0.45,
+                1.35
+              ],
+              "slope_range_deg": [
+                0.0,
+                8.0
+              ],
+              "cull_fade_m": [
+                260.0,
+                380.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "eroded_sandstone",
+                "dune_rock",
+                "wind_rock"
+              ],
+              "recommended_fab_search": "Wind-Eroded Desert Sandstone Outcrop 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_ErgDunes",
+              "target_pack_count": 0,
+              "spacing_m": 180.0,
+              "scale_range": [
+                0.8,
+                1.2
+              ],
+              "slope_range_deg": [
+                35.0,
+                80.0
+              ],
+              "cull_fade_m": [
+                1600.0,
+                2400.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_ErgDunes",
+              "target_pack_count": 0,
+              "spacing_m": 16.0,
+              "scale_range": [
+                0.4,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                8.0
+              ],
+              "cull_fade_m": [
+                60.0,
+                100.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_ErgDunes",
+              "target_pack_count": 0,
+              "spacing_m": 60.0,
+              "scale_range": [
+                0.8,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                15.0
+              ],
+              "cull_fade_m": [
+                500.0,
+                750.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridbush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_ErgDunes",
+              "target_pack_count": 1,
+              "spacing_m": 18.0,
+              "scale_range": [
+                0.65,
+                1.15
+              ],
+              "slope_range_deg": [
+                0.0,
+                8.0
+              ],
+              "cull_fade_m": [
+                120.0,
+                200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "desert_shrub",
+                "dry_scrub",
+                "dune_bush"
+              ],
+              "recommended_fab_search": "Sparse Dry Desert Scrub Bush",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha"
+              ]
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_ErgDunes",
+              "target_pack_count": 0,
+              "spacing_m": 4.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                10.0
+              ],
+              "cull_fade_m": [
+                25.0,
+                45.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "kharis_rocky_badlands_mesas",
+          "display_name": "Rocky Badlands & Flat-Top Mesas",
+          "phase": 1,
+          "description": "Layered red-ochre sandstone buttes, flat-top mesas, eroded hoodoo rims, talus scree aprons, and hardy arid scrub.",
+          "legacy_cpp_biomes": [
+            "DesertMesa",
+            "RockyHighland"
+          ],
+          "settlement_biome_targets": [
+            "mesa_plateau",
+            "badlands",
+            "red_rock_ridge"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              120.0,
+              1800.0
+            ],
+            "slope_deg": [
+              8.0,
+              68.0
+            ],
+            "temperature_c": [
+              18.0,
+              48.0
+            ],
+            "moisture": [
+              0.02,
+              0.22
+            ],
+            "province_noise": {
+              "wavelength_m": 16000.0,
+              "range": [
+                -1.0,
+                0.35
+              ],
+              "seed_offset": 8215
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.3,
+              "talus": 0.85,
+              "wear": 0.8,
+              "strata": 0.9
+            },
+            "lidar_stamp_ids": [
+              "kharis_mesa_monument_valley",
+              "kharis_badlands_shiprock",
+              "kharis_mesa_canyonlands",
+              "kharis_hoodoos_bryce_amphitheater"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "red_sandstone",
+                "layered_sandstone",
+                "mesa_rock",
+                "terracotta_rock"
+              ],
+              "recommended_fab_search": "Layered Red Desert Sandstone Cliff Surface 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy"
+              ]
+            },
+            {
+              "slot_id": "talus_slope",
+              "ground_channel_hint": "Dry",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "red_soil",
+                "badlands_dirt",
+                "ochre_gravel",
+                "sandstone_rubble"
+              ],
+              "recommended_fab_search": "Red Ochre Desert Gravel & Talus Soil Surface",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock",
+                "crag"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_BadlandsMesas",
+              "target_pack_count": 3,
+              "spacing_m": 9.0,
+              "scale_range": [
+                0.45,
+                2.2
+              ],
+              "slope_range_deg": [
+                4.0,
+                48.0
+              ],
+              "cull_fade_m": [
+                320.0,
+                820.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "sandstone_boulder",
+                "red_rock",
+                "mesa_boulder",
+                "desert_boulder"
+              ],
+              "recommended_fab_search": "Red Sandstone Boulders & Desert Rock Formations 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff",
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_BadlandsMesas",
+              "target_pack_count": 2,
+              "spacing_m": 115.0,
+              "scale_range": [
+                0.75,
+                1.3
+              ],
+              "slope_range_deg": [
+                32.0,
+                78.0
+              ],
+              "cull_fade_m": [
+                3200.0,
+                4600.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "sandstone_cliff",
+                "mesa_cliff",
+                "butte_wall",
+                "red_cliff"
+              ],
+              "recommended_fab_search": "Desert Sandstone Cliff Wall & Mesa Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge01Vcbkeavga/SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga.SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge03Vbzmdd1ga/SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga.SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl01Veoneio/SM_MS_DesertWesternCliffLayeredXl01Veoneio.SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl03Vceoferfa/SM_MS_DesertWesternCliffLayeredXl03Vceoferfa.SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl05Vcepaakga/SM_MS_DesertWesternCliffLayeredXl05Vcepaakga.SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternFormationLayeredXl01Veonegs/SM_MS_DesertWesternFormationLayeredXl01Veonegs.SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_BadlandsMesas",
+              "target_pack_count": 2,
+              "spacing_m": 3.8,
+              "scale_range": [
+                0.45,
+                1.35
+              ],
+              "slope_range_deg": [
+                6.0,
+                36.0
+              ],
+              "cull_fade_m": [
+                85.0,
+                160.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "sandstone_scree",
+                "red_rubble",
+                "desert_pebbles",
+                "talus_pile"
+              ],
+              "recommended_fab_search": "Sandstone Talus Scree & Red Rock Rubble Scatter",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [
+                "aridtree"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_BadlandsMesas",
+              "target_pack_count": 0,
+              "spacing_m": 32.0,
+              "scale_range": [
+                0.8,
+                1.4
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                450.0,
+                700.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "joshua_tree",
+                "quiver_tree",
+                "dry_tree"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridbush",
+                "aridplant"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_BadlandsMesas",
+              "target_pack_count": 2,
+              "spacing_m": 5.0,
+              "scale_range": [
+                0.75,
+                1.5
+              ],
+              "slope_range_deg": [
+                0.0,
+                30.0
+              ],
+              "cull_fade_m": [
+                160.0,
+                240.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "creosote",
+                "sagebrush",
+                "desert_thorn",
+                "arid_bush",
+                "agave"
+              ],
+              "recommended_fab_search": "Arid Desert Creosote / Sagebrush & Dry Thornbushes",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridplant"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_BadlandsMesas",
+              "target_pack_count": 1,
+              "spacing_m": 2.2,
+              "scale_range": [
+                0.7,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                26.0
+              ],
+              "cull_fade_m": [
+                32.0,
+                52.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "dry_grass_tuft",
+                "desert_grass",
+                "parched_grass"
+              ],
+              "recommended_fab_search": "Dry Desert Grass Tufts & Dead Weeds",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/SM_MS_DryGrassTbbqejqr.SM_MS_DryGrassTbbqejqr",
+                "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/SM_MS_GrassSlbm1.SM_MS_GrassSlbm1"
+              ]
+            }
+          }
+        },
+        {
+          "id": "kharis_rift_canyons",
+          "display_name": "Grand Canyon & Rift Gorges",
+          "phase": 1,
+          "description": "Towering striated red-rock canyon amphitheaters and narrow slot gorges with dry wadi boulder floors and layered cliff shelves.",
+          "legacy_cpp_biomes": [
+            "DesertMesa",
+            "RockyHighland"
+          ],
+          "settlement_biome_targets": [
+            "canyon_floor",
+            "quarry_basin"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              -220.0,
+              950.0
+            ],
+            "slope_deg": [
+              16.0,
+              84.0
+            ],
+            "temperature_c": [
+              20.0,
+              50.0
+            ],
+            "moisture": [
+              0.04,
+              0.28
+            ],
+            "province_noise": {
+              "wavelength_m": 18000.0,
+              "range": [
+                -0.65,
+                0.15
+              ],
+              "seed_offset": 8230
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.75,
+              "talus": 0.85,
+              "wear": 0.65,
+              "strata": 1.0
+            },
+            "lidar_stamp_ids": [
+              "kharis_canyon_grand_canyon",
+              "kharis_slot_zion_canyon"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 4.0,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "canyon_wall",
+                "striated_sandstone",
+                "navajo_sandstone",
+                "slot_canyon"
+              ],
+              "recommended_fab_search": "Striated Red Canyon Sandstone Cliff Wall 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy"
+              ]
+            },
+            {
+              "slot_id": "wadi_floor",
+              "ground_channel_hint": "Sand",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "dry_wadi",
+                "canyon_floor",
+                "rocky_sand",
+                "dry_riverbed"
+              ],
+              "recommended_fab_search": "Dry Canyon Wadi Gravel & Dust Surface",
+              "fallback_polyhaven_layer": "Sand",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock",
+                "crag"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_RiftCanyons",
+              "target_pack_count": 2,
+              "spacing_m": 8.0,
+              "scale_range": [
+                0.55,
+                2.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                42.0
+              ],
+              "cull_fade_m": [
+                320.0,
+                950.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "canyon_boulder",
+                "wadi_rock",
+                "sandstone_slab",
+                "fallen_boulder"
+              ],
+              "recommended_fab_search": "Large Red Canyon Floor Sandstone Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_RiftCanyons",
+              "target_pack_count": 2,
+              "spacing_m": 105.0,
+              "scale_range": [
+                0.85,
+                1.4
+              ],
+              "slope_range_deg": [
+                40.0,
+                84.0
+              ],
+              "cull_fade_m": [
+                3600.0,
+                4800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "canyon_cliff",
+                "sandstone_pillar",
+                "gorge_wall",
+                "layered_cliff"
+              ],
+              "recommended_fab_search": "Towering Striated Red Sandstone Canyon Cliff Walls",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge01Vcbkeavga/SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga.SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge03Vbzmdd1ga/SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga.SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl01Veoneio/SM_MS_DesertWesternCliffLayeredXl01Veoneio.SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl03Vceoferfa/SM_MS_DesertWesternCliffLayeredXl03Vceoferfa.SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl05Vcepaakga/SM_MS_DesertWesternCliffLayeredXl05Vcepaakga.SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternFormationLayeredXl01Veonegs/SM_MS_DesertWesternFormationLayeredXl01Veonegs.SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_RiftCanyons",
+              "target_pack_count": 1,
+              "spacing_m": 4.0,
+              "scale_range": [
+                0.45,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                32.0
+              ],
+              "cull_fade_m": [
+                90.0,
+                170.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "canyon_rubble",
+                "wadi_gravel",
+                "rockslide"
+              ],
+              "recommended_fab_search": "Canyon Wall Rockslide & Wadi Gravel Debris",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_RiftCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 30.0,
+              "scale_range": [
+                0.8,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                500.0,
+                750.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridbush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_RiftCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 7.5,
+              "scale_range": [
+                0.7,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                140.0,
+                220.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "wadi_scrub",
+                "canyon_bush"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha"
+              ]
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_RiftCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 3.0,
+              "scale_range": [
+                0.6,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                30.0,
+                50.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "kharis_gravel_salt_flats",
+          "display_name": "Mixed Gravel Flats & Salt-Pan Hardpack",
+          "phase": 1,
+          "description": "Sun-baked cracked playa hardpack, alluvial gravel aprons, and sparse desert thornbushes ideal for Mos Karran outskirts, scavenger villages, and moisture homesteads.",
+          "legacy_cpp_biomes": [
+            "DesertDunes",
+            "DesertMesa"
+          ],
+          "settlement_biome_targets": [
+            "salt_flat",
+            "dune_basin"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              -80.0,
+              240.0
+            ],
+            "slope_deg": [
+              0.0,
+              12.0
+            ],
+            "temperature_c": [
+              22.0,
+              52.0
+            ],
+            "moisture": [
+              0.0,
+              0.16
+            ],
+            "province_noise": {
+              "wavelength_m": 15000.0,
+              "range": [
+                -0.35,
+                0.35
+              ],
+              "seed_offset": 8245
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.4,
+              "talus": 0.55,
+              "wear": 0.3,
+              "strata": 0.1
+            },
+            "lidar_stamp_ids": [
+              "kharis_alluvial_death_valley",
+              "kharis_playa_escarpment_badwater"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Bare",
+              "tiling_m": 2.2,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "cracked_mud",
+                "salt_flat",
+                "playa",
+                "hardpack",
+                "dry_clay"
+              ],
+              "recommended_fab_search": "Cracked Desert Playa Hardpack / Dried Salt Flat 4K",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_DryCrackedMudWdrecez.MI_MS_DryCrackedMudWdrecez",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_DryCrackedMudWdrecez.MI_MS_DryCrackedMudWdrecez"
+              ]
+            },
+            {
+              "slot_id": "alluvial_gravel",
+              "ground_channel_hint": "Dry",
+              "tiling_m": 2.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Kharis",
+              "auto_match_keywords": [
+                "desert_gravel",
+                "stony_desert",
+                "gravel_flat",
+                "alluvial"
+              ],
+              "recommended_fab_search": "Arid Desert Gravel & Stony Soil Surface",
+              "fallback_polyhaven_layer": "Dry",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_GravelSaltFlats",
+              "target_pack_count": 1,
+              "spacing_m": 15.0,
+              "scale_range": [
+                0.35,
+                1.35
+              ],
+              "slope_range_deg": [
+                0.0,
+                14.0
+              ],
+              "cull_fade_m": [
+                200.0,
+                320.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "flat_desert_rock",
+                "alkali_rock",
+                "gravel_stone"
+              ],
+              "recommended_fab_search": "Low Flat Desert Gravel Stones & Alkali Rocks 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_GravelSaltFlats",
+              "target_pack_count": 0,
+              "spacing_m": 160.0,
+              "scale_range": [
+                0.7,
+                1.0
+              ],
+              "slope_range_deg": [
+                35.0,
+                75.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Kharis_GravelSaltFlats",
+              "target_pack_count": 1,
+              "spacing_m": 4.8,
+              "scale_range": [
+                0.35,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                12.0
+              ],
+              "cull_fade_m": [
+                65.0,
+                120.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "desert_gravel_pile",
+                "pebble_cluster",
+                "salt_crust"
+              ],
+              "recommended_fab_search": "Desert Pebble & Alluvial Gravel Scatter Pile",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+                "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_GravelSaltFlats",
+              "target_pack_count": 0,
+              "spacing_m": 50.0,
+              "scale_range": [
+                0.8,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                15.0
+              ],
+              "cull_fade_m": [
+                400.0,
+                650.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridbush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_GravelSaltFlats",
+              "target_pack_count": 1,
+              "spacing_m": 9.5,
+              "scale_range": [
+                0.65,
+                1.25
+              ],
+              "slope_range_deg": [
+                0.0,
+                14.0
+              ],
+              "cull_fade_m": [
+                140.0,
+                220.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "thornbush",
+                "saltbush",
+                "dead_scrub",
+                "tumbleweed"
+              ],
+              "recommended_fab_search": "Dry Desert Thornbush & Saltbush Scrub",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "aridplant"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Kharis_GravelSaltFlats",
+              "target_pack_count": 0,
+              "spacing_m": 3.4,
+              "scale_range": [
+                0.6,
+                1.05
+              ],
+              "slope_range_deg": [
+                0.0,
+                12.0
+              ],
+              "cull_fade_m": [
+                25.0,
+                48.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "dry_tuft",
+                "alkali_grass"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/SM_MS_DryGrassTbbqejqr.SM_MS_DryGrassTbbqejqr",
+                "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/SM_MS_GrassSlbm1.SM_MS_GrassSlbm1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "vesper": {
+      "display_name": "Vesper",
+      "tagline": "Glacial Ice World",
+      "phase": 2,
+      "archetype": "Alpine",
+      "terrain_kind": "Alpine",
+      "biome_mode": 2,
+      "radius_km": 210.0,
+      "gravity_g": 0.62,
+      "living": true,
+      "has_water": true,
+      "stamp_manifest": "Content/Terrain/Stamps/vesper/vesper_stamps_manifest.json",
+      "world_manifest": null,
+      "surfaces_drop_folder": "Content/Megascans/Surfaces/Vesper",
+      "biomes": [
+        {
+          "id": "vesper_glacier_ice_plains",
+          "display_name": "Glacier Ice Plains & Crevasse Fields",
+          "phase": 2,
+          "description": "Wind-packed blue-white snowdrifts, glacial moraine corridors, and jagged opaque blue-ice pressure ridges.",
+          "legacy_cpp_biomes": [
+            "GlacialIce",
+            "SnowPeak"
+          ],
+          "settlement_biome_targets": [
+            "glacier_plain",
+            "ice_shelf"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              140.0,
+              2600.0
+            ],
+            "slope_deg": [
+              0.0,
+              38.0
+            ],
+            "temperature_c": [
+              -32.0,
+              -4.0
+            ],
+            "moisture": [
+              0.3,
+              0.9
+            ],
+            "province_noise": {
+              "wavelength_m": 10000.0,
+              "range": [
+                0.1,
+                1.0
+              ],
+              "seed_offset": 8300
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.5,
+              "talus": 0.45,
+              "wear": 0.7,
+              "strata": 0.45
+            },
+            "lidar_stamp_ids": [
+              "vesper_glacier_rainier",
+              "vesper_moraine_aletsch_valley",
+              "vesper_fjord_kenai_glacier",
+              "vesper_nunatak_baker_glacier"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Snow",
+              "tiling_m": 2.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Vesper",
+              "auto_match_keywords": [
+                "packed_snow",
+                "wind_snow",
+                "snowdrift",
+                "arctic_snow"
+              ],
+              "recommended_fab_search": "Wind-Packed Arctic Snowdrifts Surface 4K",
+              "fallback_polyhaven_layer": "Snow",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn",
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FrozenLakeTcbkdcfr.MI_MS_FrozenLakeTcbkdcfr",
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_SnowRoadUexmcaer.MI_MS_SnowRoadUexmcaer"
+              ]
+            },
+            {
+              "slot_id": "crevasse_ice",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Vesper",
+              "auto_match_keywords": [
+                "glacier_ice",
+                "blue_ice",
+                "cracked_ice",
+                "ice_sheet"
+              ],
+              "recommended_fab_search": "Cracked Glacier Blue Ice Surface",
+              "fallback_polyhaven_layer": "Snow",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_IceWallUebjabcr.MI_MS_IceWallUebjabcr",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_IceWallUebjabcr.MI_MS_IceWallUebjabcr"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "crag",
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_GlacierIce",
+              "target_pack_count": 2,
+              "spacing_m": 11.0,
+              "scale_range": [
+                0.6,
+                2.2
+              ],
+              "slope_range_deg": [
+                2.0,
+                40.0
+              ],
+              "cull_fade_m": [
+                320.0,
+                820.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "ice_block",
+                "glacier_chunk",
+                "ice_ridge",
+                "snowy_boulder"
+              ],
+              "recommended_fab_search": "Glacial Ice Ridges & Snow-Packed Ice Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffUhpocesfa/SM_MS_IceCliffUhpocesfa.SM_MS_IceCliffUhpocesfa",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd4hbizcb/SM_MS_IceCliffVd4hbizcb.SM_MS_IceCliffVd4hbizcb",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd5leh0ga/SM_MS_IceCliffVd5leh0ga.SM_MS_IceCliffVd5leh0ga",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVeipbcmcb/SM_MS_IceCliffVeipbcmcb.SM_MS_IceCliffVeipbcmcb",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/HugeSnowPileVcyjaf1ga/SM_MS_HugeSnowPileVcyjaf1ga.SM_MS_HugeSnowPileVcyjaf1ga",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff",
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_GlacierIce",
+              "target_pack_count": 1,
+              "spacing_m": 135.0,
+              "scale_range": [
+                0.8,
+                1.3
+              ],
+              "slope_range_deg": [
+                35.0,
+                80.0
+              ],
+              "cull_fade_m": [
+                2800.0,
+                4200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "ice_wall",
+                "glacier_cliff",
+                "crevasse_wall"
+              ],
+              "recommended_fab_search": "Glacier Ice Cliff & Crevasse Wall Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffUhpocesfa/SM_MS_IceCliffUhpocesfa.SM_MS_IceCliffUhpocesfa",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd4hbizcb/SM_MS_IceCliffVd4hbizcb.SM_MS_IceCliffVd4hbizcb",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd5leh0ga/SM_MS_IceCliffVd5leh0ga.SM_MS_IceCliffVd5leh0ga",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVeipbcmcb/SM_MS_IceCliffVeipbcmcb.SM_MS_IceCliffVeipbcmcb",
+                "/Game/Art/Megascans/3DAssets/VesperIceCliff/LargeIceCliffVdsrdd0fa/SM_MS_LargeIceCliffVdsrdd0fa.SM_MS_LargeIceCliffVdsrdd0fa"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_GlacierIce",
+              "target_pack_count": 1,
+              "spacing_m": 4.5,
+              "scale_range": [
+                0.4,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                28.0
+              ],
+              "cull_fade_m": [
+                75.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "ice_shard",
+                "moraine_gravel",
+                "snow_clump"
+              ],
+              "recommended_fab_search": "Glacial Ice Shards & Snow-Dusted Moraine Debris",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_GlacierIce",
+              "target_pack_count": 0,
+              "spacing_m": 30.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_GlacierIce",
+              "target_pack_count": 0,
+              "spacing_m": 10.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_GlacierIce",
+              "target_pack_count": 0,
+              "spacing_m": 2.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "vesper_frost_basalt_ridges",
+          "display_name": "Frost-Cracked Basalt Ridges",
+          "phase": 2,
+          "description": "Dark volcanic-basalt alpine horns and fjord headlands dusted with windblown rime frost, flanked by jagged frost-shattered scree.",
+          "legacy_cpp_biomes": [
+            "RockyHighland",
+            "CoastalCliff"
+          ],
+          "settlement_biome_targets": [
+            "frost_ridge",
+            "fjord_cliff"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              60.0,
+              3200.0
+            ],
+            "slope_deg": [
+              22.0,
+              84.0
+            ],
+            "temperature_c": [
+              -28.0,
+              1.0
+            ],
+            "moisture": [
+              0.15,
+              0.75
+            ],
+            "province_noise": {
+              "wavelength_m": 12000.0,
+              "range": [
+                -0.35,
+                0.75
+              ],
+              "seed_offset": 8315
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.25,
+              "talus": 0.9,
+              "wear": 0.95,
+              "strata": 0.95
+            },
+            "lidar_stamp_ids": [
+              "vesper_peak_denali_ruth",
+              "vesper_cirque_jungfrau_eiger",
+              "vesper_ridge_grand_teton",
+              "vesper_coast_kenai_headland"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Vesper",
+              "auto_match_keywords": [
+                "snowy_basalt",
+                "frost_rock",
+                "icelandic_cliff",
+                "arctic_rock"
+              ],
+              "recommended_fab_search": "Icelandic Snow-Dusted Dark Basalt Cliff Surface 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw"
+              ]
+            },
+            {
+              "slot_id": "scree_apron",
+              "ground_channel_hint": "Bare",
+              "tiling_m": 2.5,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Vesper",
+              "auto_match_keywords": [
+                "frost_scree",
+                "snowy_gravel",
+                "arctic_slate"
+              ],
+              "recommended_fab_search": "Frost-Dusted Dark Slate Scree Surface",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "crag",
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrostBasalt",
+              "target_pack_count": 2,
+              "spacing_m": 9.5,
+              "scale_range": [
+                0.5,
+                2.2
+              ],
+              "slope_range_deg": [
+                8.0,
+                52.0
+              ],
+              "cull_fade_m": [
+                320.0,
+                900.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "snowy_rock",
+                "frost_basalt",
+                "icelandic_boulder",
+                "arctic_boulder"
+              ],
+              "recommended_fab_search": "Snow-Covered Dark Basalt Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViurbeqaw/SM_MS_TundraBoulderViurbeqaw.SM_MS_TundraBoulderViurbeqaw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViusbhwaw/SM_MS_TundraBoulderViusbhwaw.SM_MS_TundraBoulderViusbhwaw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderVixtbhndw/SM_MS_TundraBoulderVixtbhndw.SM_MS_TundraBoulderVixtbhndw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderWeiqaahfa/SM_MS_TundraBoulderWeiqaahfa.SM_MS_TundraBoulderWeiqaahfa",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff",
+                "ridgecrest",
+                "shorecliff"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrostBasalt",
+              "target_pack_count": 1,
+              "spacing_m": 125.0,
+              "scale_range": [
+                0.8,
+                1.35
+              ],
+              "slope_range_deg": [
+                38.0,
+                84.0
+              ],
+              "cull_fade_m": [
+                3400.0,
+                4800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "snowy_cliff",
+                "arctic_cliff",
+                "basalt_peak"
+              ],
+              "recommended_fab_search": "Snow-Rimed Jagged Basalt Cliff Wall Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrostBasalt",
+              "target_pack_count": 0,
+              "spacing_m": 4.0,
+              "scale_range": [
+                0.35,
+                1.2
+              ],
+              "slope_range_deg": [
+                10.0,
+                38.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                160.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "frost_rubble",
+                "shattered_basalt"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrostBasalt",
+              "target_pack_count": 0,
+              "spacing_m": 25.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrostBasalt",
+              "target_pack_count": 0,
+              "spacing_m": 8.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                25.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrostBasalt",
+              "target_pack_count": 0,
+              "spacing_m": 2.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "vesper_frozen_tundra",
+          "display_name": "Sub-Arctic Frozen Tundra",
+          "phase": 2,
+          "description": "Sheltered low valleys and plateaus with frozen lichen permafrost soil, frost boulders, ice-rimed dead scrub, and sparse snow-dusted stunted pines.",
+          "legacy_cpp_biomes": [
+            "AlpineTundra",
+            "BorealForest"
+          ],
+          "settlement_biome_targets": [
+            "frozen_tundra",
+            "shelter_valley"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              8.0,
+              420.0
+            ],
+            "slope_deg": [
+              0.0,
+              24.0
+            ],
+            "temperature_c": [
+              -12.0,
+              4.0
+            ],
+            "moisture": [
+              0.25,
+              0.8
+            ],
+            "province_noise": {
+              "wavelength_m": 9000.0,
+              "range": [
+                -1.0,
+                0.25
+              ],
+              "seed_offset": 8330
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.65,
+              "talus": 0.45,
+              "wear": 0.35,
+              "strata": 0.15
+            },
+            "lidar_stamp_ids": [
+              "vesper_plateau_beartooth_tundra",
+              "vesper_valley_glacier_np"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Grass",
+              "tiling_m": 2.2,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Vesper",
+              "auto_match_keywords": [
+                "tundra",
+                "permafrost",
+                "lichen",
+                "frozen_moss",
+                "icelandic_moss"
+              ],
+              "recommended_fab_search": "Sub-Arctic Frozen Tundra Moss & Permafrost Soil",
+              "fallback_polyhaven_layer": "Grass",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrozenTundra",
+              "target_pack_count": 1,
+              "spacing_m": 8.5,
+              "scale_range": [
+                0.4,
+                1.6
+              ],
+              "slope_range_deg": [
+                0.0,
+                26.0
+              ],
+              "cull_fade_m": [
+                180.0,
+                260.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "lichen_rock",
+                "tundra_boulder",
+                "frost_stone"
+              ],
+              "recommended_fab_search": "Lichen-Covered Tundra Frost Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/HugeSnowPileVcyjaf1ga/SM_MS_HugeSnowPileVcyjaf1ga.SM_MS_HugeSnowPileVcyjaf1ga",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+                "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViurbeqaw/SM_MS_TundraBoulderViurbeqaw.SM_MS_TundraBoulderViurbeqaw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViusbhwaw/SM_MS_TundraBoulderViusbhwaw.SM_MS_TundraBoulderViusbhwaw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderVixtbhndw/SM_MS_TundraBoulderVixtbhndw.SM_MS_TundraBoulderVixtbhndw",
+                "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderWeiqaahfa/SM_MS_TundraBoulderWeiqaahfa.SM_MS_TundraBoulderWeiqaahfa",
+                "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrozenTundra",
+              "target_pack_count": 0,
+              "spacing_m": 150.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                35.0,
+                75.0
+              ],
+              "cull_fade_m": [
+                1200.0,
+                1800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "branch"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Vesper_FrozenTundra",
+              "target_pack_count": 0,
+              "spacing_m": 5.5,
+              "scale_range": [
+                0.6,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                22.0
+              ],
+              "cull_fade_m": [
+                45.0,
+                80.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "frozen_branch",
+                "dead_twig"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "trees": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "tree_conifer"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrozenTundra",
+              "target_pack_count": 1,
+              "spacing_m": 20.0,
+              "scale_range": [
+                0.7,
+                1.15
+              ],
+              "slope_range_deg": [
+                0.0,
+                24.0
+              ],
+              "cull_fade_m": [
+                1600.0,
+                2200.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "snow_pine",
+                "winter_spruce",
+                "frozen_conifer",
+                "stunted_pine"
+              ],
+              "recommended_fab_search": "Snow-Dusted Winter Pine / Stunted Boreal Conifers",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "bush"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrozenTundra",
+              "target_pack_count": 1,
+              "spacing_m": 4.2,
+              "scale_range": [
+                0.65,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                24.0
+              ],
+              "cull_fade_m": [
+                90.0,
+                160.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "tundra_shrub",
+                "frozen_scrub",
+                "arctic_heather",
+                "dead_bush"
+              ],
+              "recommended_fab_search": "Frozen Sub-Arctic Tundra Scrub & Lichen Tufts",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha"
+              ]
+            },
+            "grass": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "grass_near"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Vesper_FrozenTundra",
+              "target_pack_count": 0,
+              "spacing_m": 1.2,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                45.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "frost_grass",
+                "tundra_sedge"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        }
+      ]
+    },
+    "cinder": {
+      "display_name": "Cinder",
+      "tagline": "Volcanic Foundry World",
+      "phase": 2,
+      "archetype": "Volcanic",
+      "terrain_kind": "Volcanic",
+      "biome_mode": 4,
+      "radius_km": 260.0,
+      "gravity_g": 0.53,
+      "living": false,
+      "has_water": false,
+      "stamp_manifest": "Content/Terrain/Stamps/cinder/cinder_stamps_manifest.json",
+      "world_manifest": null,
+      "surfaces_drop_folder": "Content/Megascans/Surfaces/Cinder",
+      "biomes": [
+        {
+          "id": "cinder_obsidian_lava_fields",
+          "display_name": "Obsidian Basalt Lava Fields",
+          "phase": 2,
+          "description": "Cooled ropy pahoehoe basalt slabs, glassy obsidian flow ridges, dark volcanic boulders, and glowing low-basin ember fissures.",
+          "legacy_cpp_biomes": [
+            "VolcanicBasalt"
+          ],
+          "settlement_biome_targets": [
+            "obsidian_field",
+            "caldera_rim"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              -100.0,
+              1250.0
+            ],
+            "slope_deg": [
+              0.0,
+              34.0
+            ],
+            "temperature_c": [
+              60.0,
+              320.0
+            ],
+            "moisture": [
+              0.0,
+              0.05
+            ],
+            "province_noise": {
+              "wavelength_m": 14000.0,
+              "range": [
+                0.05,
+                1.0
+              ],
+              "seed_offset": 8400
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.7,
+              "talus": 0.4,
+              "wear": 0.65,
+              "strata": 0.35
+            },
+            "lidar_stamp_ids": [
+              "cinder_plateau_newberry_obsidian",
+              "cinder_volcano_kilauea",
+              "cinder_spur_shasta_lava",
+              "cinder_caldera_crater_lake"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 2.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Cinder",
+              "auto_match_keywords": [
+                "lava_rock",
+                "pahoehoe",
+                "cooled_lava",
+                "obsidian",
+                "volcanic_basalt"
+              ],
+              "recommended_fab_search": "Cooled Volcanic Pahoehoe Lava Basalt Surface 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaFlowRockTbhoebfp.MI_MS_IcelandicLavaFlowRockTbhoebfp",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaFlowRockTbhoebfp.MI_MS_IcelandicLavaFlowRockTbhoebfp",
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaRockTfyhfgzl.MI_MS_IcelandicLavaRockTfyhfgzl",
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicRockCliffUcdmcawdy.MI_MS_IcelandicRockCliffUcdmcawdy"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "crag",
+                "rock",
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_ObsidianLava",
+              "target_pack_count": 2,
+              "spacing_m": 8.0,
+              "scale_range": [
+                0.45,
+                2.25
+              ],
+              "slope_range_deg": [
+                0.0,
+                56.0
+              ],
+              "cull_fade_m": [
+                340.0,
+                1050.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "volcanic_boulder",
+                "obsidian_rock",
+                "basalt_rock",
+                "lava_boulder"
+              ],
+              "recommended_fab_search": "Jagged Volcanic Basalt & Obsidian Boulders 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga/SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga.SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj/SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj.SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge03Yh4kdib/SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib.SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge04Yickafjr/SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr.SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga/SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga.SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_ObsidianLava",
+              "target_pack_count": 1,
+              "spacing_m": 95.0,
+              "scale_range": [
+                0.75,
+                1.3
+              ],
+              "slope_range_deg": [
+                18.0,
+                62.0
+              ],
+              "cull_fade_m": [
+                1600.0,
+                2400.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "basalt_column",
+                "lava_ridge",
+                "volcanic_outcrop"
+              ],
+              "recommended_fab_search": "Columnar Basalt & Volcanic Lava Ridge Outcrop",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSieoz/SM_MS_HugeIcelandicLavaCliffSieoz.SM_MS_HugeIcelandicLavaCliffSieoz",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSiere/SM_MS_HugeIcelandicLavaCliffSiere.SM_MS_HugeIcelandicLavaCliffSiere",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSjnbp/SM_MS_HugeIcelandicLavaCliffSjnbp.SM_MS_HugeIcelandicLavaCliffSjnbp",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaSpireSjbrg/SM_MS_IcelandicLavaSpireSjbrg.SM_MS_IcelandicLavaSpireSjbrg",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_ObsidianLava",
+              "target_pack_count": 1,
+              "spacing_m": 4.2,
+              "scale_range": [
+                0.3,
+                1.15
+              ],
+              "slope_range_deg": [
+                0.0,
+                38.0
+              ],
+              "cull_fade_m": [
+                90.0,
+                175.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "lava_rubble",
+                "volcanic_slag",
+                "basalt_debris"
+              ],
+              "recommended_fab_search": "Volcanic Slag & Fractured Basalt Rubble Pile",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_ObsidianLava",
+              "target_pack_count": 0,
+              "spacing_m": 50.0,
+              "scale_range": [
+                0.8,
+                1.2
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                400.0,
+                600.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_ObsidianLava",
+              "target_pack_count": 0,
+              "spacing_m": 20.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                100.0,
+                160.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_ObsidianLava",
+              "target_pack_count": 0,
+              "spacing_m": 5.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "cinder_black_ash_flats",
+          "display_name": "Black Ash Dunes & Slag Flats",
+          "phase": 2,
+          "description": "Dark volcanic ash drifts, cinder cones, pumice scree aprons, and charred protruding rock ribs suitable for Guild foundry claims and smelters.",
+          "legacy_cpp_biomes": [
+            "VolcanicBasalt"
+          ],
+          "settlement_biome_targets": [
+            "ash_flats",
+            "slag_basin"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              40.0,
+              1400.0
+            ],
+            "slope_deg": [
+              0.0,
+              28.0
+            ],
+            "temperature_c": [
+              45.0,
+              190.0
+            ],
+            "moisture": [
+              0.0,
+              0.05
+            ],
+            "province_noise": {
+              "wavelength_m": 16000.0,
+              "range": [
+                -1.0,
+                0.1
+              ],
+              "seed_offset": 8415
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.35,
+              "talus": 0.6,
+              "wear": 0.35,
+              "strata": 0.15
+            },
+            "lidar_stamp_ids": [
+              "cinder_ash_haleakala_rift",
+              "cinder_cones_craters_moon",
+              "cinder_crater_barringer"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Sand",
+              "tiling_m": 2.2,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Cinder",
+              "auto_match_keywords": [
+                "volcanic_ash",
+                "black_sand",
+                "icelandic_sand",
+                "cinder_gravel"
+              ],
+              "recommended_fab_search": "Volcanic Black Ash & Basalt Sand Surface 4K",
+              "fallback_polyhaven_layer": "Sand",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicFineLavaSandSmtrcjdp.MI_MS_IcelandicFineLavaSandSmtrcjdp",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicFineLavaSandSmtrcjdp.MI_MS_IcelandicFineLavaSandSmtrcjdp"
+              ]
+            },
+            {
+              "slot_id": "pumice_scree",
+              "ground_channel_hint": "Bare",
+              "tiling_m": 2.0,
+              "target_resolution": "2K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Cinder",
+              "auto_match_keywords": [
+                "pumice",
+                "scoria",
+                "volcanic_gravel",
+                "burnt_soil"
+              ],
+              "recommended_fab_search": "Dark Volcanic Pumice & Scoria Gravel Surface",
+              "fallback_polyhaven_layer": "Bare",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicBlackGravelTcflbekn.MI_MS_IcelandicBlackGravelTcflbekn",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicBlackGravelTcflbekn.MI_MS_IcelandicBlackGravelTcflbekn"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock",
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_BlackAshFlats",
+              "target_pack_count": 1,
+              "spacing_m": 11.0,
+              "scale_range": [
+                0.35,
+                1.85
+              ],
+              "slope_range_deg": [
+                0.0,
+                34.0
+              ],
+              "cull_fade_m": [
+                220.0,
+                420.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "scoria_rock",
+                "charred_rock",
+                "pumice_boulder",
+                "ash_rock"
+              ],
+              "recommended_fab_search": "Dark Volcanic Scoria & Charred Rock Ribs 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga/SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga.SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj/SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj.SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge03Yh4kdib/SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib.SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge04Yickafjr/SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr.SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga/SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga.SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga"
+              ]
+            },
+            "cliffs": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_BlackAshFlats",
+              "target_pack_count": 0,
+              "spacing_m": 140.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                35.0,
+                75.0
+              ],
+              "cull_fade_m": [
+                1600.0,
+                2400.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_BlackAshFlats",
+              "target_pack_count": 1,
+              "spacing_m": 4.8,
+              "scale_range": [
+                0.3,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                28.0
+              ],
+              "cull_fade_m": [
+                75.0,
+                145.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "pumice_scree",
+                "ash_rubble",
+                "cinder_pebbles"
+              ],
+              "recommended_fab_search": "Volcanic Pumice & Ash Gravel Scree Scatter",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_BlackAshFlats",
+              "target_pack_count": 0,
+              "spacing_m": 50.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                300.0,
+                500.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "branch"
+              ],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_BlackAshFlats",
+              "target_pack_count": 1,
+              "spacing_m": 22.0,
+              "scale_range": [
+                0.65,
+                1.3
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                110.0,
+                180.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "charred_branch",
+                "burnt_wood",
+                "dead_stump"
+              ],
+              "recommended_fab_search": "Burnt / Charred Dead Wood Branches & Stumps",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_BlackAshFlats",
+              "target_pack_count": 0,
+              "spacing_m": 5.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        },
+        {
+          "id": "cinder_sulfurous_fissure_canyons",
+          "display_name": "Sulfurous Fissure Canyons",
+          "phase": 2,
+          "description": "Jagged tectonic basalt rift canyons and blasted caldera walls stained with yellow-ochre sulfur crust and heavy rockfall slides.",
+          "legacy_cpp_biomes": [
+            "VolcanicBasalt",
+            "RockyHighland"
+          ],
+          "settlement_biome_targets": [
+            "fissure_canyon",
+            "sulfur_rift"
+          ],
+          "placement_rules": {
+            "elevation_m": [
+              -180.0,
+              2400.0
+            ],
+            "slope_deg": [
+              22.0,
+              84.0
+            ],
+            "temperature_c": [
+              80.0,
+              380.0
+            ],
+            "moisture": [
+              0.0,
+              0.08
+            ],
+            "province_noise": {
+              "wavelength_m": 12000.0,
+              "range": [
+                -0.5,
+                0.5
+              ],
+              "seed_offset": 8430
+            },
+            "erosion_mask_affinity": {
+              "flow": 0.45,
+              "talus": 0.9,
+              "wear": 0.85,
+              "strata": 0.95
+            },
+            "lidar_stamp_ids": [
+              "cinder_basalt_canyon_rio",
+              "cinder_fault_steens_scarp",
+              "cinder_caldera_st_helens"
+            ]
+          },
+          "terrain_surface_layers": [
+            {
+              "slot_id": "primary_ground",
+              "ground_channel_hint": "Rock",
+              "tiling_m": 3.5,
+              "target_resolution": "4K",
+              "pbr_maps": [
+                "Albedo",
+                "Normal",
+                "ORM"
+              ],
+              "drop_folder": "Content/Megascans/Surfaces/Cinder",
+              "auto_match_keywords": [
+                "volcanic_cliff",
+                "sulfur_rock",
+                "geothermal_rock",
+                "basalt_wall"
+              ],
+              "recommended_fab_search": "Volcanic Basalt Cliff & Geothermal Sulfur Crust Surface 4K",
+              "fallback_polyhaven_layer": "Rock",
+              "megascans_material_override": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaRockTfyhfgzl.MI_MS_IcelandicLavaRockTfyhfgzl",
+              "megascans_material_candidates": [
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaRockTfyhfgzl.MI_MS_IcelandicLavaRockTfyhfgzl",
+                "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicRockCliffUcdmcawdy.MI_MS_IcelandicRockCliffUcdmcawdy"
+              ]
+            }
+          ],
+          "scatter_slots": {
+            "rocks": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "crag",
+                "aridrock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_SulfurCanyons",
+              "target_pack_count": 1,
+              "spacing_m": 9.0,
+              "scale_range": [
+                0.6,
+                2.3
+              ],
+              "slope_range_deg": [
+                8.0,
+                62.0
+              ],
+              "cull_fade_m": [
+                400.0,
+                1100.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "sulfur_boulder",
+                "jagged_volcanic",
+                "fissure_rock"
+              ],
+              "recommended_fab_search": "Sulfur-Stained Volcanic Crag Rocks 3D",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium04Yifkcgb/SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb.SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs/SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs.SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockClusterSulfurMedium01Yifaehl/SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl.SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockLedgeSulfurMedium02Yifjedu/SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu.SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu"
+              ]
+            },
+            "cliffs": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "megacliff",
+                "ridgecrest"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_SulfurCanyons",
+              "target_pack_count": 2,
+              "spacing_m": 110.0,
+              "scale_range": [
+                0.8,
+                1.35
+              ],
+              "slope_range_deg": [
+                40.0,
+                84.0
+              ],
+              "cull_fade_m": [
+                3600.0,
+                4800.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [
+                "volcanic_cliff",
+                "obsidian_cliff",
+                "caldera_wall",
+                "rift_cliff"
+              ],
+              "recommended_fab_search": "Jagged Volcanic Basalt Cliff Wall Modular Assembly",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSieoz/SM_MS_HugeIcelandicLavaCliffSieoz.SM_MS_HugeIcelandicLavaCliffSieoz",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSiere/SM_MS_HugeIcelandicLavaCliffSiere.SM_MS_HugeIcelandicLavaCliffSiere",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSjnbp/SM_MS_HugeIcelandicLavaCliffSjnbp.SM_MS_HugeIcelandicLavaCliffSjnbp",
+                "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaSpireSjbrg/SM_MS_IcelandicLavaSpireSjbrg.SM_MS_IcelandicLavaSpireSjbrg",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockLedgeSulfurMedium02Yifjedu/SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu.SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+                "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej"
+              ]
+            },
+            "debris": {
+              "enabled": true,
+              "legacy_cover_kinds": [
+                "rock"
+              ],
+              "drop_folder": "Content/Megascans/Rocks/Cinder_SulfurCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 4.2,
+              "scale_range": [
+                0.4,
+                1.3
+              ],
+              "slope_range_deg": [
+                12.0,
+                42.0
+              ],
+              "cull_fade_m": [
+                85.0,
+                165.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [
+                "volcanic_rockslide",
+                "basalt_scree"
+              ],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": [
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium04Yifkcgb/SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb.SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs/SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs.SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+                "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockClusterSulfurMedium01Yifaehl/SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl.SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl"
+              ]
+            },
+            "trees": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_SulfurCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 50.0,
+              "scale_range": [
+                0.7,
+                1.1
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                300.0,
+                500.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": true,
+              "solid_collision": true,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "bushes": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_SulfurCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 20.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                80.0,
+                140.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            },
+            "grass": {
+              "enabled": false,
+              "legacy_cover_kinds": [],
+              "drop_folder": "Content/Megascans/Foliage/Cinder_SulfurCanyons",
+              "target_pack_count": 0,
+              "spacing_m": 5.0,
+              "scale_range": [
+                0.6,
+                1.0
+              ],
+              "slope_range_deg": [
+                0.0,
+                20.0
+              ],
+              "cull_fade_m": [
+                20.0,
+                40.0
+              ],
+              "nanite_enabled": true,
+              "cast_shadow": false,
+              "solid_collision": false,
+              "auto_match_keywords": [],
+              "recommended_fab_search": "",
+              "megascans_mesh_overrides": []
+            }
+          }
+        }
+      ]
+    }
+  }
+}

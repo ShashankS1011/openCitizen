@@ -1,0 +1,12 @@
+SourceAssets/generated/blocks/sign_pylon.glb
+SourceAssets/generated/blocks/sign_blade.glb
+SourceAssets/generated/blocks/hab_wall_front.glb
+SourceAssets/generated/blocks/plaza_wall_front.glb
+SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_vertical_neon_blade_sign_3m.glb
+SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_flicker_noodle_sign_2m.glb
+SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_neon_blade_sign_unit.glb
+SourceAssets/generated/loc_kit/shanty_modular/fs_starport_pad_12m.glb
+SourceAssets/generated/blocks/blocks.json
+SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/micro_kit_underworld_grunge_manifest.json
+SourceAssets/generated/loc_kit/micro_kit_frontier/micro_kit_frontier_manifest.json
+SourceAssets/generated/loc_kit/shanty_modular/shanty_components.json

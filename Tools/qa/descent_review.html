@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Arden • Valley descent</title>
+<style>
+:root{color-scheme:dark;--ink:#eef1e8;--muted:#a1abaf;--accent:#d4ffa8;--rule:#3a4344}
+*{box-sizing:border-box}body{margin:0;background:#101417;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 64px,1500px);margin:0 auto 48px}
+header,.line,.cluster,.pick,.chapters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--rule);color:var(--muted);font-size:13px}
+a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--accent)}header b{font-weight:600;color:var(--ink)}
+h1{font:500 clamp(27px,3vw,41px)/1.2 Georgia,serif;margin:0;letter-spacing:-.025em}
+.subhead{margin:21px 0 16px}
+button,select,input{font:inherit;accent-color:var(--accent)}
+button,select,.dl{display:inline-block;white-space:nowrap;cursor:pointer;background:#20282b;color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:7px 12px;min-height:36px;font-size:13px;font-weight:580}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--accent);border-color:var(--accent);color:#172112}
+#play{min-width:80px}.pick{gap:6px}.pick button{padding:8px 14px}
+video{display:block;max-height:71vh;aspect-ratio:16/9;width:100%;background:#050709;object-fit:contain;cursor:pointer}
+.screen{position:relative;overflow:hidden;border-radius:8px 8px 0 0;border:1px solid var(--rule);border-bottom:0}
+.overlay{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:9px;padding:6px 11px;background:#11191bdd;color:white;border:1px solid #ffffff28;border-radius:5px;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}
+#overlayRate{border-left:1px solid #d2dcd04d;padding-left:9px;color:var(--accent);font-variant-numeric:tabular-nums}
+.overlay i{display:inline-block;background:var(--accent);width:6px;height:6px;border-radius:50%}
+.controls{border:1px solid var(--rule);background:#171e21;border-radius:0 0 8px 8px;padding:12px 16px 14px}
+input[type=range]{margin:0 0 13px;width:100%;display:block;cursor:ew-resize;height:18px}
+.cluster{gap:6px}.clock{font-variant-numeric:tabular-nums;font-size:13px;padding:0 6px;color:var(--muted)}#time{color:var(--ink)}
+.chapters{margin-top:17px;gap:7px}.chapters span{font-size:13px;color:var(--muted);margin-right:6px}.chapters button{min-width:67px;background:transparent}
+.chapters button[aria-pressed=true]{color:var(--accent);border-color:#819272}
+h2{font-size:17px;font-weight:600;margin:0 0 5px}
+p{color:var(--muted);margin:5px 0 0}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:5vw;border-top:1px solid var(--rule);margin-top:23px;padding-top:21px}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:16px;align-self:start}
+.stats small{display:block;font-size:12px;color:var(--muted)}
+.stats b{font-size:22px;font-weight:550;line-height:1.8;font-variant-numeric:tabular-nums}
+.em{color:var(--accent)}
+footer{margin-top:24px;color:var(--muted);font-size:13px}footer a{border-bottom:1px solid var(--rule)}
+[hidden]{display:none!important}
+@media(max-width:870px){main{width:calc(100% - 28px)}aside{grid-template-columns:1fr;gap:16px}.stats{order:-1}
+header{padding:14px 0}.subhead{margin:15px 0}.chapters{gap:5px}.chapters span{width:100%}.controls{padding:10px}
+.cluster>*{font-size:12px;padding-inline:9px}.cluster .clock{padding:0 2px}.stats{gap:8px}.stats b{font-size:20px}
+.overlay{left:8px;top:8px;padding:4px 8px;font-size:11px}.pick{gap:5px}.pick button{font-size:12px;padding:6px 9px}#play{min-width:53px}}
+@media(max-width:410px){.chapters button{min-width:0;padding-inline:10px}.stats b{font-size:18px}.stats small{font-size:11px}.clock{font-size:11px}}
+details{margin-top:24px;border-top:1px solid var(--rule);padding-top:15px}
+summary{cursor:pointer;font-weight:580;font-size:16px}summary::marker{color:var(--accent)}
+#plantChart{display:block;width:100%;height:78px;margin-top:14px;background:#171e21;border-bottom:1px solid #495353;cursor:crosshair}
+#plantChart rect{stroke:none}#cursor{stroke:white;stroke-width:1;vector-effect:non-scaling-stroke}
+#numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:13px 0 5px}
+#numbers b{font-variant-numeric:tabular-nums;font-size:18px;display:block;white-space:nowrap}
+#numbers span,details p{font-size:13px;color:var(--muted)}
+#numbers b:nth-child(1){font-weight:500}
+#tufts{color:var(--accent)}#groups{color:#8fd5c8}#cards{color:#ffbd8d}
+@media(max-width:790px){#numbers{grid-template-columns:repeat(3,1fr);gap:8px}#numbers b{font-size:16px}#numbers span{font-size:12px}}
+@media(max-width:380px){#numbers{grid-template-columns:repeat(2,1fr)}}
+.pace{margin:18px 0 0;padding:13px 15px 12px;background:#161e20;border:1px solid var(--rule);border-radius:8px}
+.pace h2{margin:0;font-size:14px;line-height:1.4}
+.pace b{font:500 19px/1.25 system-ui;font-variant-numeric:tabular-nums;color:var(--accent)}
+.pace svg{width:100%;height:62px;display:block;margin:8px 0 3px;cursor:crosshair;background:#111719;border-radius:4px}
+.pace path,.pace line{vector-effect:non-scaling-stroke}
+.pace p{font-size:12px}
+.pace .line>span{font-size:12px;color:#b0bcbf}
+#fpsLine{stroke-linejoin:round;stroke-width:2;fill:none;stroke:#c3f6a6}
+#target{stroke:#b2bbbf;stroke-dasharray:5 5;opacity:.65}
+#frameCursor{stroke:white;stroke-width:1.5}
+@media(max-width:540px){.pace h2{font-size:13px}.pace .line>span{order:3;width:100%}.pace .line{row-gap:3px}}
+</style>
+<main>
+<header><a href="index.html">← Review library</a><b>ARDEN &nbsp; / &nbsp; FLIGHT TEST</b><span>1920 × 1080</span></header>
+<div class="line subhead"><h1>Into the valley</h1><div id="takes" class="pick" aria-label="Recorded flights"></div></div>
+<div class="screen">
+  <video id="movie" muted playsinline preload="auto" aria-label="Arden valley descent"></video>
+  <div class="overlay"><i></i><span id="agl"></span><span id="overlayRate"></span></div>
+</div>
+<div class="controls">
+  <input type="range" aria-label="Flight progress" id="scrub" min="0" max="36000" step="1" value="0">
+  <div class="line">
+    <div class="cluster"><button id="play">Play</button>
+      <button id="back" title="Previous frame" aria-label="Previous frame">◀︎</button>
+      <button id="step" title="Next frame" aria-label="Next frame">▶︎</button>
+      <span class="clock"><span id="time"></span> / <span id="duration"></span></span></div>
+    <div class="cluster"><select id="speed" aria-label="Playback speed"><option value="0.25">¼ speed</option><option value="0.5">½ speed</option><option selected value="1">1× speed</option><option value="2">2× speed</option></select>
+      <button id="overlay" aria-pressed="true" title="Show or hide height and game frame rate">Flight data</button>
+      <button id="expand">Full screen</button>
+      <a id="file" class="dl" download>MP4</a>
+    </div>
+  </div>
+</div>
+<div class="chapters" id="jumps"><span>Jump to height</span></div>
+<section class="pace" aria-labelledby="fpsHeading">
+  <div class="line"><h2 id="fpsHeading">Game frame rate</h2><span>Dashed line at 30 FPS</span><b id="localFps"></b></div>
+  <svg id="rateChart" viewBox="0 0 1000 64" preserveAspectRatio="none" role="img" aria-label="Frame rate on the approach">
+    <line id="target" x1="0" x2="1000" y1="16" y2="16"></line>
+    <path id="fpsLine"></path><line id="frameCursor" x1="0" x2="0" y1="0" y2="64"></line>
+  </svg>
+  <p>The line counts game frames over one second, including frames skipped by the 24 Hz recorder. Select a point on the graph or scrub above.</p>
+</section>
+<aside>
+  <section><h2>From high flight to a low hover</h2>
+  <p>Follow the open slope as grass begins to break up the skyline. Use ← and → to step through the original frames, or Space to play and pause.<span id="hint"> Switch takes at any height to stay on the same flight path.</span></p>
+  </section>
+  <div>
+    <div class="stats">
+      <div><small>Average FPS</small><b class="em" id="fps"></b></div>
+      <div><small>Frame · ms</small><b id="mean"></b></div>
+      <div><small>GPU · ms</small><b id="gpu"></b></div>
+      <div><small>99th · ms</small><b id="p99"></b></div>
+    </div>
+    <p style="font-size:13px">Full 38 s measurement on a Tesla T4 with capture enabled. The movie preserves the timing of the first 36 s. No sound or NPCs.</p>
+  </div>
+</aside>
+<details id="field">
+  <summary>What the game has loaded</summary>
+  <svg id="plantChart" viewBox="0 0 1000 78" preserveAspectRatio="none" aria-label="Loaded grass instances from takeoff to low hover">
+    <path id="basePath" fill="#d4ffa8"></path>
+    <path id="groupPath" fill="#62b9a9"></path>
+    <path id="cardPath" fill="#f2aa72"></path>
+    <line id="cursor" x1="0" x2="0" y1="0" y2="78"></line>
+  </svg>
+  <div id="numbers">
+    <span>Single tufts<b id="tufts"></b></span>
+    <span>3D groups<b id="groups"></b></span>
+    <span>Billboards<b id="cards"></b></span>
+    <span>Tufts in 3D<b id="total"></b></span>
+    <span>Scene updates<b id="commit"></b></span>
+    <span>Clip interval<b id="gap"></b></span>
+  </div>
+  <p>The graph stacks single tufts, groups and billboards at the same scale for every flight. Click it to inspect a moment. The counts include off-screen grass. Each group represents many tufts. The ground material can show a full field even when the counts are zero.</p>
+  <p>Scene updates measure the game thread’s work adding and removing grass since the previous recorded pose. The interval between captures includes the 24 Hz recording cap. These times can overlap.</p>
+</details>
+<footer class="line"><span id="count"></span><a href="performance-review.html">Frame breakdown ↗</a></footer>
+<p id="error" role="alert" hidden>Movie unavailable. Check the capture folder beside this page.</p>
+</main>
+<script>
+'use strict';
+const {shots,heights}=@@FLIGHT@@;
+const el=id=>document.getElementById(id), v=el("movie"), scrub=el("scrub");
+let current,at=0,frame=0,resume=false,pending=0;
+function stamp(t) {return Math.floor(t/60)+":"+(t%60).toFixed(2).padStart(5,"0")}
+function nearest(t){
+  const frames=current.frames;
+  let lo=0,hi=frames.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(frames[m][0]<=t+.001)lo=m;else hi=m-1}
+  return lo
+}
+const chart=el("plantChart"), cursor=el("cursor"), digits=new Intl.NumberFormat("en-US");
+const maxInstances=Math.max(1,...shots.map(s=>Math.max(...s.plants.map(row=>row[0]+row[1]+row[3]))));
+const rateTop=Math.max(40,...shots.map(s=>Math.ceil(Math.max(...s.rates)/10)*10));
+function chartTake(){
+  const t=current.frames.at(-1)[0], top=current.plants.map(()=>78);
+  const y=fps=>64-64*fps/rateTop;
+  const path=current.rates.map((rate,i)=>(i===0?"M":"L")+(current.frames[i][0]*1000/t).toFixed(2)+" "+y(rate).toFixed(2)).join("");
+  el("fpsLine").setAttribute("d",path);
+  el("rateChart").setAttribute("aria-label","Game frames per second. Lowest "+Math.min(...current.rates).toFixed(1)+", highest "+Math.max(...current.rates).toFixed(1));
+  for(const key of ["y1","y2"])el("target").setAttribute(key,y(30));
+  for(const [n,id] of [[1,"basePath"],[0,"groupPath"],[3,"cardPath"]]){
+    const bottom=top.slice();
+    for(let i=0;i<top.length;i++)top[i]-=74*current.plants[i][n]/maxInstances;
+    const step=(row)=>{
+      let path="M0,"+row[0].toFixed(2);
+      for(let i=1;i<row.length;i++){
+        if(row[i]!==row[i-1])path+="H"+(1000*current.frames[i][0]/t).toFixed(2)+"V"+row[i].toFixed(2);
+      }
+      return path+"H1000V78H0Z"
+    };
+    el(id).setAttribute("d",step(top)+step(bottom));
+    el(id).setAttribute("fill-rule","evenodd");
+  }
+}
+el("rateChart").onclick=chart.onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  exact(nearest((e.clientX-r.left)/r.width*current.frames.at(-1)[0]));
+};
+function draw(t){
+  frame=nearest(t);at=t;
+  const h=current.frames[frame][1];
+  const [g,r,u,c,cost]=current.plants[frame];
+  for(const [name,num] of [["groups",g],["tufts",r],["cards",c],["total",u]])el(name).textContent=digits.format(num);
+  const gap=frame?1000*(current.frames[frame][0]-current.frames[frame-1][0]):0;
+  el("commit").textContent=frame?cost.toFixed(1)+" ms":"—";
+  el("gap").textContent=frame?gap.toFixed(1)+" ms":"—";
+  const position=Math.min(1000,1000*t/current.frames.at(-1)[0]);
+  for (const line of [cursor,el("frameCursor")])for(const id of ["x1","x2"])line.setAttribute(id,position);
+  el("localFps").textContent=el("overlayRate").textContent=current.rates[frame].toFixed(1)+" FPS";
+  el('agl').textContent=h.toLocaleString("en-US",{maximumFractionDigits:h<30?1:0})+" m above ground";
+  el('time').textContent=stamp(t);scrub.value=Math.round(1000*t);scrub.setAttribute('aria-valuetext',stamp(t));
+  el("count").textContent="Frame "+(frame+1)+" of "+current.frames.length+" · "+current.label;
+  for (let i=0;i<heights.length;i++)el("jumps").children[i+1].setAttribute("aria-pressed",current.chapters[i]===frame);
+}
+function seek(t){
+  t=Math.max(0,Math.min(current.frames.at(-1)[0],t));
+  if(v.readyState>=1)v.currentTime=t;else pending=t;
+  draw(t)
+}
+function exact(n){
+  resume=false;v.pause();
+  const frames=current.frames,index=Math.max(0,Math.min(frames.length-1,n));
+  seek(frames[index][0]+.002)
+}
+function choose(i){
+  const s=shots[i];
+  if(s===current)return;
+  pending=at;resume=!v.paused;current=s;el("error").hidden=true;
+  for(let j=0;j<shots.length;j++)el("takes").children[j].setAttribute("aria-pressed",i===j);
+  for(let id of ["fps","mean","gpu","p99"])el(id).textContent=s[id].toFixed(1);
+  el('file').href=s.path;el('file').download=s.name+'-descent.mp4';el('file').textContent="MP4 · "+s.mb+" MiB";
+  scrub.max=Math.round(s.frames.at(-1)[0]*1000);el('duration').textContent=stamp(+scrub.max/1000);
+  chartTake();v.src=s.path;v.load();draw(Math.min(at,+scrub.max/1000));
+  history.replaceState(null,"","#"+s.name)
+}
+function toggle(){resume=false;if(v.paused){if(v.ended)seek(0);v.play().catch(()=>{})}else v.pause()}
+v.onloadedmetadata=()=>{v.playbackRate=+el('speed').value;seek(pending);if(resume){resume=false;v.play().catch(()=>{})}};
+v.onerror=()=>{el('error').hidden=false};
+v.onplay=()=>el('play').textContent="Pause";v.onpause=()=>el("play").textContent="Play";
+v.onended=()=>draw(current.frames.at(-1)[0]);
+function loop(){if(!v.paused&&!v.seeking)draw(v.currentTime);requestAnimationFrame(loop)}
+el("play").onclick=toggle;v.onclick=toggle;
+el("speed").onchange=e=>v.playbackRate=+e.target.value;
+el("back").onclick=()=>exact(frame-1);el("step").onclick=()=>exact(frame+1);
+el("overlay").onclick=()=>{const o=el("agl").parentElement;o.hidden=!o.hidden;el("overlay").setAttribute("aria-pressed",!o.hidden)};
+el("expand").onclick=()=>{if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+v.addEventListener('fullscreenchange',()=>v.controls=!!document.fullscreenElement);
+scrub.oninput=()=>seek(+scrub.value/1000);
+document.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches("select, input"))return;
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();exact(frame+(e.key==="ArrowRight"?1:-1))}
+  else if(e.code==="Space"&&!e.target.matches("button,a")){e.preventDefault();toggle()}
+};
+shots.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.label;b.onclick=()=>choose(i);el("takes").append(b)});
+heights.forEach((h,i)=>{const b=document.createElement("button");b.textContent=h>=1000?"1 km":h+" m";b.onclick=()=>exact(current.chapters[i]);el("jumps").append(b)});
+el("hint").hidden=shots.length<2;
+choose(Math.max(0,shots.findIndex(s=>"#"+s.name===location.hash)));loop();
+</script>
+</html>

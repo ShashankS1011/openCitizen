@@ -1,0 +1,924 @@
+{
+  "schema_version": 1,
+  "planet": "Arden",
+  "archetype": "Earthlike",
+  "stamp_count": 14,
+  "relief_class_counts": {
+    "dramatic_highland": 10,
+    "calm_lowland": 4
+  },
+  "resolution": 1024,
+  "total_disk_bytes": 88081280,
+  "total_ram_base_mib": 84.0,
+  "total_ram_mipped_mib": 112.0,
+  "stamps": [
+    {
+      "id": "arden_alpine_matterhorn",
+      "file": "arden_alpine_matterhorn.pstamp",
+      "title": "Matterhorn Pyramidal Horn",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Swiss Alps (Zermatt / Valais)",
+        "source": "swisstopo swissALTI3D 2024 (2.0 m/px Airborne Lidar)",
+        "license": "Open Government Data / CC0-equivalent (swisstopo swissALTI3D 2024)",
+        "lat": 45.9766,
+        "lon": 7.6585,
+        "zoom": 15,
+        "raw_px_m": 2.0,
+        "raw_elevation_min_m": 2210.44,
+        "raw_elevation_max_m": 4476.54,
+        "raw_relief_m": 2266.1
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3900.0,
+        "texel_size_m": 3.809,
+        "min_delta_m": -154.09,
+        "max_delta_m": 1333.78,
+        "delta_relief_m": 1487.88,
+        "quant_step_mm": 22.7,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4161,
+          "talus": 0.5812,
+          "wear": 0.4685,
+          "strata": 0.7051
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "SnowPeak": 1.0,
+          "AlpineTundra": 0.9,
+          "RockyHighland": 0.7
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_alpine_cascades",
+      "file": "arden_alpine_cascades.pstamp",
+      "title": "Mt. Shuksan Alpine Cirques",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "North Cascades, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP 1m-10m Lidar)",
+        "lat": 48.8315,
+        "lon": -121.6032,
+        "zoom": 15,
+        "raw_px_m": 3.145,
+        "raw_elevation_min_m": 975.58,
+        "raw_elevation_max_m": 2788.21,
+        "raw_relief_m": 1812.63
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4100.0,
+        "texel_size_m": 4.004,
+        "min_delta_m": -172.93,
+        "max_delta_m": 920.64,
+        "delta_relief_m": 1093.57,
+        "quant_step_mm": 16.69,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4416,
+          "talus": 0.6135,
+          "wear": 0.4328,
+          "strata": 0.6264
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "SnowPeak": 0.95,
+          "AlpineTundra": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_temperate_olympic",
+      "file": "arden_temperate_olympic.pstamp",
+      "title": "Olympic Hoh Dendritic Ridges",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Olympic Mountains, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP 1m-10m Lidar)",
+        "lat": 47.825,
+        "lon": -123.705,
+        "zoom": 15,
+        "raw_px_m": 3.207,
+        "raw_elevation_min_m": 799.86,
+        "raw_elevation_max_m": 2175.93,
+        "raw_relief_m": 1376.06
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -347.87,
+        "max_delta_m": 488.38,
+        "delta_relief_m": 836.25,
+        "quant_step_mm": 12.76,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x000000B8",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.416,
+          "talus": 0.5954,
+          "wear": 0.361,
+          "strata": 0.5684
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "TemperateForest": 1.0,
+          "BorealForest": 0.85,
+          "GrasslandValley": 0.7,
+          "RockyHighland": 0.45
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 0.9,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_gorge_columbia",
+      "file": "arden_gorge_columbia.pstamp",
+      "title": "Columbia Gorge Basalt Cliffs",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Columbia River Gorge / Eagle Creek, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP 1m-10m Lidar)",
+        "lat": 45.615,
+        "lon": -121.92,
+        "zoom": 15,
+        "raw_px_m": 3.342,
+        "raw_elevation_min_m": 42.0,
+        "raw_elevation_max_m": 1185.01,
+        "raw_relief_m": 1143.01
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4000.0,
+        "texel_size_m": 3.906,
+        "min_delta_m": -332.22,
+        "max_delta_m": 313.64,
+        "delta_relief_m": 645.86,
+        "quant_step_mm": 9.86,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000098",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3805,
+          "talus": 0.6407,
+          "wear": 0.4213,
+          "strata": 0.6317
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "RockyHighland": 0.95,
+          "TemperateForest": 0.8,
+          "GrasslandValley": 0.6
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.35
+        ],
+        "recommended_height_gain": 0.95,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_coastal_bigsur",
+      "file": "arden_coastal_bigsur.pstamp",
+      "title": "Big Sur Sculpted Headlands",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Big Sur / Bixby Coast, CA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP 1m-10m Lidar)",
+        "lat": 36.365,
+        "lon": -121.88,
+        "zoom": 15,
+        "raw_px_m": 3.847,
+        "raw_elevation_min_m": -1.28,
+        "raw_elevation_max_m": 669.46,
+        "raw_relief_m": 670.74
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3900.0,
+        "texel_size_m": 3.809,
+        "min_delta_m": -204.09,
+        "max_delta_m": 188.19,
+        "delta_relief_m": 392.28,
+        "quant_step_mm": 5.99,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x0000008C",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3207,
+          "talus": 0.6222,
+          "wear": 0.4932,
+          "strata": 0.5867
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "CoastalCliff": 1.0,
+          "RockyHighland": 0.65,
+          "GrasslandValley": 0.55
+        },
+        "recommended_scale_range": [
+          0.7,
+          1.25
+        ],
+        "recommended_height_gain": 0.85,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_highland_yosemite",
+      "file": "arden_highland_yosemite.pstamp",
+      "title": "Yosemite Half Dome Granite",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Sierra Nevada / Yosemite, CA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP 1m-10m Lidar)",
+        "lat": 37.7459,
+        "lon": -119.5332,
+        "zoom": 15,
+        "raw_px_m": 3.778,
+        "raw_elevation_min_m": 1218.35,
+        "raw_elevation_max_m": 2696.63,
+        "raw_relief_m": 1478.28
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4100.0,
+        "texel_size_m": 4.004,
+        "min_delta_m": -306.15,
+        "max_delta_m": 952.2,
+        "delta_relief_m": 1258.35,
+        "quant_step_mm": 19.2,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000390",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3809,
+          "talus": 0.5477,
+          "wear": 0.3441,
+          "strata": 0.6019
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "RockyHighland": 1.0,
+          "AlpineTundra": 0.85,
+          "TemperateForest": 0.65,
+          "SnowPeak": 0.55
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_hills_appalachian",
+      "file": "arden_hills_appalachian.pstamp",
+      "title": "Appalachian Folded Ridges",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Great Smoky Mountains / Blue Ridge, TN/NC (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 35.615,
+        "lon": -83.485,
+        "zoom": 15,
+        "raw_px_m": 3.884,
+        "raw_elevation_min_m": 888.18,
+        "raw_elevation_max_m": 1755.24,
+        "raw_relief_m": 867.06,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 45.8
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -212.1,
+        "max_delta_m": 266.13,
+        "delta_relief_m": 478.22,
+        "quant_step_mm": 7.3,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000038",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3186,
+          "talus": 0.6369,
+          "wear": 0.4473,
+          "strata": 0.5753
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "TemperateForest": 1.0,
+          "GrasslandValley": 0.75,
+          "BorealForest": 0.6
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.45
+        ],
+        "recommended_height_gain": 0.88,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_valley_glacier_river",
+      "file": "arden_valley_glacier_river.pstamp",
+      "title": "Flathead Terraced River Valley",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Flathead / Middle Fork River Valley, MT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 48.355,
+        "lon": -113.845,
+        "zoom": 15,
+        "raw_px_m": 3.175,
+        "raw_elevation_min_m": 1139.42,
+        "raw_elevation_max_m": 2061.91,
+        "raw_relief_m": 922.49,
+        "flat_fraction": 0.0001,
+        "p95_slope_deg": 40.8
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -265.81,
+        "max_delta_m": 322.84,
+        "delta_relief_m": 588.64,
+        "quant_step_mm": 8.98,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000438",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3095,
+          "talus": 0.6501,
+          "wear": 0.3789,
+          "strata": 0.4659
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "GrasslandValley": 1.0,
+          "FreshwaterShore": 0.9,
+          "TemperateForest": 0.85,
+          "BorealForest": 0.7
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 0.85,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_cliff_acadia_coast",
+      "file": "arden_cliff_acadia_coast.pstamp",
+      "title": "Acadia Granite Coastal Coves",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Acadia National Park / Cadillac Mtn, ME (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 44.342,
+        "lon": -68.215,
+        "zoom": 15,
+        "raw_px_m": 3.417,
+        "raw_elevation_min_m": 2.75,
+        "raw_elevation_max_m": 465.79,
+        "raw_relief_m": 463.04,
+        "flat_fraction": 0.0148,
+        "p95_slope_deg": 37.3
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -205.11,
+        "max_delta_m": 203.12,
+        "delta_relief_m": 408.23,
+        "quant_step_mm": 6.23,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x000000A6",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3669,
+          "talus": 0.4092,
+          "wear": 0.3591,
+          "strata": 0.2478
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "CoastalCliff": 1.0,
+          "CoastalBeach": 0.65,
+          "BorealForest": 0.75,
+          "RockyHighland": 0.65
+        },
+        "recommended_scale_range": [
+          0.7,
+          1.3
+        ],
+        "recommended_height_gain": 0.9,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_plateau_ozark_karst",
+      "file": "arden_plateau_ozark_karst.pstamp",
+      "title": "Ozark Karst Limestone Plateau",
+      "relief_class": "dramatic_highland",
+      "provenance": {
+        "location": "Ozark Mountains / Buffalo National River, AR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.045,
+        "lon": -93.345,
+        "zoom": 15,
+        "raw_px_m": 3.863,
+        "raw_elevation_min_m": 285.29,
+        "raw_elevation_max_m": 719.55,
+        "raw_relief_m": 434.26,
+        "flat_fraction": 0.0012,
+        "p95_slope_deg": 36.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -154.45,
+        "max_delta_m": 174.67,
+        "delta_relief_m": 329.12,
+        "quant_step_mm": 5.02,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000458",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3015,
+          "talus": 0.4427,
+          "wear": 0.4199,
+          "strata": 0.3322
+        }
+      },
+      "arden_placement": {
+        "biome_weights": {
+          "TemperateForest": 0.95,
+          "GrasslandValley": 0.85,
+          "SavannaSteppe": 0.65,
+          "FreshwaterShore": 0.7
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 0.85,
+        "relief_class": "dramatic_highland"
+      }
+    },
+    {
+      "id": "arden_calm_palouse_meadows",
+      "file": "arden_calm_palouse_meadows.pstamp",
+      "title": "Palouse Rolling Loess Hills",
+      "relief_class": "calm_lowland",
+      "provenance": {
+        "location": "Palouse Hills / Pullman, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Airborne Lidar)",
+        "lat": 46.815,
+        "lon": -117.165,
+        "zoom": 15,
+        "raw_px_m": 3.269,
+        "raw_elevation_min_m": 730.62,
+        "raw_elevation_max_m": 812.74,
+        "raw_relief_m": 82.12,
+        "flat_fraction": 0.0132,
+        "p50_slope_deg": 6.0,
+        "p95_slope_deg": 13.2
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3600.0,
+        "texel_size_m": 3.516,
+        "min_delta_m": -25.02,
+        "max_delta_m": 37.34,
+        "delta_relief_m": 62.36,
+        "quant_step_mm": 0.95,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000058",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "moist_swale_creek_flow (low-relief MFD+D8+hollows)",
+          "G": "alluvial_soil_sand_deposition (gentle-slope routed wash & benches)",
+          "B": "sunny_dry_ridge_crest (multi-scale positive TPI)",
+          "A": "rock_strata_suppressed (0.0 for calm lowlands)"
+        },
+        "mask_p95": {
+          "flow": 0.4394,
+          "talus": 0.6681,
+          "wear": 0.5342,
+          "strata": 0.0
+        }
+      },
+      "arden_placement": {
+        "relief_class": "calm_lowland",
+        "biome_weights": {
+          "GrasslandValley": 1.0,
+          "SavannaSteppe": 0.85,
+          "TemperateForest": 0.65
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.5
+        ],
+        "recommended_height_gain": 0.9
+      }
+    },
+    {
+      "id": "arden_calm_braided_floodplain",
+      "file": "arden_calm_braided_floodplain.pstamp",
+      "title": "Willamette Oxbow River Floodplain",
+      "relief_class": "calm_lowland",
+      "provenance": {
+        "location": "Willamette River Valley / Peoria, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Airborne Lidar)",
+        "lat": 44.415,
+        "lon": -123.225,
+        "zoom": 15,
+        "raw_px_m": 3.412,
+        "raw_elevation_min_m": 70.23,
+        "raw_elevation_max_m": 87.69,
+        "raw_relief_m": 17.45,
+        "flat_fraction": 0.0529,
+        "p50_slope_deg": 1.1,
+        "p95_slope_deg": 8.0
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3800.0,
+        "texel_size_m": 3.711,
+        "min_delta_m": -4.37,
+        "max_delta_m": 9.62,
+        "delta_relief_m": 13.99,
+        "quant_step_mm": 0.21,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000418",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "moist_swale_creek_flow (low-relief MFD+D8+hollows)",
+          "G": "alluvial_soil_sand_deposition (gentle-slope routed wash & benches)",
+          "B": "sunny_dry_ridge_crest (multi-scale positive TPI)",
+          "A": "rock_strata_suppressed (0.0 for calm lowlands)"
+        },
+        "mask_p95": {
+          "flow": 0.2989,
+          "talus": 0.6373,
+          "wear": 0.4554,
+          "strata": 0.0
+        }
+      },
+      "arden_placement": {
+        "relief_class": "calm_lowland",
+        "biome_weights": {
+          "GrasslandValley": 1.0,
+          "FreshwaterShore": 1.0,
+          "TemperateForest": 0.55
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.55
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "arden_calm_coastal_beach_dunes",
+      "file": "arden_calm_coastal_beach_dunes.pstamp",
+      "title": "Oregon Dunes Fore-Dunes & Beach Berms",
+      "relief_class": "calm_lowland",
+      "provenance": {
+        "location": "Oregon Dunes NRA / Horsfall Spit, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Airborne Lidar)",
+        "lat": 43.475,
+        "lon": -124.242,
+        "zoom": 15,
+        "raw_px_m": 3.467,
+        "raw_elevation_min_m": 0.91,
+        "raw_elevation_max_m": 46.4,
+        "raw_relief_m": 45.49,
+        "flat_fraction": 0.0908,
+        "p50_slope_deg": 4.3,
+        "p95_slope_deg": 23.4
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 2400.0,
+        "texel_size_m": 2.344,
+        "min_delta_m": -7.31,
+        "max_delta_m": 31.37,
+        "delta_relief_m": 38.67,
+        "quant_step_mm": 0.59,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x0000040A",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "moist_swale_creek_flow (low-relief MFD+D8+hollows)",
+          "G": "alluvial_soil_sand_deposition (gentle-slope routed wash & benches)",
+          "B": "sunny_dry_ridge_crest (multi-scale positive TPI)",
+          "A": "rock_strata_suppressed (0.0 for calm lowlands)"
+        },
+        "mask_p95": {
+          "flow": 0.5606,
+          "talus": 0.6437,
+          "wear": 0.4222,
+          "strata": 0.0
+        }
+      },
+      "arden_placement": {
+        "relief_class": "calm_lowland",
+        "biome_weights": {
+          "CoastalBeach": 1.0,
+          "GrasslandValley": 0.45,
+          "FreshwaterShore": 0.4
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.35
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "arden_calm_kettle_woodland",
+      "file": "arden_calm_kettle_woodland.pstamp",
+      "title": "Kettle Moraine Glaciated Woodland",
+      "relief_class": "calm_lowland",
+      "provenance": {
+        "location": "Kettle Moraine Northern Unit / Dundee, WI (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Airborne Lidar)",
+        "lat": 43.652,
+        "lon": -88.148,
+        "zoom": 15,
+        "raw_px_m": 3.457,
+        "raw_elevation_min_m": 301.44,
+        "raw_elevation_max_m": 376.53,
+        "raw_relief_m": 75.09,
+        "flat_fraction": 0.0712,
+        "p50_slope_deg": 2.3,
+        "p95_slope_deg": 13.6
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 3400.0,
+        "texel_size_m": 3.32,
+        "min_delta_m": -11.39,
+        "max_delta_m": 40.72,
+        "delta_relief_m": 52.11,
+        "quant_step_mm": 0.8,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000438",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "moist_swale_creek_flow (low-relief MFD+D8+hollows)",
+          "G": "alluvial_soil_sand_deposition (gentle-slope routed wash & benches)",
+          "B": "sunny_dry_ridge_crest (multi-scale positive TPI)",
+          "A": "rock_strata_suppressed (0.0 for calm lowlands)"
+        },
+        "mask_p95": {
+          "flow": 0.5295,
+          "talus": 0.6766,
+          "wear": 0.4638,
+          "strata": 0.0
+        }
+      },
+      "arden_placement": {
+        "relief_class": "calm_lowland",
+        "biome_weights": {
+          "TemperateForest": 1.0,
+          "BorealForest": 0.9,
+          "FreshwaterShore": 0.65,
+          "GrasslandValley": 0.5
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 0.92
+      }
+    }
+  ]
+}

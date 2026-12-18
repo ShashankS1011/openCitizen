@@ -1,0 +1,8228 @@
+{
+  "name": "meridian",
+  "triangles": 602612,
+  "collision_triangles": 9892,
+  "files": {
+    "mesh": "meridian.glb",
+    "collision": "meridian_collision.glb"
+  },
+  "comment": "Meridian space, metres: f forward (north), r right (east), u up; the ground is the plane u = 0. Exported exactly as the ship and the outpost are (Blender (-r, -f, u), glb, Y up), so the same importer turns it the same way.",
+  "bounds": {
+    "f": [
+      -212.5,
+      212.5
+    ],
+    "r": [
+      -212.5,
+      212.5
+    ],
+    "u": [
+      -0.6,
+      217.37
+    ]
+  },
+  "farthest_point_from_origin_m": 218.1,
+  "site_radius_m": 220.0,
+  "slab_top_u": 0.06,
+  "materials": {
+    "hull_secondary": {
+      "base_color": [
+        0.075,
+        0.085,
+        0.1
+      ],
+      "metallic": 0.4,
+      "roughness": 0.48,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "hull_accent": {
+      "base_color": [
+        0.72,
+        0.22,
+        0.015
+      ],
+      "metallic": 0.1,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "armor_dark": {
+      "base_color": [
+        0.035,
+        0.04,
+        0.045
+      ],
+      "metallic": 0.55,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "metal_bare": {
+      "base_color": [
+        0.56,
+        0.57,
+        0.59
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "metal_dark": {
+      "base_color": [
+        0.07,
+        0.075,
+        0.08
+      ],
+      "metallic": 1.0,
+      "roughness": 0.38,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "glass": {
+      "base_color": [
+        0.02,
+        0.05,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "interior_panel": {
+      "base_color": [
+        0.26,
+        0.27,
+        0.28
+      ],
+      "metallic": 0.0,
+      "roughness": 0.58,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false
+    },
+    "interior_dark": {
+      "base_color": [
+        0.05,
+        0.052,
+        0.058
+      ],
+      "metallic": 0.2,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false
+    },
+    "floor_grate": {
+      "base_color": [
+        0.035,
+        0.036,
+        0.04
+      ],
+      "metallic": 0.7,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "seat_fabric": {
+      "base_color": [
+        0.028,
+        0.032,
+        0.045
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "hazard": {
+      "base_color": [
+        0.8,
+        0.56,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "decal_dark": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "rubber": {
+      "base_color": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "screen": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": [
+        150.0,
+        2200.0,
+        2600.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_white": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        30000.0,
+        27000.0,
+        22000.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_red": {
+      "base_color": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        900.0,
+        300.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_green": {
+      "base_color": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        500.0,
+        60000.0,
+        2500.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "concrete": {
+      "base_color": [
+        0.28,
+        0.27,
+        0.25
+      ],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "concrete_light": {
+      "base_color": [
+        0.4,
+        0.39,
+        0.36
+      ],
+      "metallic": 0.0,
+      "roughness": 0.84,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "concrete_dark": {
+      "base_color": [
+        0.085,
+        0.085,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "tarmac_paint": {
+      "base_color": [
+        0.68,
+        0.67,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "tarmac_yellow": {
+      "base_color": [
+        0.74,
+        0.5,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "wood": {
+      "base_color": [
+        0.3,
+        0.17,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.76,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "wood_dark": {
+      "base_color": [
+        0.13,
+        0.07,
+        0.035
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "canvas_light": {
+      "base_color": [
+        0.58,
+        0.52,
+        0.38
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "cargo_teal": {
+      "base_color": [
+        0.03,
+        0.17,
+        0.19
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": true
+    },
+    "solar_cell": {
+      "base_color": [
+        0.008,
+        0.016,
+        0.07
+      ],
+      "metallic": 0.6,
+      "roughness": 0.22,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "plant_green": {
+      "base_color": [
+        0.05,
+        0.17,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "plant_dark": {
+      "base_color": [
+        0.02,
+        0.09,
+        0.025
+      ],
+      "metallic": 0.0,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "produce": {
+      "base_color": [
+        0.55,
+        0.07,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "soil": {
+      "base_color": [
+        0.07,
+        0.04,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "sign_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        5200.0,
+        2600.0,
+        350.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "window_lit": {
+      "base_color": [
+        0.8,
+        0.7,
+        0.5
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        6000.0,
+        4400.0,
+        2100.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "light_amber": {
+      "base_color": [
+        0.4,
+        0.2,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        48000.0,
+        19000.0,
+        600.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "light_blue": {
+      "base_color": [
+        0.0,
+        0.1,
+        0.4
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        1500.0,
+        9000.0,
+        60000.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "glass_tower": {
+      "base_color": [
+        0.015,
+        0.035,
+        0.05
+      ],
+      "metallic": 0.85,
+      "roughness": 0.12,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "glass_tower_pale": {
+      "base_color": [
+        0.07,
+        0.15,
+        0.18
+      ],
+      "metallic": 0.8,
+      "roughness": 0.14,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "facade_white": {
+      "base_color": [
+        0.62,
+        0.63,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 0.15,
+      "new": true
+    },
+    "facade_grey": {
+      "base_color": [
+        0.27,
+        0.29,
+        0.31
+      ],
+      "metallic": 0.1,
+      "roughness": 0.48,
+      "glow_nits": null,
+      "paint": 0.2,
+      "new": true
+    },
+    "facade_dark": {
+      "base_color": [
+        0.05,
+        0.055,
+        0.065
+      ],
+      "metallic": 0.5,
+      "roughness": 0.4,
+      "glow_nits": null,
+      "paint": 0.2,
+      "new": true
+    },
+    "brass": {
+      "base_color": [
+        0.72,
+        0.52,
+        0.22
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "paving_light": {
+      "base_color": [
+        0.46,
+        0.45,
+        0.42
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "paving_dark": {
+      "base_color": [
+        0.1,
+        0.105,
+        0.115
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "asphalt": {
+      "base_color": [
+        0.05,
+        0.052,
+        0.055
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "floor_polished": {
+      "base_color": [
+        0.075,
+        0.08,
+        0.09
+      ],
+      "metallic": 0.1,
+      "roughness": 0.16,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "floor_inlay": {
+      "base_color": [
+        0.48,
+        0.48,
+        0.46
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "fabric_teal": {
+      "base_color": [
+        0.04,
+        0.22,
+        0.24
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "water": {
+      "base_color": [
+        0.01,
+        0.06,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.03,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "bloom": {
+      "base_color": [
+        0.62,
+        0.4,
+        0.66
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "light_cyan": {
+      "base_color": [
+        0.0,
+        0.3,
+        0.4
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        2500.0,
+        30000.0,
+        36000.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "strip_cyan": {
+      "base_color": [
+        0.0,
+        0.2,
+        0.25
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        300.0,
+        3600.0,
+        4400.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "window_cool": {
+      "base_color": [
+        0.6,
+        0.7,
+        0.8
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        3300.0,
+        4500.0,
+        5600.0
+      ],
+      "paint": 0.0,
+      "new": true
+    }
+  },
+  "new_slots": [
+    {
+      "name": "glass_tower",
+      "base_color": [
+        0.015,
+        0.035,
+        0.05
+      ],
+      "metallic": 0.85,
+      "roughness": 0.12,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "tower glazing: opaque, dark blue and mirror-bright (nothing is modelled behind it); it wants the sky reflected in it"
+    },
+    {
+      "name": "glass_tower_pale",
+      "base_color": [
+        0.07,
+        0.15,
+        0.18
+      ],
+      "metallic": 0.8,
+      "roughness": 0.14,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the paler tower glazing: skywalks, crowns, cut corners, the sky lounge, skylights"
+    },
+    {
+      "name": "facade_white",
+      "base_color": [
+        0.62,
+        0.63,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 0.15,
+      "used_for": "white cladding: fins, floor bands, megaframes, the concourse's fins and roof, the ring wall"
+    },
+    {
+      "name": "facade_grey",
+      "base_color": [
+        0.27,
+        0.29,
+        0.31
+      ],
+      "metallic": 0.1,
+      "roughness": 0.48,
+      "glow_nits": null,
+      "paint": 0.2,
+      "used_for": "mid-grey cladding: roofs, louvres, deflector plates, secondary frames"
+    },
+    {
+      "name": "facade_dark",
+      "base_color": [
+        0.05,
+        0.055,
+        0.065
+      ],
+      "metallic": 0.5,
+      "roughness": 0.4,
+      "glow_nits": null,
+      "paint": 0.2,
+      "used_for": "dark cladding: spandrels, slot faces, plant floors, door surrounds, lamp bases"
+    },
+    {
+      "name": "brass",
+      "base_color": [
+        0.72,
+        0.52,
+        0.22
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "brushed brass: door frames, floor inlays, the Meridian rings, counters' trim"
+    },
+    {
+      "name": "paving_light",
+      "base_color": [
+        0.46,
+        0.45,
+        0.42
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "pale plaza stone: the plaza, promenade, walks and tower aprons"
+    },
+    {
+      "name": "paving_dark",
+      "base_color": [
+        0.1,
+        0.105,
+        0.115
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "dark plaza stone: bands, rings and joints in the paving"
+    },
+    {
+      "name": "asphalt",
+      "base_color": [
+        0.05,
+        0.052,
+        0.055
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the landing surface of the pads, the streets and the service lanes"
+    },
+    {
+      "name": "floor_polished",
+      "base_color": [
+        0.075,
+        0.08,
+        0.09
+      ],
+      "metallic": 0.1,
+      "roughness": 0.16,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the polished dark stone floor of the concourse and of the Combine's lobby (and table tops)"
+    },
+    {
+      "name": "floor_inlay",
+      "base_color": [
+        0.48,
+        0.48,
+        0.46
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "pale inlay lines and rings in those floors; the treads of the lobby's stair"
+    },
+    {
+      "name": "fabric_teal",
+      "base_color": [
+        0.04,
+        0.22,
+        0.24
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "teal cloth: sofas, stools, banners, the vendor's canopy, container bands"
+    },
+    {
+      "name": "water",
+      "base_color": [
+        0.01,
+        0.06,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.03,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the plaza pool and its jets; could be made translucent and rippled by the importer"
+    },
+    {
+      "name": "bloom",
+      "base_color": [
+        0.62,
+        0.4,
+        0.66
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "flower beds (lilac)"
+    },
+    {
+      "name": "light_cyan",
+      "base_color": [
+        0.0,
+        0.3,
+        0.4
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        2500.0,
+        30000.0,
+        36000.0
+      ],
+      "paint": 0.0,
+      "used_for": "small bright cyan lamps: pool lights, wall-top markers"
+    },
+    {
+      "name": "strip_cyan",
+      "base_color": [
+        0.0,
+        0.2,
+        0.25
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        300.0,
+        3600.0,
+        4400.0
+      ],
+      "paint": 0.0,
+      "used_for": "architectural light: the long cyan lines on towers, crowns, terraces, counters, lettering. Softer than a lamp because the areas are large"
+    },
+    {
+      "name": "window_cool",
+      "base_color": [
+        0.6,
+        0.7,
+        0.8
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        3300.0,
+        4500.0,
+        5600.0
+      ],
+      "paint": 0.0,
+      "used_for": "lit office windows (cool white), luminous ceiling panels in the skylights"
+    }
+  ],
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices, underside grime and splash at the foot of walls",
+    "strength": "worked out as at the outpost, then scaled by 0.65: the Combine keeps its capital cleaner than Fallow",
+    "red_mean": 0.083,
+    "green_mean": 0.062,
+    "red_over_half": 0.078,
+    "green_over_half": 0.007
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "pads": [
+    {
+      "name": "pad_1",
+      "centre": [
+        -97.0,
+        0.0,
+        1.2
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        64.0,
+        64.0
+      ],
+      "clear_height_m": 200.0,
+      "ramp_foot": [
+        -88.7,
+        0.0,
+        1.2
+      ],
+      "terrace_top_u": 1.2,
+      "note": "a 64 m square on a terrace 1.2 m above the ground; nothing stands on it or hangs over it (clear_height_m is open sky: the gantry arms are parked along the edge outside the square, the flood masts stand at the terrace's corners); landed nose south, the courier's ramp comes down 8.3 m north of the centre, facing the way down to the concourse; this is the large pad, for ships up to 55 m",
+      "checked_clear": true
+    },
+    {
+      "name": "pad_2",
+      "centre": [
+        -83.0,
+        -76.0,
+        3.6
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        36.0,
+        36.0
+      ],
+      "clear_height_m": 200.0,
+      "ramp_foot": [
+        -74.7,
+        -76.0,
+        3.6
+      ],
+      "terrace_top_u": 3.6,
+      "note": "a 36 m square on a terrace 3.6 m above the ground; nothing stands on it or hangs over it (clear_height_m is open sky: the gantry arms are parked along the edge outside the square, the flood masts stand at the terrace's corners); landed nose south, the courier's ramp comes down 8.3 m north of the centre, facing the way down to the concourse",
+      "checked_clear": true
+    },
+    {
+      "name": "pad_3",
+      "centre": [
+        -83.0,
+        76.0,
+        2.4
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        36.0,
+        36.0
+      ],
+      "clear_height_m": 200.0,
+      "ramp_foot": [
+        -74.7,
+        76.0,
+        2.4
+      ],
+      "terrace_top_u": 2.4,
+      "note": "a 36 m square on a terrace 2.4 m above the ground; nothing stands on it or hangs over it (clear_height_m is open sky: the gantry arms are parked along the edge outside the square, the flood masts stand at the terrace's corners); landed nose south, the courier's ramp comes down 8.3 m north of the centre, facing the way down to the concourse",
+      "checked_clear": true
+    }
+  ],
+  "approach": {
+    "point": [
+      -950.0,
+      0.0,
+      230.0
+    ],
+    "facing": [
+      0.9659,
+      0.0,
+      -0.2591
+    ],
+    "note": "from the south, over open country and the ring wall: the three pads are nearest, the concourse behind pad 1, the towers standing behind it; the pads' numbers read the right way up"
+  },
+  "lights": [
+    {
+      "kind": "apron_lamp",
+      "point": [
+        -82.0,
+        -33.3,
+        19.6
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 30.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        -84.0,
+        33.3,
+        19.6
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 30.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        -72.0,
+        -95.3,
+        16.0
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 30.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        -72.0,
+        95.3,
+        14.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 30.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -135.827,
+        -37.842,
+        18.7
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 110000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -135.827,
+        37.842,
+        18.7
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 110000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -60.059,
+        -37.828,
+        18.7
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 110000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -60.059,
+        37.828,
+        18.7
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 110000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -105.846,
+        -99.823,
+        16.1
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 80000,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -60.055,
+        -52.176,
+        16.1
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 80000,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -105.846,
+        52.177,
+        14.9
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 80000,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -60.055,
+        99.824,
+        14.9
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 80000,
+      "radius_m": 42.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        -18.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        18.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        -62.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        62.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        -86.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -48.248,
+        86.0,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "fuel_farm_lamp",
+      "point": [
+        -115.152,
+        53.0,
+        6.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 26.0
+    },
+    {
+      "kind": "workshop_door_lamp",
+      "point": [
+        -123.0,
+        -54.0,
+        5.0
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        -35.8,
+        49.0,
+        3.06
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_cab",
+      "point": [
+        -25.0,
+        52.0,
+        53.0
+      ],
+      "colour": [
+        0.8,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "mast_beacon",
+      "point": [
+        -25.0,
+        52.0,
+        65.2
+      ],
+      "colour": [
+        1.0,
+        0.05,
+        0.03
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "concourse_ceiling",
+      "point": [
+        -31.5,
+        -12.5,
+        9.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "concourse_ceiling",
+      "point": [
+        -19.5,
+        -12.5,
+        9.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "concourse_ceiling",
+      "point": [
+        -31.5,
+        12.5,
+        9.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "concourse_ceiling",
+      "point": [
+        -19.5,
+        12.5,
+        9.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "concourse_ceiling",
+      "point": [
+        -25.5,
+        0.0,
+        9.8
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "door_canopy",
+      "point": [
+        -40.6,
+        -7.5,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "door_canopy",
+      "point": [
+        -40.6,
+        7.5,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "door_canopy",
+      "point": [
+        -10.4,
+        -7.5,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "door_canopy",
+      "point": [
+        -10.4,
+        7.5,
+        10.0
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "market_counter",
+      "point": [
+        -31.0,
+        -17.2,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "bar_back",
+      "point": [
+        -19.3,
+        -18.6,
+        3.46
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.55
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "port_desk",
+      "point": [
+        -31.0,
+        17.4,
+        3.66
+      ],
+      "colour": [
+        0.9,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "shipyard_desk",
+      "point": [
+        -19.3,
+        17.4,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.85
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "concourse_rings",
+      "point": [
+        -25.5,
+        0.0,
+        4.4
+      ],
+      "colour": [
+        0.6,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hq_canopy",
+      "point": [
+        62.4,
+        0.0,
+        10.8
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 50000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        20.0,
+        -66.6,
+        3.86
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        20.0,
+        68.25,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        90.0,
+        -76.6,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        92.0,
+        75.4,
+        3.06
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        147.6,
+        -26.0,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        148.2,
+        34.0,
+        3.26
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "fountain",
+      "point": [
+        15.0,
+        0.0,
+        1.2
+      ],
+      "colour": [
+        0.5,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "fountain",
+      "point": [
+        25.0,
+        0.0,
+        1.2
+      ],
+      "colour": [
+        0.5,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "sculpture_lamp",
+      "point": [
+        20.0,
+        -3.5,
+        9.0
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        -7.0,
+        -26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        15.0,
+        -26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        26.0,
+        -26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        48.0,
+        -26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        -7.0,
+        26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        15.0,
+        26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        26.0,
+        26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        48.0,
+        26.5,
+        7.26
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        5.0,
+        14.5,
+        2.0
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 6000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "lane_lamp",
+      "point": [
+        -25.5,
+        -28.402,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "lane_lamp",
+      "point": [
+        -25.5,
+        26.902,
+        6.44
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -6.0,
+        -56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        30.0,
+        -56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        66.0,
+        -56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        102.0,
+        -56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -6.0,
+        56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        30.0,
+        56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        66.0,
+        56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        102.0,
+        56.416,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        -190.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        -139.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        -88.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        63.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        114.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        59.316,
+        165.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        139.416,
+        -36.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        139.416,
+        12.0,
+        7.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        -25.0,
+        -39.3,
+        3.66
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "gate_lamp",
+      "point": [
+        49.0,
+        203.5,
+        7.4
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "gate_lamp",
+      "point": [
+        61.0,
+        203.5,
+        7.4
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        62.5,
+        -140.5,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.86,
+        0.62
+      ],
+      "lumens_suggested": 26000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        62.5,
+        138.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.86,
+        0.62
+      ],
+      "lumens_suggested": 26000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "yard_lamp",
+      "point": [
+        -36.152,
+        115.0,
+        6.88
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "mast_beacon",
+      "point": [
+        -52.0,
+        -146.0,
+        70.0
+      ],
+      "colour": [
+        1.0,
+        0.05,
+        0.03
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "yard_lamp",
+      "point": [
+        -45.652,
+        -126.0,
+        6.94
+      ],
+      "colour": [
+        1.0,
+        0.94,
+        0.84
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "park_pavilion",
+      "point": [
+        128.0,
+        112.0,
+        3.0
+      ],
+      "colour": [
+        0.7,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "park_ring",
+      "point": [
+        122.0,
+        -128.0,
+        3.0
+      ],
+      "colour": [
+        0.6,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "combine_reception",
+      "point": [
+        80.2,
+        0.0,
+        2.76
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 9.0
+    },
+    {
+      "kind": "combine_brokerage",
+      "point": [
+        77.5,
+        -11.8,
+        3.16
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 18000,
+      "radius_m": 9.0
+    },
+    {
+      "kind": "combine_lobby_shards",
+      "point": [
+        76.0,
+        0.0,
+        4.5
+      ],
+      "colour": [
+        0.6,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hq_lobby",
+      "point": [
+        68.0,
+        -7.0,
+        8.0
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "hq_lobby",
+      "point": [
+        68.0,
+        7.0,
+        8.0
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "combine_lobby_atrium",
+      "point": [
+        78.0,
+        -7.5,
+        9.6
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "combine_lobby_gallery",
+      "point": [
+        87.6,
+        -7.5,
+        9.2
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "combine_lobby_under_gallery",
+      "point": [
+        87.6,
+        -7.5,
+        3.1
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 9.0
+    },
+    {
+      "kind": "combine_lobby_atrium",
+      "point": [
+        78.0,
+        7.5,
+        9.6
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "combine_lobby_gallery",
+      "point": [
+        87.6,
+        7.5,
+        9.2
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "combine_lobby_under_gallery",
+      "point": [
+        87.6,
+        7.5,
+        3.1
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.75
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 9.0
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "worker",
+      "point": [
+        -60.2,
+        26.0,
+        1.2
+      ],
+      "facing": [
+        -0.981,
+        -0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "ground crew by the baggage tug on the main terrace"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -72.0,
+        -88.5,
+        3.6
+      ],
+      "facing": [
+        0.196,
+        0.981,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "ground crew at the foot of pad 2's gantry"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        -74.0,
+        68.0,
+        2.4
+      ],
+      "facing": [
+        -0.928,
+        0.371,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a shipyard fitter looking over pad 3"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -50.0,
+        -9.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "port watch at the foot of the main stairs, looking up at pad 1"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -40.3,
+        2.5,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "by the concourse doors, watching the promenade"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -45.75,
+        22.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a promenade bench facing the pads (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -45.75,
+        -68.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench west along the promenade, facing pad 2 (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -44.0,
+        45.0,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "port hand on the promenade by the east service lane"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -73.4,
+        -47.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "fuel hand by the bowser in the west service lane"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        -124.0,
+        -53.4,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "shipworks fitter at the hangar door on the west service lane"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -35.2,
+        53.6,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the control tower's wall by its door"
+    },
+    {
+      "role": "trader",
+      "point": [
+        -30.6,
+        -17.5,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Exchange market counter, goods shelves at their back"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -32.6,
+        -14.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a customer at the market counter"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        -19.0,
+        -18.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the lounge bar, bottles at their back, facing the room"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -21.4,
+        -16.25,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bar stool (seat top 0.76 above the floor), facing the bar"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -17.2,
+        -16.25,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bar stool (seat top 0.76 above the floor), facing the bar"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -21.6,
+        -6.72,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a lounge sofa (seat top 0.45 above the floor), facing the low table"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -16.2,
+        -9.68,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a lounge sofa (seat top 0.45 above the floor), facing the low table"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        -30.6,
+        17.7,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Port Authority desk under the pad board, facing the hall"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -29.5,
+        14.7,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a pilot waiting at the Port Authority desk"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        -18.8,
+        17.4,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Shipyard desk, parts racks at their back"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -35.6,
+        -3.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench facing the pads through the south glass (seat top 0.46 above the floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -34.8,
+        3.0,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench facing the hall (seat top 0.46 above the floor)"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -14.4,
+        4.0,
+        0.06
+      ],
+      "facing": [
+        -0.958,
+        -0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "port watch just inside the plaza portal"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -29.9,
+        -9.25,
+        0.06
+      ],
+      "facing": [
+        0.287,
+        0.958,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on a column, watching the movements board"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -29.0,
+        1.8,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        -0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "reading the movements board"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -27.2,
+        10.5,
+        0.06
+      ],
+      "facing": [
+        0.371,
+        0.928,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a porter with a handcart by the Port Authority desk"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        25.974,
+        9.943,
+        0.06
+      ],
+      "facing": [
+        -0.515,
+        -0.857,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the curved bench on the east side of the pool, facing the Meridian rings (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        14.026,
+        -9.943,
+        0.06
+      ],
+      "facing": [
+        0.515,
+        0.857,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the curved bench on the west side of the pool, facing the Meridian rings (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "guard",
+      "point": [
+        47.0,
+        -4.6,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Combine watch at the head of the plaza, by the avenue crossing"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -6.0,
+        -7.0,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench by the flower beds, at the concourse end of the plaza (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        2.5,
+        5.4,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "reading the information kiosk in the plaza"
+    },
+    {
+      "role": "trader",
+      "point": [
+        5.0,
+        15.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at a vendor's cart in the plaza"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        46.0,
+        -58.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "waiting to cross the west street at the plaza"
+    },
+    {
+      "role": "guard",
+      "point": [
+        62.85,
+        38.0,
+        0.06
+      ],
+      "facing": [
+        -0.958,
+        0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Combine watch on the avenue at the east corner of the forecourt"
+    },
+    {
+      "role": "worker",
+      "point": [
+        88.0,
+        -57.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a driver waiting by the kerb across from a parked car on the west street"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -22.4,
+        -36.8,
+        0.06
+      ],
+      "facing": [
+        0.287,
+        -0.958,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "waiting outside the transit terminal"
+    },
+    {
+      "role": "guard",
+      "point": [
+        51.8,
+        199.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the east gate, watching the road in from the open country"
+    },
+    {
+      "role": "guard",
+      "point": [
+        53.3,
+        203.5,
+        0.06
+      ],
+      "facing": [
+        -0.958,
+        -0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "standing by the gate booth"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        63.2,
+        -146.88,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "at a cafe table outside the shops on the avenue (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "trader",
+      "point": [
+        63.6,
+        -138.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a shopkeeper in a doorway on the avenue"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -41.0,
+        117.0,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a technician outside the solar field's inverter house"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -50.2,
+        -128.6,
+        0.06
+      ],
+      "facing": [
+        0.928,
+        0.371,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a signals technician outside the antenna farm's equipment house"
+    },
+    {
+      "role": "guard",
+      "point": [
+        63.0,
+        -9.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Combine watch at the tower's doors"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        70.6,
+        -60.7,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "waiting at the transit shelter on the west street"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        128.0,
+        113.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the bench in the park pavilion, looking over the lake (seat top 0.46 above the paving)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        119.0,
+        -127.0,
+        0.06
+      ],
+      "facing": [
+        0.958,
+        -0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "standing in the ring of lights in the west park"
+    },
+    {
+      "role": "worker",
+      "point": [
+        81.3,
+        0.0,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the clerk behind the reception desk in the Combine's lobby, facing the doors"
+    },
+    {
+      "role": "guard",
+      "point": [
+        80.1,
+        4.9,
+        0.06
+      ],
+      "facing": [
+        -0.989,
+        0.148,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Combine watch standing at the end of the reception desk"
+    },
+    {
+      "role": "trader",
+      "point": [
+        77.5,
+        -12.4,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a Combine broker behind the exchange counter in the tower's lobby, the board of prices at their back"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        67.8,
+        -11.68,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a lobby sofa by the west glass in the Combine's tower (seat top 0.45 above the floor), facing the low table"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        67.8,
+        11.68,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a lobby sofa by the east glass in the Combine's tower (seat top 0.45 above the floor), facing the low table"
+    },
+    {
+      "role": "guard",
+      "point": [
+        65.7,
+        4.6,
+        0.06
+      ],
+      "facing": [
+        -0.894,
+        -0.447,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "Combine watch just inside the lobby's doorway"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        72.308,
+        6.462,
+        0.06
+      ],
+      "facing": [
+        0.496,
+        -0.868,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on a lobby column, looking up at the hanging shards"
+    },
+    {
+      "role": "worker",
+      "point": [
+        88.2,
+        11.3,
+        0.06
+      ],
+      "facing": [
+        -0.498,
+        -0.867,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a cleaner with a cart by the lifts under the lobby's gallery"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        87.38,
+        -4.2,
+        4.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a sofa on the lobby's mezzanine (seat top 0.45 above the deck), looking out over the atrium to the plaza"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        74.2,
+        -12.0,
+        4.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the bench at the end of the side gallery, looking out through the pavilion's glass (seat top 0.46 above the deck)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        91.5,
+        -7.5,
+        4.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the wall between the lift doors on the mezzanine, waiting"
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "promenade",
+      "closed": true,
+      "points": [
+        [
+          -47.4,
+          -98.0,
+          0.06
+        ],
+        [
+          -47.4,
+          98.0,
+          0.06
+        ],
+        [
+          -41.0,
+          98.0,
+          0.06
+        ],
+        [
+          -41.0,
+          -98.0,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "concourse_round",
+      "closed": true,
+      "points": [
+        [
+          -36.9,
+          7.5,
+          0.06
+        ],
+        [
+          -18.5,
+          7.5,
+          0.06
+        ],
+        [
+          -16.0,
+          0.0,
+          0.06
+        ],
+        [
+          -19.0,
+          -4.6,
+          0.06
+        ],
+        [
+          -29.5,
+          -4.6,
+          0.06
+        ],
+        [
+          -33.0,
+          -7.5,
+          0.06
+        ],
+        [
+          -36.9,
+          -7.5,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "plaza_round",
+      "closed": true,
+      "points": [
+        [
+          -10.2,
+          -18.25,
+          0.06
+        ],
+        [
+          46.5,
+          -18.25,
+          0.06
+        ],
+        [
+          46.5,
+          18.25,
+          0.06
+        ],
+        [
+          -10.2,
+          18.25,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "pool_round",
+      "closed": true,
+      "points": [
+        [
+          5.0,
+          0.0,
+          0.06
+        ],
+        [
+          9.4,
+          -10.6,
+          0.06
+        ],
+        [
+          20.0,
+          -15.0,
+          0.06
+        ],
+        [
+          30.6,
+          -10.6,
+          0.06
+        ],
+        [
+          35.0,
+          0.0,
+          0.06
+        ],
+        [
+          30.6,
+          10.6,
+          0.06
+        ],
+        [
+          20.0,
+          15.0,
+          0.06
+        ],
+        [
+          9.4,
+          10.6,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "port_round",
+      "closed": true,
+      "points": [
+        [
+          -47.4,
+          29.0,
+          0.06
+        ],
+        [
+          -52.0,
+          29.0,
+          0.06
+        ],
+        [
+          -52.0,
+          27.4,
+          0.06
+        ],
+        [
+          -52.0,
+          16.0,
+          1.2
+        ],
+        [
+          -52.0,
+          14.0,
+          1.2
+        ],
+        [
+          -57.0,
+          14.0,
+          1.2
+        ],
+        [
+          -57.0,
+          3.0,
+          1.2
+        ],
+        [
+          -54.0,
+          3.0,
+          1.2
+        ],
+        [
+          -51.2,
+          3.0,
+          0.06
+        ],
+        [
+          -47.4,
+          3.0,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "through_hall",
+      "closed": true,
+      "points": [
+        [
+          -41.0,
+          -7.5,
+          0.06
+        ],
+        [
+          -36.9,
+          -7.5,
+          0.06
+        ],
+        [
+          -33.0,
+          -7.5,
+          0.06
+        ],
+        [
+          -25.5,
+          -4.6,
+          0.06
+        ],
+        [
+          -19.0,
+          -4.6,
+          0.06
+        ],
+        [
+          -16.0,
+          0.0,
+          0.06
+        ],
+        [
+          -10.2,
+          0.0,
+          0.06
+        ],
+        [
+          -6.0,
+          0.0,
+          0.06
+        ],
+        [
+          -10.2,
+          2.0,
+          0.06
+        ],
+        [
+          -16.0,
+          2.0,
+          0.06
+        ],
+        [
+          -18.5,
+          7.5,
+          0.06
+        ],
+        [
+          -33.0,
+          7.5,
+          0.06
+        ],
+        [
+          -36.9,
+          7.5,
+          0.06
+        ],
+        [
+          -41.0,
+          7.5,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "combine_lobby",
+      "closed": true,
+      "points": [
+        [
+          54.5,
+          0.0,
+          0.06
+        ],
+        [
+          62.6,
+          -1.2,
+          0.06
+        ],
+        [
+          66.4,
+          -1.2,
+          0.06
+        ],
+        [
+          71.3,
+          -9.9,
+          0.06
+        ],
+        [
+          73.2,
+          -8.8,
+          0.06
+        ],
+        [
+          82.4,
+          -8.8,
+          0.06
+        ],
+        [
+          85.0,
+          -12.2,
+          0.06
+        ],
+        [
+          87.6,
+          -8.5,
+          0.06
+        ],
+        [
+          87.6,
+          8.0,
+          0.06
+        ],
+        [
+          84.6,
+          8.8,
+          0.06
+        ],
+        [
+          75.6,
+          8.8,
+          0.06
+        ],
+        [
+          72.7,
+          9.8,
+          0.06
+        ],
+        [
+          72.7,
+          12.9,
+          0.06
+        ],
+        [
+          73.88,
+          12.9,
+          0.06
+        ],
+        [
+          83.0,
+          12.9,
+          4.0
+        ],
+        [
+          84.6,
+          12.6,
+          4.0
+        ],
+        [
+          89.8,
+          11.0,
+          4.0
+        ],
+        [
+          89.8,
+          -11.0,
+          4.0
+        ],
+        [
+          84.6,
+          -12.9,
+          4.0
+        ],
+        [
+          76.4,
+          -12.9,
+          4.0
+        ],
+        [
+          76.4,
+          -11.1,
+          4.0
+        ],
+        [
+          84.6,
+          -11.1,
+          4.0
+        ],
+        [
+          84.6,
+          9.4,
+          4.0
+        ],
+        [
+          84.2,
+          11.6,
+          4.0
+        ],
+        [
+          83.0,
+          11.6,
+          4.0
+        ],
+        [
+          73.88,
+          11.6,
+          0.06
+        ],
+        [
+          71.3,
+          9.9,
+          0.06
+        ],
+        [
+          66.4,
+          1.2,
+          0.06
+        ],
+        [
+          62.6,
+          1.2,
+          0.06
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "bike_parking": {
+      "point": [
+        -44.2,
+        37.75,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "a painted bay on the promenade east of the main stairs, beside the walk; the bike's origin goes here"
+    },
+    "arrivals": {
+      "point": [
+        -36.5,
+        7.5,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "just inside the concourse's south-east door (the nearer to pad 3), looking up the hall"
+    },
+    "combine_lobby": {
+      "point": [
+        66.0,
+        0.0,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "just inside the doorway of the Combine's lobby, looking up the atrium at the shards and the reception desk"
+    }
+  },
+  "footprints": [
+    {
+      "name": "t1",
+      "polygon": [
+        [
+          -138.0,
+          -40.0
+        ],
+        [
+          -54.0,
+          -40.0
+        ],
+        [
+          -54.0,
+          40.0
+        ],
+        [
+          -138.0,
+          40.0
+        ]
+      ]
+    },
+    {
+      "name": "t2",
+      "polygon": [
+        [
+          -108.0,
+          -102.0
+        ],
+        [
+          -54.0,
+          -102.0
+        ],
+        [
+          -54.0,
+          -50.0
+        ],
+        [
+          -108.0,
+          -50.0
+        ]
+      ]
+    },
+    {
+      "name": "t3",
+      "polygon": [
+        [
+          -108.0,
+          50.0
+        ],
+        [
+          -54.0,
+          50.0
+        ],
+        [
+          -54.0,
+          102.0
+        ],
+        [
+          -108.0,
+          102.0
+        ]
+      ]
+    },
+    {
+      "name": "promenade",
+      "polygon": [
+        [
+          -54.0,
+          -104.0
+        ],
+        [
+          -38.0,
+          -104.0
+        ],
+        [
+          -38.0,
+          104.0
+        ],
+        [
+          -54.0,
+          104.0
+        ]
+      ]
+    },
+    {
+      "name": "lane_west",
+      "polygon": [
+        [
+          -140.0,
+          -50.0
+        ],
+        [
+          -54.0,
+          -50.0
+        ],
+        [
+          -54.0,
+          -40.0
+        ],
+        [
+          -140.0,
+          -40.0
+        ]
+      ]
+    },
+    {
+      "name": "lane_east",
+      "polygon": [
+        [
+          -140.0,
+          40.0
+        ],
+        [
+          -54.0,
+          40.0
+        ],
+        [
+          -54.0,
+          50.0
+        ],
+        [
+          -140.0,
+          50.0
+        ]
+      ]
+    },
+    {
+      "name": "fuel_store",
+      "polygon": [
+        [
+          -140.0,
+          50.0
+        ],
+        [
+          -112.0,
+          50.0
+        ],
+        [
+          -112.0,
+          102.0
+        ],
+        [
+          -140.0,
+          102.0
+        ]
+      ]
+    },
+    {
+      "name": "hangar_apron",
+      "polygon": [
+        [
+          -143.0,
+          -103.0
+        ],
+        [
+          -111.0,
+          -103.0
+        ],
+        [
+          -111.0,
+          -50.0
+        ],
+        [
+          -143.0,
+          -50.0
+        ]
+      ]
+    },
+    {
+      "name": "control_apron",
+      "polygon": [
+        [
+          -38.0,
+          39.0
+        ],
+        [
+          -12.0,
+          39.0
+        ],
+        [
+          -12.0,
+          65.0
+        ],
+        [
+          -38.0,
+          65.0
+        ]
+      ]
+    },
+    {
+      "name": "concourse",
+      "polygon": [
+        [
+          -38.0,
+          -20.0
+        ],
+        [
+          -13.0,
+          -20.0
+        ],
+        [
+          -13.0,
+          20.0
+        ],
+        [
+          -38.0,
+          20.0
+        ]
+      ]
+    },
+    {
+      "name": "plaza",
+      "polygon": [
+        [
+          -13.0,
+          -36.0
+        ],
+        [
+          50.0,
+          -36.0
+        ],
+        [
+          50.0,
+          36.0
+        ],
+        [
+          -13.0,
+          36.0
+        ]
+      ]
+    },
+    {
+      "name": "west_link_north",
+      "polygon": [
+        [
+          40.0,
+          -47.0
+        ],
+        [
+          50.0,
+          -47.0
+        ],
+        [
+          50.0,
+          -36.0
+        ],
+        [
+          40.0,
+          -36.0
+        ]
+      ]
+    },
+    {
+      "name": "east_link_north",
+      "polygon": [
+        [
+          40.0,
+          36.0
+        ],
+        [
+          50.0,
+          36.0
+        ],
+        [
+          50.0,
+          47.0
+        ],
+        [
+          40.0,
+          47.0
+        ]
+      ]
+    },
+    {
+      "name": "west_passage",
+      "polygon": [
+        [
+          -38.0,
+          -42.0
+        ],
+        [
+          -13.0,
+          -42.0
+        ],
+        [
+          -13.0,
+          -20.5
+        ],
+        [
+          -38.0,
+          -20.5
+        ]
+      ]
+    },
+    {
+      "name": "east_passage",
+      "polygon": [
+        [
+          -38.0,
+          20.5
+        ],
+        [
+          -13.0,
+          20.5
+        ],
+        [
+          -13.0,
+          39.0
+        ],
+        [
+          -38.0,
+          39.0
+        ]
+      ]
+    },
+    {
+      "name": "west_link",
+      "polygon": [
+        [
+          -13.0,
+          -47.0
+        ],
+        [
+          4.0,
+          -47.0
+        ],
+        [
+          4.0,
+          -36.0
+        ],
+        [
+          -13.0,
+          -36.0
+        ]
+      ]
+    },
+    {
+      "name": "east_link",
+      "polygon": [
+        [
+          -13.0,
+          36.0
+        ],
+        [
+          4.0,
+          36.0
+        ],
+        [
+          4.0,
+          47.0
+        ],
+        [
+          -13.0,
+          47.0
+        ]
+      ]
+    },
+    {
+      "name": "west_street",
+      "polygon": [
+        [
+          -14.0,
+          -57.0
+        ],
+        [
+          140.0,
+          -57.0
+        ],
+        [
+          140.0,
+          -47.0
+        ],
+        [
+          -14.0,
+          -47.0
+        ]
+      ]
+    },
+    {
+      "name": "west_street_walk",
+      "polygon": [
+        [
+          -14.0,
+          -61.0
+        ],
+        [
+          140.0,
+          -61.0
+        ],
+        [
+          140.0,
+          -57.0
+        ],
+        [
+          -14.0,
+          -57.0
+        ]
+      ]
+    },
+    {
+      "name": "east_street",
+      "polygon": [
+        [
+          -14.0,
+          47.0
+        ],
+        [
+          140.0,
+          47.0
+        ],
+        [
+          140.0,
+          57.0
+        ],
+        [
+          -14.0,
+          57.0
+        ]
+      ]
+    },
+    {
+      "name": "east_street_walk",
+      "polygon": [
+        [
+          -14.0,
+          57.0
+        ],
+        [
+          140.0,
+          57.0
+        ],
+        [
+          140.0,
+          61.0
+        ],
+        [
+          -14.0,
+          61.0
+        ]
+      ]
+    },
+    {
+      "name": "avenue",
+      "polygon": [
+        [
+          50.0,
+          -196.0
+        ],
+        [
+          60.0,
+          -196.0
+        ],
+        [
+          60.0,
+          196.0
+        ],
+        [
+          50.0,
+          196.0
+        ]
+      ]
+    },
+    {
+      "name": "avenue_walk_s_w",
+      "polygon": [
+        [
+          46.5,
+          -196.0
+        ],
+        [
+          50.0,
+          -196.0
+        ],
+        [
+          50.0,
+          -57.0
+        ],
+        [
+          46.5,
+          -57.0
+        ]
+      ]
+    },
+    {
+      "name": "avenue_walk_s_e",
+      "polygon": [
+        [
+          46.5,
+          57.0
+        ],
+        [
+          50.0,
+          57.0
+        ],
+        [
+          50.0,
+          196.0
+        ],
+        [
+          46.5,
+          196.0
+        ]
+      ]
+    },
+    {
+      "name": "avenue_walk_n_w",
+      "polygon": [
+        [
+          60.0,
+          -196.0
+        ],
+        [
+          63.5,
+          -196.0
+        ],
+        [
+          63.5,
+          -57.0
+        ],
+        [
+          60.0,
+          -57.0
+        ]
+      ]
+    },
+    {
+      "name": "avenue_walk_n_e",
+      "polygon": [
+        [
+          60.0,
+          57.0
+        ],
+        [
+          63.5,
+          57.0
+        ],
+        [
+          63.5,
+          196.0
+        ],
+        [
+          60.0,
+          196.0
+        ]
+      ]
+    },
+    {
+      "name": "north_street",
+      "polygon": [
+        [
+          130.0,
+          -47.0
+        ],
+        [
+          140.0,
+          -47.0
+        ],
+        [
+          140.0,
+          47.0
+        ],
+        [
+          130.0,
+          47.0
+        ]
+      ]
+    },
+    {
+      "name": "north_walk",
+      "polygon": [
+        [
+          140.0,
+          -57.0
+        ],
+        [
+          144.0,
+          -57.0
+        ],
+        [
+          144.0,
+          57.0
+        ],
+        [
+          140.0,
+          57.0
+        ]
+      ]
+    },
+    {
+      "name": "station_apron",
+      "polygon": [
+        [
+          -38.0,
+          -66.0
+        ],
+        [
+          -14.0,
+          -66.0
+        ],
+        [
+          -14.0,
+          -42.0
+        ],
+        [
+          -38.0,
+          -42.0
+        ]
+      ]
+    },
+    {
+      "name": "gate_apron",
+      "polygon": [
+        [
+          47.5,
+          196.0
+        ],
+        [
+          62.5,
+          196.0
+        ],
+        [
+          62.5,
+          207.6
+        ],
+        [
+          47.5,
+          207.6
+        ]
+      ]
+    },
+    {
+      "name": "car_park",
+      "polygon": [
+        [
+          -38.0,
+          -98.0
+        ],
+        [
+          -14.0,
+          -98.0
+        ],
+        [
+          -14.0,
+          -68.0
+        ],
+        [
+          -38.0,
+          -68.0
+        ]
+      ]
+    },
+    {
+      "name": "block_nw",
+      "polygon": [
+        [
+          60.5,
+          -171.0
+        ],
+        [
+          86.5,
+          -171.0
+        ],
+        [
+          86.5,
+          -110.0
+        ],
+        [
+          60.5,
+          -110.0
+        ]
+      ]
+    },
+    {
+      "name": "block_sw",
+      "polygon": [
+        [
+          22.5,
+          -167.0
+        ],
+        [
+          49.5,
+          -167.0
+        ],
+        [
+          49.5,
+          -113.0
+        ],
+        [
+          22.5,
+          -113.0
+        ]
+      ]
+    },
+    {
+      "name": "block_ne",
+      "polygon": [
+        [
+          60.5,
+          109.0
+        ],
+        [
+          86.5,
+          109.0
+        ],
+        [
+          86.5,
+          167.0
+        ],
+        [
+          60.5,
+          167.0
+        ]
+      ]
+    },
+    {
+      "name": "block_se",
+      "polygon": [
+        [
+          22.5,
+          111.0
+        ],
+        [
+          49.5,
+          111.0
+        ],
+        [
+          49.5,
+          171.0
+        ],
+        [
+          22.5,
+          171.0
+        ]
+      ]
+    },
+    {
+      "name": "solar_path",
+      "polygon": [
+        [
+          -48.0,
+          104.0
+        ],
+        [
+          -44.0,
+          104.0
+        ],
+        [
+          -44.0,
+          120.0
+        ],
+        [
+          -48.0,
+          120.0
+        ]
+      ]
+    },
+    {
+      "name": "solar_spine",
+      "polygon": [
+        [
+          -96.0,
+          116.0
+        ],
+        [
+          -36.0,
+          116.0
+        ],
+        [
+          -36.0,
+          120.0
+        ],
+        [
+          -96.0,
+          120.0
+        ]
+      ]
+    },
+    {
+      "name": "antenna_path",
+      "polygon": [
+        [
+          -48.0,
+          -122.0
+        ],
+        [
+          -44.0,
+          -122.0
+        ],
+        [
+          -44.0,
+          -104.0
+        ],
+        [
+          -48.0,
+          -104.0
+        ]
+      ]
+    },
+    {
+      "name": "antenna_yard",
+      "polygon": [
+        [
+          -58.0,
+          -138.0
+        ],
+        [
+          -40.0,
+          -138.0
+        ],
+        [
+          -40.0,
+          -122.0
+        ],
+        [
+          -58.0,
+          -122.0
+        ]
+      ]
+    },
+    {
+      "name": "east_park_0",
+      "polygon": [
+        [
+          126.5,
+          58.0
+        ],
+        [
+          129.5,
+          58.0
+        ],
+        [
+          129.5,
+          109.5
+        ],
+        [
+          126.5,
+          109.5
+        ]
+      ]
+    },
+    {
+      "name": "west_park_0",
+      "polygon": [
+        [
+          120.5,
+          -121.0
+        ],
+        [
+          123.5,
+          -121.0
+        ],
+        [
+          123.5,
+          -101.5
+        ],
+        [
+          120.5,
+          -101.5
+        ]
+      ]
+    },
+    {
+      "name": "combine_lobby",
+      "polygon": [
+        [
+          64.0,
+          -14.0
+        ],
+        [
+          92.0,
+          -14.0
+        ],
+        [
+          92.0,
+          14.0
+        ],
+        [
+          64.0,
+          14.0
+        ]
+      ]
+    }
+  ],
+  "enterable": {
+    "concourse": {
+      "f": [
+        -38.0,
+        -13.0
+      ],
+      "r": [
+        -20.0,
+        20.0
+      ],
+      "floor_u": 0.06,
+      "ceiling_u": 11.0,
+      "doors": [
+        "south-west, on to the promenade: 3.0 m wide, 2.9 m high, open",
+        "south-east, on to the promenade: 3.0 m wide, 2.9 m high, open",
+        "north portal, on to the plaza: 6.0 m wide, 3.8 m high, open"
+      ],
+      "services": {
+        "trader": "Exchange market counter, west side south end",
+        "bartender": "lounge bar, west side north end",
+        "dock_master": "Port Authority desk, east side south end",
+        "mechanic": "Shipyard desk, east side north end"
+      }
+    },
+    "combine_lobby": {
+      "f": [
+        64.0,
+        92.0
+      ],
+      "r": [
+        -14.0,
+        14.0
+      ],
+      "floor_u": 0.06,
+      "ceiling_u": 10.9,
+      "doors": [
+        "south doorway, on to the forecourt and the plaza: 7.0 m wide, 3.8 m high, open (no leaf); at f 64, r -3.5..3.5"
+      ],
+      "mezzanine": {
+        "floor_u": 4.0,
+        "clear_height_under_m": 3.59,
+        "areas": [
+          {
+            "name": "gallery across the back",
+            "f": [
+              83.0,
+              92.0
+            ],
+            "r": [
+              -14.0,
+              14.0
+            ]
+          },
+          {
+            "name": "side gallery along the west wall",
+            "f": [
+              72.0,
+              83.0
+            ],
+            "r": [
+              -14.0,
+              -10.0
+            ]
+          }
+        ],
+        "balustrade_m": 1.1
+      },
+      "stair": {
+        "foot": [
+          73.88,
+          12.2,
+          0.06
+        ],
+        "head": [
+          83.0,
+          12.2,
+          4.0
+        ],
+        "r": [
+          10.4,
+          14.0
+        ],
+        "width_m": 3.6,
+        "risers": 25,
+        "riser_m": 0.1576,
+        "tread_m": 0.38,
+        "slope": "1 in 2.31",
+        "collides_as": "a ramp laid over the nosings, from the floor at the foot to the deck at the head"
+      },
+      "where": {
+        "lounges": "either side of the doorway in the glass pavilion, f 65.7..69.9, r -12.2..-7.6 and 7.6..12.2",
+        "hanging shards": "over the ringed planter in the middle of the atrium, (76, 0); the lowest rod of light is 4.6 m above the floor",
+        "reception desk": "f 79.7..81.6, r -3.65..3.65, facing the doorway, open behind",
+        "exchange counter": "along the west wall under the side gallery, f 73.5..81.5; the broker stands behind it at (77.5, -12.4) and gets there round its north end",
+        "lifts": "four on the back wall (f 92) on each floor, at r -9, -6, 6 and 9: shut, not usable",
+        "directory board": "on the back wall between the lifts, ground floor",
+        "price boards": "behind the exchange counter, and high on the west wall over the side gallery",
+        "mezzanine seating": "four sofas at f 87.6 (r -9.4, -4.2, 4.2 and 9.4) looking south over the atrium to the plaza; two benches under the Combine's mark on the back wall; a bench at (74.2, -12) at the end of the side gallery, looking out through the pavilion's glass",
+        "ground seating": "benches under the directory and against the west wall under the gallery"
+      },
+      "services": {
+        "trader": "the Combine's exchange counter, west wall",
+        "worker": "the reception desk (the clerk)",
+        "guard": "the doorway and the reception desk"
+      },
+      "walk": "combine_lobby",
+      "player_spot": "combine_lobby"
+    }
+  },
+  "layout": {
+    "spaceport": "south: pad 1 (64 m) on the middle terrace 1.2 m up, pad 2 (36 m) on the west terrace 3.6 m up, pad 3 (36 m) on the east terrace 2.4 m up; service lanes between the terraces; the shipworks hangar south of pad 2, the fuel store south of pad 3; a promenade along the terraces' north faces",
+    "concourse": "the public hall north of the promenade behind pad 1, f -38..-13, r -20..20: market (west, south end), lounge bar (west, north end), Port Authority (east, south end), Shipyard (east, north end); the transit terminal stands west of it and the control tower east",
+    "plaza": "north of the concourse to the avenue (f -13..50, r -36..36), the pool and the Meridian rings in the middle",
+    "towers": "the Combine's split tower closes the plaza on the north (two shards 206 m and 174 m on a podium, lobby facing the plaza: see combine_lobby); the Exchange (118 m) and the Slab (76 m) west of the west street, the Spindle (96 m) and the Twins (64 m) east of the east street, the Terraces (52 m) and the Vault (44 m) north of the north street; skywalks join Exchange-Slab-Combine-Twins-Spindle",
+    "combine_lobby": "the way into the Combine's tower, f 64..92, r -14..14: a glass pavilion under the floating roof (f 64..72) and an atrium cut out of the podium behind it (f 72..92), one room 10.9 m high with its floor at the paving level. The doorway (7 m wide, 3.8 m high, open) is in the middle of the glass front at f 64, facing the plaza across the avenue. Lounges either side of the door; the hanging shards over a ringed planter at (76, 0); the reception desk at f 79.7..81.6 facing the door; the Combine's exchange counter along the west wall (f 73.5..81.5); lifts (shut) and the directory on the back wall. A mezzanine 4.0 m up crosses the back (f 83..92) and runs along the west wall (r -14..-10, f 72..83), reached by one straight stair 3.6 m wide up the east wall (foot at f 73.88, head at f 83, r 10.4..14)",
+    "transit": "a glass tube on pylons runs up the west street from the terminal to a portal in the ring wall, with a halt at the Exchange",
+    "perimeter": "a ring wall 3 m high at 205 m from the origin with a planted berm outside it; the east gate on the avenue (open), a service gate on the west (shut)"
+  },
+  "integration": [
+    "No ground plane is included: the natural ground shows wherever nothing is paved (the lawns between the streets and out to the ring wall). The game should level a disc of site_radius_m round the origin. Ground paving has its top at u = +0.06 with chamfered edges that reach u = -0.02 at 0.43 m out; foundations go down to u = -0.6. The pads are on terraces: pads[i].centre[2] is the terrace top (1.2, 3.6 and 2.4 m).",
+    "pads follow the outpost's convention exactly (centre, nose, size_m as [width, depth], clear_height_m). Note that SpaceSite.cpp reads size_m with TryGetNumberField, which does not read an array (the outpost's is one too), so the game falls back to 30 m for every pad; the station writes a single number.",
+    "Every material slot on the mesh is listed in `materials` with the ship's values for the ship's slots, the outpost's for the outpost's, and proposed values for the ones new here, which are listed again in `new_slots` with what each is for. Colours are authored on the outpost's scale: build_content.py's PLACE_DAYLIGHT should get an entry for meridian like the outpost's, or the white cladding will burn out in daylight.",
+    "glass is thin closed panes for the ship's two-sided translucent glass (the concourse's walls, the Combine's lobby, balustrades, the transit tube); glass_tower and glass_tower_pale are opaque.",
+    "Glowing slots: screen, light_white, light_red, light_green, light_amber, light_blue, sign_glow, window_lit (the outpost's values) and light_cyan, strip_cyan, window_cool (new). None of them carries Wear.",
+    "meridian_collision.glb is the simple collision, for complex-as-simple: terraces, ramps (the stairs collide as ramps laid over their nosings), paving, the concourse's walls with its door openings, counters and furniture as boxes, balustrades and parapets as thin walls, towers as prisms, lamp posts and trees as three-sided spikes. Bollards, bins, cones, stools, edge lights and plants have no collider on purpose.",
+    "lights: one point light per entry; the fixtures themselves glow through their slots. Most street lamps are listed only every second or third one to keep the count down; all of them glow.",
+    "npc_spots: point is on the floor under the person. For pose \"sit\" the point is under the seat and the note gives the seat height; for \"lean\" the wall is behind the person. Roles are the outpost's: trader, dock_master, mechanic and bartender keep the port's services in the concourse (one of each stands behind a counter there; a second trader has a cart in the plaza and two more mechanics are out on the port).",
+    "walk_paths are closed loops of points with their own heights: port_round climbs the main terrace by its ramp and comes down its stairs, each as one straight leg. All are checked clear of the collision model by 0.6 m.",
+    "The lesser towers, the transit terminal and the control tower are not enterable; their doors are modelled shut. The concourse is, and so is the Combine's lobby (enterable.combine_lobby): the shards above it are solid. The lobby's people are the last entries of npc_spots (everybody who was there before keeps their number); its lamps are the last entries of lights (kinds hq_lobby, as before, and combine_*); its loop is the last of walk_paths (combine_lobby), which climbs the stair by the wall and comes down it by the balustrade, each as one straight leg, and reaches out to the middle of the avenue 8 m from plaza_round so the game joins the two (walk_net_check works ASpaceSite::BuildNav through against the collision model).",
+    "In the lobby, seats collide only as a block 0.36 m high with the back apart, so that a straight line at knee height from a seated person's spot to the walk is clear; the exchange counter is open at its north end and the reception desk behind, so the people at them have a clear way out too."
+  ],
+  "slabs": [
+    {
+      "name": "t1",
+      "f": [
+        -138.0,
+        -54.0
+      ],
+      "r": [
+        -40.0,
+        40.0
+      ],
+      "top": 1.2
+    },
+    {
+      "name": "t2",
+      "f": [
+        -108.0,
+        -54.0
+      ],
+      "r": [
+        -102.0,
+        -50.0
+      ],
+      "top": 3.6
+    },
+    {
+      "name": "t3",
+      "f": [
+        -108.0,
+        -54.0
+      ],
+      "r": [
+        50.0,
+        102.0
+      ],
+      "top": 2.4
+    },
+    {
+      "name": "promenade",
+      "f": [
+        -54.0,
+        -38.0
+      ],
+      "r": [
+        -104.0,
+        104.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "lane_west",
+      "f": [
+        -140.0,
+        -54.0
+      ],
+      "r": [
+        -50.0,
+        -40.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "lane_east",
+      "f": [
+        -140.0,
+        -54.0
+      ],
+      "r": [
+        40.0,
+        50.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "fuel_store",
+      "f": [
+        -140.0,
+        -112.0
+      ],
+      "r": [
+        50.0,
+        102.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hangar_apron",
+      "f": [
+        -143.0,
+        -111.0
+      ],
+      "r": [
+        -103.0,
+        -50.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "control_apron",
+      "f": [
+        -38.0,
+        -12.0
+      ],
+      "r": [
+        39.0,
+        65.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "concourse_floor",
+      "f": [
+        -38.3,
+        -12.7
+      ],
+      "r": [
+        -20.5,
+        20.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hq_apron",
+      "f": [
+        60.0,
+        63.8
+      ],
+      "r": [
+        -40.0,
+        40.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hq_apron_west",
+      "f": [
+        63.8,
+        126.0
+      ],
+      "r": [
+        -40.0,
+        -14.2
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hq_apron_east",
+      "f": [
+        63.8,
+        126.0
+      ],
+      "r": [
+        14.2,
+        40.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hq_apron_north",
+      "f": [
+        92.0,
+        126.0
+      ],
+      "r": [
+        -14.2,
+        14.2
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "combine_lobby_floor",
+      "f": [
+        63.8,
+        92.0
+      ],
+      "r": [
+        -14.2,
+        14.2
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "exchange_apron",
+      "f": [
+        -1.0,
+        41.0
+      ],
+      "r": [
+        -105.0,
+        -57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "spindle_apron",
+      "f": [
+        0.0,
+        40.0
+      ],
+      "r": [
+        57.0,
+        104.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "slab_apron",
+      "f": [
+        68.0,
+        124.0
+      ],
+      "r": [
+        -103.0,
+        -57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "twins_apron",
+      "f": [
+        68.0,
+        124.0
+      ],
+      "r": [
+        57.0,
+        105.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "terraces_apron",
+      "f": [
+        136.0,
+        185.0
+      ],
+      "r": [
+        -49.0,
+        -3.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "vault_apron",
+      "f": [
+        136.0,
+        181.0
+      ],
+      "r": [
+        13.0,
+        55.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "plaza",
+      "f": [
+        -13.0,
+        50.0
+      ],
+      "r": [
+        -36.0,
+        36.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_passage",
+      "f": [
+        -38.0,
+        -13.0
+      ],
+      "r": [
+        -42.0,
+        -20.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_passage",
+      "f": [
+        -38.0,
+        -13.0
+      ],
+      "r": [
+        20.5,
+        39.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_link",
+      "f": [
+        -13.0,
+        4.0
+      ],
+      "r": [
+        -47.0,
+        -36.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_link",
+      "f": [
+        -13.0,
+        4.0
+      ],
+      "r": [
+        36.0,
+        47.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_link_north",
+      "f": [
+        40.0,
+        50.0
+      ],
+      "r": [
+        -47.0,
+        -36.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_link_north",
+      "f": [
+        40.0,
+        50.0
+      ],
+      "r": [
+        36.0,
+        47.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_street",
+      "f": [
+        -14.0,
+        140.0
+      ],
+      "r": [
+        -57.0,
+        -47.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_street_walk",
+      "f": [
+        -14.0,
+        140.0
+      ],
+      "r": [
+        -61.0,
+        -57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_street",
+      "f": [
+        -14.0,
+        140.0
+      ],
+      "r": [
+        47.0,
+        57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_street_walk",
+      "f": [
+        -14.0,
+        140.0
+      ],
+      "r": [
+        57.0,
+        61.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "avenue",
+      "f": [
+        50.0,
+        60.0
+      ],
+      "r": [
+        -196.0,
+        196.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "avenue_walk_s_w",
+      "f": [
+        46.5,
+        50.0
+      ],
+      "r": [
+        -196.0,
+        -57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "avenue_walk_s_e",
+      "f": [
+        46.5,
+        50.0
+      ],
+      "r": [
+        57.0,
+        196.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "avenue_walk_n_w",
+      "f": [
+        60.0,
+        63.5
+      ],
+      "r": [
+        -196.0,
+        -57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "avenue_walk_n_e",
+      "f": [
+        60.0,
+        63.5
+      ],
+      "r": [
+        57.0,
+        196.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "north_street",
+      "f": [
+        130.0,
+        140.0
+      ],
+      "r": [
+        -47.0,
+        47.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "north_walk",
+      "f": [
+        140.0,
+        144.0
+      ],
+      "r": [
+        -57.0,
+        57.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "station_apron",
+      "f": [
+        -38.0,
+        -14.0
+      ],
+      "r": [
+        -66.0,
+        -42.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "gate_apron",
+      "f": [
+        47.5,
+        62.5
+      ],
+      "r": [
+        196.0,
+        207.6
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "car_park",
+      "f": [
+        -38.0,
+        -14.0
+      ],
+      "r": [
+        -98.0,
+        -68.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "block_nw_apron",
+      "f": [
+        60.5,
+        86.5
+      ],
+      "r": [
+        -171.0,
+        -110.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "block_sw_apron",
+      "f": [
+        22.5,
+        49.5
+      ],
+      "r": [
+        -167.0,
+        -113.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "block_ne_apron",
+      "f": [
+        60.5,
+        86.5
+      ],
+      "r": [
+        109.0,
+        167.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "block_se_apron",
+      "f": [
+        22.5,
+        49.5
+      ],
+      "r": [
+        111.0,
+        171.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "solar_path",
+      "f": [
+        -48.0,
+        -44.0
+      ],
+      "r": [
+        104.0,
+        120.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "solar_spine",
+      "f": [
+        -96.0,
+        -36.0
+      ],
+      "r": [
+        116.0,
+        120.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "antenna_path",
+      "f": [
+        -48.0,
+        -44.0
+      ],
+      "r": [
+        -122.0,
+        -104.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "antenna_yard",
+      "f": [
+        -58.0,
+        -40.0
+      ],
+      "r": [
+        -138.0,
+        -122.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "east_park_0",
+      "f": [
+        126.5,
+        129.5
+      ],
+      "r": [
+        58.0,
+        109.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "pavilion_floor",
+      "f": [
+        123.5,
+        132.5
+      ],
+      "r": [
+        108.0,
+        116.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_park_0",
+      "f": [
+        120.5,
+        123.5
+      ],
+      "r": [
+        -121.0,
+        -101.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "combine_lobby_gallery",
+      "f": [
+        83.0,
+        92.0
+      ],
+      "r": [
+        -14.0,
+        14.0
+      ],
+      "top": 4.0
+    },
+    {
+      "name": "combine_lobby_side_gallery",
+      "f": [
+        72.0,
+        83.0
+      ],
+      "r": [
+        -14.0,
+        -10.0
+      ],
+      "top": 4.0
+    }
+  ],
+  "walk_check": {
+    "steepest_slope_deg": 32.64,
+    "largest_step_m": 0.1616,
+    "min_headroom_m": 2.646,
+    "min_width_m": 1.75,
+    "min_side_clearance_m": 0.567,
+    "points_with_no_floor": 0,
+    "passes": {
+      "risers_0.2_m_or_less": true,
+      "ramps_1_in_9_or_gentler": true,
+      "doors_1.6_m_or_wider": true,
+      "every_pad_reaches_the_concourse": true,
+      "combine_lobby_door_5_m_wide_3.5_m_high": true,
+      "pad_1_reaches_the_lobby_mezzanine": true,
+      "floor_under_every_leg": true,
+      "every_spot_has_a_route": true,
+      "every_spot_on_its_floor": true
+    },
+    "ramp_slopes_deg": {
+      "ramp_1": 6.16,
+      "ramp_2": 6.16,
+      "ramp_3": 6.17
+    },
+    "pads_to_concourse": {
+      "pad_1_foot": {
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n"
+        ],
+        "walk_m": 81.0
+      },
+      "pad_2_foot": {
+        "via": [
+          "pad_2_foot",
+          "t2_north",
+          "t2_north_w",
+          "t2_landing",
+          "t2_ramp_top",
+          "t2_ramp_foot",
+          "t2_ramp_out",
+          "prom_w2",
+          "prom_w1",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n"
+        ],
+        "walk_m": 162.4
+      },
+      "pad_3_foot": {
+        "via": [
+          "pad_3_foot",
+          "t3_north",
+          "t3_north_e",
+          "t3_landing",
+          "t3_ramp_top",
+          "t3_ramp_foot",
+          "t3_ramp_out",
+          "prom_e2",
+          "bike_bay",
+          "prom_e1",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se",
+          "hall_e",
+          "hall_ne",
+          "hall_n"
+        ],
+        "walk_m": 152.7
+      }
+    },
+    "pad_1_to_combine_door_m": 177.1,
+    "pad_1_to_lobby_mezzanine_m": 252.5,
+    "lobby_stair": {
+      "rise_m": 3.94,
+      "run_m": 9.12,
+      "pitch_deg": 23.37,
+      "one_in": 2.31,
+      "largest_riser_seen_m": 0.1616,
+      "note": "its pitch from the plan (and so of the ramp it collides as); steepest_slope_deg reads a flight steeper than it is, taking two risers in one half-metre"
+    },
+    "by_zone": {
+      "terrace_1": {
+        "steepest_slope_deg": 4.57,
+        "largest_step_m": 0.0284,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.377,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          -16.0
+        ],
+        "clearance_at": [
+          -55.2,
+          4.49
+        ],
+        "step_at": [
+          -64.75,
+          0.0
+        ]
+      },
+      "stairs_1": {
+        "steepest_slope_deg": 30.03,
+        "largest_step_m": 0.1465,
+        "min_headroom_m": "open sky",
+        "min_width_m": 7.975,
+        "min_side_clearance_m": 3.465,
+        "no_floor_points": 0,
+        "width_at": [
+          -51.2,
+          -7.5
+        ],
+        "clearance_at": [
+          -51.35,
+          -7.5
+        ],
+        "step_at": [
+          -53.85,
+          7.5
+        ]
+      },
+      "promenade": {
+        "steepest_slope_deg": 17.41,
+        "largest_step_m": 0.152,
+        "min_headroom_m": 11.136,
+        "min_width_m": 3.735,
+        "min_side_clearance_m": 0.842,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          27.4
+        ],
+        "clearance_at": [
+          -49.4,
+          -29.0
+        ],
+        "step_at": [
+          -52.0,
+          92.25
+        ],
+        "headroom_at": [
+          -39.6,
+          7.5
+        ]
+      },
+      "ramp_1": {
+        "steepest_slope_deg": 6.16,
+        "largest_step_m": 0.009,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.815,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          -16.0
+        ],
+        "clearance_at": [
+          -52.0,
+          -21.2
+        ],
+        "step_at": [
+          -52.0,
+          -22.6
+        ]
+      },
+      "terrace_2": {
+        "steepest_slope_deg": 17.11,
+        "largest_step_m": 0.1539,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.825,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          -94.0
+        ],
+        "clearance_at": [
+          -52.0,
+          -94.0
+        ],
+        "step_at": [
+          -52.0,
+          -94.0
+        ]
+      },
+      "ramp_2": {
+        "steepest_slope_deg": 6.16,
+        "largest_step_m": 0.009,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.815,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          -90.0
+        ],
+        "clearance_at": [
+          -52.0,
+          -84.81
+        ],
+        "step_at": [
+          -52.0,
+          -88.35
+        ]
+      },
+      "stairs_2": {
+        "steepest_slope_deg": 31.95,
+        "largest_step_m": 0.1579,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.825,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          -94.0
+        ],
+        "clearance_at": [
+          -52.0,
+          -95.95
+        ],
+        "step_at": [
+          -52.0,
+          -100.0
+        ]
+      },
+      "terrace_3": {
+        "steepest_slope_deg": 0.92,
+        "largest_step_m": 0.005,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.825,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          88.0
+        ],
+        "clearance_at": [
+          -52.0,
+          88.0
+        ],
+        "step_at": [
+          -64.95,
+          76.0
+        ]
+      },
+      "ramp_3": {
+        "steepest_slope_deg": 6.17,
+        "largest_step_m": 0.009,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.815,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          84.0
+        ],
+        "clearance_at": [
+          -52.0,
+          78.81
+        ],
+        "step_at": [
+          -52.0,
+          82.35
+        ]
+      },
+      "stairs_3": {
+        "steepest_slope_deg": 31.96,
+        "largest_step_m": 0.156,
+        "min_headroom_m": "open sky",
+        "min_width_m": 3.68,
+        "min_side_clearance_m": 1.825,
+        "no_floor_points": 0,
+        "width_at": [
+          -52.0,
+          88.0
+        ],
+        "clearance_at": [
+          -52.0,
+          89.95
+        ],
+        "step_at": [
+          -52.0,
+          91.65
+        ]
+      },
+      "concourse_doors": {
+        "steepest_slope_deg": 0.23,
+        "largest_step_m": 0.002,
+        "min_headroom_m": 2.784,
+        "min_width_m": 2.74,
+        "min_side_clearance_m": 1.37,
+        "no_floor_points": 0,
+        "headroom_at": [
+          -38.0,
+          7.5
+        ],
+        "width_at": [
+          -37.9,
+          7.5
+        ],
+        "clearance_at": [
+          -37.9,
+          7.5
+        ],
+        "step_at": [
+          -38.2,
+          -7.5
+        ]
+      },
+      "concourse": {
+        "steepest_slope_deg": 0.58,
+        "largest_step_m": 0.005,
+        "min_headroom_m": 7.506,
+        "min_width_m": 1.75,
+        "min_side_clearance_m": 0.85,
+        "no_floor_points": 0,
+        "headroom_at": [
+          -15.85,
+          0.0
+        ],
+        "width_at": [
+          -36.9,
+          4.9
+        ],
+        "clearance_at": [
+          -36.9,
+          5.15
+        ],
+        "step_at": [
+          -32.41,
+          9.35
+        ]
+      },
+      "plaza": {
+        "steepest_slope_deg": 0.69,
+        "largest_step_m": 0.006,
+        "min_headroom_m": 11.086,
+        "min_width_m": 2.46,
+        "min_side_clearance_m": 0.567,
+        "no_floor_points": 0,
+        "headroom_at": [
+          -10.2,
+          0.05
+        ],
+        "width_at": [
+          -10.2,
+          15.05
+        ],
+        "clearance_at": [
+          44.79,
+          -33.85
+        ],
+        "step_at": [
+          46.92,
+          3.04
+        ]
+      },
+      "avenue_crossing": {
+        "steepest_slope_deg": 1.38,
+        "largest_step_m": 0.012,
+        "min_headroom_m": 11.44,
+        "min_width_m": 8.8,
+        "min_side_clearance_m": 3.197,
+        "no_floor_points": 0,
+        "width_at": [
+          49.4,
+          0.0
+        ],
+        "clearance_at": [
+          62.3,
+          1.16
+        ],
+        "step_at": [
+          59.98,
+          0.81
+        ],
+        "headroom_at": [
+          60.92,
+          0.95
+        ]
+      },
+      "street_crossing": {
+        "steepest_slope_deg": 1.38,
+        "largest_step_m": 0.012,
+        "min_headroom_m": 9.456,
+        "min_width_m": 13.967,
+        "min_side_clearance_m": 1.967,
+        "no_floor_points": 0,
+        "width_at": [
+          43.34,
+          -47.3
+        ],
+        "clearance_at": [
+          43.34,
+          -47.3
+        ],
+        "step_at": [
+          42.33,
+          -57.02
+        ],
+        "headroom_at": [
+          42.83,
+          -52.21
+        ]
+      },
+      "street_walks": {
+        "steepest_slope_deg": 0.46,
+        "largest_step_m": 0.004,
+        "min_headroom_m": 2.646,
+        "min_width_m": 2.569,
+        "min_side_clearance_m": 1.009,
+        "no_floor_points": 0,
+        "width_at": [
+          47.2,
+          156.51
+        ],
+        "clearance_at": [
+          47.2,
+          190.55
+        ],
+        "step_at": [
+          47.2,
+          189.05
+        ],
+        "headroom_at": [
+          47.2,
+          147.02
+        ]
+      },
+      "passages": {
+        "steepest_slope_deg": 0.46,
+        "largest_step_m": 0.004,
+        "min_headroom_m": "open sky",
+        "min_width_m": 5.15,
+        "min_side_clearance_m": 2.493,
+        "no_floor_points": 0,
+        "width_at": [
+          -25.5,
+          -30.0
+        ],
+        "clearance_at": [
+          -18.0,
+          28.5
+        ],
+        "step_at": [
+          -11.95,
+          28.5
+        ]
+      },
+      "lobby_door": {
+        "steepest_slope_deg": 0.7,
+        "largest_step_m": 0.006,
+        "min_headroom_m": 3.734,
+        "min_width_m": 7.0,
+        "min_side_clearance_m": 2.3,
+        "no_floor_points": 0,
+        "headroom_at": [
+          63.93,
+          0.0
+        ],
+        "width_at": [
+          64.13,
+          0.0
+        ],
+        "clearance_at": [
+          63.88,
+          1.2
+        ],
+        "step_at": [
+          64.28,
+          -1.2
+        ]
+      },
+      "lobby": {
+        "steepest_slope_deg": 0.57,
+        "largest_step_m": 0.005,
+        "min_headroom_m": 3.37,
+        "min_width_m": 2.864,
+        "min_side_clearance_m": 0.725,
+        "no_floor_points": 0,
+        "headroom_at": [
+          83.37,
+          -10.07
+        ],
+        "width_at": [
+          70.08,
+          7.72
+        ],
+        "clearance_at": [
+          69.73,
+          -7.12
+        ],
+        "step_at": [
+          67.85,
+          3.77
+        ]
+      },
+      "lobby_stairs": {
+        "steepest_slope_deg": 32.64,
+        "largest_step_m": 0.1616,
+        "min_headroom_m": 6.984,
+        "min_width_m": 3.375,
+        "min_side_clearance_m": 0.87,
+        "no_floor_points": 0,
+        "headroom_at": [
+          82.65,
+          11.6
+        ],
+        "width_at": [
+          79.41,
+          12.9
+        ],
+        "clearance_at": [
+          75.77,
+          12.9
+        ],
+        "step_at": [
+          73.88,
+          11.6
+        ]
+      },
+      "lobby_mezzanine": {
+        "steepest_slope_deg": 17.72,
+        "largest_step_m": 0.1576,
+        "min_headroom_m": 6.49,
+        "min_width_m": 2.642,
+        "min_side_clearance_m": 0.66,
+        "no_floor_points": 0,
+        "headroom_at": [
+          89.8,
+          -10.1
+        ],
+        "width_at": [
+          89.8,
+          4.1
+        ],
+        "clearance_at": [
+          84.6,
+          7.0
+        ],
+        "step_at": [
+          83.05,
+          12.89
+        ]
+      },
+      "to_spots": {
+        "steepest_slope_deg": 16.14,
+        "largest_step_m": 0.1425,
+        "min_headroom_m": 2.863,
+        "min_width_m": 0.796,
+        "min_side_clearance_m": 0.06,
+        "no_floor_points": 0,
+        "width_at": [
+          -59.76,
+          24.36
+        ],
+        "clearance_at": [
+          -60.2,
+          26.0
+        ],
+        "step_at": [
+          -60.2,
+          26.0
+        ]
+      }
+    },
+    "doorways": {
+      "combine_lobby_door": {
+        "clear_width_m": 7.0,
+        "clear_height_m": 3.73
+      },
+      "concourse_south_west": {
+        "clear_width_m": 3.0,
+        "clear_height_m": 2.78
+      },
+      "concourse_south_east": {
+        "clear_width_m": 3.0,
+        "clear_height_m": 2.78
+      },
+      "concourse_plaza_portal": {
+        "clear_width_m": 6.0,
+        "clear_height_m": 3.73
+      }
+    },
+    "spot_routes": [
+      {
+        "spot": "ground crew by the baggage tug on the main terrace",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_north_e"
+        ],
+        "walk_m": 58.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.34,
+          "largest_step_m": 0.003,
+          "min_headroom_m": "open sky",
+          "min_width_m": 7.612,
+          "min_side_clearance_m": 1.221,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 1.203,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "ground crew at the foot of pad 2's gantry",
+        "role": "worker",
+        "from": "pad_2_foot",
+        "via": [
+          "pad_2_foot",
+          "t2_north",
+          "t2_north_w"
+        ],
+        "walk_m": 51.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.92,
+          "largest_step_m": 0.005,
+          "min_headroom_m": "open sky",
+          "min_width_m": 14.15,
+          "min_side_clearance_m": 4.8,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 3.605,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "a shipyard fitter looking over pad 3",
+        "role": "mechanic",
+        "from": "pad_3_foot",
+        "via": [
+          "pad_3_foot",
+          "t3_north"
+        ],
+        "walk_m": 37.7,
+        "last_leg": {
+          "steepest_slope_deg": 0.92,
+          "largest_step_m": 0.005,
+          "min_headroom_m": "open sky",
+          "min_width_m": 3.84,
+          "min_side_clearance_m": 0.857,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 2.405,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "port watch at the foot of the main stairs, looking up at pad 1",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w"
+        ],
+        "walk_m": 44.7,
+        "last_leg": {
+          "steepest_slope_deg": 16.14,
+          "largest_step_m": 0.1425,
+          "min_headroom_m": "open sky",
+          "min_width_m": 13.064,
+          "min_side_clearance_m": 1.064,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "by the concourse doors, watching the promenade",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out"
+        ],
+        "walk_m": 59.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.57,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 4.416,
+          "min_width_m": 12.272,
+          "min_side_clearance_m": 0.272,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 11.14
+      },
+      {
+        "spot": "on a promenade bench facing the pads (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "prom_e1",
+          "bike_bay"
+        ],
+        "walk_m": 93.7,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 4.01,
+          "min_side_clearance_m": 1.41,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "on a bench west along the promenade, facing pad 2 (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_2_foot",
+        "via": [
+          "pad_2_foot",
+          "t2_north",
+          "t2_north_w",
+          "t2_landing",
+          "t2_ramp_top",
+          "t2_ramp_foot",
+          "t2_ramp_out",
+          "prom_w2"
+        ],
+        "walk_m": 98.6,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 4.01,
+          "min_side_clearance_m": 1.082,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "port hand on the promenade by the east service lane",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "prom_e1",
+          "bike_bay"
+        ],
+        "walk_m": 87.5,
+        "last_leg": {
+          "steepest_slope_deg": 0.47,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 17.5,
+          "min_side_clearance_m": 5.5,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "fuel hand by the bowser in the west service lane",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "prom_w1"
+        ],
+        "walk_m": 112.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 1.48,
+          "min_side_clearance_m": 0.134,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "shipworks fitter at the hangar door on the west service lane",
+        "role": "mechanic",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "prom_w1"
+        ],
+        "walk_m": 169.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 1.48,
+          "min_side_clearance_m": 0.42,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "leaning on the control tower's wall by its door",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "prom_e1",
+          "bike_bay"
+        ],
+        "walk_m": 104.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 13.83,
+          "min_side_clearance_m": 1.83,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "behind the Exchange market counter, goods shelves at their back",
+        "role": "trader",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "staff_gap_w",
+          "market_staff"
+        ],
+        "walk_m": 88.6,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 4.246,
+          "min_width_m": 3.05,
+          "min_side_clearance_m": 1.45,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 4.25
+      },
+      {
+        "spot": "a customer at the market counter",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "market_front"
+        ],
+        "walk_m": 69.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 7.51,
+          "min_width_m": 11.162,
+          "min_side_clearance_m": 1.173,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "behind the lounge bar, bottles at their back, facing the room",
+        "role": "bartender",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "bar_gap",
+          "bar_end",
+          "bar_staff"
+        ],
+        "walk_m": 98.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 4.216,
+          "min_width_m": 1.549,
+          "min_side_clearance_m": 0.641,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 4.25
+      },
+      {
+        "spot": "on a bar stool (seat top 0.76 above the floor), facing the bar",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "bar_gap",
+          "bar_front"
+        ],
+        "walk_m": 89.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 10.69,
+          "min_width_m": 0.893,
+          "min_side_clearance_m": 0.2,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.93
+      },
+      {
+        "spot": "on a bar stool (seat top 0.76 above the floor), facing the bar",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "bar_gap",
+          "bar_front"
+        ],
+        "walk_m": 88.6,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 10.69,
+          "min_width_m": 0.983,
+          "min_side_clearance_m": 0.31,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.69
+      },
+      {
+        "spot": "on a lounge sofa (seat top 0.45 above the floor), facing the low table",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw"
+        ],
+        "walk_m": 81.9,
+        "last_leg": {
+          "steepest_slope_deg": 1.39,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 10.186,
+          "min_width_m": 0.804,
+          "min_side_clearance_m": 0.331,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.072,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.93
+      },
+      {
+        "spot": "on a lounge sofa (seat top 0.45 above the floor), facing the low table",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw"
+        ],
+        "walk_m": 82.1,
+        "last_leg": {
+          "steepest_slope_deg": 1.4,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 10.186,
+          "min_width_m": 0.796,
+          "min_side_clearance_m": 0.214,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.072,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "behind the Port Authority desk under the pad board, facing the hall",
+        "role": "dock_master",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se",
+          "hall_e",
+          "staff_gap_e",
+          "staff_e"
+        ],
+        "walk_m": 83.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 4.246,
+          "min_width_m": 3.321,
+          "min_side_clearance_m": 1.035,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 4.25
+      },
+      {
+        "spot": "a pilot waiting at the Port Authority desk",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se",
+          "port_front"
+        ],
+        "walk_m": 69.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 7.51,
+          "min_width_m": 3.446,
+          "min_side_clearance_m": 1.277,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "behind the Shipyard desk, parts racks at their back",
+        "role": "mechanic",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se",
+          "hall_e",
+          "staff_gap_e",
+          "staff_e"
+        ],
+        "walk_m": 85.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.47,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 3.746,
+          "min_width_m": 1.3,
+          "min_side_clearance_m": 0.55,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.76
+      },
+      {
+        "spot": "on a bench facing the pads through the south glass (seat top 0.46 above the floor)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in"
+        ],
+        "walk_m": 62.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.57,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 10.186,
+          "min_width_m": 1.75,
+          "min_side_clearance_m": 0.85,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "on a bench facing the hall (seat top 0.46 above the floor)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se"
+        ],
+        "walk_m": 66.8,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 10.186,
+          "min_width_m": 10.038,
+          "min_side_clearance_m": 1.238,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.88
+      },
+      {
+        "spot": "port watch just inside the plaza portal",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in"
+        ],
+        "walk_m": 86.6,
+        "last_leg": {
+          "steepest_slope_deg": 0.57,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 10.186,
+          "min_width_m": 13.24,
+          "min_side_clearance_m": 1.24,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "leaning on a column, watching the movements board",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw"
+        ],
+        "walk_m": 64.6,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 10.142,
+          "min_width_m": 7.987,
+          "min_side_clearance_m": 0.453,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.17
+      },
+      {
+        "spot": "reading the movements board",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se"
+        ],
+        "walk_m": 68.0,
+        "last_leg": {
+          "steepest_slope_deg": 0.58,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 10.19,
+          "min_width_m": 10.271,
+          "min_side_clearance_m": 2.443,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.88
+      },
+      {
+        "spot": "a porter with a handcart by the Port Authority desk",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_e",
+          "t1_stairs_foot_e",
+          "prom_door_e",
+          "door_e_out",
+          "door_e_in",
+          "hall_se",
+          "hall_e"
+        ],
+        "walk_m": 71.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 10.19,
+          "min_width_m": 15.6,
+          "min_side_clearance_m": 5.187,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.99
+      },
+      {
+        "spot": "on the curved bench on the east side of the pool, facing the Meridian rings (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e"
+        ],
+        "walk_m": 136.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 1.576,
+          "min_side_clearance_m": 0.23,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "on the curved bench on the west side of the pool, facing the Meridian rings (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_sw",
+          "pool_w"
+        ],
+        "walk_m": 136.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 1.576,
+          "min_side_clearance_m": 0.23,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "Combine watch at the head of the plaza, by the avenue crossing",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n"
+        ],
+        "walk_m": 165.8,
+        "last_leg": {
+          "steepest_slope_deg": 0.69,
+          "largest_step_m": 0.006,
+          "min_headroom_m": "open sky",
+          "min_width_m": 14.3,
+          "min_side_clearance_m": 2.3,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "on a bench by the flower beds, at the concourse end of the plaza (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s"
+        ],
+        "walk_m": 97.5,
+        "last_leg": {
+          "steepest_slope_deg": 0.69,
+          "largest_step_m": 0.006,
+          "min_headroom_m": "open sky",
+          "min_width_m": 13.882,
+          "min_side_clearance_m": 1.882,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "reading the information kiosk in the plaza",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s"
+        ],
+        "walk_m": 108.0,
+        "last_leg": {
+          "steepest_slope_deg": 0.69,
+          "largest_step_m": 0.006,
+          "min_headroom_m": "open sky",
+          "min_width_m": 16.892,
+          "min_side_clearance_m": 4.892,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "at a vendor's cart in the plaza",
+        "role": "trader",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_se"
+        ],
+        "walk_m": 122.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 11.14,
+          "min_width_m": 6.0,
+          "min_side_clearance_m": 2.012,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "waiting to cross the west street at the plaza",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 208.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 16.156,
+          "min_side_clearance_m": 4.156,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "Combine watch on the avenue at the east corner of the forecourt",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door"
+        ],
+        "walk_m": 215.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 8.098,
+          "min_width_m": 1.838,
+          "min_side_clearance_m": 0.65,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "a driver waiting by the kerb across from a parked car on the west street",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 252.6,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": "open sky",
+          "min_width_m": 3.709,
+          "min_side_clearance_m": 0.826,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "waiting outside the transit terminal",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "prom_w1",
+          "passage_w_s"
+        ],
+        "walk_m": 99.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 7.592,
+          "min_side_clearance_m": 1.7,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "at the east gate, watching the road in from the open country",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_se",
+          "plaza_ne",
+          "link_ne",
+          "east_walk",
+          "avenue_walk_e",
+          "gate_walk"
+        ],
+        "walk_m": 350.7,
+        "last_leg": {
+          "steepest_slope_deg": 1.38,
+          "largest_step_m": 0.012,
+          "min_headroom_m": "open sky",
+          "min_width_m": 9.812,
+          "min_side_clearance_m": 1.706,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "standing by the gate booth",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_se",
+          "plaza_ne",
+          "link_ne",
+          "east_walk",
+          "avenue_walk_e",
+          "gate_walk"
+        ],
+        "walk_m": 354.7,
+        "last_leg": {
+          "steepest_slope_deg": 1.38,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 9.32,
+          "min_width_m": 5.514,
+          "min_side_clearance_m": 0.918,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 9.32
+      },
+      {
+        "spot": "at a cafe table outside the shops on the avenue (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 311.3,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 2.94,
+          "min_width_m": 2.329,
+          "min_side_clearance_m": 0.509,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.25
+      },
+      {
+        "spot": "a shopkeeper in a doorway on the avenue",
+        "role": "trader",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 303.4,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 2.863,
+          "min_width_m": 2.331,
+          "min_side_clearance_m": 0.509,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.12
+      },
+      {
+        "spot": "a technician outside the solar field's inverter house",
+        "role": "worker",
+        "from": "pad_3_foot",
+        "via": [
+          "pad_3_foot",
+          "t3_north",
+          "t3_north_e",
+          "t3_landing",
+          "t3_stairs_top",
+          "t3_stairs_foot",
+          "t3_stairs_out",
+          "prom_e3"
+        ],
+        "walk_m": 76.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": "open sky",
+          "min_width_m": 8.0,
+          "min_side_clearance_m": 2.0,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "a signals technician outside the antenna farm's equipment house",
+        "role": "worker",
+        "from": "pad_2_foot",
+        "via": [
+          "pad_2_foot",
+          "t2_north",
+          "t2_north_w",
+          "t2_landing",
+          "t2_stairs_top",
+          "t2_stairs_foot",
+          "t2_stairs_out",
+          "prom_w3"
+        ],
+        "walk_m": 86.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.47,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 7.143,
+          "min_width_m": 13.342,
+          "min_side_clearance_m": 1.342,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "Combine watch at the tower's doors",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door"
+        ],
+        "walk_m": 186.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 11.38,
+          "min_width_m": 1.838,
+          "min_side_clearance_m": 0.548,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 11.44
+      },
+      {
+        "spot": "waiting at the transit shelter on the west street",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 232.7,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": "open sky",
+          "min_width_m": 3.709,
+          "min_side_clearance_m": 1.506,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "on the bench in the park pavilion, looking over the lake (seat top 0.46 above the paving)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_se",
+          "plaza_ne",
+          "link_ne",
+          "east_walk"
+        ],
+        "walk_m": 347.9,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 3.49,
+          "min_width_m": 2.694,
+          "min_side_clearance_m": 0.06,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "standing in the ring of lights in the west park",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_sw",
+          "plaza_nw",
+          "link_nw",
+          "west_walk"
+        ],
+        "walk_m": 351.3,
+        "last_leg": {
+          "steepest_slope_deg": 1.37,
+          "largest_step_m": 0.012,
+          "min_headroom_m": 35.216,
+          "min_width_m": 3.709,
+          "min_side_clearance_m": 0.134,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "the clerk behind the reception desk in the Combine's lobby, facing the doors",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_2",
+          "lobby_3",
+          "lobby_4",
+          "lobby_5",
+          "lobby_6",
+          "lobby_7",
+          "lobby_8"
+        ],
+        "walk_m": 240.2,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 3.366,
+          "min_width_m": 6.9,
+          "min_side_clearance_m": 3.003,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.064,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.84
+      },
+      {
+        "spot": "Combine watch standing at the end of the reception desk",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_2",
+          "lobby_3",
+          "lobby_4",
+          "lobby_5",
+          "lobby_6",
+          "lobby_7",
+          "lobby_8",
+          "lobby_9",
+          "lobby_10"
+        ],
+        "walk_m": 247.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 10.44,
+          "min_width_m": 5.521,
+          "min_side_clearance_m": 1.273,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.54
+      },
+      {
+        "spot": "a Combine broker behind the exchange counter in the tower's lobby, the board of prices at their back",
+        "role": "trader",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_2",
+          "lobby_3",
+          "lobby_4",
+          "lobby_5",
+          "lobby_6"
+        ],
+        "walk_m": 215.0,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 3.37,
+          "min_width_m": 1.949,
+          "min_side_clearance_m": 0.894,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.59
+      },
+      {
+        "spot": "on a lobby sofa by the west glass in the Combine's tower (seat top 0.45 above the floor), facing the low table",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_2",
+          "lobby_3"
+        ],
+        "walk_m": 195.5,
+        "last_leg": {
+          "steepest_slope_deg": 1.16,
+          "largest_step_m": 0.01,
+          "min_headroom_m": 10.44,
+          "min_width_m": 1.123,
+          "min_side_clearance_m": 0.392,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.07,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.84
+      },
+      {
+        "spot": "on a lobby sofa by the east glass in the Combine's tower (seat top 0.45 above the floor), facing the low table",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_27",
+          "lobby_26"
+        ],
+        "walk_m": 195.5,
+        "last_leg": {
+          "steepest_slope_deg": 1.16,
+          "largest_step_m": 0.01,
+          "min_headroom_m": 10.44,
+          "min_width_m": 1.123,
+          "min_side_clearance_m": 0.392,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.07,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.84
+      },
+      {
+        "spot": "Combine watch just inside the lobby's doorway",
+        "role": "guard",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in"
+        ],
+        "walk_m": 185.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.58,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 10.44,
+          "min_width_m": 13.335,
+          "min_side_clearance_m": 1.335,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.77
+      },
+      {
+        "spot": "leaning on a lobby column, looking up at the hanging shards",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_27",
+          "lobby_26"
+        ],
+        "walk_m": 196.8,
+        "last_leg": {
+          "steepest_slope_deg": 0.59,
+          "largest_step_m": 0.005,
+          "min_headroom_m": 10.135,
+          "min_width_m": 2.534,
+          "min_side_clearance_m": 0.133,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 10.14
+      },
+      {
+        "spot": "a cleaner with a cart by the lifts under the lobby's gallery",
+        "role": "worker",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_2",
+          "lobby_3",
+          "lobby_4",
+          "lobby_5",
+          "lobby_6",
+          "lobby_7",
+          "lobby_8"
+        ],
+        "walk_m": 231.8,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 3.37,
+          "min_width_m": 8.822,
+          "min_side_clearance_m": 3.7,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.59
+      },
+      {
+        "spot": "on a sofa on the lobby's mezzanine (seat top 0.45 above the deck), looking out over the atrium to the plaza",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_27",
+          "lobby_26",
+          "lobby_25",
+          "lobby_24",
+          "lobby_23",
+          "lobby_22",
+          "lobby_21"
+        ],
+        "walk_m": 236.4,
+        "last_leg": {
+          "steepest_slope_deg": 1.15,
+          "largest_step_m": 0.01,
+          "min_headroom_m": 6.49,
+          "min_width_m": 1.037,
+          "min_side_clearance_m": 0.239,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 4.01,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 6.9
+      },
+      {
+        "spot": "on the bench at the end of the side gallery, looking out through the pavilion's glass (seat top 0.46 above the deck)",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_27",
+          "lobby_26",
+          "lobby_25",
+          "lobby_24",
+          "lobby_23",
+          "lobby_22",
+          "lobby_21",
+          "lobby_20"
+        ],
+        "walk_m": 241.3,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 6.6,
+          "min_width_m": 1.052,
+          "min_side_clearance_m": 0.31,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 4.0,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 6.83
+      },
+      {
+        "spot": "leaning on the wall between the lift doors on the mezzanine, waiting",
+        "role": "traveller",
+        "from": "pad_1_foot",
+        "via": [
+          "pad_1_foot",
+          "t1_north",
+          "t1_stairs_top_w",
+          "t1_stairs_foot_w",
+          "prom_door_w",
+          "door_w_out",
+          "door_w_in",
+          "hall_sw",
+          "hall_w",
+          "hall_nw",
+          "hall_n",
+          "portal_in",
+          "portal_out",
+          "plaza_s",
+          "pool_s",
+          "pool_se",
+          "pool_e",
+          "pool_ne",
+          "pool_n",
+          "plaza_n",
+          "avenue_n",
+          "hq_door",
+          "lobby_door_in",
+          "lobby_27",
+          "lobby_26",
+          "lobby_25",
+          "lobby_24",
+          "lobby_23",
+          "lobby_22",
+          "lobby_21",
+          "lobby_20",
+          "lobby_19",
+          "lobby_18",
+          "lobby_17"
+        ],
+        "walk_m": 256.4,
+        "last_leg": {
+          "steepest_slope_deg": 1.15,
+          "largest_step_m": 0.01,
+          "min_headroom_m": 6.49,
+          "min_width_m": 2.861,
+          "min_side_clearance_m": 0.378,
+          "no_floor_points": 0
+        },
+        "floor_under_spot_u": 4.0,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 6.9
+      }
+    ],
+    "method": "the figures at the top are for the route graph (every pad to the concourse, through it, round the plaza and out along the streets); to_spots in by_zone is the last leg to each person's spot, which for a seat ends against the seat. Rays are cast against the visible mesh every 5 cm along each leg: down for the floor, up for headroom, sideways at 0.35, 1.0 and 1.6 m for the clear width; slope is over half-metre stretches (so a flight of stairs reads as its pitch); a step is the height change between samples"
+  },
+  "walk_paths_check": [
+    {
+      "name": "promenade",
+      "clearance_m": 1.09,
+      "tightest_at": [
+        -47.4,
+        -56.8
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "concourse_round",
+      "clearance_m": 0.9,
+      "tightest_at": [
+        -36.9,
+        -4.7
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "plaza_round",
+      "clearance_m": 1.2,
+      "tightest_at": [
+        -10.2,
+        14.15
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "pool_round",
+      "clearance_m": 1.9,
+      "tightest_at": [
+        33.13,
+        -4.5
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "port_round",
+      "clearance_m": 0.74,
+      "tightest_at": [
+        -51.9,
+        3.0
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "through_hall",
+      "clearance_m": 1.0,
+      "tightest_at": [
+        -13.0,
+        2.0
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "combine_lobby",
+      "clearance_m": 0.69,
+      "tightest_at": [
+        81.88,
+        12.9
+      ],
+      "largest_gap_between_path_and_floor_m": 0.0,
+      "points_with_no_floor": 0,
+      "clear_by_0.6_m": true
+    }
+  ],
+  "walk_net_check": {
+    "points_on_walks": 259,
+    "crossings": 328,
+    "walks_joined": {
+      "promenade": [
+        "concourse_round",
+        "port_round",
+        "through_hall"
+      ],
+      "concourse_round": [
+        "plaza_round",
+        "port_round",
+        "promenade",
+        "through_hall"
+      ],
+      "plaza_round": [
+        "combine_lobby",
+        "concourse_round",
+        "pool_round",
+        "through_hall"
+      ],
+      "pool_round": [
+        "plaza_round"
+      ],
+      "port_round": [
+        "concourse_round",
+        "promenade",
+        "through_hall"
+      ],
+      "through_hall": [
+        "concourse_round",
+        "plaza_round",
+        "port_round",
+        "promenade"
+      ],
+      "combine_lobby": [
+        "plaza_round"
+      ]
+    },
+    "all_walks_in_one_net": true,
+    "spots": 58,
+    "spots_reached": 32,
+    "spots_not_reached": [
+      "ground crew at the foot of pad 2's gantry",
+      "a shipyard fitter looking over pad 3",
+      "on a promenade bench facing the pads (seat top 0.46 above the paving)",
+      "on a bench west along the promenade, facing pad 2 (seat top 0.46 above the paving)",
+      "shipworks fitter at the hangar door on the west service lane",
+      "behind the Exchange market counter, goods shelves at their back",
+      "behind the lounge bar, bottles at their back, facing the room",
+      "on a lounge sofa (seat top 0.45 above the floor), facing the low table",
+      "on a lounge sofa (seat top 0.45 above the floor), facing the low table",
+      "behind the Port Authority desk under the pad board, facing the hall",
+      "behind the Shipyard desk, parts racks at their back",
+      "on a bench facing the pads through the south glass (seat top 0.46 above the floor)",
+      "on a bench facing the hall (seat top 0.46 above the floor)",
+      "on the curved bench on the east side of the pool, facing the Meridian rings (seat top 0.46 above the paving)",
+      "on the curved bench on the west side of the pool, facing the Meridian rings (seat top 0.46 above the paving)",
+      "on a bench by the flower beds, at the concourse end of the plaza (seat top 0.46 above the paving)",
+      "waiting to cross the west street at the plaza",
+      "a driver waiting by the kerb across from a parked car on the west street",
+      "at the east gate, watching the road in from the open country",
+      "standing by the gate booth",
+      "at a cafe table outside the shops on the avenue (seat top 0.46 above the paving)",
+      "a shopkeeper in a doorway on the avenue",
+      "a technician outside the solar field's inverter house",
+      "waiting at the transit shelter on the west street",
+      "on the bench in the park pavilion, looking over the lake (seat top 0.46 above the paving)",
+      "standing in the ring of lights in the west park"
+    ],
+    "lobby_spots": 11,
+    "lobby_spots_reached": 11,
+    "passes": {
+      "lobby_walk_joins_the_plaza": true,
+      "every_lobby_spot_reached": true
+    },
+    "method": "ASpaceSite::BuildNav and ClearWay worked through against the collision model with rays that strike either side of a collider. spots_not_reached lists every spot in the city with no clear straight way to any of the ten walk points nearest it (most stand behind a counter or sit on a seat whose collider is higher than the knee: they were so before the lobby was built); the passes are for the lobby"
+  },
+  "pad_check": {
+    "pad_1": {
+      "rays": 1089,
+      "lowest_thing_over_the_pad_m": "open sky",
+      "at": null,
+      "tallest_thing_on_the_pad_m": 0.038,
+      "clear": true
+    },
+    "pad_2": {
+      "rays": 361,
+      "lowest_thing_over_the_pad_m": "open sky",
+      "at": null,
+      "tallest_thing_on_the_pad_m": 0.009,
+      "clear": true
+    },
+    "pad_3": {
+      "rays": 361,
+      "lowest_thing_over_the_pad_m": "open sky",
+      "at": null,
+      "tallest_thing_on_the_pad_m": 0.009,
+      "clear": true
+    }
+  },
+  "collision_check": {
+    "points_sampled": 30467,
+    "open_floor_points_compared": 29448,
+    "largest_difference_m": 0.0135,
+    "largest_difference_at": [
+      -101.33,
+      82.13
+    ],
+    "points_over_12_mm": 82,
+    "open_floor_with_no_collision_under_it": 0,
+    "open_floor_under_a_prop_collider": 6,
+    "method": "random points over every slab, terrace and floor; where the visible mesh shows open floor (within 16 mm of the slab top: joints, inlays and paint stand 3 to 9 mm proud, and the rims of the pads' edge lights a little more) a ray is cast down onto the collision mesh from the same point and the two heights compared"
+  }
+}

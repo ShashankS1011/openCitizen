@@ -1,0 +1,1531 @@
+{
+  "schema": "spacegame_interior_showcase_24_v1",
+  "shot_count": 24,
+  "unique_building_archetypes": 21,
+  "unique_room_roles": 24,
+  "meridian_shots": 16,
+  "mos_karran_shots": 8,
+  "all_shells_validated": true,
+  "hero_enterable_shells_inventory": {
+    "cdi_w1_w2_w3_enterable_count": 26,
+    "cdi_w1_w2_w3_enterables": [
+      {
+        "part_id": "cdi_civic_library_pavilion_32m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_civic_library_pavilion_32m.SM_cdi_civic_library_pavilion_32m",
+        "triangles": 136872
+      },
+      {
+        "part_id": "cdi_interior_city_cantina_bar_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_city_cantina_bar_16m.SM_cdi_interior_city_cantina_bar_16m",
+        "triangles": 215374
+      },
+      {
+        "part_id": "cdi_interior_tech_market_shop_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_tech_market_shop_16m.SM_cdi_interior_tech_market_shop_16m",
+        "triangles": 130592
+      },
+      {
+        "part_id": "cdi_interior_medbay_clinic_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_medbay_clinic_16m.SM_cdi_interior_medbay_clinic_16m",
+        "triangles": 244406
+      },
+      {
+        "part_id": "cdi_interior_apartment_lobby_stairs_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_apartment_lobby_stairs_16m.SM_cdi_interior_apartment_lobby_stairs_16m",
+        "triangles": 146400
+      },
+      {
+        "part_id": "cdi_interior_industrial_dive_diner_16m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_industrial_dive_diner_16m.SM_cdi_interior_industrial_dive_diner_16m",
+        "triangles": 215126
+      },
+      {
+        "part_id": "cdi_interior_transit_skybridge_hall_24m",
+        "kit": "city_diversity_interiors_kit",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_transit_skybridge_hall_24m.SM_cdi_interior_transit_skybridge_hall_24m",
+        "triangles": 147902
+      },
+      {
+        "part_id": "cdi2_civic_courthouse_hall_36m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_civic_courthouse_hall_36m.SM_cdi2_civic_courthouse_hall_36m",
+        "triangles": 141424
+      },
+      {
+        "part_id": "cdi2_botanical_greenhouse_tower_32m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_botanical_greenhouse_tower_32m.SM_cdi2_botanical_greenhouse_tower_32m",
+        "triangles": 395222
+      },
+      {
+        "part_id": "cdi2_modular_container_flats_32m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_modular_container_flats_32m.SM_cdi2_modular_container_flats_32m",
+        "triangles": 677896
+      },
+      {
+        "part_id": "cdi2_weathered_foundry_brewery_32m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_weathered_foundry_brewery_32m.SM_cdi2_weathered_foundry_brewery_32m",
+        "triangles": 269354
+      },
+      {
+        "part_id": "cdi2_interior_starport_customs_lounge_24m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_starport_customs_lounge_24m.SM_cdi2_interior_starport_customs_lounge_24m",
+        "triangles": 207772
+      },
+      {
+        "part_id": "cdi2_interior_bounty_armory_guild_16m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_bounty_armory_guild_16m.SM_cdi2_interior_bounty_armory_guild_16m",
+        "triangles": 279096
+      },
+      {
+        "part_id": "cdi2_interior_covered_market_bazaar_24m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_covered_market_bazaar_24m.SM_cdi2_interior_covered_market_bazaar_24m",
+        "triangles": 165406
+      },
+      {
+        "part_id": "cdi2_interior_ship_parts_garage_20m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_ship_parts_garage_20m.SM_cdi2_interior_ship_parts_garage_20m",
+        "triangles": 360492
+      },
+      {
+        "part_id": "cdi2_interior_luxury_hotel_lobby_20m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_luxury_hotel_lobby_20m.SM_cdi2_interior_luxury_hotel_lobby_20m",
+        "triangles": 187704
+      },
+      {
+        "part_id": "cdi2_interior_underground_tram_station_24m",
+        "kit": "city_diversity_interiors_kit_w2",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_underground_tram_station_24m.SM_cdi2_interior_underground_tram_station_24m",
+        "triangles": 103578
+      },
+      {
+        "part_id": "cdi3_hillside_terrace_townhomes_24m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_hillside_terrace_townhomes_24m.SM_cdi3_hillside_terrace_townhomes_24m",
+        "triangles": 112368
+      },
+      {
+        "part_id": "cdi3_high_society_embassy_pavilion_32m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_high_society_embassy_pavilion_32m.SM_cdi3_high_society_embassy_pavilion_32m",
+        "triangles": 121542
+      },
+      {
+        "part_id": "cdi3_harbor_maritime_guildhouse_28m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_harbor_maritime_guildhouse_28m.SM_cdi3_harbor_maritime_guildhouse_28m",
+        "triangles": 76430
+      },
+      {
+        "part_id": "cdi3_interior_concord_security_precinct_20m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_concord_security_precinct_20m.SM_cdi3_interior_concord_security_precinct_20m",
+        "triangles": 174178
+      },
+      {
+        "part_id": "cdi3_interior_blackmarket_smuggler_den_18m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_blackmarket_smuggler_den_18m.SM_cdi3_interior_blackmarket_smuggler_den_18m",
+        "triangles": 236452
+      },
+      {
+        "part_id": "cdi3_interior_starport_observation_lounge_24m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_starport_observation_lounge_24m.SM_cdi3_interior_starport_observation_lounge_24m",
+        "triangles": 127010
+      },
+      {
+        "part_id": "cdi3_interior_civic_data_archive_library_22m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_civic_data_archive_library_22m.SM_cdi3_interior_civic_data_archive_library_22m",
+        "triangles": 148028
+      },
+      {
+        "part_id": "cdi3_interior_corner_cafe_bakery_16m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_corner_cafe_bakery_16m.SM_cdi3_interior_corner_cafe_bakery_16m",
+        "triangles": 122724
+      },
+      {
+        "part_id": "cdi3_interior_walkin_apartment_block_18m",
+        "kit": "city_diversity_interiors_kit_w3",
+        "static_mesh": "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_walkin_apartment_block_18m.SM_cdi3_interior_walkin_apartment_block_18m",
+        "triangles": 233976
+      }
+    ],
+    "jakku_village_enterable_count": 7,
+    "jakku_village_enterables": [
+      {
+        "part_id": "jv_tarp_pavilion_market_8m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_tarp_pavilion_market_8m.SM_jv_tarp_pavilion_market_8m",
+        "triangles": 56260
+      },
+      {
+        "part_id": "jv_tarp_canopy_cluster_12m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_tarp_canopy_cluster_12m.SM_jv_tarp_canopy_cluster_12m",
+        "triangles": 80140
+      },
+      {
+        "part_id": "jv_adobe_tarp_hut_enterable_8m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_adobe_tarp_hut_enterable_8m.SM_jv_adobe_tarp_hut_enterable_8m",
+        "triangles": 49456
+      },
+      {
+        "part_id": "jv_salvage_shelter_shack_6m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_salvage_shelter_shack_6m.SM_jv_salvage_shelter_shack_6m",
+        "triangles": 52496
+      },
+      {
+        "part_id": "jv_water_drum_barrel_cluster_4m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_water_drum_barrel_cluster_4m.SM_jv_water_drum_barrel_cluster_4m",
+        "triangles": 41400
+      },
+      {
+        "part_id": "jv_arden_tarp_homestead_tent_8m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_tarp_homestead_tent_8m.SM_jv_arden_tarp_homestead_tent_8m",
+        "triangles": 48220
+      },
+      {
+        "part_id": "jv_arden_timber_lean_to_shack_6m",
+        "kit": "jakku_village_kit",
+        "static_mesh": "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_timber_lean_to_shack_6m.SM_jv_arden_timber_lean_to_shack_6m",
+        "triangles": 56004
+      }
+    ]
+  },
+  "shots": [
+    {
+      "index": 1,
+      "shot_id": "int_01_meridian_luxury_lobby",
+      "output_png": "interior_showcase_24_01_int_01_meridian_luxury_lobby.png",
+      "display_label": "Port Meridian \u2014 Luxury Concord Tower Lobby",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_14989_u0",
+      "parent_part_id": "st2_trade_guildhall_32m",
+      "archetype": "luxury_civic_tower",
+      "room_id": "bldg_14989_u0_f1_reception",
+      "room_role": "reception_lobby",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "luxury",
+      "seediness_tier": "pristine",
+      "material_palette": "arden_civic_limestone",
+      "lighting": {
+        "kelvin": 3000,
+        "color_rgb": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "accent_rgb": [
+          1.0,
+          0.86,
+          0.64
+        ],
+        "lumens": 15200
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 262,
+      "camera": {
+        "local_eye_m": [
+          -8.363,
+          -13.181,
+          1.62
+        ],
+        "local_look_at_m": [
+          -1.042,
+          -2.027,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          8.89,
+          12.73,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 2,
+      "shot_id": "int_02_meridian_executive_office",
+      "output_png": "interior_showcase_24_02_int_02_meridian_executive_office.png",
+      "display_label": "Port Meridian \u2014 High-Floor Executive Office",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_01308_u0",
+      "parent_part_id": "cdi3_skybridge_arcade_galleria_28m",
+      "archetype": "luxury_civic_tower",
+      "room_id": "bldg_01308_u0_f3_exec_a",
+      "room_role": "executive_office",
+      "floor_idx": 2,
+      "district": "",
+      "wealth_tier": "luxury",
+      "seediness_tier": "pristine",
+      "material_palette": "arden_civic_limestone",
+      "lighting": {
+        "kelvin": 3000,
+        "color_rgb": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "accent_rgb": [
+          1.0,
+          0.86,
+          0.64
+        ],
+        "lumens": 12600
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 145,
+      "camera": {
+        "local_eye_m": [
+          -8.938,
+          -9.095,
+          9.62
+        ],
+        "local_look_at_m": [
+          -5.678,
+          2.423,
+          9.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          4.83,
+          13.09,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 3,
+      "shot_id": "int_03_meridian_boutique_galleria",
+      "output_png": "interior_showcase_24_03_int_03_meridian_boutique_galleria.png",
+      "display_label": "Port Meridian \u2014 Luxury Boutique Galleria",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_09711_u0",
+      "parent_part_id": "st2_arcade_townhouse_wide_20m",
+      "archetype": "luxury_boutique_galleria",
+      "room_id": "bldg_09711_u0_f1_corridor",
+      "room_role": "main_corridor",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "luxury",
+      "seediness_tier": "pristine",
+      "material_palette": "arden_civic_limestone",
+      "lighting": {
+        "kelvin": 3000,
+        "color_rgb": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "accent_rgb": [
+          1.0,
+          0.86,
+          0.64
+        ],
+        "lumens": 9800
+      },
+      "room_prop_count": 6,
+      "shell_total_props": 98,
+      "camera": {
+        "local_eye_m": [
+          -9.823,
+          -0.916,
+          1.62
+        ],
+        "local_look_at_m": [
+          -5.834,
+          2.196,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.84,
+        "room_dims_m": [
+          5.54,
+          4.67,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 4,
+      "shot_id": "int_04_meridian_research_study",
+      "output_png": "interior_showcase_24_04_int_04_meridian_research_study.png",
+      "display_label": "Port Meridian \u2014 Civic Research Archive Study",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_00256",
+      "parent_part_id": "cdi3_interior_civic_data_archive_library_22m",
+      "archetype": "civic_research_pavilion",
+      "room_id": "bldg_00256_f3_ph_study",
+      "room_role": "private_study",
+      "floor_idx": 2,
+      "district": "",
+      "wealth_tier": "luxury",
+      "seediness_tier": "pristine",
+      "material_palette": "arden_civic_limestone",
+      "lighting": {
+        "kelvin": 3000,
+        "color_rgb": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "accent_rgb": [
+          1.0,
+          0.86,
+          0.64
+        ],
+        "lumens": 12600
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 216,
+      "camera": {
+        "local_eye_m": [
+          5.741,
+          -10.29,
+          9.62
+        ],
+        "local_look_at_m": [
+          10.393,
+          1.794,
+          9.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          6.22,
+          13.66,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 5,
+      "shot_id": "int_05_meridian_clinic_reception",
+      "output_png": "interior_showcase_24_05_int_05_meridian_clinic_reception.png",
+      "display_label": "Port Meridian \u2014 Medbay Clinic Reception",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_12772",
+      "parent_part_id": "cdi3_interior_concord_security_precinct_20m",
+      "archetype": "civic_clinic_or_precinct",
+      "room_id": "bldg_12772_f1_clinic_rec",
+      "room_role": "clinic_reception",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_oldtown_maritime",
+      "lighting": {
+        "kelvin": 4200,
+        "color_rgb": [
+          1.0,
+          0.96,
+          0.9
+        ],
+        "accent_rgb": [
+          0.95,
+          0.92,
+          0.84
+        ],
+        "lumens": 10200
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 206,
+      "camera": {
+        "local_eye_m": [
+          -8.717,
+          -9.676,
+          1.62
+        ],
+        "local_look_at_m": [
+          -0.34,
+          4.095,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          9.95,
+          15.34,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 6,
+      "shot_id": "int_06_meridian_clinic_triage",
+      "output_png": "interior_showcase_24_06_int_06_meridian_clinic_triage.png",
+      "display_label": "Port Meridian \u2014 Medbay Triage Exam Room",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_12772",
+      "parent_part_id": "cdi3_interior_concord_security_precinct_20m",
+      "archetype": "civic_clinic_or_precinct",
+      "room_id": "bldg_12772_f1_triage_a",
+      "room_role": "triage_exam_room",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_oldtown_maritime",
+      "lighting": {
+        "kelvin": 3200,
+        "color_rgb": [
+          1.0,
+          0.89,
+          0.74
+        ],
+        "accent_rgb": [
+          1.0,
+          0.8,
+          0.56
+        ],
+        "lumens": 7800
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 206,
+      "camera": {
+        "local_eye_m": [
+          1.233,
+          -9.676,
+          1.62
+        ],
+        "local_look_at_m": [
+          8.845,
+          4.095,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          9.18,
+          15.34,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 7,
+      "shot_id": "int_07_meridian_terrace_living",
+      "output_png": "interior_showcase_24_07_int_07_meridian_terrace_living.png",
+      "display_label": "Port Meridian \u2014 Upscale Terrace Apartment Living",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_01497_u0",
+      "parent_part_id": "cdi3_hillside_terrace_townhomes_24m",
+      "archetype": "upscale_terrace_apartments",
+      "room_id": "bldg_01497_u0_f2_unit_a",
+      "room_role": "apt_living_room",
+      "floor_idx": 1,
+      "district": "",
+      "wealth_tier": "luxury",
+      "seediness_tier": "pristine",
+      "material_palette": "arden_civic_limestone",
+      "lighting": {
+        "kelvin": 3200,
+        "color_rgb": [
+          1.0,
+          0.89,
+          0.74
+        ],
+        "accent_rgb": [
+          1.0,
+          0.8,
+          0.56
+        ],
+        "lumens": 8800
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 96,
+      "camera": {
+        "local_eye_m": [
+          -7.412,
+          -8.392,
+          5.62
+        ],
+        "local_look_at_m": [
+          -4.82,
+          4.201,
+          5.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.7,
+        "room_dims_m": [
+          3.89,
+          13.89,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 8,
+      "shot_id": "int_08_meridian_midtier_bedroom",
+      "output_png": "interior_showcase_24_08_int_08_meridian_midtier_bedroom.png",
+      "display_label": "Port Meridian \u2014 Mid-Tier Apartment Bedroom",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_04162_u0",
+      "parent_part_id": "urb_dense_midrise_row_48m",
+      "archetype": "midtier_apartment_block",
+      "room_id": "bldg_04162_u0_f2_apt_b_bed",
+      "room_role": "apt_bedroom",
+      "floor_idx": 1,
+      "district": "",
+      "wealth_tier": "upscale",
+      "seediness_tier": "lived_in",
+      "material_palette": "arden_civic_interior",
+      "lighting": {
+        "kelvin": 3200,
+        "color_rgb": [
+          1.0,
+          0.89,
+          0.74
+        ],
+        "accent_rgb": [
+          1.0,
+          0.8,
+          0.56
+        ],
+        "lumens": 8800
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 220,
+      "camera": {
+        "local_eye_m": [
+          -19.044,
+          -13.163,
+          9.44
+        ],
+        "local_look_at_m": [
+          -16.09,
+          5.992,
+          9.04
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.797,
+        "room_dims_m": [
+          4.43,
+          20.63,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 9,
+      "shot_id": "int_09_meridian_market_shopfront",
+      "output_png": "interior_showcase_24_09_int_09_meridian_market_shopfront.png",
+      "display_label": "Port Meridian \u2014 Commercial Market Shopfront",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_10406_u0",
+      "parent_part_id": "cdi3_skybridge_arcade_galleria_28m",
+      "archetype": "market_shopfront_and_flat",
+      "room_id": "bldg_10406_u0_f1_lobby",
+      "room_role": "shopfront_sales",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "upscale",
+      "seediness_tier": "lived_in",
+      "material_palette": "arden_civic_interior",
+      "lighting": {
+        "kelvin": 4200,
+        "color_rgb": [
+          1.0,
+          0.96,
+          0.9
+        ],
+        "accent_rgb": [
+          0.95,
+          0.92,
+          0.84
+        ],
+        "lumens": 11500
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 114,
+      "camera": {
+        "local_eye_m": [
+          -11.866,
+          -8.586,
+          1.62
+        ],
+        "local_look_at_m": [
+          -5.388,
+          4.593,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          8.05,
+          14.75,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 10,
+      "shot_id": "int_10_meridian_cantina_cellar",
+      "output_png": "interior_showcase_24_10_int_10_meridian_cantina_cellar.png",
+      "display_label": "Port Meridian \u2014 Neighborhood Cantina Cellar",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_02334",
+      "parent_part_id": "urb_side_street_24m",
+      "archetype": "neighborhood_cantina_and_cellar",
+      "room_id": "bldg_02334_b1_cellar_main",
+      "room_role": "rear_stockroom",
+      "floor_idx": -1,
+      "district": "",
+      "wealth_tier": "upscale",
+      "seediness_tier": "lived_in",
+      "material_palette": "arden_civic_interior",
+      "lighting": {
+        "kelvin": 3200,
+        "color_rgb": [
+          1.0,
+          0.89,
+          0.74
+        ],
+        "accent_rgb": [
+          1.0,
+          0.8,
+          0.56
+        ],
+        "lumens": 8800
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 74,
+      "camera": {
+        "local_eye_m": [
+          -10.63,
+          -4.75,
+          -1.98
+        ],
+        "local_look_at_m": [
+          0.655,
+          4.758,
+          -2.38
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          12.86,
+          11.08,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 11,
+      "shot_id": "int_11_meridian_foundry_highbay",
+      "output_png": "interior_showcase_24_11_int_11_meridian_foundry_highbay.png",
+      "display_label": "Port Meridian \u2014 Foundry Worker High-Bay",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_06852_u0",
+      "parent_part_id": "cdi3_underworld_noodle_alley_block_24m",
+      "archetype": "foundry_worker_canteen",
+      "room_id": "bldg_06852_u0_f1_highbay",
+      "room_role": "highbay_work_floor",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "underworld",
+      "material_palette": "arden_industrial_gritty",
+      "lighting": {
+        "kelvin": 2600,
+        "color_rgb": [
+          1.0,
+          0.75,
+          0.42
+        ],
+        "accent_rgb": [
+          0.86,
+          0.95,
+          1.0
+        ],
+        "lumens": 9800,
+        "task_kelvin": 5400,
+        "task_rgb": [
+          0.88,
+          0.95,
+          1.0
+        ],
+        "task_lumens": 3400
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 176,
+      "camera": {
+        "local_eye_m": [
+          -11.266,
+          -9.586,
+          1.62
+        ],
+        "local_look_at_m": [
+          -4.345,
+          5.593,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          8.49,
+          16.75,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 12,
+      "shot_id": "int_12_meridian_foreman_office",
+      "output_png": "interior_showcase_24_12_int_12_meridian_foreman_office.png",
+      "display_label": "Port Meridian \u2014 Industrial Foreman Office",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_15256_u0",
+      "parent_part_id": "cdi2_modular_container_flats_32m",
+      "archetype": "industrial_workshop_bay",
+      "room_id": "bldg_15256_u0_f2_unit_a",
+      "room_role": "foreman_control_office",
+      "floor_idx": 1,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_industrial_gritty",
+      "lighting": {
+        "kelvin": 5400,
+        "color_rgb": [
+          0.88,
+          0.95,
+          1.0
+        ],
+        "accent_rgb": [
+          0.86,
+          0.95,
+          1.0
+        ],
+        "lumens": 8400,
+        "task_kelvin": 5400,
+        "task_rgb": [
+          0.88,
+          0.95,
+          1.0
+        ],
+        "task_lumens": 3400
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 101,
+      "camera": {
+        "local_eye_m": [
+          -8.6,
+          -8.416,
+          5.62
+        ],
+        "local_look_at_m": [
+          -5.604,
+          4.113,
+          5.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.809,
+        "room_dims_m": [
+          4.49,
+          14.02,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 13,
+      "shot_id": "int_13_meridian_parts_crib",
+      "output_png": "interior_showcase_24_13_int_13_meridian_parts_crib.png",
+      "display_label": "Port Meridian \u2014 Salvage & Engineering Parts Crib",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_15256_u0",
+      "parent_part_id": "cdi2_modular_container_flats_32m",
+      "archetype": "industrial_workshop_bay",
+      "room_id": "bldg_15256_u0_f2_unit_b",
+      "room_role": "parts_crib",
+      "floor_idx": 1,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_industrial_gritty",
+      "lighting": {
+        "kelvin": 2600,
+        "color_rgb": [
+          1.0,
+          0.75,
+          0.42
+        ],
+        "accent_rgb": [
+          0.86,
+          0.95,
+          1.0
+        ],
+        "lumens": 6800,
+        "task_kelvin": 5400,
+        "task_rgb": [
+          0.88,
+          0.95,
+          1.0
+        ],
+        "task_lumens": 3400
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 101,
+      "camera": {
+        "local_eye_m": [
+          -12.547,
+          -8.536,
+          5.62
+        ],
+        "local_look_at_m": [
+          -9.995,
+          4.214,
+          5.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.689,
+        "room_dims_m": [
+          3.83,
+          14.02,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 14,
+      "shot_id": "int_14_meridian_dive_noodle_hall",
+      "output_png": "interior_showcase_24_14_int_14_meridian_dive_noodle_hall.png",
+      "display_label": "Port Meridian \u2014 Neo-Noir Dive Noodle Counter",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_07993",
+      "parent_part_id": "sh3_bazaar_canopy_vault_12m",
+      "archetype": "seedy_dive_cantina_cellar",
+      "room_id": "bldg_07993_f1_noodle_hall",
+      "room_role": "noodle_counter_hall",
+      "floor_idx": 0,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_shanty_working",
+      "lighting": {
+        "kelvin": 5200,
+        "color_rgb": [
+          0.76,
+          0.93,
+          0.98
+        ],
+        "accent_rgb": [
+          1.0,
+          0.64,
+          0.26
+        ],
+        "lumens": 5600,
+        "task_kelvin": 2600,
+        "task_rgb": [
+          1.0,
+          0.66,
+          0.28
+        ],
+        "task_lumens": 3000
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 66,
+      "camera": {
+        "local_eye_m": [
+          -6.401,
+          -6.721,
+          1.62
+        ],
+        "local_look_at_m": [
+          0.728,
+          -0.29,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          8.7,
+          8.0,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 15,
+      "shot_id": "int_15_meridian_chopshop_workshop",
+      "output_png": "interior_showcase_24_15_int_15_meridian_chopshop_workshop.png",
+      "display_label": "Port Meridian \u2014 Underworld Chop-Shop Workshop",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_06538",
+      "parent_part_id": "urb_side_street_24m",
+      "archetype": "chop_shop_salvage_den",
+      "room_id": "bldg_06538_b1_cellar_main",
+      "room_role": "smuggler_back_workshop",
+      "floor_idx": -1,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_shanty_working",
+      "lighting": {
+        "kelvin": 5200,
+        "color_rgb": [
+          0.76,
+          0.93,
+          0.98
+        ],
+        "accent_rgb": [
+          1.0,
+          0.64,
+          0.26
+        ],
+        "lumens": 4200,
+        "task_kelvin": 2600,
+        "task_rgb": [
+          1.0,
+          0.66,
+          0.28
+        ],
+        "task_lumens": 2200
+      },
+      "room_prop_count": 14,
+      "shell_total_props": 75,
+      "camera": {
+        "local_eye_m": [
+          -10.63,
+          -4.75,
+          -1.98
+        ],
+        "local_look_at_m": [
+          0.655,
+          4.758,
+          -2.38
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          12.86,
+          11.08,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 16,
+      "shot_id": "int_16_meridian_tenement_squat",
+      "output_png": "interior_showcase_24_16_int_16_meridian_tenement_squat.png",
+      "display_label": "Port Meridian \u2014 Underworld Tenement Sleeper Squat",
+      "manifest_slug": "meridian_v11",
+      "unit_id": "bldg_00308_u0",
+      "parent_part_id": "cdi3_underworld_noodle_alley_block_24m",
+      "archetype": "underworld_alley_tenement",
+      "room_id": "bldg_00308_u0_f2_squat_s0",
+      "room_role": "sleeper_squat_unit",
+      "floor_idx": 1,
+      "district": "",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "gritty",
+      "material_palette": "arden_shanty_working",
+      "lighting": {
+        "kelvin": 5200,
+        "color_rgb": [
+          0.76,
+          0.93,
+          0.98
+        ],
+        "accent_rgb": [
+          1.0,
+          0.64,
+          0.26
+        ],
+        "lumens": 4600,
+        "task_kelvin": 2600,
+        "task_rgb": [
+          1.0,
+          0.66,
+          0.28
+        ],
+        "task_lumens": 2600
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 103,
+      "camera": {
+        "local_eye_m": [
+          -10.023,
+          -8.423,
+          5.62
+        ],
+        "local_look_at_m": [
+          -6.319,
+          2.151,
+          5.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          5.28,
+          12.15,
+          4.0
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 17,
+      "shot_id": "int_17_kharis_bazaar_cantina",
+      "output_png": "interior_showcase_24_17_int_17_kharis_bazaar_cantina.png",
+      "display_label": "Mos Karran \u2014 Domed Bazaar Cantina Hall",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00047_u0",
+      "parent_part_id": "kwg_wall_corner_bastion_16m",
+      "archetype": "kharis_domed_bazaar_cantina",
+      "room_id": "bldg_00047_u0_f1_lobby",
+      "room_role": "kharis_cantina_hall",
+      "floor_idx": 0,
+      "district": "mk2_d5_scrapper_junkyards",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_bazaar_cloth",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 9200
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 95,
+      "camera": {
+        "local_eye_m": [
+          -7.1,
+          -7.2,
+          1.62
+        ],
+        "local_look_at_m": [
+          -1.042,
+          1.232,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          7.63,
+          10.0,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 18,
+      "shot_id": "int_18_kharis_spice_smuggler_cellar",
+      "output_png": "interior_showcase_24_18_int_18_kharis_spice_smuggler_cellar.png",
+      "display_label": "Mos Karran \u2014 Spice Shop Smuggler Cellar",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00125",
+      "parent_part_id": "kwg_wall_attached_bazaar_stalls_18m",
+      "archetype": "kharis_spice_shop_and_cellar",
+      "room_id": "bldg_00125_b1_smuggler",
+      "room_role": "kharis_smuggler_alcove",
+      "floor_idx": -1,
+      "district": "mk2_d4_south_freight_caravan",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_bazaar_cloth",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 5800
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 126,
+      "camera": {
+        "local_eye_m": [
+          0.498,
+          -3.55,
+          -1.98
+        ],
+        "local_look_at_m": [
+          4.205,
+          8.182,
+          -2.38
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          5.28,
+          13.3,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 19,
+      "shot_id": "int_19_kharis_cistern_guildhouse",
+      "output_png": "interior_showcase_24_19_int_19_kharis_cistern_guildhouse.png",
+      "display_label": "Mos Karran \u2014 Moisture-Guild Cistern Chamber",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00272",
+      "parent_part_id": "sh3_water_cistern_silo_14m",
+      "archetype": "kharis_cistern_guildhouse",
+      "room_id": "bldg_00272_b1_cistern",
+      "room_role": "kharis_cistern_chamber",
+      "floor_idx": -1,
+      "district": "mk2_d6_moisture_guild_cistern",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_merchant_plaster",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 5800
+      },
+      "room_prop_count": 5,
+      "shell_total_props": 63,
+      "camera": {
+        "local_eye_m": [
+          -2.946,
+          -3.066,
+          -1.98
+        ],
+        "local_look_at_m": [
+          -0.065,
+          3.062,
+          -2.38
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.777,
+        "room_dims_m": [
+          4.32,
+          7.57,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 20,
+      "shot_id": "int_20_kharis_adobe_clinic",
+      "output_png": "interior_showcase_24_20_int_20_kharis_adobe_clinic.png",
+      "display_label": "Mos Karran \u2014 Frontier Adobe Clinic Alcove",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00172",
+      "parent_part_id": "cdi_interior_medbay_clinic_16m",
+      "archetype": "kharis_adobe_clinic",
+      "room_id": "bldg_00172_f1_booth_w",
+      "room_role": "kharis_booth_alcove",
+      "floor_idx": 0,
+      "district": "mk2_d2_central_starport_bays",
+      "wealth_tier": "upscale",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_merchant_plaster",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 7000
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 45,
+      "camera": {
+        "local_eye_m": [
+          -6.311,
+          -7.989,
+          1.62
+        ],
+        "local_look_at_m": [
+          -3.373,
+          0.076,
+          1.22
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.793,
+        "room_dims_m": [
+          4.4,
+          9.53,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 21,
+      "shot_id": "int_21_kharis_adobe_homestead",
+      "output_png": "interior_showcase_24_21_int_21_kharis_adobe_homestead.png",
+      "display_label": "Mos Karran \u2014 Poor Adobe Homestead Living Dome",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "mk_adobe_0964_u0",
+      "parent_part_id": "fs_native_adobe_shell",
+      "archetype": "kharis_adobe_homestead",
+      "room_id": "mk_adobe_0964_u0_f2_unit_a",
+      "room_role": "kharis_living_dome",
+      "floor_idx": 1,
+      "district": "mk2_d6_moisture_guild_cistern",
+      "wealth_tier": "mid_tier",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_adobe_poor",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 7000
+      },
+      "room_prop_count": 6,
+      "shell_total_props": 26,
+      "camera": {
+        "local_eye_m": [
+          -6.965,
+          -3.166,
+          5.22
+        ],
+        "local_look_at_m": [
+          -4.314,
+          3.073,
+          4.82
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.715,
+        "room_dims_m": [
+          3.97,
+          7.56,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 22,
+      "shot_id": "int_22_kharis_medina_quarters",
+      "output_png": "interior_showcase_24_22_int_22_kharis_medina_quarters.png",
+      "display_label": "Mos Karran \u2014 Medina Tower Sleeping Quarters",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00117",
+      "parent_part_id": "kwg_wall_attached_dome_house_16m",
+      "archetype": "kharis_medina_tower_quarters",
+      "room_id": "bldg_00117_f2_dome_slp",
+      "room_role": "kharis_sleeping_alcove",
+      "floor_idx": 1,
+      "district": "mk2_d4_south_freight_caravan",
+      "wealth_tier": "upscale",
+      "seediness_tier": "lived_in",
+      "material_palette": "mos_karran_merchant_plaster",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 7000
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 165,
+      "camera": {
+        "local_eye_m": [
+          -0.75,
+          -3.83,
+          5.22
+        ],
+        "local_look_at_m": [
+          2.798,
+          2.655,
+          4.82
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.85,
+        "room_dims_m": [
+          5.12,
+          8.06,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 23,
+      "shot_id": "int_23_kharis_salvage_workshop",
+      "output_png": "interior_showcase_24_23_int_23_kharis_salvage_workshop.png",
+      "display_label": "Mos Karran \u2014 Desert Salvage Workshop Bay",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00005",
+      "parent_part_id": "cdi2_interior_ship_parts_garage_20m",
+      "archetype": "kharis_salvage_workshop",
+      "room_id": "bldg_00005_b1_cellar_stair",
+      "room_role": "kharis_entry_vestibule",
+      "floor_idx": -1,
+      "district": "mk2_d2_central_starport_bays",
+      "wealth_tier": "upscale",
+      "seediness_tier": "pristine",
+      "material_palette": "mos_karran_rust_salvage",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 5800
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 145,
+      "camera": {
+        "local_eye_m": [
+          6.072,
+          -7.25,
+          -1.98
+        ],
+        "local_look_at_m": [
+          8.86,
+          6.94,
+          -2.38
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.752,
+        "room_dims_m": [
+          4.18,
+          15.58,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    },
+    {
+      "index": 24,
+      "shot_id": "int_24_kharis_smuggler_vault",
+      "output_png": "interior_showcase_24_24_int_24_kharis_smuggler_vault.png",
+      "display_label": "Mos Karran \u2014 Smuggler Warren Back Vault",
+      "manifest_slug": "mos_karran_v4",
+      "unit_id": "bldg_00133",
+      "parent_part_id": "kwg_wall_attached_dome_house_16m",
+      "archetype": "kharis_smuggler_warren_den",
+      "room_id": "bldg_00133_f2_dome_store",
+      "room_role": "kharis_back_vault",
+      "floor_idx": 1,
+      "district": "mk2_d7_smuggler_warrens",
+      "wealth_tier": "working_poor",
+      "seediness_tier": "underworld",
+      "material_palette": "mos_karran_slum_soot",
+      "lighting": {
+        "kelvin": 2400,
+        "color_rgb": [
+          1.0,
+          0.72,
+          0.34
+        ],
+        "accent_rgb": [
+          0.96,
+          0.64,
+          0.26
+        ],
+        "lumens": 7000
+      },
+      "room_prop_count": 11,
+      "shell_total_props": 164,
+      "camera": {
+        "local_eye_m": [
+          -7.316,
+          6.362,
+          5.22
+        ],
+        "local_look_at_m": [
+          3.619,
+          8.897,
+          4.82
+        ],
+        "fov_deg": 70.0,
+        "wall_margin_m": 0.684,
+        "room_dims_m": [
+          12.2,
+          3.8,
+          3.6
+        ]
+      },
+      "shell_validation_passed": true
+    }
+  ]
+}

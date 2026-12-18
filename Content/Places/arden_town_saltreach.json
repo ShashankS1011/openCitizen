@@ -1,0 +1,10404 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "version": "arden_secondary_town_v2_tier3_multiplied",
+  "site_id": "arden_town_saltreach",
+  "name": "arden_town_saltreach",
+  "title": "Saltreach",
+  "subtitle": "Seedy coastal marsh harbor & smuggler port with wharf piers, hydrofoil berths, neo-noir waterfront cantina & noodle alleys in warm amber + cool cyan light, customs warehouse, 2 pads, and coastal shanties",
+  "planet": "Arden",
+  "climate": "Temperate",
+  "biome_id": "arden_coastal_marsh",
+  "biome_folder": "Arden_CoastalMarsh",
+  "biome_target": "coast",
+  "planet_biomes": [
+    "CoastalBeach",
+    "CoastalCliff"
+  ],
+  "visual_theme": "arden_oldtown_maritime",
+  "archetype": "secondary_coastal_smuggler_port",
+  "kind": "secondary_coastal_smuggler_port",
+  "town_kind": "Haven",
+  "size_tier": "SecondaryTown",
+  "tier": "secondary_town",
+  "faction": "Kites",
+  "wealth": 0.34,
+  "population_k": 2.1,
+  "lat_deg": -16.0,
+  "lon_deg": -168.0,
+  "unit_dir": [
+    -0.940256,
+    -0.199858,
+    -0.275637
+  ],
+  "flat_radius_m": 136.0,
+  "blend_radius_m": 72.0,
+  "footprint_span_m": 210.3,
+  "seed": 3303,
+  "in_orbit": false,
+  "map_color": [
+    0.24,
+    0.68,
+    0.72
+  ],
+  "built_from": "Tools/sites/arden_secondary_cities_builder.py",
+  "procedural_city_gen_engine": {
+    "framework": "Port Meridian V11 city_gen + street_vibe_dresser + city_diversity_interiors_kit + jakku_village_kit",
+    "tier_floor": "Tier-3 Verified Master Registry Only (ZERO /Game/Blocks/)",
+    "tier3_variant_multiplier": "Tools/sites/city_gen/tier3_variant_multiplier.py (4-axis: vertical stacking, rooftop crowns, facade attachments, 5-tier wealth/wear stratification @ 100% scale=1.00)"
+  },
+  "bounds": {
+    "x": [
+      -104.35,
+      105.96
+    ],
+    "y": [
+      -86.49,
+      114.1
+    ],
+    "z": [
+      -14.4,
+      31.02
+    ]
+  },
+  "clear_boxes": [
+    {
+      "min": [
+        66.0,
+        22.0,
+        -2.0
+      ],
+      "max": [
+        110.0,
+        66.0,
+        30.0
+      ]
+    },
+    {
+      "min": [
+        66.0,
+        -40.0,
+        -2.0
+      ],
+      "max": [
+        110.0,
+        4.0,
+        30.0
+      ]
+    },
+    {
+      "min": [
+        -77.14,
+        -65.19,
+        -6.4
+      ],
+      "max": [
+        -26.86,
+        -38.81,
+        1.6
+      ]
+    },
+    {
+      "min": [
+        -29.14,
+        -65.19,
+        -6.4
+      ],
+      "max": [
+        21.14,
+        -38.81,
+        1.6
+      ]
+    },
+    {
+      "min": [
+        18.86,
+        -65.19,
+        -6.4
+      ],
+      "max": [
+        69.14,
+        -38.81,
+        1.6
+      ]
+    },
+    {
+      "min": [
+        -51.0,
+        -64.93,
+        -2.6
+      ],
+      "max": [
+        -37.0,
+        -59.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        -51.0,
+        -76.93,
+        -2.6
+      ],
+      "max": [
+        -37.0,
+        -71.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        -11.0,
+        -64.93,
+        -2.6
+      ],
+      "max": [
+        3.0,
+        -59.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        -11.0,
+        -76.93,
+        -2.6
+      ],
+      "max": [
+        3.0,
+        -71.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        29.0,
+        -64.93,
+        -2.6
+      ],
+      "max": [
+        43.0,
+        -59.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        29.0,
+        -76.93,
+        -2.6
+      ],
+      "max": [
+        43.0,
+        -71.07,
+        5.4
+      ]
+    },
+    {
+      "min": [
+        -86.67,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        -68.67,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -70.0,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        -52.0,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -53.33,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        -35.33,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -36.67,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        -18.67,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -20.0,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        -2.0,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -3.33,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        14.67,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        13.33,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        31.33,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        30.0,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        48.0,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        46.67,
+        -46.38,
+        -2.0
+      ],
+      "max": [
+        64.67,
+        -33.62,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -87.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        -69.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -71.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        -53.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -55.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        -37.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -39.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        -21.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -23.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        -5.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -7.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        11.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        9.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        27.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        25.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        43.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        41.0,
+        -8.38,
+        -2.0
+      ],
+      "max": [
+        59.0,
+        4.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -87.4,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        -69.4,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -72.2,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        -54.2,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        -39.0,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -41.8,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        -23.8,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -26.6,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        -8.6,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -11.4,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        6.6,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        3.8,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        21.8,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        19.0,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        37.0,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        34.2,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        52.2,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        49.4,
+        33.62,
+        -2.0
+      ],
+      "max": [
+        67.4,
+        46.38,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        -36.93,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        -31.07,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        -24.93,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        -19.07,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        -12.93,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        -7.07,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        -0.93,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        4.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        11.07,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        16.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        23.07,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        28.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        35.07,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        40.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        47.07,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        52.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -57.0,
+        59.07,
+        -2.0
+      ],
+      "max": [
+        -43.0,
+        64.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        -38.17,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        -26.4,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        -22.74,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        -10.97,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        -7.31,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        4.46,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        8.12,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        19.88,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        23.54,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        35.31,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        38.97,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        50.74,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.0,
+        54.4,
+        -2.0
+      ],
+      "max": [
+        1.0,
+        66.17,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        -38.17,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        -26.4,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        -22.74,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        -10.97,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        -7.31,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        4.46,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        8.12,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        19.88,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        23.54,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        35.31,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        38.97,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        50.74,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        35.0,
+        54.4,
+        -2.0
+      ],
+      "max": [
+        53.0,
+        66.17,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        -31.71,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        -25.85,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        -21.26,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        -15.4,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        -10.82,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        -4.96,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        -0.37,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        5.49,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        10.07,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        15.93,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        20.51,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        26.37,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        30.96,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        36.82,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        41.4,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        47.26,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -91.0,
+        51.85,
+        -2.0
+      ],
+      "max": [
+        -77.0,
+        57.71,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -59.79,
+        -49.79,
+        -2.0
+      ],
+      "max": [
+        -40.21,
+        -30.21,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.79,
+        -49.79,
+        -2.0
+      ],
+      "max": [
+        1.79,
+        -30.21,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        34.21,
+        -49.79,
+        -2.0
+      ],
+      "max": [
+        53.79,
+        -30.21,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -59.79,
+        -11.79,
+        -2.0
+      ],
+      "max": [
+        -40.21,
+        7.79,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.79,
+        -11.79,
+        -2.0
+      ],
+      "max": [
+        1.79,
+        7.79,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        34.21,
+        -11.79,
+        -2.0
+      ],
+      "max": [
+        53.79,
+        7.79,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -17.79,
+        30.21,
+        -2.0
+      ],
+      "max": [
+        1.79,
+        49.79,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        34.21,
+        30.21,
+        -2.0
+      ],
+      "max": [
+        53.79,
+        49.79,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        40.41,
+        33.08,
+        -2.0
+      ],
+      "max": [
+        71.59,
+        46.92,
+        6.0
+      ]
+    },
+    {
+      "min": [
+        -41.67,
+        -73.84,
+        -2.0
+      ],
+      "max": [
+        -26.33,
+        -66.34,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -1.67,
+        -73.84,
+        -2.0
+      ],
+      "max": [
+        13.67,
+        -66.34,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        38.33,
+        -73.84,
+        -2.0
+      ],
+      "max": [
+        53.67,
+        -66.34,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -40.01,
+        8.3,
+        -2.0
+      ],
+      "max": [
+        -17.99,
+        29.04,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        -39.44,
+        -32.65,
+        -2.0
+      ],
+      "max": [
+        -18.91,
+        -10.93,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        5.91,
+        -31.52,
+        -2.0
+      ],
+      "max": [
+        26.38,
+        -10.57,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        4.06,
+        5.59,
+        -2.0
+      ],
+      "max": [
+        31.94,
+        30.01,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        -39.1,
+        49.41,
+        -2.0
+      ],
+      "max": [
+        -18.9,
+        69.11,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        4.97,
+        48.29,
+        -2.0
+      ],
+      "max": [
+        27.03,
+        70.04,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        -78.1,
+        -32.61,
+        -2.0
+      ],
+      "max": [
+        -57.9,
+        -10.93,
+        16.0
+      ]
+    },
+    {
+      "min": [
+        66.38,
+        -67.16,
+        -2.0
+      ],
+      "max": [
+        100.52,
+        -41.46,
+        12.28
+      ]
+    },
+    {
+      "min": [
+        69.48,
+        67.46,
+        -2.0
+      ],
+      "max": [
+        103.62,
+        93.16,
+        12.28
+      ]
+    },
+    {
+      "min": [
+        30.25,
+        70.26,
+        -2.0
+      ],
+      "max": [
+        61.75,
+        95.87,
+        22.35
+      ]
+    },
+    {
+      "min": [
+        -81.74,
+        50.18,
+        -2.0
+      ],
+      "max": [
+        -54.26,
+        73.82,
+        26.94
+      ]
+    },
+    {
+      "min": [
+        -42.74,
+        74.18,
+        -2.0
+      ],
+      "max": [
+        -15.26,
+        97.82,
+        26.94
+      ]
+    },
+    {
+      "min": [
+        -1.74,
+        74.18,
+        -2.0
+      ],
+      "max": [
+        25.74,
+        97.82,
+        26.94
+      ]
+    },
+    {
+      "min": [
+        49.91,
+        -62.43,
+        -2.0
+      ],
+      "max": [
+        66.95,
+        -45.45,
+        11.33
+      ]
+    },
+    {
+      "min": [
+        25.91,
+        -29.43,
+        -2.0
+      ],
+      "max": [
+        42.95,
+        -12.45,
+        11.33
+      ]
+    },
+    {
+      "min": [
+        25.05,
+        51.45,
+        -2.0
+      ],
+      "max": [
+        42.09,
+        68.43,
+        11.33
+      ]
+    },
+    {
+      "min": [
+        -72.95,
+        79.45,
+        -2.0
+      ],
+      "max": [
+        -55.91,
+        96.43,
+        11.33
+      ]
+    },
+    {
+      "min": [
+        -100.46,
+        65.08,
+        -2.0
+      ],
+      "max": [
+        -83.42,
+        82.06,
+        11.33
+      ]
+    },
+    {
+      "min": [
+        -23.42,
+        96.36,
+        -2.0
+      ],
+      "max": [
+        3.42,
+        107.64,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        42.58,
+        -39.64,
+        -2.0
+      ],
+      "max": [
+        69.42,
+        -28.36,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -77.92,
+        33.97,
+        -2.0
+      ],
+      "max": [
+        -58.02,
+        46.39,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        50.23,
+        53.76,
+        -2.0
+      ],
+      "max": [
+        70.13,
+        66.17,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        49.87,
+        -84.17,
+        -2.0
+      ],
+      "max": [
+        69.77,
+        -71.76,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -72.85,
+        5.4,
+        -2.0
+      ],
+      "max": [
+        -61.72,
+        15.48,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -74.28,
+        16.52,
+        -2.0
+      ],
+      "max": [
+        -63.15,
+        26.6,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -104.55,
+        -28.66,
+        -2.0
+      ],
+      "max": [
+        -94.28,
+        -19.44,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -104.55,
+        -12.56,
+        -2.0
+      ],
+      "max": [
+        -94.28,
+        -3.34,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -105.37,
+        8.9,
+        -2.0
+      ],
+      "max": [
+        -93.41,
+        18.88,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -105.37,
+        25.12,
+        -2.0
+      ],
+      "max": [
+        -93.41,
+        35.1,
+        8.0
+      ]
+    },
+    {
+      "min": [
+        -104.85,
+        47.4,
+        -2.0
+      ],
+      "max": [
+        -93.72,
+        57.48,
+        8.0
+      ]
+    }
+  ],
+  "blocks": [
+    "/Game/Art/Modular/refinery_v3/SM_rf3_cargo_pad_apron_36m.SM_rf3_cargo_pad_apron_36m",
+    "/Game/Art/Modular/urban_street_kit/SM_urb_harbor_promenade_quay_48m.SM_urb_harbor_promenade_quay_48m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_paved_road_straight_16m.SM_gw_paved_road_straight_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_deckway_16m.SM_gw_industrial_deckway_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_junction_16m.SM_gw_industrial_junction_16m",
+    "/Game/Art/Modular/cargo_hub_v1/SM_cg1_customs_inspection_arch_28m.SM_cg1_customs_inspection_arch_28m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_coastal_hydrofoil_commuter_boat_12m.SM_mkvm_coastal_hydrofoil_commuter_boat_12m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_blackmarket_smuggler_den_18m.SM_cdi3_interior_blackmarket_smuggler_den_18m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_worn_holo_menu_board_2m.SM_mku_worn_holo_menu_board_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_salvaged_generator_skid_3m.SM_mku_salvaged_generator_skid_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_noodle_bar_counter_4m.SM_mku_noodle_bar_counter_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_metal_milk_crate_stack_1m.SM_mku_metal_milk_crate_stack_1m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_city_cantina_bar_16m.SM_cdi_interior_city_cantina_bar_16m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_water_cistern_pod.SM_mkf_water_cistern_pod",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_grimy_vending_kiosk_2m.SM_mku_grimy_vending_kiosk_2m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_industrial_dive_diner_16m.SM_cdi_interior_industrial_dive_diner_16m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_exposed_breaker_bank_2m.SM_mku_exposed_breaker_bank_2m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_padded_booth_table_4m.SM_mkf_padded_booth_table_4m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w2/SM_cdi2_interior_starport_customs_lounge_24m.SM_cdi2_interior_starport_customs_lounge_24m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_civic_planter_bench_4m.SM_mkf_civic_planter_bench_4m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_lounge_sofa_curved.SM_mkl_lounge_sofa_curved",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_velvet_stanchion_barrier_3m.SM_mkhs_velvet_stanchion_barrier_3m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_potted_palm_planter.SM_mkl_potted_palm_planter",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_sculpted_planter_tree.SM_mkf_sculpted_planter_tree",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_tech_market_shop_16m.SM_cdi_interior_tech_market_shop_16m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_field_comms_uplink_case.SM_mkh_field_comms_uplink_case",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_holo_directory_kiosk.SM_mkl_holo_directory_kiosk",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_interior_walkin_apartment_block_18m.SM_cdi3_interior_walkin_apartment_block_18m",
+    "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_sculpted_olive_tree_planter_3m.SM_mkhs_sculpted_olive_tree_planter_3m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_cable_reel_and_hoses.SM_mkf_cable_reel_and_hoses",
+    "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+    "/Game/Art/Modular/city_diversity_interiors_kit/SM_cdi_interior_medbay_clinic_16m.SM_cdi_interior_medbay_clinic_16m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_vending_dispenser_unit.SM_mkl_vending_dispenser_unit",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_holo_bounty_jukebox.SM_mkf_holo_bounty_jukebox",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_aeroponic_foliage_cluster.SM_mkf_aeroponic_foliage_cluster",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_bio_specimen_cylinder.SM_mkl_bio_specimen_cylinder",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/starport_town_v2/SM_st2_cargo_customs_warehouse_28m.SM_st2_cargo_customs_warehouse_28m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_harbor_maritime_guildhouse_28m.SM_cdi3_harbor_maritime_guildhouse_28m",
+    "/Game/Art/Modular/city_diversity_interiors_kit_w3/SM_cdi3_underworld_noodle_alley_block_24m.SM_cdi3_underworld_noodle_alley_block_24m",
+    "/Game/Art/Modular/starport_town_v2/SM_st2_arcade_townhouse_narrow_12m.SM_st2_arcade_townhouse_narrow_12m",
+    "/Game/Art/Modular/urban_street_kit/SM_urb_shopfront_arcade_24m.SM_urb_shopfront_arcade_24m",
+    "/Game/Art/Modular/homestead_v3/SM_hs3_drop_hab_monolith_12m.SM_hs3_drop_hab_monolith_12m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_timber_lean_to_shack_6m.SM_jv_arden_timber_lean_to_shack_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_salvage_shelter_shack_6m.SM_jv_salvage_shelter_shack_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_tarp_homestead_tent_8m.SM_jv_arden_tarp_homestead_tent_8m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_harbor_nav_beacon_piling_5m.SM_mkvm_harbor_nav_beacon_piling_5m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_quay_mooring_bollard_ropes_2m.SM_mkvm_quay_mooring_bollard_ropes_2m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_dock_shore_power_pedestal_2m.SM_mkvm_dock_shore_power_pedestal_2m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_dockside_davit_cargo_hoist_4m.SM_mkvm_dockside_davit_cargo_hoist_4m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_harbor_hydro_market_stall_4m.SM_mkvm_harbor_hydro_market_stall_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_vertical_neon_blade_sign_3m.SM_mku_vertical_neon_blade_sign_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_corrugated_alley_awning_4m.SM_mku_corrugated_alley_awning_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_steam_vent_grate_2m.SM_mku_steam_vent_grate_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_flicker_noodle_sign_2m.SM_mku_flicker_noodle_sign_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_alley_steam_chimney_4m.SM_mku_alley_steam_chimney_4m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_public_comm_booth_pod_3m.SM_mkst_public_comm_booth_pod_3m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_wall_alley_sconce_pair_2m.SM_mkst_wall_alley_sconce_pair_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_dripping_condenser_unit_2m.SM_mku_dripping_condenser_unit_2m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_oil_drum_spill_cluster_2m.SM_mku_oil_drum_spill_cluster_2m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_crate_barrel_alcove_3m.SM_mkvm_alley_crate_barrel_alcove_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_alley_dumpster_compactor_3m.SM_mku_alley_dumpster_compactor_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_blackmarket_stall_canopy_4m.SM_mku_blackmarket_stall_canopy_4m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_folding_noodle_table_2m.SM_mkvm_alley_folding_noodle_table_2m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_street_food_synth_cart_3m.SM_mkst_street_food_synth_cart_3m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_overhead_cable_festoon_6m.SM_mku_overhead_cable_festoon_6m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_neighborhood_holo_map_kiosk_3m.SM_mkst_neighborhood_holo_map_kiosk_3m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_overhead_lantern_span_6m.SM_mkvm_alley_overhead_lantern_span_6m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_street_kiosk_counter_4m.SM_mkf_street_kiosk_counter_4m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_parcel_drop_locker_bank_4m.SM_mkst_parcel_drop_locker_bank_4m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_tall_civic_streetlamp_7m.SM_mkst_tall_civic_streetlamp_7m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_cafe_bistro_patio_set_3m.SM_mkst_cafe_bistro_patio_set_3m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_low_path_bollard_cluster_4m.SM_mkst_low_path_bollard_cluster_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_pole_lantern_and_pennant_6m.SM_jv_pole_lantern_and_pennant_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_water_drum_barrel_cluster_4m.SM_jv_water_drum_barrel_cluster_4m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_rooftop_access_bulkhead_4m.SM_mkst_rooftop_access_bulkhead_4m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_rooftop_sensor_mast_8m.SM_mkh_rooftop_sensor_mast_8m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_facade_cooling_fin_bank_4m.SM_mkh_facade_cooling_fin_bank_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_catenary_awning_4m.SM_mkf_catenary_awning_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_rusted_fire_escape_landing_4m.SM_mku_rusted_fire_escape_landing_4m",
+    "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_industrial_air_scrubber_3m.SM_mku_industrial_air_scrubber_3m",
+    "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_wall_hvac_condenser_stack_3m.SM_mkvm_wall_hvac_condenser_stack_3m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_container_stack_block_16m.SM_rf3_container_stack_block_16m",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_facade_maintenance_davit.SM_mkh_facade_maintenance_davit",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_neon_blade_sign_unit.SM_mkf_neon_blade_sign_unit",
+    "/Game/Art/Modular/MicroKit/SM_mk_holo_sign_housing.SM_mk_holo_sign_housing",
+    "/Game/Art/Modular/MicroKit/SM_mk_light_cove_4m.SM_mk_light_cove_4m",
+    "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_rooftop_solar_fin_array_6m.SM_mkst_rooftop_solar_fin_array_6m"
+  ],
+  "block_part_ids": [
+    "rf3_cargo_pad_apron_36m",
+    "urb_harbor_promenade_quay_48m",
+    "gw_frontier_boardwalk_12m",
+    "gw_paved_road_straight_16m",
+    "gw_industrial_deckway_16m",
+    "gw_industrial_junction_16m",
+    "cg1_customs_inspection_arch_28m",
+    "mkvm_coastal_hydrofoil_commuter_boat_12m",
+    "cdi3_interior_blackmarket_smuggler_den_18m",
+    "mku_worn_holo_menu_board_2m",
+    "mku_salvaged_generator_skid_3m",
+    "mku_noodle_bar_counter_4m",
+    "mku_metal_milk_crate_stack_1m",
+    "cdi_interior_city_cantina_bar_16m",
+    "mkf_water_cistern_pod",
+    "mku_grimy_vending_kiosk_2m",
+    "cdi_interior_industrial_dive_diner_16m",
+    "mku_exposed_breaker_bank_2m",
+    "mkf_padded_booth_table_4m",
+    "cdi2_interior_starport_customs_lounge_24m",
+    "mkf_civic_planter_bench_4m",
+    "mkl_lounge_sofa_curved",
+    "mkhs_velvet_stanchion_barrier_3m",
+    "mkl_potted_palm_planter",
+    "mkf_sculpted_planter_tree",
+    "cdi_interior_tech_market_shop_16m",
+    "mkh_field_comms_uplink_case",
+    "mkl_holo_directory_kiosk",
+    "cdi3_interior_walkin_apartment_block_18m",
+    "mkhs_sculpted_olive_tree_planter_3m",
+    "mkf_cable_reel_and_hoses",
+    "mktr_ticket_holo_kiosk_2m",
+    "cdi_interior_medbay_clinic_16m",
+    "mkl_vending_dispenser_unit",
+    "mkf_holo_bounty_jukebox",
+    "mkf_aeroponic_foliage_cluster",
+    "mkl_bio_specimen_cylinder",
+    "mkf_strapped_cargo_cluster",
+    "st2_cargo_customs_warehouse_28m",
+    "cdi3_harbor_maritime_guildhouse_28m",
+    "cdi3_underworld_noodle_alley_block_24m",
+    "st2_arcade_townhouse_narrow_12m",
+    "urb_shopfront_arcade_24m",
+    "hs3_drop_hab_monolith_12m",
+    "jv_arden_timber_lean_to_shack_6m",
+    "jv_salvage_shelter_shack_6m",
+    "jv_arden_tarp_homestead_tent_8m",
+    "mkvm_harbor_nav_beacon_piling_5m",
+    "mkvm_quay_mooring_bollard_ropes_2m",
+    "mkvm_dock_shore_power_pedestal_2m",
+    "mkvm_dockside_davit_cargo_hoist_4m",
+    "mkvm_harbor_hydro_market_stall_4m",
+    "mku_vertical_neon_blade_sign_3m",
+    "mku_corrugated_alley_awning_4m",
+    "mku_steam_vent_grate_2m",
+    "mku_flicker_noodle_sign_2m",
+    "mku_alley_steam_chimney_4m",
+    "mkst_public_comm_booth_pod_3m",
+    "mkst_wall_alley_sconce_pair_2m",
+    "mku_dripping_condenser_unit_2m",
+    "mku_oil_drum_spill_cluster_2m",
+    "mkvm_alley_crate_barrel_alcove_3m",
+    "mku_alley_dumpster_compactor_3m",
+    "mku_blackmarket_stall_canopy_4m",
+    "mkvm_alley_folding_noodle_table_2m",
+    "mkst_street_food_synth_cart_3m",
+    "mku_overhead_cable_festoon_6m",
+    "mkst_neighborhood_holo_map_kiosk_3m",
+    "mkvm_alley_overhead_lantern_span_6m",
+    "mkf_street_kiosk_counter_4m",
+    "mkst_parcel_drop_locker_bank_4m",
+    "mkst_tall_civic_streetlamp_7m",
+    "mkst_cafe_bistro_patio_set_3m",
+    "mkst_low_path_bollard_cluster_4m",
+    "jv_pole_lantern_and_pennant_6m",
+    "jv_water_drum_barrel_cluster_4m",
+    "mkst_rooftop_access_bulkhead_4m",
+    "mkh_rooftop_sensor_mast_8m",
+    "mkh_facade_cooling_fin_bank_4m",
+    "mkf_catenary_awning_4m",
+    "mku_rusted_fire_escape_landing_4m",
+    "mku_industrial_air_scrubber_3m",
+    "mkvm_wall_hvac_condenser_stack_3m",
+    "rf3_container_stack_block_16m",
+    "mkh_facade_maintenance_davit",
+    "mkf_neon_blade_sign_unit",
+    "mk_holo_sign_housing",
+    "mk_light_cove_4m",
+    "mkst_rooftop_solar_fin_array_6m"
+  ],
+  "palette_names": [
+    "arden_harbor_industrial",
+    "arden_shanty_working",
+    "arden_oldtown_maritime",
+    "arden_industrial_gritty",
+    "arden_urban_street",
+    "t3_working_ind_ochre_gunmetal",
+    "t3_gritty_underworld_noir_magenta",
+    "t3_gritty_underworld_noir_cyan",
+    "t3_working_ind_maritime_steel",
+    "t3_working_ind_weathered_timber_iron",
+    "t3_affluent_comm_cedar_slate",
+    "t3_destitute_frontier_dock_scrap"
+  ],
+  "palettes": {
+    "arden_harbor_industrial": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Standard",
+      "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Frontier",
+      "k_wall": {
+        "base_color": [
+          0.4,
+          0.43,
+          0.41
+        ],
+        "metallic": 0.42,
+        "roughness": 0.58
+      },
+      "k_accent": {
+        "base_color": [
+          0.76,
+          0.48,
+          0.16
+        ],
+        "metallic": 0.25,
+        "roughness": 0.44
+      }
+    },
+    "arden_shanty_working": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Frontier",
+      "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Frontier",
+      "k_wall": {
+        "base_color": [
+          0.44,
+          0.39,
+          0.33
+        ],
+        "metallic": 0.32,
+        "roughness": 0.8
+      },
+      "k_trim": {
+        "base_color": [
+          0.26,
+          0.24,
+          0.22
+        ],
+        "metallic": 0.58,
+        "roughness": 0.74
+      },
+      "k_accent": {
+        "base_color": [
+          0.84,
+          0.48,
+          0.16
+        ],
+        "metallic": 0.15,
+        "roughness": 0.62
+      }
+    },
+    "arden_oldtown_maritime": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Frontier",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Frontier",
+      "k_wall": {
+        "base_color": [
+          0.56,
+          0.51,
+          0.44
+        ],
+        "metallic": 0.08,
+        "roughness": 0.74
+      },
+      "k_trim": {
+        "base_color": [
+          0.42,
+          0.32,
+          0.22
+        ],
+        "metallic": 0.06,
+        "roughness": 0.78
+      },
+      "k_accent": {
+        "base_color": [
+          0.22,
+          0.58,
+          0.6
+        ],
+        "metallic": 0.32,
+        "roughness": 0.48
+      }
+    },
+    "arden_industrial_gritty": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Weathered",
+      "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Frontier",
+      "k_wall": {
+        "base_color": [
+          0.24,
+          0.25,
+          0.26
+        ],
+        "metallic": 0.62,
+        "roughness": 0.72
+      },
+      "k_trim": {
+        "base_color": [
+          0.46,
+          0.3,
+          0.18
+        ],
+        "metallic": 0.54,
+        "roughness": 0.78
+      },
+      "k_accent": {
+        "base_color": [
+          0.88,
+          0.44,
+          0.1
+        ],
+        "metallic": 0.2,
+        "roughness": 0.55
+      }
+    },
+    "arden_urban_street": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Pristine",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "k_wall": {
+        "base_color": [
+          0.64,
+          0.63,
+          0.59
+        ],
+        "metallic": 0.0,
+        "roughness": 0.6
+      },
+      "k_trim": {
+        "base_color": [
+          0.2,
+          0.24,
+          0.26
+        ],
+        "metallic": 0.1,
+        "roughness": 0.44
+      },
+      "k_accent": {
+        "base_color": [
+          0.8,
+          0.66,
+          0.38
+        ],
+        "metallic": 0.75,
+        "roughness": 0.32
+      }
+    },
+    "t3_working_ind_ochre_gunmetal": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Weathered",
+      "wear": "Moderate",
+      "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Frontier",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+      },
+      "k_wall": {
+        "base_color": [
+          0.46,
+          0.43,
+          0.38
+        ],
+        "metallic": 0.18,
+        "roughness": 0.68
+      },
+      "k_trim": {
+        "base_color": [
+          0.24,
+          0.26,
+          0.28
+        ],
+        "metallic": 0.7,
+        "roughness": 0.58
+      },
+      "k_accent": {
+        "base_color": [
+          0.86,
+          0.5,
+          0.14
+        ],
+        "metallic": 0.22,
+        "roughness": 0.52
+      }
+    },
+    "t3_gritty_underworld_noir_magenta": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Derelict",
+      "wear": "Heavy",
+      "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Derelict",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkMetal",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentRed",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Magenta",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+      },
+      "k_wall": {
+        "base_color": [
+          0.18,
+          0.19,
+          0.21
+        ],
+        "metallic": 0.54,
+        "roughness": 0.52
+      },
+      "k_trim": {
+        "base_color": [
+          0.28,
+          0.22,
+          0.2
+        ],
+        "metallic": 0.64,
+        "roughness": 0.66
+      },
+      "k_accent": {
+        "base_color": [
+          0.92,
+          0.22,
+          0.56
+        ],
+        "metallic": 0.18,
+        "roughness": 0.36
+      }
+    },
+    "t3_gritty_underworld_noir_cyan": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Derelict",
+      "wear": "Heavy",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Derelict",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_CyanHolo",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+      },
+      "k_wall": {
+        "base_color": [
+          0.2,
+          0.23,
+          0.25
+        ],
+        "metallic": 0.38,
+        "roughness": 0.58
+      },
+      "k_trim": {
+        "base_color": [
+          0.36,
+          0.24,
+          0.16
+        ],
+        "metallic": 0.58,
+        "roughness": 0.74
+      },
+      "k_accent": {
+        "base_color": [
+          0.14,
+          0.84,
+          0.88
+        ],
+        "metallic": 0.22,
+        "roughness": 0.34
+      }
+    },
+    "t3_working_ind_maritime_steel": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Standard",
+      "wear": "Moderate",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Frontier",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_AmberBeacon",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+      },
+      "k_wall": {
+        "base_color": [
+          0.36,
+          0.41,
+          0.43
+        ],
+        "metallic": 0.46,
+        "roughness": 0.64
+      },
+      "k_trim": {
+        "base_color": [
+          0.22,
+          0.25,
+          0.27
+        ],
+        "metallic": 0.66,
+        "roughness": 0.56
+      },
+      "k_accent": {
+        "base_color": [
+          0.88,
+          0.68,
+          0.16
+        ],
+        "metallic": 0.2,
+        "roughness": 0.5
+      }
+    },
+    "t3_working_ind_weathered_timber_iron": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Frontier",
+      "wear": "Moderate",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Frontier",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+        "decal": null
+      },
+      "k_wall": {
+        "base_color": [
+          0.54,
+          0.49,
+          0.42
+        ],
+        "metallic": 0.1,
+        "roughness": 0.72
+      },
+      "k_trim": {
+        "base_color": [
+          0.38,
+          0.28,
+          0.2
+        ],
+        "metallic": 0.08,
+        "roughness": 0.76
+      },
+      "k_accent": {
+        "base_color": [
+          0.64,
+          0.46,
+          0.24
+        ],
+        "metallic": 0.58,
+        "roughness": 0.46
+      }
+    },
+    "t3_affluent_comm_cedar_slate": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Pristine",
+      "wear": "Light",
+      "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_SciFiSignage"
+      },
+      "k_wall": {
+        "base_color": [
+          0.68,
+          0.66,
+          0.6
+        ],
+        "metallic": 0.06,
+        "roughness": 0.52
+      },
+      "k_trim": {
+        "base_color": [
+          0.46,
+          0.32,
+          0.2
+        ],
+        "metallic": 0.05,
+        "roughness": 0.56
+      },
+      "k_accent": {
+        "base_color": [
+          0.22,
+          0.64,
+          0.62
+        ],
+        "metallic": 0.36,
+        "roughness": 0.36
+      }
+    },
+    "t3_destitute_frontier_dock_scrap": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Derelict",
+      "wear": "Severe",
+      "material_override": "/Game/Materials/PBR/Instances/MI_ShantyMetal_Temperate_Derelict",
+      "pbr_slots": {
+        "wall": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "trim": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+        "accent": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+        "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+      },
+      "k_wall": {
+        "base_color": [
+          0.42,
+          0.34,
+          0.28
+        ],
+        "metallic": 0.36,
+        "roughness": 0.86
+      },
+      "k_trim": {
+        "base_color": [
+          0.32,
+          0.26,
+          0.22
+        ],
+        "metallic": 0.22,
+        "roughness": 0.84
+      },
+      "k_accent": {
+        "base_color": [
+          0.62,
+          0.52,
+          0.38
+        ],
+        "metallic": 0.04,
+        "roughness": 0.88
+      }
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      88.0,
+      44.0,
+      0.0,
+      180.0
+    ],
+    [
+      0,
+      1,
+      88.0,
+      -18.0,
+      0.0,
+      180.0
+    ],
+    [
+      1,
+      2,
+      -52.0,
+      -52.0,
+      -4.4,
+      0.0
+    ],
+    [
+      1,
+      2,
+      -4.0,
+      -52.0,
+      -4.4,
+      0.0
+    ],
+    [
+      1,
+      2,
+      44.0,
+      -52.0,
+      -4.4,
+      0.0
+    ],
+    [
+      2,
+      2,
+      -44.0,
+      -62.0,
+      -0.6,
+      270.0
+    ],
+    [
+      2,
+      2,
+      -44.0,
+      -74.0,
+      -0.6,
+      270.0
+    ],
+    [
+      2,
+      2,
+      -4.0,
+      -62.0,
+      -0.6,
+      270.0
+    ],
+    [
+      2,
+      2,
+      -4.0,
+      -74.0,
+      -0.6,
+      270.0
+    ],
+    [
+      2,
+      2,
+      36.0,
+      -62.0,
+      -0.6,
+      270.0
+    ],
+    [
+      2,
+      2,
+      36.0,
+      -74.0,
+      -0.6,
+      270.0
+    ],
+    [
+      3,
+      2,
+      -77.67,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -61.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -44.33,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -27.67,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -11.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      5.67,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      22.33,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      39.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      55.67,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -78.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -62.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -46.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -30.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -14.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      2.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      18.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      34.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      50.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -78.4,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -63.2,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -48.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -32.8,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -17.6,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      -2.4,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      12.8,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      28.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      43.2,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      3,
+      2,
+      58.4,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      -34.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      -22.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      -10.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      2.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      14.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      26.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      38.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      50.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -50.0,
+      62.0,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      -32.29,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      -16.86,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      -1.43,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      14.0,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      29.43,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      44.86,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      2,
+      -8.0,
+      60.29,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      -32.29,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      -16.86,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      -1.43,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      14.0,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      29.43,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      44.86,
+      0.0,
+      90.0
+    ],
+    [
+      4,
+      0,
+      44.0,
+      60.29,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      -28.78,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      -18.33,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      -7.89,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      2.56,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      13.0,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      23.44,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      33.89,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      44.33,
+      0.0,
+      90.0
+    ],
+    [
+      2,
+      1,
+      -84.0,
+      54.78,
+      0.0,
+      90.0
+    ],
+    [
+      5,
+      2,
+      -50.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      -8.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      44.0,
+      -40.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      -50.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      -8.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      44.0,
+      -2.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      -8.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      5,
+      2,
+      44.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    [
+      6,
+      5,
+      56.0,
+      40.0,
+      0.0,
+      90.0
+    ],
+    [
+      7,
+      2,
+      -34.0,
+      -70.0,
+      0.0,
+      90.0
+    ],
+    [
+      7,
+      2,
+      6.0,
+      -70.0,
+      0.0,
+      90.0
+    ],
+    [
+      7,
+      2,
+      46.0,
+      -70.0,
+      0.0,
+      90.0
+    ],
+    [
+      8,
+      6,
+      -29.0,
+      19.0,
+      0.0,
+      0.0
+    ],
+    [
+      9,
+      1,
+      -34.97,
+      15.73,
+      3.8,
+      18.6
+    ],
+    [
+      10,
+      1,
+      -35.69,
+      20.08,
+      0.0,
+      83.7
+    ],
+    [
+      11,
+      1,
+      -22.87,
+      15.51,
+      3.8,
+      336.9
+    ],
+    [
+      12,
+      1,
+      -22.38,
+      20.06,
+      0.0,
+      278.9
+    ],
+    [
+      10,
+      1,
+      -35.33,
+      14.11,
+      0.0,
+      22.1
+    ],
+    [
+      10,
+      1,
+      -22.68,
+      14.15,
+      0.0,
+      322.2
+    ],
+    [
+      9,
+      1,
+      -23.19,
+      10.21,
+      0.0,
+      349.2
+    ],
+    [
+      13,
+      7,
+      -29.0,
+      -21.0,
+      0.0,
+      0.0
+    ],
+    [
+      9,
+      2,
+      -34.77,
+      -26.16,
+      0.0,
+      37.7
+    ],
+    [
+      14,
+      2,
+      -23.41,
+      -26.19,
+      0.0,
+      331.8
+    ],
+    [
+      10,
+      2,
+      -23.6,
+      -25.85,
+      4.0,
+      343.4
+    ],
+    [
+      15,
+      2,
+      -24.38,
+      -30.1,
+      0.0,
+      357.3
+    ],
+    [
+      16,
+      8,
+      16.0,
+      -21.0,
+      0.0,
+      180.0
+    ],
+    [
+      10,
+      1,
+      10.38,
+      -16.51,
+      0.0,
+      165.1
+    ],
+    [
+      17,
+      1,
+      10.33,
+      -25.73,
+      0.0,
+      346.1
+    ],
+    [
+      15,
+      1,
+      21.7,
+      -16.5,
+      0.0,
+      216.5
+    ],
+    [
+      18,
+      1,
+      21.89,
+      -21.72,
+      0.0,
+      265.0
+    ],
+    [
+      12,
+      1,
+      11.21,
+      -29.11,
+      0.0,
+      351.7
+    ],
+    [
+      19,
+      7,
+      18.0,
+      19.0,
+      0.0,
+      0.0
+    ],
+    [
+      20,
+      0,
+      8.72,
+      19.51,
+      0.0,
+      80.9
+    ],
+    [
+      9,
+      0,
+      23.41,
+      24.98,
+      0.0,
+      186.2
+    ],
+    [
+      21,
+      0,
+      10.5,
+      14.7,
+      4.4,
+      24.1
+    ],
+    [
+      22,
+      0,
+      9.11,
+      25.03,
+      0.0,
+      159.7
+    ],
+    [
+      9,
+      0,
+      9.22,
+      12.74,
+      0.0,
+      19.0
+    ],
+    [
+      23,
+      0,
+      26.85,
+      12.67,
+      0.0,
+      331.1
+    ],
+    [
+      24,
+      0,
+      26.08,
+      8.58,
+      0.0,
+      357.7
+    ],
+    [
+      25,
+      6,
+      -29.0,
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      17,
+      1,
+      -23.2,
+      55.57,
+      0.0,
+      339.8
+    ],
+    [
+      26,
+      1,
+      -23.13,
+      60.73,
+      0.0,
+      263.5
+    ],
+    [
+      15,
+      1,
+      -34.69,
+      60.56,
+      0.0,
+      93.8
+    ],
+    [
+      27,
+      1,
+      -23.44,
+      64.26,
+      0.0,
+      169.6
+    ],
+    [
+      12,
+      1,
+      -23.47,
+      51.6,
+      0.0,
+      356.6
+    ],
+    [
+      28,
+      7,
+      16.0,
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      23,
+      2,
+      9.66,
+      55.07,
+      0.0,
+      35.8
+    ],
+    [
+      29,
+      2,
+      22.42,
+      55.21,
+      0.0,
+      329.0
+    ],
+    [
+      24,
+      2,
+      8.77,
+      56.87,
+      4.2,
+      41.5
+    ],
+    [
+      30,
+      2,
+      23.29,
+      56.67,
+      4.2,
+      315.1
+    ],
+    [
+      30,
+      2,
+      22.51,
+      61.52,
+      0.0,
+      259.4
+    ],
+    [
+      29,
+      2,
+      9.47,
+      61.37,
+      0.0,
+      86.8
+    ],
+    [
+      31,
+      2,
+      9.71,
+      50.48,
+      0.0,
+      0.8
+    ],
+    [
+      32,
+      6,
+      -68.0,
+      -21.0,
+      0.0,
+      0.0
+    ],
+    [
+      33,
+      2,
+      -73.86,
+      -15.53,
+      0.0,
+      190.4
+    ],
+    [
+      34,
+      2,
+      -74.14,
+      -21.41,
+      0.0,
+      96.5
+    ],
+    [
+      35,
+      2,
+      -73.93,
+      -26.15,
+      0.0,
+      11.1
+    ],
+    [
+      33,
+      2,
+      -61.91,
+      -21.37,
+      0.0,
+      279.1
+    ],
+    [
+      24,
+      2,
+      -62.17,
+      -15.53,
+      0.0,
+      175.0
+    ],
+    [
+      36,
+      2,
+      -62.28,
+      -26.13,
+      0.0,
+      353.9
+    ],
+    [
+      37,
+      2,
+      -62.57,
+      -30.2,
+      0.0,
+      3.5
+    ],
+    [
+      38,
+      9,
+      84.0,
+      -56.0,
+      0.0,
+      180.0
+    ],
+    [
+      38,
+      10,
+      86.0,
+      82.0,
+      0.0,
+      0.0
+    ],
+    [
+      39,
+      8,
+      46.0,
+      84.0,
+      0.0,
+      0.0
+    ],
+    [
+      40,
+      1,
+      -68.0,
+      62.0,
+      0.0,
+      0.0
+    ],
+    [
+      40,
+      1,
+      -29.0,
+      86.0,
+      0.0,
+      0.0
+    ],
+    [
+      40,
+      2,
+      12.0,
+      86.0,
+      0.0,
+      0.0
+    ],
+    [
+      41,
+      8,
+      58.0,
+      -54.0,
+      0.0,
+      180.0
+    ],
+    [
+      41,
+      9,
+      34.0,
+      -21.0,
+      0.0,
+      180.0
+    ],
+    [
+      41,
+      5,
+      34.0,
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      41,
+      6,
+      -64.0,
+      88.0,
+      0.0,
+      0.0
+    ],
+    [
+      41,
+      6,
+      -92.0,
+      74.0,
+      0.0,
+      90.0
+    ],
+    [
+      42,
+      6,
+      -10.0,
+      102.0,
+      0.0,
+      0.0
+    ],
+    [
+      42,
+      8,
+      56.0,
+      -34.0,
+      0.0,
+      90.0
+    ],
+    [
+      43,
+      11,
+      -68.0,
+      38.0,
+      0.0,
+      90.0
+    ],
+    [
+      43,
+      9,
+      58.0,
+      60.0,
+      0.0,
+      0.0
+    ],
+    [
+      43,
+      8,
+      62.0,
+      -78.0,
+      0.0,
+      180.0
+    ],
+    [
+      44,
+      1,
+      -68.0,
+      10.0,
+      0.0,
+      90.0
+    ],
+    [
+      44,
+      1,
+      -68.0,
+      22.0,
+      0.0,
+      270.0
+    ],
+    [
+      45,
+      11,
+      -100.0,
+      -24.0,
+      0.0,
+      85.0
+    ],
+    [
+      45,
+      11,
+      -100.0,
+      -8.0,
+      0.0,
+      95.0
+    ],
+    [
+      46,
+      1,
+      -100.0,
+      14.0,
+      0.0,
+      80.0
+    ],
+    [
+      46,
+      1,
+      -100.0,
+      30.0,
+      0.0,
+      100.0
+    ],
+    [
+      44,
+      1,
+      -100.0,
+      52.0,
+      0.0,
+      90.0
+    ],
+    [
+      47,
+      2,
+      -47.0,
+      -78.0,
+      -0.6,
+      0.0
+    ],
+    [
+      48,
+      2,
+      -40.8,
+      -64.0,
+      -0.6,
+      0.0
+    ],
+    [
+      49,
+      0,
+      -47.2,
+      -62.0,
+      -0.6,
+      90.0
+    ],
+    [
+      50,
+      0,
+      -40.4,
+      -54.0,
+      -0.2,
+      0.0
+    ],
+    [
+      47,
+      2,
+      -7.0,
+      -78.0,
+      -0.6,
+      0.0
+    ],
+    [
+      48,
+      2,
+      -0.8,
+      -64.0,
+      -0.6,
+      0.0
+    ],
+    [
+      49,
+      0,
+      -7.2,
+      -62.0,
+      -0.6,
+      90.0
+    ],
+    [
+      50,
+      0,
+      -0.4,
+      -54.0,
+      -0.2,
+      0.0
+    ],
+    [
+      47,
+      2,
+      33.0,
+      -78.0,
+      -0.6,
+      0.0
+    ],
+    [
+      48,
+      2,
+      39.2,
+      -64.0,
+      -0.6,
+      0.0
+    ],
+    [
+      49,
+      0,
+      32.8,
+      -62.0,
+      -0.6,
+      90.0
+    ],
+    [
+      50,
+      0,
+      39.6,
+      -54.0,
+      -0.2,
+      0.0
+    ],
+    [
+      51,
+      2,
+      -26.0,
+      -48.0,
+      0.0,
+      180.0
+    ],
+    [
+      51,
+      2,
+      14.0,
+      -48.0,
+      0.0,
+      180.0
+    ],
+    [
+      51,
+      2,
+      24.0,
+      -48.0,
+      0.0,
+      180.0
+    ],
+    [
+      52,
+      3,
+      -11.2,
+      -36.5,
+      2.53,
+      0.0
+    ],
+    [
+      53,
+      1,
+      -10.65,
+      -30.0,
+      0.18,
+      270.0
+    ],
+    [
+      54,
+      1,
+      -5.35,
+      -30.0,
+      0.18,
+      90.0
+    ],
+    [
+      55,
+      1,
+      -4.8,
+      -30.0,
+      2.68,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -10.65,
+      -23.5,
+      0.18,
+      270.0
+    ],
+    [
+      57,
+      1,
+      -5.35,
+      -23.5,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -11.2,
+      -23.5,
+      2.98,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -10.65,
+      -17.0,
+      0.18,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -5.35,
+      -17.0,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -4.8,
+      -17.0,
+      2.83,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -10.65,
+      -10.5,
+      0.18,
+      270.0
+    ],
+    [
+      11,
+      1,
+      -5.35,
+      -10.5,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -11.2,
+      -10.5,
+      4.28,
+      0.0
+    ],
+    [
+      54,
+      1,
+      -46.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      15,
+      1,
+      -46.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      -46.5,
+      -5.2,
+      2.68,
+      90.0
+    ],
+    [
+      57,
+      1,
+      -40.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      61,
+      1,
+      -40.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -40.0,
+      1.2,
+      2.98,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -33.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      62,
+      1,
+      -33.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      -33.5,
+      -5.2,
+      2.83,
+      90.0
+    ],
+    [
+      11,
+      1,
+      -27.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      63,
+      1,
+      -27.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -27.0,
+      1.2,
+      4.28,
+      270.0
+    ],
+    [
+      53,
+      1,
+      -20.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      54,
+      1,
+      -20.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -20.5,
+      -5.2,
+      2.53,
+      90.0
+    ],
+    [
+      56,
+      1,
+      -14.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      57,
+      1,
+      -14.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      -14.0,
+      1.2,
+      2.68,
+      270.0
+    ],
+    [
+      61,
+      1,
+      -46.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -46.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -46.5,
+      43.2,
+      2.98,
+      270.0
+    ],
+    [
+      62,
+      1,
+      -40.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      64,
+      1,
+      -40.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      -40.0,
+      36.8,
+      2.83,
+      90.0
+    ],
+    [
+      63,
+      1,
+      -33.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      65,
+      1,
+      -33.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -33.5,
+      43.2,
+      4.28,
+      270.0
+    ],
+    [
+      54,
+      1,
+      -27.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      15,
+      1,
+      -27.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -27.0,
+      36.8,
+      2.53,
+      90.0
+    ],
+    [
+      57,
+      1,
+      -20.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      61,
+      1,
+      -20.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      -20.5,
+      43.2,
+      2.68,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -14.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      62,
+      1,
+      -14.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -14.0,
+      36.8,
+      2.98,
+      90.0
+    ],
+    [
+      64,
+      1,
+      -52.65,
+      43.5,
+      0.18,
+      270.0
+    ],
+    [
+      65,
+      1,
+      -52.65,
+      50.0,
+      0.18,
+      270.0
+    ],
+    [
+      56,
+      1,
+      -47.35,
+      50.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -53.2,
+      50.0,
+      4.28,
+      0.0
+    ],
+    [
+      15,
+      1,
+      -52.65,
+      56.5,
+      0.18,
+      270.0
+    ],
+    [
+      12,
+      1,
+      -47.35,
+      56.5,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -46.8,
+      56.5,
+      2.53,
+      180.0
+    ],
+    [
+      61,
+      1,
+      -52.65,
+      63.0,
+      0.18,
+      270.0
+    ],
+    [
+      60,
+      1,
+      -47.35,
+      63.0,
+      0.18,
+      90.0
+    ],
+    [
+      55,
+      1,
+      -53.2,
+      63.0,
+      2.68,
+      0.0
+    ],
+    [
+      56,
+      1,
+      -10.65,
+      1.5,
+      0.18,
+      270.0
+    ],
+    [
+      57,
+      1,
+      -5.35,
+      1.5,
+      0.18,
+      90.0
+    ],
+    [
+      12,
+      1,
+      -10.65,
+      8.0,
+      0.18,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -5.35,
+      8.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -4.8,
+      8.0,
+      2.53,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -10.65,
+      14.5,
+      0.18,
+      270.0
+    ],
+    [
+      11,
+      1,
+      -5.35,
+      14.5,
+      0.18,
+      90.0
+    ],
+    [
+      55,
+      1,
+      -11.2,
+      14.5,
+      2.68,
+      0.0
+    ],
+    [
+      64,
+      1,
+      -10.65,
+      21.0,
+      0.18,
+      270.0
+    ],
+    [
+      53,
+      1,
+      -5.35,
+      21.0,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -4.8,
+      21.0,
+      2.98,
+      180.0
+    ],
+    [
+      65,
+      1,
+      -10.65,
+      27.5,
+      0.18,
+      270.0
+    ],
+    [
+      56,
+      1,
+      -5.35,
+      27.5,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -11.2,
+      27.5,
+      2.83,
+      0.0
+    ],
+    [
+      15,
+      1,
+      -10.65,
+      34.0,
+      0.18,
+      270.0
+    ],
+    [
+      12,
+      1,
+      -5.35,
+      34.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -4.8,
+      34.0,
+      4.28,
+      180.0
+    ],
+    [
+      66,
+      1,
+      -8.0,
+      34.0,
+      0.0,
+      180.0
+    ],
+    [
+      62,
+      1,
+      -4.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -4.5,
+      -5.2,
+      2.53,
+      90.0
+    ],
+    [
+      11,
+      1,
+      2.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      63,
+      1,
+      2.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      2.0,
+      1.2,
+      2.68,
+      270.0
+    ],
+    [
+      53,
+      1,
+      8.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      54,
+      1,
+      8.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      8.5,
+      -5.2,
+      2.98,
+      90.0
+    ],
+    [
+      56,
+      1,
+      15.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      57,
+      1,
+      15.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      15.0,
+      1.2,
+      2.83,
+      270.0
+    ],
+    [
+      12,
+      1,
+      21.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      9,
+      1,
+      21.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      21.5,
+      -5.2,
+      4.28,
+      90.0
+    ],
+    [
+      60,
+      1,
+      28.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      11,
+      1,
+      28.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      28.0,
+      1.2,
+      2.53,
+      270.0
+    ],
+    [
+      64,
+      1,
+      34.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      53,
+      1,
+      34.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      34.5,
+      -5.2,
+      2.68,
+      90.0
+    ],
+    [
+      56,
+      1,
+      41.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      41.0,
+      1.2,
+      2.98,
+      270.0
+    ],
+    [
+      55,
+      1,
+      -53.2,
+      -36.5,
+      2.68,
+      0.0
+    ],
+    [
+      54,
+      1,
+      -52.65,
+      -30.0,
+      0.18,
+      270.0
+    ],
+    [
+      15,
+      1,
+      -47.35,
+      -30.0,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -46.8,
+      -30.0,
+      2.98,
+      180.0
+    ],
+    [
+      57,
+      1,
+      -52.65,
+      -23.5,
+      0.18,
+      270.0
+    ],
+    [
+      61,
+      1,
+      -47.35,
+      -23.5,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -53.2,
+      -23.5,
+      2.83,
+      0.0
+    ],
+    [
+      9,
+      1,
+      -52.65,
+      -17.0,
+      0.18,
+      270.0
+    ],
+    [
+      62,
+      1,
+      -47.35,
+      -17.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -46.8,
+      -17.0,
+      4.28,
+      180.0
+    ],
+    [
+      66,
+      1,
+      -50.0,
+      -17.0,
+      0.0,
+      180.0
+    ],
+    [
+      11,
+      1,
+      -52.65,
+      -10.5,
+      0.18,
+      270.0
+    ],
+    [
+      63,
+      1,
+      -47.35,
+      -10.5,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -53.2,
+      -10.5,
+      2.53,
+      0.0
+    ],
+    [
+      15,
+      1,
+      -4.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      12,
+      1,
+      -4.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      61,
+      1,
+      2.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      60,
+      1,
+      2.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      2.0,
+      43.2,
+      2.83,
+      270.0
+    ],
+    [
+      62,
+      1,
+      8.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      64,
+      1,
+      8.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      8.5,
+      36.8,
+      4.28,
+      90.0
+    ],
+    [
+      63,
+      1,
+      15.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      65,
+      1,
+      15.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      15.0,
+      43.2,
+      2.53,
+      270.0
+    ],
+    [
+      54,
+      1,
+      21.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      15,
+      1,
+      21.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      21.5,
+      36.8,
+      2.68,
+      90.0
+    ],
+    [
+      57,
+      1,
+      28.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      61,
+      1,
+      28.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      28.0,
+      43.2,
+      2.98,
+      270.0
+    ],
+    [
+      20,
+      4,
+      34.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      57,
+      4,
+      41.0,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      67,
+      4,
+      41.0,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      68,
+      4,
+      41.0,
+      40.0,
+      3.63,
+      90.0
+    ],
+    [
+      67,
+      4,
+      -80.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      69,
+      4,
+      -80.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      64,
+      1,
+      -74.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      53,
+      1,
+      -74.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -74.0,
+      -5.2,
+      4.28,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -74.0,
+      -2.0,
+      0.0,
+      90.0
+    ],
+    [
+      65,
+      1,
+      -67.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -67.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -67.5,
+      1.2,
+      2.53,
+      270.0
+    ],
+    [
+      15,
+      1,
+      -61.0,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      12,
+      1,
+      -61.0,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      -61.0,
+      -5.2,
+      2.68,
+      90.0
+    ],
+    [
+      61,
+      1,
+      -54.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -54.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -54.5,
+      1.2,
+      2.98,
+      270.0
+    ],
+    [
+      53,
+      1,
+      -10.65,
+      43.5,
+      0.18,
+      270.0
+    ],
+    [
+      52,
+      1,
+      -4.8,
+      43.5,
+      4.28,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -10.65,
+      50.0,
+      0.18,
+      270.0
+    ],
+    [
+      57,
+      1,
+      -5.35,
+      50.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -11.2,
+      50.0,
+      2.53,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -10.65,
+      56.5,
+      0.18,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -5.35,
+      56.5,
+      0.18,
+      90.0
+    ],
+    [
+      55,
+      1,
+      -4.8,
+      56.5,
+      2.68,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -10.65,
+      63.0,
+      0.18,
+      270.0
+    ],
+    [
+      11,
+      1,
+      -5.35,
+      63.0,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -11.2,
+      63.0,
+      2.98,
+      0.0
+    ],
+    [
+      9,
+      1,
+      -52.65,
+      8.0,
+      0.18,
+      270.0
+    ],
+    [
+      62,
+      1,
+      -47.35,
+      8.0,
+      0.18,
+      90.0
+    ],
+    [
+      55,
+      1,
+      -46.8,
+      8.0,
+      2.68,
+      180.0
+    ],
+    [
+      11,
+      1,
+      -52.65,
+      14.5,
+      0.18,
+      270.0
+    ],
+    [
+      63,
+      1,
+      -47.35,
+      14.5,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -53.2,
+      14.5,
+      2.98,
+      0.0
+    ],
+    [
+      53,
+      1,
+      -52.65,
+      21.0,
+      0.18,
+      270.0
+    ],
+    [
+      54,
+      1,
+      -47.35,
+      21.0,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -46.8,
+      21.0,
+      2.83,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -52.65,
+      27.5,
+      0.18,
+      270.0
+    ],
+    [
+      57,
+      1,
+      -47.35,
+      27.5,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -53.2,
+      27.5,
+      4.28,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -52.65,
+      34.0,
+      0.18,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -47.35,
+      34.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -46.8,
+      34.0,
+      2.53,
+      180.0
+    ],
+    [
+      70,
+      4,
+      -80.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -74.0,
+      43.2,
+      2.98,
+      270.0
+    ],
+    [
+      59,
+      1,
+      -67.5,
+      36.8,
+      2.83,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -61.0,
+      43.2,
+      4.28,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -54.5,
+      42.65,
+      0.18,
+      180.0
+    ],
+    [
+      62,
+      1,
+      -54.5,
+      37.35,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -54.5,
+      36.8,
+      2.53,
+      90.0
+    ],
+    [
+      65,
+      1,
+      47.5,
+      0.65,
+      0.18,
+      180.0
+    ],
+    [
+      56,
+      1,
+      47.5,
+      -4.65,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      47.5,
+      1.2,
+      2.98,
+      270.0
+    ],
+    [
+      71,
+      4,
+      -87.85,
+      1.5,
+      0.18,
+      270.0
+    ],
+    [
+      72,
+      4,
+      -87.85,
+      10.0,
+      0.18,
+      270.0
+    ],
+    [
+      70,
+      4,
+      -80.15,
+      10.0,
+      0.18,
+      90.0
+    ],
+    [
+      68,
+      4,
+      -84.0,
+      10.0,
+      3.63,
+      180.0
+    ],
+    [
+      67,
+      4,
+      -87.85,
+      18.5,
+      0.18,
+      270.0
+    ],
+    [
+      69,
+      4,
+      -80.15,
+      18.5,
+      0.18,
+      90.0
+    ],
+    [
+      71,
+      4,
+      -87.85,
+      27.0,
+      0.18,
+      270.0
+    ],
+    [
+      65,
+      4,
+      -80.15,
+      27.0,
+      0.18,
+      90.0
+    ],
+    [
+      68,
+      4,
+      -84.0,
+      27.0,
+      3.63,
+      180.0
+    ],
+    [
+      72,
+      4,
+      -87.85,
+      35.5,
+      0.18,
+      270.0
+    ],
+    [
+      60,
+      1,
+      16.27,
+      33.94,
+      0.18,
+      157.12
+    ],
+    [
+      55,
+      1,
+      13.06,
+      26.34,
+      2.68,
+      67.12
+    ],
+    [
+      64,
+      1,
+      10.28,
+      36.46,
+      0.18,
+      157.12
+    ],
+    [
+      63,
+      1,
+      1.3,
+      31.9,
+      0.18,
+      337.12
+    ],
+    [
+      59,
+      1,
+      1.09,
+      31.39,
+      2.83,
+      67.12
+    ],
+    [
+      64,
+      1,
+      -40.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      53,
+      1,
+      -40.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -40.5,
+      -44.4,
+      2.98,
+      90.0
+    ],
+    [
+      65,
+      1,
+      -34.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -34.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      -34.0,
+      -35.6,
+      2.83,
+      270.0
+    ],
+    [
+      15,
+      1,
+      -27.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      12,
+      1,
+      -27.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -27.5,
+      -44.4,
+      4.28,
+      90.0
+    ],
+    [
+      61,
+      1,
+      -21.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -21.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -21.0,
+      -35.6,
+      2.53,
+      270.0
+    ],
+    [
+      62,
+      3,
+      -14.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      64,
+      3,
+      -14.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      3,
+      -14.5,
+      -44.4,
+      2.68,
+      90.0
+    ],
+    [
+      56,
+      1,
+      -31.11,
+      -35.21,
+      0.18,
+      36.65
+    ],
+    [
+      9,
+      1,
+      -40.92,
+      -32.91,
+      0.18,
+      216.65
+    ],
+    [
+      52,
+      1,
+      -41.25,
+      -32.47,
+      4.28,
+      306.65
+    ],
+    [
+      9,
+      1,
+      16.27,
+      4.06,
+      0.18,
+      22.88
+    ],
+    [
+      52,
+      1,
+      13.06,
+      11.66,
+      4.28,
+      292.88
+    ],
+    [
+      52,
+      1,
+      10.5,
+      1.03,
+      2.53,
+      112.88
+    ],
+    [
+      54,
+      1,
+      1.3,
+      6.1,
+      0.18,
+      202.88
+    ],
+    [
+      55,
+      1,
+      1.09,
+      6.61,
+      2.68,
+      292.88
+    ],
+    [
+      68,
+      1,
+      -3.19,
+      0.03,
+      3.43,
+      292.88
+    ],
+    [
+      52,
+      1,
+      -24.0,
+      33.65,
+      2.53,
+      306.46
+    ],
+    [
+      15,
+      1,
+      -13.87,
+      30.88,
+      0.18,
+      36.46
+    ],
+    [
+      55,
+      1,
+      -13.54,
+      30.43,
+      2.68,
+      126.46
+    ],
+    [
+      58,
+      1,
+      -13.54,
+      41.37,
+      2.98,
+      306.46
+    ],
+    [
+      60,
+      3,
+      -0.15,
+      -43.5,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      3,
+      0.4,
+      -43.5,
+      2.98,
+      180.0
+    ],
+    [
+      64,
+      3,
+      -0.15,
+      -50.0,
+      0.18,
+      90.0
+    ],
+    [
+      53,
+      3,
+      -7.85,
+      -50.0,
+      0.18,
+      270.0
+    ],
+    [
+      59,
+      3,
+      -8.4,
+      -50.0,
+      2.83,
+      0.0
+    ],
+    [
+      54,
+      3,
+      47.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      3,
+      47.5,
+      -44.4,
+      2.83,
+      90.0
+    ],
+    [
+      52,
+      3,
+      54.0,
+      -35.6,
+      4.28,
+      270.0
+    ],
+    [
+      66,
+      3,
+      54.0,
+      -40.0,
+      0.0,
+      90.0
+    ],
+    [
+      57,
+      3,
+      -0.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      52,
+      3,
+      -0.5,
+      -35.6,
+      4.28,
+      270.0
+    ],
+    [
+      9,
+      3,
+      6.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      62,
+      3,
+      6.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      3,
+      6.0,
+      -44.4,
+      2.53,
+      90.0
+    ],
+    [
+      11,
+      3,
+      12.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      63,
+      3,
+      12.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      3,
+      12.5,
+      -35.6,
+      2.68,
+      270.0
+    ],
+    [
+      53,
+      3,
+      19.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      54,
+      3,
+      19.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      58,
+      3,
+      19.0,
+      -44.4,
+      2.98,
+      90.0
+    ],
+    [
+      56,
+      3,
+      25.5,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      57,
+      3,
+      25.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      3,
+      25.5,
+      -35.6,
+      2.83,
+      270.0
+    ],
+    [
+      12,
+      3,
+      32.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      9,
+      3,
+      32.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      3,
+      32.0,
+      -44.4,
+      4.28,
+      90.0
+    ],
+    [
+      62,
+      1,
+      14.42,
+      46.01,
+      0.18,
+      24.56
+    ],
+    [
+      52,
+      1,
+      10.99,
+      53.52,
+      2.53,
+      294.56
+    ],
+    [
+      55,
+      1,
+      8.73,
+      42.81,
+      2.68,
+      114.56
+    ],
+    [
+      15,
+      1,
+      -0.61,
+      47.61,
+      0.18,
+      204.56
+    ],
+    [
+      58,
+      1,
+      -0.84,
+      48.11,
+      2.98,
+      294.56
+    ],
+    [
+      59,
+      1,
+      -3.09,
+      37.41,
+      2.83,
+      114.56
+    ],
+    [
+      55,
+      3,
+      39.6,
+      -36.5,
+      2.68,
+      0.0
+    ],
+    [
+      15,
+      3,
+      40.15,
+      -30.0,
+      0.18,
+      270.0
+    ],
+    [
+      58,
+      3,
+      48.4,
+      -30.0,
+      2.98,
+      180.0
+    ],
+    [
+      60,
+      1,
+      47.85,
+      -23.5,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      39.6,
+      -23.5,
+      2.83,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -87.85,
+      -36.5,
+      0.18,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -80.15,
+      -36.5,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      -79.6,
+      -36.5,
+      2.98,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -87.85,
+      -30.0,
+      0.18,
+      270.0
+    ],
+    [
+      11,
+      1,
+      -80.15,
+      -30.0,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -88.4,
+      -30.0,
+      2.83,
+      0.0
+    ],
+    [
+      64,
+      1,
+      -87.85,
+      -23.5,
+      0.18,
+      270.0
+    ],
+    [
+      53,
+      1,
+      -80.15,
+      -23.5,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -79.6,
+      -23.5,
+      4.28,
+      180.0
+    ],
+    [
+      65,
+      1,
+      -87.85,
+      -17.0,
+      0.18,
+      270.0
+    ],
+    [
+      56,
+      1,
+      -80.15,
+      -17.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -88.4,
+      -17.0,
+      2.53,
+      0.0
+    ],
+    [
+      70,
+      4,
+      -87.85,
+      -10.5,
+      0.18,
+      270.0
+    ],
+    [
+      73,
+      4,
+      -80.15,
+      -10.5,
+      0.18,
+      90.0
+    ],
+    [
+      59,
+      1,
+      -29.86,
+      46.41,
+      2.83,
+      119.68
+    ],
+    [
+      54,
+      1,
+      -39.59,
+      50.36,
+      0.18,
+      209.68
+    ],
+    [
+      52,
+      1,
+      -39.87,
+      50.84,
+      4.28,
+      299.68
+    ],
+    [
+      57,
+      1,
+      -45.24,
+      47.14,
+      0.18,
+      209.68
+    ],
+    [
+      54,
+      1,
+      -68.93,
+      -35.15,
+      0.18,
+      31.93
+    ],
+    [
+      52,
+      1,
+      -73.3,
+      -28.15,
+      4.28,
+      301.93
+    ],
+    [
+      52,
+      1,
+      -74.16,
+      -39.05,
+      2.53,
+      121.93
+    ],
+    [
+      60,
+      1,
+      15.16,
+      -8.03,
+      0.18,
+      156.14
+    ],
+    [
+      52,
+      1,
+      11.82,
+      -15.58,
+      2.53,
+      66.14
+    ],
+    [
+      62,
+      1,
+      6.1,
+      -12.45,
+      0.18,
+      336.14
+    ],
+    [
+      63,
+      1,
+      0.15,
+      -9.82,
+      0.18,
+      336.14
+    ],
+    [
+      58,
+      1,
+      -0.07,
+      -10.32,
+      2.98,
+      66.14
+    ],
+    [
+      53,
+      1,
+      -80.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      55,
+      1,
+      -80.5,
+      -44.4,
+      2.68,
+      90.0
+    ],
+    [
+      65,
+      1,
+      -74.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      56,
+      1,
+      -74.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -67.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      59,
+      1,
+      -67.5,
+      -44.4,
+      2.83,
+      90.0
+    ],
+    [
+      61,
+      1,
+      -61.0,
+      -36.15,
+      0.18,
+      180.0
+    ],
+    [
+      60,
+      1,
+      -61.0,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -61.0,
+      -35.6,
+      4.28,
+      270.0
+    ],
+    [
+      64,
+      1,
+      -54.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -54.5,
+      -44.4,
+      2.53,
+      90.0
+    ],
+    [
+      58,
+      3,
+      22.02,
+      -26.95,
+      2.98,
+      240.26
+    ],
+    [
+      12,
+      3,
+      27.39,
+      -30.65,
+      0.18,
+      150.26
+    ],
+    [
+      60,
+      3,
+      33.04,
+      -33.87,
+      0.18,
+      150.26
+    ],
+    [
+      52,
+      3,
+      33.31,
+      -33.4,
+      4.28,
+      240.26
+    ],
+    [
+      11,
+      1,
+      40.15,
+      10.0,
+      0.18,
+      270.0
+    ],
+    [
+      63,
+      1,
+      47.85,
+      10.0,
+      0.18,
+      90.0
+    ],
+    [
+      52,
+      1,
+      39.6,
+      10.0,
+      4.28,
+      0.0
+    ],
+    [
+      65,
+      4,
+      40.15,
+      18.5,
+      0.18,
+      270.0
+    ],
+    [
+      57,
+      4,
+      47.85,
+      18.5,
+      0.18,
+      90.0
+    ],
+    [
+      70,
+      4,
+      40.15,
+      27.0,
+      0.18,
+      270.0
+    ],
+    [
+      73,
+      4,
+      47.85,
+      27.0,
+      0.18,
+      90.0
+    ],
+    [
+      68,
+      4,
+      44.0,
+      27.0,
+      3.63,
+      180.0
+    ],
+    [
+      20,
+      4,
+      -87.85,
+      43.5,
+      0.18,
+      270.0
+    ],
+    [
+      54,
+      1,
+      -87.85,
+      52.0,
+      0.18,
+      270.0
+    ],
+    [
+      52,
+      1,
+      -79.6,
+      52.0,
+      2.53,
+      180.0
+    ],
+    [
+      15,
+      1,
+      -30.67,
+      4.88,
+      0.18,
+      30.4
+    ],
+    [
+      52,
+      1,
+      -34.85,
+      11.99,
+      2.53,
+      300.4
+    ],
+    [
+      61,
+      1,
+      -36.28,
+      1.59,
+      0.18,
+      30.4
+    ],
+    [
+      60,
+      1,
+      -40.17,
+      8.23,
+      0.18,
+      210.4
+    ],
+    [
+      55,
+      1,
+      -36.0,
+      1.11,
+      2.68,
+      120.4
+    ],
+    [
+      64,
+      1,
+      -45.78,
+      4.94,
+      0.18,
+      210.4
+    ],
+    [
+      11,
+      3,
+      39.5,
+      -43.85,
+      0.18,
+      0.0
+    ],
+    [
+      56,
+      3,
+      39.85,
+      -50.0,
+      0.18,
+      90.0
+    ],
+    [
+      57,
+      3,
+      32.15,
+      -50.0,
+      0.18,
+      270.0
+    ],
+    [
+      59,
+      3,
+      40.4,
+      -50.0,
+      2.83,
+      180.0
+    ],
+    [
+      57,
+      1,
+      47.5,
+      -14.15,
+      0.18,
+      180.0
+    ],
+    [
+      59,
+      1,
+      47.5,
+      -13.6,
+      2.83,
+      270.0
+    ],
+    [
+      9,
+      1,
+      56.0,
+      -14.15,
+      0.18,
+      180.0
+    ],
+    [
+      64,
+      1,
+      -47.85,
+      -43.5,
+      0.18,
+      270.0
+    ],
+    [
+      52,
+      1,
+      -48.4,
+      -43.5,
+      4.28,
+      0.0
+    ],
+    [
+      63,
+      1,
+      -40.15,
+      -50.0,
+      0.18,
+      90.0
+    ],
+    [
+      65,
+      1,
+      -47.85,
+      -50.0,
+      0.18,
+      270.0
+    ],
+    [
+      52,
+      1,
+      -39.6,
+      -50.0,
+      2.53,
+      180.0
+    ],
+    [
+      60,
+      1,
+      40.15,
+      -8.0,
+      0.18,
+      270.0
+    ],
+    [
+      11,
+      1,
+      47.85,
+      -8.0,
+      0.18,
+      90.0
+    ],
+    [
+      58,
+      1,
+      39.6,
+      -8.0,
+      2.98,
+      0.0
+    ],
+    [
+      58,
+      1,
+      -35.6,
+      61.06,
+      2.98,
+      80.24
+    ],
+    [
+      53,
+      1,
+      -41.91,
+      62.7,
+      0.18,
+      350.24
+    ],
+    [
+      54,
+      1,
+      -40.6,
+      70.29,
+      0.18,
+      170.24
+    ],
+    [
+      59,
+      1,
+      -40.51,
+      70.83,
+      2.83,
+      260.24
+    ],
+    [
+      67,
+      4,
+      47.85,
+      52.0,
+      0.18,
+      90.0
+    ],
+    [
+      68,
+      4,
+      44.0,
+      52.0,
+      3.63,
+      180.0
+    ],
+    [
+      71,
+      4,
+      47.85,
+      60.5,
+      0.18,
+      90.0
+    ],
+    [
+      64,
+      1,
+      -44.0,
+      1.6,
+      0.0,
+      180.0
+    ],
+    [
+      63,
+      1,
+      -44.0,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      54,
+      1,
+      -36.5,
+      -5.6,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -29.0,
+      2.4,
+      0.0,
+      180.0
+    ],
+    [
+      51,
+      1,
+      -29.0,
+      -7.2,
+      0.0,
+      0.0
+    ],
+    [
+      11,
+      1,
+      -21.5,
+      3.2,
+      0.0,
+      180.0
+    ],
+    [
+      64,
+      1,
+      -21.5,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      61,
+      1,
+      -14.0,
+      2.4,
+      0.0,
+      180.0
+    ],
+    [
+      15,
+      1,
+      -14.0,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      60,
+      1,
+      1.0,
+      2.4,
+      0.0,
+      180.0
+    ],
+    [
+      63,
+      1,
+      8.5,
+      3.2,
+      0.0,
+      180.0
+    ],
+    [
+      61,
+      1,
+      8.5,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      54,
+      1,
+      16.0,
+      2.4,
+      0.0,
+      180.0
+    ],
+    [
+      9,
+      1,
+      16.0,
+      -6.4,
+      0.0,
+      0.0
+    ],
+    [
+      51,
+      1,
+      23.5,
+      3.2,
+      0.0,
+      180.0
+    ],
+    [
+      60,
+      1,
+      23.5,
+      -5.6,
+      0.0,
+      0.0
+    ],
+    [
+      64,
+      1,
+      31.0,
+      1.6,
+      0.0,
+      180.0
+    ],
+    [
+      63,
+      1,
+      31.0,
+      -7.2,
+      0.0,
+      0.0
+    ],
+    [
+      15,
+      1,
+      38.5,
+      1.6,
+      0.0,
+      180.0
+    ],
+    [
+      54,
+      1,
+      38.5,
+      -5.6,
+      0.0,
+      0.0
+    ],
+    [
+      15,
+      1,
+      -44.0,
+      43.6,
+      0.0,
+      180.0
+    ],
+    [
+      54,
+      1,
+      -44.0,
+      36.4,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -36.0,
+      44.4,
+      0.0,
+      180.0
+    ],
+    [
+      51,
+      1,
+      -36.0,
+      34.8,
+      0.0,
+      0.0
+    ],
+    [
+      11,
+      1,
+      -28.0,
+      45.2,
+      0.0,
+      180.0
+    ],
+    [
+      64,
+      1,
+      -28.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      61,
+      1,
+      -20.0,
+      45.2,
+      0.0,
+      180.0
+    ],
+    [
+      15,
+      1,
+      -20.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      1,
+      -12.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      60,
+      1,
+      -4.0,
+      44.4,
+      0.0,
+      180.0
+    ],
+    [
+      11,
+      1,
+      -4.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      63,
+      1,
+      4.0,
+      45.2,
+      0.0,
+      180.0
+    ],
+    [
+      61,
+      1,
+      4.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      54,
+      1,
+      12.0,
+      43.6,
+      0.0,
+      180.0
+    ],
+    [
+      9,
+      1,
+      12.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      51,
+      1,
+      20.0,
+      45.2,
+      0.0,
+      180.0
+    ],
+    [
+      60,
+      1,
+      20.0,
+      35.6,
+      0.0,
+      0.0
+    ],
+    [
+      64,
+      1,
+      28.0,
+      45.2,
+      0.0,
+      180.0
+    ],
+    [
+      63,
+      1,
+      28.0,
+      34.8,
+      0.0,
+      0.0
+    ],
+    [
+      15,
+      1,
+      36.0,
+      44.4,
+      0.0,
+      180.0
+    ],
+    [
+      54,
+      1,
+      36.0,
+      36.4,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      2,
+      -12.4,
+      -32.0,
+      0.0,
+      270.0
+    ],
+    [
+      51,
+      2,
+      -2.8,
+      -32.0,
+      0.0,
+      90.0
+    ],
+    [
+      11,
+      2,
+      -13.2,
+      -24.0,
+      0.0,
+      270.0
+    ],
+    [
+      64,
+      2,
+      -2.8,
+      -24.0,
+      0.0,
+      90.0
+    ],
+    [
+      61,
+      2,
+      -12.4,
+      -16.0,
+      0.0,
+      270.0
+    ],
+    [
+      15,
+      2,
+      -3.6,
+      -16.0,
+      0.0,
+      90.0
+    ],
+    [
+      9,
+      2,
+      -11.6,
+      -8.0,
+      0.0,
+      270.0
+    ],
+    [
+      12,
+      2,
+      -3.6,
+      -8.0,
+      0.0,
+      90.0
+    ],
+    [
+      63,
+      2,
+      -13.2,
+      8.0,
+      0.0,
+      270.0
+    ],
+    [
+      61,
+      2,
+      -3.6,
+      8.0,
+      0.0,
+      90.0
+    ],
+    [
+      54,
+      2,
+      -12.4,
+      16.0,
+      0.0,
+      270.0
+    ],
+    [
+      9,
+      2,
+      -3.6,
+      16.0,
+      0.0,
+      90.0
+    ],
+    [
+      51,
+      2,
+      -13.2,
+      24.0,
+      0.0,
+      270.0
+    ],
+    [
+      60,
+      2,
+      -4.4,
+      24.0,
+      0.0,
+      90.0
+    ],
+    [
+      64,
+      2,
+      -11.6,
+      32.0,
+      0.0,
+      270.0
+    ],
+    [
+      63,
+      2,
+      -2.8,
+      32.0,
+      0.0,
+      90.0
+    ],
+    [
+      12,
+      2,
+      -11.6,
+      48.0,
+      0.0,
+      270.0
+    ],
+    [
+      11,
+      2,
+      -12.4,
+      56.0,
+      0.0,
+      270.0
+    ],
+    [
+      64,
+      2,
+      -3.6,
+      56.0,
+      0.0,
+      90.0
+    ],
+    [
+      11,
+      1,
+      -55.2,
+      -32.0,
+      0.0,
+      270.0
+    ],
+    [
+      64,
+      1,
+      -46.4,
+      -32.0,
+      0.0,
+      90.0
+    ],
+    [
+      61,
+      1,
+      -55.2,
+      -23.5,
+      0.0,
+      270.0
+    ],
+    [
+      15,
+      1,
+      -45.6,
+      -23.5,
+      0.0,
+      90.0
+    ],
+    [
+      9,
+      1,
+      -53.6,
+      -15.0,
+      0.0,
+      270.0
+    ],
+    [
+      12,
+      1,
+      -45.6,
+      -15.0,
+      0.0,
+      90.0
+    ],
+    [
+      54,
+      1,
+      -53.6,
+      10.5,
+      0.0,
+      270.0
+    ],
+    [
+      9,
+      1,
+      -46.4,
+      10.5,
+      0.0,
+      90.0
+    ],
+    [
+      51,
+      1,
+      -55.2,
+      19.0,
+      0.0,
+      270.0
+    ],
+    [
+      60,
+      1,
+      -45.6,
+      19.0,
+      0.0,
+      90.0
+    ],
+    [
+      64,
+      1,
+      -54.4,
+      27.5,
+      0.0,
+      270.0
+    ],
+    [
+      63,
+      1,
+      -44.8,
+      27.5,
+      0.0,
+      90.0
+    ],
+    [
+      12,
+      1,
+      -54.4,
+      44.5,
+      0.0,
+      270.0
+    ],
+    [
+      64,
+      1,
+      -46.4,
+      53.0,
+      0.0,
+      90.0
+    ],
+    [
+      9,
+      2,
+      -33.0,
+      -33.8,
+      0.0,
+      180.0
+    ],
+    [
+      12,
+      2,
+      -33.0,
+      -45.4,
+      0.0,
+      0.0
+    ],
+    [
+      60,
+      2,
+      -24.0,
+      -35.4,
+      0.0,
+      180.0
+    ],
+    [
+      11,
+      2,
+      -24.0,
+      -44.6,
+      0.0,
+      0.0
+    ],
+    [
+      63,
+      2,
+      -15.0,
+      -33.8,
+      0.0,
+      180.0
+    ],
+    [
+      61,
+      2,
+      -15.0,
+      -46.2,
+      0.0,
+      0.0
+    ],
+    [
+      51,
+      2,
+      3.0,
+      -35.4,
+      0.0,
+      180.0
+    ],
+    [
+      60,
+      2,
+      3.0,
+      -44.6,
+      0.0,
+      0.0
+    ],
+    [
+      64,
+      2,
+      12.0,
+      -33.8,
+      0.0,
+      180.0
+    ],
+    [
+      15,
+      2,
+      21.0,
+      -34.6,
+      0.0,
+      180.0
+    ],
+    [
+      54,
+      2,
+      21.0,
+      -45.4,
+      0.0,
+      0.0
+    ],
+    [
+      12,
+      2,
+      30.0,
+      -35.4,
+      0.0,
+      180.0
+    ],
+    [
+      51,
+      2,
+      30.0,
+      -46.2,
+      0.0,
+      0.0
+    ],
+    [
+      11,
+      2,
+      39.0,
+      -35.4,
+      0.0,
+      180.0
+    ],
+    [
+      64,
+      2,
+      39.0,
+      -46.2,
+      0.0,
+      0.0
+    ],
+    [
+      74,
+      1,
+      -87.4,
+      -21.5,
+      0.0,
+      270.0
+    ],
+    [
+      75,
+      1,
+      -87.4,
+      -4.5,
+      0.0,
+      270.0
+    ],
+    [
+      74,
+      1,
+      -80.6,
+      4.0,
+      0.0,
+      90.0
+    ],
+    [
+      74,
+      1,
+      -87.4,
+      21.0,
+      0.0,
+      270.0
+    ],
+    [
+      74,
+      1,
+      -80.6,
+      46.5,
+      0.0,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -28.0,
+      -2.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      -30.0,
+      -2.0,
+      3.2,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -14.0,
+      -2.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      -16.0,
+      -2.0,
+      3.2,
+      90.0
+    ],
+    [
+      66,
+      1,
+      10.0,
+      -2.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      8.0,
+      -2.0,
+      3.2,
+      90.0
+    ],
+    [
+      66,
+      1,
+      28.0,
+      -2.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      26.0,
+      -2.0,
+      3.2,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -6.0,
+      -22.0,
+      0.0,
+      0.0
+    ],
+    [
+      68,
+      1,
+      -8.0,
+      -22.0,
+      3.2,
+      0.0
+    ],
+    [
+      52,
+      1,
+      -4.8,
+      -19.4,
+      3.0,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -6.0,
+      18.0,
+      0.0,
+      0.0
+    ],
+    [
+      68,
+      1,
+      -8.0,
+      18.0,
+      3.2,
+      0.0
+    ],
+    [
+      66,
+      1,
+      -6.0,
+      52.0,
+      0.0,
+      0.0
+    ],
+    [
+      68,
+      1,
+      -8.0,
+      52.0,
+      3.2,
+      0.0
+    ],
+    [
+      59,
+      1,
+      -4.8,
+      54.6,
+      3.0,
+      90.0
+    ],
+    [
+      66,
+      1,
+      -26.0,
+      40.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      -28.0,
+      40.0,
+      3.2,
+      90.0
+    ],
+    [
+      52,
+      1,
+      -24.8,
+      42.6,
+      3.0,
+      180.0
+    ],
+    [
+      66,
+      1,
+      20.0,
+      40.0,
+      0.0,
+      90.0
+    ],
+    [
+      68,
+      1,
+      18.0,
+      40.0,
+      3.2,
+      90.0
+    ],
+    [
+      55,
+      1,
+      21.2,
+      42.6,
+      3.0,
+      180.0
+    ],
+    [
+      76,
+      5,
+      56.0,
+      40.0,
+      18.842,
+      90.0
+    ],
+    [
+      77,
+      5,
+      56.421,
+      39.208,
+      22.755,
+      90.0
+    ],
+    [
+      78,
+      5,
+      56.0,
+      24.864,
+      3.16,
+      0.0
+    ],
+    [
+      79,
+      6,
+      -31.629,
+      19.0,
+      11.196,
+      0.0
+    ],
+    [
+      10,
+      6,
+      -24.494,
+      20.395,
+      11.184,
+      90.0
+    ],
+    [
+      55,
+      6,
+      -18.862,
+      19.0,
+      3.3,
+      90.0
+    ],
+    [
+      80,
+      7,
+      -24.239,
+      -31.078,
+      3.0,
+      180.0
+    ],
+    [
+      76,
+      8,
+      16.0,
+      -21.0,
+      5.59,
+      180.0
+    ],
+    [
+      81,
+      8,
+      16.431,
+      -21.0,
+      9.502,
+      180.0
+    ],
+    [
+      82,
+      8,
+      21.44,
+      -30.378,
+      3.395,
+      180.0
+    ],
+    [
+      83,
+      7,
+      18.0,
+      19.0,
+      9.406,
+      0.0
+    ],
+    [
+      76,
+      7,
+      18.0,
+      19.0,
+      19.096,
+      0.0
+    ],
+    [
+      77,
+      7,
+      18.0,
+      19.0,
+      23.009,
+      0.0
+    ],
+    [
+      55,
+      7,
+      9.678,
+      30.386,
+      3.3,
+      0.0
+    ],
+    [
+      76,
+      6,
+      -29.0,
+      60.0,
+      5.2,
+      0.0
+    ],
+    [
+      81,
+      6,
+      -29.431,
+      60.0,
+      9.113,
+      0.0
+    ],
+    [
+      80,
+      6,
+      -19.714,
+      60.0,
+      3.0,
+      90.0
+    ],
+    [
+      76,
+      7,
+      16.0,
+      60.0,
+      10.752,
+      0.0
+    ],
+    [
+      77,
+      7,
+      15.208,
+      59.579,
+      14.664,
+      0.0
+    ],
+    [
+      58,
+      7,
+      22.156,
+      50.409,
+      2.95,
+      180.0
+    ],
+    [
+      81,
+      6,
+      -71.037,
+      -21.0,
+      5.2,
+      0.0
+    ],
+    [
+      56,
+      6,
+      -64.288,
+      -18.79,
+      5.2,
+      90.0
+    ],
+    [
+      84,
+      6,
+      -64.288,
+      -25.052,
+      5.2,
+      180.0
+    ],
+    [
+      85,
+      6,
+      -62.032,
+      -30.958,
+      3.3,
+      180.0
+    ],
+    [
+      76,
+      9,
+      84.0,
+      -56.0,
+      12.28,
+      180.0
+    ],
+    [
+      79,
+      9,
+      84.0,
+      -56.0,
+      16.204,
+      180.0
+    ],
+    [
+      85,
+      9,
+      84.0,
+      -68.263,
+      3.3,
+      180.0
+    ],
+    [
+      76,
+      10,
+      86.0,
+      82.0,
+      12.28,
+      0.0
+    ],
+    [
+      77,
+      10,
+      85.208,
+      81.579,
+      16.192,
+      0.0
+    ],
+    [
+      86,
+      10,
+      86.0,
+      94.263,
+      3.79,
+      0.0
+    ],
+    [
+      80,
+      8,
+      30.617,
+      84.0,
+      3.0,
+      270.0
+    ],
+    [
+      82,
+      8,
+      58.0,
+      -61.517,
+      3.395,
+      180.0
+    ],
+    [
+      58,
+      9,
+      41.347,
+      -21.0,
+      2.95,
+      90.0
+    ],
+    [
+      87,
+      5,
+      34.0,
+      52.683,
+      3.1,
+      180.0
+    ],
+    [
+      59,
+      6,
+      -56.153,
+      88.0,
+      3.0,
+      90.0
+    ],
+    [
+      58,
+      6,
+      -92.0,
+      81.347,
+      2.95,
+      180.0
+    ],
+    [
+      76,
+      6,
+      -10.0,
+      102.0,
+      6.94,
+      0.0
+    ],
+    [
+      79,
+      6,
+      -10.0,
+      102.0,
+      10.864,
+      0.0
+    ],
+    [
+      59,
+      6,
+      2.95,
+      102.0,
+      3.0,
+      90.0
+    ],
+    [
+      76,
+      8,
+      56.0,
+      -34.0,
+      6.94,
+      90.0
+    ],
+    [
+      79,
+      8,
+      56.0,
+      -34.0,
+      10.864,
+      90.0
+    ],
+    [
+      59,
+      8,
+      51.15,
+      -34.0,
+      3.0,
+      90.0
+    ],
+    [
+      79,
+      11,
+      -68.0,
+      35.623,
+      6.092,
+      90.0
+    ],
+    [
+      10,
+      11,
+      -68.735,
+      42.075,
+      6.08,
+      180.0
+    ],
+    [
+      80,
+      11,
+      -68.0,
+      28.661,
+      3.0,
+      0.0
+    ],
+    [
+      76,
+      9,
+      58.0,
+      60.0,
+      6.08,
+      0.0
+    ],
+    [
+      81,
+      9,
+      57.569,
+      60.0,
+      9.992,
+      0.0
+    ],
+    [
+      52,
+      9,
+      58.0,
+      65.341,
+      3.3,
+      0.0
+    ],
+    [
+      76,
+      8,
+      62.0,
+      -78.0,
+      6.08,
+      180.0
+    ],
+    [
+      77,
+      8,
+      62.792,
+      -77.579,
+      9.992,
+      180.0
+    ],
+    [
+      80,
+      8,
+      71.339,
+      -78.0,
+      3.0,
+      90.0
+    ],
+    [
+      88,
+      11,
+      -100.048,
+      -24.551,
+      3.6,
+      85.0
+    ],
+    [
+      58,
+      11,
+      -96.732,
+      -24.286,
+      2.95,
+      265.0
+    ],
+    [
+      79,
+      11,
+      -99.915,
+      -8.969,
+      3.612,
+      95.0
+    ],
+    [
+      58,
+      11,
+      -99.667,
+      -11.809,
+      2.95,
+      5.0
+    ]
+  ],
+  "districts": [
+    {
+      "id": "saltreach_wharf_piers",
+      "name": "Coastal Wharf Piers & Hydrofoil Berths",
+      "wealth": 0.44,
+      "seediness": 0.48
+    },
+    {
+      "id": "saltreach_neonoir_alleys",
+      "name": "Seedy Waterfront Cantina & Noodle Alleys",
+      "wealth": 0.28,
+      "seediness": 0.84
+    },
+    {
+      "id": "saltreach_smuggler_dock",
+      "name": "Customs Warehouse, Smuggling Dock & 2 Pads",
+      "wealth": 0.6,
+      "seediness": 0.28
+    },
+    {
+      "id": "saltreach_coastal_shanties",
+      "name": "West Marsh Coastal Shanty Huts",
+      "wealth": 0.14,
+      "seediness": 0.78
+    }
+  ],
+  "micro_neighborhoods": {
+    "engine": "city_gen.micro_neighborhood_field_v1",
+    "planet_style": "temperate_coastal_smuggler_port",
+    "seed": 3303,
+    "bounds": [
+      -128.0,
+      128.0,
+      -104.0,
+      104.0
+    ],
+    "total_neighborhoods": 6,
+    "designer_anchors": 5,
+    "procedural_neighborhoods": 1,
+    "median_spacing_m": 34.0,
+    "role_counts": {
+      "low_rise_living": 1,
+      "market_bazaar": 3,
+      "underworld_warren": 2
+    },
+    "cells": [
+      {
+        "cell_id": "nb_anchor_000",
+        "name": "Coastal Wharf Piers & Hydrofoil Berths",
+        "x": 10.0,
+        "y": -54.0,
+        "radius_m": 52.0,
+        "sigma_m": 45.8,
+        "is_designer_anchor": true,
+        "macro_role": "market_bazaar",
+        "wealth": 0.44,
+        "seediness": 0.42,
+        "industrial_density": 0.62,
+        "foot_traffic": 0.78,
+        "civic_openness": 0.48,
+        "architectural_age": 0.64,
+        "macro_district": "saltreach_wharf_piers"
+      },
+      {
+        "cell_id": "nb_anchor_001",
+        "name": "Waterfront Cantina & Noodle-Bar Warren",
+        "x": -16.0,
+        "y": 18.0,
+        "radius_m": 56.0,
+        "sigma_m": 49.3,
+        "is_designer_anchor": true,
+        "macro_role": "underworld_warren",
+        "wealth": 0.22,
+        "seediness": 0.88,
+        "industrial_density": 0.38,
+        "foot_traffic": 0.88,
+        "civic_openness": 0.22,
+        "architectural_age": 0.76,
+        "macro_district": "saltreach_neonoir_alleys"
+      },
+      {
+        "cell_id": "nb_anchor_002",
+        "name": "North Neo-Noir Smuggler Alleys",
+        "x": -12.0,
+        "y": 78.0,
+        "radius_m": 52.0,
+        "sigma_m": 45.8,
+        "is_designer_anchor": true,
+        "macro_role": "underworld_warren",
+        "wealth": 0.24,
+        "seediness": 0.86,
+        "industrial_density": 0.36,
+        "foot_traffic": 0.8,
+        "civic_openness": 0.2,
+        "architectural_age": 0.78,
+        "macro_district": "saltreach_neonoir_alleys"
+      },
+      {
+        "cell_id": "nb_anchor_003",
+        "name": "Customs Warehouse & Guildhouse Dock",
+        "x": 66.0,
+        "y": 54.0,
+        "radius_m": 56.0,
+        "sigma_m": 49.3,
+        "is_designer_anchor": true,
+        "macro_role": "market_bazaar",
+        "wealth": 0.68,
+        "seediness": 0.2,
+        "industrial_density": 0.4,
+        "foot_traffic": 0.62,
+        "civic_openness": 0.56,
+        "architectural_age": 0.48,
+        "macro_district": "saltreach_smuggler_dock"
+      },
+      {
+        "cell_id": "nb_anchor_004",
+        "name": "West Marsh Coastal Shanty Huts",
+        "x": -88.0,
+        "y": 24.0,
+        "radius_m": 50.0,
+        "sigma_m": 44.0,
+        "is_designer_anchor": true,
+        "macro_role": "low_rise_living",
+        "wealth": 0.08,
+        "seediness": 0.38,
+        "industrial_density": 0.18,
+        "foot_traffic": 0.54,
+        "civic_openness": 0.36,
+        "architectural_age": 0.88,
+        "macro_district": "saltreach_coastal_shanties"
+      },
+      {
+        "cell_id": "nb_proc_000",
+        "name": "Copper Arcade",
+        "x": -117.1,
+        "y": 103.9,
+        "radius_m": 21.1,
+        "sigma_m": 46.0,
+        "is_designer_anchor": false,
+        "macro_role": "market_bazaar",
+        "wealth": 0.293,
+        "seediness": 0.678,
+        "industrial_density": 0.285,
+        "foot_traffic": 0.505,
+        "civic_openness": 0.099,
+        "architectural_age": 0.865,
+        "macro_district": "generic_city"
+      }
+    ]
+  },
+  "pads": [
+    {
+      "name": "saltreach_pad_customs_north",
+      "centre": [
+        88.0,
+        44.0,
+        0.0
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        34.0,
+        34.0
+      ],
+      "radius_m": 17.0,
+      "clear_height_m": 220.0,
+      "ramp_foot": [
+        78.65,
+        44.0,
+        0.0
+      ],
+      "terrace_top_u": 0.0,
+      "clears_wyvern_v7": true,
+      "checked_clear": true,
+      "note": "Saltreach Customs Inspection Pad (clears wyvern_v7)"
+    },
+    {
+      "name": "saltreach_pad_smuggler_south",
+      "centre": [
+        88.0,
+        -18.0,
+        0.0
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        34.0,
+        34.0
+      ],
+      "radius_m": 17.0,
+      "clear_height_m": 220.0,
+      "ramp_foot": [
+        78.65,
+        -18.0,
+        0.0
+      ],
+      "terrace_top_u": 0.0,
+      "clears_wyvern_v7": true,
+      "checked_clear": true,
+      "note": "Saltreach Outer Smuggler Dock Pad (clears wyvern_v7)"
+    }
+  ],
+  "enterable": {
+    "ent_001_blackmarket_smuggler_den_var_03": {
+      "variant_id": "blackmarket_smuggler_den_var_03",
+      "archetype": "cdi3_interior_blackmarket_smuggler_den_18m",
+      "archetype_slug": "blackmarket_smuggler_den",
+      "wave": 3,
+      "display_name": "Neon Sump Contraband Hall",
+      "category": "underworld",
+      "theme": "underworld_grunge",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        -29.0,
+        19.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        18.78,
+        17.43,
+        15.18
+      ],
+      "portal": [
+        -29.6,
+        9.97,
+        0.0
+      ],
+      "rear_portal": [
+        -24.2,
+        28.03,
+        0.0
+      ],
+      "floor_z_levels": [
+        0.0,
+        3.8
+      ],
+      "stair_links": [
+        {
+          "from": [
+            -3.6,
+            6.0,
+            0.0
+          ],
+          "to": [
+            1.2,
+            6.0,
+            3.8
+          ],
+          "width_m": 2.05
+        }
+      ],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "blackmarket_salvage",
+        "accent_color_rgb": [
+          0.884,
+          0.23,
+          0.64
+        ],
+        "variant_badge": "V03"
+      },
+      "lighting_profile": {
+        "kelvin": 2611,
+        "color_rgb": [
+          1.0,
+          0.432,
+          0.519
+        ],
+        "intensity_mult": 0.91,
+        "mood": "neon_soaked_alley"
+      },
+      "interior_overlays_count": 7,
+      "walk_connected": true,
+      "note": "The Salt-Fog Blackmarket Smuggler Den"
+    },
+    "ent_002_city_cantina_bar_var_04": {
+      "variant_id": "city_cantina_bar_var_04",
+      "archetype": "cdi_interior_city_cantina_bar_16m",
+      "archetype_slug": "city_cantina_bar",
+      "wave": 1,
+      "display_name": "Neon Circuit Speakeasy",
+      "category": "hospitality",
+      "theme": "underworld_grunge",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        -29.0,
+        -21.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        17.22,
+        18.46,
+        13.1
+      ],
+      "portal": [
+        -30.6,
+        -30.03,
+        0.0
+      ],
+      "rear_portal": null,
+      "floor_z_levels": [
+        0.0,
+        4.0
+      ],
+      "stair_links": [
+        {
+          "from": [
+            4.8,
+            6.0,
+            0.0
+          ],
+          "to": [
+            -0.6,
+            6.0,
+            4.0
+          ],
+          "width_m": 2.2
+        }
+      ],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "meridian_cafe",
+        "accent_color_rgb": [
+          1.0,
+          0.173,
+          0.66
+        ],
+        "variant_badge": "V04"
+      },
+      "lighting_profile": {
+        "kelvin": 2748,
+        "color_rgb": [
+          1.0,
+          0.438,
+          0.524
+        ],
+        "intensity_mult": 0.92,
+        "mood": "neon_soaked_alley"
+      },
+      "interior_overlays_count": 4,
+      "walk_connected": true,
+      "note": "Bilgewater Neon Waterfront Cantina"
+    },
+    "ent_003_industrial_dive_diner_var_01": {
+      "variant_id": "industrial_dive_diner_var_01",
+      "archetype": "cdi_interior_industrial_dive_diner_16m",
+      "archetype_slug": "industrial_dive_diner",
+      "wave": 1,
+      "display_name": "Back-Alley Noodle & Grill",
+      "category": "hospitality",
+      "theme": "underworld_grunge",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        16.0,
+        -21.0,
+        0.0
+      ],
+      "yaw_deg": 180.0,
+      "scale": 1.0,
+      "bounds_m": [
+        17.16,
+        17.66,
+        9.59
+      ],
+      "portal": [
+        16.8,
+        -12.97,
+        0.0
+      ],
+      "rear_portal": [
+        16.8,
+        -29.03,
+        0.0
+      ],
+      "floor_z_levels": [
+        0.0
+      ],
+      "stair_links": [],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "noodle_ramen",
+        "accent_color_rgb": [
+          1.0,
+          0.301,
+          0.651
+        ],
+        "variant_badge": "V01"
+      },
+      "lighting_profile": {
+        "kelvin": 2337,
+        "color_rgb": [
+          1.0,
+          0.432,
+          0.595
+        ],
+        "intensity_mult": 1.06,
+        "mood": "neon_soaked_alley"
+      },
+      "interior_overlays_count": 5,
+      "walk_connected": true,
+      "note": "Midnight Kelp Noodle House & Steam Bar"
+    },
+    "ent_004_starport_customs_lounge_var_03": {
+      "variant_id": "starport_customs_lounge_var_03",
+      "archetype": "cdi2_interior_starport_customs_lounge_24m",
+      "archetype_slug": "starport_customs_lounge",
+      "wave": 2,
+      "display_name": "Cove Shuttle Arrivals Hall",
+      "category": "aviation",
+      "theme": "harbor_maritime",
+      "district": "saltreach_smuggler_dock",
+      "patch_id": null,
+      "centre": [
+        18.0,
+        19.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        24.87,
+        21.27,
+        13.38
+      ],
+      "portal": [
+        18.0,
+        8.97,
+        0.0
+      ],
+      "rear_portal": [
+        18.0,
+        29.03,
+        0.0
+      ],
+      "floor_z_levels": [
+        0.0,
+        4.4
+      ],
+      "stair_links": [
+        {
+          "from": [
+            9.8,
+            -2.0,
+            0.0
+          ],
+          "to": [
+            9.8,
+            3.6,
+            4.4
+          ],
+          "width_m": 2.2
+        }
+      ],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "starport_lounge",
+        "accent_color_rgb": [
+          0.171,
+          0.596,
+          0.61
+        ],
+        "variant_badge": "V03"
+      },
+      "lighting_profile": {
+        "kelvin": 3311,
+        "color_rgb": [
+          0.956,
+          0.864,
+          0.591
+        ],
+        "intensity_mult": 1.07,
+        "mood": "salt_aired_coastal"
+      },
+      "interior_overlays_count": 7,
+      "walk_connected": true,
+      "note": "Saltreach Harbor Customs & Manifest Hall"
+    },
+    "ent_005_tech_market_shop_var_05": {
+      "variant_id": "tech_market_shop_var_05",
+      "archetype": "cdi_interior_tech_market_shop_16m",
+      "archetype_slug": "tech_market_shop",
+      "wave": 1,
+      "display_name": "Back-Alley Rig & Mod Shop",
+      "category": "retail",
+      "theme": "underworld_grunge",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        -29.0,
+        60.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        16.87,
+        16.36,
+        9.2
+      ],
+      "portal": [
+        -29.0,
+        51.97,
+        0.0
+      ],
+      "rear_portal": [
+        -31.4,
+        64.8,
+        0.0
+      ],
+      "floor_z_levels": [
+        0.0
+      ],
+      "stair_links": [],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "optics_cybernetics",
+        "accent_color_rgb": [
+          0.885,
+          0.318,
+          0.678
+        ],
+        "variant_badge": "V05"
+      },
+      "lighting_profile": {
+        "kelvin": 2885,
+        "color_rgb": [
+          0.957,
+          0.425,
+          0.595
+        ],
+        "intensity_mult": 1.01,
+        "mood": "neon_soaked_alley"
+      },
+      "interior_overlays_count": 5,
+      "walk_connected": true,
+      "note": "Black-Tide Transponder & Hydro-Nav Rigging"
+    },
+    "ent_006_walkin_apartment_block_var_03": {
+      "variant_id": "walkin_apartment_block_var_03",
+      "archetype": "cdi3_interior_walkin_apartment_block_18m",
+      "archetype_slug": "walkin_apartment_block",
+      "wave": 3,
+      "display_name": "Cove Lookout Walk-Up Block",
+      "category": "residential",
+      "theme": "harbor_maritime",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        16.0,
+        60.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        18.82,
+        18.48,
+        14.75
+      ],
+      "portal": [
+        16.0,
+        50.97,
+        0.0
+      ],
+      "rear_portal": null,
+      "floor_z_levels": [
+        0.0,
+        4.2
+      ],
+      "stair_links": [
+        {
+          "from": [
+            -3.6,
+            6.2,
+            0.0
+          ],
+          "to": [
+            1.8,
+            6.2,
+            4.2
+          ],
+          "width_m": 2.15
+        }
+      ],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "apartments_01_24",
+        "accent_color_rgb": [
+          0.252,
+          0.735,
+          0.694
+        ],
+        "variant_badge": "V03"
+      },
+      "lighting_profile": {
+        "kelvin": 3311,
+        "color_rgb": [
+          1.0,
+          0.846,
+          0.554
+        ],
+        "intensity_mult": 1.05,
+        "mood": "salt_aired_coastal"
+      },
+      "interior_overlays_count": 7,
+      "walk_connected": true,
+      "note": "Pier-End Walk-Up Sailor Flats"
+    },
+    "ent_007_medbay_clinic_var_03": {
+      "variant_id": "medbay_clinic_var_03",
+      "archetype": "cdi_interior_medbay_clinic_16m",
+      "archetype_slug": "medbay_clinic",
+      "wave": 1,
+      "display_name": "Harborwatch Trauma Clinic",
+      "category": "medical",
+      "theme": "harbor_maritime",
+      "district": "saltreach_neonoir_alleys",
+      "patch_id": null,
+      "centre": [
+        -68.0,
+        -21.0,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "bounds_m": [
+        16.87,
+        18.42,
+        9.2
+      ],
+      "portal": [
+        -68.0,
+        -30.03,
+        0.0
+      ],
+      "rear_portal": null,
+      "floor_z_levels": [
+        0.0
+      ],
+      "stair_links": [],
+      "storefront_signage": {
+        "atlas": "SourceAssets/pbr_library/ui_decals/urban_storefront_signage_atlas.png",
+        "region": "med_clinic",
+        "accent_color_rgb": [
+          0.25,
+          0.623,
+          0.699
+        ],
+        "variant_badge": "V03"
+      },
+      "lighting_profile": {
+        "kelvin": 3311,
+        "color_rgb": [
+          1.0,
+          0.801,
+          0.603
+        ],
+        "intensity_mult": 0.98,
+        "mood": "salt_aired_coastal"
+      },
+      "interior_overlays_count": 7,
+      "walk_connected": true,
+      "note": "Back-Alley Stitch & Brine Triage"
+    }
+  },
+  "interior_variants_summary": {
+    "total_variant_enterables_placed": 7,
+    "distinct_variants_used": 7,
+    "total_catalog_variants": 180,
+    "distinct_archetypes_used": 7,
+    "total_catalog_archetypes": 18,
+    "enterables_by_district": {
+      "saltreach_neonoir_alleys": 6,
+      "saltreach_smuggler_dock": 1
+    },
+    "patches_with_enterables": 0,
+    "total_enterables_in_patches": 0,
+    "interior_overlay_props_placed": 42
+  },
+  "street_vibe_report": {
+    "engine": "street_vibe_dresser_v1",
+    "city": "port_meridian_v11",
+    "total_walkable_street_network_m": 1282.6,
+    "dressed_playable_corridors_m": 1172.5,
+    "min_clear_pedestrian_lane_m": 2.5,
+    "doorway_clear_apron_m": 3.6,
+    "doorway_blockages": 0,
+    "prop_building_intersections": 0,
+    "before": {
+      "total_instances": 170,
+      "total_street_vibe_props": 62,
+      "total_lights": 11,
+      "exterior_lights": 4
+    },
+    "after": {
+      "total_instances": 515,
+      "total_street_vibe_props": 407,
+      "total_lights": 39,
+      "exterior_lights": 32
+    },
+    "added_props": 387,
+    "added_lights": 28,
+    "corridor_before_props_per_100m": 3.07,
+    "corridor_after_props_per_100m": 36.08,
+    "citywide_before_ext_lights_per_km": 3.12,
+    "citywide_after_ext_lights_per_km": 24.95,
+    "by_tier": {
+      "upscale_civic_plaza": {
+        "dressed_corridor_m": 0.0,
+        "before_props": 0,
+        "added_props": 0,
+        "after_props": 0,
+        "before_props_per_100m": 0.0,
+        "after_props_per_100m": 0.0,
+        "added_lights": 0,
+        "added_lights_per_100m": 0.0
+      },
+      "commercial_boulevard": {
+        "dressed_corridor_m": 190.0,
+        "before_props": 0,
+        "added_props": 32,
+        "after_props": 32,
+        "before_props_per_100m": 0.0,
+        "after_props_per_100m": 16.84,
+        "added_lights": 3,
+        "added_lights_per_100m": 1.58
+      },
+      "working_neonoir_alley": {
+        "dressed_corridor_m": 982.5,
+        "before_props": 36,
+        "added_props": 355,
+        "after_props": 391,
+        "before_props_per_100m": 3.66,
+        "after_props_per_100m": 39.8,
+        "added_lights": 25,
+        "added_lights_per_100m": 2.54
+      }
+    },
+    "by_district": {
+      "saltreach_neonoir_alleys": 315,
+      "saltreach_coastal_shanties": 60,
+      "saltreach_wharf_piers": 9,
+      "saltreach_smuggler_dock": 3
+    },
+    "by_part": {
+      "mku_vertical_neon_blade_sign_3m": 50,
+      "mkst_wall_alley_sconce_pair_2m": 25,
+      "mkst_public_comm_booth_pod_3m": 23,
+      "mku_flicker_noodle_sign_2m": 22,
+      "mku_dripping_condenser_unit_2m": 22,
+      "mku_alley_steam_chimney_4m": 19,
+      "mku_steam_vent_grate_2m": 18,
+      "mku_oil_drum_spill_cluster_2m": 18,
+      "mkst_street_food_synth_cart_3m": 18,
+      "mku_worn_holo_menu_board_2m": 17,
+      "mku_grimy_vending_kiosk_2m": 17,
+      "mku_noodle_bar_counter_4m": 16,
+      "mku_blackmarket_stall_canopy_4m": 16,
+      "mku_metal_milk_crate_stack_1m": 16,
+      "mku_corrugated_alley_awning_4m": 15,
+      "mkvm_alley_crate_barrel_alcove_3m": 15,
+      "mku_alley_dumpster_compactor_3m": 14,
+      "mkvm_alley_folding_noodle_table_2m": 14,
+      "mkvm_alley_overhead_lantern_span_6m": 6,
+      "mku_overhead_cable_festoon_6m": 4,
+      "mkst_cafe_bistro_patio_set_3m": 4,
+      "mkst_neighborhood_holo_map_kiosk_3m": 4,
+      "mkst_parcel_drop_locker_bank_4m": 4,
+      "mkf_street_kiosk_counter_4m": 3,
+      "mkst_tall_civic_streetlamp_7m": 3,
+      "mkf_civic_planter_bench_4m": 2,
+      "mkst_low_path_bollard_cluster_4m": 2
+    }
+  },
+  "walk_paths": [
+    {
+      "name": "saltreach_waterfront_promenade",
+      "closed": false,
+      "width_m": 7.5,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -84.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -50.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -44.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -8.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -4.0,
+          -40.0,
+          0.0
+        ],
+        [
+          36.0,
+          -40.0,
+          0.0
+        ],
+        [
+          44.0,
+          -40.0,
+          0.0
+        ],
+        [
+          58.0,
+          -40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_pier_west",
+      "closed": false,
+      "width_m": 4.2,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -44.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -44.0,
+          -56.0,
+          0.0
+        ],
+        [
+          -44.0,
+          -78.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_pier_center",
+      "closed": false,
+      "width_m": 4.2,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -4.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -4.0,
+          -56.0,
+          0.0
+        ],
+        [
+          -4.0,
+          -78.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_pier_east",
+      "closed": false,
+      "width_m": 4.2,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          36.0,
+          -40.0,
+          0.0
+        ],
+        [
+          36.0,
+          -56.0,
+          0.0
+        ],
+        [
+          36.0,
+          -78.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_noodle_alley",
+      "closed": false,
+      "width_m": 5.0,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -84.0,
+          -2.0,
+          0.0
+        ],
+        [
+          -50.0,
+          -2.0,
+          0.0
+        ],
+        [
+          -8.0,
+          -2.0,
+          0.0
+        ],
+        [
+          44.0,
+          -2.0,
+          0.0
+        ],
+        [
+          58.0,
+          -2.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_upper_smuggler_alley",
+      "closed": false,
+      "width_m": 5.2,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -84.0,
+          40.0,
+          0.0
+        ],
+        [
+          -50.0,
+          40.0,
+          0.0
+        ],
+        [
+          -8.0,
+          40.0,
+          0.0
+        ],
+        [
+          44.0,
+          40.0,
+          0.0
+        ],
+        [
+          88.0,
+          44.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_west_alley",
+      "closed": false,
+      "width_m": 4.8,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -50.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -50.0,
+          -2.0,
+          0.0
+        ],
+        [
+          -50.0,
+          40.0,
+          0.0
+        ],
+        [
+          -50.0,
+          68.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_cantina_cross_alley",
+      "closed": false,
+      "width_m": 5.0,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -8.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -8.0,
+          -2.0,
+          0.0
+        ],
+        [
+          -8.0,
+          40.0,
+          0.0
+        ],
+        [
+          -8.0,
+          68.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_customs_dock_road",
+      "closed": false,
+      "width_m": 6.5,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          44.0,
+          -40.0,
+          0.0
+        ],
+        [
+          44.0,
+          -18.0,
+          0.0
+        ],
+        [
+          88.0,
+          -18.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_customs_north_road",
+      "closed": false,
+      "width_m": 6.0,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          44.0,
+          -18.0,
+          0.0
+        ],
+        [
+          44.0,
+          -2.0,
+          0.0
+        ],
+        [
+          44.0,
+          40.0,
+          0.0
+        ],
+        [
+          44.0,
+          68.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "saltreach_shanty_boardwalk",
+      "closed": false,
+      "width_m": 4.4,
+      "vertical_kind": "ground_street",
+      "points": [
+        [
+          -84.0,
+          -40.0,
+          0.0
+        ],
+        [
+          -84.0,
+          -2.0,
+          0.0
+        ],
+        [
+          -84.0,
+          40.0,
+          0.0
+        ],
+        [
+          -84.0,
+          60.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_001_blackmarket_smuggler_den_var_03_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -29.6,
+          9.97,
+          0.0
+        ],
+        [
+          -50.0,
+          -2.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_001_blackmarket_smuggler_den_var_03_rear_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -24.2,
+          28.03,
+          0.0
+        ],
+        [
+          -8.0,
+          40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_002_city_cantina_bar_var_04_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -30.6,
+          -30.03,
+          0.0
+        ],
+        [
+          -44.0,
+          -40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_003_industrial_dive_diner_var_01_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          16.8,
+          -12.97,
+          0.0
+        ],
+        [
+          -8.0,
+          -2.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_003_industrial_dive_diner_var_01_rear_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          16.8,
+          -29.03,
+          0.0
+        ],
+        [
+          36.0,
+          -40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_004_starport_customs_lounge_var_03_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          18.0,
+          8.97,
+          0.0
+        ],
+        [
+          -8.0,
+          -2.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_004_starport_customs_lounge_var_03_rear_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          18.0,
+          29.03,
+          0.0
+        ],
+        [
+          -8.0,
+          40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_005_tech_market_shop_var_05_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -29.0,
+          51.97,
+          0.0
+        ],
+        [
+          -50.0,
+          40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_005_tech_market_shop_var_05_rear_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -31.4,
+          64.8,
+          0.0
+        ],
+        [
+          -50.0,
+          68.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_006_walkin_apartment_block_var_03_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          16.0,
+          50.97,
+          0.0
+        ],
+        [
+          -8.0,
+          40.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "portal_link_ent_007_medbay_clinic_var_03_portal",
+      "closed": false,
+      "width_m": 3.2,
+      "vertical_kind": "doorway_approach",
+      "points": [
+        [
+          -68.0,
+          -30.03,
+          0.0
+        ],
+        [
+          -84.0,
+          -40.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "walks": [
+    [
+      [
+        -84.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -50.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -44.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -8.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -4.0,
+        -40.0,
+        0.0
+      ],
+      [
+        36.0,
+        -40.0,
+        0.0
+      ],
+      [
+        44.0,
+        -40.0,
+        0.0
+      ],
+      [
+        58.0,
+        -40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -44.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -44.0,
+        -56.0,
+        0.0
+      ],
+      [
+        -44.0,
+        -78.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -4.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -4.0,
+        -56.0,
+        0.0
+      ],
+      [
+        -4.0,
+        -78.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        36.0,
+        -40.0,
+        0.0
+      ],
+      [
+        36.0,
+        -56.0,
+        0.0
+      ],
+      [
+        36.0,
+        -78.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -84.0,
+        -2.0,
+        0.0
+      ],
+      [
+        -50.0,
+        -2.0,
+        0.0
+      ],
+      [
+        -8.0,
+        -2.0,
+        0.0
+      ],
+      [
+        44.0,
+        -2.0,
+        0.0
+      ],
+      [
+        58.0,
+        -2.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -84.0,
+        40.0,
+        0.0
+      ],
+      [
+        -50.0,
+        40.0,
+        0.0
+      ],
+      [
+        -8.0,
+        40.0,
+        0.0
+      ],
+      [
+        44.0,
+        40.0,
+        0.0
+      ],
+      [
+        88.0,
+        44.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -50.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -50.0,
+        -2.0,
+        0.0
+      ],
+      [
+        -50.0,
+        40.0,
+        0.0
+      ],
+      [
+        -50.0,
+        68.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -8.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -8.0,
+        -2.0,
+        0.0
+      ],
+      [
+        -8.0,
+        40.0,
+        0.0
+      ],
+      [
+        -8.0,
+        68.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        44.0,
+        -40.0,
+        0.0
+      ],
+      [
+        44.0,
+        -18.0,
+        0.0
+      ],
+      [
+        88.0,
+        -18.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        44.0,
+        -18.0,
+        0.0
+      ],
+      [
+        44.0,
+        -2.0,
+        0.0
+      ],
+      [
+        44.0,
+        40.0,
+        0.0
+      ],
+      [
+        44.0,
+        68.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -84.0,
+        -40.0,
+        0.0
+      ],
+      [
+        -84.0,
+        -2.0,
+        0.0
+      ],
+      [
+        -84.0,
+        40.0,
+        0.0
+      ],
+      [
+        -84.0,
+        60.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -29.6,
+        9.97,
+        0.0
+      ],
+      [
+        -50.0,
+        -2.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -24.2,
+        28.03,
+        0.0
+      ],
+      [
+        -8.0,
+        40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -30.6,
+        -30.03,
+        0.0
+      ],
+      [
+        -44.0,
+        -40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        16.8,
+        -12.97,
+        0.0
+      ],
+      [
+        -8.0,
+        -2.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        16.8,
+        -29.03,
+        0.0
+      ],
+      [
+        36.0,
+        -40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        18.0,
+        8.97,
+        0.0
+      ],
+      [
+        -8.0,
+        -2.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        18.0,
+        29.03,
+        0.0
+      ],
+      [
+        -8.0,
+        40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -29.0,
+        51.97,
+        0.0
+      ],
+      [
+        -50.0,
+        40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -31.4,
+        64.8,
+        0.0
+      ],
+      [
+        -50.0,
+        68.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        16.0,
+        50.97,
+        0.0
+      ],
+      [
+        -8.0,
+        40.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -68.0,
+        -30.03,
+        0.0
+      ],
+      [
+        -84.0,
+        -40.0,
+        0.0
+      ]
+    ]
+  ],
+  "npc_spots": [
+    {
+      "role": "trader",
+      "point": [
+        -29.6,
+        9.97,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Neon Sump Contraband Hall entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        -30.6,
+        -30.03,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Neon Circuit Speakeasy entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        16.8,
+        -12.97,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "yaw": 90.0,
+      "pose": "stand",
+      "note": "Back-Alley Noodle & Grill entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        18.0,
+        8.97,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Cove Shuttle Arrivals Hall entrance (saltreach_smuggler_dock)"
+    },
+    {
+      "role": "trader",
+      "point": [
+        -29.0,
+        51.97,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Back-Alley Rig & Mod Shop entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        16.0,
+        50.97,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Cove Lookout Walk-Up Block entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "leader",
+      "point": [
+        -68.0,
+        -30.03,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Harborwatch Trauma Clinic entrance (saltreach_neonoir_alleys)"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        52.0,
+        38.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 180.0,
+      "pose": "stand",
+      "note": "Saltreach harbor customs chief"
+    },
+    {
+      "role": "trader",
+      "point": [
+        -14.0,
+        -4.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "yaw": 90.0,
+      "pose": "stand",
+      "note": "Midnight noodle-bar vendor"
+    },
+    {
+      "role": "trader",
+      "point": [
+        -34.0,
+        14.0,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        -1.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "pose": "stand",
+      "note": "Blackmarket smuggler fixer"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        -22.0,
+        -34.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 180.0,
+      "pose": "stand",
+      "note": "Waterfront cantina barkeep"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -4.0,
+        -60.0,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "pose": "stand",
+      "note": "Hydrofoil berth dockhand"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -80.0,
+        6.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "yaw": 90.0,
+      "pose": "stand",
+      "note": "Coastal marsh drifter"
+    },
+    {
+      "role": "guard",
+      "point": [
+        48.0,
+        -20.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "yaw": 90.0,
+      "pose": "stand",
+      "note": "Smuggler dock lookout"
+    }
+  ],
+  "player_spots": {
+    "arrival_pad": {
+      "point": [
+        58.0,
+        -18.0,
+        0.0
+      ],
+      "yaw": 180.0,
+      "note": "Saltreach Smuggler Dock Arrival"
+    },
+    "noodle_alley": {
+      "point": [
+        -8.0,
+        -2.0,
+        0.0
+      ],
+      "yaw": 270.0,
+      "note": "Seedy Waterfront Noodle & Cantina Alley"
+    },
+    "wharf_piers": {
+      "point": [
+        -4.0,
+        -58.0,
+        0.0
+      ],
+      "yaw": 180.0,
+      "note": "Saltreach Coastal Wharf & Hydrofoil Berths"
+    }
+  },
+  "lights": [
+    {
+      "kind": "apron_lamp",
+      "point": [
+        103.2,
+        59.2,
+        7.5
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.78
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 32.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        72.8,
+        28.8,
+        7.5
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.78
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 32.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        103.2,
+        -2.8,
+        7.5
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.78
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 32.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        72.8,
+        -33.2,
+        7.5
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.78
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 32.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        -29.0,
+        19.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.432,
+        0.519
+      ],
+      "lumens_suggested": 14560,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        -29.0,
+        -21.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.438,
+        0.524
+      ],
+      "lumens_suggested": 14720,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        16.0,
+        -21.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.432,
+        0.595
+      ],
+      "lumens_suggested": 16960,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        18.0,
+        19.0,
+        3.4
+      ],
+      "colour": [
+        0.956,
+        0.864,
+        0.591
+      ],
+      "lumens_suggested": 17120,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        -29.0,
+        60.0,
+        3.4
+      ],
+      "colour": [
+        0.957,
+        0.425,
+        0.595
+      ],
+      "lumens_suggested": 16160,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        16.0,
+        60.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.846,
+        0.554
+      ],
+      "lumens_suggested": 16800,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "interior_warm_glow",
+      "point": [
+        -68.0,
+        -21.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.801,
+        0.603
+      ],
+      "lumens_suggested": 15680,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -8.0,
+        -36.5,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -8.0,
+        -17.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -46.5,
+        -2.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -27.0,
+        -2.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -46.5,
+        40.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -27.0,
+        40.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -50.0,
+        56.5,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -8.0,
+        1.5,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -8.0,
+        21.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        8.5,
+        -2.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        28.0,
+        -2.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -50.0,
+        -36.5,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -4.5,
+        40.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        15.0,
+        40.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_commercial_street_lamp",
+      "point": [
+        41.0,
+        40.0,
+        5.18
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.52
+      ],
+      "lumens_suggested": 46000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "vibe_commercial_street_lamp",
+      "point": [
+        -80.5,
+        -2.0,
+        5.18
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.52
+      ],
+      "lumens_suggested": 46000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -8.0,
+        56.5,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -50.0,
+        14.5,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_commercial_street_lamp",
+      "point": [
+        -80.5,
+        40.0,
+        5.18
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.52
+      ],
+      "lumens_suggested": 46000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        47.5,
+        -2.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -34.0,
+        -40.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        47.5,
+        -40.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        12.5,
+        -40.0,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        44.0,
+        -23.5,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -84.0,
+        -36.5,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_cyan_neon",
+      "point": [
+        -67.5,
+        -40.0,
+        4.38
+      ],
+      "colour": [
+        0.16,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 39000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        31.13,
+        -37.22,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "vibe_neonoir_amber_stall",
+      "point": [
+        -34.85,
+        65.39,
+        3.58
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.16
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_neonoir_amber",
+      "point": [
+        -30.0,
+        -2.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.56,
+        0.2
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_neonoir_amber",
+      "point": [
+        10.0,
+        -2.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.58,
+        0.22
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_neonoir_amber",
+      "point": [
+        -8.0,
+        -24.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.58,
+        0.22
+      ],
+      "lumens_suggested": 42000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "saltreach_neonoir_amber",
+      "point": [
+        -28.0,
+        40.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.56,
+        0.2
+      ],
+      "lumens_suggested": 38000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "saltreach_shanty_amber",
+      "point": [
+        -84.0,
+        14.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.64,
+        0.26
+      ],
+      "lumens_suggested": 28000,
+      "radius_m": 17.0
+    },
+    {
+      "kind": "saltreach_pier_amber",
+      "point": [
+        -44.0,
+        -64.0,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.66,
+        0.28
+      ],
+      "lumens_suggested": 32000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "saltreach_neonoir_cyan",
+      "point": [
+        -16.0,
+        -2.0,
+        4.0
+      ],
+      "colour": [
+        0.2,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 38000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_neonoir_cyan",
+      "point": [
+        26.0,
+        -2.0,
+        4.0
+      ],
+      "colour": [
+        0.22,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 38000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_neonoir_cyan",
+      "point": [
+        -8.0,
+        18.0,
+        4.0
+      ],
+      "colour": [
+        0.18,
+        0.88,
+        1.0
+      ],
+      "lumens_suggested": 40000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "saltreach_neonoir_cyan",
+      "point": [
+        16.0,
+        40.0,
+        4.0
+      ],
+      "colour": [
+        0.22,
+        0.86,
+        1.0
+      ],
+      "lumens_suggested": 38000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "saltreach_pier_cyan",
+      "point": [
+        -4.0,
+        -64.0,
+        4.0
+      ],
+      "colour": [
+        0.24,
+        0.84,
+        0.98
+      ],
+      "lumens_suggested": 34000,
+      "radius_m": 19.0
+    },
+    {
+      "kind": "saltreach_pier_cyan",
+      "point": [
+        36.0,
+        -64.0,
+        4.0
+      ],
+      "colour": [
+        0.24,
+        0.84,
+        0.98
+      ],
+      "lumens_suggested": 34000,
+      "radius_m": 19.0
+    }
+  ],
+  "approach": {
+    "from": [
+      -2.0,
+      -16.0,
+      65.0
+    ],
+    "look_at": [
+      0.0,
+      0.0,
+      8.0
+    ]
+  },
+  "counts": {
+    "instances": 686,
+    "unique_blocks": 89,
+    "buildings": 33,
+    "enterable_rooms": 7,
+    "pads": 2,
+    "lights": 51,
+    "exterior_lights": 44,
+    "interior_lights": 7,
+    "npc_spots": 14,
+    "walk_paths": 22,
+    "clear_boxes": 113,
+    "street_vibe_props": 476,
+    "street_props_per_100m": 45.85,
+    "tier3_variant_instances": 55,
+    "tier3_buildings_multiplied": 23,
+    "tier3_multiplication_factor": 1.278
+  },
+  "validation": {
+    "building_overlaps": 0,
+    "prop_building_overlaps": 0,
+    "prop_prop_overlaps": 0,
+    "pad_blast_intrusions": 0,
+    "blocked_doorways": 0,
+    "walk_net_nodes": 41,
+    "walk_net_components": 1,
+    "walk_net_connected": true,
+    "walk_net_length_m": 1038.2,
+    "min_street_width_m": 3.2,
+    "street_vibe_props": 476,
+    "street_props_per_100m": 45.85,
+    "nearest_existing_arden_site": "arden_loc_37",
+    "nearest_existing_arden_km": 331.1,
+    "footprint_x_m": 210.3,
+    "footprint_y_m": 200.6,
+    "skipped_unsafe_vibe_props": 42,
+    "all_pads_clear_wyvern_v7": true,
+    "bounds": {
+      "x": [
+        -104.35,
+        105.96
+      ],
+      "y": [
+        -86.49,
+        114.1
+      ],
+      "z": [
+        -14.4,
+        31.02
+      ]
+    },
+    "tier3_variant_audit_passed": true
+  },
+  "tier3_variant_multiplier_report": {
+    "before_unique_fingerprints": 18,
+    "after_unique_fingerprints": 23,
+    "multiplication_factor": 1.278,
+    "added_instances_count": 55,
+    "biome": "temperate_urban",
+    "audit_passed": true
+  },
+  "tier3_variant_multiplier": {
+    "site_name": "arden_town_saltreach",
+    "biome": "temperate_urban",
+    "seed": 4204,
+    "buildings_total": 23,
+    "before_unique_fingerprints": 18,
+    "after_unique_fingerprints": 23,
+    "multiplication_factor": 1.278,
+    "added_instances_count": 55,
+    "normalized_shell_count": 23,
+    "distinct_wealth_tiers": 4,
+    "distinct_palettes_used": 7,
+    "distinct_stacks_used": 3,
+    "distinct_crowns_used": 4,
+    "distinct_facades_used": 4,
+    "by_wealth_tier": {
+      "affluent_commercial": 1,
+      "destitute_frontier": 3,
+      "gritty_underworld": 9,
+      "working_industrial": 10
+    },
+    "by_stack": {
+      "1x_base": 12,
+      "2x_penthouse_setback": 10,
+      "4x_stepped_crown": 1
+    },
+    "by_crown": {
+      "comms_radar_mast_cluster": 4,
+      "industrial_exhaust_davit_deck": 4,
+      "none": 8,
+      "salvaged_tarp_dish_rig": 6,
+      "solar_water_tank_array": 1
+    },
+    "by_facade": {
+      "compact_wall_sconce_trim": 6,
+      "underworld_pipes_and_fire_escape": 8,
+      "vertical_neon_holo_signage": 6,
+      "wall_conduits_and_cooling": 3
+    },
+    "audit": {
+      "site_name": "arden_town_saltreach",
+      "biome": "temperate_urban",
+      "missing_mesh_count": 0,
+      "scale_violation_count": 0,
+      "doorway_violation_count": 0,
+      "headroom_violation_count": 0,
+      "floor_overlap_count": 0,
+      "prop_overlap_count": 0,
+      "biome_lock_violation_count": 0,
+      "missing_meshes_sample": [],
+      "scale_violations_sample": [],
+      "doorway_violations_sample": [],
+      "headroom_violations_sample": [],
+      "floor_overlaps_sample": [],
+      "prop_overlaps_sample": [],
+      "biome_lock_violations_sample": [],
+      "passed": true
+    }
+  }
+}

@@ -1,0 +1,842 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_14",
+  "name": "arden_loc_14",
+  "title": "Saltwind Landing",
+  "subtitle": "Weathered concrete breakwater jetty, freight container pad, and harbor master's concrete blockhouse.",
+  "region": "Vaelen Shoals",
+  "lore": "Weathered concrete breakwater jetty, freight container pad, and harbor master's concrete blockhouse.",
+  "planet": "Arden",
+  "size_tier": "Tiny",
+  "tier": "tiny",
+  "visual_theme": "frontier_timber_concrete",
+  "archetype": "tiny_coastal_wharf",
+  "kind": "tiny_coastal_wharf",
+  "town_kind": "Outpost",
+  "biome_target": "coast",
+  "flat_r": 30.0,
+  "blend_r": 28.0,
+  "flat_radius_m": 30.0,
+  "blend_radius_m": 28.0,
+  "climate": "Temperate",
+  "wealth": 0.38,
+  "faction": "Freeholders",
+  "seed": 4214,
+  "map_color": [
+    0.58,
+    0.8,
+    0.56
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -25.36,
+      19.91
+    ],
+    "y": [
+      -16.61,
+      14.78
+    ],
+    "z": [
+      -11.76,
+      24.83
+    ],
+    "span_x_m": 45.27,
+    "span_y_m": 31.39,
+    "footprint_span_m": 45.27,
+    "max_r": 30.31
+  },
+  "counts": {
+    "instances": 13,
+    "groundworks_instances": 4,
+    "unique_parts": 12,
+    "clear_boxes": 9,
+    "pads": 1,
+    "npc_spots": 6,
+    "walk_paths": 2,
+    "elevators": 0,
+    "lights": 2,
+    "foundation_embed_m": -11.76,
+    "estimated_triangles": 705426
+  },
+  "blocks": [
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_cliff_starport_apron_28m.SM_ard_cliff_starport_apron_28m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_field_supply_depot_16m.SM_ard_field_supply_depot_16m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_atmo_sensor_spire_34m.SM_ard_atmo_sensor_spire_34m",
+    "/Game/Art/Modular/cargo_hub_v1/SM_cg1_iso_freight_pod_cluster_16m.SM_cg1_iso_freight_pod_cluster_16m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_cable_reel_and_hoses.SM_mkf_cable_reel_and_hoses",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_cryo_fuel_cart.SM_mkh_cryo_fuel_cart",
+    "/Game/Art/Modular/MicroKitVariantsW1/SM_mk_floodlight_bank__industrial_heavy.SM_mk_floodlight_bank__industrial_heavy",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_street_lamp_arch_4m.SM_mkf_street_lamp_arch_4m"
+  ],
+  "block_part_ids": [
+    "ard_cliff_starport_apron_28m",
+    "gw_concrete_terrace_pad_12m",
+    "gw_retaining_embankment_wall_16m",
+    "gw_frontier_boardwalk_12m",
+    "ard_field_supply_depot_16m",
+    "ard_atmo_sensor_spire_34m",
+    "cg1_iso_freight_pod_cluster_16m",
+    "mkf_strapped_cargo_cluster",
+    "mkf_cable_reel_and_hoses",
+    "mkh_cryo_fuel_cart",
+    "mk_floodlight_bank__industrial_heavy",
+    "mkf_street_lamp_arch_4m"
+  ],
+  "palette_names": [
+    "native_temperate_frontier_timber_concrete",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_frontier_timber_concrete": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "frontier_timber_concrete",
+      "wealth": "Weathered"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -11.5,
+      -4.5,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      0.84
+    ],
+    [
+      1,
+      0,
+      10.5,
+      -4.5,
+      0.0,
+      0.0
+    ],
+    [
+      1,
+      0,
+      10.5,
+      7.2,
+      0.0,
+      0.0
+    ],
+    [
+      2,
+      0,
+      10.5,
+      -10.8,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      3,
+      0,
+      2.0,
+      -4.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.72
+    ],
+    [
+      4,
+      0,
+      11.0,
+      7.2,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      0.8
+    ],
+    [
+      5,
+      0,
+      14.5,
+      -6.0,
+      0.0,
+      60.0,
+      0.0,
+      0.0,
+      0.72
+    ],
+    [
+      6,
+      0,
+      7.8,
+      -6.5,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      0.52
+    ],
+    [
+      7,
+      0,
+      7.8,
+      0.5,
+      0.0,
+      20.0
+    ],
+    [
+      8,
+      0,
+      5.5,
+      -2.0,
+      0.0,
+      110.0
+    ],
+    [
+      9,
+      0,
+      -0.8,
+      -9.5,
+      0.0,
+      145.0
+    ],
+    [
+      10,
+      0,
+      6.5,
+      -9.2,
+      0.0,
+      150.0
+    ],
+    [
+      11,
+      0,
+      6.5,
+      2.5,
+      0.0,
+      0.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -12.31,
+      -4.5,
+      1.42,
+      12.81,
+      13.75,
+      3.6,
+      90.0
+    ],
+    [
+      -11.5,
+      -4.5,
+      2.5,
+      12.0,
+      12.0,
+      4.5,
+      90.0
+    ],
+    [
+      10.5,
+      -4.5,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      0.0
+    ],
+    [
+      10.5,
+      7.2,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      0.0
+    ],
+    [
+      10.5,
+      -10.38,
+      -0.26,
+      8.21,
+      5.0,
+      1.88,
+      0.0
+    ],
+    [
+      2.0,
+      -4.5,
+      -0.37,
+      4.87,
+      1.94,
+      1.57,
+      0.0
+    ],
+    [
+      11.0,
+      7.6,
+      2.32,
+      7.76,
+      5.74,
+      4.42,
+      180.0
+    ],
+    [
+      14.5,
+      -6.0,
+      11.7,
+      4.31,
+      4.86,
+      13.64,
+      60.0
+    ],
+    [
+      7.8,
+      -6.5,
+      1.48,
+      4.86,
+      3.77,
+      1.98,
+      90.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "PAD 01",
+      "x": -11.5,
+      "y": -4.5,
+      "z": 0.0,
+      "yaw": 90.0,
+      "radius": 11.0,
+      "centre": [
+        -11.5,
+        -4.5,
+        0.0
+      ],
+      "nose": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "size_m": 22.0,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -1.8,
+      "y": -5.2,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        -1.8,
+        -5.2,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "sea-wharf berth master"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 11.5,
+      "y": 2.0,
+      "z": 0.0,
+      "yaw": 270.0,
+      "point": [
+        11.5,
+        2.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "coastal station warden"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 8.0,
+      "y": -2.5,
+      "z": 0.0,
+      "yaw": 306.87,
+      "point": [
+        8.0,
+        -2.5,
+        0.0
+      ],
+      "facing": [
+        0.6,
+        -0.8,
+        0.0
+      ],
+      "note": "securing freight containers"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 6.2,
+      "y": -1.2,
+      "z": 0.0,
+      "yaw": 239.53,
+      "point": [
+        6.2,
+        -1.2,
+        0.0
+      ],
+      "facing": [
+        -0.507,
+        -0.8619,
+        0.0
+      ],
+      "note": "servicing breakwater winches"
+    },
+    {
+      "role": "trader",
+      "pose": "stand",
+      "x": 10.2,
+      "y": 1.2,
+      "z": 0.0,
+      "yaw": 216.87,
+      "point": [
+        10.2,
+        1.2,
+        0.0
+      ],
+      "facing": [
+        -0.8,
+        -0.6,
+        0.0
+      ],
+      "note": "coastal manifest clerk"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 14.5,
+      "y": -1.5,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        14.5,
+        -1.5,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "beacon pier sentry"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -1.8,
+      "y": -5.2,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        -1.8,
+        -5.2,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "sea-wharf berth master"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 11.5,
+      "y": 2.0,
+      "z": 0.0,
+      "yaw": 270.0,
+      "point": [
+        11.5,
+        2.0,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "note": "coastal station warden"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 8.0,
+      "y": -2.5,
+      "z": 0.0,
+      "yaw": 306.87,
+      "point": [
+        8.0,
+        -2.5,
+        0.0
+      ],
+      "facing": [
+        0.6,
+        -0.8,
+        0.0
+      ],
+      "note": "securing freight containers"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 6.2,
+      "y": -1.2,
+      "z": 0.0,
+      "yaw": 239.53,
+      "point": [
+        6.2,
+        -1.2,
+        0.0
+      ],
+      "facing": [
+        -0.507,
+        -0.8619,
+        0.0
+      ],
+      "note": "servicing breakwater winches"
+    },
+    {
+      "role": "trader",
+      "pose": "stand",
+      "x": 10.2,
+      "y": 1.2,
+      "z": 0.0,
+      "yaw": 216.87,
+      "point": [
+        10.2,
+        1.2,
+        0.0
+      ],
+      "facing": [
+        -0.8,
+        -0.6,
+        0.0
+      ],
+      "note": "coastal manifest clerk"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 14.5,
+      "y": -1.5,
+      "z": 0.0,
+      "yaw": 180.0,
+      "point": [
+        14.5,
+        -1.5,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "beacon pier sentry"
+    }
+  ],
+  "walks": [
+    [
+      [
+        -11.5,
+        -4.5,
+        0.0
+      ],
+      [
+        -1.6,
+        -4.5,
+        0.0
+      ],
+      [
+        2.2,
+        -4.5,
+        0.0
+      ],
+      [
+        7.0,
+        -4.5,
+        0.0
+      ],
+      [
+        10.5,
+        1.5,
+        0.0
+      ],
+      [
+        12.0,
+        14.0,
+        0.0
+      ],
+      [
+        10.5,
+        1.5,
+        0.0
+      ],
+      [
+        7.0,
+        -4.5,
+        0.0
+      ],
+      [
+        2.2,
+        -4.5,
+        0.0
+      ],
+      [
+        -1.6,
+        -4.5,
+        0.0
+      ]
+    ],
+    [
+      [
+        7.0,
+        -4.5,
+        0.0
+      ],
+      [
+        12.5,
+        -2.5,
+        0.0
+      ],
+      [
+        10.5,
+        1.5,
+        0.0
+      ],
+      [
+        12.5,
+        -2.5,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "pad_across_walkway_to_wharf",
+      "closed": false,
+      "points": [
+        [
+          -11.5,
+          -4.5,
+          0.0
+        ],
+        [
+          -1.6,
+          -4.5,
+          0.0
+        ],
+        [
+          2.2,
+          -4.5,
+          0.0
+        ],
+        [
+          7.0,
+          -4.5,
+          0.0
+        ],
+        [
+          10.5,
+          1.5,
+          0.0
+        ],
+        [
+          12.0,
+          14.0,
+          0.0
+        ],
+        [
+          10.5,
+          1.5,
+          0.0
+        ],
+        [
+          7.0,
+          -4.5,
+          0.0
+        ],
+        [
+          2.2,
+          -4.5,
+          0.0
+        ],
+        [
+          -1.6,
+          -4.5,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "wharf_apron_loop",
+      "closed": false,
+      "points": [
+        [
+          7.0,
+          -4.5,
+          0.0
+        ],
+        [
+          12.5,
+          -2.5,
+          0.0
+        ],
+        [
+          10.5,
+          1.5,
+          0.0
+        ],
+        [
+          12.5,
+          -2.5,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": [
+      -1.2,
+      -4.5,
+      0.0,
+      0.0
+    ],
+    "bike_parking": [
+      8.5,
+      11.0,
+      0.0,
+      180.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "pad",
+      "x": -11.5,
+      "y": -4.5,
+      "z": 5.0,
+      "point": [
+        -11.5,
+        -4.5,
+        5.0
+      ],
+      "colour": [
+        0.86,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "beacon",
+      "x": 16.0,
+      "y": -6.5,
+      "z": 22.0,
+      "point": [
+        16.0,
+        -6.5,
+        22.0
+      ],
+      "colour": [
+        1.0,
+        0.88,
+        0.62
+      ],
+      "lumens_suggested": 75000.0,
+      "radius_m": 38.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "pad",
+      "x": -11.5,
+      "y": -4.5,
+      "z": 5.0,
+      "point": [
+        -11.5,
+        -4.5,
+        5.0
+      ],
+      "colour": [
+        0.86,
+        0.95,
+        1.0
+      ],
+      "lumens_suggested": 52000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "beacon",
+      "x": 16.0,
+      "y": -6.5,
+      "z": 22.0,
+      "point": [
+        16.0,
+        -6.5,
+        22.0
+      ],
+      "colour": [
+        1.0,
+        0.88,
+        0.62
+      ],
+      "lumens_suggested": 75000.0,
+      "radius_m": 38.0
+    }
+  ],
+  "approach": {
+    "at": [
+      -180.0,
+      -240.0,
+      110.0
+    ],
+    "face": [
+      0.5483,
+      0.731,
+      -0.4061
+    ],
+    "point": [
+      -180.0,
+      -240.0,
+      110.0
+    ],
+    "facing": [
+      0.5483,
+      0.731,
+      -0.4061
+    ]
+  }
+}

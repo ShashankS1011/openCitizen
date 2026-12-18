@@ -1,0 +1,1977 @@
+{
+  "name": "foundry_v7",
+  "display_name": "Foundry V7",
+  "version": "v7.0_bespoke_heavy_mining_refinery_leviathan",
+  "articulation_schema_version": 2,
+  "manufacturer": "Aurelian Works",
+  "hull_registry": "FOUNDRY // AW-709",
+  "class": "mining_refinery",
+  "role": "Hand-Sculpted Deep-Space Heavy Asteroid Mining, Ore-Smelting & Bulk Refinery Leviathan",
+  "seats": 6,
+  "triangles": 9028497,
+  "object_count": 104,
+  "bespoke_ext_instances": 26,
+  "bespoke_ext_parts_used": {
+    "auv7_fnd_cantilever_mining_bridge_cowl": 1,
+    "auv7_fnd_foundry_exhaust_scrubber_stack": 4,
+    "auv7_fnd_hydraulic_landing_leg_strut": 4,
+    "auv7_fnd_industrial_ore_conveyor_spine": 4,
+    "auv7_fnd_mining_laser_mandible_boom": 2,
+    "auv7_fnd_ore_hopper_silo_pod": 4,
+    "auv7_fnd_outrigger_quad_thruster_pod": 4,
+    "auv7_fnd_split_carapace_refinery_trench": 3
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_bow_mining_mandibles_and_gantry_well",
+      "x_range_m": [
+        15.5,
+        35.55
+      ],
+      "recess_depth_m": 0.38,
+      "bespoke_parts": [
+        "auv7_fnd_mining_laser_mandible_boom"
+      ]
+    },
+    {
+      "zone": "2_cantilevered_mining_bridge_cowl",
+      "x_range_m": [
+        13.2,
+        24.85
+      ],
+      "recess_depth_m": 0.28,
+      "bespoke_parts": [
+        "auv7_fnd_cantilever_mining_bridge_cowl"
+      ]
+    },
+    {
+      "zone": "3_split_carapace_refinery_canyons_and_scrubbers",
+      "x_range_m": [
+        -18.5,
+        13.0
+      ],
+      "recess_depth_m": 0.36,
+      "bespoke_parts": [
+        "auv7_fnd_split_carapace_refinery_trench",
+        "auv7_fnd_industrial_ore_conveyor_spine",
+        "auv7_fnd_foundry_exhaust_scrubber_stack"
+      ]
+    },
+    {
+      "zone": "4_ventral_ore_hoppers_and_splayed_landing_legs",
+      "x_range_m": [
+        -18.5,
+        12.5
+      ],
+      "recess_depth_m": 0.3,
+      "bespoke_parts": [
+        "auv7_fnd_ore_hopper_silo_pod",
+        "auv7_fnd_hydraulic_landing_leg_strut"
+      ]
+    },
+    {
+      "zone": "5_outrigger_quad_thruster_pods_and_aft_ramp",
+      "x_range_m": [
+        -30.8,
+        -1.5
+      ],
+      "recess_depth_m": 0.32,
+      "bespoke_parts": [
+        "auv7_fnd_outrigger_quad_thruster_pod"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "aw_bridge_captains_throne",
+    "aw_bridge_cic_weapons_console",
+    "aw_bridge_fleet_holo_table",
+    "aw_bridge_helm_station_wrap",
+    "aw_bridge_overhead_status_bar",
+    "aw_ext_conning_tower_radar_mast",
+    "aw_ext_escape_pod_launch_bank",
+    "aw_ext_naval_docking_umbilical",
+    "aw_int_armored_blast_bulkhead_4m",
+    "aw_int_captains_ready_room_4m",
+    "aw_int_double_deck_stairwell_4m",
+    "aw_int_naval_corridor_wall_4m",
+    "aw_int_naval_deck_grate_4m",
+    "aw_int_officers_mess_lounge_4m",
+    "aw_int_vaulted_ceiling_bay_4m",
+    "aw_sys_breaker_switchboard_s3",
+    "aw_sys_capital_conduit_trunk_4m",
+    "aw_sys_cic_server_bank_s3",
+    "aw_sys_cryo_chiller_bank_s3",
+    "aw_sys_engine_control_console",
+    "aw_sys_jump_drive_cathedral_s3",
+    "aw_sys_life_support_plant_s3",
+    "aw_sys_reactor_cathedral_s3",
+    "aw_sys_shield_array_s3",
+    "aw_sys_turret_capacitor_s3"
+  ],
+  "materials": [
+    "aw_auv7_sc_ext_armor_dark",
+    "aw_auv7_sc_ext_armor_light",
+    "aw_auv7_sc_ext_armor_slate",
+    "aw_auv7_sc_ext_armor_stripe_blue",
+    "aw_auv7_sc_ext_blast_soot",
+    "aw_auv7_sc_ext_chrome_piston",
+    "aw_auv7_sc_ext_emi_flood_cool",
+    "aw_auv7_sc_ext_emi_ion_blue",
+    "aw_auv7_sc_ext_emi_slit_amber",
+    "aw_auv7_sc_ext_greeble_trim",
+    "aw_auv7_sc_ext_pipe_braid",
+    "aw_auv7_sc_ext_pipe_copper",
+    "aw_auv7_sc_ext_radar_dielectric",
+    "aw_auv7_sc_ext_recess_iron",
+    "aw_auv7_sc_ext_titanium_heatblued",
+    "aw_auv7_sc_ext_titanium_machined",
+    "aw_auv7_sc_ext_truss_steel",
+    "aw_fnd7_aw_accent_champagne_bronze",
+    "aw_fnd7_aw_accent_crimson",
+    "aw_fnd7_aw_accent_warning_ochre",
+    "aw_fnd7_aw_brass_fitting",
+    "aw_fnd7_aw_bridge_glass_smoked",
+    "aw_fnd7_aw_chrome_rod",
+    "aw_fnd7_aw_copper_coil",
+    "aw_fnd7_aw_decal_stencil",
+    "aw_fnd7_aw_deck_grate",
+    "aw_fnd7_aw_deck_titanium_plate",
+    "aw_fnd7_aw_emi_amber_warn",
+    "aw_fnd7_aw_emi_crimson",
+    "aw_fnd7_aw_emi_cyan_holo",
+    "aw_fnd7_aw_emi_emerald",
+    "aw_fnd7_aw_emi_jump_violet",
+    "aw_fnd7_aw_emi_reactor_gold",
+    "aw_fnd7_aw_emi_warm_cove",
+    "aw_fnd7_aw_fabric_bedding",
+    "aw_fnd7_aw_foundry_registry",
+    "aw_fnd7_aw_glass_clear",
+    "aw_fnd7_aw_hose_rubber",
+    "aw_fnd7_aw_int_charcoal_trim",
+    "aw_fnd7_aw_int_slate_frame",
+    "aw_fnd7_aw_leather_navy",
+    "aw_fnd7_aw_pipe_coolant_cyan",
+    "aw_fnd7_aw_pipe_fuel_red",
+    "aw_fnd7_aw_pipe_power_amber",
+    "aw_fnd7_aw_table_composite",
+    "aw_fnd7_aw_titanium_bare",
+    "aw_fnd7_aw_titanium_heatblued",
+    "aw_fnd7_aw_ui_mfd",
+    "aw_fnd7_sc_ext_armor_stripe_blue_teal",
+    "aw_fnd7_sc_ext_aw_hull_battleship_grey",
+    "aw_fnd7_sc_ext_aw_hull_naval_slate",
+    "aw_fnd7_sc_ext_aw_hull_pearl_titanium",
+    "aw_fnd7_sc_ext_aw_hull_tactical_charcoal",
+    "aw_fnd7_sc_ext_aw_int_pearl_panel",
+    "aw_fnd7_sc_ext_greeble_trim_carbon"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 54,
+    "material_count": 55,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "bridge_sightline_audit": {
+    "eye_pos": [
+      20.74,
+      3.2,
+      5.5200000000000005
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "cockpit_sightline_audit": {
+    "eye_pos": [
+      20.74,
+      3.2,
+      5.5200000000000005
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "foundry_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "foundry_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "foundry_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "foundry_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "foundry_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "foundry_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "foundry_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "foundry_v7.glb",
+    "file_bytes": 198420068,
+    "material_count": 52,
+    "materials": [
+      "aw_fnd7_sc_ext_aw_hull_pearl_titanium",
+      "aw_fnd7_sc_ext_aw_hull_naval_slate",
+      "aw_fnd7_sc_ext_aw_hull_battleship_grey",
+      "aw_fnd7_sc_ext_greeble_trim_carbon",
+      "aw_fnd7_aw_accent_champagne_bronze",
+      "aw_fnd7_aw_accent_crimson",
+      "aw_fnd7_aw_titanium_bare",
+      "aw_fnd7_aw_copper_coil",
+      "aw_fnd7_aw_int_slate_frame",
+      "aw_fnd7_aw_int_charcoal_trim",
+      "aw_fnd7_aw_pipe_power_amber",
+      "aw_fnd7_aw_pipe_coolant_cyan",
+      "aw_fnd7_aw_hose_rubber",
+      "aw_fnd7_aw_emi_cyan_holo",
+      "aw_fnd7_aw_emi_amber_warn",
+      "aw_fnd7_aw_emi_emerald",
+      "aw_fnd7_aw_emi_crimson",
+      "aw_fnd7_aw_ui_mfd",
+      "aw_fnd7_aw_decal_stencil",
+      "aw_fnd7_sc_ext_aw_hull_tactical_charcoal",
+      "aw_fnd7_sc_ext_armor_stripe_blue_teal",
+      "aw_fnd7_aw_emi_jump_violet",
+      "aw_fnd7_aw_brass_fitting",
+      "aw_fnd7_sc_ext_aw_int_pearl_panel",
+      "aw_fnd7_aw_emi_warm_cove",
+      "aw_fnd7_aw_accent_warning_ochre",
+      "aw_fnd7_aw_deck_titanium_plate",
+      "aw_fnd7_aw_deck_grate",
+      "aw_fnd7_aw_pipe_fuel_red",
+      "aw_fnd7_aw_emi_reactor_gold",
+      "aw_auv7_sc_ext_armor_dark",
+      "aw_auv7_sc_ext_armor_slate",
+      "aw_auv7_sc_ext_greeble_trim",
+      "aw_auv7_sc_ext_recess_iron",
+      "aw_auv7_sc_ext_truss_steel",
+      "aw_auv7_sc_ext_titanium_machined",
+      "aw_auv7_sc_ext_pipe_copper",
+      "aw_auv7_sc_ext_armor_light",
+      "aw_auv7_sc_ext_pipe_braid",
+      "aw_auv7_sc_ext_emi_slit_amber",
+      "aw_auv7_sc_ext_armor_stripe_blue",
+      "aw_auv7_sc_ext_titanium_heatblued",
+      "aw_auv7_sc_ext_chrome_piston",
+      "aw_auv7_sc_ext_blast_soot",
+      "aw_auv7_sc_ext_emi_ion_blue",
+      "aw_auv7_sc_ext_emi_flood_cool",
+      "aw_auv7_sc_ext_radar_dielectric",
+      "aw_fnd7_aw_leather_navy",
+      "aw_fnd7_aw_table_composite",
+      "aw_fnd7_aw_chrome_rod",
+      "aw_fnd7_aw_fabric_bedding",
+      "aw_fnd7_aw_titanium_heatblued"
+    ],
+    "primitive_count": 395,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "foundry_v7_c.glb",
+    "file_bytes": 28664,
+    "material_count": 1,
+    "materials": [
+      "aw_fnd7_sc_ext_greeble_trim_carbon"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Deck 0 u=0.0, Deck 1 u=4.2, tarmac ground u=-3.8.",
+  "gear_m": 3.8,
+  "belly_m": 2.35,
+  "length": 66.29,
+  "width": 34.57,
+  "height": 18.0,
+  "bounds": {
+    "f": [
+      -30.75,
+      35.544
+    ],
+    "r": [
+      -17.284,
+      17.284
+    ],
+    "u": [
+      -3.965,
+      14.037
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      2.397,
+      -0.0,
+      5.036
+    ],
+    "half": [
+      33.145,
+      17.285,
+      9.0
+    ]
+  },
+  "decks": {
+    "deck_0_engineering": 0.0,
+    "deck_1_hab_bridge": 4.2
+  },
+  "elevators": [
+    {
+      "shaft_id": "foundry_main_lift",
+      "domain": "ship",
+      "style": "industrial_mining_lift",
+      "shaft_part_id": "oim_elevator_shaft_4m",
+      "cab_part_id": "oim_elevator_cab_interactive",
+      "cab_ue_static_mesh": "/Game/Art/Modular/OutpostInteriorMilitaryKit/SM_oim_elevator_cab_interactive.SM_oim_elevator_cab_interactive",
+      "cab_size_m": [
+        2.4,
+        2.4,
+        2.8
+      ],
+      "speed_mps": 2.8,
+      "stops_z_m": [
+        0.0,
+        4.2
+      ],
+      "stops": [
+        {
+          "floor_idx": 0,
+          "label": "Deck 0 \u2014 Ore Engineering & Airlock",
+          "z_m": 0.0,
+          "door_facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "portal_pos": [
+            1.5,
+            -1.75,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "Deck 1 \u2014 Crew Hab & Mining Bridge",
+          "z_m": 4.2,
+          "door_facing": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "portal_pos": [
+            1.5,
+            -1.75,
+            4.2
+          ]
+        }
+      ],
+      "cab_pos": [
+        1.5,
+        -3.2,
+        0.0
+      ],
+      "cab_yaw_deg": 180.0,
+      "call_panels": [
+        {
+          "floor_idx": 0,
+          "label": "Deck 0 \u2014 Ore Engineering & Airlock",
+          "pos": [
+            2.45,
+            -1.71,
+            1.38
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "floor_idx": 1,
+          "label": "Deck 1 \u2014 Crew Hab & Mining Bridge",
+          "pos": [
+            2.45,
+            -1.71,
+            5.58
+          ],
+          "facing": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "walk_links": [
+        [
+          [
+            1.5,
+            -1.75,
+            0.0
+          ],
+          [
+            1.5,
+            -3.2,
+            0.0
+          ]
+        ],
+        [
+          [
+            1.5,
+            -1.75,
+            4.2
+          ],
+          [
+            1.5,
+            -3.2,
+            4.2
+          ]
+        ],
+        [
+          [
+            1.5,
+            -3.2,
+            0.0
+          ],
+          [
+            1.5,
+            -3.2,
+            4.2
+          ]
+        ]
+      ]
+    }
+  ],
+  "seat": {
+    "f": 20.8,
+    "r": -3.2,
+    "u": 4.2
+  },
+  "pilot_eye": {
+    "f": 20.74,
+    "r": -3.2,
+    "u": 5.5200000000000005
+  },
+  "stand_by_seat": {
+    "f": 19.4,
+    "r": -3.2,
+    "u": 4.2
+  },
+  "boarding_point": {
+    "f": -30.5,
+    "r": 0.0,
+    "u": -3.8
+  },
+  "boarding_faces": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "ramp": {
+    "hinge_f": -22.5,
+    "hinge_r": 0.0,
+    "hinge_u": 0.0,
+    "half_width": 2.65
+  },
+  "rooms": [
+    {
+      "name": "aft_airlock_cargo_bay",
+      "label": "AFT CARGO & AIRLOCK",
+      "box": {
+        "f": [
+          -22.5,
+          -14.5
+        ],
+        "r": [
+          -4.4,
+          4.4
+        ],
+        "u": [
+          0.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "name": "ore_engineering_hall",
+      "label": "ORE-PROCESSING ENGINEERING",
+      "box": {
+        "f": [
+          -14.4,
+          6.5
+        ],
+        "r": [
+          -5.6,
+          5.6
+        ],
+        "u": [
+          0.0,
+          4.0
+        ]
+      }
+    },
+    {
+      "name": "crew_galley_hab",
+      "label": "CREW GALLEY & HAB DECK",
+      "box": {
+        "f": [
+          -8.2,
+          4.8
+        ],
+        "r": [
+          -4.8,
+          4.8
+        ],
+        "u": [
+          4.2,
+          7.6
+        ]
+      }
+    },
+    {
+      "name": "bridge_corridor",
+      "label": "BRIDGE ACCESS CORRIDOR",
+      "box": {
+        "f": [
+          4.9,
+          12.0
+        ],
+        "r": [
+          -4.8,
+          -1.6
+        ],
+        "u": [
+          4.2,
+          7.6
+        ]
+      }
+    },
+    {
+      "name": "mining_control_bridge",
+      "label": "PANORAMIC MINING BRIDGE",
+      "box": {
+        "f": [
+          12.0,
+          24.2
+        ],
+        "r": [
+          -7.6,
+          1.0
+        ],
+        "u": [
+          4.2,
+          7.5
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "aft_ramp_portal",
+      "between": [
+        "outside",
+        "aft_airlock_cargo_bay"
+      ],
+      "at": [
+        -22.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "eng_bulkhead_door",
+      "between": [
+        "aft_airlock_cargo_bay",
+        "ore_engineering_hall"
+      ],
+      "at": [
+        -14.45,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_r"
+    },
+    {
+      "name": "hab_corridor_door",
+      "between": [
+        "crew_galley_hab",
+        "bridge_corridor"
+      ],
+      "at": [
+        4.85,
+        -3.2,
+        4.2
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_r"
+    },
+    {
+      "name": "bridge_entry_door",
+      "between": [
+        "bridge_corridor",
+        "mining_control_bridge"
+      ],
+      "at": [
+        12.05,
+        -3.2,
+        4.2
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_r"
+    }
+  ],
+  "stairs": [
+    {
+      "name": "eng_backup_stair",
+      "foot": [
+        -7.6,
+        4.1,
+        0.0
+      ],
+      "head": [
+        -4.4,
+        4.1,
+        4.2
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "name": "mining_helm_pilot",
+      "role": "pilot",
+      "seat": [
+        20.8,
+        -3.2,
+        4.2
+      ],
+      "stand": [
+        19.4,
+        -3.2,
+        4.2
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "foreman_chair",
+      "role": "captain",
+      "seat": [
+        15.2,
+        -4.1,
+        4.2
+      ],
+      "stand": [
+        16.2,
+        -3.2,
+        4.2
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "laser_operator_s",
+      "role": "gunner",
+      "seat": [
+        19.4,
+        -0.55,
+        4.2
+      ],
+      "stand": [
+        18.6,
+        -1.3,
+        4.2
+      ],
+      "faces": [
+        0.9,
+        0.44,
+        0.0
+      ]
+    },
+    {
+      "name": "mandible_op_p",
+      "role": "navigator",
+      "seat": [
+        19.4,
+        -5.85,
+        4.2
+      ],
+      "stand": [
+        18.6,
+        -5.1,
+        4.2
+      ],
+      "faces": [
+        0.9,
+        -0.44,
+        0.0
+      ]
+    },
+    {
+      "name": "refinery_chief",
+      "role": "engineer",
+      "seat": [
+        -6.4,
+        -1.25,
+        0.0
+      ],
+      "stand": [
+        -5.2,
+        -1.0,
+        0.0
+      ],
+      "faces": [
+        -0.92,
+        0.39,
+        0.0
+      ]
+    },
+    {
+      "name": "smelter_tech",
+      "role": "engineer",
+      "seat": [
+        2.8,
+        2.4,
+        0.0
+      ],
+      "stand": [
+        2.8,
+        1.35,
+        0.0
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -11.4,
+        -0.35,
+        3.1
+      ],
+      "stand": [
+        -8.4,
+        -0.35,
+        0.0
+      ],
+      "size": [
+        3.76,
+        3.76,
+        6.2
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -11.8,
+        3.55,
+        2.18
+      ],
+      "stand": [
+        -9.6,
+        2.4,
+        0.0
+      ],
+      "size": [
+        2.52,
+        2.32,
+        4.37
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -4.2,
+        4.95,
+        1.38
+      ],
+      "stand": [
+        -4.2,
+        3.4,
+        0.0
+      ],
+      "size": [
+        2.29,
+        1.35,
+        2.75
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        -1.2,
+        4.95,
+        1.38
+      ],
+      "stand": [
+        -1.2,
+        3.4,
+        0.0
+      ],
+      "size": [
+        2.29,
+        1.26,
+        2.75
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        1.8,
+        4.95,
+        1.36
+      ],
+      "stand": [
+        1.8,
+        3.4,
+        0.0
+      ],
+      "size": [
+        2.09,
+        1.27,
+        2.72
+      ]
+    },
+    {
+      "name": "engine_port",
+      "kind": "engine",
+      "point": [
+        -24.9,
+        -14.85,
+        4.4
+      ],
+      "stand": [
+        -12.2,
+        -3.6,
+        0.0
+      ],
+      "size": [
+        7.8,
+        4.4,
+        4.15
+      ]
+    },
+    {
+      "name": "engine_stbd",
+      "kind": "engine",
+      "point": [
+        -24.9,
+        14.85,
+        4.4
+      ],
+      "stand": [
+        -12.2,
+        3.6,
+        0.0
+      ],
+      "size": [
+        7.8,
+        4.4,
+        4.15
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -5.4,
+        -4.95,
+        1.25
+      ],
+      "stand": [
+        -5.4,
+        -3.4,
+        0.0
+      ],
+      "size": [
+        2.8,
+        1.25,
+        2.2
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        -3.8,
+        -4.25,
+        5.56
+      ],
+      "stand": [
+        -3.8,
+        -2.8,
+        4.2
+      ],
+      "size": [
+        2.29,
+        1.2,
+        2.72
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        13.2,
+        -6.65,
+        5.56
+      ],
+      "stand": [
+        14.2,
+        -5.4,
+        4.2
+      ],
+      "size": [
+        2.04,
+        1.05,
+        2.72
+      ]
+    },
+    {
+      "name": "mining_laser_core",
+      "kind": "utility",
+      "point": [
+        4.8,
+        4.85,
+        1.38
+      ],
+      "stand": [
+        4.8,
+        3.35,
+        0.0
+      ],
+      "size": [
+        2.2,
+        1.2,
+        2.5
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_port",
+      "kind": "power",
+      "junction": {
+        "point": [
+          4.2,
+          4.4,
+          1.15
+        ],
+        "stand": [
+          4.2,
+          3.1,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "engine_stbd",
+      "kind": "power",
+      "junction": {
+        "point": [
+          4.2,
+          4.4,
+          1.15
+        ],
+        "stand": [
+          4.2,
+          3.1,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "mining_laser_core",
+      "kind": "power",
+      "junction": {
+        "point": [
+          4.2,
+          4.4,
+          1.15
+        ],
+        "stand": [
+          4.2,
+          3.1,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "power_plant",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          -6.4,
+          -1.25,
+          0.98
+        ],
+        "stand": [
+          -5.2,
+          -1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -6.4,
+          -1.25,
+          0.98
+        ],
+        "stand": [
+          -5.2,
+          -1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          8.2,
+          -1.65,
+          5.35
+        ],
+        "stand": [
+          8.2,
+          -2.65,
+          4.2
+        ]
+      }
+    }
+  ],
+  "turrets": [
+    {
+      "name": "dorsal_mining_defense_ciws",
+      "mount": [
+        -2.4,
+        0.0,
+        10.28
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "laser_operator_s",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.22,
+        0.0,
+        0.98
+      ],
+      "muzzles_m": [
+        [
+          3.4,
+          -0.44,
+          0.14
+        ],
+        [
+          3.4,
+          0.44,
+          0.14
+        ],
+        [
+          3.4,
+          -0.44,
+          -0.14
+        ],
+        [
+          3.4,
+          0.44,
+          -0.14
+        ]
+      ],
+      "camera_eye_m": [
+        -0.32,
+        0.0,
+        1.74
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -10.0,
+        84.0
+      ],
+      "slew_deg_per_s": 130.0,
+      "recoil_m": 0.12,
+      "base_mesh": "/Game/Art/Ships/V7/Foundry/Turrets/SM_foundry_v7_turret_dorsal_ciws_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Foundry/Turrets/SM_foundry_v7_turret_dorsal_ciws_guns"
+    },
+    {
+      "name": "stbd_prow_point_defense",
+      "mount": [
+        13.5,
+        5.8,
+        8.15
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "mandible_op_p",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.18,
+        0.0,
+        0.78
+      ],
+      "muzzles_m": [
+        [
+          2.86,
+          -0.34,
+          0.0
+        ],
+        [
+          2.86,
+          0.34,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.26,
+        0.0,
+        1.42
+      ],
+      "yaw_limits_deg": [
+        -30.0,
+        155.0
+      ],
+      "pitch_limits_deg": [
+        -10.0,
+        82.0
+      ],
+      "slew_deg_per_s": 120.0,
+      "recoil_m": 0.14,
+      "base_mesh": "/Game/Art/Ships/V7/Foundry/Turrets/SM_foundry_v7_turret_stbd_prow_pd_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Foundry/Turrets/SM_foundry_v7_turret_stbd_prow_pd_guns"
+    }
+  ],
+  "mining_booms": [
+    {
+      "name": "stbd_plasma_mining_laser_boom",
+      "tip": [
+        35.54,
+        6.5,
+        1.95
+      ],
+      "kind": "mining_laser"
+    },
+    {
+      "name": "port_crusher_mandible_boom",
+      "tip": [
+        33.15,
+        -6.5,
+        1.85
+      ],
+      "kind": "crusher_mandible"
+    }
+  ],
+  "ore_hoppers": [
+    {
+      "name": "hopper_fore_port",
+      "center": [
+        3.5,
+        -5.75,
+        -1.15
+      ],
+      "capacity_kg": 44000
+    },
+    {
+      "name": "hopper_fore_stbd",
+      "center": [
+        3.5,
+        5.75,
+        -1.15
+      ],
+      "capacity_kg": 44000
+    },
+    {
+      "name": "hopper_aft_port",
+      "center": [
+        -9.5,
+        -5.75,
+        -1.15
+      ],
+      "capacity_kg": 44000
+    },
+    {
+      "name": "hopper_aft_stbd",
+      "center": [
+        -9.5,
+        5.75,
+        -1.15
+      ],
+      "capacity_kg": 44000
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "outrigger_aft_port",
+      "point": [
+        -29.7,
+        -14.85,
+        4.4
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.85
+    },
+    {
+      "name": "outrigger_aft_stbd",
+      "point": [
+        -29.7,
+        14.85,
+        4.4
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.85
+    },
+    {
+      "name": "outrigger_mid_port",
+      "point": [
+        -9.5,
+        -15.05,
+        3.7
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.5
+    },
+    {
+      "name": "outrigger_mid_stbd",
+      "point": [
+        -9.5,
+        15.05,
+        3.7
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.5
+    }
+  ],
+  "landing_lights_m": [
+    [
+      31.2,
+      -6.5,
+      1.85
+    ],
+    [
+      31.2,
+      6.5,
+      1.95
+    ],
+    [
+      10.5,
+      -0.0,
+      -3.2
+    ]
+  ],
+  "forward_beam_m": [
+    31.2,
+    -0.0,
+    1.9
+  ],
+  "lights": [
+    {
+      "kind": "bridge",
+      "point": [
+        19.8,
+        -3.2,
+        6.75
+      ],
+      "zone": "bridge_helm",
+      "kelvin": 4200
+    },
+    {
+      "kind": "bridge",
+      "point": [
+        14.2,
+        -3.2,
+        6.75
+      ],
+      "zone": "bridge_foreman",
+      "kelvin": 4500
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -5.2,
+        -0.0,
+        7.0
+      ],
+      "zone": "crew_galley_aft",
+      "kelvin": 3100
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        1.6,
+        -0.0,
+        7.0
+      ],
+      "zone": "crew_hab_fore",
+      "kelvin": 3100
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        -1.8,
+        -3.4,
+        6.55
+      ],
+      "zone": "crew_bunks_port",
+      "kelvin": 2900
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        -10.2,
+        -0.0,
+        3.45
+      ],
+      "zone": "ore_engineering_aft",
+      "kelvin": 4600
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        -3.2,
+        -0.0,
+        3.45
+      ],
+      "zone": "ore_engineering_mid",
+      "kelvin": 4600
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        3.4,
+        -0.0,
+        3.45
+      ],
+      "zone": "ore_engineering_fore",
+      "kelvin": 4600
+    },
+    {
+      "kind": "cargo",
+      "point": [
+        -18.5,
+        -0.0,
+        3.4
+      ],
+      "zone": "aft_airlock_cargo",
+      "kelvin": 4200
+    },
+    {
+      "kind": "lift_shaft",
+      "point": [
+        1.5,
+        -3.2,
+        2.6
+      ],
+      "zone": "main_lift_shaft",
+      "kelvin": 4800
+    },
+    {
+      "kind": "corridor",
+      "point": [
+        8.5,
+        -3.2,
+        6.8
+      ],
+      "zone": "bridge_corridor",
+      "kelvin": 4400
+    },
+    {
+      "kind": "cargo_ramp",
+      "point": [
+        -24.5,
+        -0.0,
+        2.1
+      ],
+      "zone": "aft_ramp_threshold",
+      "kelvin": 3800
+    },
+    {
+      "kind": "landing",
+      "point": [
+        31.2,
+        -6.5,
+        1.85
+      ],
+      "pitch_deg": -12.0,
+      "role": "mining_boom_flood_port",
+      "kelvin": 4500
+    },
+    {
+      "kind": "landing",
+      "point": [
+        31.2,
+        6.5,
+        1.95
+      ],
+      "pitch_deg": -12.0,
+      "role": "mining_boom_flood_stbd",
+      "kelvin": 4500
+    },
+    {
+      "kind": "landing",
+      "point": [
+        10.5,
+        -0.0,
+        -3.2
+      ],
+      "pitch_deg": -68.0,
+      "role": "ventral_keel_touchdown",
+      "kelvin": 4200
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          -30.5,
+          -0.0,
+          -3.8
+        ]
+      },
+      {
+        "at": [
+          -22.5,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -18.5,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -14.45,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -5.2,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          1.5,
+          -1.75,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          1.5,
+          -3.2,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          1.5,
+          -3.2,
+          4.2
+        ]
+      },
+      {
+        "at": [
+          1.5,
+          -1.75,
+          4.2
+        ]
+      },
+      {
+        "at": [
+          3.6,
+          -1.2,
+          4.2
+        ]
+      },
+      {
+        "at": [
+          4.85,
+          -3.2,
+          4.2
+        ]
+      },
+      {
+        "at": [
+          12.05,
+          -3.2,
+          4.2
+        ]
+      },
+      {
+        "at": [
+          19.4,
+          -3.2,
+          4.2
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        11,
+        12
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "aft_cargo_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "walkable_complex",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_aft_cargo_ramp",
+      "glb": "parts/foundry_v7_aft_cargo_ramp.glb",
+      "collider_glb": "parts/foundry_v7_aft_cargo_ramp_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            -22.5,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 115.0
+        }
+      ],
+      "stow_scale": [
+        0.44,
+        1.0,
+        0.44
+      ]
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_ramp_piston_port",
+      "glb": "parts/foundry_v7_ramp_piston_port.glb",
+      "parent": "aft_cargo_ramp",
+      "aim": {
+        "from": [
+          -22.4,
+          -2.65,
+          2.65
+        ],
+        "to": [
+          -26.9,
+          -2.62,
+          -1.75
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.714999,
+          0.004767,
+          -0.69911
+        ],
+        "y": [
+          -0.006667,
+          -0.999978,
+          0.0
+        ],
+        "z": [
+          -0.699094,
+          0.004661,
+          0.715014
+        ]
+      }
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_ramp_piston_stbd",
+      "glb": "parts/foundry_v7_ramp_piston_stbd.glb",
+      "parent": "aft_cargo_ramp",
+      "aim": {
+        "from": [
+          -22.4,
+          2.65,
+          2.65
+        ],
+        "to": [
+          -26.9,
+          2.62,
+          -1.75
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.714999,
+          -0.004767,
+          -0.69911
+        ],
+        "y": [
+          0.006667,
+          -0.999978,
+          0.0
+        ],
+        "z": [
+          -0.699094,
+          -0.004661,
+          0.715014
+        ]
+      }
+    },
+    {
+      "name": "gear_fore_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_fore_port",
+      "glb": "parts/foundry_v7_gear_fore_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.55
+      ]
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_fore_stbd",
+      "glb": "parts/foundry_v7_gear_fore_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.55
+      ]
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_aft_port",
+      "glb": "parts/foundry_v7_gear_aft_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.55
+      ]
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_aft_stbd",
+      "glb": "parts/foundry_v7_gear_aft_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.55
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "aft_cargo_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "glb": "parts/foundry_v7_aft_cargo_ramp.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_aft_cargo_ramp",
+      "collision_mode": "walkable_complex",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/foundry_v7_aft_cargo_ramp_c.glb",
+      "triangles": 51904,
+      "material_count": 7,
+      "collider_triangles": 12
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/foundry_v7_ramp_piston_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_ramp_piston_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/foundry_v7_ramp_piston_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_ramp_piston_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "gear_fore_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/foundry_v7_gear_fore_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_fore_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 8892,
+      "material_count": 8
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/foundry_v7_gear_fore_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_fore_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 8892,
+      "material_count": 8
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/foundry_v7_gear_aft_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_aft_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 8892,
+      "material_count": 8
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/foundry_v7_gear_aft_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/Parts/SM_foundry_v7_gear_aft_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 8892,
+      "material_count": 8
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "foundry_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Foundry/SM_foundry_v7_hull_static",
+    "hull_glass_glb": "foundry_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Foundry/SM_foundry_v7_glass",
+    "hull_glass_triangles": 4820,
+    "static_hull_triangles": 8909861,
+    "articulated_parts_triangles": 113816,
+    "combined_triangles": 9028497,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "aft_cargo_ramp": 51904,
+      "ramp_piston_port": 13172,
+      "ramp_piston_stbd": 13172,
+      "gear_fore_port": 8892,
+      "gear_fore_stbd": 8892,
+      "gear_aft_port": 8892,
+      "gear_aft_stbd": 8892
+    },
+    "glass_extraction": {
+      "ship_id": "foundry_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Foundry/SM_foundry_v7_glass",
+      "glb": "foundry_v7_glass.glb",
+      "objects_modified": 24,
+      "extracted_objects": 24,
+      "extracted_triangles": 4820,
+      "extracted_material_slots": [
+        "aw_fnd7_aw_bridge_glass_smoked",
+        "aw_fnd7_aw_glass_clear"
+      ],
+      "static_hull_tris_before": 8914681,
+      "static_hull_tris_after": 8909861,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

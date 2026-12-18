@@ -1,0 +1,2535 @@
+{
+  "name": "halcyon_v7",
+  "display_name": "Halcyon V7",
+  "version": "v7.0_bespoke_curved_carapace_corvette",
+  "articulation_schema_version": 2,
+  "manufacturer": "Tessel Yards",
+  "hull_registry": "HALCYON // KF-701",
+  "class": "corvette",
+  "role": "Curved-Carapace / Slim-Keel 5-Seat Armored Gunship Corvette",
+  "triangles": 9987570,
+  "object_count": 221,
+  "bespoke_ext_instances": 32,
+  "bespoke_ext_parts_used": {
+    "tyv7_hal_armored_sensor_mast": 2,
+    "tyv7_hal_curved_carapace_rib_arch": 6,
+    "tyv7_hal_flank_casemate_bay": 2,
+    "tyv7_hal_flush_docking_collar": 3,
+    "tyv7_hal_keel_buttress_rib": 8,
+    "tyv7_hal_quad_drive_cowling": 4,
+    "tyv7_hal_spine_louver_manifold": 6,
+    "tyv7_hal_sunken_corvette_barbette": 1
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_curved_carapace_transverse_ribs",
+      "x_range_m": [
+        -20.8,
+        14.8
+      ],
+      "recess_depth_m": 0.24,
+      "bespoke_parts": [
+        "tyv7_hal_curved_carapace_rib_arch"
+      ]
+    },
+    {
+      "zone": "2_twin_longitudinal_spine_canyons",
+      "x_range_m": [
+        -18.5,
+        13.8
+      ],
+      "recess_depth_m": 0.42,
+      "bespoke_parts": [
+        "tyv7_hal_spine_louver_manifold",
+        "tyv7_hal_sunken_corvette_barbette",
+        "tyv7_hal_flush_docking_collar",
+        "tyv7_hal_armored_sensor_mast"
+      ]
+    },
+    {
+      "zone": "3_undercut_keel_buttresses_and_casemates",
+      "x_range_m": [
+        -13.5,
+        15.8
+      ],
+      "recess_depth_m": 0.28,
+      "bespoke_parts": [
+        "tyv7_hal_keel_buttress_rib",
+        "tyv7_hal_flank_casemate_bay",
+        "tyv7_hal_flush_docking_collar"
+      ]
+    },
+    {
+      "zone": "4_quad_stern_drive_cowlings_and_ramp",
+      "x_range_m": [
+        -26.8,
+        -17.5
+      ],
+      "recess_depth_m": 0.32,
+      "bespoke_parts": [
+        "tyv7_hal_quad_drive_cowling"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "ty_cockpit_hotas_and_throttle",
+    "ty_cockpit_mfd_console_wrap",
+    "ty_cockpit_overhead_breakers",
+    "ty_cockpit_pilot_seat",
+    "ty_ext_landing_gear_strut",
+    "ty_ext_sensor_nose_array",
+    "ty_int_airlock_ramp_bay_4m",
+    "ty_int_bulkhead_door_frame_2m",
+    "ty_int_bunk_module_2m",
+    "ty_int_ceiling_rib_duct_2m",
+    "ty_int_floor_corridor_solid_2m",
+    "ty_int_floor_grate_conduit_2m",
+    "ty_int_railing_safety_2m",
+    "ty_int_stairs_deck_flight_3m",
+    "ty_int_wall_ribbed_2m",
+    "ty_int_wall_window_2m",
+    "ty_sys_avionics_blade_rack",
+    "ty_sys_capacitor_bank_bay",
+    "ty_sys_cargo_mag_grid_2m",
+    "ty_sys_conduit_coolant_run_2m",
+    "ty_sys_conduit_junction_box",
+    "ty_sys_conduit_power_run_2m",
+    "ty_sys_cooler_unit_bay",
+    "ty_sys_engine_room_manifold",
+    "ty_sys_jump_drive_core",
+    "ty_sys_life_support_unit",
+    "ty_sys_power_plant_bay",
+    "ty_sys_shield_generator_bay"
+  ],
+  "materials": [
+    "HAL7_sc_ext_greeble_trim_carbon",
+    "HAL7_sc_ext_ty_hull_accent_amber",
+    "HAL7_sc_ext_ty_hull_ceramic_white",
+    "HAL7_sc_ext_ty_hull_gunmetal",
+    "HAL7_sc_ext_ty_hull_slate",
+    "HAL7_sc_ext_ty_int_wall_light",
+    "HAL7_ty_brass_fitting",
+    "HAL7_ty_canopy_glass",
+    "HAL7_ty_chrome_rod",
+    "HAL7_ty_copper_coil",
+    "HAL7_ty_decal_stencil",
+    "HAL7_ty_emi_amber",
+    "HAL7_ty_emi_cyan",
+    "HAL7_ty_emi_green",
+    "HAL7_ty_emi_ion_blue",
+    "HAL7_ty_emi_red",
+    "HAL7_ty_emi_warm",
+    "HAL7_ty_fabric_bunk",
+    "HAL7_ty_fabric_seat",
+    "HAL7_ty_floor_deck_tile",
+    "HAL7_ty_floor_grate",
+    "HAL7_ty_hazard_yellow",
+    "HAL7_ty_hose_rubber",
+    "HAL7_ty_hull_accent_crimson",
+    "HAL7_ty_int_frame_dark",
+    "HAL7_ty_int_wall_mid",
+    "HAL7_ty_pipe_coolant_cyan",
+    "HAL7_ty_pipe_fuel_red",
+    "HAL7_ty_pipe_power_amber",
+    "HAL7_ty_ship_registry",
+    "HAL7_ty_titanium_bare",
+    "HAL7_ty_titanium_heatblued",
+    "HAL7_ty_ui_mfd",
+    "tyv7_sc_ext_armor_dark",
+    "tyv7_sc_ext_armor_light",
+    "tyv7_sc_ext_armor_slate",
+    "tyv7_sc_ext_armor_stripe_blue",
+    "tyv7_sc_ext_blast_soot",
+    "tyv7_sc_ext_chrome_piston",
+    "tyv7_sc_ext_emi_flood_cool",
+    "tyv7_sc_ext_emi_ion_blue",
+    "tyv7_sc_ext_emi_nav_red",
+    "tyv7_sc_ext_emi_slit_amber",
+    "tyv7_sc_ext_optic_lens",
+    "tyv7_sc_ext_pipe_braid",
+    "tyv7_sc_ext_pipe_copper",
+    "tyv7_sc_ext_radar_dielectric",
+    "tyv7_sc_ext_recess_iron",
+    "tyv7_sc_ext_titanium_heatblued",
+    "tyv7_sc_ext_titanium_machined",
+    "tyv7_sc_ext_truss_steel"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 50,
+    "material_count": 51,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "sightline_audit": {
+    "eye_pos": [
+      20.09,
+      0.0,
+      4.5
+    ],
+    "azimuth_deg": [
+      -20.0,
+      20.0
+    ],
+    "elevation_deg": [
+      -6.0,
+      14.0
+    ],
+    "total_rays": 63,
+    "blocked_rays": 0,
+    "unobstructed_pct": 100.0,
+    "pass_100pct_clear": true,
+    "blockers": {}
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "halcyon_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "halcyon_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "halcyon_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "halcyon_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "halcyon_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "halcyon_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "halcyon_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "halcyon_v7.glb",
+    "file_bytes": 74145412,
+    "material_count": 46,
+    "materials": [
+      "HAL7_sc_ext_ty_hull_ceramic_white",
+      "HAL7_sc_ext_ty_hull_gunmetal",
+      "HAL7_sc_ext_ty_hull_slate",
+      "HAL7_ty_hull_accent_crimson",
+      "HAL7_sc_ext_greeble_trim_carbon",
+      "HAL7_ty_titanium_bare",
+      "HAL7_ty_chrome_rod",
+      "HAL7_ty_copper_coil",
+      "HAL7_ty_brass_fitting",
+      "HAL7_ty_int_frame_dark",
+      "HAL7_ty_pipe_power_amber",
+      "HAL7_ty_pipe_coolant_cyan",
+      "HAL7_ty_hose_rubber",
+      "HAL7_ty_hazard_yellow",
+      "HAL7_ty_emi_cyan",
+      "HAL7_ty_emi_amber",
+      "HAL7_ty_emi_green",
+      "HAL7_ty_decal_stencil",
+      "HAL7_ty_emi_red",
+      "HAL7_ty_ui_mfd",
+      "HAL7_sc_ext_ty_hull_accent_amber",
+      "tyv7_sc_ext_armor_dark",
+      "tyv7_sc_ext_armor_slate",
+      "tyv7_sc_ext_armor_light",
+      "tyv7_sc_ext_recess_iron",
+      "tyv7_sc_ext_truss_steel",
+      "tyv7_sc_ext_titanium_machined",
+      "tyv7_sc_ext_pipe_braid",
+      "tyv7_sc_ext_pipe_copper",
+      "tyv7_sc_ext_emi_slit_amber",
+      "tyv7_sc_ext_armor_stripe_blue",
+      "tyv7_sc_ext_titanium_heatblued",
+      "tyv7_sc_ext_chrome_piston",
+      "tyv7_sc_ext_blast_soot",
+      "tyv7_sc_ext_emi_flood_cool",
+      "tyv7_sc_ext_emi_ion_blue",
+      "HAL7_sc_ext_ty_int_wall_light",
+      "HAL7_ty_titanium_heatblued",
+      "HAL7_ty_pipe_fuel_red",
+      "HAL7_ty_emi_ion_blue",
+      "HAL7_ty_floor_deck_tile",
+      "HAL7_ty_emi_warm",
+      "HAL7_ty_floor_grate",
+      "HAL7_ty_fabric_seat",
+      "HAL7_ty_int_wall_mid",
+      "HAL7_ty_fabric_bunk"
+    ],
+    "primitive_count": 485,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "halcyon_v7_c.glb",
+    "file_bytes": 19620,
+    "material_count": 1,
+    "materials": [
+      "HAL7_sc_ext_greeble_trim_carbon"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "length": 53.5,
+  "width": 22.55,
+  "height": 11.84,
+  "gear_m": 2.85,
+  "belly_m": 1.15,
+  "bounds": {
+    "f": [
+      -26.58,
+      26.92
+    ],
+    "r": [
+      -11.28,
+      11.28
+    ],
+    "u": [
+      -3.06,
+      8.78
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      0.17,
+      0.0,
+      2.86
+    ],
+    "half": [
+      26.75,
+      11.28,
+      5.92
+    ]
+  },
+  "decks": {
+    "lower": 0.0,
+    "upper": 3.2
+  },
+  "seat": {
+    "f": 20.15,
+    "r": 0.0,
+    "u": 3.18
+  },
+  "pilot_eye": {
+    "f": 20.09,
+    "r": 0.0,
+    "u": 4.5
+  },
+  "stand_by_seat": {
+    "f": 19.25,
+    "r": 0.0,
+    "u": 3.18
+  },
+  "boarding_point": {
+    "f": -22.6,
+    "r": 0.0,
+    "u": -2.85
+  },
+  "ramp": {
+    "hinge_f": -16.5,
+    "hinge_r": 0.0,
+    "hinge_u": 0.0,
+    "width": 4.4,
+    "foot": [
+      -22.6,
+      0.0,
+      -2.85
+    ]
+  },
+  "ramps": [
+    {
+      "hinge_f": -16.5,
+      "hinge_r": 0.0,
+      "hinge_u": 0.0,
+      "width": 4.4,
+      "foot": [
+        -22.6,
+        0.0,
+        -2.85
+      ]
+    }
+  ],
+  "cockpit": {
+    "type": "5_seat_armored_wedge_corvette_cockpit",
+    "seat_count": 5,
+    "box": {
+      "f": [
+        14.85,
+        22.3
+      ],
+      "r": [
+        -3.2,
+        3.2
+      ],
+      "u": [
+        3.18,
+        5.45
+      ]
+    },
+    "pilot_eye": {
+      "f": 20.09,
+      "r": 0.0,
+      "u": 4.5
+    }
+  },
+  "walk_bounds": {
+    "overall": {
+      "f": [
+        -16.5,
+        22.3
+      ],
+      "r": [
+        -5.0,
+        5.0
+      ],
+      "u": [
+        0.0,
+        6.0
+      ]
+    },
+    "rooms": [
+      {
+        "name": "cargo",
+        "label": "CARGO & ROVER HOLD",
+        "box": {
+          "f": [
+            -16.5,
+            -10.6
+          ],
+          "r": [
+            -4.1,
+            4.1
+          ],
+          "u": [
+            0.0,
+            2.9
+          ]
+        }
+      },
+      {
+        "name": "engineering",
+        "label": "2-STORY ENGINE ROOM",
+        "box": {
+          "f": [
+            -10.5,
+            -0.5
+          ],
+          "r": [
+            -5.0,
+            5.0
+          ],
+          "u": [
+            0.0,
+            6.0
+          ]
+        }
+      },
+      {
+        "name": "quarters",
+        "label": "CREW QUARTERS (6 BERTHS)",
+        "box": {
+          "f": [
+            -0.3,
+            8.2
+          ],
+          "r": [
+            -2.4,
+            2.4
+          ],
+          "u": [
+            0.0,
+            2.7
+          ]
+        }
+      },
+      {
+        "name": "mezzanine",
+        "label": "ENGINEERING MEZZANINE",
+        "box": {
+          "f": [
+            -10.3,
+            -0.5
+          ],
+          "r": [
+            -4.9,
+            4.9
+          ],
+          "u": [
+            3.2,
+            6.0
+          ]
+        }
+      },
+      {
+        "name": "tactical_spine",
+        "label": "TACTICAL UPPER CORRIDOR",
+        "box": {
+          "f": [
+            -0.4,
+            14.8
+          ],
+          "r": [
+            -1.4,
+            1.4
+          ],
+          "u": [
+            3.2,
+            5.65
+          ]
+        }
+      },
+      {
+        "name": "cockpit",
+        "label": "5-SEATER CORVETTE COCKPIT",
+        "box": {
+          "f": [
+            14.85,
+            22.3
+          ],
+          "r": [
+            -3.2,
+            3.2
+          ],
+          "u": [
+            3.18,
+            5.45
+          ]
+        }
+      }
+    ]
+  },
+  "rooms": [
+    {
+      "name": "cargo",
+      "label": "CARGO & ROVER HOLD",
+      "box": {
+        "f": [
+          -16.5,
+          -10.6
+        ],
+        "r": [
+          -4.1,
+          4.1
+        ],
+        "u": [
+          0.0,
+          2.9
+        ]
+      }
+    },
+    {
+      "name": "engineering",
+      "label": "2-STORY ENGINE ROOM",
+      "box": {
+        "f": [
+          -10.5,
+          -0.5
+        ],
+        "r": [
+          -5.0,
+          5.0
+        ],
+        "u": [
+          0.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "name": "quarters",
+      "label": "CREW QUARTERS (6 BERTHS)",
+      "box": {
+        "f": [
+          -0.3,
+          8.2
+        ],
+        "r": [
+          -2.4,
+          2.4
+        ],
+        "u": [
+          0.0,
+          2.7
+        ]
+      }
+    },
+    {
+      "name": "mezzanine",
+      "label": "ENGINEERING MEZZANINE",
+      "box": {
+        "f": [
+          -10.3,
+          -0.5
+        ],
+        "r": [
+          -4.9,
+          4.9
+        ],
+        "u": [
+          3.2,
+          6.0
+        ]
+      }
+    },
+    {
+      "name": "tactical_spine",
+      "label": "TACTICAL UPPER CORRIDOR",
+      "box": {
+        "f": [
+          -0.4,
+          14.8
+        ],
+        "r": [
+          -1.4,
+          1.4
+        ],
+        "u": [
+          3.2,
+          5.65
+        ]
+      }
+    },
+    {
+      "name": "cockpit",
+      "label": "5-SEATER CORVETTE COCKPIT",
+      "box": {
+        "f": [
+          14.85,
+          22.3
+        ],
+        "r": [
+          -3.2,
+          3.2
+        ],
+        "u": [
+          3.18,
+          5.45
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "stern_ramp",
+      "at": [
+        -16.5,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "outside",
+        "cargo"
+      ]
+    },
+    {
+      "name": "cargo_eng",
+      "at": [
+        -10.55,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "cargo",
+        "engineering"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "eng_quarters",
+      "at": [
+        -0.45,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "engineering",
+        "quarters"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "mezz_corridor",
+      "at": [
+        -0.45,
+        0.0,
+        3.2
+      ],
+      "between": [
+        "mezzanine",
+        "tactical_spine"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "cockpit_door",
+      "at": [
+        14.85,
+        0.0,
+        3.18
+      ],
+      "between": [
+        "tactical_spine",
+        "cockpit"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "airlock_port",
+      "at": [
+        -1.8,
+        5.54,
+        1.05
+      ],
+      "between": [
+        "outside",
+        "engineering"
+      ]
+    },
+    {
+      "name": "airlock_stbd",
+      "at": [
+        -1.8,
+        -5.54,
+        1.05
+      ],
+      "between": [
+        "outside",
+        "engineering"
+      ]
+    }
+  ],
+  "hatches": [
+    {
+      "name": "stern_ramp",
+      "at": [
+        -16.5,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "outside",
+        "cargo"
+      ]
+    },
+    {
+      "name": "cargo_eng",
+      "at": [
+        -10.55,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "cargo",
+        "engineering"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "eng_quarters",
+      "at": [
+        -0.45,
+        0.0,
+        0.0
+      ],
+      "between": [
+        "engineering",
+        "quarters"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "mezz_corridor",
+      "at": [
+        -0.45,
+        0.0,
+        3.2
+      ],
+      "between": [
+        "mezzanine",
+        "tactical_spine"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "cockpit_door",
+      "at": [
+        14.85,
+        0.0,
+        3.18
+      ],
+      "between": [
+        "tactical_spine",
+        "cockpit"
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "airlock_port",
+      "at": [
+        -1.8,
+        5.54,
+        1.05
+      ],
+      "between": [
+        "outside",
+        "engineering"
+      ]
+    },
+    {
+      "name": "airlock_stbd",
+      "at": [
+        -1.8,
+        -5.54,
+        1.05
+      ],
+      "between": [
+        "outside",
+        "engineering"
+      ]
+    }
+  ],
+  "stairs": [
+    {
+      "name": "engineering_mezzanine",
+      "foot": [
+        -5.2,
+        2.05,
+        0.0
+      ],
+      "head": [
+        -2.5,
+        2.05,
+        3.2
+      ]
+    }
+  ],
+  "bunks": [
+    {
+      "point": [
+        1.2,
+        0.95,
+        0.0
+      ],
+      "bed": [
+        1.2,
+        1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "point": [
+        3.8,
+        0.95,
+        0.0
+      ],
+      "bed": [
+        3.8,
+        1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "point": [
+        6.4,
+        0.95,
+        0.0
+      ],
+      "bed": [
+        6.4,
+        1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "point": [
+        1.2,
+        -0.95,
+        0.0
+      ],
+      "bed": [
+        1.2,
+        -1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "point": [
+        3.8,
+        -0.95,
+        0.0
+      ],
+      "bed": [
+        3.8,
+        -1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "point": [
+        6.4,
+        -0.95,
+        0.0
+      ],
+      "bed": [
+        6.4,
+        -1.85,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "name": "pilot",
+      "role": "pilot",
+      "seat": {
+        "f": 20.15,
+        "r": 0.0,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 19.25,
+        "r": 0.0,
+        "u": 3.18
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tactical_weapons",
+      "role": "gunner",
+      "seat": {
+        "f": 18.3,
+        "r": 1.52,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 17.65,
+        "r": 0.9,
+        "u": 3.18
+      },
+      "faces": [
+        0.99,
+        -0.14,
+        0.0
+      ]
+    },
+    {
+      "name": "navigator",
+      "role": "navigator",
+      "seat": {
+        "f": 18.3,
+        "r": -1.52,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 17.65,
+        "r": -0.9,
+        "u": 3.18
+      },
+      "faces": [
+        0.99,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "name": "flight_engineer",
+      "role": "engineer",
+      "seat": {
+        "f": 16.45,
+        "r": 1.92,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 15.95,
+        "r": 1.15,
+        "u": 3.18
+      },
+      "faces": [
+        0.97,
+        -0.24,
+        0.0
+      ]
+    },
+    {
+      "name": "command_ops",
+      "role": "captain",
+      "seat": {
+        "f": 16.45,
+        "r": -1.92,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 15.95,
+        "r": -1.15,
+        "u": 3.18
+      },
+      "faces": [
+        0.97,
+        0.24,
+        0.0
+      ]
+    },
+    {
+      "name": "engineer_port",
+      "role": "engineer",
+      "seat": {
+        "f": -7.3,
+        "r": 2.6,
+        "u": 0.0
+      },
+      "stand": {
+        "f": -7.3,
+        "r": 2.6,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "engineer_stbd",
+      "role": "engineer",
+      "seat": {
+        "f": -7.3,
+        "r": -2.6,
+        "u": 0.0
+      },
+      "stand": {
+        "f": -7.3,
+        "r": -2.6,
+        "u": 0.0
+      },
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "seats": [
+    {
+      "name": "pilot",
+      "role": "pilot",
+      "seat": {
+        "f": 20.15,
+        "r": 0.0,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 19.25,
+        "r": 0.0,
+        "u": 3.18
+      },
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "tactical_weapons",
+      "role": "gunner",
+      "seat": {
+        "f": 18.3,
+        "r": 1.52,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 17.65,
+        "r": 0.9,
+        "u": 3.18
+      },
+      "faces": [
+        0.99,
+        -0.14,
+        0.0
+      ]
+    },
+    {
+      "name": "navigator",
+      "role": "navigator",
+      "seat": {
+        "f": 18.3,
+        "r": -1.52,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 17.65,
+        "r": -0.9,
+        "u": 3.18
+      },
+      "faces": [
+        0.99,
+        0.14,
+        0.0
+      ]
+    },
+    {
+      "name": "flight_engineer",
+      "role": "engineer",
+      "seat": {
+        "f": 16.45,
+        "r": 1.92,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 15.95,
+        "r": 1.15,
+        "u": 3.18
+      },
+      "faces": [
+        0.97,
+        -0.24,
+        0.0
+      ]
+    },
+    {
+      "name": "command_ops",
+      "role": "captain",
+      "seat": {
+        "f": 16.45,
+        "r": -1.92,
+        "u": 3.18
+      },
+      "stand": {
+        "f": 15.95,
+        "r": -1.15,
+        "u": 3.18
+      },
+      "faces": [
+        0.97,
+        0.24,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -4.65,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -4.65,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.74,
+        1.88
+      ]
+    },
+    {
+      "name": "power_plant_aux",
+      "kind": "power_plant",
+      "point": [
+        -3.2,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -3.2,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.74,
+        1.88
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        -1.75,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -1.75,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.72,
+        1.88
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -4.65,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -4.65,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.72,
+        1.88
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -3.2,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -3.2,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.7,
+        1.88
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        -1.75,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -1.75,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.7,
+        1.88
+      ]
+    },
+    {
+      "name": "engine_port",
+      "kind": "engine",
+      "point": [
+        -7.3,
+        3.7,
+        1.25
+      ],
+      "stand": {
+        "f": -7.3,
+        "r": 2.4,
+        "u": 0.0
+      },
+      "size": [
+        3.18,
+        1.94,
+        2.8
+      ]
+    },
+    {
+      "name": "engine_stbd",
+      "kind": "engine",
+      "point": [
+        -7.3,
+        -3.7,
+        1.25
+      ],
+      "stand": {
+        "f": -7.3,
+        "r": -2.4,
+        "u": 0.0
+      },
+      "size": [
+        3.18,
+        1.94,
+        2.8
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -9.1,
+        0.0,
+        1.25
+      ],
+      "stand": {
+        "f": -7.8,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "size": [
+        1.75,
+        1.56,
+        2.64
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        15.32,
+        2.35,
+        4.1
+      ],
+      "stand": {
+        "f": 16.0,
+        "r": 1.5,
+        "u": 3.18
+      },
+      "size": [
+        1.16,
+        0.7,
+        1.76
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -9.2,
+        3.55,
+        1.1
+      ],
+      "stand": {
+        "f": -8.4,
+        "r": 2.45,
+        "u": 0.0
+      },
+      "size": [
+        1.4,
+        1.0,
+        2.0
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -4.65,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -4.65,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.74,
+        1.88
+      ]
+    },
+    {
+      "name": "power_plant_aux",
+      "kind": "power_plant",
+      "point": [
+        -3.2,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -3.2,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.74,
+        1.88
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        -1.75,
+        4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -1.75,
+        "r": 3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.72,
+        1.88
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -4.65,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -4.65,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.72,
+        1.88
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -3.2,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -3.2,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.7,
+        1.88
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        -1.75,
+        -4.55,
+        0.95
+      ],
+      "stand": {
+        "f": -1.75,
+        "r": -3.55,
+        "u": 0.0
+      },
+      "size": [
+        1.24,
+        0.7,
+        1.88
+      ]
+    },
+    {
+      "name": "engine_port",
+      "kind": "engine",
+      "point": [
+        -7.3,
+        3.7,
+        1.25
+      ],
+      "stand": {
+        "f": -7.3,
+        "r": 2.4,
+        "u": 0.0
+      },
+      "size": [
+        3.18,
+        1.94,
+        2.8
+      ]
+    },
+    {
+      "name": "engine_stbd",
+      "kind": "engine",
+      "point": [
+        -7.3,
+        -3.7,
+        1.25
+      ],
+      "stand": {
+        "f": -7.3,
+        "r": -2.4,
+        "u": 0.0
+      },
+      "size": [
+        3.18,
+        1.94,
+        2.8
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -9.1,
+        0.0,
+        1.25
+      ],
+      "stand": {
+        "f": -7.8,
+        "r": 0.0,
+        "u": 0.0
+      },
+      "size": [
+        1.75,
+        1.56,
+        2.64
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        15.32,
+        2.35,
+        4.1
+      ],
+      "stand": {
+        "f": 16.0,
+        "r": 1.5,
+        "u": 3.18
+      },
+      "size": [
+        1.16,
+        0.7,
+        1.76
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -9.2,
+        3.55,
+        1.1
+      ],
+      "stand": {
+        "f": -8.4,
+        "r": 2.45,
+        "u": 0.0
+      },
+      "size": [
+        1.4,
+        1.0,
+        2.0
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_port",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -5.65,
+          5.0,
+          1.08
+        ],
+        "stand": {
+          "f": -5.65,
+          "r": 4.1,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -5.65,
+          -5.0,
+          1.08
+        ],
+        "stand": {
+          "f": -5.65,
+          "r": -4.1,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          4.2,
+          -1.32,
+          4.25
+        ],
+        "stand": {
+          "f": 4.2,
+          "r": -0.45,
+          "u": 3.2
+        }
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "weapons_capacitor",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          7.4,
+          1.25,
+          1.05
+        ],
+        "stand": {
+          "f": 7.4,
+          "r": 0.45,
+          "u": 0.0
+        }
+      }
+    },
+    {
+      "from": "power_plant_aux",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          15.25,
+          3.1,
+          4.18
+        ],
+        "stand": {
+          "f": 15.85,
+          "r": 2.3,
+          "u": 3.18
+        }
+      }
+    }
+  ],
+  "turrets": [
+    {
+      "name": "dorsal_s3_railgun",
+      "mount": [
+        -2.2,
+        0.0,
+        8.1
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "tactical_weapons",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.24,
+        0.0,
+        1.02
+      ],
+      "muzzles_m": [
+        [
+          4.62,
+          -0.46,
+          0.0
+        ],
+        [
+          4.62,
+          0.46,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.36,
+        0.0,
+        1.78
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -8.0,
+        82.0
+      ],
+      "slew_deg_per_s": 85.0,
+      "recoil_m": 0.26,
+      "base_mesh": "/Game/Art/Ships/V7/Halcyon/Turrets/SM_halcyon_v7_turret_dorsal_s3_railgun_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Halcyon/Turrets/SM_halcyon_v7_turret_dorsal_s3_railgun_guns"
+    },
+    {
+      "name": "ventral_belly",
+      "mount": [
+        2.8,
+        0.0,
+        -1.66
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "navigator",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.18,
+        0.0,
+        0.78
+      ],
+      "muzzles_m": [
+        [
+          3.1,
+          -0.34,
+          0.0
+        ],
+        [
+          3.1,
+          0.34,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.28,
+        0.0,
+        1.4
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -8.0,
+        80.0
+      ],
+      "slew_deg_per_s": 100.0,
+      "recoil_m": 0.18,
+      "base_mesh": "/Game/Art/Ships/V7/Halcyon/Turrets/SM_halcyon_v7_turret_ventral_belly_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Halcyon/Turrets/SM_halcyon_v7_turret_ventral_belly_guns"
+    }
+  ],
+  "guns": [
+    {
+      "name": "chin_casemate_port",
+      "point": [
+        16.8,
+        4.48,
+        0.9
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "chin_casemate_stbd",
+      "point": [
+        16.8,
+        -4.48,
+        0.9
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "main_port_inner",
+      "point": [
+        -26.4,
+        3.85,
+        4.55
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.48
+    },
+    {
+      "name": "main_stbd_inner",
+      "point": [
+        -26.4,
+        -3.85,
+        4.55
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.48
+    },
+    {
+      "name": "main_port_outer",
+      "point": [
+        -25.0,
+        8.35,
+        4.12
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.56
+    },
+    {
+      "name": "main_stbd_outer",
+      "point": [
+        -25.0,
+        -8.35,
+        4.12
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.56
+    }
+  ],
+  "engines": [
+    {
+      "name": "main_port_inner",
+      "point": [
+        -26.4,
+        3.85,
+        4.55
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.48
+    },
+    {
+      "name": "main_stbd_inner",
+      "point": [
+        -26.4,
+        -3.85,
+        4.55
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.48
+    },
+    {
+      "name": "main_port_outer",
+      "point": [
+        -25.0,
+        8.35,
+        4.12
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.56
+    },
+    {
+      "name": "main_stbd_outer",
+      "point": [
+        -25.0,
+        -8.35,
+        4.12
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.56
+    }
+  ],
+  "lights": [
+    {
+      "kind": "cockpit",
+      "point": [
+        18.8,
+        0.0,
+        5.25
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        5.5,
+        0.0,
+        5.4
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        3.8,
+        0.0,
+        2.55
+      ]
+    },
+    {
+      "kind": "engine",
+      "point": [
+        -5.5,
+        0.0,
+        5.7
+      ]
+    },
+    {
+      "kind": "cargo",
+      "point": [
+        -13.5,
+        0.0,
+        2.7
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        26.8,
+        0.3,
+        3.3
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        26.8,
+        -0.3,
+        3.3
+      ]
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          -22.6,
+          0.0,
+          -2.85
+        ]
+      },
+      {
+        "at": [
+          -16.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -13.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -10.55,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -5.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -0.45,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          3.8,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -2.5,
+          2.05,
+          3.2
+        ]
+      },
+      {
+        "at": [
+          -0.45,
+          0.0,
+          3.2
+        ]
+      },
+      {
+        "at": [
+          7.0,
+          0.0,
+          3.2
+        ]
+      },
+      {
+        "at": [
+          14.85,
+          0.0,
+          3.18
+        ]
+      },
+      {
+        "at": [
+          19.25,
+          0.0,
+          3.18
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        10,
+        11
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "stern_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "walkable_complex",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_stern_ramp",
+      "glb": "parts/halcyon_v7_stern_ramp.glb",
+      "collider_glb": "parts/halcyon_v7_stern_ramp_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            -16.5,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 116.0
+        }
+      ],
+      "stow_scale": [
+        0.48,
+        1.0,
+        0.48
+      ]
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_ramp_piston_port",
+      "glb": "parts/halcyon_v7_ramp_piston_port.glb",
+      "parent": "stern_ramp",
+      "aim": {
+        "from": [
+          -16.4,
+          -2.25,
+          2.35
+        ],
+        "to": [
+          -20.4,
+          -2.15,
+          -1.45
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.72488,
+          0.018122,
+          -0.688636
+        ],
+        "y": [
+          -0.024992,
+          -0.999688,
+          0.0
+        ],
+        "z": [
+          -0.688421,
+          0.017211,
+          0.725107
+        ]
+      }
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_ramp_piston_stbd",
+      "glb": "parts/halcyon_v7_ramp_piston_stbd.glb",
+      "parent": "stern_ramp",
+      "aim": {
+        "from": [
+          -16.4,
+          2.25,
+          2.35
+        ],
+        "to": [
+          -20.4,
+          2.15,
+          -1.45
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.72488,
+          -0.018122,
+          -0.688636
+        ],
+        "y": [
+          0.024992,
+          -0.999688,
+          0.0
+        ],
+        "z": [
+          -0.688421,
+          -0.017211,
+          0.725107
+        ]
+      }
+    },
+    {
+      "name": "gear_aft_port_1",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_port_1",
+      "glb": "parts/halcyon_v7_gear_aft_port_1.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    },
+    {
+      "name": "gear_aft_stbd_1",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_stbd_1",
+      "glb": "parts/halcyon_v7_gear_aft_stbd_1.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    },
+    {
+      "name": "gear_aft_port_2",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_port_2",
+      "glb": "parts/halcyon_v7_gear_aft_port_2.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    },
+    {
+      "name": "gear_aft_stbd_2",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_stbd_2",
+      "glb": "parts/halcyon_v7_gear_aft_stbd_2.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    },
+    {
+      "name": "gear_fwd_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_fwd_port",
+      "glb": "parts/halcyon_v7_gear_fwd_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    },
+    {
+      "name": "gear_fwd_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.2,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_fwd_stbd",
+      "glb": "parts/halcyon_v7_gear_fwd_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.65
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "stern_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "glb": "parts/halcyon_v7_stern_ramp.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_stern_ramp",
+      "collision_mode": "walkable_complex",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/halcyon_v7_stern_ramp_c.glb",
+      "triangles": 52272,
+      "material_count": 7,
+      "collider_triangles": 12
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/halcyon_v7_ramp_piston_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_ramp_piston_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/halcyon_v7_ramp_piston_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_ramp_piston_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "gear_aft_port_1",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_aft_port_1.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_port_1",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_aft_stbd_1",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_aft_stbd_1.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_stbd_1",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_aft_port_2",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_aft_port_2.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_port_2",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_aft_stbd_2",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_aft_stbd_2.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_aft_stbd_2",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_fwd_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_fwd_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_fwd_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_fwd_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/halcyon_v7_gear_fwd_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/Parts/SM_halcyon_v7_gear_fwd_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "halcyon_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/SM_halcyon_v7_hull_static",
+    "hull_glass_glb": "halcyon_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/SM_halcyon_v7_glass",
+    "hull_glass_triangles": 1598,
+    "static_hull_triangles": 9378876,
+    "articulated_parts_triangles": 607096,
+    "combined_triangles": 9987570,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "stern_ramp": 52272,
+      "ramp_piston_port": 13172,
+      "ramp_piston_stbd": 13172,
+      "gear_aft_port_1": 88080,
+      "gear_aft_stbd_1": 88080,
+      "gear_aft_port_2": 88080,
+      "gear_aft_stbd_2": 88080,
+      "gear_fwd_port": 88080,
+      "gear_fwd_stbd": 88080
+    },
+    "glass_extraction": {
+      "ship_id": "halcyon_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Halcyon/SM_halcyon_v7_glass",
+      "glb": "halcyon_v7_glass.glb",
+      "objects_modified": 3,
+      "extracted_objects": 3,
+      "extracted_triangles": 1598,
+      "extracted_material_slots": [
+        "HAL7_ty_canopy_glass",
+        "tyv7_sc_ext_optic_lens"
+      ],
+      "static_hull_tris_before": 9380474,
+      "static_hull_tris_after": 9378876,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

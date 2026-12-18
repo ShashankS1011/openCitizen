@@ -1,0 +1,61 @@
+# Unreal build products and local scratch outputs
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/shots/
+
+# Harvested multi-GB Epic MetaHuman Crowd Sample plugin (synced via invite-only S3 bucket)
+/Plugins/MetaHumanCrowdContent/
+
+# IDE / OS / Python caches
+*.xcworkspace
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store
+
+# Binary Unreal assets, voice banks, LiDAR binary stamps, and >50MB generated geometry
+# (Distributed via the packaged GitHub Release and invite-only collaborator S3 bucket;
+#  see README.md, CREDITS.md, and Tools/sync_dev_content.sh)
+Content/**/*.uasset
+Content/**/*.umap
+Content/**/*.ubulk
+Content/**/*.uexp
+Content/**/*.svo
+Content/**/*.pstamp
+Content/**/*.png
+Content/**/*.jpg
+Content/**/*.jpeg
+Content/**/*.tga
+Content/**/*.exr
+Content/**/*.wav
+Content/**/*.ogg
+Content/**/*.mp4
+Content/**/*.glb
+Content/**/*.gltf
+Content/**/*.fbx
+Content/**/*.blend
+Content/Data/World/meridian_seam_geometry.json
+Content/Animation/GASP/RawClips/staged_fab_manifest.json
+Content/Data/Planets/megascans_staged_inventory.json
+
+# Heavy binary SourceAssets (recreated by Tools/assets/fetch_*.py or synced from S3; attribution files kept)
+/SourceAssets/*
+!/SourceAssets/pbr_library/
+/SourceAssets/pbr_library/*
+!/SourceAssets/pbr_library/CREDITS_CC0.md
+!/SourceAssets/people/
+/SourceAssets/people/*
+!/SourceAssets/people/SOURCES.md
+!/SourceAssets/polyhaven/
+/SourceAssets/polyhaven/*
+!/SourceAssets/polyhaven/LICENSE.txt
+!/SourceAssets/space/
+/SourceAssets/space/*
+!/SourceAssets/space/SOURCES.md
+
+# Old models and script backups
+/Unused/

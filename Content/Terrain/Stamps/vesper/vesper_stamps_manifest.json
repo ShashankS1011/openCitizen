@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "planet": "Vesper",
+  "archetype": "Alpine",
+  "stamp_count": 10,
+  "resolution": 1024,
+  "total_disk_bytes": 62915200,
+  "total_ram_base_mib": 60.0,
+  "total_ram_mipped_mib": 80.0,
+  "stamps": [
+    {
+      "id": "vesper_peak_denali_ruth",
+      "file": "vesper_peak_denali_ruth.pstamp",
+      "title": "Denali Ruth Gorge Granite Spires",
+      "provenance": {
+        "location": "Ruth Gorge / Moose's Tooth, AK (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP IfSAR)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 62.968,
+        "lon": -150.635,
+        "zoom": 15,
+        "raw_px_m": 2.171,
+        "raw_elevation_min_m": 1379.17,
+        "raw_elevation_max_m": 3155.8,
+        "raw_relief_m": 1776.63,
+        "flat_fraction": 0.0001,
+        "p95_slope_deg": 73.2
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -373.79,
+        "max_delta_m": 1132.61,
+        "delta_relief_m": 1506.4,
+        "quant_step_mm": 22.99,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4211,
+          "talus": 0.5182,
+          "wear": 0.5673,
+          "strata": 0.7118
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "SnowPeak": 1.0,
+          "GlacialIce": 0.95,
+          "AlpineTundra": 0.8,
+          "RockyHighland": 0.75
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "vesper_fjord_kenai_glacier",
+      "file": "vesper_fjord_kenai_glacier.pstamp",
+      "title": "Kenai Fjords Glacial Trough",
+      "provenance": {
+        "location": "Kenai Fjords / Harding Icefield, AK (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP IfSAR)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 60.178,
+        "lon": -149.685,
+        "zoom": 15,
+        "raw_px_m": 2.376,
+        "raw_elevation_min_m": 150.69,
+        "raw_elevation_max_m": 1482.09,
+        "raw_relief_m": 1331.4,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 45.0
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -334.3,
+        "max_delta_m": 402.99,
+        "delta_relief_m": 737.29,
+        "quant_step_mm": 11.25,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004284",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4203,
+          "talus": 0.5265,
+          "wear": 0.329,
+          "strata": 0.4344
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "CoastalCliff": 1.0,
+          "GlacialIce": 0.9,
+          "SnowPeak": 0.85,
+          "RockyHighland": 0.8
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "vesper_cirque_jungfrau_eiger",
+      "file": "vesper_cirque_jungfrau_eiger.pstamp",
+      "title": "Jungfrau & Aletsch Glacial Horns",
+      "provenance": {
+        "location": "Bernese Alps / Jungfrau-Eiger (Switzerland)",
+        "source": "swisstopo swissALTI3D (2.0 m/px Airborne Lidar)",
+        "license": "Open Government Data / CC0-equivalent (swisstopo swissALTI3D)",
+        "lat": 46.5413,
+        "lon": 7.9665,
+        "zoom": 15,
+        "raw_px_m": 2.0,
+        "raw_elevation_min_m": 1883.44,
+        "raw_elevation_max_m": 4157.34,
+        "raw_relief_m": 2273.9,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 67.0
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4000.0,
+        "texel_size_m": 3.906,
+        "min_delta_m": -278.66,
+        "max_delta_m": 984.03,
+        "delta_relief_m": 1262.69,
+        "quant_step_mm": 19.27,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4315,
+          "talus": 0.5588,
+          "wear": 0.4748,
+          "strata": 0.6783
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "SnowPeak": 1.0,
+          "GlacialIce": 1.0,
+          "AlpineTundra": 0.85,
+          "RockyHighland": 0.7
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "vesper_ridge_grand_teton",
+      "file": "vesper_ridge_grand_teton.pstamp",
+      "title": "Grand Teton Cathedral Spires",
+      "provenance": {
+        "location": "Teton Range / Cathedral Group, WY (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 43.7412,
+        "lon": -110.8024,
+        "zoom": 15,
+        "raw_px_m": 3.451,
+        "raw_elevation_min_m": 2426.89,
+        "raw_elevation_max_m": 4196.67,
+        "raw_relief_m": 1769.78,
+        "flat_fraction": 0.0052,
+        "p95_slope_deg": 70.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4100.0,
+        "texel_size_m": 4.004,
+        "min_delta_m": -272.31,
+        "max_delta_m": 1094.35,
+        "delta_relief_m": 1366.66,
+        "quant_step_mm": 20.85,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00000380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4381,
+          "talus": 0.6803,
+          "wear": 0.5296,
+          "strata": 0.6906
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "SnowPeak": 1.0,
+          "AlpineTundra": 0.9,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "vesper_glacier_rainier",
+      "file": "vesper_glacier_rainier.pstamp",
+      "title": "Mt. Rainier Willis Wall Cleavers",
+      "provenance": {
+        "location": "Mt. Rainier / Cascade Arc, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 46.866,
+        "lon": -121.758,
+        "zoom": 15,
+        "raw_px_m": 3.266,
+        "raw_elevation_min_m": 2337.75,
+        "raw_elevation_max_m": 4392.49,
+        "raw_relief_m": 2054.74,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 64.3
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -253.74,
+        "max_delta_m": 546.93,
+        "delta_relief_m": 800.66,
+        "quant_step_mm": 12.22,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004380",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4498,
+          "talus": 0.5597,
+          "wear": 0.4059,
+          "strata": 0.6478
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "SnowPeak": 1.0,
+          "GlacialIce": 0.95,
+          "AlpineTundra": 0.8,
+          "RockyHighland": 0.7
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "vesper_valley_glacier_np",
+      "file": "vesper_valley_glacier_np.pstamp",
+      "title": "Glacier NP Grinnell Cirque",
+      "provenance": {
+        "location": "Glacier National Park / Garden Wall, MT (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 48.752,
+        "lon": -113.722,
+        "zoom": 15,
+        "raw_px_m": 3.15,
+        "raw_elevation_min_m": 1360.57,
+        "raw_elevation_max_m": 2913.85,
+        "raw_relief_m": 1553.28,
+        "flat_fraction": 0.0225,
+        "p95_slope_deg": 63.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -365.57,
+        "max_delta_m": 805.6,
+        "delta_relief_m": 1171.17,
+        "quant_step_mm": 17.87,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x000003A0",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3446,
+          "talus": 0.6253,
+          "wear": 0.424,
+          "strata": 0.6444
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "AlpineTundra": 1.0,
+          "BorealForest": 0.85,
+          "SnowPeak": 0.85,
+          "RockyHighland": 0.75
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "vesper_moraine_aletsch_valley",
+      "file": "vesper_moraine_aletsch_valley.pstamp",
+      "title": "Aletsch Braided Glacier Moraine",
+      "provenance": {
+        "location": "Great Aletsch Glacier / Valais (Switzerland)",
+        "source": "swisstopo swissALTI3D (2.0 m/px Airborne Lidar)",
+        "license": "Open Government Data / CC0-equivalent (swisstopo swissALTI3D)",
+        "lat": 46.4384,
+        "lon": 8.0485,
+        "zoom": 15,
+        "raw_px_m": 2.0,
+        "raw_elevation_min_m": 1961.16,
+        "raw_elevation_max_m": 3382.5,
+        "raw_relief_m": 1421.34,
+        "flat_fraction": 0.0003,
+        "p95_slope_deg": 57.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -487.08,
+        "max_delta_m": 607.22,
+        "delta_relief_m": 1094.3,
+        "quant_step_mm": 16.7,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004320",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4063,
+          "talus": 0.662,
+          "wear": 0.43,
+          "strata": 0.6436
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "GlacialIce": 1.0,
+          "AlpineTundra": 0.9,
+          "SnowPeak": 0.8,
+          "BorealForest": 0.55
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "vesper_plateau_beartooth_tundra",
+      "file": "vesper_plateau_beartooth_tundra.pstamp",
+      "title": "Beartooth Arctic Tundra Plateau",
+      "provenance": {
+        "location": "Beartooth Plateau, MT/WY (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 44.978,
+        "lon": -109.468,
+        "zoom": 15,
+        "raw_px_m": 3.379,
+        "raw_elevation_min_m": 2507.26,
+        "raw_elevation_max_m": 3381.5,
+        "raw_relief_m": 874.24,
+        "flat_fraction": 0.0047,
+        "p95_slope_deg": 46.4
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -236.11,
+        "max_delta_m": 268.91,
+        "delta_relief_m": 505.02,
+        "quant_step_mm": 7.71,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x000003A0",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3253,
+          "talus": 0.6141,
+          "wear": 0.3488,
+          "strata": 0.4227
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "AlpineTundra": 1.0,
+          "RockyHighland": 0.85,
+          "SnowPeak": 0.7,
+          "BorealForest": 0.65
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 0.9
+      }
+    },
+    {
+      "id": "vesper_coast_kenai_headland",
+      "file": "vesper_coast_kenai_headland.pstamp",
+      "title": "Bear Glacier Coastal Headland",
+      "provenance": {
+        "location": "Kenai Fjords / Bear Glacier, AK (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP IfSAR)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 59.955,
+        "lon": -149.625,
+        "zoom": 15,
+        "raw_px_m": 2.392,
+        "raw_elevation_min_m": 12.31,
+        "raw_elevation_max_m": 1136.13,
+        "raw_relief_m": 1123.82,
+        "flat_fraction": 0.0011,
+        "p95_slope_deg": 51.5
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -444.73,
+        "max_delta_m": 632.71,
+        "delta_relief_m": 1077.44,
+        "quant_step_mm": 16.44,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x000040A4",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4284,
+          "talus": 0.6636,
+          "wear": 0.5224,
+          "strata": 0.657
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "CoastalCliff": 1.0,
+          "GlacialIce": 0.9,
+          "BorealForest": 0.7,
+          "RockyHighland": 0.75
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "vesper_nunatak_baker_glacier",
+      "file": "vesper_nunatak_baker_glacier.pstamp",
+      "title": "Mt. Baker Icefield Nunataks",
+      "provenance": {
+        "location": "Mt. Baker / Coleman Glacier, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 48.782,
+        "lon": -121.825,
+        "zoom": 15,
+        "raw_px_m": 3.148,
+        "raw_elevation_min_m": 1469.45,
+        "raw_elevation_max_m": 3284.33,
+        "raw_relief_m": 1814.88,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 47.8
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -100.36,
+        "max_delta_m": 696.57,
+        "delta_relief_m": 796.94,
+        "quant_step_mm": 12.16,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00004280",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3822,
+          "talus": 0.6045,
+          "wear": 0.3589,
+          "strata": 0.5014
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "GlacialIce": 1.0,
+          "SnowPeak": 1.0,
+          "RockyHighland": 0.8
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    }
+  ]
+}

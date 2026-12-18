@@ -1,0 +1,155 @@
+{
+  "convention": "OpenGL",
+  "payload": "Reverse green once for confirmed OpenGL normals. Review-only entries keep their imported convention. All ORT atlases use linear ambient occlusion, roughness and translucency.",
+  "assets": {
+    "dead_shrubs_vdknafgha": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/MI_MS_DeadShrubsVdknafgha"
+      ],
+      "lod0_variants": 8,
+      "native_sobel": -0.61296,
+      "sha256": "32a254a9e4cba1970f40caf8037437be43665be092cdc0717b9f4300634fe120",
+      "source": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknafgha/Textures/T_vdknafgha_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/Textures/T_DeadShrubsVdknafgha_N",
+      "tile_consensus": 1.0,
+      "weakest_variant": -0.41501,
+      "normal_md5": "e27c4d9621a57b285fa33a49f59f2e66",
+      "ort_md5": "afa2624fb31e11a8b44bf1808a03da29",
+      "ort_sha256": "ad340d5c493cf45f595ab5ec78c43ad9cd1b185bcc188865e7015bdfd60aea10"
+    },
+    "dead_shrubs_vdknbbuha": {
+      "group": "review_only",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/MI_MS_DeadShrubsVdknbbuha"
+      ],
+      "lod0_variants": 8,
+      "native_sobel": -0.27169,
+      "sha256": "6d9d8c46a8138be6979a1b7f680c9d6ac23f898f0a410df4ba67cbe08f4983b5",
+      "source": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknbbuha/Textures/T_vdknbbuha_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/Textures/T_DeadShrubsVdknbbuha_N",
+      "tile_consensus": 0.76119,
+      "weakest_variant": -0.19798,
+      "normal_md5": "425eba1a4c647ac86d0d644a1b28a17a",
+      "ort_md5": "9d20628fc8fee869c0a4f3f103eceb4f",
+      "ort_sha256": "4dc123be58a2d1c0bec555a6ccd9bdb5f3034b227989425dd9f2734141b72f0c"
+    },
+    "dry_grass_tbbqejqr": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/MI_MS_DryGrassTbbqejqr"
+      ],
+      "lod0_variants": 5,
+      "native_sobel": -0.58727,
+      "sha256": "adb956ff53347fd239273ad5dec79be74cf100a3bb9dfe218e5768996ff24824",
+      "source": "SourceAssets/megascans_downloaded/plants/kharis/dry_grass_tbbqejqr/Textures/T_tbbqejqr_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/Textures/T_DryGrassTbbqejqr_N",
+      "tile_consensus": 0.9939,
+      "weakest_variant": -0.43638,
+      "normal_md5": "aadb6a6c61154f7717bf56672446f81b",
+      "ort_md5": "a86df194d3ee4fe5607a67e535658975",
+      "ort_sha256": "0e071d8e1ef1b7bb904a6a7672310b63a6dabe0c0fdd6e92414bd460e0ebcca7"
+    },
+    "grass_slbm1": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/MI_MS_GrassSlbm1"
+      ],
+      "lod0_variants": 6,
+      "native_sobel": -0.38122,
+      "sha256": "44a308574576d2c0aef507fc34ef33876cc8bc250f4e9a874f9addff877c5c39",
+      "source": "SourceAssets/megascans_downloaded/plants/kharis/grass_slbm1/Textures/T_slBm1_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/Textures/T_GrassSlbm1_N",
+      "tile_consensus": 0.9863,
+      "weakest_variant": -0.27718,
+      "normal_md5": "ed7e0015979b37567beb45b246b00439",
+      "ort_md5": "1b76b12c4a8bd0c6624269aa3a26bc84",
+      "ort_sha256": "e444db66c370b2335a8e4fdd089d0135182c0f534757545d55069d3daea0a542"
+    },
+    "lady_fern_wdvlditia": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/MI_MS_LadyFernWdvlditia",
+        "/Game/Planet/Growth/MI_MS_LadyFernWdvlditia"
+      ],
+      "lod0_variants": 9,
+      "native_sobel": -0.63557,
+      "sha256": "ca3afa2eb2d0daa620bb12091ca9f9d94b3cc9331d69a63d19db40bb8a38cb07",
+      "source": "SourceAssets/megascans_downloaded/plants/arden/lady_fern_wdvlditia/Textures/T_wdvlditia_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/Textures/T_LadyFernWdvlditia_N",
+      "tile_consensus": 0.99567,
+      "weakest_variant": -0.47967,
+      "normal_md5": "e5d98089adb87ae405d9562ac1d8a00f",
+      "ort_md5": "a6392632092bfc2e2bed40f865d552b3",
+      "ort_sha256": "34301600c1a6a32b6ed4137d56a68c932a3a4623d3070603e6e00f53c137d76a"
+    },
+    "rough_meadow_grass_skfjj": {
+      "group": "review_only",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Arden/RoughMeadowGrassSkfjj/MI_MS_RoughMeadowGrassSkfjj",
+        "/Game/Planet/Growth/MI_MS_RoughMeadowGrassSkfjj"
+      ],
+      "lod0_variants": 5,
+      "native_sobel": -0.35598,
+      "sha256": "bfcbfef1e4d823482c0c4347dcc2de29c14ce6a9872f6b3043dfedca7d70aafb",
+      "source": "SourceAssets/megascans_downloaded/plants/arden/rough_meadow_grass_skfjj/Textures/T_skFjJ_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Arden/RoughMeadowGrassSkfjj/Textures/T_RoughMeadowGrassSkfjj_N",
+      "tile_consensus": 0.66197,
+      "weakest_variant": -0.15358,
+      "normal_md5": "cfd5ae35ac4a6345f73ce5e240c8c5b5",
+      "ort_md5": "82b0df580253b8a8db14f658c5bbaa00",
+      "ort_sha256": "d760cc118af661b6f0e72a5e6dcb6e1cc5efaa136295b020fbb534510cbb1e62"
+    },
+    "swamp_grass_tefocd1r": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Arden/SwampGrassTefocd1r/MI_MS_SwampGrassTefocd1r",
+        "/Game/Planet/Growth/MI_MS_SwampGrassTefocd1r"
+      ],
+      "lod0_variants": 8,
+      "native_sobel": -0.50496,
+      "sha256": "17783ad3293726a874cb444c103e2844ca3e1d2530cd8cf422d2cd3bb1a82fdd",
+      "source": "SourceAssets/megascans_downloaded/plants/arden/swamp_grass_tefocd1r/Textures/T_tefocd1r_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Arden/SwampGrassTefocd1r/Textures/T_SwampGrassTefocd1r_N",
+      "tile_consensus": 1.0,
+      "weakest_variant": -0.35713,
+      "normal_md5": "bdb8825a556993238f4d8cb7c8447ddd",
+      "ort_md5": "3df7b67ffe1f5e3bf9546db28aa18392",
+      "ort_sha256": "44779539b9e3f3c6791c93030427e000885443d12906c3425fbe56cdda3fa72c"
+    },
+    "wild_grass_vczndjqja": {
+      "group": "review_only",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Arden/WildGrassVczndjqja/MI_MS_WildGrassVczndjqja",
+        "/Game/Planet/Growth/MI_MS_WildGrassVczndjqja"
+      ],
+      "lod0_variants": 8,
+      "native_sobel": -0.45991,
+      "sha256": "2498007f0a894acab1e68dcad0bc95854274ede61a1164a129bc3226b5cb8ce5",
+      "source": "SourceAssets/megascans_downloaded/plants/arden/wild_grass_vczndjqja/Textures/T_vczndjqja_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Arden/WildGrassVczndjqja/Textures/T_WildGrassVczndjqja_N",
+      "tile_consensus": 0.75773,
+      "weakest_variant": -0.38054,
+      "normal_md5": "55e7fd7ad0b3138ef937a2315e0b715c",
+      "ort_md5": "5265b01d08e8823cee3357b2a887cead",
+      "ort_sha256": "dad5646adec3c6e0ac1c4a659e2cdcbb7e25913b642893b4dda85d7bb94f22b5"
+    },
+    "wild_grass_vlkhcbxia": {
+      "group": "confirmed",
+      "bindings": [
+        "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/MI_MS_WildGrassVlkhcbxia",
+        "/Game/Planet/Growth/MI_MS_WildGrassVlkhcbxia"
+      ],
+      "lod0_variants": 8,
+      "native_sobel": -0.30846,
+      "sha256": "d30b3061950e94b63ca7340fa3ef07db58d7c53317c567825ddd7433dc28e594",
+      "source": "SourceAssets/megascans_downloaded/plants/arden/wild_grass_vlkhcbxia/Textures/T_vlkhcbxia_4K_N.png",
+      "texture": "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/Textures/T_WildGrassVlkhcbxia_N",
+      "tile_consensus": 0.99111,
+      "weakest_variant": -0.43741,
+      "normal_md5": "0e6a0d03c9402502a714de2dd411f10c",
+      "ort_md5": "0d020ebf2a74745fc018e2daa5644787",
+      "ort_sha256": "6c3479fb5f46a4765cf05fcc6757bc95f4ca9ec723647bd8f461ba5cb0937f17"
+    }
+  }
+}

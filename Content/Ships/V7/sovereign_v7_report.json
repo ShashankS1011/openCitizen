@@ -1,0 +1,1869 @@
+{
+  "name": "sovereign_v7",
+  "display_name": "Sovereign V7",
+  "version": "v7.0_bespoke_vaulted_saucer_salvage_frigate",
+  "articulation_schema_version": 2,
+  "manufacturer": "Aurelian Works",
+  "hull_registry": "SOVEREIGN // AW-703",
+  "class": "frigate",
+  "role": "Asymmetric Vaulted-Saucer Deep-Space Exploration & Salvage Frigate",
+  "seats": 5,
+  "triangles": 7405238,
+  "object_count": 92,
+  "bespoke_ext_instances": 29,
+  "bespoke_ext_parts_used": {
+    "auv7_sov_defensive_turret_ring": 2,
+    "auv7_sov_dorsal_sensor_rotodome_cradle": 2,
+    "auv7_sov_offset_bridge_brow_housing": 1,
+    "auv7_sov_parabolic_ion_cowling": 2,
+    "auv7_sov_radial_docking_airlock_ring": 2,
+    "auv7_sov_salvage_keel_gantry_rib": 8,
+    "auv7_sov_split_carapace_truss_bay": 6,
+    "auv7_sov_vaulted_saucer_arch_rib": 6
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_vaulted_saucer_ribs_and_split_truss_bays",
+      "x_range_m": [
+        -18.5,
+        10.8
+      ],
+      "recess_depth_m": 0.3,
+      "bespoke_parts": [
+        "auv7_sov_vaulted_saucer_arch_rib",
+        "auv7_sov_split_carapace_truss_bay",
+        "auv7_sov_radial_docking_airlock_ring"
+      ]
+    },
+    {
+      "zone": "2_offset_bridge_brow_and_sensor_rotodome",
+      "x_range_m": [
+        -12.8,
+        21.8
+      ],
+      "recess_depth_m": 0.24,
+      "bespoke_parts": [
+        "auv7_sov_offset_bridge_brow_housing",
+        "auv7_sov_dorsal_sensor_rotodome_cradle"
+      ]
+    },
+    {
+      "zone": "3_salvage_keel_gantry_and_defensive_turrets",
+      "x_range_m": [
+        -14.2,
+        17.8
+      ],
+      "recess_depth_m": 0.32,
+      "bespoke_parts": [
+        "auv7_sov_salvage_keel_gantry_rib",
+        "auv7_sov_defensive_turret_ring"
+      ]
+    },
+    {
+      "zone": "4_outrigger_parabolic_ion_cowlings",
+      "x_range_m": [
+        -23.8,
+        -16.8
+      ],
+      "recess_depth_m": 0.34,
+      "bespoke_parts": [
+        "auv7_sov_parabolic_ion_cowling"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "aw_bridge_captains_throne",
+    "aw_bridge_cic_weapons_console",
+    "aw_bridge_fleet_holo_table",
+    "aw_bridge_helm_station_wrap",
+    "aw_bridge_overhead_status_bar",
+    "aw_ext_capital_landing_strut",
+    "aw_ext_conning_tower_radar_mast",
+    "aw_ext_escape_pod_launch_bank",
+    "aw_ext_prow_approach_chevron_block",
+    "aw_ext_vls_torpedo_silo_bay",
+    "aw_int_armored_blast_bulkhead_4m",
+    "aw_int_captains_ready_room_4m",
+    "aw_int_double_deck_stairwell_4m",
+    "aw_int_hangar_gantry_catwalk_4m",
+    "aw_int_naval_corridor_wall_4m",
+    "aw_int_naval_deck_grate_4m",
+    "aw_int_officers_mess_lounge_4m",
+    "aw_int_vaulted_ceiling_bay_4m",
+    "aw_sys_breaker_switchboard_s3",
+    "aw_sys_capital_conduit_trunk_4m",
+    "aw_sys_cic_server_bank_s3",
+    "aw_sys_cryo_chiller_bank_s3",
+    "aw_sys_engine_control_console",
+    "aw_sys_jump_drive_cathedral_s3",
+    "aw_sys_life_support_plant_s3",
+    "aw_sys_reactor_cathedral_s3",
+    "aw_sys_shield_array_s3",
+    "aw_sys_turret_capacitor_s3"
+  ],
+  "materials": [
+    "SOV7_aw_accent_champagne_bronze",
+    "SOV7_aw_accent_crimson",
+    "SOV7_aw_accent_warning_ochre",
+    "SOV7_aw_brass_fitting",
+    "SOV7_aw_bridge_glass_smoked",
+    "SOV7_aw_chrome_rod",
+    "SOV7_aw_copper_coil",
+    "SOV7_aw_decal_stencil",
+    "SOV7_aw_deck_grate",
+    "SOV7_aw_deck_titanium_plate",
+    "SOV7_aw_emi_amber_warn",
+    "SOV7_aw_emi_crimson",
+    "SOV7_aw_emi_cyan_holo",
+    "SOV7_aw_emi_emerald",
+    "SOV7_aw_emi_ion_cobalt",
+    "SOV7_aw_emi_jump_violet",
+    "SOV7_aw_emi_reactor_gold",
+    "SOV7_aw_emi_warm_cove",
+    "SOV7_aw_fabric_bedding",
+    "SOV7_aw_glass_clear",
+    "SOV7_aw_hose_rubber",
+    "SOV7_aw_int_charcoal_trim",
+    "SOV7_aw_int_slate_frame",
+    "SOV7_aw_leather_navy",
+    "SOV7_aw_pipe_coolant_cyan",
+    "SOV7_aw_pipe_fuel_red",
+    "SOV7_aw_pipe_power_amber",
+    "SOV7_aw_sovereign_registry",
+    "SOV7_aw_table_composite",
+    "SOV7_aw_titanium_bare",
+    "SOV7_aw_titanium_heatblued",
+    "SOV7_aw_ui_mfd",
+    "SOV7_carbon_sc_ext_greeble_trim",
+    "SOV7_sc_ext_aw_hull_battleship_grey",
+    "SOV7_sc_ext_aw_hull_naval_slate",
+    "SOV7_sc_ext_aw_hull_pearl_titanium",
+    "SOV7_sc_ext_aw_hull_tactical_charcoal",
+    "SOV7_sc_ext_aw_int_pearl_panel",
+    "SOV7_teal_sc_ext_armor_stripe_blue",
+    "auv7_sc_ext_armor_dark",
+    "auv7_sc_ext_armor_light",
+    "auv7_sc_ext_armor_slate",
+    "auv7_sc_ext_armor_stripe_blue",
+    "auv7_sc_ext_blast_soot",
+    "auv7_sc_ext_chrome_piston",
+    "auv7_sc_ext_emi_flood_cool",
+    "auv7_sc_ext_emi_ion_blue",
+    "auv7_sc_ext_emi_slit_amber",
+    "auv7_sc_ext_optic_lens",
+    "auv7_sc_ext_pipe_braid",
+    "auv7_sc_ext_pipe_copper",
+    "auv7_sc_ext_radar_dielectric",
+    "auv7_sc_ext_recess_iron",
+    "auv7_sc_ext_titanium_heatblued",
+    "auv7_sc_ext_titanium_machined",
+    "auv7_sc_ext_truss_steel"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 55,
+    "material_count": 56,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "bridge_sightline_audit": {
+    "eye_pos": [
+      19.24,
+      -5.6,
+      4.62
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "cockpit_sightline_audit": {
+    "eye_pos": [
+      19.24,
+      -5.6,
+      4.62
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "sovereign_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "sovereign_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "sovereign_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "sovereign_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "sovereign_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "sovereign_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "sovereign_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "sovereign_v7.glb",
+    "file_bytes": 186787728,
+    "material_count": 50,
+    "materials": [
+      "SOV7_sc_ext_aw_hull_pearl_titanium",
+      "SOV7_sc_ext_aw_hull_naval_slate",
+      "SOV7_sc_ext_aw_hull_battleship_grey",
+      "SOV7_sc_ext_aw_hull_tactical_charcoal",
+      "SOV7_carbon_sc_ext_greeble_trim",
+      "SOV7_aw_accent_champagne_bronze",
+      "SOV7_aw_accent_warning_ochre",
+      "SOV7_aw_titanium_bare",
+      "SOV7_aw_copper_coil",
+      "SOV7_aw_hose_rubber",
+      "SOV7_aw_emi_warm_cove",
+      "SOV7_aw_emi_cyan_holo",
+      "SOV7_aw_emi_emerald",
+      "SOV7_aw_emi_crimson",
+      "SOV7_aw_decal_stencil",
+      "SOV7_teal_sc_ext_armor_stripe_blue",
+      "SOV7_aw_accent_crimson",
+      "SOV7_aw_int_slate_frame",
+      "SOV7_aw_int_charcoal_trim",
+      "SOV7_aw_pipe_power_amber",
+      "SOV7_aw_pipe_coolant_cyan",
+      "SOV7_aw_emi_amber_warn",
+      "SOV7_aw_ui_mfd",
+      "auv7_sc_ext_armor_dark",
+      "auv7_sc_ext_armor_slate",
+      "auv7_sc_ext_recess_iron",
+      "auv7_sc_ext_truss_steel",
+      "auv7_sc_ext_titanium_machined",
+      "auv7_sc_ext_chrome_piston",
+      "auv7_sc_ext_pipe_braid",
+      "auv7_sc_ext_pipe_copper",
+      "auv7_sc_ext_emi_slit_amber",
+      "auv7_sc_ext_armor_light",
+      "auv7_sc_ext_armor_stripe_blue",
+      "auv7_sc_ext_titanium_heatblued",
+      "auv7_sc_ext_blast_soot",
+      "auv7_sc_ext_emi_ion_blue",
+      "auv7_sc_ext_emi_flood_cool",
+      "SOV7_aw_deck_titanium_plate",
+      "SOV7_aw_deck_grate",
+      "SOV7_aw_leather_navy",
+      "SOV7_aw_brass_fitting",
+      "SOV7_sc_ext_aw_int_pearl_panel",
+      "SOV7_aw_table_composite",
+      "SOV7_aw_pipe_fuel_red",
+      "SOV7_aw_emi_reactor_gold",
+      "SOV7_aw_chrome_rod",
+      "SOV7_aw_fabric_bedding",
+      "SOV7_aw_titanium_heatblued",
+      "SOV7_aw_emi_jump_violet"
+    ],
+    "primitive_count": 382,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "sovereign_v7_c.glb",
+    "file_bytes": 16268,
+    "material_count": 1,
+    "materials": [
+      "SOV7_carbon_sc_ext_greeble_trim"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Lower keel u=0, upper deck u=3.30, ground u=-3.40.",
+  "gear_m": 3.4,
+  "belly_m": 1.58,
+  "length": 46.69,
+  "width": 28.44,
+  "height": 14.09,
+  "bounds": {
+    "f": [
+      -23.389,
+      23.3
+    ],
+    "r": [
+      -14.221,
+      14.221
+    ],
+    "u": [
+      -3.4,
+      10.687
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      -0.045,
+      -0.0,
+      3.644
+    ],
+    "half": [
+      23.345,
+      14.22,
+      7.045
+    ]
+  },
+  "decks": {
+    "lower": 0.0,
+    "upper": 3.3
+  },
+  "seat": {
+    "f": 19.3,
+    "r": 5.6,
+    "u": 3.3
+  },
+  "pilot_eye": {
+    "f": 19.24,
+    "r": 5.6,
+    "u": 4.62
+  },
+  "stand_by_seat": {
+    "f": 18.1,
+    "r": 5.6,
+    "u": 3.3
+  },
+  "boarding_point": {
+    "f": -22.2,
+    "r": 0.0,
+    "u": -3.4
+  },
+  "ramp": {
+    "hinge_f": -15.5,
+    "hinge_r": 0.0,
+    "hinge_u": 0.0,
+    "half_width": 2.225
+  },
+  "rooms": [
+    {
+      "name": "engineering_reactor",
+      "label": "2-STORY REACTOR CATHEDRAL",
+      "box": {
+        "f": [
+          -14.8,
+          -2.1
+        ],
+        "r": [
+          -4.8,
+          4.8
+        ],
+        "u": [
+          0.0,
+          6.5
+        ]
+      }
+    },
+    {
+      "name": "spine_corridor",
+      "label": "MAIN NAVAL CORRIDOR",
+      "box": {
+        "f": [
+          -2.0,
+          10.1
+        ],
+        "r": [
+          -2.0,
+          2.0
+        ],
+        "u": [
+          3.3,
+          6.5
+        ]
+      }
+    },
+    {
+      "name": "officers_mess",
+      "label": "OFFICERS' MESS LOUNGE",
+      "box": {
+        "f": [
+          2.0,
+          6.0
+        ],
+        "r": [
+          -4.5,
+          -2.0
+        ],
+        "u": [
+          3.3,
+          6.5
+        ]
+      }
+    },
+    {
+      "name": "captains_ready_room",
+      "label": "CAPTAIN'S READY ROOM",
+      "box": {
+        "f": [
+          2.0,
+          6.0
+        ],
+        "r": [
+          2.0,
+          4.4
+        ],
+        "u": [
+          3.3,
+          6.5
+        ]
+      }
+    },
+    {
+      "name": "command_bridge",
+      "label": "STARBOARD PANORAMIC BRIDGE",
+      "box": {
+        "f": [
+          11.4,
+          22.3
+        ],
+        "r": [
+          1.8,
+          9.6
+        ],
+        "u": [
+          3.3,
+          6.5
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "ramp_portal",
+      "between": [
+        "outside",
+        "engineering_reactor"
+      ],
+      "at": [
+        -15.5,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "eng_bulkhead",
+      "between": [
+        "engineering_reactor",
+        "spine_corridor"
+      ],
+      "at": [
+        -2.05,
+        0.0,
+        3.3
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_r"
+    },
+    {
+      "name": "bridge_door",
+      "between": [
+        "spine_corridor",
+        "command_bridge"
+      ],
+      "at": [
+        10.1,
+        0.0,
+        3.3
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_aurelian_blast_r"
+    }
+  ],
+  "stairs": [
+    {
+      "name": "eng_stairwell",
+      "foot": [
+        -7.2,
+        3.5,
+        0.0
+      ],
+      "head": [
+        -4.1,
+        3.5,
+        3.3
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "name": "helm_pilot",
+      "role": "pilot",
+      "seat": [
+        19.3,
+        5.6,
+        3.3
+      ],
+      "stand": [
+        18.1,
+        5.6,
+        3.3
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "captain_throne",
+      "role": "captain",
+      "seat": [
+        14.2,
+        6.45,
+        3.3
+      ],
+      "stand": [
+        15.2,
+        5.6,
+        3.3
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "cic_gunner_p",
+      "role": "gunner",
+      "seat": [
+        18.2,
+        3.15,
+        3.3
+      ],
+      "stand": [
+        17.5,
+        3.8,
+        3.3
+      ],
+      "faces": [
+        0.85,
+        -0.52,
+        0.0
+      ]
+    },
+    {
+      "name": "cic_salvage_s",
+      "role": "navigator",
+      "seat": [
+        18.2,
+        8.05,
+        3.3
+      ],
+      "stand": [
+        17.5,
+        7.4,
+        3.3
+      ],
+      "faces": [
+        0.85,
+        0.52,
+        0.0
+      ]
+    },
+    {
+      "name": "chief_engineer",
+      "role": "engineer",
+      "seat": [
+        -6.6,
+        -1.35,
+        0.0
+      ],
+      "stand": [
+        -5.6,
+        -1.0,
+        0.0
+      ],
+      "faces": [
+        -0.92,
+        0.39,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -10.65,
+        -0.35,
+        3.1
+      ],
+      "stand": [
+        -7.8,
+        -0.35,
+        0.0
+      ],
+      "size": [
+        3.76,
+        3.76,
+        6.2
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -11.4,
+        3.15,
+        2.18
+      ],
+      "stand": [
+        -9.6,
+        2.1,
+        0.0
+      ],
+      "size": [
+        2.52,
+        2.32,
+        4.37
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -5.2,
+        -4.42,
+        1.38
+      ],
+      "stand": [
+        -5.2,
+        -3.1,
+        0.0
+      ],
+      "size": [
+        2.29,
+        1.35,
+        2.75
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        -8.0,
+        -4.42,
+        1.38
+      ],
+      "stand": [
+        -8.0,
+        -3.1,
+        0.0
+      ],
+      "size": [
+        2.29,
+        1.26,
+        2.75
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -10.8,
+        -4.42,
+        1.36
+      ],
+      "stand": [
+        -10.8,
+        -3.1,
+        0.0
+      ],
+      "size": [
+        2.09,
+        1.27,
+        2.72
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        0.45,
+        2.42,
+        4.66
+      ],
+      "stand": [
+        0.45,
+        1.1,
+        3.3
+      ],
+      "size": [
+        2.29,
+        1.2,
+        2.72
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        12.4,
+        8.15,
+        4.66
+      ],
+      "stand": [
+        13.4,
+        7.6,
+        3.3
+      ],
+      "size": [
+        2.04,
+        1.05,
+        2.72
+      ]
+    },
+    {
+      "name": "engine_port",
+      "kind": "engine",
+      "point": [
+        -20.1,
+        -11.65,
+        5.25
+      ],
+      "stand": [
+        -10.8,
+        -3.2,
+        0.0
+      ],
+      "size": [
+        6.7,
+        5.1,
+        4.3
+      ]
+    },
+    {
+      "name": "engine_stbd",
+      "kind": "engine",
+      "point": [
+        -20.1,
+        11.65,
+        5.25
+      ],
+      "stand": [
+        -10.8,
+        2.5,
+        0.0
+      ],
+      "size": [
+        6.7,
+        5.1,
+        4.3
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -1.75,
+        -5.38,
+        0.55
+      ],
+      "stand": [
+        -1.75,
+        -4.2,
+        0.0
+      ],
+      "size": [
+        2.65,
+        0.88,
+        0.88
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_port",
+      "kind": "power",
+      "junction": {
+        "point": [
+          7.85,
+          2.04,
+          4.2
+        ],
+        "stand": [
+          7.85,
+          1.05,
+          3.3
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "engine_stbd",
+      "kind": "power",
+      "junction": {
+        "point": [
+          7.85,
+          2.04,
+          4.2
+        ],
+        "stand": [
+          7.85,
+          1.05,
+          3.3
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -6.6,
+          -1.35,
+          0.95
+        ],
+        "stand": [
+          -5.6,
+          -1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "power_plant",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          -6.6,
+          -1.35,
+          0.95
+        ],
+        "stand": [
+          -5.6,
+          -1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          7.85,
+          2.04,
+          4.2
+        ],
+        "stand": [
+          7.85,
+          1.05,
+          3.3
+        ]
+      }
+    }
+  ],
+  "guns": [
+    {
+      "name": "prow_salvage_plasma_port",
+      "point": [
+        19.25,
+        -3.1,
+        -1.35
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "prow_salvage_cutter_stbd",
+      "point": [
+        19.2,
+        3.1,
+        -1.35
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "turrets": [
+    {
+      "name": "dorsal_defensive_turret",
+      "mount": [
+        -5.8,
+        -0.55,
+        8.98
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "cic_gunner_p",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.26,
+        0.0,
+        1.06
+      ],
+      "muzzles_m": [
+        [
+          4.15,
+          -0.48,
+          0.0
+        ],
+        [
+          4.15,
+          0.48,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.34,
+        0.0,
+        1.84
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -8.0,
+        82.0
+      ],
+      "slew_deg_per_s": 80.0,
+      "recoil_m": 0.22,
+      "base_mesh": "/Game/Art/Ships/V7/Sovereign/Turrets/SM_sovereign_v7_turret_dorsal_defensive_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Sovereign/Turrets/SM_sovereign_v7_turret_dorsal_defensive_guns"
+    },
+    {
+      "name": "port_bow_defensive_turret",
+      "mount": [
+        15.9,
+        -5.1,
+        5.94
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "cic_salvage_s",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.2,
+        0.0,
+        0.82
+      ],
+      "muzzles_m": [
+        [
+          3.25,
+          -0.36,
+          0.0
+        ],
+        [
+          3.25,
+          0.36,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.28,
+        0.0,
+        1.48
+      ],
+      "yaw_limits_deg": [
+        -155.0,
+        30.0
+      ],
+      "pitch_limits_deg": [
+        -10.0,
+        80.0
+      ],
+      "slew_deg_per_s": 100.0,
+      "recoil_m": 0.18,
+      "base_mesh": "/Game/Art/Ships/V7/Sovereign/Turrets/SM_sovereign_v7_turret_port_bow_defensive_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Sovereign/Turrets/SM_sovereign_v7_turret_port_bow_defensive_guns"
+    }
+  ],
+  "salvage_arms": [
+    {
+      "name": "port_grappler_claw",
+      "tip": [
+        19.25,
+        -3.1,
+        -1.35
+      ],
+      "kind": "grappler"
+    },
+    {
+      "name": "stbd_plasma_cutter",
+      "tip": [
+        19.2,
+        3.1,
+        -1.35
+      ],
+      "kind": "cutter"
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "outrigger_ion_port",
+      "point": [
+        -23.45,
+        -11.65,
+        5.25
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.68
+    },
+    {
+      "name": "outrigger_ion_stbd",
+      "point": [
+        -23.45,
+        11.65,
+        5.25
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 1.68
+    },
+    {
+      "name": "stern_aux_port",
+      "point": [
+        -22.35,
+        -1.65,
+        4.85
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.6
+    },
+    {
+      "name": "stern_aux_stbd",
+      "point": [
+        -22.35,
+        1.65,
+        4.85
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.6
+    }
+  ],
+  "landing_lights_m": [
+    [
+      21.4,
+      -7.6,
+      1.85
+    ],
+    [
+      21.4,
+      7.6,
+      1.85
+    ],
+    [
+      8.2,
+      -0.0,
+      -2.9
+    ]
+  ],
+  "forward_beam_m": [
+    21.4,
+    -0.0,
+    1.85
+  ],
+  "lights": [
+    {
+      "kind": "bridge",
+      "point": [
+        18.4,
+        5.6,
+        5.7
+      ],
+      "zone": "bridge_helm",
+      "kelvin": 4200
+    },
+    {
+      "kind": "bridge",
+      "point": [
+        13.6,
+        5.6,
+        5.75
+      ],
+      "zone": "bridge_cic",
+      "kelvin": 4800
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        -11.2,
+        -0.0,
+        5.6
+      ],
+      "zone": "reactor_upper",
+      "kelvin": 4600
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        -5.6,
+        -2.4,
+        2.75
+      ],
+      "zone": "reactor_lower_port",
+      "kelvin": 4500
+    },
+    {
+      "kind": "engineering",
+      "point": [
+        -5.6,
+        2.4,
+        2.75
+      ],
+      "zone": "reactor_lower_stbd",
+      "kelvin": 4500
+    },
+    {
+      "kind": "corridor",
+      "point": [
+        0.4,
+        -0.0,
+        5.9
+      ],
+      "zone": "spine_corridor_aft",
+      "kelvin": 4200
+    },
+    {
+      "kind": "corridor",
+      "point": [
+        7.6,
+        -0.0,
+        5.9
+      ],
+      "zone": "spine_corridor_fore",
+      "kelvin": 4200
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.0,
+        -3.18,
+        6.05
+      ],
+      "zone": "officers_mess",
+      "kelvin": 3100
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.0,
+        3.12,
+        6.05
+      ],
+      "zone": "captains_ready_room",
+      "kelvin": 3100
+    },
+    {
+      "kind": "bunk",
+      "point": [
+        4.8,
+        3.5,
+        5.55
+      ],
+      "zone": "captains_berth",
+      "kelvin": 2900
+    },
+    {
+      "kind": "cargo_ramp",
+      "point": [
+        -17.8,
+        -0.0,
+        1.8
+      ],
+      "zone": "salvage_ramp_bay",
+      "kelvin": 4000
+    },
+    {
+      "kind": "landing",
+      "point": [
+        21.4,
+        -7.6,
+        1.85
+      ],
+      "pitch_deg": -12.0,
+      "role": "forward_beam_port",
+      "kelvin": 5200
+    },
+    {
+      "kind": "landing",
+      "point": [
+        21.4,
+        7.6,
+        1.85
+      ],
+      "pitch_deg": -12.0,
+      "role": "forward_beam_stbd",
+      "kelvin": 5200
+    },
+    {
+      "kind": "landing",
+      "point": [
+        8.2,
+        -0.0,
+        -2.9
+      ],
+      "pitch_deg": -68.0,
+      "role": "ventral_touchdown",
+      "kelvin": 4800
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          -22.2,
+          -0.0,
+          -3.4
+        ]
+      },
+      {
+        "at": [
+          -15.5,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -7.8,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -7.5,
+          3.5,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -3.8,
+          3.5,
+          3.3
+        ]
+      },
+      {
+        "at": [
+          -2.05,
+          -0.0,
+          3.3
+        ]
+      },
+      {
+        "at": [
+          4.0,
+          -0.0,
+          3.3
+        ]
+      },
+      {
+        "at": [
+          10.1,
+          -0.0,
+          3.3
+        ]
+      },
+      {
+        "at": [
+          15.2,
+          5.6,
+          3.3
+        ]
+      },
+      {
+        "at": [
+          18.1,
+          5.6,
+          3.3
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        9
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "ramp_salvage",
+      "category": "ramp",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "walkable_complex",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_salvage",
+      "glb": "parts/sovereign_v7_ramp_salvage.glb",
+      "collider_glb": "parts/sovereign_v7_ramp_salvage_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            -15.5,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 118.0
+        }
+      ],
+      "stow_scale": [
+        0.64,
+        1.0,
+        0.64
+      ]
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_piston_port",
+      "glb": "parts/sovereign_v7_ramp_piston_port.glb",
+      "parent": "ramp_salvage",
+      "aim": {
+        "from": [
+          -15.55,
+          -2.28,
+          2.35
+        ],
+        "to": [
+          -18.6,
+          -2.28,
+          -1.65
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.606343,
+          0.0,
+          -0.795203
+        ],
+        "y": [
+          -0.0,
+          -1.0,
+          0.0
+        ],
+        "z": [
+          -0.795203,
+          0.0,
+          0.606343
+        ]
+      }
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_piston_stbd",
+      "glb": "parts/sovereign_v7_ramp_piston_stbd.glb",
+      "parent": "ramp_salvage",
+      "aim": {
+        "from": [
+          -15.55,
+          2.28,
+          2.35
+        ],
+        "to": [
+          -18.6,
+          2.28,
+          -1.65
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.606343,
+          0.0,
+          -0.795203
+        ],
+        "y": [
+          -0.0,
+          -1.0,
+          0.0
+        ],
+        "z": [
+          -0.795203,
+          0.0,
+          0.606343
+        ]
+      }
+    },
+    {
+      "name": "gear_fore_port_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_port_door",
+      "glb": "parts/sovereign_v7_gear_fore_port_door.glb",
+      "turns": [
+        {
+          "pivot": [
+            7.8,
+            -6.92,
+            -0.38
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_fore_stbd_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_stbd_door",
+      "glb": "parts/sovereign_v7_gear_fore_stbd_door.glb",
+      "turns": [
+        {
+          "pivot": [
+            7.8,
+            6.92,
+            -0.38
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_aft_port_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_port_door",
+      "glb": "parts/sovereign_v7_gear_aft_port_door.glb",
+      "turns": [
+        {
+          "pivot": [
+            -11.2,
+            -7.42,
+            -0.38
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_aft_stbd_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_stbd_door",
+      "glb": "parts/sovereign_v7_gear_aft_stbd_door.glb",
+      "turns": [
+        {
+          "pivot": [
+            -11.2,
+            7.42,
+            -0.38
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_fore_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_port",
+      "glb": "parts/sovereign_v7_gear_fore_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.2
+      ]
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_stbd",
+      "glb": "parts/sovereign_v7_gear_fore_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.2
+      ]
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_port",
+      "glb": "parts/sovereign_v7_gear_aft_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.2
+      ]
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_stbd",
+      "glb": "parts/sovereign_v7_gear_aft_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        2.2
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "ramp_salvage",
+      "category": "ramp",
+      "drive": "ramp",
+      "glb": "parts/sovereign_v7_ramp_salvage.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_salvage",
+      "collision_mode": "walkable_complex",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/sovereign_v7_ramp_salvage_c.glb",
+      "triangles": 53016,
+      "material_count": 8,
+      "collider_triangles": 12
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/sovereign_v7_ramp_piston_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_piston_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/sovereign_v7_ramp_piston_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_ramp_piston_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "gear_fore_port_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_fore_port_door.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_port_door",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 37880,
+      "material_count": 8
+    },
+    {
+      "name": "gear_fore_stbd_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_fore_stbd_door.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_stbd_door",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 37880,
+      "material_count": 8
+    },
+    {
+      "name": "gear_aft_port_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_aft_port_door.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_port_door",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 37880,
+      "material_count": 8
+    },
+    {
+      "name": "gear_aft_stbd_door",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_aft_stbd_door.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_stbd_door",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 37880,
+      "material_count": 8
+    },
+    {
+      "name": "gear_fore_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_fore_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 93282,
+      "material_count": 13
+    },
+    {
+      "name": "gear_fore_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_fore_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_fore_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 93282,
+      "material_count": 13
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_aft_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 93282,
+      "material_count": 13
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/sovereign_v7_gear_aft_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/Parts/SM_sovereign_v7_gear_aft_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 93282,
+      "material_count": 13
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "sovereign_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/SM_sovereign_v7_hull_static",
+    "hull_glass_glb": "sovereign_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/SM_sovereign_v7_glass",
+    "hull_glass_triangles": 3224,
+    "static_hull_triangles": 6798006,
+    "articulated_parts_triangles": 604008,
+    "combined_triangles": 7405238,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "ramp_salvage": 53016,
+      "ramp_piston_port": 13172,
+      "ramp_piston_stbd": 13172,
+      "gear_fore_port_door": 37880,
+      "gear_fore_stbd_door": 37880,
+      "gear_aft_port_door": 37880,
+      "gear_aft_stbd_door": 37880,
+      "gear_fore_port": 93282,
+      "gear_fore_stbd": 93282,
+      "gear_aft_port": 93282,
+      "gear_aft_stbd": 93282
+    },
+    "glass_extraction": {
+      "ship_id": "sovereign_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Sovereign/SM_sovereign_v7_glass",
+      "glb": "sovereign_v7_glass.glb",
+      "objects_modified": 19,
+      "extracted_objects": 19,
+      "extracted_triangles": 3224,
+      "extracted_material_slots": [
+        "SOV7_aw_bridge_glass_smoked",
+        "SOV7_aw_glass_clear",
+        "auv7_sc_ext_optic_lens"
+      ],
+      "static_hull_tris_before": 6801230,
+      "static_hull_tris_after": 6798006,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

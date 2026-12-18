@@ -1,0 +1,1015 @@
+{
+  "version": 3,
+  "pipeline": "OPTIMIZED",
+  "quality": "MEDIUM",
+  "clothing_mode": "UE_DEFAULT_GARMENT",
+  "role_count": 26,
+  "wardrobe_catalog": {
+    "concord_flightsuit_pilot": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "description": "Pressure-sealed Concord Civic aerospace flight suit with armored torso harness & optional open-visor helmet"
+    },
+    "arden_marine_armor": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "description": "Heavy Arden Defense tactical marine carapace armor with sloped charcoal-titanium chestplate, pauldrons & visor helmet"
+    },
+    "industrial_rig_jumpsuit": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_industrial_rig_jumpsuit.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_IndustrialRigJumpsuit",
+      "description": "Weathered mining & refinery exosuit coveralls with safety-amber shoulder trim, hydraulic dorsal lift-harness & tool belt"
+    },
+    "concord_civic_coat": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_civic_coat.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordCivicCoat",
+      "description": "Tailored Port Meridian Concord Civic high-collar long coat in warm cream & slate composite wool with metallic clasps"
+    },
+    "frontier_spacer_jacket": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "description": "Rugged frontier waxed-leather & canvas asymmetric spacer jacket with rolled scarf, chest satchel & holstered utility belt"
+    },
+    "dockworker_vest_rig": {
+      "glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_dockworker_vest_rig.glb",
+      "ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_DockworkerVestRig",
+      "description": "Starport handler & mechanic padded charcoal/amber utility vest with harness D-rings & glowing wrist manifest tablet"
+    }
+  },
+  "roles": {
+    "pilot": {
+      "role": "pilot",
+      "category": "flight_starport",
+      "seed": 101,
+      "preset_hint": "Asha",
+      "age_group": "young_adult",
+      "crowd_tier": "hero",
+      "height_cm": 176.0,
+      "wardrobe_archetype": "concord_flightsuit_pilot",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "faction_theme": "concord_aerospace",
+      "helmet_mode": "optional",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_pilot/BP_MHC_pilot.BP_MHC_pilot",
+      "body": "/Game/MetaHumans/MHC_pilot/Body/SKM_MHC_pilot_BodyMesh.SKM_MHC_pilot_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_pilot/Face/SKM_MHC_pilot_FaceMesh.SKM_MHC_pilot_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_pilot/Grooms/Hair_S_Cornrows.Hair_S_Cornrows",
+          "binding": "/Game/MetaHumans/MHC_pilot/Grooms/Hair_S_Cornrows_Binding.Hair_S_Cornrows_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair.MI_WI_Hair_S_Cornrows_Hair",
+            "/Game/MetaHumans/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair_Helmet.MI_WI_Hair_S_Cornrows_Hair_Helmet",
+            "/Game/MetaHumans/MHC_pilot/Grooms/MI_WI_Hair_S_Cornrows_Hair_Cards.MI_WI_Hair_S_Cornrows_Hair_Cards"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_pilot/Grooms/Eyebrows_M_Thick.Eyebrows_M_Thick",
+          "binding": "/Game/MetaHumans/MHC_pilot/Grooms/Eyebrows_M_Thick_Binding.Eyebrows_M_Thick_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_pilot/Grooms/MI_WI_Eyebrows_M_Thick_Hair.MI_WI_Eyebrows_M_Thick_Hair",
+            "/Game/MetaHumans/MHC_pilot/Grooms/MI_WI_Eyebrows_M_Thick_Facial_Hair.MI_WI_Eyebrows_M_Thick_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_pilot/Clothing/MHC_pilot_Outfits.MHC_pilot_Outfits"
+      ]
+    },
+    "dock_master": {
+      "role": "dock_master",
+      "category": "flight_starport",
+      "seed": 202,
+      "preset_hint": "Omari",
+      "age_group": "veteran",
+      "crowd_tier": "named_npc",
+      "height_cm": 182.0,
+      "wardrobe_archetype": "dockworker_vest_rig",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_dockworker_vest_rig.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_DockworkerVestRig",
+      "faction_theme": "starport_authority",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_dock_master/BP_MHC_dock_master.BP_MHC_dock_master",
+      "body": "/Game/MetaHumans/MHC_dock_master/Body/SKM_MHC_dock_master_BodyMesh.SKM_MHC_dock_master_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_dock_master/Face/SKM_MHC_dock_master_FaceMesh.SKM_MHC_dock_master_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_dock_master/Grooms/Hair_S_CurlyFade.Hair_S_CurlyFade",
+          "binding": "/Game/MetaHumans/MHC_dock_master/Grooms/Hair_S_CurlyFade_Binding.Hair_S_CurlyFade_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair.MI_WI_Hair_S_CurlyFade_Hair",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Cards.MI_WI_Hair_S_CurlyFade_Hair_Cards",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Helmet.MI_WI_Hair_S_CurlyFade_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_dock_master/Grooms/Eyebrows_M_Wide.Eyebrows_M_Wide",
+          "binding": "/Game/MetaHumans/MHC_dock_master/Grooms/Eyebrows_M_Wide_Binding.Eyebrows_M_Wide_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Eyebrows_M_Wide_Hair.MI_WI_Eyebrows_M_Wide_Hair",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Eyebrows_M_Wide_Facial_Hair.MI_WI_Eyebrows_M_Wide_Facial_Hair"
+          ]
+        },
+        {
+          "name": "Mustache_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_dock_master/Grooms/Mustache_S_Curly.Mustache_S_Curly",
+          "binding": "/Game/MetaHumans/MHC_dock_master/Grooms/Mustache_S_Curly_Binding.Mustache_S_Curly_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Hair.MI_WI_Mustache_S_Curly_Hair",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Facial_Hair.MI_WI_Mustache_S_Curly_Facial_Hair",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Hair_Helmet.MI_WI_Mustache_S_Curly_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Beard_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_dock_master/Grooms/Beard_S_PencilThin.Beard_S_PencilThin",
+          "binding": "/Game/MetaHumans/MHC_dock_master/Grooms/Beard_S_PencilThin_Binding.Beard_S_PencilThin_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Hair.MI_WI_Beard_S_PencilThin_Hair",
+            "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Facial_Hair.MI_WI_Beard_S_PencilThin_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_dock_master/Clothing/MHC_dock_master_Outfits.MHC_dock_master_Outfits"
+      ]
+    },
+    "flight_controller": {
+      "role": "flight_controller",
+      "category": "flight_starport",
+      "seed": 1313,
+      "preset_hint": "Aoi",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 167.0,
+      "wardrobe_archetype": "concord_flightsuit_pilot",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "faction_theme": "concord_aerospace",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "cargo_loader": {
+      "role": "cargo_loader",
+      "category": "flight_starport",
+      "seed": 1414,
+      "preset_hint": "Jorge",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 186.0,
+      "wardrobe_archetype": "dockworker_vest_rig",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_dockworker_vest_rig.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_DockworkerVestRig",
+      "faction_theme": "starport_authority",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "shuttle_captain": {
+      "role": "shuttle_captain",
+      "category": "flight_starport",
+      "seed": 1515,
+      "preset_hint": "Walter",
+      "age_group": "elder",
+      "crowd_tier": "named_npc",
+      "height_cm": 178.0,
+      "wardrobe_archetype": "concord_flightsuit_pilot",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "faction_theme": "concord_aerospace",
+      "helmet_mode": "optional",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "guard": {
+      "role": "guard",
+      "category": "military_security",
+      "seed": 707,
+      "preset_hint": "Dominic",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 188.0,
+      "wardrobe_archetype": "arden_marine_armor",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "faction_theme": "arden_defense",
+      "helmet_mode": "equipped",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_guard/BP_MHC_guard.BP_MHC_guard",
+      "body": "/Game/MetaHumans/MHC_guard/Body/SKM_MHC_guard_BodyMesh.SKM_MHC_guard_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_guard/Face/SKM_MHC_guard_FaceMesh.SKM_MHC_guard_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_guard/Grooms/Hair_S_PulledBack.Hair_S_PulledBack",
+          "binding": "/Game/MetaHumans/MHC_guard/Grooms/Hair_S_PulledBack_Binding.Hair_S_PulledBack_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Hair_S_PulledBack_Hair.MI_WI_Hair_S_PulledBack_Hair",
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Hair_S_PulledBack_Hair_Cards.MI_WI_Hair_S_PulledBack_Hair_Cards",
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Hair_S_PulledBack_Hair_Helmet.MI_WI_Hair_S_PulledBack_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_guard/Grooms/Eyebrows_M_FlatThick.Eyebrows_M_FlatThick",
+          "binding": "/Game/MetaHumans/MHC_guard/Grooms/Eyebrows_M_FlatThick_Binding.Eyebrows_M_FlatThick_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Eyebrows_M_FlatThick_Hair.MI_WI_Eyebrows_M_FlatThick_Hair",
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Eyebrows_M_FlatThick_Facial_Hair.MI_WI_Eyebrows_M_FlatThick_Facial_Hair"
+          ]
+        },
+        {
+          "name": "Mustache_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_guard/Grooms/Mustache_S_PencilThin.Mustache_S_PencilThin",
+          "binding": "/Game/MetaHumans/MHC_guard/Grooms/Mustache_S_PencilThin_Binding.Mustache_S_PencilThin_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Mustache_S_PencilThin_Hair.MI_WI_Mustache_S_PencilThin_Hair",
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Mustache_S_PencilThin_Facial_Hair.MI_WI_Mustache_S_PencilThin_Facial_Hair"
+          ]
+        },
+        {
+          "name": "Beard_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_guard/Grooms/Beard_S_PencilThin.Beard_S_PencilThin",
+          "binding": "/Game/MetaHumans/MHC_guard/Grooms/Beard_S_PencilThin_Binding.Beard_S_PencilThin_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Beard_S_PencilThin_Hair.MI_WI_Beard_S_PencilThin_Hair",
+            "/Game/MetaHumans/MHC_guard/Grooms/MI_WI_Beard_S_PencilThin_Facial_Hair.MI_WI_Beard_S_PencilThin_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_guard/Clothing/MHC_guard_Outfits.MHC_guard_Outfits"
+      ]
+    },
+    "officer": {
+      "role": "officer",
+      "category": "military_security",
+      "seed": 808,
+      "preset_hint": "Jelena",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 179.0,
+      "wardrobe_archetype": "arden_marine_armor",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "faction_theme": "arden_defense",
+      "helmet_mode": "optional",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_officer/BP_MHC_officer.BP_MHC_officer",
+      "body": "/Game/MetaHumans/MHC_officer/Body/SKM_MHC_officer_BodyMesh.SKM_MHC_officer_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_officer/Face/SKM_MHC_officer_FaceMesh.SKM_MHC_officer_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_officer/Grooms/Hair_S_UpdoBraids.Hair_S_UpdoBraids",
+          "binding": "/Game/MetaHumans/MHC_officer/Grooms/Hair_S_UpdoBraids_Binding.Hair_S_UpdoBraids_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_officer/Grooms/MI_WI_Hair_S_UpdoBraids_Hair_Cards.MI_WI_Hair_S_UpdoBraids_Hair_Cards",
+            "/Game/MetaHumans/MHC_officer/Grooms/MI_WI_Hair_S_UpdoBraids_Hair.MI_WI_Hair_S_UpdoBraids_Hair",
+            "/Game/MetaHumans/MHC_officer/Grooms/MI_WI_Hair_S_UpdoBraids_Hair_Helmet.MI_WI_Hair_S_UpdoBraids_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_officer/Grooms/Eyebrows_L_Shaded.Eyebrows_L_Shaded",
+          "binding": "/Game/MetaHumans/MHC_officer/Grooms/Eyebrows_L_Shaded_Binding.Eyebrows_L_Shaded_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_officer/Grooms/MI_WI_Eyebrows_L_Shaded_Hair.MI_WI_Eyebrows_L_Shaded_Hair",
+            "/Game/MetaHumans/MHC_officer/Grooms/MI_WI_Eyebrows_L_Shaded_Facial_Hair.MI_WI_Eyebrows_L_Shaded_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_officer/Clothing/MHC_officer_Outfits.MHC_officer_Outfits"
+      ]
+    },
+    "marine_trooper": {
+      "role": "marine_trooper",
+      "category": "military_security",
+      "seed": 1616,
+      "preset_hint": "Trey",
+      "age_group": "young_adult",
+      "crowd_tier": "crowd",
+      "height_cm": 183.0,
+      "wardrobe_archetype": "arden_marine_armor",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "faction_theme": "arden_defense",
+      "helmet_mode": "equipped",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "citadel_commander": {
+      "role": "citadel_commander",
+      "category": "military_security",
+      "seed": 1717,
+      "preset_hint": "Bruce",
+      "age_group": "elder",
+      "crowd_tier": "hero",
+      "height_cm": 191.0,
+      "wardrobe_archetype": "arden_marine_armor",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "faction_theme": "arden_defense",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "recon_scout": {
+      "role": "recon_scout",
+      "category": "military_security",
+      "seed": 1818,
+      "preset_hint": "Tuya",
+      "age_group": "young_adult",
+      "crowd_tier": "named_npc",
+      "height_cm": 169.0,
+      "wardrobe_archetype": "concord_flightsuit_pilot",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "faction_theme": "arden_defense",
+      "helmet_mode": "optional",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "mechanic": {
+      "role": "mechanic",
+      "category": "industrial_frontier",
+      "seed": 303,
+      "preset_hint": "Ada",
+      "age_group": "young_adult",
+      "crowd_tier": "named_npc",
+      "height_cm": 170.0,
+      "wardrobe_archetype": "dockworker_vest_rig",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_dockworker_vest_rig.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_DockworkerVestRig",
+      "faction_theme": "industrial_guild",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_mechanic/BP_MHC_mechanic.BP_MHC_mechanic",
+      "body": "/Game/MetaHumans/MHC_mechanic/Body/SKM_MHC_mechanic_BodyMesh.SKM_MHC_mechanic_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_mechanic/Face/SKM_MHC_mechanic_FaceMesh.SKM_MHC_mechanic_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_mechanic/Grooms/Hair_S_Coil.Hair_S_Coil",
+          "binding": "/Game/MetaHumans/MHC_mechanic/Grooms/Hair_S_Coil_Binding.Hair_S_Coil_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair_Cards.MI_WI_Hair_S_Coil_Hair_Cards",
+            "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair.MI_WI_Hair_S_Coil_Hair",
+            "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Hair_S_Coil_Hair_Helmet.MI_WI_Hair_S_Coil_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_mechanic/Grooms/Eyebrows_M_SlightArch.Eyebrows_M_SlightArch",
+          "binding": "/Game/MetaHumans/MHC_mechanic/Grooms/Eyebrows_M_SlightArch_Binding.Eyebrows_M_SlightArch_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Hair.MI_WI_Eyebrows_M_SlightArch_Hair",
+            "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Facial_Hair.MI_WI_Eyebrows_M_SlightArch_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_mechanic/Clothing/MHC_mechanic_Outfits.MHC_mechanic_Outfits"
+      ]
+    },
+    "engineer": {
+      "role": "engineer",
+      "category": "industrial_frontier",
+      "seed": 909,
+      "preset_hint": "Kelvin",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 174.0,
+      "wardrobe_archetype": "industrial_rig_jumpsuit",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_industrial_rig_jumpsuit.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_IndustrialRigJumpsuit",
+      "faction_theme": "industrial_guild",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_engineer/BP_MHC_engineer.BP_MHC_engineer",
+      "body": "/Game/MetaHumans/MHC_engineer/Body/SKM_MHC_engineer_BodyMesh.SKM_MHC_engineer_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_engineer/Face/SKM_MHC_engineer_FaceMesh.SKM_MHC_engineer_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_engineer/Grooms/Hair_S_CurlyFade.Hair_S_CurlyFade",
+          "binding": "/Game/MetaHumans/MHC_engineer/Grooms/Hair_S_CurlyFade_Binding.Hair_S_CurlyFade_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Hair_S_CurlyFade_Hair.MI_WI_Hair_S_CurlyFade_Hair",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Cards.MI_WI_Hair_S_CurlyFade_Hair_Cards",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Hair_S_CurlyFade_Hair_Helmet.MI_WI_Hair_S_CurlyFade_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_engineer/Grooms/Eyebrows_M_Wide.Eyebrows_M_Wide",
+          "binding": "/Game/MetaHumans/MHC_engineer/Grooms/Eyebrows_M_Wide_Binding.Eyebrows_M_Wide_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Eyebrows_M_Wide_Hair.MI_WI_Eyebrows_M_Wide_Hair",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Eyebrows_M_Wide_Facial_Hair.MI_WI_Eyebrows_M_Wide_Facial_Hair"
+          ]
+        },
+        {
+          "name": "Mustache_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_engineer/Grooms/Mustache_S_Curly.Mustache_S_Curly",
+          "binding": "/Game/MetaHumans/MHC_engineer/Grooms/Mustache_S_Curly_Binding.Mustache_S_Curly_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Mustache_S_Curly_Hair.MI_WI_Mustache_S_Curly_Hair",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Mustache_S_Curly_Facial_Hair.MI_WI_Mustache_S_Curly_Facial_Hair",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Mustache_S_Curly_Hair_Helmet.MI_WI_Mustache_S_Curly_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Beard_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_engineer/Grooms/Goatee_S_ChinStrap.Goatee_S_ChinStrap",
+          "binding": "/Game/MetaHumans/MHC_engineer/Grooms/Goatee_S_ChinStrap_Binding.Goatee_S_ChinStrap_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Goatee_S_ChinStrap_Hair.MI_WI_Goatee_S_ChinStrap_Hair",
+            "/Game/MetaHumans/MHC_engineer/Grooms/MI_WI_Goatee_S_ChinStrap_Facial_Hair.MI_WI_Goatee_S_ChinStrap_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_engineer/Clothing/MHC_engineer_Outfits.MHC_engineer_Outfits"
+      ]
+    },
+    "miner_foreman": {
+      "role": "miner_foreman",
+      "category": "industrial_frontier",
+      "seed": 1919,
+      "preset_hint": "Victor",
+      "age_group": "veteran",
+      "crowd_tier": "named_npc",
+      "height_cm": 180.0,
+      "wardrobe_archetype": "industrial_rig_jumpsuit",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_industrial_rig_jumpsuit.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_IndustrialRigJumpsuit",
+      "faction_theme": "mining_consortium",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "refinery_tech": {
+      "role": "refinery_tech",
+      "category": "industrial_frontier",
+      "seed": 2020,
+      "preset_hint": "Sunita",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 164.0,
+      "wardrobe_archetype": "industrial_rig_jumpsuit",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_industrial_rig_jumpsuit.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_IndustrialRigJumpsuit",
+      "faction_theme": "mining_consortium",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "colonist": {
+      "role": "colonist",
+      "category": "industrial_frontier",
+      "seed": 1111,
+      "preset_hint": "Mateo",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 171.0,
+      "wardrobe_archetype": "frontier_spacer_jacket",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "faction_theme": "frontier_colony",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_colonist/BP_MHC_colonist.BP_MHC_colonist",
+      "body": "/Game/MetaHumans/MHC_colonist/Body/SKM_MHC_colonist_BodyMesh.SKM_MHC_colonist_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_colonist/Face/SKM_MHC_colonist_FaceMesh.SKM_MHC_colonist_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_colonist/Grooms/Hair_M_SideSweptFringe.Hair_M_SideSweptFringe",
+          "binding": "/Game/MetaHumans/MHC_colonist/Grooms/Hair_M_SideSweptFringe_Binding.Hair_M_SideSweptFringe_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_colonist/Grooms/MI_WI_Hair_M_SideSweptFringe_Hair.MI_WI_Hair_M_SideSweptFringe_Hair",
+            "/Game/MetaHumans/MHC_colonist/Grooms/MI_WI_Hair_M_SideSweptFringe_Hair_Cards.MI_WI_Hair_M_SideSweptFringe_Hair_Cards",
+            "/Game/MetaHumans/MHC_colonist/Grooms/MI_WI_Hair_M_SideSweptFringe_Hair_Helmet.MI_WI_Hair_M_SideSweptFringe_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_colonist/Grooms/Eyebrows_M_Wide.Eyebrows_M_Wide",
+          "binding": "/Game/MetaHumans/MHC_colonist/Grooms/Eyebrows_M_Wide_Binding.Eyebrows_M_Wide_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_colonist/Grooms/MI_WI_Eyebrows_M_Wide_Hair.MI_WI_Eyebrows_M_Wide_Hair",
+            "/Game/MetaHumans/MHC_colonist/Grooms/MI_WI_Eyebrows_M_Wide_Facial_Hair.MI_WI_Eyebrows_M_Wide_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_colonist/Clothing/MHC_colonist_Outfits.MHC_colonist_Outfits"
+      ]
+    },
+    "surveyor": {
+      "role": "surveyor",
+      "category": "industrial_frontier",
+      "seed": 2121,
+      "preset_hint": "Lani",
+      "age_group": "young_adult",
+      "crowd_tier": "crowd",
+      "height_cm": 172.0,
+      "wardrobe_archetype": "industrial_rig_jumpsuit",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_industrial_rig_jumpsuit.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_IndustrialRigJumpsuit",
+      "faction_theme": "frontier_colony",
+      "helmet_mode": "optional",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "trader": {
+      "role": "trader",
+      "category": "civic_trade_city",
+      "seed": 404,
+      "preset_hint": "Zuri",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 173.0,
+      "wardrobe_archetype": "frontier_spacer_jacket",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "faction_theme": "free_merchants",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_trader/BP_MHC_trader.BP_MHC_trader",
+      "body": "/Game/MetaHumans/MHC_trader/Body/SKM_MHC_trader_BodyMesh.SKM_MHC_trader_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_trader/Face/SKM_MHC_trader_FaceMesh.SKM_MHC_trader_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_trader/Grooms/Eyebrows_S_FlatThin.Eyebrows_S_FlatThin",
+          "binding": "/Game/MetaHumans/MHC_trader/Grooms/Eyebrows_S_FlatThin_Binding.Eyebrows_S_FlatThin_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_trader/Grooms/MI_WI_Eyebrows_S_FlatThin_Hair.MI_WI_Eyebrows_S_FlatThin_Hair",
+            "/Game/MetaHumans/MHC_trader/Grooms/MI_WI_Eyebrows_S_FlatThin_Facial_Hair.MI_WI_Eyebrows_S_FlatThin_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_trader/Clothing/MHC_trader_Outfits.MHC_trader_Outfits"
+      ]
+    },
+    "merchant": {
+      "role": "merchant",
+      "category": "civic_trade_city",
+      "seed": 1010,
+      "preset_hint": "Sook-ja",
+      "age_group": "elder",
+      "crowd_tier": "named_npc",
+      "height_cm": 168.0,
+      "wardrobe_archetype": "concord_civic_coat",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_civic_coat.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordCivicCoat",
+      "faction_theme": "meridian_civic",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_merchant/BP_MHC_merchant.BP_MHC_merchant",
+      "body": "/Game/MetaHumans/MHC_merchant/Body/SKM_MHC_merchant_BodyMesh.SKM_MHC_merchant_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_merchant/Face/SKM_MHC_merchant_FaceMesh.SKM_MHC_merchant_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_merchant/Grooms/Eyebrows_S_FlatThin.Eyebrows_S_FlatThin",
+          "binding": "/Game/MetaHumans/MHC_merchant/Grooms/Eyebrows_S_FlatThin_Binding.Eyebrows_S_FlatThin_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_merchant/Grooms/MI_WI_Eyebrows_S_FlatThin_Hair.MI_WI_Eyebrows_S_FlatThin_Hair",
+            "/Game/MetaHumans/MHC_merchant/Grooms/MI_WI_Eyebrows_S_FlatThin_Facial_Hair.MI_WI_Eyebrows_S_FlatThin_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_merchant/Clothing/MHC_merchant_Outfits.MHC_merchant_Outfits"
+      ]
+    },
+    "senate_aide": {
+      "role": "senate_aide",
+      "category": "civic_trade_city",
+      "seed": 2222,
+      "preset_hint": "Celeste",
+      "age_group": "young_adult",
+      "crowd_tier": "named_npc",
+      "height_cm": 175.0,
+      "wardrobe_archetype": "concord_civic_coat",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_civic_coat.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordCivicCoat",
+      "faction_theme": "meridian_civic",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_senate_aide/BP_MHC_senate_aide.BP_MHC_senate_aide",
+      "body": "/Game/MetaHumans/MHC_senate_aide/Body/SKM_MHC_senate_aide_BodyMesh.SKM_MHC_senate_aide_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_senate_aide/Face/SKM_MHC_senate_aide_FaceMesh.SKM_MHC_senate_aide_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_senate_aide/Grooms/Hair_L_StraightBangs.Hair_L_StraightBangs",
+          "binding": "/Game/MetaHumans/MHC_senate_aide/Grooms/Hair_L_StraightBangs_Binding.Hair_L_StraightBangs_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_senate_aide/Grooms/MI_WI_Hair_L_StraightBangs_Hair.MI_WI_Hair_L_StraightBangs_Hair",
+            "/Game/MetaHumans/MHC_senate_aide/Grooms/MI_WI_Hair_L_StraightBangs_Hair_Cards.MI_WI_Hair_L_StraightBangs_Hair_Cards",
+            "/Game/MetaHumans/MHC_senate_aide/Grooms/MI_WI_Hair_L_StraightBangs_Hair_Helmet.MI_WI_Hair_L_StraightBangs_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_senate_aide/Grooms/Eyebrows_M_SlightArch.Eyebrows_M_SlightArch",
+          "binding": "/Game/MetaHumans/MHC_senate_aide/Grooms/Eyebrows_M_SlightArch_Binding.Eyebrows_M_SlightArch_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_senate_aide/Grooms/MI_WI_Eyebrows_M_SlightArch_Hair.MI_WI_Eyebrows_M_SlightArch_Hair",
+            "/Game/MetaHumans/MHC_senate_aide/Grooms/MI_WI_Eyebrows_M_SlightArch_Facial_Hair.MI_WI_Eyebrows_M_SlightArch_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_senate_aide/Clothing/MHC_senate_aide_Outfits.MHC_senate_aide_Outfits"
+      ]
+    },
+    "medbay_medic": {
+      "role": "medbay_medic",
+      "category": "civic_trade_city",
+      "seed": 2323,
+      "preset_hint": "Grace",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 165.0,
+      "wardrobe_archetype": "concord_flightsuit_pilot",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_flightsuit_pilot.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordFlightsuitPilot",
+      "faction_theme": "concord_medical",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_medbay_medic/BP_MHC_medbay_medic.BP_MHC_medbay_medic",
+      "body": "/Game/MetaHumans/MHC_medbay_medic/Body/SKM_MHC_medbay_medic_BodyMesh.SKM_MHC_medbay_medic_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_medbay_medic/Face/SKM_MHC_medbay_medic_FaceMesh.SKM_MHC_medbay_medic_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_medbay_medic/Grooms/Hair_S_BobLayered.Hair_S_BobLayered",
+          "binding": "/Game/MetaHumans/MHC_medbay_medic/Grooms/Hair_S_BobLayered_Binding.Hair_S_BobLayered_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_medbay_medic/Grooms/MI_WI_Hair_S_BobLayered_Hair.MI_WI_Hair_S_BobLayered_Hair",
+            "/Game/MetaHumans/MHC_medbay_medic/Grooms/MI_WI_Hair_S_BobLayered_Hair_Cards.MI_WI_Hair_S_BobLayered_Hair_Cards",
+            "/Game/MetaHumans/MHC_medbay_medic/Grooms/MI_WI_Hair_S_BobLayered_Hair_Helmet.MI_WI_Hair_S_BobLayered_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_medbay_medic/Grooms/Eyebrows_M_Messy.Eyebrows_M_Messy",
+          "binding": "/Game/MetaHumans/MHC_medbay_medic/Grooms/Eyebrows_M_Messy_Binding.Eyebrows_M_Messy_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_medbay_medic/Grooms/MI_WI_Eyebrows_M_Messy_Hair.MI_WI_Eyebrows_M_Messy_Hair",
+            "/Game/MetaHumans/MHC_medbay_medic/Grooms/MI_WI_Eyebrows_M_Messy_Facial_Hair.MI_WI_Eyebrows_M_Messy_Facial_Hair"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_medbay_medic/Clothing/MHC_medbay_medic_Outfits.MHC_medbay_medic_Outfits"
+      ]
+    },
+    "meridian_citizen_a": {
+      "role": "meridian_citizen_a",
+      "category": "civic_trade_city",
+      "seed": 2424,
+      "preset_hint": "Lorenzo",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 177.0,
+      "wardrobe_archetype": "concord_civic_coat",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_civic_coat.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordCivicCoat",
+      "faction_theme": "meridian_civic",
+      "helmet_mode": "none",
+      "built": true,
+      "blueprint": "/Game/MetaHumans/MHC_meridian_citizen_a/BP_MHC_meridian_citizen_a.BP_MHC_meridian_citizen_a",
+      "body": "/Game/MetaHumans/MHC_meridian_citizen_a/Body/SKM_MHC_meridian_citizen_a_BodyMesh.SKM_MHC_meridian_citizen_a_BodyMesh",
+      "face": "/Game/MetaHumans/MHC_meridian_citizen_a/Face/SKM_MHC_meridian_citizen_a_FaceMesh.SKM_MHC_meridian_citizen_a_FaceMesh",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [
+        {
+          "name": "Hair_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Hair_M_Layered.Hair_M_Layered",
+          "binding": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Hair_M_Layered_Binding.Hair_M_Layered_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Hair_M_Layered_Hair.MI_WI_Hair_M_Layered_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Hair_M_Layered_Hair_Cards.MI_WI_Hair_M_Layered_Hair_Cards",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Hair_M_Layered_Hair_Helmet.MI_WI_Hair_M_Layered_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Eyebrows_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Eyebrows_M_Dense.Eyebrows_M_Dense",
+          "binding": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Eyebrows_M_Dense_Binding.Eyebrows_M_Dense_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Eyebrows_M_Dense_Hair.MI_WI_Eyebrows_M_Dense_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Eyebrows_M_Dense_Facial_Hair.MI_WI_Eyebrows_M_Dense_Facial_Hair"
+          ]
+        },
+        {
+          "name": "Mustache_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Mustache_M_Gunslinger.Mustache_M_Gunslinger",
+          "binding": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Mustache_M_Gunslinger_Binding.Mustache_M_Gunslinger_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Mustache_M_Gunslinger_Hair.MI_WI_Mustache_M_Gunslinger_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Mustache_M_Gunslinger_Facial_Hair.MI_WI_Mustache_M_Gunslinger_Facial_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Mustache_M_Gunslinger_Hair_Helmet.MI_WI_Mustache_M_Gunslinger_Hair_Helmet"
+          ]
+        },
+        {
+          "name": "Beard_GEN_VARIABLE",
+          "groom": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Goatee_S_SoulpatchStrip.Goatee_S_SoulpatchStrip",
+          "binding": "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/Goatee_S_SoulpatchStrip_Binding.Goatee_S_SoulpatchStrip_Binding",
+          "use_cards": false,
+          "materials": [
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Goatee_S_SoulpatchStrip_Hair.MI_WI_Goatee_S_SoulpatchStrip_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Goatee_S_SoulpatchStrip_Facial_Hair.MI_WI_Goatee_S_SoulpatchStrip_Facial_Hair",
+            "/Game/MetaHumans/MHC_meridian_citizen_a/Grooms/MI_WI_Goatee_S_SoulpatchStrip_Hair_Helmet.MI_WI_Goatee_S_SoulpatchStrip_Hair_Helmet"
+          ]
+        }
+      ],
+      "outfits": [],
+      "hair": [],
+      "garments": [
+        "/Game/MetaHumans/MHC_meridian_citizen_a/Clothing/MHC_meridian_citizen_a_Outfits.MHC_meridian_citizen_a_Outfits"
+      ]
+    },
+    "meridian_citizen_b": {
+      "role": "meridian_citizen_b",
+      "category": "civic_trade_city",
+      "seed": 2525,
+      "preset_hint": "Aera",
+      "age_group": "young_adult",
+      "crowd_tier": "crowd",
+      "height_cm": 162.0,
+      "wardrobe_archetype": "concord_civic_coat",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_concord_civic_coat.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ConcordCivicCoat",
+      "faction_theme": "meridian_civic",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "bartender": {
+      "role": "bartender",
+      "category": "civic_trade_city",
+      "seed": 505,
+      "preset_hint": "Orlando",
+      "age_group": "veteran",
+      "crowd_tier": "named_npc",
+      "height_cm": 185.0,
+      "wardrobe_archetype": "frontier_spacer_jacket",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "faction_theme": "cantina_independent",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "traveller": {
+      "role": "traveller",
+      "category": "civic_trade_city",
+      "seed": 606,
+      "preset_hint": "Vivian",
+      "age_group": "young_adult",
+      "crowd_tier": "crowd",
+      "height_cm": 166.0,
+      "wardrobe_archetype": "frontier_spacer_jacket",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "faction_theme": "free_merchants",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "raider": {
+      "role": "raider",
+      "category": "civic_trade_city",
+      "seed": 1212,
+      "preset_hint": "Mikel",
+      "age_group": "mid_career",
+      "crowd_tier": "crowd",
+      "height_cm": 184.0,
+      "wardrobe_archetype": "arden_marine_armor",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_arden_marine_armor.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_ArdenMarineArmor",
+      "faction_theme": "frontier_outlaws",
+      "helmet_mode": "optional",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    },
+    "smuggler": {
+      "role": "smuggler",
+      "category": "civic_trade_city",
+      "seed": 2626,
+      "preset_hint": "Isaiah",
+      "age_group": "mid_career",
+      "crowd_tier": "named_npc",
+      "height_cm": 179.0,
+      "wardrobe_archetype": "frontier_spacer_jacket",
+      "wardrobe_glb": "SourceAssets/generated/characters/wardrobe_v1/outfit_frontier_spacer_jacket.glb",
+      "wardrobe_ue_mesh": "/Game/Characters/Wardrobe/SK_Outfit_FrontierSpacerJacket",
+      "faction_theme": "frontier_outlaws",
+      "helmet_mode": "none",
+      "built": false,
+      "blueprint": "",
+      "body": "",
+      "face": "",
+      "body_materials": [],
+      "face_materials": [],
+      "grooms": [],
+      "outfits": [],
+      "hair": [],
+      "garments": []
+    }
+  }
+}

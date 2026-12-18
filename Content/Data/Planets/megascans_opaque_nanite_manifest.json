@@ -1,0 +1,2772 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "Tools/blender/batch_convert_megascans_foliage.py",
+  "wall_clock_sec": 72.18,
+  "convert_phase_sec": 54.45,
+  "summary": {
+    "packs_total": 9,
+    "variants_total": 65,
+    "variants_passed": 65,
+    "variants_failed": 0,
+    "total_orig_tris": 299810,
+    "total_conv_tris": 477471,
+    "overall_tri_ratio": 1.593,
+    "total_geom_mb": 24.12,
+    "all_opaque_verified": true
+  },
+  "packs": {
+    "lady_fern_wdvlditia": {
+      "planet": "arden",
+      "asset_id": "lady_fern_wdvlditia",
+      "family": "fern",
+      "target_tri_multiplier": 2.0,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/T_lady_fern_wdvlditia_Opaque_B.png",
+      "primary_variant": "SM_wdvlditia_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarA_OpaqueNanite.glb",
+      "variant_count": 9,
+      "passed_count": 9,
+      "total_orig_tris": 83805,
+      "total_conv_tris": 167608,
+      "total_geom_mb": 7.71,
+      "avg_orig_wasted_overdraw_pct": 34.4,
+      "variants": [
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarA_stats.json",
+          "orig_tris": 21969,
+          "conv_tris": 43938,
+          "conv_verts": 40991,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 33.89,
+          "opaque_area_retention_pct": 96.358,
+          "residual_transparent_pct": 3.336,
+          "overdraw_eliminated_pct": 93.513,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 2022800,
+            "geom_bytes": 2021228,
+            "tex_bytes": 0,
+            "tris": 43938,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 35.23
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarB_stats.json",
+          "orig_tris": 2761,
+          "conv_tris": 5522,
+          "conv_verts": 4957,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 40.248,
+          "opaque_area_retention_pct": 97.057,
+          "residual_transparent_pct": 4.34,
+          "overdraw_eliminated_pct": 93.463,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 244012,
+            "geom_bytes": 242452,
+            "tex_bytes": 0,
+            "tris": 5522,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.4
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarC_stats.json",
+          "orig_tris": 1754,
+          "conv_tris": 3507,
+          "conv_verts": 3326,
+          "tri_ratio": 1.999,
+          "orig_wasted_overdraw_pct": 31.269,
+          "opaque_area_retention_pct": 97.822,
+          "residual_transparent_pct": 4.053,
+          "overdraw_eliminated_pct": 90.917,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 168440,
+            "geom_bytes": 166882,
+            "tex_bytes": 0,
+            "tris": 3507,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.37
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarD_stats.json",
+          "orig_tris": 1878,
+          "conv_tris": 3756,
+          "conv_verts": 3503,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 33.81,
+          "opaque_area_retention_pct": 97.006,
+          "residual_transparent_pct": 2.918,
+          "overdraw_eliminated_pct": 94.292,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 173496,
+            "geom_bytes": 171936,
+            "tex_bytes": 0,
+            "tris": 3756,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.55
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarE_stats.json",
+          "orig_tris": 18649,
+          "conv_tris": 37297,
+          "conv_verts": 35046,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 33.69,
+          "opaque_area_retention_pct": 96.43,
+          "residual_transparent_pct": 3.131,
+          "overdraw_eliminated_pct": 93.865,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1712796,
+            "geom_bytes": 1711222,
+            "tex_bytes": 0,
+            "tris": 37297,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 30.59
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarF_stats.json",
+          "orig_tris": 15856,
+          "conv_tris": 31712,
+          "conv_verts": 29850,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 35.212,
+          "opaque_area_retention_pct": 96.561,
+          "residual_transparent_pct": 2.978,
+          "overdraw_eliminated_pct": 94.548,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1454720,
+            "geom_bytes": 1453152,
+            "tex_bytes": 0,
+            "tris": 31712,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 20.18
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarG_stats.json",
+          "orig_tris": 6418,
+          "conv_tris": 12836,
+          "conv_verts": 12098,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 36.578,
+          "opaque_area_retention_pct": 96.603,
+          "residual_transparent_pct": 4.721,
+          "overdraw_eliminated_pct": 91.701,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 607500,
+            "geom_bytes": 605936,
+            "tex_bytes": 0,
+            "tris": 12836,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 13.78
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarH_stats.json",
+          "orig_tris": 9462,
+          "conv_tris": 18924,
+          "conv_verts": 17759,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 33.436,
+          "opaque_area_retention_pct": 96.909,
+          "residual_transparent_pct": 3.362,
+          "overdraw_eliminated_pct": 93.288,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 880112,
+            "geom_bytes": 878544,
+            "tex_bytes": 0,
+            "tris": 18924,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 15.6
+        },
+        {
+          "planet": "arden",
+          "asset_id": "lady_fern_wdvlditia",
+          "family": "fern",
+          "multiplier_target": 2.0,
+          "variant": "SM_wdvlditia_VarI",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarI_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/lady_fern_wdvlditia/variants/SM_wdvlditia_VarI_stats.json",
+          "orig_tris": 5058,
+          "conv_tris": 10116,
+          "conv_verts": 9500,
+          "tri_ratio": 2.0,
+          "orig_wasted_overdraw_pct": 31.491,
+          "opaque_area_retention_pct": 96.903,
+          "residual_transparent_pct": 3.163,
+          "overdraw_eliminated_pct": 93.113,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 461816,
+            "geom_bytes": 460256,
+            "tex_bytes": 0,
+            "tris": 10116,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 8.66
+        }
+      ]
+    },
+    "rough_meadow_grass_skfjj": {
+      "planet": "arden",
+      "asset_id": "rough_meadow_grass_skfjj",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/T_rough_meadow_grass_skfjj_Opaque_B.png",
+      "primary_variant": "SM_skFjJ_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarA_OpaqueNanite.glb",
+      "variant_count": 5,
+      "passed_count": 5,
+      "total_orig_tris": 18168,
+      "total_conv_tris": 25435,
+      "total_geom_mb": 1.34,
+      "avg_orig_wasted_overdraw_pct": 58.44,
+      "variants": [
+        {
+          "planet": "arden",
+          "asset_id": "rough_meadow_grass_skfjj",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_skFjJ_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarA_stats.json",
+          "orig_tris": 2412,
+          "conv_tris": 3377,
+          "conv_verts": 3526,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 57.006,
+          "opaque_area_retention_pct": 95.553,
+          "residual_transparent_pct": 5.694,
+          "overdraw_eliminated_pct": 95.648,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 177336,
+            "geom_bytes": 175782,
+            "tex_bytes": 0,
+            "tris": 3377,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.31
+        },
+        {
+          "planet": "arden",
+          "asset_id": "rough_meadow_grass_skfjj",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_skFjJ_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarB_stats.json",
+          "orig_tris": 6368,
+          "conv_tris": 8915,
+          "conv_verts": 9477,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 59.3,
+          "opaque_area_retention_pct": 94.67,
+          "residual_transparent_pct": 6.243,
+          "overdraw_eliminated_pct": 95.673,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 478968,
+            "geom_bytes": 477410,
+            "tex_bytes": 0,
+            "tris": 8915,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 17.87
+        },
+        {
+          "planet": "arden",
+          "asset_id": "rough_meadow_grass_skfjj",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_skFjJ_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarC_stats.json",
+          "orig_tris": 3924,
+          "conv_tris": 5494,
+          "conv_verts": 6097,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 61.885,
+          "opaque_area_retention_pct": 82.0,
+          "residual_transparent_pct": 11.083,
+          "overdraw_eliminated_pct": 93.705,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 322872,
+            "geom_bytes": 321324,
+            "tex_bytes": 0,
+            "tris": 5494,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 12.08
+        },
+        {
+          "planet": "arden",
+          "asset_id": "rough_meadow_grass_skfjj",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_skFjJ_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarD_stats.json",
+          "orig_tris": 2496,
+          "conv_tris": 3494,
+          "conv_verts": 3650,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 58.288,
+          "opaque_area_retention_pct": 98.717,
+          "residual_transparent_pct": 1.017,
+          "overdraw_eliminated_pct": 99.274,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 168516,
+            "geom_bytes": 166964,
+            "tex_bytes": 0,
+            "tris": 3494,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.7
+        },
+        {
+          "planet": "arden",
+          "asset_id": "rough_meadow_grass_skfjj",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_skFjJ_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/rough_meadow_grass_skfjj/variants/SM_skFjJ_VarE_stats.json",
+          "orig_tris": 2968,
+          "conv_tris": 4155,
+          "conv_verts": 4333,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 55.732,
+          "opaque_area_retention_pct": 99.491,
+          "residual_transparent_pct": 0.951,
+          "overdraw_eliminated_pct": 99.241,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 199804,
+            "geom_bytes": 198250,
+            "tex_bytes": 0,
+            "tris": 4155,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.2
+        }
+      ]
+    },
+    "swamp_grass_tefocd1r": {
+      "planet": "arden",
+      "asset_id": "swamp_grass_tefocd1r",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/T_swamp_grass_tefocd1r_Opaque_B.png",
+      "primary_variant": "SM_tefocd1r_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarA_OpaqueNanite.glb",
+      "variant_count": 8,
+      "passed_count": 8,
+      "total_orig_tris": 43757,
+      "total_conv_tris": 61258,
+      "total_geom_mb": 2.89,
+      "avg_orig_wasted_overdraw_pct": 16.06,
+      "variants": [
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarA_stats.json",
+          "orig_tris": 15487,
+          "conv_tris": 21682,
+          "conv_verts": 22298,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 12.845,
+          "opaque_area_retention_pct": 98.688,
+          "residual_transparent_pct": 0.076,
+          "overdraw_eliminated_pct": 99.488,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1026780,
+            "geom_bytes": 1025212,
+            "tex_bytes": 0,
+            "tris": 21682,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 14.59
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarB_stats.json",
+          "orig_tris": 787,
+          "conv_tris": 1102,
+          "conv_verts": 1118,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 19.896,
+          "opaque_area_retention_pct": 100.159,
+          "residual_transparent_pct": 0.054,
+          "overdraw_eliminated_pct": 99.783,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 53444,
+            "geom_bytes": 51892,
+            "tex_bytes": 0,
+            "tris": 1102,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.76
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarC_stats.json",
+          "orig_tris": 8808,
+          "conv_tris": 12330,
+          "conv_verts": 12548,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 14.37,
+          "opaque_area_retention_pct": 99.273,
+          "residual_transparent_pct": 0.073,
+          "overdraw_eliminated_pct": 99.567,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 582544,
+            "geom_bytes": 580980,
+            "tex_bytes": 0,
+            "tris": 12330,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 7.3
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarD_stats.json",
+          "orig_tris": 3765,
+          "conv_tris": 5271,
+          "conv_verts": 5378,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 15.89,
+          "opaque_area_retention_pct": 98.889,
+          "residual_transparent_pct": 0.067,
+          "overdraw_eliminated_pct": 99.649,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 250628,
+            "geom_bytes": 249066,
+            "tex_bytes": 0,
+            "tris": 5271,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.11
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarE_stats.json",
+          "orig_tris": 4905,
+          "conv_tris": 6867,
+          "conv_verts": 6952,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 12.489,
+          "opaque_area_retention_pct": 99.472,
+          "residual_transparent_pct": 0.074,
+          "overdraw_eliminated_pct": 99.487,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 325880,
+            "geom_bytes": 324322,
+            "tex_bytes": 0,
+            "tris": 6867,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 7.14
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarF_stats.json",
+          "orig_tris": 6161,
+          "conv_tris": 8625,
+          "conv_verts": 8782,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 15.082,
+          "opaque_area_retention_pct": 99.872,
+          "residual_transparent_pct": 0.213,
+          "overdraw_eliminated_pct": 98.801,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 409912,
+            "geom_bytes": 408350,
+            "tex_bytes": 0,
+            "tris": 8625,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 7.31
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarG_stats.json",
+          "orig_tris": 2686,
+          "conv_tris": 3760,
+          "conv_verts": 3835,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 20.29,
+          "opaque_area_retention_pct": 99.932,
+          "residual_transparent_pct": 0.059,
+          "overdraw_eliminated_pct": 99.769,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 179560,
+            "geom_bytes": 178000,
+            "tex_bytes": 0,
+            "tris": 3760,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.36
+        },
+        {
+          "planet": "arden",
+          "asset_id": "swamp_grass_tefocd1r",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tefocd1r_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/swamp_grass_tefocd1r/variants/SM_tefocd1r_VarH_stats.json",
+          "orig_tris": 1158,
+          "conv_tris": 1621,
+          "conv_verts": 1667,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 17.652,
+          "opaque_area_retention_pct": 99.238,
+          "residual_transparent_pct": 0.102,
+          "overdraw_eliminated_pct": 99.53,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 78040,
+            "geom_bytes": 76486,
+            "tex_bytes": 0,
+            "tris": 1621,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.95
+        }
+      ]
+    },
+    "wild_grass_vczndjqja": {
+      "planet": "arden",
+      "asset_id": "wild_grass_vczndjqja",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/T_wild_grass_vczndjqja_Opaque_B.png",
+      "primary_variant": "SM_vczndjqja_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarA_OpaqueNanite.glb",
+      "variant_count": 8,
+      "passed_count": 8,
+      "total_orig_tris": 61071,
+      "total_conv_tris": 85498,
+      "total_geom_mb": 5.07,
+      "avg_orig_wasted_overdraw_pct": 81.93,
+      "variants": [
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarA_stats.json",
+          "orig_tris": 11788,
+          "conv_tris": 16503,
+          "conv_verts": 19573,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 78.175,
+          "opaque_area_retention_pct": 83.419,
+          "residual_transparent_pct": 10.051,
+          "overdraw_eliminated_pct": 97.398,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1010468,
+            "geom_bytes": 1008898,
+            "tex_bytes": 0,
+            "tris": 16503,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 26.78
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarB_stats.json",
+          "orig_tris": 1872,
+          "conv_tris": 2621,
+          "conv_verts": 3568,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 87.589,
+          "opaque_area_retention_pct": 62.154,
+          "residual_transparent_pct": 10.93,
+          "overdraw_eliminated_pct": 98.919,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 171888,
+            "geom_bytes": 170326,
+            "tex_bytes": 0,
+            "tris": 2621,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.78
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarC_stats.json",
+          "orig_tris": 512,
+          "conv_tris": 717,
+          "conv_verts": 1019,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 83.779,
+          "opaque_area_retention_pct": 71.936,
+          "residual_transparent_pct": 7.471,
+          "overdraw_eliminated_pct": 98.875,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 50616,
+            "geom_bytes": 49062,
+            "tex_bytes": 0,
+            "tris": 717,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.97
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarD_stats.json",
+          "orig_tris": 12572,
+          "conv_tris": 17600,
+          "conv_verts": 20615,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 80.571,
+          "opaque_area_retention_pct": 87.434,
+          "residual_transparent_pct": 8.894,
+          "overdraw_eliminated_pct": 97.942,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1005808,
+            "geom_bytes": 1004240,
+            "tex_bytes": 0,
+            "tris": 17600,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 29.46
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarE_stats.json",
+          "orig_tris": 11001,
+          "conv_tris": 15401,
+          "conv_verts": 17429,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 76.912,
+          "opaque_area_retention_pct": 89.76,
+          "residual_transparent_pct": 8.18,
+          "overdraw_eliminated_pct": 97.599,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 856656,
+            "geom_bytes": 855086,
+            "tex_bytes": 0,
+            "tris": 15401,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 24.05
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarF_stats.json",
+          "orig_tris": 12188,
+          "conv_tris": 17063,
+          "conv_verts": 20755,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 82.767,
+          "opaque_area_retention_pct": 79.173,
+          "residual_transparent_pct": 10.0,
+          "overdraw_eliminated_pct": 98.168,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 1028148,
+            "geom_bytes": 1026578,
+            "tex_bytes": 0,
+            "tris": 17063,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 27.05
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarG_stats.json",
+          "orig_tris": 8006,
+          "conv_tris": 11208,
+          "conv_verts": 14443,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 79.252,
+          "opaque_area_retention_pct": 88.825,
+          "residual_transparent_pct": 7.865,
+          "overdraw_eliminated_pct": 98.015,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 690056,
+            "geom_bytes": 688488,
+            "tex_bytes": 0,
+            "tris": 11208,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 24.86
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vczndjqja",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vczndjqja_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vczndjqja/variants/SM_vczndjqja_VarH_stats.json",
+          "orig_tris": 3132,
+          "conv_tris": 4385,
+          "conv_verts": 5643,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 86.372,
+          "opaque_area_retention_pct": 71.839,
+          "residual_transparent_pct": 10.395,
+          "overdraw_eliminated_pct": 98.685,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 268112,
+            "geom_bytes": 266550,
+            "tex_bytes": 0,
+            "tris": 4385,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 10.92
+        }
+      ]
+    },
+    "wild_grass_vlkhcbxia": {
+      "planet": "arden",
+      "asset_id": "wild_grass_vlkhcbxia",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/T_wild_grass_vlkhcbxia_Opaque_B.png",
+      "primary_variant": "SM_vlkhcbxia_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarA_OpaqueNanite.glb",
+      "variant_count": 8,
+      "passed_count": 8,
+      "total_orig_tris": 33890,
+      "total_conv_tris": 47445,
+      "total_geom_mb": 2.3,
+      "avg_orig_wasted_overdraw_pct": 24.84,
+      "variants": [
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarA_stats.json",
+          "orig_tris": 2992,
+          "conv_tris": 4189,
+          "conv_verts": 4469,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 55.481,
+          "opaque_area_retention_pct": 94.282,
+          "residual_transparent_pct": 3.217,
+          "overdraw_eliminated_pct": 97.486,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 211176,
+            "geom_bytes": 209614,
+            "tex_bytes": 0,
+            "tris": 4189,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 6.23
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarB_stats.json",
+          "orig_tris": 11966,
+          "conv_tris": 16752,
+          "conv_verts": 17562,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 17.381,
+          "opaque_area_retention_pct": 97.025,
+          "residual_transparent_pct": 0.16,
+          "overdraw_eliminated_pct": 99.261,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 809204,
+            "geom_bytes": 807632,
+            "tex_bytes": 0,
+            "tris": 16752,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 20.39
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarC_stats.json",
+          "orig_tris": 6852,
+          "conv_tris": 9593,
+          "conv_verts": 10126,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 17.418,
+          "opaque_area_retention_pct": 97.277,
+          "residual_transparent_pct": 0.127,
+          "overdraw_eliminated_pct": 99.415,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 467608,
+            "geom_bytes": 466038,
+            "tex_bytes": 0,
+            "tris": 9593,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 15.18
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarD_stats.json",
+          "orig_tris": 2390,
+          "conv_tris": 3345,
+          "conv_verts": 3574,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 24.337,
+          "opaque_area_retention_pct": 97.696,
+          "residual_transparent_pct": 0.624,
+          "overdraw_eliminated_pct": 98.091,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 164672,
+            "geom_bytes": 163110,
+            "tex_bytes": 0,
+            "tris": 3345,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 6.21
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarE_stats.json",
+          "orig_tris": 1378,
+          "conv_tris": 1929,
+          "conv_verts": 2109,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 30.579,
+          "opaque_area_retention_pct": 97.682,
+          "residual_transparent_pct": 1.121,
+          "overdraw_eliminated_pct": 97.485,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 97652,
+            "geom_bytes": 96094,
+            "tex_bytes": 0,
+            "tris": 1929,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.92
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarF_stats.json",
+          "orig_tris": 3760,
+          "conv_tris": 5264,
+          "conv_verts": 5499,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 16.797,
+          "opaque_area_retention_pct": 97.21,
+          "residual_transparent_pct": 0.119,
+          "overdraw_eliminated_pct": 99.427,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 253824,
+            "geom_bytes": 252264,
+            "tex_bytes": 0,
+            "tris": 5264,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.85
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarG_stats.json",
+          "orig_tris": 2048,
+          "conv_tris": 2867,
+          "conv_verts": 3023,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 15.389,
+          "opaque_area_retention_pct": 97.067,
+          "residual_transparent_pct": 0.077,
+          "overdraw_eliminated_pct": 99.591,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 139684,
+            "geom_bytes": 138122,
+            "tex_bytes": 0,
+            "tris": 2867,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.85
+        },
+        {
+          "planet": "arden",
+          "asset_id": "wild_grass_vlkhcbxia",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_vlkhcbxia_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/arden/wild_grass_vlkhcbxia/variants/SM_vlkhcbxia_VarH_stats.json",
+          "orig_tris": 2504,
+          "conv_tris": 3506,
+          "conv_verts": 3632,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 21.311,
+          "opaque_area_retention_pct": 96.778,
+          "residual_transparent_pct": 0.388,
+          "overdraw_eliminated_pct": 98.609,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 168676,
+            "geom_bytes": 167116,
+            "tex_bytes": 0,
+            "tris": 3506,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.77
+        }
+      ]
+    },
+    "dead_shrubs_vdknafgha": {
+      "planet": "kharis",
+      "asset_id": "dead_shrubs_vdknafgha",
+      "family": "shrub",
+      "target_tri_multiplier": 1.8,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/T_dead_shrubs_vdknafgha_Opaque_B.png",
+      "primary_variant": "SM_vdknafgha_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarA_OpaqueNanite.glb",
+      "variant_count": 8,
+      "passed_count": 8,
+      "total_orig_tris": 9376,
+      "total_conv_tris": 16878,
+      "total_geom_mb": 1.18,
+      "avg_orig_wasted_overdraw_pct": 85.09,
+      "variants": [
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarA_stats.json",
+          "orig_tris": 353,
+          "conv_tris": 635,
+          "conv_verts": 818,
+          "tri_ratio": 1.799,
+          "orig_wasted_overdraw_pct": 82.903,
+          "opaque_area_retention_pct": 72.433,
+          "residual_transparent_pct": 20.125,
+          "overdraw_eliminated_pct": 96.236,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 39800,
+            "geom_bytes": 38250,
+            "tex_bytes": 0,
+            "tris": 635,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.96
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarB_stats.json",
+          "orig_tris": 366,
+          "conv_tris": 659,
+          "conv_verts": 864,
+          "tri_ratio": 1.801,
+          "orig_wasted_overdraw_pct": 84.595,
+          "opaque_area_retention_pct": 66.799,
+          "residual_transparent_pct": 21.089,
+          "overdraw_eliminated_pct": 96.749,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 41704,
+            "geom_bytes": 40154,
+            "tex_bytes": 0,
+            "tris": 659,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.8
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarC_stats.json",
+          "orig_tris": 2086,
+          "conv_tris": 3755,
+          "conv_verts": 5486,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 85.038,
+          "opaque_area_retention_pct": 44.924,
+          "residual_transparent_pct": 23.305,
+          "overdraw_eliminated_pct": 97.598,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 287408,
+            "geom_bytes": 285850,
+            "tex_bytes": 0,
+            "tris": 3755,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 15.69
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarD_stats.json",
+          "orig_tris": 354,
+          "conv_tris": 637,
+          "conv_verts": 860,
+          "tri_ratio": 1.799,
+          "orig_wasted_overdraw_pct": 87.582,
+          "opaque_area_retention_pct": 65.173,
+          "residual_transparent_pct": 25.366,
+          "overdraw_eliminated_pct": 96.859,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 42292,
+            "geom_bytes": 40742,
+            "tex_bytes": 0,
+            "tris": 637,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.32
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarE_stats.json",
+          "orig_tris": 692,
+          "conv_tris": 1246,
+          "conv_verts": 1800,
+          "tri_ratio": 1.801,
+          "orig_wasted_overdraw_pct": 86.064,
+          "opaque_area_retention_pct": 48.09,
+          "residual_transparent_pct": 25.0,
+          "overdraw_eliminated_pct": 97.404,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 91948,
+            "geom_bytes": 90396,
+            "tex_bytes": 0,
+            "tris": 1246,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.89
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarF_stats.json",
+          "orig_tris": 1057,
+          "conv_tris": 1903,
+          "conv_verts": 2593,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 85.702,
+          "opaque_area_retention_pct": 54.41,
+          "residual_transparent_pct": 23.628,
+          "overdraw_eliminated_pct": 97.191,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 135456,
+            "geom_bytes": 133898,
+            "tex_bytes": 0,
+            "tris": 1903,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 8.5
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarG_stats.json",
+          "orig_tris": 3407,
+          "conv_tris": 6133,
+          "conv_verts": 8230,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 83.287,
+          "opaque_area_retention_pct": 57.303,
+          "residual_transparent_pct": 22.661,
+          "overdraw_eliminated_pct": 96.631,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 423280,
+            "geom_bytes": 421718,
+            "tex_bytes": 0,
+            "tris": 6133,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 15.2
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknafgha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknafgha_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknafgha/variants/SM_vdknafgha_VarH_stats.json",
+          "orig_tris": 1061,
+          "conv_tris": 1910,
+          "conv_verts": 2597,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 85.584,
+          "opaque_area_retention_pct": 53.933,
+          "residual_transparent_pct": 23.654,
+          "overdraw_eliminated_pct": 97.185,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 132456,
+            "geom_bytes": 130900,
+            "tex_bytes": 0,
+            "tris": 1910,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 6.74
+        }
+      ]
+    },
+    "dead_shrubs_vdknbbuha": {
+      "planet": "kharis",
+      "asset_id": "dead_shrubs_vdknbbuha",
+      "family": "shrub",
+      "target_tri_multiplier": 1.8,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/T_dead_shrubs_vdknbbuha_Opaque_B.png",
+      "primary_variant": "SM_vdknbbuha_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarA_OpaqueNanite.glb",
+      "variant_count": 8,
+      "passed_count": 8,
+      "total_orig_tris": 9280,
+      "total_conv_tris": 16702,
+      "total_geom_mb": 0.84,
+      "avg_orig_wasted_overdraw_pct": 62.74,
+      "variants": [
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarA_stats.json",
+          "orig_tris": 554,
+          "conv_tris": 996,
+          "conv_verts": 1130,
+          "tri_ratio": 1.798,
+          "orig_wasted_overdraw_pct": 70.022,
+          "opaque_area_retention_pct": 90.064,
+          "residual_transparent_pct": 5.986,
+          "overdraw_eliminated_pct": 97.545,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 53448,
+            "geom_bytes": 51896,
+            "tex_bytes": 0,
+            "tris": 996,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.44
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarB_stats.json",
+          "orig_tris": 1611,
+          "conv_tris": 2899,
+          "conv_verts": 3180,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 66.971,
+          "opaque_area_retention_pct": 87.39,
+          "residual_transparent_pct": 9.124,
+          "overdraw_eliminated_pct": 95.673,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 150396,
+            "geom_bytes": 148834,
+            "tex_bytes": 0,
+            "tris": 2899,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.51
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarC_stats.json",
+          "orig_tris": 1105,
+          "conv_tris": 1989,
+          "conv_verts": 2306,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 60.455,
+          "opaque_area_retention_pct": 90.74,
+          "residual_transparent_pct": 7.341,
+          "overdraw_eliminated_pct": 95.298,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 107572,
+            "geom_bytes": 106014,
+            "tex_bytes": 0,
+            "tris": 1989,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.36
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarD_stats.json",
+          "orig_tris": 1438,
+          "conv_tris": 2588,
+          "conv_verts": 2579,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 49.973,
+          "opaque_area_retention_pct": 92.883,
+          "residual_transparent_pct": 5.419,
+          "overdraw_eliminated_pct": 94.672,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 125368,
+            "geom_bytes": 123808,
+            "tex_bytes": 0,
+            "tris": 2588,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.55
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarE_stats.json",
+          "orig_tris": 1082,
+          "conv_tris": 1948,
+          "conv_verts": 2029,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 62.508,
+          "opaque_area_retention_pct": 88.625,
+          "residual_transparent_pct": 6.79,
+          "overdraw_eliminated_pct": 96.128,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 96444,
+            "geom_bytes": 94888,
+            "tex_bytes": 0,
+            "tris": 1948,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.52
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarF_stats.json",
+          "orig_tris": 678,
+          "conv_tris": 1220,
+          "conv_verts": 1400,
+          "tri_ratio": 1.799,
+          "orig_wasted_overdraw_pct": 62.608,
+          "opaque_area_retention_pct": 89.204,
+          "residual_transparent_pct": 7.455,
+          "overdraw_eliminated_pct": 95.708,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 65712,
+            "geom_bytes": 64160,
+            "tex_bytes": 0,
+            "tris": 1220,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 3.56
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarG",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarG_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarG_stats.json",
+          "orig_tris": 2370,
+          "conv_tris": 4266,
+          "conv_verts": 4521,
+          "tri_ratio": 1.8,
+          "orig_wasted_overdraw_pct": 64.648,
+          "opaque_area_retention_pct": 91.251,
+          "residual_transparent_pct": 6.653,
+          "overdraw_eliminated_pct": 96.444,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 214956,
+            "geom_bytes": 213396,
+            "tex_bytes": 0,
+            "tris": 4266,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.67
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dead_shrubs_vdknbbuha",
+          "family": "shrub",
+          "multiplier_target": 1.8,
+          "variant": "SM_vdknbbuha_VarH",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarH_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dead_shrubs_vdknbbuha/variants/SM_vdknbbuha_VarH_stats.json",
+          "orig_tris": 442,
+          "conv_tris": 796,
+          "conv_verts": 818,
+          "tri_ratio": 1.801,
+          "orig_wasted_overdraw_pct": 64.744,
+          "opaque_area_retention_pct": 88.502,
+          "residual_transparent_pct": 8.898,
+          "overdraw_eliminated_pct": 95.293,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 40484,
+            "geom_bytes": 38936,
+            "tex_bytes": 0,
+            "tris": 796,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.28
+        }
+      ]
+    },
+    "dry_grass_tbbqejqr": {
+      "planet": "kharis",
+      "asset_id": "dry_grass_tbbqejqr",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/T_dry_grass_tbbqejqr_Opaque_B.png",
+      "primary_variant": "SM_tbbqejqr_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarA_OpaqueNanite.glb",
+      "variant_count": 5,
+      "passed_count": 5,
+      "total_orig_tris": 6059,
+      "total_conv_tris": 8482,
+      "total_geom_mb": 0.46,
+      "avg_orig_wasted_overdraw_pct": 83.67,
+      "variants": [
+        {
+          "planet": "kharis",
+          "asset_id": "dry_grass_tbbqejqr",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tbbqejqr_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarA_stats.json",
+          "orig_tris": 2252,
+          "conv_tris": 3153,
+          "conv_verts": 3581,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 82.894,
+          "opaque_area_retention_pct": 79.925,
+          "residual_transparent_pct": 8.506,
+          "overdraw_eliminated_pct": 98.467,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 174196,
+            "geom_bytes": 172638,
+            "tex_bytes": 0,
+            "tris": 3153,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.02
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dry_grass_tbbqejqr",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tbbqejqr_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarB_stats.json",
+          "orig_tris": 1743,
+          "conv_tris": 2440,
+          "conv_verts": 2671,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 83.049,
+          "opaque_area_retention_pct": 91.144,
+          "residual_transparent_pct": 4.748,
+          "overdraw_eliminated_pct": 99.073,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 127316,
+            "geom_bytes": 125760,
+            "tex_bytes": 0,
+            "tris": 2440,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.15
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dry_grass_tbbqejqr",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tbbqejqr_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarC_stats.json",
+          "orig_tris": 840,
+          "conv_tris": 1176,
+          "conv_verts": 1405,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 83.739,
+          "opaque_area_retention_pct": 78.069,
+          "residual_transparent_pct": 10.64,
+          "overdraw_eliminated_pct": 98.195,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 69572,
+            "geom_bytes": 68016,
+            "tex_bytes": 0,
+            "tris": 1176,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.97
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dry_grass_tbbqejqr",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tbbqejqr_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarD_stats.json",
+          "orig_tris": 988,
+          "conv_tris": 1383,
+          "conv_verts": 1518,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 81.371,
+          "opaque_area_retention_pct": 91.313,
+          "residual_transparent_pct": 4.288,
+          "overdraw_eliminated_pct": 99.064,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 71692,
+            "geom_bytes": 70138,
+            "tex_bytes": 0,
+            "tris": 1383,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.67
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "dry_grass_tbbqejqr",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_tbbqejqr_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/dry_grass_tbbqejqr/variants/SM_tbbqejqr_VarE_stats.json",
+          "orig_tris": 236,
+          "conv_tris": 330,
+          "conv_verts": 448,
+          "tri_ratio": 1.398,
+          "orig_wasted_overdraw_pct": 87.29,
+          "opaque_area_retention_pct": 61.197,
+          "residual_transparent_pct": 17.08,
+          "overdraw_eliminated_pct": 98.165,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 24160,
+            "geom_bytes": 22620,
+            "tex_bytes": 0,
+            "tris": 330,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 2.66
+        }
+      ]
+    },
+    "grass_slbm1": {
+      "planet": "kharis",
+      "asset_id": "grass_slbm1",
+      "family": "grass",
+      "target_tri_multiplier": 1.4,
+      "opaque_albedo_png": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/T_grass_slbm1_Opaque_B.png",
+      "primary_variant": "SM_slBm1_VarA",
+      "primary_glb": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarA_OpaqueNanite.glb",
+      "variant_count": 6,
+      "passed_count": 6,
+      "total_orig_tris": 34404,
+      "total_conv_tris": 48165,
+      "total_geom_mb": 2.32,
+      "avg_orig_wasted_overdraw_pct": 52.14,
+      "variants": [
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarA",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarA_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarA_stats.json",
+          "orig_tris": 9448,
+          "conv_tris": 13227,
+          "conv_verts": 13619,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 52.049,
+          "opaque_area_retention_pct": 96.131,
+          "residual_transparent_pct": 2.78,
+          "overdraw_eliminated_pct": 97.468,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 637884,
+            "geom_bytes": 636322,
+            "tex_bytes": 0,
+            "tris": 13227,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 10.63
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarB",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarB_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarB_stats.json",
+          "orig_tris": 4216,
+          "conv_tris": 5902,
+          "conv_verts": 6030,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 60.302,
+          "opaque_area_retention_pct": 96.729,
+          "residual_transparent_pct": 3.293,
+          "overdraw_eliminated_pct": 97.832,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 286408,
+            "geom_bytes": 284852,
+            "tex_bytes": 0,
+            "tris": 5902,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 5.82
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarC",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarC_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarC_stats.json",
+          "orig_tris": 5880,
+          "conv_tris": 8232,
+          "conv_verts": 8524,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 55.157,
+          "opaque_area_retention_pct": 95.764,
+          "residual_transparent_pct": 2.825,
+          "overdraw_eliminated_pct": 97.736,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 397428,
+            "geom_bytes": 395872,
+            "tex_bytes": 0,
+            "tris": 8232,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 6.6
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarD",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarD_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarD_stats.json",
+          "orig_tris": 2032,
+          "conv_tris": 2845,
+          "conv_verts": 2953,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 49.659,
+          "opaque_area_retention_pct": 96.168,
+          "residual_transparent_pct": 3.117,
+          "overdraw_eliminated_pct": 96.864,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 138420,
+            "geom_bytes": 136870,
+            "tex_bytes": 0,
+            "tris": 2845,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.06
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarE",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarE_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarE_stats.json",
+          "orig_tris": 7692,
+          "conv_tris": 10769,
+          "conv_verts": 11561,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 35.249,
+          "opaque_area_retention_pct": 97.827,
+          "residual_transparent_pct": 0.703,
+          "overdraw_eliminated_pct": 98.729,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 532176,
+            "geom_bytes": 530614,
+            "tex_bytes": 0,
+            "tris": 10769,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 6.56
+        },
+        {
+          "planet": "kharis",
+          "asset_id": "grass_slbm1",
+          "family": "grass",
+          "multiplier_target": 1.4,
+          "variant": "SM_slBm1_VarF",
+          "ok": true,
+          "glb_path": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarF_OpaqueNanite.glb",
+          "stats_json": "/mnt/ue58/nanite_foliage_batch/out/kharis/grass_slbm1/variants/SM_slBm1_VarF_stats.json",
+          "orig_tris": 5136,
+          "conv_tris": 7190,
+          "conv_verts": 7232,
+          "tri_ratio": 1.4,
+          "orig_wasted_overdraw_pct": 60.439,
+          "opaque_area_retention_pct": 99.894,
+          "residual_transparent_pct": 1.176,
+          "overdraw_eliminated_pct": 99.222,
+          "nan_count": 0,
+          "zero_area_tris": 0,
+          "flipped_normals": 0,
+          "glb_check": {
+            "glb_bytes": 335412,
+            "geom_bytes": 333860,
+            "tex_bytes": 0,
+            "tris": 7190,
+            "alpha_modes": [
+              "OPAQUE"
+            ],
+            "all_opaque": true,
+            "attrs": [
+              "COLOR_0",
+              "NORMAL",
+              "POSITION",
+              "TEXCOORD_0"
+            ],
+            "missing_attrs": [],
+            "valid": true
+          },
+          "elapsed_sec": 4.58
+        }
+      ]
+    }
+  }
+}

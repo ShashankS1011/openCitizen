@@ -1,0 +1,223 @@
+{
+  "T_BrightDesertSandSjzkfega_BC": {
+    "datum": 0.478431,
+    "path": "/Game/Materials/Megascans/Surfaces/Kharis/Textures/T_BrightDesertSandSjzkfega",
+    "range": 0.0172862,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_CanyonRockyGroundUlrkbiqdy_BC": {
+    "datum": 0.317647,
+    "path": "/Game/Materials/Megascans/Surfaces/Kharis/Textures/T_CanyonRockyGroundUlrkbiqdy",
+    "range": 0.0353601,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_DryCrackedMudWdrecez_BC": {
+    "datum": 0.290196,
+    "path": "/Game/Materials/Megascans/Surfaces/Kharis/Textures/T_DryCrackedMudWdrecez",
+    "range": 0.0228592,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_DryRippledSandVl3jdcpg_BC": {
+    "datum": 0.376471,
+    "path": "/Game/Materials/Megascans/Surfaces/Kharis/Textures/T_DryRippledSandVl3jdcpg",
+    "range": 0.110139,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 5.0
+  },
+  "T_ForestFloorVmcjadofw_BC": {
+    "datum": 0.372549,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_ForestFloorVmcjadofw",
+    "range": 0.0689172,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 3.0
+  },
+  "T_FreshWindsweptSnowUehnaazn_BC": {
+    "datum": 0.505882,
+    "path": "/Game/Materials/Megascans/Surfaces/Vesper/Textures/T_FreshWindsweptSnowUehnaazn",
+    "range": 0.0209772,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_FrozenLakeTcbkdcfr_BC": {
+    "datum": 0.094118,
+    "path": "/Game/Materials/Megascans/Surfaces/Vesper/Textures/T_FrozenLakeTcbkdcfr",
+    "range": 0.0013882,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_GravelGroundVixscfddw_BC": {
+    "datum": 0.513726,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_GravelGroundVixscfddw",
+    "range": 0.073662,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 4.0
+  },
+  "T_IceWallUebjabcr_BC": {
+    "datum": 0.54902,
+    "path": "/Game/Materials/Megascans/Surfaces/Vesper/Textures/T_IceWallUebjabcr",
+    "range": 0.0394206,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 0.5
+  },
+  "T_IcelandicBlackGravelTcflbekn_BC": {
+    "datum": 0.501961,
+    "path": "/Game/Materials/Megascans/Surfaces/Cinder/Textures/T_IcelandicBlackGravelTcflbekn",
+    "range": 0.0389915,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_IcelandicFineLavaSandSmtrcjdp_BC": {
+    "datum": 0.247059,
+    "path": "/Game/Materials/Megascans/Surfaces/Cinder/Textures/T_IcelandicFineLavaSandSmtrcjdp",
+    "range": 0.0187036,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_IcelandicLavaFlowRockTbhoebfp_BC": {
+    "datum": 0.333333,
+    "path": "/Game/Materials/Megascans/Surfaces/Cinder/Textures/T_IcelandicLavaFlowRockTbhoebfp",
+    "range": 0.0645481,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_IcelandicLavaRockTfyhfgzl_BC": {
+    "datum": 0.415686,
+    "path": "/Game/Materials/Megascans/Surfaces/Cinder/Textures/T_IcelandicLavaRockTfyhfgzl",
+    "range": 0.2087259,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_IcelandicRockCliffUcdmcawdy_BC": {
+    "datum": 0.52549,
+    "path": "/Game/Materials/Megascans/Surfaces/Cinder/Textures/T_IcelandicRockCliffUcdmcawdy",
+    "range": 0.1316013,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 1.0
+  },
+  "T_MossyRockCliffVmbibbgg_BC": {
+    "datum": 0.494118,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_MossyRockCliffVmbibbgg",
+    "range": 0.4726214,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 10.0
+  },
+  "T_NordicMossSe4rwei_BC": {
+    "datum": 0.498039,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_NordicMossSe4rwei",
+    "range": 0.0085495,
+    "resolution": 2048,
+    "size_px": [
+      2048,
+      2048
+    ],
+    "width": 2.0
+  },
+  "T_SnowRoadUexmcaer_BC": {
+    "datum": 0.5,
+    "height": 16.0,
+    "path": "/Game/Materials/Megascans/Surfaces/Vesper/Textures/T_SnowRoadUexmcaer",
+    "range": 0.0,
+    "resolution": 4096,
+    "size_px": [
+      1024,
+      4096
+    ],
+    "width": 4.0
+  },
+  "T_SoilMudSgekddoa_BC": {
+    "datum": 0.435294,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_SoilMudSgekddoa",
+    "range": 0.0206715,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_TundraLichenedRockVjbode1mw_BC": {
+    "datum": 0.584314,
+    "path": "/Game/Materials/Megascans/Surfaces/Vesper/Textures/T_TundraLichenedRockVjbode1mw",
+    "range": 0.0976342,
+    "resolution": 4096,
+    "size_px": [
+      4096,
+      4096
+    ],
+    "width": 2.0
+  },
+  "T_WildGrassPjwgw0_BC": {
+    "datum": 0.501961,
+    "path": "/Game/Materials/Megascans/Surfaces/Arden/Textures/T_WildGrassPjwgw0",
+    "range": 0.0218991,
+    "resolution": 2048,
+    "size_px": [
+      2048,
+      2048
+    ],
+    "width": 1.0
+  }
+}

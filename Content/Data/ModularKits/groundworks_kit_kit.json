@@ -1,0 +1,631 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "groundworks_kit",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Shared Planetary Groundworks & Sci-Fi Concourse Kit (15 Terraces, Deckways, Boardwalks & Stairs)",
+  "ue_content_folder": "/Game/Art/Modular/groundworks_kit",
+  "default_climate": "Temperate",
+  "default_wealth": "Pristine",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+  "collision_required": false,
+  "grid_m": 16.0,
+  "grid_h_m": 4.0,
+  "grid_cm": 1600.0,
+  "grid_h_cm": 400.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 15,
+  "rows": [
+    {
+      "Name": "gw_concrete_terrace_pad_24m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_concrete_terrace_pad_24m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_24m.SM_gw_concrete_terrace_pad_24m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 19540,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1423.1,
+        -1423.1,
+        -800.0
+      ],
+      "BoundsMaxCm": [
+        1423.1,
+        1423.1,
+        92.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_paint_amber": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_concrete_terrace_pad_12m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_concrete_terrace_pad_12m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 12280,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -758.3,
+        -758.3,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        758.3,
+        758.3,
+        92.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_paint_amber": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_paved_road_straight_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_paved_road_straight_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_paved_road_straight_16m.SM_gw_paved_road_straight_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 6120,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -800.0,
+        -538.2,
+        -300.0
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        538.2,
+        86.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_plaza_stone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "GW_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_paved_road_intersection_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_paved_road_intersection_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_paved_road_intersection_16m.SM_gw_paved_road_intersection_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 7544,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -878.7,
+        -878.7,
+        -300.0
+      ],
+      "BoundsMaxCm": [
+        878.7,
+        878.7,
+        92.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_plaza_stone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "GW_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "GW_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_metal_walkway_deck_8m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_metal_walkway_deck_8m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_metal_walkway_deck_8m.SM_gw_metal_walkway_deck_8m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 10244,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -406.0,
+        -168.0,
+        -600.0
+      ],
+      "BoundsMaxCm": [
+        406.0,
+        168.0,
+        120.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_paint_amber": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_concrete_grand_stairs_8m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_concrete_grand_stairs_8m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_grand_stairs_8m.SM_gw_concrete_grand_stairs_8m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 20932,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -629.7,
+        -445.0,
+        -450.0
+      ],
+      "BoundsMaxCm": [
+        629.8,
+        445.0,
+        547.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_access_ramp_12m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_access_ramp_12m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_access_ramp_12m.SM_gw_access_ramp_12m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 8736,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -619.8,
+        -357.7,
+        -500.0
+      ],
+      "BoundsMaxCm": [
+        619.9,
+        357.7,
+        492.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_gravel_dirt_track_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_gravel_dirt_track_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_gravel_dirt_track_16m.SM_gw_gravel_dirt_track_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 3156,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -800.0,
+        -360.0,
+        -160.0
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        360.0,
+        76.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_plaza_stone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "GW_gravel_earth": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_weathered_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "GW_paint_amber": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_retaining_embankment_wall_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_retaining_embankment_wall_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 9240,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -800.0,
+        -357.6,
+        -750.0
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        460.0,
+        136.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_plaza_courtyard_tile_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_plaza_courtyard_tile_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_plaza_courtyard_tile_16m.SM_gw_plaza_courtyard_tile_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 7640,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -918.5,
+        -918.5,
+        -400.0
+      ],
+      "BoundsMaxCm": [
+        918.5,
+        918.5,
+        82.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_plaza_stone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "GW_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "GW_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_perimeter_security_fence_12m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_perimeter_security_fence_12m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_perimeter_security_fence_12m.SM_gw_perimeter_security_fence_12m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5168,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -600.0,
+        -77.1,
+        -160.0
+      ],
+      "BoundsMaxCm": [
+        600.0,
+        77.1,
+        494.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_curb": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_paint_amber": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+        "GW_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "GW_signage_plate": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_culvert_footbridge_12m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_culvert_footbridge_12m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_culvert_footbridge_12m.SM_gw_culvert_footbridge_12m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 9264,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -639.6,
+        -340.3,
+        -550.0
+      ],
+      "BoundsMaxCm": [
+        639.6,
+        340.3,
+        124.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_industrial_deckway_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_industrial_deckway_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_deckway_16m.SM_gw_industrial_deckway_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4544,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -801.0,
+        -488.4,
+        -350.0
+      ],
+      "BoundsMaxCm": [
+        800.0,
+        488.4,
+        34.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_industrial_junction_16m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_industrial_junction_16m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_industrial_junction_16m.SM_gw_industrial_junction_16m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 7168,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -878.8,
+        -878.8,
+        -350.0
+      ],
+      "BoundsMaxCm": [
+        878.8,
+        878.8,
+        110.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_deck": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_satin": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_rusty_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "GW_seam_dark": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "gw_frontier_boardwalk_12m",
+      "Culture": "groundworks_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "general",
+      "Label": "gw_frontier_boardwalk_12m",
+      "StaticMesh": "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 8992,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -600.0,
+        -193.0,
+        -380.0
+      ],
+      "BoundsMaxCm": [
+        600.0,
+        193.0,
+        98.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "GW_concrete_retaining": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "GW_titanium_forged": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "GW_weathered_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "GW_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    }
+  ]
+}

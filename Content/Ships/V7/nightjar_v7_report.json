@@ -1,0 +1,1453 @@
+{
+  "name": "nightjar_v7",
+  "display_name": "Nightjar V7",
+  "version": "v7.0_bespoke_diamond_stealth_specops_corvette",
+  "articulation_schema_version": 2,
+  "manufacturer": "Varda Aerospace",
+  "hull_registry": "NIGHTJAR // VA-719",
+  "class": "corvette",
+  "role": "Hand-Sculpted Diamond-Faceted Stealth Recon, E-WAR & Covert Spec-Ops Corvette",
+  "seats": 3,
+  "triangles": 5264912,
+  "object_count": 89,
+  "bespoke_ext_instances": 17,
+  "bespoke_ext_parts_used": {
+    "vdv7_njr_cranked_wingtip_ew_pod": 2,
+    "vdv7_njr_diamond_dorsal_truss_bay": 2,
+    "vdv7_njr_flush_specops_airlock_hatch": 2,
+    "vdv7_njr_recessed_dorsal_turret_cap": 1,
+    "vdv7_njr_sawtooth_vector_trough": 2,
+    "vdv7_njr_sensor_cheek_scoop": 2,
+    "vdv7_njr_stealth_wingroot_baffle": 4,
+    "vdv7_njr_ventral_drop_ramp_fairing": 2
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_bow_sensor_cheeks_and_stealth_prow",
+      "x_range_m": [
+        11.5,
+        21.75
+      ],
+      "recess_depth_m": 0.18,
+      "bespoke_parts": [
+        "vdv7_njr_sensor_cheek_scoop"
+      ]
+    },
+    {
+      "zone": "2_diamond_dorsal_spine_turret_and_flank_airlocks",
+      "x_range_m": [
+        -9.6,
+        4.9
+      ],
+      "recess_depth_m": 0.24,
+      "bespoke_parts": [
+        "vdv7_njr_diamond_dorsal_truss_bay",
+        "vdv7_njr_recessed_dorsal_turret_cap",
+        "vdv7_njr_flush_specops_airlock_hatch"
+      ]
+    },
+    {
+      "zone": "3_manta_wings_root_baffles_and_ew_tips",
+      "x_range_m": [
+        -8.2,
+        2.8
+      ],
+      "recess_depth_m": 0.2,
+      "bespoke_parts": [
+        "vdv7_njr_stealth_wingroot_baffle",
+        "vdv7_njr_cranked_wingtip_ew_pod"
+      ]
+    },
+    {
+      "zone": "4_aft_sawtooth_exhaust_troughs_and_drop_ramp",
+      "x_range_m": [
+        -18.0,
+        -10.2
+      ],
+      "recess_depth_m": 0.24,
+      "bespoke_parts": [
+        "vdv7_njr_sawtooth_vector_trough",
+        "vdv7_njr_ventral_drop_ramp_fairing"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "va_cockpit_ejection_seat",
+    "va_cockpit_holo_hud_dash",
+    "va_cockpit_sidestick_hotas",
+    "va_cockpit_wso_rear_station",
+    "va_ext_chin_eoir_sensor_pod",
+    "va_ext_external_service_pod",
+    "va_ext_internal_weapon_bay",
+    "va_ext_lerx_chine_strake",
+    "va_ext_recessed_plasma_cannon",
+    "va_ext_s_duct_intake_cowl",
+    "va_ext_stealth_landing_gear",
+    "va_int_airlock_ventral_collar",
+    "va_int_bulkhead_chevron_door_2m",
+    "va_int_ceiling_stealth_spine_2m",
+    "va_int_corridor_stealth_rib_2m",
+    "va_int_crew_jumpseat_pod_2m",
+    "va_int_floor_grate_spine_2m",
+    "va_sys_capacitor_cell_s1",
+    "va_sys_conduit_flush_run_2m",
+    "va_sys_cryo_cooler_s1",
+    "va_sys_engine_manifold_s2",
+    "va_sys_jump_spool_s1",
+    "va_sys_life_support_compact",
+    "va_sys_power_core_s1",
+    "va_sys_recon_avionics_pack",
+    "va_sys_relay_fuse_panel",
+    "va_sys_shield_emitter_s1"
+  ],
+  "materials": [
+    "va_nj7_sc_ext_armor_light",
+    "va_nj7_sc_ext_armor_stripe_blue_cobalt",
+    "va_nj7_sc_ext_greeble_trim_ram_dark",
+    "va_nj7_sc_ext_va_hull_obsidian_slate",
+    "va_nj7_sc_ext_va_hull_stealth_carbon",
+    "va_nj7_va_accent_crimson",
+    "va_nj7_va_accent_gold",
+    "va_nj7_va_alcantara_dark",
+    "va_nj7_va_alcantara_stitch",
+    "va_nj7_va_canopy_gold_glass",
+    "va_nj7_va_chrome_rod",
+    "va_nj7_va_copper_coil",
+    "va_nj7_va_decal_stencil",
+    "va_nj7_va_emi_cobalt",
+    "va_nj7_va_emi_gold",
+    "va_nj7_va_emi_hud_green",
+    "va_nj7_va_emi_ice_cyan",
+    "va_nj7_va_emi_red",
+    "va_nj7_va_emi_white",
+    "va_nj7_va_floor_grate",
+    "va_nj7_va_floor_titanium_deck",
+    "va_nj7_va_glass_sapphire",
+    "va_nj7_va_gold_busbar",
+    "va_nj7_va_hazard_gold",
+    "va_nj7_va_hose_rubber",
+    "va_nj7_va_int_frame_carbon",
+    "va_nj7_va_int_wall_silver",
+    "va_nj7_va_int_wall_slate",
+    "va_nj7_va_nightjar_registry",
+    "va_nj7_va_pipe_coolant_cyan",
+    "va_nj7_va_pipe_power_gold",
+    "va_nj7_va_titanium_bare",
+    "va_nj7_va_titanium_heatblued",
+    "va_nj7_va_ui_mfd",
+    "va_vdv7_sc_ext_armor_dark",
+    "va_vdv7_sc_ext_armor_light",
+    "va_vdv7_sc_ext_armor_slate",
+    "va_vdv7_sc_ext_armor_stripe_blue",
+    "va_vdv7_sc_ext_blast_soot",
+    "va_vdv7_sc_ext_chrome_piston",
+    "va_vdv7_sc_ext_emi_flood_cool",
+    "va_vdv7_sc_ext_emi_ion_blue",
+    "va_vdv7_sc_ext_emi_nav_red",
+    "va_vdv7_sc_ext_emi_slit_amber",
+    "va_vdv7_sc_ext_optic_lens",
+    "va_vdv7_sc_ext_pipe_braid",
+    "va_vdv7_sc_ext_pipe_copper",
+    "va_vdv7_sc_ext_radar_dielectric",
+    "va_vdv7_sc_ext_recess_iron",
+    "va_vdv7_sc_ext_titanium_heatblued",
+    "va_vdv7_sc_ext_titanium_machined",
+    "va_vdv7_sc_ext_truss_steel"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 50,
+    "material_count": 52,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "cockpit_sightline_audit": {
+    "eye_pos": [
+      10.79,
+      0.0,
+      1.6
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "nightjar_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "nightjar_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "nightjar_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "nightjar_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "nightjar_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "nightjar_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "nightjar_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "nightjar_v7.glb",
+    "file_bytes": 94238232,
+    "material_count": 46,
+    "materials": [
+      "va_nj7_sc_ext_va_hull_stealth_carbon",
+      "va_nj7_sc_ext_armor_light",
+      "va_nj7_sc_ext_va_hull_obsidian_slate",
+      "va_nj7_sc_ext_armor_stripe_blue_cobalt",
+      "va_nj7_va_accent_gold",
+      "va_nj7_sc_ext_greeble_trim_ram_dark",
+      "va_nj7_va_titanium_bare",
+      "va_nj7_va_gold_busbar",
+      "va_nj7_va_int_wall_slate",
+      "va_nj7_va_int_wall_silver",
+      "va_nj7_va_int_frame_carbon",
+      "va_nj7_va_pipe_power_gold",
+      "va_nj7_va_pipe_coolant_cyan",
+      "va_nj7_va_hose_rubber",
+      "va_nj7_va_hazard_gold",
+      "va_nj7_va_emi_ice_cyan",
+      "va_nj7_va_emi_gold",
+      "va_nj7_va_emi_hud_green",
+      "va_nj7_va_ui_mfd",
+      "va_nj7_va_decal_stencil",
+      "va_nj7_va_accent_crimson",
+      "va_nj7_va_chrome_rod",
+      "va_nj7_va_copper_coil",
+      "va_nj7_va_emi_cobalt",
+      "va_vdv7_sc_ext_armor_dark",
+      "va_vdv7_sc_ext_armor_slate",
+      "va_vdv7_sc_ext_armor_stripe_blue",
+      "va_vdv7_sc_ext_recess_iron",
+      "va_vdv7_sc_ext_truss_steel",
+      "va_vdv7_sc_ext_titanium_machined",
+      "va_vdv7_sc_ext_chrome_piston",
+      "va_vdv7_sc_ext_emi_slit_amber",
+      "va_vdv7_sc_ext_emi_flood_cool",
+      "va_vdv7_sc_ext_armor_light",
+      "va_vdv7_sc_ext_blast_soot",
+      "va_vdv7_sc_ext_titanium_heatblued",
+      "va_vdv7_sc_ext_emi_ion_blue",
+      "va_vdv7_sc_ext_pipe_braid",
+      "va_vdv7_sc_ext_pipe_copper",
+      "va_nj7_va_titanium_heatblued",
+      "va_nj7_va_emi_red",
+      "va_nj7_va_emi_white",
+      "va_nj7_va_floor_titanium_deck",
+      "va_nj7_va_floor_grate",
+      "va_nj7_va_alcantara_dark",
+      "va_nj7_va_alcantara_stitch"
+    ],
+    "primitive_count": 418,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "nightjar_v7_c.glb",
+    "file_bytes": 26428,
+    "material_count": 1,
+    "materials": [
+      "va_nj7_sc_ext_greeble_trim_ram_dark"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Deck floor u=0.0, tarmac ground u=-1.75.",
+  "gear_m": 1.75,
+  "belly_m": 0.68,
+  "length": 39.8,
+  "width": 28.19,
+  "height": 8.58,
+  "bounds": {
+    "f": [
+      -17.998,
+      21.8
+    ],
+    "r": [
+      -14.096,
+      14.096
+    ],
+    "u": [
+      -1.868,
+      6.71
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      1.901,
+      0.0,
+      2.421
+    ],
+    "half": [
+      19.9,
+      14.095,
+      4.29
+    ]
+  },
+  "decks": {
+    "main": 0.0,
+    "flight_deck": 0.28
+  },
+  "seat": {
+    "f": 10.85,
+    "r": -0.0,
+    "u": 0.28
+  },
+  "pilot_eye": {
+    "f": 10.79,
+    "r": -0.0,
+    "u": 1.6
+  },
+  "stand_by_seat": {
+    "f": 7.6,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "boarding_point": {
+    "f": -15.6,
+    "r": 0.0,
+    "u": -1.75
+  },
+  "boarding_faces": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "ramp": {
+    "hinge_f": -10.4,
+    "hinge_r": 0.0,
+    "hinge_u": 0.0,
+    "half_width": 1.85
+  },
+  "rooms": [
+    {
+      "name": "ventral_drop_bay",
+      "label": "COVERT DROP BAY",
+      "box": {
+        "f": [
+          -10.4,
+          -4.4
+        ],
+        "r": [
+          -2.15,
+          2.15
+        ],
+        "u": [
+          0.0,
+          2.65
+        ]
+      }
+    },
+    {
+      "name": "tactical_briefing_bay",
+      "label": "SPEC-OPS BRIEFING BAY",
+      "box": {
+        "f": [
+          -4.3,
+          2.4
+        ],
+        "r": [
+          -2.35,
+          2.35
+        ],
+        "u": [
+          0.0,
+          2.65
+        ]
+      }
+    },
+    {
+      "name": "stealth_airlock_corridor",
+      "label": "STEALTH AIRLOCK",
+      "box": {
+        "f": [
+          2.5,
+          5.8
+        ],
+        "r": [
+          -1.35,
+          1.35
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "stealth_flight_deck",
+      "label": "3-SEAT FLIGHT DECK",
+      "box": {
+        "f": [
+          5.9,
+          13.5
+        ],
+        "r": [
+          -1.85,
+          1.85
+        ],
+        "u": [
+          0.0,
+          2.45
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "drop_ramp_portal",
+      "between": [
+        "outside",
+        "ventral_drop_bay"
+      ],
+      "at": [
+        -10.4,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "briefing_aft_door",
+      "between": [
+        "ventral_drop_bay",
+        "tactical_briefing_bay"
+      ],
+      "at": [
+        -4.35,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_r"
+    },
+    {
+      "name": "airlock_fwd_door",
+      "between": [
+        "tactical_briefing_bay",
+        "stealth_airlock_corridor"
+      ],
+      "at": [
+        2.45,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_r"
+    },
+    {
+      "name": "flight_deck_door",
+      "between": [
+        "stealth_airlock_corridor",
+        "stealth_flight_deck"
+      ],
+      "at": [
+        5.85,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_varda_chevron_r"
+    }
+  ],
+  "stations": [
+    {
+      "name": "pilot_center",
+      "role": "pilot",
+      "seat": [
+        10.85,
+        -0.0,
+        0.28
+      ],
+      "stand": [
+        9.6,
+        -0.0,
+        0.0
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "ewar_port",
+      "role": "navigator",
+      "seat": [
+        8.55,
+        -1.08,
+        0.22
+      ],
+      "stand": [
+        7.5,
+        -0.55,
+        0.0
+      ],
+      "faces": [
+        0.96,
+        0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "tac_gunner_stbd",
+      "role": "gunner",
+      "seat": [
+        8.55,
+        1.08,
+        0.22
+      ],
+      "stand": [
+        7.5,
+        0.55,
+        0.0
+      ],
+      "faces": [
+        0.96,
+        -0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "drop_squad_p",
+      "role": "crew",
+      "seat": [
+        -7.4,
+        -1.65,
+        0.0
+      ],
+      "stand": [
+        -7.4,
+        -0.75,
+        0.0
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        -2.6,
+        2.02,
+        0.48
+      ],
+      "stand": [
+        -2.6,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        -1.0,
+        2.02,
+        0.48
+      ],
+      "stand": [
+        -1.0,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        0.6,
+        2.02,
+        0.48
+      ],
+      "stand": [
+        0.6,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.66,
+        0.84
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -2.6,
+        2.02,
+        1.44
+      ],
+      "stand": [
+        -2.6,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.84
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        -1.0,
+        2.02,
+        1.44
+      ],
+      "stand": [
+        -1.0,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.67,
+        0.88
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        0.6,
+        2.02,
+        1.44
+      ],
+      "stand": [
+        0.6,
+        1.05,
+        0.0
+      ],
+      "size": [
+        0.96,
+        0.65,
+        0.88
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -2.4,
+        -1.96,
+        0.52
+      ],
+      "stand": [
+        -2.4,
+        -1.05,
+        0.0
+      ],
+      "size": [
+        0.94,
+        0.68,
+        0.98
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        0.6,
+        -1.96,
+        0.52
+      ],
+      "stand": [
+        0.6,
+        -1.05,
+        0.0
+      ],
+      "size": [
+        1.45,
+        0.72,
+        0.96
+      ]
+    },
+    {
+      "name": "engine_manifold",
+      "kind": "engine",
+      "point": [
+        -9.6,
+        -1.52,
+        1.15
+      ],
+      "stand": [
+        -8.6,
+        -0.6,
+        0.0
+      ],
+      "size": [
+        1.46,
+        2.2,
+        2.25
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "engine_manifold",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.65,
+          -1.85,
+          1.18
+        ],
+        "stand": [
+          1.65,
+          -0.95,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.65,
+          -1.85,
+          1.18
+        ],
+        "stand": [
+          1.65,
+          -0.95,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "weapons_capacitor",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          1.65,
+          -1.85,
+          1.18
+        ],
+        "stand": [
+          1.65,
+          -0.95,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "avionics",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.65,
+          -1.85,
+          1.18
+        ],
+        "stand": [
+          1.65,
+          -0.95,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "fuel_tank",
+      "to": "jump_drive",
+      "kind": "fuel",
+      "junction": {
+        "point": [
+          -0.9,
+          -1.85,
+          1.18
+        ],
+        "stand": [
+          -0.9,
+          -0.95,
+          0.0
+        ]
+      }
+    }
+  ],
+  "guns": [
+    {
+      "name": "port_cheek_plasma_cannon",
+      "point": [
+        19.65,
+        -3.75,
+        0.34
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stbd_cheek_plasma_cannon",
+      "point": [
+        19.65,
+        3.75,
+        0.34
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "port_wingroot_railgun",
+      "point": [
+        8.4,
+        -5.35,
+        0.42
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "stbd_wingroot_railgun",
+      "point": [
+        8.4,
+        5.35,
+        0.42
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "turrets": [
+    {
+      "name": "dorsal_stealth_turret",
+      "mount": [
+        2.65,
+        0.0,
+        3.16
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "tac_gunner_stbd",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.18,
+        0.0,
+        0.66
+      ],
+      "muzzles_m": [
+        [
+          2.92,
+          -0.32,
+          0.0
+        ],
+        [
+          2.92,
+          0.32,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.24,
+        0.0,
+        1.26
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -6.0,
+        80.0
+      ],
+      "slew_deg_per_s": 120.0,
+      "recoil_m": 0.16,
+      "base_mesh": "/Game/Art/Ships/V7/Nightjar/Turrets/SM_nightjar_v7_turret_dorsal_stealth_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Nightjar/Turrets/SM_nightjar_v7_turret_dorsal_stealth_guns"
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "dorsal_2d_vector_port",
+      "point": [
+        -17.4,
+        -1.8,
+        1.7
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.74
+    },
+    {
+      "name": "dorsal_2d_vector_stbd",
+      "point": [
+        -17.4,
+        1.8,
+        1.7
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.74
+    }
+  ],
+  "lights": [
+    {
+      "kind": "cockpit",
+      "point": [
+        10.4,
+        -0.0,
+        1.95
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        4.15,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -1.0,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "cargo_ramp",
+      "point": [
+        -7.4,
+        -0.0,
+        2.35
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        12.8,
+        -0.0,
+        -0.6
+      ]
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          -15.6,
+          -0.0,
+          -1.75
+        ]
+      },
+      {
+        "at": [
+          -10.4,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -7.4,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -4.35,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -1.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          2.45,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          5.85,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          7.6,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          9.6,
+          -0.0,
+          0.0
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "ventral_drop_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "walkable_complex",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ventral_drop_ramp",
+      "glb": "parts/nightjar_v7_ventral_drop_ramp.glb",
+      "collider_glb": "parts/nightjar_v7_ventral_drop_ramp_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            -10.4,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 109.0
+        }
+      ],
+      "stow_scale": [
+        0.46,
+        1.0,
+        0.46
+      ]
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ramp_piston_port",
+      "glb": "parts/nightjar_v7_ramp_piston_port.glb",
+      "parent": "ventral_drop_ramp",
+      "aim": {
+        "from": [
+          -10.35,
+          -1.82,
+          1.35
+        ],
+        "to": [
+          -13.1,
+          -1.8,
+          -0.78
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.790576,
+          0.00575,
+          -0.612337
+        ],
+        "y": [
+          -0.007273,
+          -0.999974,
+          0.0
+        ],
+        "z": [
+          -0.612321,
+          0.004453,
+          0.790597
+        ]
+      }
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ramp_piston_stbd",
+      "glb": "parts/nightjar_v7_ramp_piston_stbd.glb",
+      "parent": "ventral_drop_ramp",
+      "aim": {
+        "from": [
+          -10.35,
+          1.82,
+          1.35
+        ],
+        "to": [
+          -13.1,
+          1.8,
+          -0.78
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.790576,
+          -0.00575,
+          -0.612337
+        ],
+        "y": [
+          0.007273,
+          -0.999974,
+          0.0
+        ],
+        "z": [
+          -0.612321,
+          -0.004453,
+          0.790597
+        ]
+      }
+    },
+    {
+      "name": "gear_nose_center",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_nose_center",
+      "glb": "parts/nightjar_v7_gear_nose_center.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.35
+      ]
+    },
+    {
+      "name": "gear_main_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_main_port",
+      "glb": "parts/nightjar_v7_gear_main_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.35
+      ]
+    },
+    {
+      "name": "gear_main_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_main_stbd",
+      "glb": "parts/nightjar_v7_gear_main_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.35
+      ]
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_aft_port",
+      "glb": "parts/nightjar_v7_gear_aft_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.35
+      ]
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_aft_stbd",
+      "glb": "parts/nightjar_v7_gear_aft_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.35
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "ventral_drop_ramp",
+      "category": "ramp",
+      "drive": "ramp",
+      "glb": "parts/nightjar_v7_ventral_drop_ramp.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ventral_drop_ramp",
+      "collision_mode": "walkable_complex",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/nightjar_v7_ventral_drop_ramp_c.glb",
+      "triangles": 50768,
+      "material_count": 7,
+      "collider_triangles": 12
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/nightjar_v7_ramp_piston_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ramp_piston_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/nightjar_v7_ramp_piston_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_ramp_piston_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "gear_nose_center",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/nightjar_v7_gear_nose_center.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_nose_center",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_main_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/nightjar_v7_gear_main_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_main_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_main_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/nightjar_v7_gear_main_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_main_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_aft_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/nightjar_v7_gear_aft_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_aft_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    },
+    {
+      "name": "gear_aft_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/nightjar_v7_gear_aft_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/Parts/SM_nightjar_v7_gear_aft_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 85660,
+      "material_count": 15
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "nightjar_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/SM_nightjar_v7_hull_static",
+    "hull_glass_glb": "nightjar_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/SM_nightjar_v7_glass",
+    "hull_glass_triangles": 2108,
+    "static_hull_triangles": 4757392,
+    "articulated_parts_triangles": 505412,
+    "combined_triangles": 5264912,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "ventral_drop_ramp": 50768,
+      "ramp_piston_port": 13172,
+      "ramp_piston_stbd": 13172,
+      "gear_nose_center": 85660,
+      "gear_main_port": 85660,
+      "gear_main_stbd": 85660,
+      "gear_aft_port": 85660,
+      "gear_aft_stbd": 85660
+    },
+    "glass_extraction": {
+      "ship_id": "nightjar_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Nightjar/SM_nightjar_v7_glass",
+      "glb": "nightjar_v7_glass.glb",
+      "objects_modified": 9,
+      "extracted_objects": 9,
+      "extracted_triangles": 2108,
+      "extracted_material_slots": [
+        "va_nj7_va_canopy_gold_glass",
+        "va_nj7_va_glass_sapphire",
+        "va_vdv7_sc_ext_optic_lens"
+      ],
+      "static_hull_tris_before": 4759500,
+      "static_hull_tris_after": 4757392,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

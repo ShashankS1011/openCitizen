@@ -1,0 +1,837 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_10",
+  "name": "arden_loc_10",
+  "title": "Southdown Refuel",
+  "subtitle": "Compact concrete fuel-transfer pad and pressurized tank cradle along the southern steppe flight corridor.",
+  "region": "Southdown Hills",
+  "lore": "Compact concrete fuel-transfer pad and pressurized tank cradle along the southern steppe flight corridor.",
+  "planet": "Arden",
+  "size_tier": "Tiny",
+  "tier": "tiny",
+  "visual_theme": "heavy_steel_concrete",
+  "archetype": "tiny_fuel_waystation",
+  "kind": "tiny_fuel_waystation",
+  "town_kind": "Trade",
+  "biome_target": "meadow",
+  "flat_r": 30.0,
+  "blend_r": 28.0,
+  "flat_radius_m": 30.0,
+  "blend_radius_m": 28.0,
+  "climate": "Temperate",
+  "wealth": 0.38,
+  "faction": "Freeholders",
+  "seed": 4210,
+  "map_color": [
+    0.86,
+    0.58,
+    0.34
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -28.12,
+      25.55
+    ],
+    "y": [
+      -18.35,
+      14.78
+    ],
+    "z": [
+      -6.75,
+      14.62
+    ],
+    "span_x_m": 53.67,
+    "span_y_m": 33.13,
+    "footprint_span_m": 53.67,
+    "max_r": 29.28
+  },
+  "counts": {
+    "instances": 15,
+    "groundworks_instances": 5,
+    "unique_parts": 13,
+    "clear_boxes": 9,
+    "pads": 1,
+    "npc_spots": 6,
+    "walk_paths": 2,
+    "elevators": 0,
+    "lights": 2,
+    "foundation_embed_m": -6.75,
+    "estimated_triangles": 868306
+  },
+  "blocks": [
+    "/Game/Art/Modular/refinery_v3/SM_rf3_cargo_pad_apron_36m.SM_rf3_cargo_pad_apron_36m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_metal_walkway_deck_8m.SM_gw_metal_walkway_deck_8m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_perimeter_security_fence_12m.SM_gw_perimeter_security_fence_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_cryo_tank_monolith_32m.SM_rf3_cryo_tank_monolith_32m",
+    "/Game/Art/Modular/refinery_v3/SM_rf3_refinery_control_bridge_20m.SM_rf3_refinery_control_bridge_20m",
+    "/Game/Art/Modular/MicroKitVariantsW2/SM_mk_pipe_bundle_4m__industrial_heavy.SM_mk_pipe_bundle_4m__industrial_heavy",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_cryo_fuel_cart.SM_mkh_cryo_fuel_cart",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_mobile_power_apu_cart.SM_mkh_mobile_power_apu_cart",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_cable_reel_and_hoses.SM_mkf_cable_reel_and_hoses",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/MicroKitVariantsW1/SM_mk_floodlight_bank__industrial_heavy.SM_mk_floodlight_bank__industrial_heavy"
+  ],
+  "block_part_ids": [
+    "rf3_cargo_pad_apron_36m",
+    "gw_concrete_terrace_pad_12m",
+    "gw_metal_walkway_deck_8m",
+    "gw_perimeter_security_fence_12m",
+    "gw_retaining_embankment_wall_16m",
+    "rf3_cryo_tank_monolith_32m",
+    "rf3_refinery_control_bridge_20m",
+    "mk_pipe_bundle_4m__industrial_heavy",
+    "mkh_cryo_fuel_cart",
+    "mkh_mobile_power_apu_cart",
+    "mkf_cable_reel_and_hoses",
+    "mkf_strapped_cargo_cluster",
+    "mk_floodlight_bank__industrial_heavy"
+  ],
+  "palette_names": [
+    "native_temperate_heavy_steel_concrete",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_heavy_steel_concrete": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "heavy_steel_concrete",
+      "wealth": "Working"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -12.517,
+      -0.765,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.68
+    ],
+    [
+      1,
+      0,
+      9.096,
+      -8.632,
+      0.0,
+      340.0
+    ],
+    [
+      1,
+      0,
+      13.372,
+      3.114,
+      0.0,
+      340.0
+    ],
+    [
+      2,
+      0,
+      0.921,
+      -5.656,
+      0.0,
+      340.0
+    ],
+    [
+      3,
+      0,
+      15.663,
+      9.41,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      0.95
+    ],
+    [
+      4,
+      0,
+      17.615,
+      -4.815,
+      0.0,
+      70.0,
+      0.0,
+      0.0,
+      0.9
+    ],
+    [
+      5,
+      0,
+      14.012,
+      3.413,
+      0.0,
+      340.0,
+      0.0,
+      0.0,
+      0.52
+    ],
+    [
+      6,
+      0,
+      9.378,
+      -8.734,
+      0.0,
+      250.0,
+      0.0,
+      0.0,
+      0.66
+    ],
+    [
+      7,
+      0,
+      5.255,
+      1.28,
+      1.0,
+      340.0
+    ],
+    [
+      7,
+      0,
+      8.074,
+      0.254,
+      1.0,
+      340.0
+    ],
+    [
+      8,
+      0,
+      -1.455,
+      -9.261,
+      0.0,
+      120.0
+    ],
+    [
+      9,
+      0,
+      1.535,
+      -10.987,
+      0.0,
+      25.0
+    ],
+    [
+      10,
+      0,
+      1.734,
+      -2.546,
+      0.0,
+      70.0
+    ],
+    [
+      11,
+      0,
+      5.766,
+      -3.163,
+      0.0,
+      355.0
+    ],
+    [
+      12,
+      0,
+      2.29,
+      0.444,
+      0.0,
+      195.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -12.54,
+      -0.84,
+      0.38,
+      12.83,
+      12.91,
+      2.24,
+      340.0
+    ],
+    [
+      -12.52,
+      -0.77,
+      2.5,
+      12.2,
+      12.2,
+      4.5,
+      340.0
+    ],
+    [
+      9.1,
+      -8.63,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      340.0
+    ],
+    [
+      13.37,
+      3.11,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      340.0
+    ],
+    [
+      0.92,
+      -5.66,
+      -0.4,
+      4.61,
+      2.23,
+      2.1,
+      340.0
+    ],
+    [
+      15.66,
+      9.41,
+      1.59,
+      6.25,
+      1.28,
+      3.61,
+      160.0
+    ],
+    [
+      17.18,
+      -4.66,
+      -0.29,
+      8.85,
+      5.33,
+      2.01,
+      70.0
+    ],
+    [
+      14.01,
+      3.41,
+      7.31,
+      10.72,
+      6.93,
+      7.81,
+      340.0
+    ],
+    [
+      9.5,
+      -8.78,
+      2.0,
+      7.66,
+      5.45,
+      2.96,
+      250.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "PAD 01",
+      "x": -12.517,
+      "y": -0.765,
+      "z": 0.0,
+      "yaw": 340.0,
+      "radius": 11.2,
+      "centre": [
+        -12.517,
+        -0.765,
+        0.0
+      ],
+      "nose": [
+        0.9397,
+        -0.342,
+        0.0
+      ],
+      "size_m": 22.4,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -1.651,
+      "y": -5.997,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -1.651,
+        -5.997,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "fuel line marshaller"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 0.382,
+      "y": -9.184,
+      "z": 0.0,
+      "yaw": 100.46,
+      "point": [
+        0.382,
+        -9.184,
+        0.0
+      ],
+      "facing": [
+        -0.1816,
+        0.9834,
+        0.0
+      ],
+      "note": "coupling cryo transfer hose"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 8.627,
+      "y": -8.461,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        8.627,
+        -8.461,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "waystation dispatcher inside control hut"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 9.184,
+      "y": 0.382,
+      "z": 0.0,
+      "yaw": 39.53,
+      "point": [
+        9.184,
+        0.382,
+        0.0
+      ],
+      "facing": [
+        0.7712,
+        0.6365,
+        0.0
+      ],
+      "note": "checking sphere pressure valves"
+    },
+    {
+      "role": "trader",
+      "pose": "stand",
+      "x": 5.911,
+      "y": -4.812,
+      "z": 0.0,
+      "yaw": 196.87,
+      "point": [
+        5.911,
+        -4.812,
+        0.0
+      ],
+      "facing": [
+        -0.957,
+        -0.2902,
+        0.0
+      ],
+      "note": "fuel broker"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 5.211,
+      "y": -0.301,
+      "z": 0.0,
+      "yaw": 171.31,
+      "point": [
+        5.211,
+        -0.301,
+        0.0
+      ],
+      "facing": [
+        -0.9885,
+        0.1511,
+        0.0
+      ],
+      "note": "pump yard watch"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -1.651,
+      "y": -5.997,
+      "z": 0.0,
+      "yaw": 160.0,
+      "point": [
+        -1.651,
+        -5.997,
+        0.0
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "fuel line marshaller"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": 0.382,
+      "y": -9.184,
+      "z": 0.0,
+      "yaw": 100.46,
+      "point": [
+        0.382,
+        -9.184,
+        0.0
+      ],
+      "facing": [
+        -0.1816,
+        0.9834,
+        0.0
+      ],
+      "note": "coupling cryo transfer hose"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 8.627,
+      "y": -8.461,
+      "z": 0.1,
+      "yaw": 160.0,
+      "point": [
+        8.627,
+        -8.461,
+        0.1
+      ],
+      "facing": [
+        -0.9397,
+        0.342,
+        0.0
+      ],
+      "note": "waystation dispatcher inside control hut"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 9.184,
+      "y": 0.382,
+      "z": 0.0,
+      "yaw": 39.53,
+      "point": [
+        9.184,
+        0.382,
+        0.0
+      ],
+      "facing": [
+        0.7712,
+        0.6365,
+        0.0
+      ],
+      "note": "checking sphere pressure valves"
+    },
+    {
+      "role": "trader",
+      "pose": "stand",
+      "x": 5.911,
+      "y": -4.812,
+      "z": 0.0,
+      "yaw": 196.87,
+      "point": [
+        5.911,
+        -4.812,
+        0.0
+      ],
+      "facing": [
+        -0.957,
+        -0.2902,
+        0.0
+      ],
+      "note": "fuel broker"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": 5.211,
+      "y": -0.301,
+      "z": 0.0,
+      "yaw": 171.31,
+      "point": [
+        5.211,
+        -0.301,
+        0.0
+      ],
+      "facing": [
+        -0.9885,
+        0.1511,
+        0.0
+      ],
+      "note": "pump yard watch"
+    }
+  ],
+  "walks": [
+    [
+      [
+        -12.517,
+        -0.765,
+        0.0
+      ],
+      [
+        -2.462,
+        -4.425,
+        0.0
+      ],
+      [
+        0.921,
+        -5.656,
+        0.0
+      ],
+      [
+        5.338,
+        -7.264,
+        0.0
+      ],
+      [
+        8.627,
+        -8.461,
+        0.1
+      ],
+      [
+        5.338,
+        -7.264,
+        0.0
+      ],
+      [
+        0.921,
+        -5.656,
+        0.0
+      ],
+      [
+        -2.462,
+        -4.425,
+        0.0
+      ]
+    ],
+    [
+      [
+        5.338,
+        -7.264,
+        0.0
+      ],
+      [
+        7.219,
+        -2.095,
+        0.0
+      ],
+      [
+        9.355,
+        0.852,
+        0.0
+      ],
+      [
+        7.219,
+        -2.095,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "pad_to_control_and_tank",
+      "closed": false,
+      "points": [
+        [
+          -12.517,
+          -0.765,
+          0.0
+        ],
+        [
+          -2.462,
+          -4.425,
+          0.0
+        ],
+        [
+          0.921,
+          -5.656,
+          0.0
+        ],
+        [
+          5.338,
+          -7.264,
+          0.0
+        ],
+        [
+          8.627,
+          -8.461,
+          0.1
+        ],
+        [
+          5.338,
+          -7.264,
+          0.0
+        ],
+        [
+          0.921,
+          -5.656,
+          0.0
+        ],
+        [
+          -2.462,
+          -4.425,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "control_to_pump_manifold",
+      "closed": false,
+      "points": [
+        [
+          5.338,
+          -7.264,
+          0.0
+        ],
+        [
+          7.219,
+          -2.095,
+          0.0
+        ],
+        [
+          9.355,
+          0.852,
+          0.0
+        ],
+        [
+          7.219,
+          -2.095,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": [
+      -1.71,
+      -4.698,
+      0.0,
+      340.0
+    ],
+    "bike_parking": [
+      -2.481,
+      -9.739,
+      0.0,
+      25.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "pad",
+      "x": -12.517,
+      "y": -0.765,
+      "z": 5.2,
+      "point": [
+        -12.517,
+        -0.765,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 56000.0,
+      "radius_m": 26.0
+    },
+    {
+      "kind": "rig",
+      "x": 10.977,
+      "y": -3.463,
+      "z": 4.5,
+      "point": [
+        10.977,
+        -3.463,
+        4.5
+      ],
+      "colour": [
+        1.0,
+        0.74,
+        0.38
+      ],
+      "lumens_suggested": 36000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "pad",
+      "x": -12.517,
+      "y": -0.765,
+      "z": 5.2,
+      "point": [
+        -12.517,
+        -0.765,
+        5.2
+      ],
+      "colour": [
+        1.0,
+        0.84,
+        0.56
+      ],
+      "lumens_suggested": 56000.0,
+      "radius_m": 26.0
+    },
+    {
+      "kind": "rig",
+      "x": 10.977,
+      "y": -3.463,
+      "z": 4.5,
+      "point": [
+        10.977,
+        -3.463,
+        4.5
+      ],
+      "colour": [
+        1.0,
+        0.74,
+        0.38
+      ],
+      "lumens_suggested": 36000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "approach": {
+    "at": [
+      -241.833,
+      -167.383,
+      115.0
+    ],
+    "face": [
+      0.75,
+      0.5233,
+      -0.4045
+    ],
+    "point": [
+      -241.833,
+      -167.383,
+      115.0
+    ],
+    "facing": [
+      0.75,
+      0.5233,
+      -0.4045
+    ]
+  }
+}

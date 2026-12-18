@@ -1,0 +1,4203 @@
+{
+  "name": "outpost_fallow",
+  "triangles": 369702,
+  "collision_triangles": 4772,
+  "files": {
+    "mesh": "outpost.glb",
+    "collision": "outpost_collision.glb"
+  },
+  "comment": "Outpost space, metres: f forward (north), r right (east), u up; the ground is the plane u = 0. Exported exactly as the ship is (Blender (-r, -f, u), glb, Y up), so the ship's importer turns it the same way.",
+  "bounds": {
+    "f": [
+      -50.59,
+      54.71
+    ],
+    "r": [
+      -35.43,
+      53.52
+    ],
+    "u": [
+      -0.6,
+      28.6
+    ]
+  },
+  "farthest_point_from_origin_m": 76.5,
+  "slab_top_u": 0.06,
+  "materials": {
+    "hull_primary": {
+      "base_color": [
+        0.25,
+        0.265,
+        0.28
+      ],
+      "metallic": 0.35,
+      "roughness": 0.46,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "hull_secondary": {
+      "base_color": [
+        0.075,
+        0.085,
+        0.1
+      ],
+      "metallic": 0.4,
+      "roughness": 0.48,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "hull_accent": {
+      "base_color": [
+        0.72,
+        0.22,
+        0.015
+      ],
+      "metallic": 0.1,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "armor_dark": {
+      "base_color": [
+        0.035,
+        0.04,
+        0.045
+      ],
+      "metallic": 0.55,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "metal_bare": {
+      "base_color": [
+        0.56,
+        0.57,
+        0.59
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "metal_dark": {
+      "base_color": [
+        0.07,
+        0.075,
+        0.08
+      ],
+      "metallic": 1.0,
+      "roughness": 0.38,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "glass": {
+      "base_color": [
+        0.02,
+        0.05,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "interior_panel": {
+      "base_color": [
+        0.26,
+        0.27,
+        0.28
+      ],
+      "metallic": 0.0,
+      "roughness": 0.58,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false
+    },
+    "interior_dark": {
+      "base_color": [
+        0.05,
+        0.052,
+        0.058
+      ],
+      "metallic": 0.2,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false
+    },
+    "floor_grate": {
+      "base_color": [
+        0.035,
+        0.036,
+        0.04
+      ],
+      "metallic": 0.7,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "seat_fabric": {
+      "base_color": [
+        0.028,
+        0.032,
+        0.045
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "hazard": {
+      "base_color": [
+        0.8,
+        0.56,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "decal_dark": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false
+    },
+    "rubber": {
+      "base_color": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false
+    },
+    "screen": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": [
+        150.0,
+        2200.0,
+        2600.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_white": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        30000.0,
+        27000.0,
+        22000.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_red": {
+      "base_color": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        900.0,
+        300.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "light_green": {
+      "base_color": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        500.0,
+        60000.0,
+        2500.0
+      ],
+      "paint": 0.0,
+      "new": false
+    },
+    "concrete": {
+      "base_color": [
+        0.28,
+        0.27,
+        0.25
+      ],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "concrete_light": {
+      "base_color": [
+        0.4,
+        0.39,
+        0.36
+      ],
+      "metallic": 0.0,
+      "roughness": 0.84,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "concrete_dark": {
+      "base_color": [
+        0.085,
+        0.085,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "tarmac_paint": {
+      "base_color": [
+        0.68,
+        0.67,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "tarmac_yellow": {
+      "base_color": [
+        0.74,
+        0.5,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "wood": {
+      "base_color": [
+        0.3,
+        0.17,
+        0.08
+      ],
+      "metallic": 0.0,
+      "roughness": 0.76,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "wood_dark": {
+      "base_color": [
+        0.13,
+        0.07,
+        0.035
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "canvas_awning": {
+      "base_color": [
+        0.5,
+        0.16,
+        0.05
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "canvas_light": {
+      "base_color": [
+        0.58,
+        0.52,
+        0.38
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "corrugated": {
+      "base_color": [
+        0.42,
+        0.44,
+        0.45
+      ],
+      "metallic": 0.85,
+      "roughness": 0.46,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "rust": {
+      "base_color": [
+        0.22,
+        0.085,
+        0.035
+      ],
+      "metallic": 0.3,
+      "roughness": 0.8,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "cargo_teal": {
+      "base_color": [
+        0.03,
+        0.17,
+        0.19
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": true
+    },
+    "cargo_rust": {
+      "base_color": [
+        0.3,
+        0.075,
+        0.03
+      ],
+      "metallic": 0.1,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": true
+    },
+    "solar_cell": {
+      "base_color": [
+        0.008,
+        0.016,
+        0.07
+      ],
+      "metallic": 0.6,
+      "roughness": 0.22,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "plant_green": {
+      "base_color": [
+        0.05,
+        0.17,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "plant_dark": {
+      "base_color": [
+        0.02,
+        0.09,
+        0.025
+      ],
+      "metallic": 0.0,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "produce": {
+      "base_color": [
+        0.55,
+        0.07,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "soil": {
+      "base_color": [
+        0.07,
+        0.04,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true
+    },
+    "sign_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        5200.0,
+        2600.0,
+        350.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "window_lit": {
+      "base_color": [
+        0.8,
+        0.7,
+        0.5
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        6000.0,
+        4400.0,
+        2100.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "light_warm": {
+      "base_color": [
+        0.8,
+        0.6,
+        0.3
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        16000.0,
+        10500.0,
+        3600.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "light_amber": {
+      "base_color": [
+        0.4,
+        0.2,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        48000.0,
+        19000.0,
+        600.0
+      ],
+      "paint": 0.0,
+      "new": true
+    },
+    "light_blue": {
+      "base_color": [
+        0.0,
+        0.1,
+        0.4
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        1500.0,
+        9000.0,
+        60000.0
+      ],
+      "paint": 0.0,
+      "new": true
+    }
+  },
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices, underside grime and splash at the foot of walls",
+    "red_mean": 0.317,
+    "green_mean": 0.248,
+    "red_over_half": 0.288,
+    "green_over_half": 0.231
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "pads": [
+    {
+      "name": "pad_main",
+      "centre": [
+        -28.0,
+        0.0,
+        0.06
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        40.0,
+        40.0
+      ],
+      "clear_height_m": 200.0,
+      "note": "nothing stands on or hangs over the slab; clear_height_m is open sky (the tallest thing nearby is the 10 m flood masts off the corners); landed nose south, the courier's ramp comes down 8.3 m north of the centre, facing the street",
+      "ramp_foot": [
+        -19.7,
+        0.0,
+        0.06
+      ]
+    },
+    {
+      "name": "pad_apron",
+      "centre": [
+        -26.0,
+        37.0,
+        0.06
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": [
+        22.0,
+        22.0
+      ],
+      "clear_height_m": 200.0,
+      "note": "nothing stands on or hangs over the slab; clear_height_m is open sky (the tallest thing nearby is the 10 m flood masts off the corners)"
+    }
+  ],
+  "approach": {
+    "point": [
+      -950.0,
+      0.0,
+      230.0
+    ],
+    "facing": [
+      0.9703,
+      0.0,
+      -0.242
+    ],
+    "note": "from the south, over open grassland: the pad is nearest, the street and the tower run away behind it; the pad's lettering reads the right way up"
+  },
+  "lights": [
+    {
+      "kind": "pad_flood",
+      "point": [
+        -49.243,
+        -20.85,
+        9.7
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 90000,
+      "radius_m": 45.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -49.246,
+        21.246,
+        9.7
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 90000,
+      "radius_m": 45.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -9.726,
+        -21.221,
+        9.7
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 90000,
+      "radius_m": 45.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -9.617,
+        20.913,
+        9.7
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 90000,
+      "radius_m": 45.0
+    },
+    {
+      "kind": "pad_flood",
+      "point": [
+        -38.046,
+        49.046,
+        7.7
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 32.0
+    },
+    {
+      "kind": "fuel_farm_lamp",
+      "point": [
+        -36.4,
+        -25.82,
+        5.54
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "apron_lamp",
+      "point": [
+        -21.18,
+        -22.6,
+        5.48
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "sign_lamp",
+      "point": [
+        -7.8,
+        0.0,
+        6.5
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "kiosk_lamp",
+      "point": [
+        -3.7,
+        6.4,
+        2.3
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 5000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "yard_lamp",
+      "point": [
+        1.337,
+        28.337,
+        6.04
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "terrace_string",
+      "point": [
+        -2.4,
+        -11.8,
+        2.4
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.38
+      ],
+      "lumens_suggested": 5000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "plaza_lamp",
+      "point": [
+        -6.268,
+        -16.324,
+        4.98
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "gate_lamp",
+      "point": [
+        14.75,
+        -30.0,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 6000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "gate_lamp",
+      "point": [
+        19.25,
+        -30.0,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 6000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        19.119,
+        4.937,
+        4.95
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "lane_lamp",
+      "point": [
+        18.4,
+        -20.0,
+        4.95
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        33.0,
+        4.8,
+        4.95
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        43.826,
+        6.355,
+        4.95
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        1.6,
+        4.7,
+        5.01
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "street_lamp",
+      "point": [
+        -0.6,
+        -4.18,
+        5.04
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 13000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "cantina_sign",
+      "point": [
+        9.0,
+        -6.3,
+        3.92
+      ],
+      "colour": [
+        1.0,
+        0.6,
+        0.2
+      ],
+      "lumens_suggested": 6000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "cantina_porch_string",
+      "point": [
+        9.0,
+        -5.12,
+        2.42
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.38
+      ],
+      "lumens_suggested": 5000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "cantina_bar",
+      "point": [
+        12.15,
+        -13.0,
+        2.45
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.58
+      ],
+      "lumens_suggested": 11000,
+      "radius_m": 9.0
+    },
+    {
+      "kind": "cantina_tables",
+      "point": [
+        7.3,
+        -10.6,
+        2.53
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.58
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 9.0
+    },
+    {
+      "kind": "cantina_trade",
+      "point": [
+        6.6,
+        -13.7,
+        2.53
+      ],
+      "colour": [
+        1.0,
+        0.82,
+        0.58
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "workshop_door_lamp",
+      "point": [
+        9.0,
+        7.0,
+        4.3
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.85
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "street_string",
+      "point": [
+        9.0,
+        0.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.38
+      ],
+      "lumens_suggested": 7000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "workshop_strip",
+      "point": [
+        9.0,
+        10.4,
+        3.73
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.85
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "workshop_strip",
+      "point": [
+        9.0,
+        15.6,
+        3.73
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.85
+      ],
+      "lumens_suggested": 16000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hab_1_door_lamp",
+      "point": [
+        25.18,
+        -7.1,
+        2.55
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 4000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "hab_2_door_lamp",
+      "point": [
+        36.68,
+        -7.1,
+        2.55
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 4000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "hab_3_door_lamp",
+      "point": [
+        22.8,
+        -21.92,
+        2.55
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 4000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "greenhouse_lamps",
+      "point": [
+        27.5,
+        11.5,
+        2.6
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "stall_string",
+      "point": [
+        23.9,
+        5.3,
+        2.02
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.38
+      ],
+      "lumens_suggested": 5000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "water_tower_lamp",
+      "point": [
+        38.8,
+        9.4,
+        6.1
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 8000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "power_door_lamp",
+      "point": [
+        24.3,
+        20.8,
+        2.4
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 8000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_door_lamp",
+      "point": [
+        46.5,
+        0.0,
+        2.6
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.7
+      ],
+      "lumens_suggested": 7000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "tower_cab",
+      "point": [
+        48.55,
+        0.0,
+        8.5
+      ],
+      "colour": [
+        0.8,
+        0.9,
+        1.0
+      ],
+      "lumens_suggested": 6000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "mast_beacon",
+      "point": [
+        50.2,
+        5.3,
+        27.4
+      ],
+      "colour": [
+        1.0,
+        0.05,
+        0.03
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "survey_door_lamp",
+      "point": [
+        49.48,
+        -7.8,
+        2.55
+      ],
+      "colour": [
+        1.0,
+        0.85,
+        0.6
+      ],
+      "lumens_suggested": 4000,
+      "radius_m": 8.0
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "worker",
+      "point": [
+        -15.4,
+        -22.4,
+        0.06
+      ],
+      "facing": [
+        -0.287,
+        -0.958,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "ground crew by the fuel bowser on the service apron"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        -6.3,
+        8.2,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the dock console by the pad's north edge, looking out over the pad"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -3.7,
+        12.4,
+        0.06
+      ],
+      "facing": [
+        0.949,
+        0.316,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "checking crates in the cargo yard"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        0.2,
+        -8.59,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the terrace bench, facing the table (seat top 0.46 above the slab)"
+    },
+    {
+      "role": "guard",
+      "point": [
+        17.0,
+        -28.4,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the west gate, watching the track in from the grassland"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        11.0,
+        -7.14,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the cantina's front wall under the awning"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        13.4,
+        -12.9,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the bar, facing the room"
+    },
+    {
+      "role": "trader",
+      "point": [
+        6.6,
+        -14.7,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the trading counter, goods shelves at his back"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        11.3,
+        -13.5,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bar stool (seat top 0.75 above the floor), facing the bar"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        7.6,
+        17.0,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the workbench on the back wall"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        10.45,
+        12.2,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "working on the engine pod up on the lift"
+    },
+    {
+      "role": "worker",
+      "point": [
+        40.0,
+        -7.45,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "off shift on the bench outside habitat 2 (seat top 0.46 above the slab)"
+    },
+    {
+      "role": "farmer",
+      "point": [
+        26.0,
+        -12.6,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "tending the vegetable beds behind habitat 1 (natural ground)"
+    },
+    {
+      "role": "farmer",
+      "point": [
+        27.2,
+        11.5,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "in the greenhouse aisle, at the east beds"
+    },
+    {
+      "role": "trader",
+      "point": [
+        23.9,
+        7.4,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the farm stand, selling what the greenhouse grows (natural ground)"
+    },
+    {
+      "role": "guard",
+      "point": [
+        46.55,
+        1.3,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the tower wall by its door, watching the street"
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "main_street",
+      "closed": true,
+      "points": [
+        [
+          -9.5,
+          -2.5,
+          0.06
+        ],
+        [
+          40.0,
+          -2.5,
+          0.06
+        ],
+        [
+          45.6,
+          -3.4,
+          0.06
+        ],
+        [
+          45.6,
+          2.6,
+          0.06
+        ],
+        [
+          40.0,
+          2.5,
+          0.06
+        ],
+        [
+          -9.5,
+          2.5,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "cantina_round",
+      "closed": true,
+      "points": [
+        [
+          -1.0,
+          -12.0,
+          0.06
+        ],
+        [
+          2.2,
+          -12.6,
+          0.06
+        ],
+        [
+          4.0,
+          -12.6,
+          0.06
+        ],
+        [
+          9.4,
+          -12.6,
+          0.06
+        ],
+        [
+          9.4,
+          -6.2,
+          0.06
+        ],
+        [
+          9.4,
+          -3.6,
+          0.06
+        ],
+        [
+          -4.2,
+          -3.6,
+          0.06
+        ],
+        [
+          -4.2,
+          -11.6,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "hab_walk",
+      "closed": true,
+      "points": [
+        [
+          20.0,
+          -5.5,
+          0.06
+        ],
+        [
+          42.5,
+          -5.5,
+          0.06
+        ],
+        [
+          42.5,
+          -2.0,
+          0.06
+        ],
+        [
+          20.0,
+          -2.0,
+          0.06
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "bike_parking": {
+      "point": [
+        -6.7,
+        -8.3,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "note": "the southern of two painted bays on the plaza at the pad's north edge, west of the street; the bike's origin goes here"
+    }
+  },
+  "footprints": [
+    {
+      "name": "pad_main",
+      "polygon": [
+        [
+          -48.0,
+          -20.0
+        ],
+        [
+          -8.0,
+          -20.0
+        ],
+        [
+          -8.0,
+          20.0
+        ],
+        [
+          -48.0,
+          20.0
+        ]
+      ]
+    },
+    {
+      "name": "street",
+      "polygon": [
+        [
+          -8.0,
+          -5.0
+        ],
+        [
+          45.0,
+          -5.0
+        ],
+        [
+          45.0,
+          5.0
+        ],
+        [
+          -8.0,
+          5.0
+        ]
+      ]
+    },
+    {
+      "name": "service_apron",
+      "polygon": [
+        [
+          -22.0,
+          -27.0
+        ],
+        [
+          -9.0,
+          -27.0
+        ],
+        [
+          -9.0,
+          -20.0
+        ],
+        [
+          -22.0,
+          -20.0
+        ]
+      ]
+    },
+    {
+      "name": "taxi_link",
+      "polygon": [
+        [
+          -30.0,
+          20.0
+        ],
+        [
+          -22.0,
+          20.0
+        ],
+        [
+          -22.0,
+          26.0
+        ],
+        [
+          -30.0,
+          26.0
+        ]
+      ]
+    },
+    {
+      "name": "pad_apron",
+      "polygon": [
+        [
+          -37.0,
+          26.0
+        ],
+        [
+          -15.0,
+          26.0
+        ],
+        [
+          -15.0,
+          48.0
+        ],
+        [
+          -37.0,
+          48.0
+        ]
+      ]
+    },
+    {
+      "name": "cargo_yard",
+      "polygon": [
+        [
+          -8.0,
+          5.0
+        ],
+        [
+          3.0,
+          5.0
+        ],
+        [
+          3.0,
+          30.0
+        ],
+        [
+          -8.0,
+          30.0
+        ]
+      ]
+    },
+    {
+      "name": "west_plaza",
+      "polygon": [
+        [
+          -8.0,
+          -16.5
+        ],
+        [
+          3.0,
+          -16.5
+        ],
+        [
+          3.0,
+          -5.0
+        ],
+        [
+          -8.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "cantina_porch",
+      "polygon": [
+        [
+          3.0,
+          -7.5
+        ],
+        [
+          15.0,
+          -7.5
+        ],
+        [
+          15.0,
+          -5.0
+        ],
+        [
+          3.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "workshop_porch",
+      "polygon": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          15.0,
+          5.0
+        ],
+        [
+          15.0,
+          7.5
+        ],
+        [
+          3.0,
+          7.5
+        ]
+      ]
+    },
+    {
+      "name": "lane_west",
+      "polygon": [
+        [
+          15.0,
+          -30.0
+        ],
+        [
+          19.0,
+          -30.0
+        ],
+        [
+          19.0,
+          -5.0
+        ],
+        [
+          15.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "lane_east",
+      "polygon": [
+        [
+          15.0,
+          5.0
+        ],
+        [
+          19.0,
+          5.0
+        ],
+        [
+          19.0,
+          26.0
+        ],
+        [
+          15.0,
+          26.0
+        ]
+      ]
+    },
+    {
+      "name": "hab_walk",
+      "polygon": [
+        [
+          19.0,
+          -7.8
+        ],
+        [
+          43.0,
+          -7.8
+        ],
+        [
+          43.0,
+          -5.0
+        ],
+        [
+          19.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "greenhouse_path",
+      "polygon": [
+        [
+          19.0,
+          10.3
+        ],
+        [
+          21.5,
+          10.3
+        ],
+        [
+          21.5,
+          12.7
+        ],
+        [
+          19.0,
+          12.7
+        ]
+      ]
+    },
+    {
+      "name": "tower_plaza",
+      "polygon": [
+        [
+          45.0,
+          -7.0
+        ],
+        [
+          54.0,
+          -7.0
+        ],
+        [
+          54.0,
+          7.0
+        ],
+        [
+          45.0,
+          7.0
+        ]
+      ]
+    },
+    {
+      "name": "power_pad",
+      "polygon": [
+        [
+          19.0,
+          20.0
+        ],
+        [
+          31.0,
+          20.0
+        ],
+        [
+          31.0,
+          28.0
+        ],
+        [
+          19.0,
+          28.0
+        ]
+      ]
+    },
+    {
+      "name": "fuel_bund",
+      "polygon": [
+        [
+          -44.0,
+          -35.0
+        ],
+        [
+          -27.0,
+          -35.0
+        ],
+        [
+          -27.0,
+          -24.0
+        ],
+        [
+          -44.0,
+          -24.0
+        ]
+      ]
+    },
+    {
+      "name": "flood_mast",
+      "polygon": [
+        [
+          -49.9,
+          -21.5
+        ],
+        [
+          -49.3,
+          -21.5
+        ],
+        [
+          -49.3,
+          -20.9
+        ],
+        [
+          -49.9,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "flood_mast",
+      "polygon": [
+        [
+          -49.9,
+          21.3
+        ],
+        [
+          -49.3,
+          21.3
+        ],
+        [
+          -49.3,
+          21.9
+        ],
+        [
+          -49.9,
+          21.9
+        ]
+      ]
+    },
+    {
+      "name": "flood_mast",
+      "polygon": [
+        [
+          -9.7,
+          -21.9
+        ],
+        [
+          -9.1,
+          -21.9
+        ],
+        [
+          -9.1,
+          -21.3
+        ],
+        [
+          -9.7,
+          -21.3
+        ]
+      ]
+    },
+    {
+      "name": "flood_mast",
+      "polygon": [
+        [
+          -9.6,
+          21.0
+        ],
+        [
+          -9.0,
+          21.0
+        ],
+        [
+          -9.0,
+          21.6
+        ],
+        [
+          -9.6,
+          21.6
+        ]
+      ]
+    },
+    {
+      "name": "flood_mast",
+      "polygon": [
+        [
+          -38.7,
+          49.1
+        ],
+        [
+          -38.1,
+          49.1
+        ],
+        [
+          -38.1,
+          49.7
+        ],
+        [
+          -38.7,
+          49.7
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -47.0,
+          -23.2
+        ],
+        [
+          -43.2,
+          -23.2
+        ],
+        [
+          -43.2,
+          -20.9
+        ],
+        [
+          -47.0,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -43.12,
+          -23.2
+        ],
+        [
+          -39.32,
+          -23.2
+        ],
+        [
+          -39.32,
+          -20.9
+        ],
+        [
+          -43.12,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -39.24,
+          -23.2
+        ],
+        [
+          -35.44,
+          -23.2
+        ],
+        [
+          -35.44,
+          -20.9
+        ],
+        [
+          -39.24,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -35.36,
+          -23.2
+        ],
+        [
+          -31.56,
+          -23.2
+        ],
+        [
+          -31.56,
+          -20.9
+        ],
+        [
+          -35.36,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -31.48,
+          -23.2
+        ],
+        [
+          -27.68,
+          -23.2
+        ],
+        [
+          -27.68,
+          -20.9
+        ],
+        [
+          -31.48,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "blast_wall",
+      "polygon": [
+        [
+          -27.6,
+          -23.2
+        ],
+        [
+          -23.8,
+          -23.2
+        ],
+        [
+          -23.8,
+          -20.9
+        ],
+        [
+          -27.6,
+          -20.9
+        ]
+      ]
+    },
+    {
+      "name": "fuel_tanks",
+      "polygon": [
+        [
+          -42.6,
+          -32.0
+        ],
+        [
+          -35.4,
+          -32.0
+        ],
+        [
+          -35.4,
+          -25.6
+        ],
+        [
+          -42.6,
+          -25.6
+        ]
+      ]
+    },
+    {
+      "name": "fuel_bowser",
+      "polygon": [
+        [
+          -14.8,
+          -26.0
+        ],
+        [
+          -11.2,
+          -26.0
+        ],
+        [
+          -11.2,
+          -22.4
+        ],
+        [
+          -14.8,
+          -22.4
+        ]
+      ]
+    },
+    {
+      "name": "ground_power_cart",
+      "polygon": [
+        [
+          -12.0,
+          -23.2
+        ],
+        [
+          -9.4,
+          -23.2
+        ],
+        [
+          -9.4,
+          -21.2
+        ],
+        [
+          -12.0,
+          -21.2
+        ]
+      ]
+    },
+    {
+      "name": "hose_reel",
+      "polygon": [
+        [
+          -21.2,
+          -26.2
+        ],
+        [
+          -20.0,
+          -26.2
+        ],
+        [
+          -20.0,
+          -25.0
+        ],
+        [
+          -21.2,
+          -25.0
+        ]
+      ]
+    },
+    {
+      "name": "gateway_post",
+      "polygon": [
+        [
+          -7.25,
+          -6.1
+        ],
+        [
+          -6.55,
+          -6.1
+        ],
+        [
+          -6.55,
+          -5.4
+        ],
+        [
+          -7.25,
+          -5.4
+        ]
+      ]
+    },
+    {
+      "name": "gateway_post",
+      "polygon": [
+        [
+          -7.25,
+          5.4
+        ],
+        [
+          -6.55,
+          5.4
+        ],
+        [
+          -6.55,
+          6.1
+        ],
+        [
+          -7.25,
+          6.1
+        ]
+      ]
+    },
+    {
+      "name": "dock_kiosk",
+      "polygon": [
+        [
+          -5.0,
+          6.9
+        ],
+        [
+          -2.4,
+          6.9
+        ],
+        [
+          -2.4,
+          9.9
+        ],
+        [
+          -5.0,
+          9.9
+        ]
+      ]
+    },
+    {
+      "name": "containers",
+      "polygon": [
+        [
+          -7.6,
+          13.2
+        ],
+        [
+          -5.0,
+          13.2
+        ],
+        [
+          -5.0,
+          25.6
+        ],
+        [
+          -7.6,
+          25.6
+        ]
+      ]
+    },
+    {
+      "name": "containers",
+      "polygon": [
+        [
+          -3.6,
+          22.8
+        ],
+        [
+          -0.9,
+          22.8
+        ],
+        [
+          -0.9,
+          29.2
+        ],
+        [
+          -3.6,
+          29.2
+        ]
+      ]
+    },
+    {
+      "name": "containers",
+      "polygon": [
+        [
+          0.0,
+          21.4
+        ],
+        [
+          2.5,
+          21.4
+        ],
+        [
+          2.5,
+          27.5
+        ],
+        [
+          0.0,
+          27.5
+        ]
+      ]
+    },
+    {
+      "name": "containers",
+      "polygon": [
+        [
+          -21.6,
+          48.3
+        ],
+        [
+          -15.3,
+          48.3
+        ],
+        [
+          -15.3,
+          53.6
+        ],
+        [
+          -21.6,
+          53.6
+        ]
+      ]
+    },
+    {
+      "name": "crates",
+      "polygon": [
+        [
+          -2.9,
+          11.9
+        ],
+        [
+          0.5,
+          11.9
+        ],
+        [
+          0.5,
+          15.3
+        ],
+        [
+          -2.9,
+          15.3
+        ]
+      ]
+    },
+    {
+      "name": "crates",
+      "polygon": [
+        [
+          -4.2,
+          16.0
+        ],
+        [
+          -1.0,
+          16.0
+        ],
+        [
+          -1.0,
+          19.2
+        ],
+        [
+          -4.2,
+          19.2
+        ]
+      ]
+    },
+    {
+      "name": "planters",
+      "polygon": [
+        [
+          -3.4,
+          -16.2
+        ],
+        [
+          -2.8,
+          -16.2
+        ],
+        [
+          -2.8,
+          -6.6
+        ],
+        [
+          -3.4,
+          -6.6
+        ]
+      ]
+    },
+    {
+      "name": "fence",
+      "polygon": [
+        [
+          0.9,
+          -30.1
+        ],
+        [
+          14.7,
+          -30.1
+        ],
+        [
+          14.7,
+          -29.9
+        ],
+        [
+          0.9,
+          -29.9
+        ]
+      ]
+    },
+    {
+      "name": "fence",
+      "polygon": [
+        [
+          19.3,
+          -30.1
+        ],
+        [
+          35.1,
+          -30.1
+        ],
+        [
+          35.1,
+          -29.9
+        ],
+        [
+          19.3,
+          -29.9
+        ]
+      ]
+    },
+    {
+      "name": "sentry_box",
+      "polygon": [
+        [
+          19.6,
+          -29.5
+        ],
+        [
+          21.0,
+          -29.5
+        ],
+        [
+          21.0,
+          -28.2
+        ],
+        [
+          19.6,
+          -28.2
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          19.45,
+          18.85
+        ],
+        [
+          19.75,
+          18.85
+        ],
+        [
+          19.75,
+          19.15
+        ],
+        [
+          19.45,
+          19.15
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          19.55,
+          5.95
+        ],
+        [
+          19.85,
+          5.95
+        ],
+        [
+          19.85,
+          6.25
+        ],
+        [
+          19.55,
+          6.25
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          19.55,
+          -8.75
+        ],
+        [
+          19.85,
+          -8.75
+        ],
+        [
+          19.85,
+          -8.45
+        ],
+        [
+          19.55,
+          -8.45
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          19.55,
+          -20.15
+        ],
+        [
+          19.85,
+          -20.15
+        ],
+        [
+          19.85,
+          -19.85
+        ],
+        [
+          19.55,
+          -19.85
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          32.85,
+          5.95
+        ],
+        [
+          33.15,
+          5.95
+        ],
+        [
+          33.15,
+          6.25
+        ],
+        [
+          32.85,
+          6.25
+        ]
+      ]
+    },
+    {
+      "name": "power_pole",
+      "polygon": [
+        [
+          44.05,
+          7.45
+        ],
+        [
+          44.35,
+          7.45
+        ],
+        [
+          44.35,
+          7.75
+        ],
+        [
+          44.05,
+          7.75
+        ]
+      ]
+    },
+    {
+      "name": "tug",
+      "polygon": [
+        [
+          -13.6,
+          22.0
+        ],
+        [
+          -10.6,
+          22.0
+        ],
+        [
+          -10.6,
+          28.4
+        ],
+        [
+          -13.6,
+          28.4
+        ]
+      ]
+    },
+    {
+      "name": "cantina",
+      "polygon": [
+        [
+          3.0,
+          -16.0
+        ],
+        [
+          15.0,
+          -16.0
+        ],
+        [
+          15.0,
+          -7.5
+        ],
+        [
+          3.0,
+          -7.5
+        ]
+      ]
+    },
+    {
+      "name": "workshop",
+      "polygon": [
+        [
+          3.0,
+          7.5
+        ],
+        [
+          15.0,
+          7.5
+        ],
+        [
+          15.0,
+          18.5
+        ],
+        [
+          3.0,
+          18.5
+        ]
+      ]
+    },
+    {
+      "name": "scrap",
+      "polygon": [
+        [
+          4.4,
+          19.1
+        ],
+        [
+          8.6,
+          19.1
+        ],
+        [
+          8.6,
+          21.5
+        ],
+        [
+          4.4,
+          21.5
+        ]
+      ]
+    },
+    {
+      "name": "gas_tank",
+      "polygon": [
+        [
+          12.5,
+          19.2
+        ],
+        [
+          14.9,
+          19.2
+        ],
+        [
+          14.9,
+          20.2
+        ],
+        [
+          12.5,
+          20.2
+        ]
+      ]
+    },
+    {
+      "name": "hab_1",
+      "polygon": [
+        [
+          21.5,
+          -11.6
+        ],
+        [
+          30.5,
+          -11.6
+        ],
+        [
+          30.5,
+          -7.8
+        ],
+        [
+          21.5,
+          -7.8
+        ]
+      ]
+    },
+    {
+      "name": "hab_2",
+      "polygon": [
+        [
+          33.0,
+          -11.6
+        ],
+        [
+          42.0,
+          -11.6
+        ],
+        [
+          42.0,
+          -7.8
+        ],
+        [
+          33.0,
+          -7.8
+        ]
+      ]
+    },
+    {
+      "name": "hab_3",
+      "polygon": [
+        [
+          23.5,
+          -27.0
+        ],
+        [
+          27.3,
+          -27.0
+        ],
+        [
+          27.3,
+          -18.0
+        ],
+        [
+          23.5,
+          -18.0
+        ]
+      ]
+    },
+    {
+      "name": "garden_beds",
+      "polygon": [
+        [
+          22.0,
+          -17.2
+        ],
+        [
+          30.0,
+          -17.2
+        ],
+        [
+          30.0,
+          -13.6
+        ],
+        [
+          22.0,
+          -13.6
+        ]
+      ]
+    },
+    {
+      "name": "greenhouse",
+      "polygon": [
+        [
+          21.5,
+          8.5
+        ],
+        [
+          33.5,
+          8.5
+        ],
+        [
+          33.5,
+          14.5
+        ],
+        [
+          21.5,
+          14.5
+        ]
+      ]
+    },
+    {
+      "name": "greenhouse_beds",
+      "polygon": [
+        [
+          27.0,
+          7.2
+        ],
+        [
+          31.8,
+          7.2
+        ],
+        [
+          31.8,
+          8.2
+        ],
+        [
+          27.0,
+          8.2
+        ]
+      ]
+    },
+    {
+      "name": "farm_stall",
+      "polygon": [
+        [
+          22.5,
+          5.6
+        ],
+        [
+          25.3,
+          5.6
+        ],
+        [
+          25.3,
+          8.05
+        ],
+        [
+          22.5,
+          8.05
+        ]
+      ]
+    },
+    {
+      "name": "water_tower_leg",
+      "polygon": [
+        [
+          36.35,
+          9.55
+        ],
+        [
+          37.05,
+          9.55
+        ],
+        [
+          37.05,
+          10.25
+        ],
+        [
+          36.35,
+          10.25
+        ]
+      ]
+    },
+    {
+      "name": "water_tower_leg",
+      "polygon": [
+        [
+          36.35,
+          13.75
+        ],
+        [
+          37.05,
+          13.75
+        ],
+        [
+          37.05,
+          14.45
+        ],
+        [
+          36.35,
+          14.45
+        ]
+      ]
+    },
+    {
+      "name": "water_tower_leg",
+      "polygon": [
+        [
+          40.55,
+          9.55
+        ],
+        [
+          41.25,
+          9.55
+        ],
+        [
+          41.25,
+          10.25
+        ],
+        [
+          40.55,
+          10.25
+        ]
+      ]
+    },
+    {
+      "name": "water_tower_leg",
+      "polygon": [
+        [
+          40.55,
+          13.75
+        ],
+        [
+          41.25,
+          13.75
+        ],
+        [
+          41.25,
+          14.45
+        ],
+        [
+          40.55,
+          14.45
+        ]
+      ]
+    },
+    {
+      "name": "water_tank",
+      "polygon": [
+        [
+          41.4,
+          9.4
+        ],
+        [
+          43.4,
+          9.4
+        ],
+        [
+          43.4,
+          11.4
+        ],
+        [
+          41.4,
+          11.4
+        ]
+      ]
+    },
+    {
+      "name": "water_tank",
+      "polygon": [
+        [
+          41.7,
+          11.9
+        ],
+        [
+          43.7,
+          11.9
+        ],
+        [
+          43.7,
+          13.9
+        ],
+        [
+          41.7,
+          13.9
+        ]
+      ]
+    },
+    {
+      "name": "power_unit",
+      "polygon": [
+        [
+          23.0,
+          21.4
+        ],
+        [
+          28.6,
+          21.4
+        ],
+        [
+          28.6,
+          26.4
+        ],
+        [
+          23.0,
+          26.4
+        ]
+      ]
+    },
+    {
+      "name": "transformer",
+      "polygon": [
+        [
+          19.8,
+          21.6
+        ],
+        [
+          21.2,
+          21.6
+        ],
+        [
+          21.2,
+          24.0
+        ],
+        [
+          19.8,
+          24.0
+        ]
+      ]
+    },
+    {
+      "name": "solar_row",
+      "polygon": [
+        [
+          20.4,
+          30.0
+        ],
+        [
+          22.6,
+          30.0
+        ],
+        [
+          22.6,
+          47.5
+        ],
+        [
+          20.4,
+          47.5
+        ]
+      ]
+    },
+    {
+      "name": "solar_row",
+      "polygon": [
+        [
+          25.4,
+          30.0
+        ],
+        [
+          27.6,
+          30.0
+        ],
+        [
+          27.6,
+          47.5
+        ],
+        [
+          25.4,
+          47.5
+        ]
+      ]
+    },
+    {
+      "name": "solar_row",
+      "polygon": [
+        [
+          30.4,
+          30.0
+        ],
+        [
+          32.6,
+          30.0
+        ],
+        [
+          32.6,
+          47.5
+        ],
+        [
+          30.4,
+          47.5
+        ]
+      ]
+    },
+    {
+      "name": "solar_row",
+      "polygon": [
+        [
+          35.4,
+          30.0
+        ],
+        [
+          37.6,
+          30.0
+        ],
+        [
+          37.6,
+          47.5
+        ],
+        [
+          35.4,
+          47.5
+        ]
+      ]
+    },
+    {
+      "name": "control_tower",
+      "polygon": [
+        [
+          47.0,
+          -2.75
+        ],
+        [
+          52.5,
+          -2.75
+        ],
+        [
+          52.5,
+          2.75
+        ],
+        [
+          47.0,
+          2.75
+        ]
+      ]
+    },
+    {
+      "name": "comms_mast",
+      "polygon": [
+        [
+          48.9,
+          4.0
+        ],
+        [
+          51.5,
+          4.0
+        ],
+        [
+          51.5,
+          6.6
+        ],
+        [
+          48.9,
+          6.6
+        ]
+      ]
+    },
+    {
+      "name": "survey_office",
+      "polygon": [
+        [
+          45.6,
+          -12.3
+        ],
+        [
+          54.6,
+          -12.3
+        ],
+        [
+          54.6,
+          -8.5
+        ],
+        [
+          45.6,
+          -8.5
+        ]
+      ]
+    },
+    {
+      "name": "weather_station",
+      "polygon": [
+        [
+          45.8,
+          -18.4
+        ],
+        [
+          53.2,
+          -18.4
+        ],
+        [
+          53.2,
+          -14.0
+        ],
+        [
+          45.8,
+          -14.0
+        ]
+      ]
+    }
+  ],
+  "enterable": {
+    "cantina": {
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        -16.0,
+        -7.5
+      ],
+      "floor_u": 0.06,
+      "ceiling_u": 3.1,
+      "doors": [
+        "street front (east), 4.0 m wide roller door, open",
+        "terrace (south), 1.6 m wide, open"
+      ]
+    },
+    "workshop": {
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        7.5,
+        18.5
+      ],
+      "floor_u": 0.06,
+      "eave_u": 3.3,
+      "crown_u": 5.3,
+      "doors": [
+        "street front (west), 5.0 m wide roller door, open: the bike fits"
+      ]
+    },
+    "greenhouse": {
+      "f": [
+        21.5,
+        33.5
+      ],
+      "r": [
+        8.5,
+        14.5
+      ],
+      "floor_u": 0.06,
+      "doors": [
+        "south end, 1.3 m wide, open"
+      ]
+    }
+  },
+  "integration": [
+    "No ground plane is included: the natural ground shows wherever `footprints` leaves it uncovered. Slabs (every footprint that is also in `slabs`) have their tops at u = +0.06 and chamfered edges that reach u = -0.02 at 0.43 m out; foundations go down to u = -0.6.",
+    "Every material slot on the mesh is listed in `materials` with the ship's values for the ship's slots (\"new\": false) and proposed values for the new ones.",
+    "glass is thin, closed panes, meant for the ship's two-sided translucent glass material (the cantina, workshop and greenhouse windows are see-through; the habitats', kiosk's and tower base's windows have a pane over a dark or lit backing, because those buildings are shut).",
+    "Glowing slots: screen, light_white, light_red, light_green (ship's values), sign_glow (the lettering), window_lit, light_warm (string lamps, gate lamps), light_amber and light_blue (pad edge lights, beacons). None of them carries Wear.",
+    "outpost_collision.glb is the simple collision: slabs with their chamfers, walls with their door openings, roofs, counters and furniture as boxes, fences and awnings as thin boxes, posts as thin boxes. Use it as complex-as-simple collision for the whole outpost; its walkable tops are the visible ones.",
+    "Small things have no collider on purpose: cones, sacks, hoses and cables on the ground, bottles, edge lights, bushes.",
+    "lights: one point light per entry is enough; the fixtures themselves glow through their slots. kind names say what each is.",
+    "npc_spots: point is on the floor or ground under the person. For pose \"sit\" the point is under the seat and the note gives the seat height; for \"lean\" the wall is behind the person.",
+    "walk_paths are closed loops on the slabs, checked clear of the collision model by 0.6 m.",
+    "The landed courier (nose south on pad_main) puts its ramp foot at pads[0].ramp_foot; from there walk_check follows the painted lane north to the street.",
+    "Habitat doors are reached by three steps (risers 0.15 m); those doors are shut. Everything else walkable is level with the slabs."
+  ],
+  "slabs": [
+    {
+      "name": "pad_main",
+      "f": [
+        -48.0,
+        -8.0
+      ],
+      "r": [
+        -20.0,
+        20.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "street",
+      "f": [
+        -8.0,
+        45.0
+      ],
+      "r": [
+        -5.0,
+        5.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "service_apron",
+      "f": [
+        -22.0,
+        -9.0
+      ],
+      "r": [
+        -27.0,
+        -20.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "taxi_link",
+      "f": [
+        -30.0,
+        -22.0
+      ],
+      "r": [
+        20.0,
+        26.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "pad_apron",
+      "f": [
+        -37.0,
+        -15.0
+      ],
+      "r": [
+        26.0,
+        48.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "cargo_yard",
+      "f": [
+        -8.0,
+        3.0
+      ],
+      "r": [
+        5.0,
+        30.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "west_plaza",
+      "f": [
+        -8.0,
+        3.0
+      ],
+      "r": [
+        -16.5,
+        -5.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "cantina_porch",
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        -7.5,
+        -5.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "workshop_porch",
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        5.0,
+        7.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "lane_west",
+      "f": [
+        15.0,
+        19.0
+      ],
+      "r": [
+        -30.0,
+        -5.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "lane_east",
+      "f": [
+        15.0,
+        19.0
+      ],
+      "r": [
+        5.0,
+        26.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "hab_walk",
+      "f": [
+        19.0,
+        43.0
+      ],
+      "r": [
+        -7.8,
+        -5.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "greenhouse_path",
+      "f": [
+        19.0,
+        21.5
+      ],
+      "r": [
+        10.3,
+        12.7
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "tower_plaza",
+      "f": [
+        45.0,
+        54.0
+      ],
+      "r": [
+        -7.0,
+        7.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "power_pad",
+      "f": [
+        19.0,
+        31.0
+      ],
+      "r": [
+        20.0,
+        28.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "fuel_bund",
+      "f": [
+        -44.0,
+        -27.0
+      ],
+      "r": [
+        -35.0,
+        -24.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "cantina_floor",
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        -16.0,
+        -7.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "workshop_floor",
+      "f": [
+        3.0,
+        15.0
+      ],
+      "r": [
+        7.5,
+        18.5
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "greenhouse_floor",
+      "f": [
+        21.5,
+        33.5
+      ],
+      "r": [
+        8.5,
+        14.5
+      ],
+      "top": 0.06
+    }
+  ],
+  "walk_check": {
+    "steepest_slope_deg": 6.89,
+    "largest_step_m": 0.0093,
+    "min_headroom_m": 2.324,
+    "min_width_m": 1.3,
+    "min_side_clearance_m": 0.499,
+    "by_zone": {
+      "pad": {
+        "steepest_slope_deg": 0.81,
+        "largest_step_m": 0.007,
+        "min_headroom_m": "open sky",
+        "min_width_m": 22.798,
+        "min_side_clearance_m": 10.798,
+        "width_at": [
+          -16.44,
+          -13.28
+        ],
+        "step_at": [
+          -17.26,
+          0.0
+        ]
+      },
+      "street": {
+        "steepest_slope_deg": 0.81,
+        "largest_step_m": 0.007,
+        "min_headroom_m": 2.667,
+        "min_width_m": 10.804,
+        "min_side_clearance_m": 3.9,
+        "width_at": [
+          2.4,
+          0.0
+        ],
+        "step_at": [
+          -9.15,
+          0.0
+        ],
+        "headroom_at": [
+          3.3,
+          0.0
+        ]
+      },
+      "cantina": {
+        "steepest_slope_deg": 0.92,
+        "largest_step_m": 0.004,
+        "min_headroom_m": 2.336,
+        "min_width_m": 1.6,
+        "min_side_clearance_m": 0.53,
+        "width_at": [
+          2.95,
+          -12.6
+        ],
+        "step_at": [
+          2.95,
+          -12.6
+        ],
+        "headroom_at": [
+          3.0,
+          -12.6
+        ]
+      },
+      "plaza": {
+        "steepest_slope_deg": 0.81,
+        "largest_step_m": 0.004,
+        "min_headroom_m": 2.642,
+        "min_width_m": 1.976,
+        "min_side_clearance_m": 0.768,
+        "headroom_at": [
+          -2.37,
+          -11.76
+        ],
+        "width_at": [
+          -3.4,
+          -11.6
+        ],
+        "step_at": [
+          -4.2,
+          -10.71
+        ]
+      },
+      "workshop": {
+        "steepest_slope_deg": 0.92,
+        "largest_step_m": 0.008,
+        "min_headroom_m": 2.736,
+        "min_width_m": 4.91,
+        "min_side_clearance_m": 1.795,
+        "width_at": [
+          9.0,
+          7.65
+        ],
+        "step_at": [
+          9.0,
+          7.8
+        ],
+        "headroom_at": [
+          9.0,
+          7.65
+        ]
+      },
+      "yard": {
+        "steepest_slope_deg": 0.46,
+        "largest_step_m": 0.004,
+        "min_headroom_m": "open sky",
+        "min_width_m": 5.298,
+        "min_side_clearance_m": 1.44,
+        "width_at": [
+          -0.9,
+          9.05
+        ],
+        "step_at": [
+          -0.9,
+          4.59
+        ]
+      },
+      "lane": {
+        "steepest_slope_deg": 0.92,
+        "largest_step_m": 0.008,
+        "min_headroom_m": 4.55,
+        "min_width_m": 4.53,
+        "min_side_clearance_m": 1.314,
+        "width_at": [
+          17.0,
+          -8.72
+        ],
+        "step_at": [
+          17.0,
+          -18.0
+        ],
+        "headroom_at": [
+          17.0,
+          -8.82
+        ]
+      },
+      "greenhouse": {
+        "steepest_slope_deg": 0.47,
+        "largest_step_m": 0.004,
+        "min_headroom_m": 2.324,
+        "min_width_m": 1.3,
+        "min_side_clearance_m": 0.65,
+        "width_at": [
+          21.62,
+          11.5
+        ],
+        "step_at": [
+          17.05,
+          11.5
+        ],
+        "headroom_at": [
+          21.57,
+          11.5
+        ]
+      },
+      "stall": {
+        "steepest_slope_deg": 6.89,
+        "largest_step_m": 0.0092,
+        "min_headroom_m": 6.283,
+        "min_width_m": 4.706,
+        "min_side_clearance_m": 0.686,
+        "width_at": [
+          26.3,
+          7.2
+        ],
+        "step_at": [
+          26.33,
+          5.31
+        ],
+        "headroom_at": [
+          26.32,
+          6.11
+        ]
+      },
+      "habs": {
+        "steepest_slope_deg": 0.46,
+        "largest_step_m": 0.004,
+        "min_headroom_m": "open sky",
+        "min_width_m": 18.356,
+        "min_side_clearance_m": 6.356,
+        "width_at": [
+          40.0,
+          -2.55
+        ],
+        "step_at": [
+          40.0,
+          -0.05
+        ]
+      },
+      "to_spots": {
+        "steepest_slope_deg": 6.84,
+        "largest_step_m": 0.0093,
+        "min_headroom_m": 2.596,
+        "min_width_m": 1.725,
+        "min_side_clearance_m": 0.499,
+        "width_at": [
+          -15.4,
+          -20.55
+        ],
+        "step_at": [
+          -15.4,
+          -18.8
+        ]
+      }
+    },
+    "doorways": {
+      "cantina_street_door": {
+        "clear_width_m": 3.91,
+        "clear_height_m": 2.39
+      },
+      "cantina_terrace_door": {
+        "clear_width_m": 1.6,
+        "clear_height_m": 2.34
+      },
+      "workshop_door": {
+        "clear_width_m": 4.91,
+        "clear_height_m": 2.74
+      },
+      "greenhouse_door": {
+        "clear_width_m": 1.3,
+        "clear_height_m": 2.32
+      }
+    },
+    "interiors": {
+      "cantina": {
+        "min_headroom_over_open_floor_m": 2.62,
+        "at": [
+          4.5,
+          -8.3
+        ],
+        "open_floor_share": 0.79
+      },
+      "workshop": {
+        "min_headroom_over_open_floor_m": 2.5,
+        "at": [
+          3.5,
+          8.6
+        ],
+        "open_floor_share": 0.89
+      },
+      "greenhouse": {
+        "min_headroom_over_open_floor_m": 3.22,
+        "at": [
+          22.75,
+          11.5
+        ],
+        "open_floor_share": 0.97
+      }
+    },
+    "spot_routes": [
+      {
+        "spot": "worker by the fuel bowser",
+        "role": "worker",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_west"
+        ],
+        "walk_m": 22.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.34,
+          "largest_step_m": 0.003,
+          "min_headroom_m": 99.0,
+          "min_width_m": 7.289,
+          "min_side_clearance_m": 1.124
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "dock_master",
+        "role": "dock_master",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "dock"
+        ],
+        "walk_m": 23.5,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 99.0,
+          "min_width_m": 2.12,
+          "min_side_clearance_m": 0.618
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "worker in the cargo yard",
+        "role": "worker",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "yard_west",
+          "yard_mid"
+        ],
+        "walk_m": 30.2,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 99.0,
+          "min_width_m": 3.802,
+          "min_side_clearance_m": 0.792
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "traveller on the terrace",
+        "role": "traveller",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "plaza_east"
+        ],
+        "walk_m": 25.7,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 2.883,
+          "min_width_m": 4.908,
+          "min_side_clearance_m": 0.571
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 2.88
+      },
+      {
+        "spot": "guard at the gate",
+        "role": "guard",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "lane_west",
+          "lane_gate"
+        ],
+        "walk_m": 65.1,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 99.0,
+          "min_width_m": 14.6,
+          "min_side_clearance_m": 2.6
+        },
+        "floor_under_spot_u": 0.056,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "traveller leaning",
+        "role": "traveller",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "cantina_porch"
+        ],
+        "walk_m": 37.2,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 2.911,
+          "min_width_m": 2.367,
+          "min_side_clearance_m": 1.172
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.2
+      },
+      {
+        "spot": "bartender",
+        "role": "bartender",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "cantina_porch",
+          "cantina_door",
+          "cantina_bar_end",
+          "cantina_behind_bar"
+        ],
+        "walk_m": 45.0,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 2.94,
+          "min_width_m": 1.749,
+          "min_side_clearance_m": 0.636
+        },
+        "floor_under_spot_u": 0.056,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.02
+      },
+      {
+        "spot": "trader in the cantina",
+        "role": "trader",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "plaza_east",
+          "bike_bays",
+          "terrace_gap",
+          "terrace",
+          "cantina_south_in",
+          "cantina_floor"
+        ],
+        "walk_m": 42.5,
+        "last_leg": {
+          "steepest_slope_deg": 0.47,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 2.66,
+          "min_width_m": 2.291,
+          "min_side_clearance_m": 0.499
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.02
+      },
+      {
+        "spot": "traveller at the bar",
+        "role": "traveller",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "plaza_east",
+          "bike_bays",
+          "terrace_gap",
+          "terrace",
+          "cantina_south_in",
+          "cantina_floor"
+        ],
+        "walk_m": 42.0,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 2.694,
+          "min_width_m": 3.628,
+          "min_side_clearance_m": 0.892
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.01
+      },
+      {
+        "spot": "mechanic at the bench",
+        "role": "mechanic",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "workshop_porch",
+          "workshop_door",
+          "workshop_north",
+          "workshop_east"
+        ],
+        "walk_m": 49.7,
+        "last_leg": {
+          "steepest_slope_deg": 0.46,
+          "largest_step_m": 0.004,
+          "min_headroom_m": 3.273,
+          "min_width_m": 3.601,
+          "min_side_clearance_m": 1.168
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 5.14
+      },
+      {
+        "spot": "mechanic at the lift",
+        "role": "mechanic",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "workshop_porch",
+          "workshop_door",
+          "workshop_north"
+        ],
+        "walk_m": 41.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 3.273,
+          "min_width_m": 16.734,
+          "min_side_clearance_m": 4.734
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 5.13
+      },
+      {
+        "spot": "worker on the bench",
+        "role": "worker",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "street_stall",
+          "street_habs",
+          "hab_walk"
+        ],
+        "walk_m": 66.5,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 99.0,
+          "min_width_m": 15.91,
+          "min_side_clearance_m": 3.91
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "farmer in the garden",
+        "role": "farmer",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "lane_west"
+        ],
+        "walk_m": 58.3,
+        "last_leg": {
+          "steepest_slope_deg": 6.84,
+          "largest_step_m": 0.0093,
+          "min_headroom_m": 6.259,
+          "min_width_m": 2.088,
+          "min_side_clearance_m": 0.94
+        },
+        "floor_under_spot_u": 0.0,
+        "floor_matches_point": true,
+        "clear_above_floor_m": "open sky"
+      },
+      {
+        "spot": "farmer in the greenhouse",
+        "role": "farmer",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "lane_east",
+          "greenhouse_path",
+          "greenhouse_door"
+        ],
+        "walk_m": 58.4,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 2.954,
+          "min_width_m": 1.776,
+          "min_side_clearance_m": 0.888
+        },
+        "floor_under_spot_u": 0.056,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 3.22
+      },
+      {
+        "spot": "trader at the stall",
+        "role": "trader",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "street_stall",
+          "stall_north"
+        ],
+        "walk_m": 55.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 2.596,
+          "min_width_m": 1.725,
+          "min_side_clearance_m": 0.606
+        },
+        "floor_under_spot_u": 0.0,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 2.6
+      },
+      {
+        "spot": "guard at the tower",
+        "role": "guard",
+        "from_ramp_foot_via": [
+          "ramp_foot",
+          "pad_north",
+          "street_mouth",
+          "street_shops",
+          "crossroads",
+          "street_stall",
+          "street_habs",
+          "tower_plaza"
+        ],
+        "walk_m": 66.9,
+        "last_leg": {
+          "steepest_slope_deg": 0.0,
+          "largest_step_m": 0.0,
+          "min_headroom_m": 99.0,
+          "min_width_m": 11.687,
+          "min_side_clearance_m": 0.806
+        },
+        "floor_under_spot_u": 0.06,
+        "floor_matches_point": true,
+        "clear_above_floor_m": 6.14
+      }
+    ],
+    "method": "rays cast against the visible mesh every 5 cm along each leg of the route graph: down for the floor (natural ground counts as u = 0), up for headroom, sideways at 0.3, 1.0 and 1.6 m for the clear width; slope is over half-metre stretches"
+  },
+  "walk_paths_check": [
+    {
+      "name": "main_street",
+      "clearance_m": 0.74,
+      "tightest_at": [
+        45.6,
+        -2.7
+      ],
+      "largest_step_m": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "cantina_round",
+      "clearance_m": 0.7,
+      "tightest_at": [
+        7.1,
+        -12.6
+      ],
+      "largest_step_m": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "hab_walk",
+      "clearance_m": 0.65,
+      "tightest_at": [
+        20.6,
+        -5.5
+      ],
+      "largest_step_m": 0.0,
+      "clear_by_0.6_m": true
+    }
+  ],
+  "collision_check": {
+    "points_sampled": 8391,
+    "open_floor_points_compared": 7860,
+    "largest_difference_m": 0.0045,
+    "largest_difference_at": [
+      11.06,
+      -4.5
+    ],
+    "points_over_5_mm": 0,
+    "open_floor_with_no_collision_under_it": 0,
+    "open_floor_under_a_prop_collider": 7,
+    "largest_difference_on_chamfers_m": 0.004,
+    "chamfer_difference_at": [
+      9.0,
+      -7.7,
+      0.064,
+      0.06
+    ],
+    "method": "random points over every slab and floor; where the visible mesh shows open floor (within 12 mm of the slab top) a ray is cast down onto the collision mesh from the same point and the two heights compared"
+  }
+}

@@ -1,0 +1,2946 @@
+{
+  "name": "kiln",
+  "triangles": 92298,
+  "collision_triangles": 2072,
+  "files": {
+    "mesh": "kiln.glb",
+    "collision": "kiln_collision.glb"
+  },
+  "comment": "Kiln space, metres: f forward (north), r right (east), u up; Cinder's levelled ground is the plane u = 0. The origin is on the ground on the forecourt's centre line, 0.9 m south of the airlock's outer door. Exported exactly as the ship, the outpost, Meridian and Tycho Deep are (Blender (-r, -f, u), glb, Y up), so the same importer turns it the same way.",
+  "bounds": {
+    "f": [
+      -98.96,
+      99.9
+    ],
+    "r": [
+      -101.76,
+      102.39
+    ],
+    "u": [
+      -1.04,
+      30.75
+    ]
+  },
+  "farthest_point_from_origin_m": 103.1,
+  "site_radius_m": 110.0,
+  "slab_top_u": 0.06,
+  "floor_heights_u": {
+    "the hall's floor, the airlock's, the pads, walks, street, roads and aprons": 0.06
+  },
+  "materials": {
+    "hull_accent": {
+      "base_color": [
+        0.72,
+        0.22,
+        0.015
+      ],
+      "metallic": 0.1,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "armor_dark": {
+      "base_color": [
+        0.035,
+        0.04,
+        0.045
+      ],
+      "metallic": 0.55,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "metal_bare": {
+      "base_color": [
+        0.56,
+        0.57,
+        0.59
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "metal_dark": {
+      "base_color": [
+        0.07,
+        0.075,
+        0.08
+      ],
+      "metallic": 1.0,
+      "roughness": 0.38,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "glass": {
+      "base_color": [
+        0.02,
+        0.05,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false,
+      "note": "thin, closed, two-sided translucent glass, as on the ship: the window on to the works, the bunk room's partition, the lumenite case"
+    },
+    "interior_panel": {
+      "base_color": [
+        0.26,
+        0.27,
+        0.28
+      ],
+      "metallic": 0.0,
+      "roughness": 0.58,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "interior_dark": {
+      "base_color": [
+        0.05,
+        0.052,
+        0.058
+      ],
+      "metallic": 0.2,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "floor_grate": {
+      "base_color": [
+        0.035,
+        0.036,
+        0.04
+      ],
+      "metallic": 0.7,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "seat_fabric": {
+      "base_color": [
+        0.028,
+        0.032,
+        0.045
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "hazard": {
+      "base_color": [
+        0.8,
+        0.56,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "decal_dark": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "rubber": {
+      "base_color": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "screen": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": [
+        150.0,
+        2200.0,
+        2600.0
+      ],
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "light_white": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        30000.0,
+        27000.0,
+        22000.0
+      ],
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "light_red": {
+      "base_color": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        900.0,
+        300.0
+      ],
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "light_green": {
+      "base_color": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        500.0,
+        60000.0,
+        2500.0
+      ],
+      "paint": 0.0,
+      "new": false,
+      "new_for_kiln": false
+    },
+    "tarmac_paint": {
+      "base_color": [
+        0.68,
+        0.67,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "wood_dark": {
+      "base_color": [
+        0.13,
+        0.07,
+        0.035
+      ],
+      "metallic": 0.0,
+      "roughness": 0.72,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "canvas_awning": {
+      "base_color": [
+        0.5,
+        0.16,
+        0.05
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "canvas_light": {
+      "base_color": [
+        0.58,
+        0.52,
+        0.38
+      ],
+      "metallic": 0.0,
+      "roughness": 0.92,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "rust": {
+      "base_color": [
+        0.22,
+        0.085,
+        0.035
+      ],
+      "metallic": 0.3,
+      "roughness": 0.8,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "cargo_rust": {
+      "base_color": [
+        0.3,
+        0.075,
+        0.03
+      ],
+      "metallic": 0.1,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "solar_cell": {
+      "base_color": [
+        0.008,
+        0.016,
+        0.07
+      ],
+      "metallic": 0.6,
+      "roughness": 0.22,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "plant_dark": {
+      "base_color": [
+        0.02,
+        0.09,
+        0.025
+      ],
+      "metallic": 0.0,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "produce": {
+      "base_color": [
+        0.55,
+        0.07,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "sign_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        5200.0,
+        2600.0,
+        350.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "light_warm": {
+      "base_color": [
+        0.8,
+        0.6,
+        0.3
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        16000.0,
+        10500.0,
+        3600.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "light_amber": {
+      "base_color": [
+        0.4,
+        0.2,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        48000.0,
+        19000.0,
+        600.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "glass_tower": {
+      "base_color": [
+        0.015,
+        0.035,
+        0.05
+      ],
+      "metallic": 0.85,
+      "roughness": 0.12,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "glass_tower_pale": {
+      "base_color": [
+        0.07,
+        0.15,
+        0.18
+      ],
+      "metallic": 0.8,
+      "roughness": 0.14,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "brass": {
+      "base_color": [
+        0.72,
+        0.52,
+        0.22
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "fabric_teal": {
+      "base_color": [
+        0.04,
+        0.22,
+        0.24
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false
+    },
+    "regolith_dark": {
+      "base_color": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "sintered": {
+      "base_color": [
+        0.07,
+        0.07,
+        0.075
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "hab_white": {
+      "base_color": [
+        0.66,
+        0.66,
+        0.62
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 0.3,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "hab_grey": {
+      "base_color": [
+        0.36,
+        0.38,
+        0.4
+      ],
+      "metallic": 0.05,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 0.3,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "concord_blue": {
+      "base_color": [
+        0.1,
+        0.33,
+        0.9
+      ],
+      "metallic": 0.05,
+      "roughness": 0.45,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "deck_pale": {
+      "base_color": [
+        0.3,
+        0.31,
+        0.32
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "foil_gold": {
+      "base_color": [
+        0.8,
+        0.55,
+        0.18
+      ],
+      "metallic": 1.0,
+      "roughness": 0.36,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": false,
+      "first_used_at": "tycho"
+    },
+    "regolith_cinder": {
+      "base_color": [
+        0.21,
+        0.1,
+        0.055
+      ],
+      "metallic": 0.0,
+      "roughness": 0.96,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "regolith_lava": {
+      "base_color": [
+        0.03,
+        0.027,
+        0.026
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "ceramic_white": {
+      "base_color": [
+        0.74,
+        0.72,
+        0.66
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "glow_nits": null,
+      "paint": 0.2,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "ceramic_scorched": {
+      "base_color": [
+        0.14,
+        0.08,
+        0.05
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.2,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "shade_mirror": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.88
+      ],
+      "metallic": 1.0,
+      "roughness": 0.08,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "lumenite_ore": {
+      "base_color": [
+        0.02,
+        0.1,
+        0.095
+      ],
+      "metallic": 0.1,
+      "roughness": 0.35,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "radiator_glow": {
+      "base_color": [
+        0.2,
+        0.02,
+        0.01
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6,
+      "glow_nits": [
+        1500.0,
+        130.0,
+        25.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "lumenite_glow": {
+      "base_color": [
+        0.0,
+        0.3,
+        0.26
+      ],
+      "metallic": 0.0,
+      "roughness": 0.25,
+      "glow_nits": [
+        500.0,
+        7500.0,
+        6200.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    },
+    "molten_glow": {
+      "base_color": [
+        0.5,
+        0.15,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        42000.0,
+        11000.0,
+        900.0
+      ],
+      "paint": 0.0,
+      "new": true,
+      "new_for_kiln": true
+    }
+  },
+  "new_slots": [
+    {
+      "name": "regolith_cinder",
+      "base_color": [
+        0.21,
+        0.1,
+        0.055
+      ],
+      "metallic": 0.0,
+      "roughness": 0.96,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "Cinder's rust-brown dust: the berms banked against the hall and the modules, drifts, the lighter spoil. It should match the world's own ground where the two meet"
+    },
+    {
+      "name": "regolith_lava",
+      "base_color": [
+        0.03,
+        0.027,
+        0.026
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "black lava rock: boulders, the dark spoil heaps from the shaft, the ore on the conveyor, joints in the paving"
+    },
+    {
+      "name": "ceramic_white",
+      "base_color": [
+        0.74,
+        0.72,
+        0.66
+      ],
+      "metallic": 0.0,
+      "roughness": 0.34,
+      "glow_nits": null,
+      "paint": 0.2,
+      "used_for": "white ceramic heat tile: the cladding of everything that stands in the sun (hall block, modules, smelter, store, winch house)"
+    },
+    {
+      "name": "ceramic_scorched",
+      "base_color": [
+        0.14,
+        0.08,
+        0.05
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.2,
+      "used_for": "the same tile burnt brown: copings, corners and rims (the heat-scorched edges), odd tiles in a wall, the smelter's mouth, the shades' rims"
+    },
+    {
+      "name": "shade_mirror",
+      "base_color": [
+        0.9,
+        0.9,
+        0.88
+      ],
+      "metallic": 1.0,
+      "roughness": 0.08,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the polished upper face of the sun-shades and the covered ways' roofs: a mirror (metallic 1, roughness 0.08)"
+    },
+    {
+      "name": "lumenite_ore",
+      "base_color": [
+        0.02,
+        0.1,
+        0.095
+      ],
+      "metallic": 0.1,
+      "roughness": 0.35,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "raw lumenite in the rock: dark teal, glassy, not glowing (lumps in the hopper and on the conveyor, samples on the assay counter)"
+    },
+    {
+      "name": "radiator_glow",
+      "base_color": [
+        0.2,
+        0.02,
+        0.01
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6,
+      "glow_nits": [
+        1500.0,
+        130.0,
+        25.0
+      ],
+      "paint": 0.0,
+      "used_for": "the radiator panels' faces: a dull red glow (about 1500 nits)"
+    },
+    {
+      "name": "lumenite_glow",
+      "base_color": [
+        0.0,
+        0.3,
+        0.26
+      ],
+      "metallic": 0.0,
+      "roughness": 0.25,
+      "glow_nits": [
+        500.0,
+        7500.0,
+        6200.0
+      ],
+      "paint": 0.0,
+      "used_for": "cut lumenite crystal, which glows teal: the store behind its grille, the assay counter's display case"
+    },
+    {
+      "name": "molten_glow",
+      "base_color": [
+        0.5,
+        0.15,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        42000.0,
+        11000.0,
+        900.0
+      ],
+      "paint": 0.0,
+      "used_for": "melt: the smelter's crucible mouth, the pour channel, hot ingots"
+    }
+  ],
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices, underside grime, and dust: outside, everything within 2.6 m of the ground carries extra green, most at the ground and on faces that look up, half as much on the pads and roads (dust_mean_added is its mean over all vertices); nothing on glass, on lamps or on the banked dust itself does. Indoors the bake's wear is scaled down (green by 0.45, red by 0.75)",
+    "red_mean": 0.098,
+    "green_mean": 0.141,
+    "red_over_half": 0.036,
+    "green_over_half": 0.084,
+    "dust_mean_added": 0.0321
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "pads": [
+    {
+      "name": "pad_1",
+      "centre": [
+        -52.0,
+        -30.0,
+        0.06
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 44.0,
+      "clear_height_m": 200.0,
+      "ramp_foot": [
+        -43.7,
+        -30.0,
+        0.06
+      ],
+      "walk": {
+        "from": [
+          -30.0,
+          -30.0,
+          0.06
+        ],
+        "to": [
+          -11.0,
+          -30.0,
+          0.06
+        ],
+        "half_width_m": 2.5,
+        "covered_from_f": -22.4,
+        "covered_to_f": -11.4,
+        "note": "the paved walk to the hall starts at the middle of the pad's north edge, 13.7 m north of the ramp foot along a lane painted on the pad; nothing stands on the pad, and the covered way's roof begins 7.6 m north of its edge"
+      },
+      "note": "a 44 m square of fused basalt at u = 0.06 with nothing on it and open sky over it; nothing taller than 1 m within 5 m of it (blast walls 6 m north, flood masts 6.5 m off the corners). Landed nose south, the courier's ramp comes down 8.3 m north of the centre; this is the large pad",
+      "checked_clear": true
+    },
+    {
+      "name": "pad_2",
+      "centre": [
+        -45.0,
+        34.0,
+        0.06
+      ],
+      "nose": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 30.0,
+      "clear_height_m": 200.0,
+      "ramp_foot": [
+        -36.7,
+        34.0,
+        0.06
+      ],
+      "walk": {
+        "from": [
+          -30.0,
+          34.0,
+          0.06
+        ],
+        "to": [
+          -11.0,
+          34.0,
+          0.06
+        ],
+        "half_width_m": 2.5,
+        "covered_from_f": -22.4,
+        "covered_to_f": -11.4,
+        "note": "the paved walk to the hall starts at the middle of the pad's north edge, 6.7 m north of the ramp foot along a lane painted on the pad; nothing stands on the pad, and the covered way's roof begins 7.6 m north of its edge"
+      },
+      "note": "a 30 m square of fused basalt at u = 0.06 with nothing on it and open sky over it; nothing taller than 1 m within 5 m of it (blast walls 6 m north, flood masts 6.5 m off the corners). Landed nose south, the courier's ramp comes down 8.3 m north of the centre",
+      "checked_clear": true
+    }
+  ],
+  "approach": {
+    "point": [
+      -800.0,
+      0.0,
+      200.0
+    ],
+    "facing": [
+      0.9693,
+      0.0,
+      -0.2459
+    ],
+    "note": "from the south over the open ground: the two pads are nearest (the large one on the left), the big mirrored sun-shade stands behind them over the hall with its two masts, the derrick rises behind that; the pads' numbers read the right way up"
+  },
+  "lights": [
+    {
+      "kind": "hall",
+      "point": [
+        8.6,
+        -3.6,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.74
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hall",
+      "point": [
+        8.6,
+        3.6,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.74
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hall",
+      "point": [
+        14.4,
+        -3.2,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.74
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hall",
+      "point": [
+        14.4,
+        3.2,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.74
+      ],
+      "lumens_suggested": 20000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "hall_window",
+      "point": [
+        16.6,
+        0.0,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "lumens_suggested": 10000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "bunk_room",
+      "point": [
+        11.1,
+        10.7,
+        2.6
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.45
+      ],
+      "lumens_suggested": 9000,
+      "radius_m": 7.0
+    },
+    {
+      "kind": "airlock",
+      "point": [
+        3.45,
+        0.0,
+        2.3
+      ],
+      "colour": [
+        1.0,
+        0.7,
+        0.25
+      ],
+      "lumens_suggested": 14000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "forecourt",
+      "point": [
+        -0.7,
+        0.0,
+        2.9
+      ],
+      "colour": [
+        1.0,
+        0.86,
+        0.6
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "radiators",
+      "point": [
+        10.5,
+        -21.5,
+        3.72
+      ],
+      "colour": [
+        1.0,
+        0.22,
+        0.1
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "bar",
+      "point": [
+        12.6,
+        -4.6,
+        2.4
+      ],
+      "colour": [
+        1.0,
+        0.76,
+        0.45
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "assay",
+      "point": [
+        15.6,
+        6.2,
+        2.4
+      ],
+      "colour": [
+        0.62,
+        1.0,
+        0.92
+      ],
+      "lumens_suggested": 11000,
+      "radius_m": 8.0
+    },
+    {
+      "kind": "covered_way_1",
+      "point": [
+        -16.9,
+        -30.0,
+        2.8
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "covered_way_2",
+      "point": [
+        -16.9,
+        34.0,
+        2.8
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 22000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "pad_1_flood",
+      "point": [
+        -24.066,
+        -57.934,
+        14.5
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 100000,
+      "radius_m": 50.0
+    },
+    {
+      "kind": "pad_1_flood",
+      "point": [
+        -79.934,
+        -2.066,
+        14.5
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 100000,
+      "radius_m": 50.0
+    },
+    {
+      "kind": "pad_2_flood",
+      "point": [
+        -24.066,
+        54.934,
+        11.5
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 80000,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "street",
+      "point": [
+        -5.5,
+        -17.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.35
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "street",
+      "point": [
+        -5.5,
+        16.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.35
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "derrick_beacon",
+      "point": [
+        50.0,
+        0.5,
+        30.9
+      ],
+      "colour": [
+        1.0,
+        0.12,
+        0.08
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "derrick_work",
+      "point": [
+        48.5,
+        0.0,
+        3.1
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 26.0
+    },
+    {
+      "kind": "smelter_mouth",
+      "point": [
+        39.0,
+        25.0,
+        1.5
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.15
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "smelter_radiators",
+      "point": [
+        39.0,
+        40.3,
+        3.6
+      ],
+      "colour": [
+        1.0,
+        0.22,
+        0.1
+      ],
+      "lumens_suggested": 12000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "lumenite_store",
+      "point": [
+        34.9,
+        -17.5,
+        1.7
+      ],
+      "colour": [
+        0.3,
+        1.0,
+        0.88
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "tanks",
+      "point": [
+        36.3,
+        -26.9,
+        4.6
+      ],
+      "colour": [
+        1.0,
+        0.95,
+        0.85
+      ],
+      "lumens_suggested": 26000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "works_flood",
+      "point": [
+        34.134,
+        -6.882,
+        9.5
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "works_flood",
+      "point": [
+        45.626,
+        17.4,
+        9.5
+      ],
+      "colour": [
+        1.0,
+        0.97,
+        0.9
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 40.0
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "guard",
+      "point": [
+        -0.2,
+        3.3,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a Guild guard on the forecourt beside the airlock's outer door"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        15.15,
+        -6.5,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Crucible's bar, bottles at their back, by the open north end of the counter"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        11.8,
+        -4.2,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bar stool (seat top 0.74 above the floor), facing the bar"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        7.05,
+        -3.6,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the Guild's mechanic behind the repair bench, at its open end by the door"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        7.05,
+        3.6,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the dock master behind the dock desk, the pad board at their back, at the desk's open end by the door"
+    },
+    {
+      "role": "trader",
+      "point": [
+        14.6,
+        5.6,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the Guild's assayer and storekeeper behind the assay counter, at its open south end by the lumenite case"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        15.7,
+        3.5,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "a prospector leaning on the assay counter, waiting for a price"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        11.0,
+        0.97,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the mess table's east bench (seat top 0.47 above the floor), facing the table"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        12.9,
+        -0.97,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on the mess table's west bench (seat top 0.47 above the floor), facing the table"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        17.15,
+        -1.6,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the ledge under the window, looking out at the derrick"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -13.0,
+        12.3,
+        0.06
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a loader on the field apron, checking the cargo pods"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -13.0,
+        -32.0,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a Guild guard under pad 1's covered way, watching who comes off the field"
+    },
+    {
+      "role": "worker",
+      "point": [
+        45.0,
+        -1.6,
+        0.06
+      ],
+      "facing": [
+        0.97,
+        0.243,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a driller on the drill floor, watching the string turn in the shaft"
+    },
+    {
+      "role": "worker",
+      "point": [
+        50.0,
+        24.8,
+        0.06
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the hopper's keeper at its console, under the conveyor's head"
+    },
+    {
+      "role": "worker",
+      "point": [
+        39.5,
+        19.7,
+        0.06
+      ],
+      "facing": [
+        -0.1,
+        0.995,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a smelter hand on the apron, watching the pour from a safe distance"
+    },
+    {
+      "role": "guard",
+      "point": [
+        32.9,
+        -11.3,
+        0.06
+      ],
+      "facing": [
+        -0.981,
+        0.196,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a Guild guard on the lumenite store's apron, by its door"
+    },
+    {
+      "role": "worker",
+      "point": [
+        35.75,
+        -35.0,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "a tank hand leaning on the rail in front of the manifold, reading the gauges"
+    },
+    {
+      "role": "worker",
+      "point": [
+        33.2,
+        10.6,
+        0.06
+      ],
+      "facing": [
+        0.944,
+        0.33,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a rover driver in the rover park, looking his machine over"
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "field_round",
+      "note": "from the airlock's outer door across the forecourt, west along the street and down pad 1's walk to the pad's edge and back, east along the street and down pad 2's walk to its edge and back (it turns 1.4 m short of each pad and never steps on one)",
+      "closed": true,
+      "points": [
+        [
+          -0.4,
+          -1.0,
+          0.06
+        ],
+        [
+          -6.6,
+          -1.0,
+          0.06
+        ],
+        [
+          -6.6,
+          -31.1,
+          0.06
+        ],
+        [
+          -28.6,
+          -31.1,
+          0.06
+        ],
+        [
+          -28.6,
+          -28.9,
+          0.06
+        ],
+        [
+          -9.4,
+          -28.9,
+          0.06
+        ],
+        [
+          -9.4,
+          32.9,
+          0.06
+        ],
+        [
+          -28.6,
+          32.9,
+          0.06
+        ],
+        [
+          -28.6,
+          35.1,
+          0.06
+        ],
+        [
+          -6.6,
+          35.1,
+          0.06
+        ],
+        [
+          -6.6,
+          1.0,
+          0.06
+        ],
+        [
+          -0.4,
+          1.0,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "hall_round",
+      "note": "round the hall: in at the door, past the dock desk, the bunks' partition and the assay counter to the window, back past the bar and the repair bench",
+      "closed": true,
+      "points": [
+        [
+          7.6,
+          0.0,
+          0.06
+        ],
+        [
+          9.5,
+          2.7,
+          0.06
+        ],
+        [
+          12.5,
+          2.75,
+          0.06
+        ],
+        [
+          15.7,
+          2.7,
+          0.06
+        ],
+        [
+          16.7,
+          0.0,
+          0.06
+        ],
+        [
+          16.6,
+          -3.6,
+          0.06
+        ],
+        [
+          12.5,
+          -2.75,
+          0.06
+        ],
+        [
+          9.5,
+          -2.7,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "works_round",
+      "note": "up the west road from the street to the works road, east along it past the rover park to the smelter, back along its north side with a turn up to the drill floor under the derrick, past the lumenite store and down the west road again",
+      "closed": true,
+      "points": [
+        [
+          -2.0,
+          -28.9,
+          0.06
+        ],
+        [
+          27.6,
+          -28.9,
+          0.06
+        ],
+        [
+          27.6,
+          31.0,
+          0.06
+        ],
+        [
+          30.4,
+          31.0,
+          0.06
+        ],
+        [
+          30.4,
+          1.2,
+          0.06
+        ],
+        [
+          43.6,
+          1.2,
+          0.06
+        ],
+        [
+          43.6,
+          -1.2,
+          0.06
+        ],
+        [
+          30.4,
+          -1.2,
+          0.06
+        ],
+        [
+          30.4,
+          -31.1,
+          0.06
+        ],
+        [
+          -2.0,
+          -31.1,
+          0.06
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "arrivals": {
+      "point": [
+        6.9,
+        0.0,
+        0.06
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "just inside the hall's door (the inner door of the airlock, the way in from the field), looking across the hall to the window on to the works"
+    },
+    "surface": {
+      "point": [
+        29.0,
+        -6.0,
+        0.06
+      ],
+      "facing": [
+        0.9615,
+        0.2747,
+        0.0
+      ],
+      "note": "outside on the works road, north of the hall, looking at the derrick over the shaft head"
+    }
+  },
+  "enterable": {
+    "hall": {
+      "f": [
+        6.0,
+        18.0
+      ],
+      "r": [
+        -8.0,
+        8.0
+      ],
+      "floor_u": 0.06,
+      "ceiling_u": 3.4,
+      "doors": [
+        "south, in the middle (r -1.25..1.25): the airlock's inner opening, 2.5 m wide and 2.5 m high, no leaf, no step"
+      ],
+      "services": {
+        "trader": "the assay and store counter in the north-east corner (the Guild buys ore and sells stores)",
+        "bartender": "the Crucible, the canteen bar along the west wall",
+        "dock_master": "the dock desk east of the door",
+        "mechanic": "the repair bench west of the door"
+      }
+    },
+    "airlock": {
+      "f": [
+        0.9,
+        6.0
+      ],
+      "r": [
+        -1.7,
+        1.7
+      ],
+      "floor_u": 0.06,
+      "ceiling_u": 2.8,
+      "doors": "both open: 2.5 m wide, 2.5 m high; the outer one is at f 0.9..1.4, the inner one at f 5.5..6.0",
+      "leads_to": "the forecourt and the street, and from them the field and (by the west road) the works"
+    }
+  },
+  "layout": {
+    "landing_field": "south of the hall, ships coming in from the south: pad_1 (44 m) to the west, centre f -52, r -30; pad_2 (30 m) to the east, centre f -45, r 34; both of fused basalt at u = 0.06 with their north edges on f = -30. Nothing stands on a pad. Blast walls 2.4 m high stand 6 m north of the pads (f = -24, broken where each walk passes) and between them (r = 5.5); flood masts stand 6.5 m outside the pads' corners. Nothing taller than 1 m is nearer than 5 m to a pad's square",
+    "walks": "a paved walk 5 m wide leaves the middle of each pad's north edge (pad 1: r -32.5..-27.5; pad 2: r 31.5..36.5) and runs north through the blast wall to the street (f -11..-5, r -32.5..36.5); from f -22.4 to -11.4 it is roofed by a mirrored covered way on posts (underside 3.0 m and more), which ends 7.6 m short of the pad. The forecourt (f -5..0.9, r -5..5) runs from the street's middle to the airlock; the field apron (f -19..-11, r 7..21) holds cargo pods and a rover",
+    "hall": "the hall block is f 5.5..18.5, r -13..13 outside, flat-roofed (roof top u 3.9), half buried in banked dust on its west, north and east sides. The one room people use is f 6..18, r -8..8 (12 m by 16 m, ceiling 3.4 m): the Crucible canteen bar along the west wall (bartender), the repair bench west of the door (mechanic), the dock desk east of the door (dock master), the assay and store counter in the north-east corner with a case of cut lumenite (trader), a mess table with two benches in the middle, a window 6.8 m wide in the north wall on to the works with a ledge to lean on, and a glazed partition in the east wall (f 9..13.2) on to the bunk room. The galley (west) and the bunk room (east) are not enterable",
+    "airlock": "in the middle of the south wall: a chamber f 1.4..5.5, r -1.7..1.7 with pressure suits racked on both walls; its outer door opening is at f 0.9..1.4 and its inner one at f 5.5..6.0, both 2.5 m wide and 2.5 m high, with no leaves and no step (thresholds 4 mm)",
+    "sun_shades": "the signature: a mirrored canopy 30 m by 23 m tilted 14 degrees (low edge u 7.0 over the airlock, high edge u 12.6 behind the hall) hung by stays from two trussed masts 17 m high that stand either side of the forecourt at f -0.15, r -9 and r 9, and propped at the back; a second, 15 m by 17 m, on one mast at f 0.9, r 23.3 over the two buried modules east of the hall (LIFE SUPPORT at r 19.5, POWER at r 27.5); a third on one mast over the tanks. Their undersides are gold foil",
+    "radiators": "a rank of five panels standing edge-on to the south at f 6..15, r -24.5..-18.5 (6.2 m high, glowing dull red), between the hall and the west road; a second rank of four east of the smelter at f 35..43, r 37.6..43",
+    "works": "north of the hall, along the works road (f 26..32, r -40..42), which the west road (r -32.5..-27.5, f -5..26) joins to the street: the drill derrick (27 m, a red beacon on top) over the shaft head at f 50, r 0 on the drill floor (f 43..57, r -8..8), its winch house to the west; the conveyor climbing east from the shaft to the ore hopper at f 50, r 30; the smelter at f 35..43, r 26..35 with its crucible mouth open to the west on to the smelter apron; the lumenite store at f 34..41, r -22..-13, its grille facing the road; the tanks at f 36.5..46, r -40..-26.5; the rover park at f 32..39.5, r 8..18; spoil heaps north of the derrick; survey marks and claim stakes round the claim at about 101 m"
+  },
+  "floors": [
+    {
+      "name": "hall",
+      "kind": "rect",
+      "f": [
+        6.0,
+        18.0
+      ],
+      "r": [
+        -8.0,
+        8.0
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "airlock",
+      "kind": "rect",
+      "f": [
+        0.9,
+        6.0
+      ],
+      "r": [
+        -1.7,
+        1.7
+      ],
+      "top": 0.06
+    },
+    {
+      "name": "pad_1",
+      "kind": "rect",
+      "f": [
+        -74.0,
+        -30.0
+      ],
+      "r": [
+        -52.0,
+        -8.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "pad_2",
+      "kind": "rect",
+      "f": [
+        -60.0,
+        -30.0
+      ],
+      "r": [
+        19.0,
+        49.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "street",
+      "kind": "rect",
+      "f": [
+        -11.0,
+        -5.0
+      ],
+      "r": [
+        -32.5,
+        36.5
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "pad_1_walk",
+      "kind": "rect",
+      "f": [
+        -30.0,
+        -11.0
+      ],
+      "r": [
+        -32.5,
+        -27.5
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "pad_2_walk",
+      "kind": "rect",
+      "f": [
+        -30.0,
+        -11.0
+      ],
+      "r": [
+        31.5,
+        36.5
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "forecourt",
+      "kind": "rect",
+      "f": [
+        -5.0,
+        0.9
+      ],
+      "r": [
+        -5.0,
+        5.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "west_road",
+      "kind": "rect",
+      "f": [
+        -5.0,
+        26.0
+      ],
+      "r": [
+        -32.5,
+        -27.5
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "field_apron",
+      "kind": "rect",
+      "f": [
+        -19.0,
+        -11.0
+      ],
+      "r": [
+        7.0,
+        21.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "works_road",
+      "kind": "rect",
+      "f": [
+        26.0,
+        32.0
+      ],
+      "r": [
+        -40.0,
+        42.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "derrick_link",
+      "kind": "rect",
+      "f": [
+        32.0,
+        43.0
+      ],
+      "r": [
+        -3.0,
+        3.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "drill_floor",
+      "kind": "rect",
+      "f": [
+        43.0,
+        57.0
+      ],
+      "r": [
+        -8.0,
+        8.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "rover_park",
+      "kind": "rect",
+      "f": [
+        32.0,
+        39.5
+      ],
+      "r": [
+        8.0,
+        18.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "smelter_apron",
+      "kind": "rect",
+      "f": [
+        32.0,
+        44.0
+      ],
+      "r": [
+        18.0,
+        26.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "hopper_apron",
+      "kind": "rect",
+      "f": [
+        44.0,
+        54.0
+      ],
+      "r": [
+        21.6,
+        26.5
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "store_apron",
+      "kind": "rect",
+      "f": [
+        32.0,
+        34.0
+      ],
+      "r": [
+        -22.5,
+        -10.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    },
+    {
+      "name": "tank_apron",
+      "kind": "rect",
+      "f": [
+        32.0,
+        36.5
+      ],
+      "r": [
+        -40.0,
+        -26.0
+      ],
+      "top": 0.06,
+      "outdoors": true
+    }
+  ],
+  "integration": [
+    "No ground plane is included: the game should level a disc of site_radius_m (110 m) round the origin at u = 0 and draw Cinder's ground itself. Paving (pads, walks, street, roads, aprons) and the hall's floor have their tops at u = +0.06; paving edges are chamfered down to u = -0.02 over 0.43 m; banks, footings and foundations go down to u = -0.3, the pads' slabs to -0.6 and the skirts of the heaps a fifth of their height (the biggest spoil heap to -1.04), so nothing shows a gap at the ground. The farthest thing from the origin is at farthest_point_from_origin_m.",
+    "pads follow Tycho Deep's convention (centre, nose, ramp_foot = centre - 8.3 * nose, size_m a single number, clear_height_m). There is no boarding_tube: nothing stands on either pad. Each pad has `walk` instead: the paved way from the middle of its north edge to the street.",
+    "This is an airless world and the hall is the only pressurised room; the airlock's two door openings are modelled open (no leaves) so the player walks straight in from the forecourt. Everyone outdoors (guards, workers, the strollers of field_round and works_round) is out on the surface, so they want suited figures if the game has them.",
+    "Every material slot on the mesh is listed in `materials`; the nine that are new here are listed again in `new_slots` with what each is for. regolith_cinder should be matched to Cinder's own ground (colour and roughness) where the banks meet it. shade_mirror is a true mirror (metallic 1, roughness 0.08): with a hard sun it will glare, which is the point, but it wants a sky or a reflection capture to look right. Slots first made for Tycho Deep and reused here (sintered, hab_white, hab_grey, deck_pale, foil_gold) carry Tycho's values. Colours are authored on the outpost's and Meridian's scale: build_content.py's PLACE_DAYLIGHT wants an entry for kiln like theirs, or the white ceramic will burn out in the sun.",
+    "glass is thin closed panes for the ship's two-sided translucent glass. Glowing slots: screen, light_white, light_red, light_green, light_amber, light_warm, sign_glow (the outpost's values) and radiator_glow, lumenite_glow, molten_glow (new). None carries Wear.",
+    "kiln_collision.glb is the simple collision, for complex-as-simple: the paving, the hall's floor, walls (window and partition solid), roof and both door openings left open, counters and furniture as boxes, the window's ledge and the tank rail as thin walls, buildings, tanks, vehicles, blast walls and radiator ranks as boxes and prisms, the derrick as four leg boxes and its collar, banks as wedges or low boxes, masts as boxes or three-sided spikes, each sun-shade as one thin slab. Stools, crystals, hoses, cables, survey marks, stakes, stones and edge lights have no collider on purpose.",
+    "lights: one point light per entry (26 of them); the fixtures themselves glow through their slots. The radiators' lights are dull red, the smelter mouth's orange, the lumenite store's and the assay counter's teal.",
+    "npc_spots: point is on the floor under the person. For pose \"sit\" the point is under the seat (mess benches 0.47 m, bar stools 0.74 m); for \"lean\" the counter, ledge or rail is in front of the person (they face it). The four keepers stand behind the open ends of their counters, where a straight line reaches the hall's loop; see nav_check.",
+    "walk_paths are three closed loops on the one level (u = 0.06): field_round, hall_round, works_round. field_round and hall_round meet through the airlock; field_round and works_round meet where the west road leaves the street. See nav_check for how the game's own walk network comes out of them.",
+    "player_spots: arrivals is just inside the hall's door, facing in; surface is outside on the works road, facing the derrick.",
+    "The galley, the bunk room, the two buried modules, the winch house, the smelter and the lumenite store are not enterable. The landed ships and the figures in the previews are not part of the model."
+  ],
+  "npc_roles": {
+    "guard": 3,
+    "bartender": 1,
+    "traveller": 5,
+    "mechanic": 1,
+    "dock_master": 1,
+    "trader": 1,
+    "worker": 6
+  },
+  "npc_poses": {
+    "stand": 12,
+    "sit": 3,
+    "lean": 3
+  },
+  "walkable_area": {
+    "pressurised_m2": 132.0,
+    "paved_outdoors_m2": 5063.0,
+    "note": "floor where a 0.3 m body can stand, so it stops 0.3 m short of every wall, counter and seat. Outdoors only the paving is counted (the game's own ground carries on beyond it at u = 0, 6 cm lower, down a chamfer)"
+  },
+  "walk_check": {
+    "how": "routes found on the collision model for a 0.3 m body, from the arrivals spot to the foot of a landed ship's ramp on each pad, to the surface spot and to every npc spot (for seats, to the standing place behind them), then walked on the visible model in 2 cm steps",
+    "steepest_slope_deg": 2.66,
+    "largest_step_m": 0.008,
+    "min_headroom_m": 2.44,
+    "min_width_m": 2.5,
+    "min_width_behind_counter_m": 1.46,
+    "largest_step_note": "floor joints and painted lines stand 2 to 4 mm proud, door thresholds 4 mm, engine scorches on the pads 8 mm",
+    "pad_walks_m": {
+      "pad_1": 72.7,
+      "pad_2": 69.5
+    },
+    "unreachable": [],
+    "slope_note": "there are no ramps or steps anywhere; the steepest half metre measured is where a route cuts the corner of a slab over its chamfered edge (2 cm)",
+    "passes": {
+      "every_pad_and_spot_reached": true,
+      "ramps_8_deg_or_gentler": true,
+      "no_step_over_2_cm": true,
+      "headroom_2.2_m_or_more": true,
+      "ways_1.6_m_or_wider": true
+    },
+    "routes": {
+      "pad_1": {
+        "length_m": 72.7,
+        "steepest_slope_deg": 2.35,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          -0.39,
+          -0.64
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.52,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.67,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "pad_2": {
+        "length_m": 69.5,
+        "steepest_slope_deg": 2.66,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.16,
+          0.23
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          0.92,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          1.12,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "surface_spot": {
+        "length_m": 89.8,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.14,
+          -0.14
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.18
+      },
+      "npc_00_guard": {
+        "length_m": 9.7,
+        "steepest_slope_deg": 0.63,
+        "largest_step_m": 0.006,
+        "largest_step_at": [
+          0.14,
+          0.86
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.11
+      },
+      "npc_01_bartender": {
+        "length_m": 13.8,
+        "steepest_slope_deg": 0.41,
+        "largest_step_m": 0.004,
+        "largest_step_at": [
+          15.02,
+          -3.34
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          15.0,
+          -3.32
+        ],
+        "min_width_m": 2.95,
+        "min_width_at": [
+          12.69,
+          -2.88
+        ],
+        "min_width_behind_counter_m": 2.27,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_02_traveller": {
+        "length_m": 6.3,
+        "steepest_slope_deg": 0.41,
+        "largest_step_m": 0.004,
+        "largest_step_at": [
+          11.83,
+          -3.33
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          9.01,
+          -2.01
+        ],
+        "min_width_m": 2.97,
+        "min_width_at": [
+          9.53,
+          -2.51
+        ],
+        "min_width_behind_counter_m": 3.57,
+        "ends_m_from_spot": 0.11
+      },
+      "npc_03_mechanic": {
+        "length_m": 3.8,
+        "steepest_slope_deg": 0.34,
+        "largest_step_m": 0.003,
+        "largest_step_at": [
+          6.88,
+          -0.06
+        ],
+        "min_headroom_m": 3.28,
+        "min_headroom_at": [
+          7.04,
+          -1.11
+        ],
+        "min_width_m": 99.0,
+        "min_width_at": null,
+        "min_width_behind_counter_m": 1.6,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_04_dock_master": {
+        "length_m": 3.5,
+        "steepest_slope_deg": 0.0,
+        "largest_step_m": 0.0,
+        "largest_step_at": [
+          6.88,
+          0.27
+        ],
+        "min_headroom_m": 3.28,
+        "min_headroom_at": [
+          7.04,
+          1.15
+        ],
+        "min_width_m": 99.0,
+        "min_width_at": null,
+        "min_width_behind_counter_m": 1.82,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_05_trader": {
+        "length_m": 9.8,
+        "steepest_slope_deg": 0.23,
+        "largest_step_m": 0.002,
+        "largest_step_at": [
+          12.27,
+          4.02
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          9.01,
+          2.26
+        ],
+        "min_width_m": 3.05,
+        "min_width_at": [
+          9.35,
+          2.59
+        ],
+        "min_width_behind_counter_m": 1.46,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_06_traveller": {
+        "length_m": 10.0,
+        "steepest_slope_deg": 0.41,
+        "largest_step_m": 0.004,
+        "largest_step_at": [
+          15.54,
+          3.18
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          12.0,
+          2.38
+        ],
+        "min_width_m": 2.91,
+        "min_width_at": [
+          9.69,
+          1.93
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_07_traveller": {
+        "length_m": 4.9,
+        "steepest_slope_deg": 0.37,
+        "largest_step_m": 0.003,
+        "largest_step_at": [
+          10.84,
+          1.7
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          8.9,
+          1.15
+        ],
+        "min_width_m": 6.04,
+        "min_width_at": [
+          8.62,
+          0.88
+        ],
+        "min_width_behind_counter_m": 3.1,
+        "ends_m_from_spot": 0.16
+      },
+      "npc_08_traveller": {
+        "length_m": 7.3,
+        "steepest_slope_deg": 0.34,
+        "largest_step_m": 0.003,
+        "largest_step_at": [
+          12.87,
+          -1.69
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          11.96,
+          -2.37
+        ],
+        "min_width_m": 2.91,
+        "min_width_at": [
+          9.84,
+          -2.07
+        ],
+        "min_width_behind_counter_m": 2.96,
+        "ends_m_from_spot": 0.1
+      },
+      "npc_09_traveller": {
+        "length_m": 11.3,
+        "steepest_slope_deg": 0.34,
+        "largest_step_m": 0.003,
+        "largest_step_at": [
+          7.09,
+          -0.07
+        ],
+        "min_headroom_m": 3.02,
+        "min_headroom_at": [
+          15.08,
+          -2.37
+        ],
+        "min_width_m": 2.91,
+        "min_width_at": [
+          9.84,
+          -2.07
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_10_worker": {
+        "length_m": 25.0,
+        "steepest_slope_deg": 0.63,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.15,
+          0.12
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          1.12,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_11_guard": {
+        "length_m": 44.2,
+        "steepest_slope_deg": 2.35,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.14,
+          -0.14
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.18
+      },
+      "npc_12_worker": {
+        "length_m": 107.4,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.006,
+        "largest_step_at": [
+          32.94,
+          -2.65
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_13_worker": {
+        "length_m": 133.9,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.008,
+        "largest_step_at": [
+          39.49,
+          19.49
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_14_worker": {
+        "length_m": 121.4,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.008,
+        "largest_step_at": [
+          39.32,
+          19.57
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_15_guard": {
+        "length_m": 86.2,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.14,
+          -0.14
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_16_worker": {
+        "length_m": 79.9,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.14,
+          -0.14
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.18
+      },
+      "npc_17_worker": {
+        "length_m": 108.3,
+        "steepest_slope_deg": 2.61,
+        "largest_step_m": 0.005,
+        "largest_step_at": [
+          0.14,
+          -0.14
+        ],
+        "min_headroom_m": 2.44,
+        "min_headroom_at": [
+          5.94,
+          0.12
+        ],
+        "min_width_m": 2.5,
+        "min_width_at": [
+          5.88,
+          0.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      }
+    }
+  },
+  "walk_paths_check": [
+    {
+      "name": "field_round",
+      "length_m": 227.2,
+      "clearance_m": "0.9 or more",
+      "tightest_at": null,
+      "largest_gap_between_path_and_floor_m": 0.005,
+      "points_with_no_floor": 0,
+      "min_headroom_m": 3.33,
+      "min_headroom_at": [
+        -22.4,
+        -28.9
+      ],
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "hall_round",
+      "length_m": 26.5,
+      "clearance_m": 0.88,
+      "tightest_at": [
+        16.7,
+        0.0
+      ],
+      "largest_gap_between_path_and_floor_m": 0.003,
+      "points_with_no_floor": 0,
+      "min_headroom_m": 3.02,
+      "min_headroom_at": [
+        8.87,
+        1.8
+      ],
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "works_round",
+      "length_m": 215.4,
+      "clearance_m": "0.9 or more",
+      "tightest_at": null,
+      "largest_gap_between_path_and_floor_m": 0.004,
+      "points_with_no_floor": 0,
+      "min_headroom_m": 4.69,
+      "min_headroom_at": [
+        27.6,
+        26.9
+      ],
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    }
+  ],
+  "nav_check": {
+    "how": "ASpaceSite::BuildNav repeated on the collision model: the loops cut into steps of 5 m or less; two points of different loops are joined when they are within 11 m with a clear way between them (traces at 0.45 and 1.15 m, no floor more than 0.38 m off the line); each spot is joined to the nearest of the ten loop points within 32 m that it has a clear way to. A trace passes out through the back of a face, as the game's does, so a seat's own box does not stop the trace from the floor under it",
+    "loop_points": 106,
+    "crossings_between_loops": {
+      "field_round - hall_round": 2,
+      "field_round - works_round": 16
+    },
+    "nearest_joined_points_m": {
+      "field_round - hall_round": 8.06,
+      "field_round - works_round": 4.6
+    },
+    "loops_form_one_network": true,
+    "spots": 18,
+    "spots_reached": 18,
+    "spots_reached_if_traces_stopped_by_back_faces_too": 18,
+    "spots_not_reached": [],
+    "farthest_spot_from_its_loop_point_m": 19.95,
+    "gate": {
+      "point": [
+        -28.6,
+        35.1,
+        0.06
+      ],
+      "note": "the loop point farthest from the origin, which the game takes as the way in and out of the place: it is the end of field_round's turn on pad 2's walk, 1.4 m north of the pad's edge"
+    }
+  },
+  "spot_check": {
+    "how": "the floor under each spot on both models (for a seat: just behind it, beside it or in front of it), the nearest thing looking 16 ways at 0.3, 1.0 and 1.7 m (0.3 m wanted for someone standing, 0.2 m for someone leaning), the headroom; for a seat, its top 0.35 to 0.85 m above the floor; for someone leaning, something solid within 0.75 m in front of them between 0.5 and 1.0 m up. Spots outdoors stand on paving (indoors says which are under the hall's roof)",
+    "all_ok": true,
+    "not_ok": [],
+    "spots": [
+      {
+        "spot": "00 guard (stand)",
+        "note": "a Guild guard on the forecourt beside the airlock's outer door",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      },
+      {
+        "spot": "01 bartender (stand)",
+        "note": "behind the Crucible's bar, bottles at their back, by the open north end of the counter",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.02,
+        "ok": true
+      },
+      {
+        "spot": "02 traveller (sit)",
+        "note": "on a bar stool (seat top 0.74 above the floor), facing the bar",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "seat_top_above_floor_m": 0.74,
+        "headroom_m": 3.34,
+        "ok": true
+      },
+      {
+        "spot": "03 mechanic (stand)",
+        "note": "the Guild's mechanic behind the repair bench, at its open end by the door",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.34,
+        "ok": true
+      },
+      {
+        "spot": "04 dock_master (stand)",
+        "note": "the dock master behind the dock desk, the pad board at their back, at the desk's open end by the door",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.34,
+        "ok": true
+      },
+      {
+        "spot": "05 trader (stand)",
+        "note": "the Guild's assayer and storekeeper behind the assay counter, at its open south end by the lumenite case",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.34,
+        "ok": true
+      },
+      {
+        "spot": "06 traveller (lean)",
+        "note": "a prospector leaning on the assay counter, waiting for a price",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.45,
+        "headroom_m": 3.34,
+        "ledge_ahead_m": 0.45,
+        "ok": true
+      },
+      {
+        "spot": "07 traveller (sit)",
+        "note": "on the mess table's east bench (seat top 0.47 above the floor), facing the table",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "seat_top_above_floor_m": 0.41,
+        "headroom_m": 3.28,
+        "ok": true
+      },
+      {
+        "spot": "08 traveller (sit)",
+        "note": "on the mess table's west bench (seat top 0.47 above the floor), facing the table",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "seat_top_above_floor_m": 0.41,
+        "headroom_m": 3.29,
+        "ok": true
+      },
+      {
+        "spot": "09 traveller (lean)",
+        "note": "leaning on the ledge under the window, looking out at the derrick",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": true,
+        "clearance_m": 0.43,
+        "headroom_m": 3.34,
+        "ledge_ahead_m": 0.43,
+        "ok": true
+      },
+      {
+        "spot": "10 worker (stand)",
+        "note": "a loader on the field apron, checking the cargo pods",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      },
+      {
+        "spot": "11 guard (stand)",
+        "note": "a Guild guard under pad 1's covered way, watching who comes off the field",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": 3.98,
+        "ok": true
+      },
+      {
+        "spot": "12 worker (stand)",
+        "note": "a driller on the drill floor, watching the string turn in the shaft",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      },
+      {
+        "spot": "13 worker (stand)",
+        "note": "the hopper's keeper at its console, under the conveyor's head",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": 10.81,
+        "ok": true
+      },
+      {
+        "spot": "14 worker (stand)",
+        "note": "a smelter hand on the apron, watching the pour from a safe distance",
+        "floor_seen_u": 0.067,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      },
+      {
+        "spot": "15 guard (stand)",
+        "note": "a Guild guard on the lumenite store's apron, by its door",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      },
+      {
+        "spot": "16 worker (lean)",
+        "note": "a tank hand leaning on the rail in front of the manifold, reading the gauges",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.45,
+        "headroom_m": 7.72,
+        "ledge_ahead_m": 0.45,
+        "ok": true
+      },
+      {
+        "spot": "17 worker (stand)",
+        "note": "a rover driver in the rover park, looking his machine over",
+        "floor_seen_u": 0.06,
+        "floor_felt_u": 0.06,
+        "on_its_floor": true,
+        "indoors": false,
+        "clearance_m": 0.6,
+        "headroom_m": "open",
+        "ok": true
+      }
+    ]
+  },
+  "pad_check": {
+    "pad_1": {
+      "rays": 4050,
+      "lowest_thing_over_the_pad_m": "open sky",
+      "at": null,
+      "surface_u_max": 0.0675,
+      "surface_u_min": 0.06,
+      "tallest_thing_within_5_m_of_the_square_m": 0.67,
+      "tallest_at": [
+        -78.0,
+        -27.5
+      ],
+      "band_rays": 4312,
+      "nearest_thing_over_1_m_is_this_far_from_the_square_m": 5.5,
+      "clear": true
+    },
+    "pad_2": {
+      "rays": 1922,
+      "lowest_thing_over_the_pad_m": "open sky",
+      "at": null,
+      "surface_u_max": 0.0675,
+      "surface_u_min": 0.06,
+      "tallest_thing_within_5_m_of_the_square_m": 0.6,
+      "tallest_at": [
+        -63.5,
+        29.5
+      ],
+      "band_rays": 3080,
+      "nearest_thing_over_1_m_is_this_far_from_the_square_m": 5.5,
+      "clear": true
+    }
+  },
+  "enclosure_check": {
+    "how": "the airlock is stopped up just outside its outer door; a walker that steps over anything lower than 1.1 m (counters, benches, the window's ledge) then floods out from the arrivals spot on a 0.25 m grid over the collision model (rays 1.08 and 1.6 m above the floor). An escape is a clear step on to a place with no floor within 0.8 m below; a stray is a cell reached outside the hall's room and the airlock's chamber",
+    "cells_reached": 3182,
+    "escapes": 0,
+    "examples": [],
+    "strays": 0,
+    "stray_examples": [],
+    "reached_bounds": {
+      "f": [
+        1.12,
+        17.88
+      ],
+      "r": [
+        -7.88,
+        7.88
+      ]
+    },
+    "ways_out": [
+      "the airlock in the south wall (both its door openings stand open, 2.5 m wide and 2.5 m high)"
+    ],
+    "enclosed": true
+  },
+  "collision_check": {
+    "how": "under every standing place more than 0.6 m from a wall, a counter or a slab's edge (one random point in each 0.25 m cell) the visible floor and the collision floor are found by casting down",
+    "samples": 73742,
+    "largest_difference_m": 0.0075,
+    "largest_difference_at": [
+      -42.62,
+      37.33,
+      0.0675,
+      0.06
+    ],
+    "mean_difference_m": 0.00042,
+    "samples_over_1_cm": 0,
+    "samples_with_no_floor": 0,
+    "within_1_cm": true,
+    "note": "painted lines, floor joints, flush pad lights and scorches stand 2 to 8 mm proud of the collision floor. The bar stools' foot plates (3 cm, no collider on purpose) are within 0.6 m of the bar and so are not sampled"
+  }
+}

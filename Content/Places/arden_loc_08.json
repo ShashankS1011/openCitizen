@@ -1,0 +1,1057 @@
+{
+  "schema": "spacegame_modular_site_v2",
+  "site_id": "arden_loc_08",
+  "name": "arden_loc_08",
+  "title": "Westmarch Crossing",
+  "subtitle": "Spartan concrete-terrace survey and equipment bay marking the northern overland trailhead.",
+  "region": "Westmarch Clearing",
+  "lore": "Spartan concrete-terrace survey and equipment bay marking the northern overland trailhead.",
+  "planet": "Arden",
+  "size_tier": "Tiny",
+  "tier": "tiny",
+  "visual_theme": "frontier_timber_concrete",
+  "archetype": "tiny_survey_cabin",
+  "kind": "tiny_survey_cabin",
+  "town_kind": "Outpost",
+  "biome_target": "meadow",
+  "flat_r": 30.0,
+  "blend_r": 28.0,
+  "flat_radius_m": 30.0,
+  "blend_radius_m": 28.0,
+  "climate": "Temperate",
+  "wealth": 0.36,
+  "faction": "Freeholders",
+  "seed": 4208,
+  "map_color": [
+    0.58,
+    0.8,
+    0.56
+  ],
+  "in_orbit": false,
+  "built_from": "modular_v2",
+  "bounds": {
+    "x": [
+      -21.16,
+      18.41
+    ],
+    "y": [
+      -21.55,
+      24.53
+    ],
+    "z": [
+      -11.48,
+      7.69
+    ],
+    "span_x_m": 39.57,
+    "span_y_m": 46.08,
+    "footprint_span_m": 46.08,
+    "max_r": 29.19
+  },
+  "counts": {
+    "instances": 18,
+    "groundworks_instances": 4,
+    "unique_parts": 17,
+    "clear_boxes": 13,
+    "pads": 1,
+    "npc_spots": 6,
+    "walk_paths": 4,
+    "elevators": 0,
+    "lights": 3,
+    "foundation_embed_m": -11.48,
+    "estimated_triangles": 901298
+  },
+  "blocks": [
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_cliff_starport_apron_28m.SM_ard_cliff_starport_apron_28m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_frontier_boardwalk_12m.SM_gw_frontier_boardwalk_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_concrete_terrace_pad_12m.SM_gw_concrete_terrace_pad_12m",
+    "/Game/Art/Modular/groundworks_kit/SM_gw_retaining_embankment_wall_16m.SM_gw_retaining_embankment_wall_16m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_crew_habitat_terrace_18m.SM_ard_crew_habitat_terrace_18m",
+    "/Game/Art/Modular/arden_outpost_v1/SM_ard_field_supply_depot_16m.SM_ard_field_supply_depot_16m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_strapped_cargo_cluster.SM_mkf_strapped_cargo_cluster",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_water_cistern_pod.SM_mkf_water_cistern_pod",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_tool_workbench_4m.SM_mkf_tool_workbench_4m",
+    "/Game/Art/Modular/MicroKitFrontier/SM_mkf_street_lamp_arch_4m.SM_mkf_street_lamp_arch_4m",
+    "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_holo_directory_kiosk.SM_mkl_holo_directory_kiosk",
+    "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_mobile_power_apu_cart.SM_mkh_mobile_power_apu_cart",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_tarp_homestead_tent_8m.SM_jv_arden_tarp_homestead_tent_8m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_arden_timber_lean_to_shack_6m.SM_jv_arden_timber_lean_to_shack_6m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_water_drum_barrel_cluster_4m.SM_jv_water_drum_barrel_cluster_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_burlap_sack_cargo_pile_4m.SM_jv_burlap_sack_cargo_pile_4m",
+    "/Game/Art/Modular/jakku_village_kit/SM_jv_pole_lantern_and_pennant_6m.SM_jv_pole_lantern_and_pennant_6m"
+  ],
+  "block_part_ids": [
+    "ard_cliff_starport_apron_28m",
+    "gw_frontier_boardwalk_12m",
+    "gw_concrete_terrace_pad_12m",
+    "gw_retaining_embankment_wall_16m",
+    "ard_crew_habitat_terrace_18m",
+    "ard_field_supply_depot_16m",
+    "mkf_strapped_cargo_cluster",
+    "mkf_water_cistern_pod",
+    "mkf_tool_workbench_4m",
+    "mkf_street_lamp_arch_4m",
+    "mkl_holo_directory_kiosk",
+    "mkh_mobile_power_apu_cart",
+    "jv_arden_tarp_homestead_tent_8m",
+    "jv_arden_timber_lean_to_shack_6m",
+    "jv_water_drum_barrel_cluster_4m",
+    "jv_burlap_sack_cargo_pile_4m",
+    "jv_pole_lantern_and_pennant_6m"
+  ],
+  "palette_names": [
+    "native_temperate_frontier_timber_concrete",
+    "native_temperate_interior"
+  ],
+  "palettes": {
+    "native_temperate_frontier_timber_concrete": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "visual_theme": "frontier_timber_concrete",
+      "wealth": "Weathered"
+    },
+    "native_temperate_interior": {
+      "mode": "preserve_native_pbr",
+      "climate": "Temperate",
+      "wealth": "Clean"
+    }
+  },
+  "instances": [
+    [
+      0,
+      0,
+      -4.0,
+      11.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      1,
+      0,
+      -4.0,
+      -3.6,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      0.86
+    ],
+    [
+      2,
+      0,
+      -4.0,
+      -13.5,
+      0.0,
+      270.0
+    ],
+    [
+      2,
+      0,
+      8.0,
+      -13.5,
+      0.0,
+      270.0
+    ],
+    [
+      3,
+      0,
+      14.5,
+      -13.5,
+      0.0,
+      270.0,
+      0.0,
+      0.0,
+      0.85
+    ],
+    [
+      4,
+      0,
+      8.5,
+      -13.5,
+      0.0,
+      90.0,
+      0.0,
+      0.0,
+      0.82
+    ],
+    [
+      5,
+      0,
+      -4.5,
+      -14.5,
+      0.0,
+      180.0,
+      0.0,
+      0.0,
+      0.78
+    ],
+    [
+      6,
+      0,
+      -8.0,
+      -7.8,
+      0.0,
+      290.0
+    ],
+    [
+      7,
+      0,
+      6.0,
+      -7.2,
+      0.0,
+      270.0
+    ],
+    [
+      8,
+      0,
+      1.5,
+      -9.0,
+      0.0,
+      0.0
+    ],
+    [
+      9,
+      0,
+      -1.0,
+      -6.5,
+      0.0,
+      270.0
+    ],
+    [
+      10,
+      0,
+      4.0,
+      -8.5,
+      0.0,
+      180.0
+    ],
+    [
+      11,
+      0,
+      -9.5,
+      1.5,
+      0.0,
+      305.0
+    ],
+    [
+      12,
+      0,
+      14.0,
+      6.0,
+      0.0,
+      270.0
+    ],
+    [
+      13,
+      0,
+      -18.5,
+      -12.0,
+      0.0,
+      90.0
+    ],
+    [
+      14,
+      0,
+      -14.5,
+      -2.5,
+      0.0,
+      290.0
+    ],
+    [
+      15,
+      0,
+      12.5,
+      14.0,
+      0.0,
+      255.0
+    ],
+    [
+      16,
+      0,
+      8.5,
+      1.0,
+      0.0,
+      270.0
+    ]
+  ],
+  "clear_boxes": [
+    [
+      -4.0,
+      11.79,
+      1.39,
+      12.52,
+      13.44,
+      3.53,
+      0.0
+    ],
+    [
+      -4.0,
+      11.0,
+      2.5,
+      11.6,
+      11.6,
+      4.5,
+      0.0
+    ],
+    [
+      -4.0,
+      -3.6,
+      -0.44,
+      5.71,
+      2.21,
+      1.78,
+      270.0
+    ],
+    [
+      -4.0,
+      -13.5,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      270.0
+    ],
+    [
+      8.0,
+      -13.5,
+      -0.54,
+      8.13,
+      8.13,
+      1.96,
+      270.0
+    ],
+    [
+      14.94,
+      -13.5,
+      -0.27,
+      8.45,
+      5.12,
+      1.93,
+      270.0
+    ],
+    [
+      8.27,
+      -13.5,
+      3.03,
+      8.75,
+      5.94,
+      5.17,
+      90.0
+    ],
+    [
+      -4.5,
+      -14.11,
+      2.27,
+      7.58,
+      5.61,
+      4.33,
+      180.0
+    ],
+    [
+      13.38,
+      6.0,
+      1.99,
+      5.05,
+      4.02,
+      2.49,
+      270.0
+    ],
+    [
+      -17.78,
+      -11.56,
+      1.82,
+      4.62,
+      4.07,
+      2.32,
+      90.0
+    ],
+    [
+      -14.44,
+      -2.65,
+      1.0,
+      2.63,
+      2.24,
+      1.5,
+      290.0
+    ],
+    [
+      12.57,
+      14.02,
+      1.01,
+      2.6,
+      2.22,
+      1.51,
+      255.0
+    ],
+    [
+      8.31,
+      1.09,
+      2.97,
+      1.98,
+      1.79,
+      3.47,
+      270.0
+    ]
+  ],
+  "pads": [
+    {
+      "name": "PAD 01",
+      "x": -4.0,
+      "y": 11.0,
+      "z": 0.0,
+      "yaw": 0.0,
+      "radius": 10.6,
+      "centre": [
+        -4.0,
+        11.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 21.2,
+      "clear_height_m": 200.0
+    }
+  ],
+  "spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -5.2,
+      "y": 2.2,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -5.2,
+        2.2,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "pad coordinator"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 4.0,
+      "y": -10.0,
+      "z": 0.0,
+      "yaw": 111.8,
+      "point": [
+        4.0,
+        -10.0,
+        0.0
+      ],
+      "facing": [
+        -0.3714,
+        0.9285,
+        0.0
+      ],
+      "note": "chief ranger outside habitat"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 1.5,
+      "y": -9.8,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        1.5,
+        -9.8,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "logging field samples at workbench"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -6.5,
+      "y": -7.5,
+      "z": 0.0,
+      "yaw": 329.53,
+      "point": [
+        -6.5,
+        -7.5,
+        0.0
+      ],
+      "facing": [
+        0.8619,
+        -0.507,
+        0.0
+      ],
+      "note": "checking supply bay crates"
+    },
+    {
+      "role": "traveller",
+      "pose": "stand",
+      "x": 1.5,
+      "y": -11.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        1.5,
+        -11.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "visiting surveyor"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -1.5,
+      "y": -5.5,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -1.5,
+        -5.5,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "bridgehead patrol"
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "dock_master",
+      "pose": "stand",
+      "x": -5.2,
+      "y": 2.2,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -5.2,
+        2.2,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "pad coordinator"
+    },
+    {
+      "role": "leader",
+      "pose": "stand",
+      "x": 4.0,
+      "y": -10.0,
+      "z": 0.0,
+      "yaw": 111.8,
+      "point": [
+        4.0,
+        -10.0,
+        0.0
+      ],
+      "facing": [
+        -0.3714,
+        0.9285,
+        0.0
+      ],
+      "note": "chief ranger outside habitat"
+    },
+    {
+      "role": "worker",
+      "pose": "stand",
+      "x": 1.5,
+      "y": -9.8,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        1.5,
+        -9.8,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "logging field samples at workbench"
+    },
+    {
+      "role": "mechanic",
+      "pose": "stand",
+      "x": -6.5,
+      "y": -7.5,
+      "z": 0.0,
+      "yaw": 329.53,
+      "point": [
+        -6.5,
+        -7.5,
+        0.0
+      ],
+      "facing": [
+        0.8619,
+        -0.507,
+        0.0
+      ],
+      "note": "checking supply bay crates"
+    },
+    {
+      "role": "traveller",
+      "pose": "stand",
+      "x": 1.5,
+      "y": -11.5,
+      "z": 0.0,
+      "yaw": 0.0,
+      "point": [
+        1.5,
+        -11.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "note": "visiting surveyor"
+    },
+    {
+      "role": "guard",
+      "pose": "stand",
+      "x": -1.5,
+      "y": -5.5,
+      "z": 0.0,
+      "yaw": 90.0,
+      "point": [
+        -1.5,
+        -5.5,
+        0.0
+      ],
+      "facing": [
+        -0.0,
+        1.0,
+        0.0
+      ],
+      "note": "bridgehead patrol"
+    }
+  ],
+  "walks": [
+    [
+      [
+        -4.0,
+        11.0,
+        0.0
+      ],
+      [
+        -4.0,
+        1.8,
+        0.0
+      ],
+      [
+        -4.0,
+        -3.8,
+        0.0
+      ],
+      [
+        -4.0,
+        -9.5,
+        0.0
+      ],
+      [
+        2.5,
+        -10.0,
+        0.0
+      ],
+      [
+        4.5,
+        -12.0,
+        0.0
+      ],
+      [
+        2.5,
+        -10.0,
+        0.0
+      ],
+      [
+        -4.0,
+        -9.5,
+        0.0
+      ],
+      [
+        -4.0,
+        -3.8,
+        0.0
+      ],
+      [
+        -4.0,
+        1.8,
+        0.0
+      ]
+    ],
+    [
+      [
+        -4.0,
+        -9.5,
+        0.0
+      ],
+      [
+        -6.8,
+        -8.0,
+        0.0
+      ],
+      [
+        1.5,
+        -8.2,
+        0.0
+      ],
+      [
+        2.5,
+        -10.0,
+        0.0
+      ],
+      [
+        1.5,
+        -8.2,
+        0.0
+      ],
+      [
+        -6.8,
+        -8.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        -4.0,
+        -3.8,
+        0.0
+      ],
+      [
+        5.5,
+        -3.8,
+        0.0
+      ],
+      [
+        9.5,
+        4.5,
+        0.0
+      ],
+      [
+        5.5,
+        -3.8,
+        0.0
+      ]
+    ],
+    [
+      [
+        -4.0,
+        -9.5,
+        0.0
+      ],
+      [
+        -12.5,
+        -11.5,
+        0.0
+      ]
+    ]
+  ],
+  "walk_paths": [
+    {
+      "name": "pad_to_survey_terrace",
+      "closed": false,
+      "points": [
+        [
+          -4.0,
+          11.0,
+          0.0
+        ],
+        [
+          -4.0,
+          1.8,
+          0.0
+        ],
+        [
+          -4.0,
+          -3.8,
+          0.0
+        ],
+        [
+          -4.0,
+          -9.5,
+          0.0
+        ],
+        [
+          2.5,
+          -10.0,
+          0.0
+        ],
+        [
+          4.5,
+          -12.0,
+          0.0
+        ],
+        [
+          2.5,
+          -10.0,
+          0.0
+        ],
+        [
+          -4.0,
+          -9.5,
+          0.0
+        ],
+        [
+          -4.0,
+          -3.8,
+          0.0
+        ],
+        [
+          -4.0,
+          1.8,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "terrace_supply_loop",
+      "closed": false,
+      "points": [
+        [
+          -4.0,
+          -9.5,
+          0.0
+        ],
+        [
+          -6.8,
+          -8.0,
+          0.0
+        ],
+        [
+          1.5,
+          -8.2,
+          0.0
+        ],
+        [
+          2.5,
+          -10.0,
+          0.0
+        ],
+        [
+          1.5,
+          -8.2,
+          0.0
+        ],
+        [
+          -6.8,
+          -8.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "frontier_homestead_spur",
+      "closed": false,
+      "points": [
+        [
+          -4.0,
+          -3.8,
+          0.0
+        ],
+        [
+          5.5,
+          -3.8,
+          0.0
+        ],
+        [
+          9.5,
+          4.5,
+          0.0
+        ],
+        [
+          5.5,
+          -3.8,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "frontier_lean_to_spur",
+      "closed": false,
+      "points": [
+        [
+          -4.0,
+          -9.5,
+          0.0
+        ],
+        [
+          -12.5,
+          -11.5,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "elevators": [],
+  "player_spots": {
+    "arrivals": [
+      -4.0,
+      1.5,
+      0.0,
+      270.0
+    ],
+    "bike_parking": [
+      -9.0,
+      3.0,
+      0.0,
+      310.0
+    ]
+  },
+  "lamps": [
+    {
+      "kind": "pad",
+      "x": -4.0,
+      "y": 11.0,
+      "z": 4.8,
+      "point": [
+        -4.0,
+        11.0,
+        4.8
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 48000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "courtyard",
+      "x": 2.0,
+      "y": -11.0,
+      "z": 4.2,
+      "point": [
+        2.0,
+        -11.0,
+        4.2
+      ],
+      "colour": [
+        1.0,
+        0.86,
+        0.64
+      ],
+      "lumens_suggested": 34000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "homestead_lantern",
+      "x": 12.5,
+      "y": 6.0,
+      "z": 3.4,
+      "point": [
+        12.5,
+        6.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 32000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "lights": [
+    {
+      "kind": "pad",
+      "x": -4.0,
+      "y": 11.0,
+      "z": 4.8,
+      "point": [
+        -4.0,
+        11.0,
+        4.8
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.72
+      ],
+      "lumens_suggested": 48000.0,
+      "radius_m": 24.0
+    },
+    {
+      "kind": "courtyard",
+      "x": 2.0,
+      "y": -11.0,
+      "z": 4.2,
+      "point": [
+        2.0,
+        -11.0,
+        4.2
+      ],
+      "colour": [
+        1.0,
+        0.86,
+        0.64
+      ],
+      "lumens_suggested": 34000.0,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "homestead_lantern",
+      "x": 12.5,
+      "y": 6.0,
+      "z": 3.4,
+      "point": [
+        12.5,
+        6.0,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.78,
+        0.44
+      ],
+      "lumens_suggested": 32000.0,
+      "radius_m": 18.0
+    }
+  ],
+  "approach": {
+    "at": [
+      -240.0,
+      160.0,
+      110.0
+    ],
+    "face": [
+      0.7648,
+      -0.5031,
+      -0.4025
+    ],
+    "point": [
+      -240.0,
+      160.0,
+      110.0
+    ],
+    "facing": [
+      0.7648,
+      -0.5031,
+      -0.4025
+    ]
+  }
+}

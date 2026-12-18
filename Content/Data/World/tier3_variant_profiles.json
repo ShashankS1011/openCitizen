@@ -1,0 +1,1544 @@
+{
+  "schema": "tier3_variant_profiles_v1",
+  "schema_version": "1.0.0",
+  "engine_target": "UE 5.8",
+  "generator": "Tools/sites/city_gen/tier3_variant_multiplier.py",
+  "description": "Data-driven 4-axis Tier-3 Architectural & Prop Variant Multiplier catalog delivering >=3-4x multiplicative visual variety across building story stacking (1x-4x), rooftop crowns (6+ archetypes per district), facade attachments (awnings/balconies/signage/conduits), and 5-tier wealth/cleanliness/seediness PBR material stratification with strict biome locks and scale == 1.00.",
+  "scale_policy": {
+    "architectural_shell_scale": 1.0,
+    "allow_non_uniform_scale": false,
+    "allow_scale_squash": false
+  },
+  "safety_invariants": {
+    "min_doorway_clear_apron_m": 3.2,
+    "target_doorway_clear_apron_m": 3.4,
+    "min_sidewalk_headroom_m": 2.8,
+    "target_sidewalk_headroom_m": 2.95,
+    "min_stack_setback_m": 0.6,
+    "max_floor_overlap_m": 0.0,
+    "min_rooftop_prop_spacing_m": 0.35
+  },
+  "excluded_stack_and_crown_substrings": [
+    "spire",
+    "dome",
+    "arch_420m",
+    "airfoil_blade",
+    "ziggurat",
+    "capitol",
+    "lighthouse",
+    "derrick",
+    "crane",
+    "hull_rib_arch",
+    "gantry_repair_arch",
+    "windcatcher",
+    "sensor_spire",
+    "condenser_spire",
+    "control_tower",
+    "control_monolith",
+    "exhaust_spire",
+    "cracker_monolith",
+    "plasma_bore",
+    "ore_hopper",
+    "cryo_tank",
+    "pergola_10m",
+    "bazaar_canopy_vault",
+    "tarp_pavilion",
+    "tarp_canopy",
+    "low_hoop_tent"
+  ],
+  "biome_locks": {
+    "temperate_urban": {
+      "label": "Arden Temperate Urban & Maritime",
+      "climate": "Temperate",
+      "allowed_wealth_tiers": [
+        "pristine_civic",
+        "affluent_commercial",
+        "working_industrial",
+        "gritty_underworld",
+        "destitute_frontier"
+      ],
+      "forbidden_mesh_prefixes": [
+        "sh2_",
+        "sh3_",
+        "kwg_",
+        "fs_"
+      ],
+      "forbidden_mesh_ids": [
+        "jv_adobe_tarp_hut_enterable_8m",
+        "jv_salvage_shelter_shack_6m",
+        "jv_tarp_pavilion_market_8m",
+        "jv_tarp_canopy_cluster_12m",
+        "jv_low_hoop_tent_storage_6m",
+        "jv_moisture_still_rig_4m",
+        "jv_water_drum_barrel_cluster_4m",
+        "jv_burlap_sack_cargo_pile_4m",
+        "jv_sandbag_berm_fence_6m",
+        "jv_pole_lantern_and_pennant_6m",
+        "mkf_adobe_arch_rib_4m"
+      ],
+      "forbidden_emissive_materials": [],
+      "luxury_plaza_wealth_min": 0.72,
+      "luxury_plaza_seediness_max": 0.18,
+      "luxury_plaza_forbidden_tiers": [
+        "gritty_underworld",
+        "destitute_frontier"
+      ],
+      "kelvin_range": [2400, 6500]
+    },
+    "arid_frontier": {
+      "label": "Kharis Arid Frontier & Desert Medina",
+      "climate": "Arid",
+      "allowed_wealth_tiers": [
+        "pristine_civic",
+        "affluent_commercial",
+        "working_industrial",
+        "gritty_underworld",
+        "destitute_frontier"
+      ],
+      "forbidden_mesh_prefixes": [
+        "mkhs_",
+        "mc6_",
+        "ard_",
+        "jv_arden_"
+      ],
+      "forbidden_mesh_ids": [
+        "mku_vertical_neon_blade_sign_3m",
+        "mku_flicker_noodle_sign_2m",
+        "mkf_neon_blade_sign_unit",
+        "mk_holo_sign_housing",
+        "mkvm_rooftop_skygarden_pergola_6m",
+        "mkvm_cantilever_balcony_rail_planter_4m",
+        "mkvm_exterior_glass_lift_shaft_12m",
+        "mkf_awning_membrane_civic_4m",
+        "mkf_ceramic_aero_fin_4m",
+        "mkf_glass_balustrade_4m",
+        "mkf_sculpted_planter_tree",
+        "mkf_aeroponic_foliage_cluster",
+        "mkst_rain_shelter_walkway_canopy_8m",
+        "mkst_kinetic_plaza_wind_sculpture_5m",
+        "mkst_rooftop_solar_fin_array_6m"
+      ],
+      "forbidden_emissive_materials": [
+        "/Game/Materials/PBR/Instances/MI_Emissive_Magenta",
+        "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "/Game/Materials/PBR/Instances/MI_Emissive_CyanHolo",
+        "/Game/Materials/PBR/Instances/MI_Emissive_BioTeal"
+      ],
+      "luxury_plaza_wealth_min": 0.80,
+      "luxury_plaza_seediness_max": 0.12,
+      "luxury_plaza_forbidden_tiers": [
+        "destitute_frontier"
+      ],
+      "kelvin_range": [2100, 3400]
+    },
+    "arctic_outpost": {
+      "label": "Vesper Arctic Glacier Settlement",
+      "climate": "Arctic",
+      "allowed_wealth_tiers": [
+        "pristine_civic",
+        "affluent_commercial",
+        "working_industrial",
+        "gritty_underworld"
+      ],
+      "forbidden_mesh_prefixes": [
+        "sh2_",
+        "sh3_",
+        "kwg_",
+        "fs_",
+        "jv_"
+      ],
+      "forbidden_mesh_ids": [
+        "mkf_adobe_arch_rib_4m",
+        "mkhs_sculpted_olive_tree_planter_3m"
+      ],
+      "forbidden_emissive_materials": [],
+      "luxury_plaza_wealth_min": 0.75,
+      "luxury_plaza_seediness_max": 0.15,
+      "luxury_plaza_forbidden_tiers": [
+        "gritty_underworld",
+        "destitute_frontier"
+      ],
+      "kelvin_range": [2800, 5600]
+    },
+    "volcanic_foundry": {
+      "label": "Cinder Obsidian Foundry & Bastion",
+      "climate": "Volcanic",
+      "allowed_wealth_tiers": [
+        "affluent_commercial",
+        "working_industrial",
+        "gritty_underworld",
+        "destitute_frontier"
+      ],
+      "forbidden_mesh_prefixes": [
+        "mkhs_",
+        "jv_"
+      ],
+      "forbidden_mesh_ids": [
+        "mkvm_rooftop_skygarden_pergola_6m",
+        "mkf_sculpted_planter_tree",
+        "mkf_aeroponic_foliage_cluster",
+        "mkf_adobe_arch_rib_4m"
+      ],
+      "forbidden_emissive_materials": [],
+      "luxury_plaza_wealth_min": 0.80,
+      "luxury_plaza_seediness_max": 0.12,
+      "luxury_plaza_forbidden_tiers": [
+        "destitute_frontier"
+      ],
+      "kelvin_range": [2200, 3600]
+    }
+  },
+  "axis_1_height_stacks": {
+    "1x_base": {
+      "stories": 1,
+      "description": "Single-tier base Tier-3 silhouette (no upper-story modules added; pure rooftop crown & facade differentiation).",
+      "weight": 0.34,
+      "biome_layers": {
+        "temperate_urban": [],
+        "arid_frontier": [],
+        "arctic_outpost": [],
+        "volcanic_foundry": []
+      }
+    },
+    "2x_penthouse_setback": {
+      "stories": 2,
+      "description": "1 added setback upper story matching exact floor-to-floor roof deck elevation with unobstructed ground-floor doorways.",
+      "weight": 0.32,
+      "biome_layers": {
+        "temperate_urban": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.2,
+            "candidates": [
+              {
+                "part_id": "hs3_homestead_interior_shell_12m",
+                "min_roof_dx_m": 15.0,
+                "min_roof_dy_m": 10.8,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkhs_luxury_terrace_pergola_6m",
+                "min_roof_dx_m": 8.6,
+                "min_roof_dy_m": 6.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.8,
+                "min_roof_dy_m": 5.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arid_frontier": [
+          {
+            "layer_index": 1,
+            "setback_m": 0.6,
+            "candidates": [
+              {
+                "part_id": "jv_adobe_tarp_hut_enterable_8m",
+                "min_roof_dx_m": 10.2,
+                "min_roof_dy_m": 9.4,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "sh2_salvage_nacelle_bay_8m",
+                "min_roof_dx_m": 9.5,
+                "min_roof_dy_m": 6.4,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "jv_salvage_shelter_shack_6m",
+                "min_roof_dx_m": 8.0,
+                "min_roof_dy_m": 7.0,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "sh2_salvage_dome_roof_4m",
+                "min_roof_dx_m": 4.4,
+                "min_roof_dy_m": 4.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arctic_outpost": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.0,
+            "candidates": [
+              {
+                "part_id": "hs3_homestead_interior_shell_12m",
+                "min_roof_dx_m": 15.0,
+                "min_roof_dy_m": 10.8,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.8,
+                "min_roof_dy_m": 5.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "volcanic_foundry": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.0,
+            "candidates": [
+              {
+                "part_id": "rf3_container_stack_block_16m",
+                "min_roof_dx_m": 18.5,
+                "min_roof_dy_m": 12.8,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.8,
+                "min_roof_dy_m": 5.2,
+                "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "3x_stepped_loft": {
+      "stories": 3,
+      "description": "2 stepped upper-story tiers creating a ziggurat/loft profile with progressive setback and zero overlapping floors.",
+      "weight": 0.22,
+      "biome_layers": {
+        "temperate_urban": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.2,
+            "candidates": [
+              {
+                "part_id": "hs3_homestead_interior_shell_12m",
+                "min_roof_dx_m": 15.0,
+                "min_roof_dy_m": 10.8,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "rf3_container_stack_block_16m",
+                "min_roof_dx_m": 18.4,
+                "min_roof_dy_m": 12.8,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkvm_rooftop_skygarden_pergola_6m",
+                "min_roof_dx_m": 8.0,
+                "min_roof_dy_m": 6.0,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.8,
+                "min_roof_dy_m": 5.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.6,
+            "candidates": [
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.2,
+                "min_roof_dy_m": 4.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 90.0
+              },
+              {
+                "part_id": "mkh_rooftop_maintenance_hatch",
+                "min_roof_dx_m": 3.8,
+                "min_roof_dy_m": 3.2,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arid_frontier": [
+          {
+            "layer_index": 1,
+            "setback_m": 0.6,
+            "candidates": [
+              {
+                "part_id": "jv_adobe_tarp_hut_enterable_8m",
+                "min_roof_dx_m": 10.2,
+                "min_roof_dy_m": 9.4,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "sh2_salvage_nacelle_bay_8m",
+                "min_roof_dx_m": 9.5,
+                "min_roof_dy_m": 6.4,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "jv_salvage_shelter_shack_6m",
+                "min_roof_dx_m": 8.0,
+                "min_roof_dy_m": 7.0,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "sh2_corrugated_cantilever_roof_8m",
+                "min_roof_dx_m": 9.0,
+                "min_roof_dy_m": 6.5,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.5,
+            "candidates": [
+              {
+                "part_id": "sh2_salvage_dome_roof_4m",
+                "min_roof_dx_m": 4.8,
+                "min_roof_dy_m": 4.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 90.0
+              },
+              {
+                "part_id": "mkf_water_cistern_pod",
+                "min_roof_dx_m": 2.4,
+                "min_roof_dy_m": 2.4,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arctic_outpost": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.0,
+            "candidates": [
+              {
+                "part_id": "hs3_homestead_interior_shell_12m",
+                "min_roof_dx_m": 15.0,
+                "min_roof_dy_m": 10.8,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.6,
+            "candidates": [
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.2,
+                "min_roof_dy_m": 4.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld"],
+                "yaw_offset_deg": 90.0
+              }
+            ]
+          }
+        ],
+        "volcanic_foundry": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.0,
+            "candidates": [
+              {
+                "part_id": "rf3_container_stack_block_16m",
+                "min_roof_dx_m": 18.4,
+                "min_roof_dy_m": 12.8,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.6,
+            "candidates": [
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.2,
+                "min_roof_dy_m": 4.6,
+                "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 90.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "4x_stepped_crown": {
+      "stories": 4,
+      "description": "3 stepped upper-story tiers for wide midrise blocks and large desert compounds (strict inset & zero overlap).",
+      "weight": 0.12,
+      "biome_layers": {
+        "temperate_urban": [
+          {
+            "layer_index": 1,
+            "setback_m": 1.4,
+            "candidates": [
+              {
+                "part_id": "rf3_container_stack_block_16m",
+                "min_roof_dx_m": 19.0,
+                "min_roof_dy_m": 13.4,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "hs3_homestead_interior_shell_12m",
+                "min_roof_dx_m": 15.6,
+                "min_roof_dy_m": 11.4,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.8,
+            "candidates": [
+              {
+                "part_id": "mkst_rooftop_access_bulkhead_4m",
+                "min_roof_dx_m": 5.6,
+                "min_roof_dy_m": 5.0,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 3,
+            "setback_m": 0.3,
+            "candidates": [
+              {
+                "part_id": "mkvm_exterior_glass_lift_shaft_12m",
+                "min_roof_dx_m": 3.8,
+                "min_roof_dy_m": 3.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkh_rooftop_sensor_mast_8m",
+                "min_roof_dx_m": 2.6,
+                "min_roof_dy_m": 2.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arid_frontier": [
+          {
+            "layer_index": 1,
+            "setback_m": 0.8,
+            "candidates": [
+              {
+                "part_id": "jv_adobe_tarp_hut_enterable_8m",
+                "min_roof_dx_m": 10.6,
+                "min_roof_dy_m": 9.8,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "sh2_salvage_nacelle_bay_8m",
+                "min_roof_dx_m": 9.8,
+                "min_roof_dy_m": 6.8,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          },
+          {
+            "layer_index": 2,
+            "setback_m": 0.5,
+            "candidates": [
+              {
+                "part_id": "sh2_salvage_dome_roof_4m",
+                "min_roof_dx_m": 4.8,
+                "min_roof_dy_m": 4.6,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 90.0
+              }
+            ]
+          },
+          {
+            "layer_index": 3,
+            "setback_m": 0.3,
+            "candidates": [
+              {
+                "part_id": "jv_moisture_still_rig_4m",
+                "min_roof_dx_m": 3.8,
+                "min_roof_dy_m": 3.2,
+                "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              },
+              {
+                "part_id": "mkf_atmo_condenser_fin_unit",
+                "min_roof_dx_m": 2.2,
+                "min_roof_dy_m": 2.0,
+                "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+                "yaw_offset_deg": 0.0
+              }
+            ]
+          }
+        ],
+        "arctic_outpost": [],
+        "volcanic_foundry": []
+      }
+    }
+  },
+  "axis_2_rooftop_crowns": {
+    "hvac_chiller_deck": {
+      "label": "HVAC Chiller & Air-Handler Mechanical Deck",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld"],
+      "min_roof_dx_m": 4.4,
+      "min_roof_dy_m": 3.0,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkl_rooftop_hvac_chiller_4m", "rel_x": -0.22, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkst_rooftop_hvac_air_handler_4m", "rel_x": 0.24, "rel_y": 0.08, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "mkl_rooftop_hvac_chiller_4m", "rel_x": -0.18, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkh_exterior_exhaust_hood_4m", "rel_x": 0.22, "rel_y": -0.05, "yaw_offset_deg": 180.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mkl_rooftop_hvac_chiller_4m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mkh_exterior_exhaust_hood_4m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0}
+        ]
+      }
+    },
+    "comms_radar_mast_cluster": {
+      "label": "Comms Relay Dish & Phased-Radar Mast Cluster",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "min_roof_dx_m": 3.0,
+      "min_roof_dy_m": 2.6,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkh_rooftop_sensor_mast_8m", "rel_x": -0.20, "rel_y": -0.12, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_comms_dish_assembly", "rel_x": 0.22, "rel_y": 0.14, "yaw_offset_deg": 45.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "mk_comms_dish_assembly", "rel_x": -0.16, "rel_y": 0.0, "yaw_offset_deg": 30.0},
+          {"part_id": "mk_sensor_mast_tall", "rel_x": 0.20, "rel_y": -0.10, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mkh_rooftop_sensor_mast_8m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_phased_radar_panel", "rel_x": 0.22, "rel_y": 0.0, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mkh_rooftop_sensor_mast_8m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_phased_radar_panel", "rel_x": -0.22, "rel_y": 0.0, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    },
+    "solar_water_tank_array": {
+      "label": "Solar Photovoltaic Fin & Water Cistern Array",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "min_roof_dx_m": 3.4,
+      "min_roof_dy_m": 2.6,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkst_rooftop_solar_fin_array_6m", "rel_x": -0.12, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkf_water_cistern_pod", "rel_x": 0.26, "rel_y": 0.10, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "mkf_water_cistern_pod", "rel_x": -0.18, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkf_solar_wing_panel_4m", "rel_x": 0.20, "rel_y": 0.05, "yaw_offset_deg": 0.0, "optional": true},
+          {"part_id": "sh2_moisture_cistern_cluster", "rel_x": 0.0, "rel_y": -0.22, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mkh_rooftop_solar_bank_4m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkf_water_cistern_pod", "rel_x": 0.25, "rel_y": 0.0, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mkf_water_cistern_pod", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkf_atmo_condenser_fin_unit", "rel_x": 0.22, "rel_y": 0.0, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    },
+    "rooftop_pergola_skygarden": {
+      "label": "Upscale Rooftop Sky-Garden Pergola & Botanical Planters",
+      "allowed_biomes": ["temperate_urban"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+      "min_roof_dx_m": 5.5,
+      "min_roof_dy_m": 4.2,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkvm_rooftop_skygarden_pergola_6m", "rel_x": -0.10, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkhs_sculpted_olive_tree_planter_3m", "rel_x": 0.26, "rel_y": 0.08, "yaw_offset_deg": 45.0, "optional": true},
+          {"part_id": "mkf_aeroponic_foliage_cluster", "rel_x": 0.24, "rel_y": -0.20, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    },
+    "salvaged_tarp_dish_rig": {
+      "label": "Salvaged Tarp Shade, Moisture Still & Scrap Dish Rig",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "volcanic_foundry"],
+      "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+      "min_roof_dx_m": 3.4,
+      "min_roof_dy_m": 2.8,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkf_catenary_awning_4m", "rel_x": -0.14, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mku_salvaged_generator_skid_3m", "rel_x": 0.24, "rel_y": 0.08, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "jv_moisture_still_rig_4m", "rel_x": -0.16, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "jv_pole_lantern_and_pennant_6m", "rel_x": 0.24, "rel_y": 0.14, "yaw_offset_deg": 45.0, "optional": true},
+          {"part_id": "mkf_catenary_awning_4m", "rel_x": 0.0, "rel_y": -0.20, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mku_salvaged_generator_skid_3m", "rel_x": 0.0, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_comms_dish_assembly", "rel_x": 0.24, "rel_y": 0.0, "yaw_offset_deg": 90.0, "optional": true}
+        ]
+      }
+    },
+    "parapet_beacon_trim": {
+      "label": "Armored Parapet Crown, Floodlight & Beacon Trim",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld"],
+      "min_roof_dx_m": 3.6,
+      "min_roof_dy_m": 2.4,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mk_parapet_cap_4m", "rel_x": 0.0, "rel_y": 0.34, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_floodlight_bank", "rel_x": -0.26, "rel_y": -0.22, "yaw_offset_deg": 180.0, "optional": true},
+          {"part_id": "mkst_kinetic_plaza_wind_sculpture_5m", "rel_x": 0.22, "rel_y": -0.05, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "mk_parapet_cap_4m", "rel_x": 0.0, "rel_y": 0.30, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_floodlight_bank", "rel_x": -0.24, "rel_y": -0.20, "yaw_offset_deg": 180.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mk_parapet_cap_4m", "rel_x": 0.0, "rel_y": 0.30, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_floodlight_bank", "rel_x": 0.24, "rel_y": -0.18, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mk_parapet_cap_4m", "rel_x": 0.0, "rel_y": 0.30, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_floodlight_bank", "rel_x": 0.24, "rel_y": -0.18, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    },
+    "industrial_exhaust_davit_deck": {
+      "label": "Industrial Scrubber, Steam Stack & Maintenance Davit Deck",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+      "min_roof_dx_m": 3.8,
+      "min_roof_dy_m": 2.8,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mku_industrial_air_scrubber_3m", "rel_x": -0.18, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mku_alley_steam_chimney_4m", "rel_x": 0.22, "rel_y": 0.12, "yaw_offset_deg": 90.0, "optional": true},
+          {"part_id": "mkh_facade_maintenance_davit", "rel_x": 0.22, "rel_y": -0.22, "yaw_offset_deg": 180.0, "optional": true}
+        ],
+        "arid_frontier": [
+          {"part_id": "mku_industrial_air_scrubber_3m", "rel_x": -0.16, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mku_alley_steam_chimney_4m", "rel_x": 0.20, "rel_y": 0.12, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mk_radiator_fin_bank", "rel_x": -0.16, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_cryo_sphere_cluster", "rel_x": 0.20, "rel_y": 0.0, "yaw_offset_deg": 90.0, "optional": true}
+        ],
+        "volcanic_foundry": [
+          {"part_id": "mku_alley_steam_chimney_4m", "rel_x": -0.16, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_radiator_fin_bank", "rel_x": 0.20, "rel_y": 0.0, "yaw_offset_deg": 90.0, "optional": true}
+        ]
+      }
+    },
+    "bazaar_shade_cistern_terrace": {
+      "label": "Desert Bazaar Tarp Shade, Water Drums & Sandbag Parapet",
+      "allowed_biomes": ["arid_frontier"],
+      "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "min_roof_dx_m": 4.0,
+      "min_roof_dy_m": 3.2,
+      "biome_assemblies": {
+        "arid_frontier": [
+          {"part_id": "jv_water_drum_barrel_cluster_4m", "rel_x": -0.18, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "jv_burlap_sack_cargo_pile_4m", "rel_x": 0.20, "rel_y": 0.06, "yaw_offset_deg": 90.0, "optional": true},
+          {"part_id": "jv_low_hoop_tent_storage_6m", "rel_x": 0.0, "rel_y": -0.18, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    },
+    "observatory_solar_pergola": {
+      "label": "Civic Solar Shade Pergola & Telemetry Spire",
+      "allowed_biomes": ["temperate_urban", "arctic_outpost"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial"],
+      "min_roof_dx_m": 5.0,
+      "min_roof_dy_m": 3.6,
+      "biome_assemblies": {
+        "temperate_urban": [
+          {"part_id": "mkh_rooftop_solar_bank_4m", "rel_x": -0.20, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mkf_sculpted_planter_tree", "rel_x": 0.24, "rel_y": 0.0, "yaw_offset_deg": 0.0, "optional": true}
+        ],
+        "arctic_outpost": [
+          {"part_id": "mkh_rooftop_solar_bank_4m", "rel_x": -0.18, "rel_y": 0.0, "yaw_offset_deg": 0.0},
+          {"part_id": "mk_sensor_mast_tall", "rel_x": 0.24, "rel_y": 0.0, "yaw_offset_deg": 0.0, "optional": true}
+        ]
+      }
+    }
+  },
+  "axis_3_facade_attachments": {
+    "civic_canopy_overhang": {
+      "label": "Tensioned Civic Membrane & Glass Canopy Overhang",
+      "allowed_biomes": ["temperate_urban", "arctic_outpost"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+      "mount_z_offset_m": 3.0,
+      "wall_outset_m": 1.15,
+      "min_wall_width_m": 6.0,
+      "min_wall_height_m": 6.2,
+      "parts": [
+        "mkf_awning_membrane_civic_4m",
+        "mkf_ceramic_aero_fin_4m"
+      ]
+    },
+    "balcony_planter_terrace": {
+      "label": "Cantilevered Architectural Balcony & Glass Balustrade",
+      "allowed_biomes": ["temperate_urban"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+      "mount_z_offset_m": 3.4,
+      "wall_outset_m": 1.05,
+      "min_wall_width_m": 5.5,
+      "min_wall_height_m": 5.2,
+      "parts": [
+        "mkvm_cantilever_balcony_rail_planter_4m",
+        "mkhs_curved_brass_glass_balustrade_4m",
+        "mkf_glass_balustrade_4m"
+      ]
+    },
+    "vertical_neon_holo_signage": {
+      "label": "Vertical Neon Blade & Holographic Facade Signage",
+      "allowed_biomes": ["temperate_urban"],
+      "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld"],
+      "mount_z_offset_m": 3.3,
+      "wall_outset_m": 0.75,
+      "min_wall_width_m": 4.0,
+      "min_wall_height_m": 5.2,
+      "parts": [
+        "mku_vertical_neon_blade_sign_3m",
+        "mku_flicker_noodle_sign_2m",
+        "mkf_neon_blade_sign_unit",
+        "mk_holo_sign_housing"
+      ]
+    },
+    "wall_conduits_and_cooling": {
+      "label": "Exterior Conduit Trays, Cooling Fin Banks & Downspouts",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "mount_z_offset_m": 3.1,
+      "wall_outset_m": 0.55,
+      "min_wall_width_m": 4.5,
+      "min_wall_height_m": 5.0,
+      "parts": [
+        "mkst_exterior_conduit_cable_tray_6m",
+        "mkh_facade_cooling_fin_bank_4m",
+        "mkvm_wall_hvac_condenser_stack_3m",
+        "mk_conduit_riser_4m"
+      ]
+    },
+    "underworld_pipes_and_fire_escape": {
+      "label": "Rusted Fire-Escape Landings, Tangled Pipes & Dripping Condensers",
+      "allowed_biomes": ["temperate_urban", "volcanic_foundry"],
+      "allowed_tiers": ["working_industrial", "gritty_underworld", "destitute_frontier"],
+      "mount_z_offset_m": 3.0,
+      "wall_outset_m": 0.85,
+      "min_wall_width_m": 5.0,
+      "min_wall_height_m": 5.8,
+      "parts": [
+        "mku_rusted_fire_escape_landing_4m",
+        "mku_tangled_pipe_manifold_4m",
+        "mku_dripping_condenser_unit_2m"
+      ]
+    },
+    "frontier_canvas_awning_shutter": {
+      "label": "Woven Canvas Catenary Awning, Corrugated Overhang & Storm Shutters",
+      "allowed_biomes": ["arid_frontier"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "mount_z_offset_m": 2.95,
+      "wall_outset_m": 1.15,
+      "min_wall_width_m": 4.2,
+      "min_wall_height_m": 5.4,
+      "parts": [
+        "mkf_catenary_awning_4m",
+        "mku_corrugated_alley_awning_4m",
+        "mkf_shutter_window_4m"
+      ]
+    },
+    "frontier_salvage_balcony_pipes": {
+      "label": "Salvaged Cantilever Balcony, Corrugated Patch & Alley Pipes",
+      "allowed_biomes": ["arid_frontier"],
+      "allowed_tiers": ["affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "mount_z_offset_m": 3.0,
+      "wall_outset_m": 0.95,
+      "min_wall_width_m": 4.2,
+      "min_wall_height_m": 5.4,
+      "parts": [
+        "sh2_cantilever_balcony_wall_4m",
+        "mku_tangled_pipe_manifold_4m",
+        "mkf_corrugated_patch_4m"
+      ]
+    },
+    "compact_wall_sconce_trim": {
+      "label": "Compact Armored Wall Sconces, Cage Floodlights & Light Coves",
+      "allowed_biomes": ["temperate_urban", "arid_frontier", "arctic_outpost", "volcanic_foundry"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial", "working_industrial", "gritty_underworld", "destitute_frontier"],
+      "mount_z_offset_m": 2.9,
+      "wall_outset_m": 0.35,
+      "min_wall_width_m": 3.2,
+      "min_wall_height_m": 3.4,
+      "parts": [
+        "mkst_wall_alley_sconce_pair_2m",
+        "mku_hanging_cage_floodlight_2m",
+        "mk_light_cove_4m"
+      ]
+    },
+    "clean_architectural_fins": {
+      "label": "Swept Ceramic & Titanium Architectural Facade Fins",
+      "allowed_biomes": ["temperate_urban", "arctic_outpost"],
+      "allowed_tiers": ["pristine_civic", "affluent_commercial"],
+      "mount_z_offset_m": 3.1,
+      "wall_outset_m": 0.8,
+      "min_wall_width_m": 5.0,
+      "min_wall_height_m": 6.8,
+      "parts": [
+        "mk_aero_shroud_fin_4m",
+        "mkf_ceramic_aero_fin_4m"
+      ]
+    }
+  },
+  "axis_4_wealth_wear_tiers": {
+    "pristine_civic": {
+      "rank": 5,
+      "label": "Pristine Civic & Diplomatic Core",
+      "wealth_range": [0.78, 1.0],
+      "seediness_range": [0.0, 0.16],
+      "cleanliness": "pristine",
+      "wear": "Minimal",
+      "roughness_range": [0.26, 0.44],
+      "lighting_kelvin_range": [3800, 4600],
+      "biome_palettes": {
+        "temperate_urban": [
+          {
+            "palette_id": "t3_pristine_civic_alabaster_bronze",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Pristine",
+            "wear": "Minimal",
+            "material_override": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_CurtainWall",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.89, 0.86, 0.80], "metallic": 0.06, "roughness": 0.38},
+            "k_trim": {"base_color": [0.58, 0.62, 0.66], "metallic": 0.78, "roughness": 0.28},
+            "k_accent": {"base_color": [0.82, 0.66, 0.36], "metallic": 0.86, "roughness": 0.26}
+          },
+          {
+            "palette_id": "t3_pristine_civic_titanium_teal",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Pristine",
+            "wear": "Minimal",
+            "material_override": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_CurtainWall",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_BioTeal",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.82, 0.85, 0.87], "metallic": 0.24, "roughness": 0.34},
+            "k_trim": {"base_color": [0.22, 0.28, 0.34], "metallic": 0.72, "roughness": 0.32},
+            "k_accent": {"base_color": [0.18, 0.78, 0.74], "metallic": 0.30, "roughness": 0.28}
+          }
+        ],
+        "arid_frontier": [
+          {
+            "palette_id": "t3_pristine_civic_kharis_guild_limewash",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Pristine",
+            "wear": "Minimal",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.93, 0.84, 0.68], "metallic": 0.0, "roughness": 0.68},
+            "k_trim": {"base_color": [0.76, 0.60, 0.42], "metallic": 0.14, "roughness": 0.64},
+            "k_accent": {"base_color": [0.82, 0.64, 0.34], "metallic": 0.78, "roughness": 0.32}
+          }
+        ],
+        "arctic_outpost": [
+          {
+            "palette_id": "t3_pristine_civic_arctic_chalk",
+            "mode": "preserve_native_pbr",
+            "climate": "Arctic",
+            "wealth": "Pristine",
+            "wear": "Minimal",
+            "material_override": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Arctic_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_SCHull_ChalkLight",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_CurtainWall",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.88, 0.91, 0.94], "metallic": 0.20, "roughness": 0.34},
+            "k_trim": {"base_color": [0.36, 0.44, 0.52], "metallic": 0.76, "roughness": 0.30},
+            "k_accent": {"base_color": [0.22, 0.76, 0.84], "metallic": 0.25, "roughness": 0.28}
+          }
+        ]
+      }
+    },
+    "affluent_commercial": {
+      "rank": 4,
+      "label": "Affluent Commercial & Merchant Boulevard",
+      "wealth_range": [0.56, 0.82],
+      "seediness_range": [0.08, 0.32],
+      "cleanliness": "well_maintained",
+      "wear": "Light",
+      "roughness_range": [0.34, 0.58],
+      "lighting_kelvin_range": [3100, 3800],
+      "biome_palettes": {
+        "temperate_urban": [
+          {
+            "palette_id": "t3_affluent_comm_warm_travertine",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Pristine",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_AerospacePanel",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_CurtainWall",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_SciFiSignage"
+            },
+            "k_wall": {"base_color": [0.78, 0.73, 0.64], "metallic": 0.04, "roughness": 0.48},
+            "k_trim": {"base_color": [0.32, 0.37, 0.42], "metallic": 0.64, "roughness": 0.38},
+            "k_accent": {"base_color": [0.80, 0.60, 0.32], "metallic": 0.72, "roughness": 0.34}
+          },
+          {
+            "palette_id": "t3_affluent_comm_cedar_slate",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Pristine",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_SciFiSignage"
+            },
+            "k_wall": {"base_color": [0.68, 0.66, 0.60], "metallic": 0.06, "roughness": 0.52},
+            "k_trim": {"base_color": [0.46, 0.32, 0.20], "metallic": 0.05, "roughness": 0.56},
+            "k_accent": {"base_color": [0.22, 0.64, 0.62], "metallic": 0.36, "roughness": 0.36}
+          },
+          {
+            "palette_id": "t3_affluent_comm_bronze_charcoal",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Pristine",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_CurtainWall",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.34, 0.38, 0.42], "metallic": 0.56, "roughness": 0.42},
+            "k_trim": {"base_color": [0.76, 0.58, 0.32], "metallic": 0.80, "roughness": 0.32},
+            "k_accent": {"base_color": [0.86, 0.80, 0.70], "metallic": 0.08, "roughness": 0.46}
+          }
+        ],
+        "arid_frontier": [
+          {
+            "palette_id": "t3_affluent_comm_desert_limewash",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Working",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.90, 0.78, 0.58], "metallic": 0.0, "roughness": 0.74},
+            "k_trim": {"base_color": [0.58, 0.38, 0.22], "metallic": 0.08, "roughness": 0.72},
+            "k_accent": {"base_color": [0.84, 0.56, 0.24], "metallic": 0.55, "roughness": 0.42}
+          },
+          {
+            "palette_id": "t3_affluent_comm_sandstone_terracotta",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Working",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_SandstoneBlock",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.84, 0.66, 0.44], "metallic": 0.0, "roughness": 0.78},
+            "k_trim": {"base_color": [0.68, 0.44, 0.26], "metallic": 0.10, "roughness": 0.76},
+            "k_accent": {"base_color": [0.88, 0.48, 0.18], "metallic": 0.24, "roughness": 0.56}
+          }
+        ],
+        "arctic_outpost": [
+          {
+            "palette_id": "t3_affluent_comm_arctic_timber",
+            "mode": "preserve_native_pbr",
+            "climate": "Arctic",
+            "wealth": "Pristine",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Arctic_Pristine",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_AerospacePanel",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.72, 0.76, 0.80], "metallic": 0.34, "roughness": 0.42},
+            "k_trim": {"base_color": [0.54, 0.36, 0.22], "metallic": 0.06, "roughness": 0.58},
+            "k_accent": {"base_color": [0.82, 0.62, 0.30], "metallic": 0.74, "roughness": 0.34}
+          }
+        ],
+        "volcanic_foundry": [
+          {
+            "palette_id": "t3_affluent_comm_basalt_brass",
+            "mode": "preserve_native_pbr",
+            "climate": "Volcanic",
+            "wealth": "Working",
+            "wear": "Light",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Volcanic_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.34, 0.33, 0.32], "metallic": 0.16, "roughness": 0.62},
+            "k_trim": {"base_color": [0.74, 0.54, 0.28], "metallic": 0.78, "roughness": 0.36},
+            "k_accent": {"base_color": [0.90, 0.46, 0.14], "metallic": 0.25, "roughness": 0.48}
+          }
+        ]
+      }
+    },
+    "working_industrial": {
+      "rank": 3,
+      "label": "Working-Class Industrial & Starport Utility",
+      "wealth_range": [0.34, 0.60],
+      "seediness_range": [0.24, 0.56],
+      "cleanliness": "weathered",
+      "wear": "Moderate",
+      "roughness_range": [0.56, 0.78],
+      "lighting_kelvin_range": [2700, 3300],
+      "biome_palettes": {
+        "temperate_urban": [
+          {
+            "palette_id": "t3_working_ind_ochre_gunmetal",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Weathered",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.46, 0.43, 0.38], "metallic": 0.18, "roughness": 0.68},
+            "k_trim": {"base_color": [0.24, 0.26, 0.28], "metallic": 0.70, "roughness": 0.58},
+            "k_accent": {"base_color": [0.86, 0.50, 0.14], "metallic": 0.22, "roughness": 0.52}
+          },
+          {
+            "palette_id": "t3_working_ind_maritime_steel",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Standard",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_AmberBeacon",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.36, 0.41, 0.43], "metallic": 0.46, "roughness": 0.64},
+            "k_trim": {"base_color": [0.22, 0.25, 0.27], "metallic": 0.66, "roughness": 0.56},
+            "k_accent": {"base_color": [0.88, 0.68, 0.16], "metallic": 0.20, "roughness": 0.50}
+          },
+          {
+            "palette_id": "t3_working_ind_weathered_timber_iron",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Frontier",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": null
+            },
+            "k_wall": {"base_color": [0.54, 0.49, 0.42], "metallic": 0.10, "roughness": 0.72},
+            "k_trim": {"base_color": [0.38, 0.28, 0.20], "metallic": 0.08, "roughness": 0.76},
+            "k_accent": {"base_color": [0.64, 0.46, 0.24], "metallic": 0.58, "roughness": 0.46}
+          }
+        ],
+        "arid_frontier": [
+          {
+            "palette_id": "t3_working_ind_arid_sandstone_iron",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Working",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Arid_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_SandstoneBlock",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.72, 0.56, 0.38], "metallic": 0.06, "roughness": 0.80},
+            "k_trim": {"base_color": [0.32, 0.28, 0.24], "metallic": 0.58, "roughness": 0.68},
+            "k_accent": {"base_color": [0.88, 0.52, 0.16], "metallic": 0.22, "roughness": 0.60}
+          },
+          {
+            "palette_id": "t3_working_ind_arid_freight_steel",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Working",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Arid_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_AmberBeacon",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.60, 0.46, 0.34], "metallic": 0.38, "roughness": 0.74},
+            "k_trim": {"base_color": [0.48, 0.28, 0.16], "metallic": 0.50, "roughness": 0.78},
+            "k_accent": {"base_color": [0.88, 0.64, 0.18], "metallic": 0.20, "roughness": 0.58}
+          }
+        ],
+        "arctic_outpost": [
+          {
+            "palette_id": "t3_working_ind_arctic_steel",
+            "mode": "preserve_native_pbr",
+            "climate": "Arctic",
+            "wealth": "Weathered",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Arctic_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_HazardYellow",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_AmberBeacon",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.46, 0.50, 0.54], "metallic": 0.52, "roughness": 0.62},
+            "k_trim": {"base_color": [0.24, 0.28, 0.32], "metallic": 0.70, "roughness": 0.54},
+            "k_accent": {"base_color": [0.90, 0.68, 0.16], "metallic": 0.18, "roughness": 0.50}
+          }
+        ],
+        "volcanic_foundry": [
+          {
+            "palette_id": "t3_working_ind_volcanic_slag",
+            "mode": "preserve_native_pbr",
+            "climate": "Volcanic",
+            "wealth": "Weathered",
+            "wear": "Moderate",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Volcanic_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.26, 0.24, 0.23], "metallic": 0.30, "roughness": 0.72},
+            "k_trim": {"base_color": [0.18, 0.18, 0.20], "metallic": 0.72, "roughness": 0.58},
+            "k_accent": {"base_color": [0.92, 0.44, 0.12], "metallic": 0.20, "roughness": 0.50}
+          }
+        ]
+      }
+    },
+    "gritty_underworld": {
+      "rank": 2,
+      "label": "Gritty Underworld, Neon Alleys & Smuggler Warrens",
+      "wealth_range": [0.16, 0.40],
+      "seediness_range": [0.52, 0.86],
+      "cleanliness": "grimy",
+      "wear": "Heavy",
+      "roughness_range": [0.44, 0.84],
+      "lighting_kelvin_range": [2300, 6400],
+      "biome_palettes": {
+        "temperate_urban": [
+          {
+            "palette_id": "t3_gritty_underworld_noir_magenta",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Derelict",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Temperate_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkMetal",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentRed",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Magenta",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.18, 0.19, 0.21], "metallic": 0.54, "roughness": 0.52},
+            "k_trim": {"base_color": [0.28, 0.22, 0.20], "metallic": 0.64, "roughness": 0.66},
+            "k_accent": {"base_color": [0.92, 0.22, 0.56], "metallic": 0.18, "roughness": 0.36}
+          },
+          {
+            "palette_id": "t3_gritty_underworld_noir_cyan",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Derelict",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_BrutalistConcrete_Temperate_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkSlateMetal",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentTeal",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_CyanHolo",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.20, 0.23, 0.25], "metallic": 0.38, "roughness": 0.58},
+            "k_trim": {"base_color": [0.36, 0.24, 0.16], "metallic": 0.58, "roughness": 0.74},
+            "k_accent": {"base_color": [0.14, 0.84, 0.88], "metallic": 0.22, "roughness": 0.34}
+          }
+        ],
+        "arid_frontier": [
+          {
+            "palette_id": "t3_gritty_underworld_soot_adobe",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Derelict",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_AdobePlaster",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentRed",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.54, 0.36, 0.24], "metallic": 0.08, "roughness": 0.86},
+            "k_trim": {"base_color": [0.42, 0.24, 0.15], "metallic": 0.48, "roughness": 0.80},
+            "k_accent": {"base_color": [0.80, 0.28, 0.16], "metallic": 0.14, "roughness": 0.74}
+          },
+          {
+            "palette_id": "t3_gritty_underworld_oil_salvage",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Derelict",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_ShantyMetal_Arid_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_DarkMetal",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.48, 0.28, 0.18], "metallic": 0.44, "roughness": 0.82},
+            "k_trim": {"base_color": [0.24, 0.20, 0.18], "metallic": 0.56, "roughness": 0.76},
+            "k_accent": {"base_color": [0.90, 0.48, 0.14], "metallic": 0.16, "roughness": 0.70}
+          }
+        ],
+        "volcanic_foundry": [
+          {
+            "palette_id": "t3_gritty_underworld_cinder_soot",
+            "mode": "preserve_native_pbr",
+            "climate": "Volcanic",
+            "wealth": "Derelict",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_IndustrialSteel_Volcanic_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_DarkMetal",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_AccentRed",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.16, 0.15, 0.16], "metallic": 0.58, "roughness": 0.72},
+            "k_trim": {"base_color": [0.42, 0.22, 0.14], "metallic": 0.52, "roughness": 0.78},
+            "k_accent": {"base_color": [0.90, 0.30, 0.14], "metallic": 0.20, "roughness": 0.62}
+          }
+        ]
+      }
+    },
+    "destitute_frontier": {
+      "rank": 1,
+      "label": "Destitute Frontier, Bleached Adobe & Rust-Canvas Shanties",
+      "wealth_range": [0.0, 0.26],
+      "seediness_range": [0.62, 1.0],
+      "cleanliness": "derelict",
+      "wear": "Severe",
+      "roughness_range": [0.80, 0.92],
+      "lighting_kelvin_range": [2100, 2600],
+      "biome_palettes": {
+        "arid_frontier": [
+          {
+            "palette_id": "t3_destitute_frontier_bleached_adobe",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Poor",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_AdobePlaster",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.82, 0.66, 0.46], "metallic": 0.0, "roughness": 0.90},
+            "k_trim": {"base_color": [0.50, 0.36, 0.24], "metallic": 0.06, "roughness": 0.86},
+            "k_accent": {"base_color": [0.76, 0.62, 0.44], "metallic": 0.02, "roughness": 0.88}
+          },
+          {
+            "palette_id": "t3_destitute_frontier_rust_canvas",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Derelict",
+            "wear": "Severe",
+            "material_override": "/Game/Materials/PBR/Instances/MI_ShantyMetal_Arid_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.56, 0.30, 0.16], "metallic": 0.40, "roughness": 0.88},
+            "k_trim": {"base_color": [0.38, 0.24, 0.16], "metallic": 0.48, "roughness": 0.86},
+            "k_accent": {"base_color": [0.74, 0.56, 0.36], "metallic": 0.04, "roughness": 0.88}
+          },
+          {
+            "palette_id": "t3_destitute_frontier_dust_sandstone",
+            "mode": "preserve_native_pbr",
+            "climate": "Arid",
+            "wealth": "Poor",
+            "wear": "Heavy",
+            "material_override": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_SandstoneBlock",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_ArchGlass_WarmDesert",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.72, 0.54, 0.36], "metallic": 0.0, "roughness": 0.92},
+            "k_trim": {"base_color": [0.58, 0.40, 0.26], "metallic": 0.08, "roughness": 0.88},
+            "k_accent": {"base_color": [0.64, 0.34, 0.18], "metallic": 0.36, "roughness": 0.84}
+          }
+        ],
+        "temperate_urban": [
+          {
+            "palette_id": "t3_destitute_frontier_dock_scrap",
+            "mode": "preserve_native_pbr",
+            "climate": "Temperate",
+            "wealth": "Derelict",
+            "wear": "Severe",
+            "material_override": "/Game/Materials/PBR/Instances/MI_ShantyMetal_Temperate_Derelict",
+            "pbr_slots": {
+              "wall": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+              "trim": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+              "accent": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+              "glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+              "emissive": "/Game/Materials/PBR/Instances/MI_Emissive_WarmLantern",
+              "decal": "/Game/Materials/PBR/Instances/MI_Decal_GrimeLeaks"
+            },
+            "k_wall": {"base_color": [0.42, 0.34, 0.28], "metallic": 0.36, "roughness": 0.86},
+            "k_trim": {"base_color": [0.32, 0.26, 0.22], "metallic": 0.22, "roughness": 0.84},
+            "k_accent": {"base_color": [0.62, 0.52, 0.38], "metallic": 0.04, "roughness": 0.88}
+          }
+        ]
+      }
+    }
+  }
+}

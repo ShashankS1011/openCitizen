@@ -1,0 +1,990 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "micro_kit_high_society",
+  "tier": "tier1_micro_kit",
+  "display_name": "Tier-1 High-Society & Luxury Concord Civic Micro-Kit (24 Marble, Brass, Atrium & Lounge Parts)",
+  "ue_content_folder": "/Game/Art/Modular/MicroKitHighSociety",
+  "default_climate": "Temperate",
+  "default_wealth": "Pristine",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+  "collision_required": false,
+  "grid_m": 2.0,
+  "grid_h_m": 2.0,
+  "grid_cm": 200.0,
+  "grid_h_cm": 200.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 24,
+  "rows": [
+    {
+      "Name": "mkhs_tiered_marble_fountain_6m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_tiered_marble_fountain_6m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_tiered_marble_fountain_6m.SM_mkhs_tiered_marble_fountain_6m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 12784,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -298.0,
+        -298.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        298.0,
+        298.0,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_fountain_water": "/Game/Materials/PBR/Instances/MI_PBR_WaterBasin",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_gilded_astrolabe_sculpture_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_gilded_astrolabe_sculpture_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_gilded_astrolabe_sculpture_4m.SM_mkhs_gilded_astrolabe_sculpture_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14648,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -198.0,
+        -198.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        198.0,
+        198.0,
+        425.51
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_reflecting_pool_jet_basin_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_reflecting_pool_jet_basin_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_reflecting_pool_jet_basin_4m.SM_mkhs_reflecting_pool_jet_basin_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4052,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -200.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        200.0,
+        99.95
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_fountain_water": "/Game/Materials/PBR/Instances/MI_PBR_WaterBasin",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_sculpted_olive_tree_planter_3m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_sculpted_olive_tree_planter_3m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_sculpted_olive_tree_planter_3m.SM_mkhs_sculpted_olive_tree_planter_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 10432,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -144.0,
+        -144.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        144.0,
+        144.0,
+        348.58
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_foliage_olive": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_olive_bark": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_soil_mulch": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_curved_brass_glass_balustrade_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_curved_brass_glass_balustrade_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_brass_glass_balustrade_4m.SM_mkhs_curved_brass_glass_balustrade_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4234,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -203.1,
+        -37.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        203.1,
+        48.21,
+        117.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_floating_glass_stair_flight_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_floating_glass_stair_flight_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_floating_glass_stair_flight_4m.SM_mkhs_floating_glass_stair_flight_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 6592,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -210.0,
+        -108.1,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        211.0,
+        108.1,
+        405.86
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_ornate_halo_chandelier_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_ornate_halo_chandelier_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_ornate_halo_chandelier_4m.SM_mkhs_ornate_halo_chandelier_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 15504,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -199.5,
+        -199.5,
+        -1.72
+      ],
+      "BoundsMaxCm": [
+        199.5,
+        199.5,
+        218.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_fluted_travertine_column_6m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "1_plaza_atrium",
+      "Label": "mkhs_fluted_travertine_column_6m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_fluted_travertine_column_6m.SM_mkhs_fluted_travertine_column_6m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5380,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -72.0,
+        -72.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        72.0,
+        72.0,
+        600.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_curved_velvet_lounge_sofa_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_curved_velvet_lounge_sofa_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4220,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -223.94,
+        -78.07,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        223.94,
+        92.8,
+        94.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_emerald": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_velvet_fabric_burgundy": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_marble_brass_coffee_table_2m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_marble_brass_coffee_table_2m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_marble_brass_coffee_table_2m.SM_mkhs_marble_brass_coffee_table_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5120,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -101.0,
+        -57.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        101.0,
+        57.0,
+        84.4
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_banner_fabric_navy": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_smoked_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_concierge_reception_desk_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_concierge_reception_desk_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_concierge_reception_desk_4m.SM_mkhs_concierge_reception_desk_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 6054,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -203.0,
+        -57.8,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        203.0,
+        121.9,
+        167.7
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mk_ui_screen": "/Game/Materials/PBR/Instances/MI_UIScreen_AtlasDirect",
+        "mk_signage_plate": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate",
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_foliage_fern": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_upscale_cocktail_bar_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_upscale_cocktail_bar_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 14604,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -140.27,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        109.0,
+        258.5
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_emerald": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_smoked_glass": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_designer_accent_armchair_1m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_designer_accent_armchair_1m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_designer_accent_armchair_1m.SM_mkhs_designer_accent_armchair_1m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 3910,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -55.99,
+        -95.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        55.99,
+        58.9,
+        96.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_burgundy": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_champagne_vip_booth_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_champagne_vip_booth_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_champagne_vip_booth_4m.SM_mkhs_champagne_vip_booth_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 7850,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -197.88,
+        -59.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        197.88,
+        146.0,
+        238.18
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_emerald": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_foliage_olive": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_sculptural_pendant_lamp_2m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_sculptural_pendant_lamp_2m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_sculptural_pendant_lamp_2m.SM_mkhs_sculptural_pendant_lamp_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 7564,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -61.73,
+        -66.63,
+        20.0
+      ],
+      "BoundsMaxCm": [
+        62.74,
+        66.63,
+        226.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_indoor_water_wall_feature_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "2_luxury_lounge",
+      "Label": "mkhs_indoor_water_wall_feature_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_indoor_water_wall_feature_4m.SM_mkhs_indoor_water_wall_feature_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5180,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -202.0,
+        -49.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        202.0,
+        46.0,
+        350.0
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_fountain_water": "/Game/Materials/PBR/Instances/MI_PBR_WaterBasin",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_holo_art_pedestal_2m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_holo_art_pedestal_2m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_holo_art_pedestal_2m.SM_mkhs_holo_art_pedestal_2m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4180,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -69.0,
+        -69.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        69.0,
+        69.0,
+        228.2
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_velvet_stanchion_barrier_3m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_velvet_stanchion_barrier_3m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_velvet_stanchion_barrier_3m.SM_mkhs_velvet_stanchion_barrier_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4716,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -155.8,
+        -20.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        155.8,
+        20.0,
+        103.2
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_velvet_fabric_burgundy": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_brass_wayfinding_monolith_3m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_brass_wayfinding_monolith_3m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_brass_wayfinding_monolith_3m.SM_mkhs_brass_wayfinding_monolith_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 3528,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -64.98,
+        -32.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        64.98,
+        29.0,
+        324.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mk_ui_screen": "/Game/Materials/PBR/Instances/MI_UIScreen_AtlasDirect",
+        "mk_signage_plate": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate",
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_botanical_glass_terrarium_3m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_botanical_glass_terrarium_3m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_botanical_glass_terrarium_3m.SM_mkhs_botanical_glass_terrarium_3m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 5684,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -128.0,
+        -77.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        128.0,
+        77.0,
+        272.8
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_clear_glass": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "mkhs_foliage_olive": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_foliage_fern": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_olive_bark": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_soil_mulch": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_executive_conference_table_5m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_executive_conference_table_5m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_executive_conference_table_5m.SM_mkhs_executive_conference_table_5m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 19332,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -247.94,
+        -135.81,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        247.94,
+        135.81,
+        105.45
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mk_ui_screen": "/Game/Materials/PBR/Instances/MI_UIScreen_AtlasDirect",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_velvet_fabric_cream": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_illuminated_arch_portal_4m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_illuminated_arch_portal_4m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_illuminated_arch_portal_4m.SM_mkhs_illuminated_arch_portal_4m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 9708,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -221.0,
+        -60.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        221.0,
+        60.0,
+        446.43
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_luxury_terrace_pergola_6m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_luxury_terrace_pergola_6m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_luxury_terrace_pergola_6m.SM_mkhs_luxury_terrace_pergola_6m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 11920,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -333.86,
+        -213.86,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        333.86,
+        213.86,
+        330.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_marble_pearl_ceramic": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_walnut_timber": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "mkhs_foliage_fern": "/Game/Materials/PBR/Instances/MI_PBR_FoliageGreen",
+        "mkhs_soil_mulch": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "mkhs_ceremonial_banner_pylon_6m",
+      "Culture": "micro_kit_high_society",
+      "Tier": "tier1_micro_kit",
+      "Category": "3_civic_gallery",
+      "Label": "mkhs_ceremonial_banner_pylon_6m",
+      "StaticMesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_ceremonial_banner_pylon_6m.SM_mkhs_ceremonial_banner_pylon_6m",
+      "CollisionMesh": "",
+      "CollisionRequired": false,
+      "CollisionMode": "auto_simple_or_complex",
+      "Triangles": 4536,
+      "CollisionTriangles": 0,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -99.5,
+        -52.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        99.5,
+        52.0,
+        612.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_CivicTitanium_Temperate_Pristine",
+      "MaterialSlotMappings": {
+        "mkhs_travertine_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "mkhs_dark_marble": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "mkhs_champagne_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_brushed_gold": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "mkhs_banner_fabric_navy": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "mkhs_emissive_champagne_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "mkhs_emissive_holo_gold": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    }
+  ]
+}

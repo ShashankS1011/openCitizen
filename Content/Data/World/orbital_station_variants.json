@@ -1,0 +1,2351 @@
+{
+  "schema_version": "1.0.0",
+  "engine_target": "UE 5.8",
+  "generator": "Tools/world/generate_orbital_stations.py",
+  "description": "Data-driven Modular Component-Based Orbital Station Archetype Catalog composing 4 distinct Star Citizen-level Orbital Station classes (12 generated stations: 4 flagship heroes + 8 procedural seed variants) purely from verified Tier-3 Nanite kits.",
+  "pipeline_audit": {
+    "legacy_pipeline": [
+      "Monolithic baked stations (`Content/Places/station/SM_station.uasset` & `anchorage/SM_anchorage.uasset`) loaded by `ASpaceSite::Build` when `instances` is absent.",
+      "Legacy Tier-1 block stations (`Content/Places/world_station_00..03.json`) built from `/Game/Blocks/SM_*` clay primitives.",
+      "Blender-only composers (`station_composer.py` using 28 Tier-1 `sc_*` parts; `orbital_v2_composer.py` using 30 `orb_*` parts)."
+    ],
+    "tier3_upgrade": [
+      "Composes stations directly in `spacegame_modular_site_v2` JSON using 100% verified Tier-3 Nanite `/Game/Art/Modular/*` assets from `orbital_v3`, `refinery_v3`, `mine_v3`, `cargo_hub_v1`, `military_v3`, `city_diversity_interiors_kit*`, `outpost_interior_*`, and `micro_kit*`.",
+      "Zero Tier-1 `/Game/Blocks/` placeholders; preserves native scanned PBR materials via `native_*` palettes in `ASpaceSite::BuildBlocks`.",
+      "Enforces 10 canonical structural connector sockets, 100% physical AABB connectivity, zero hull/hangar clearance collisions, full 8-ship V7 clearance envelopes, and 100% walkable pressurized interiors (`>= 2.4 m` doors, `>= 2.8 m` ceilings)."
+    ]
+  },
+  "connector_sockets": {
+    "spine_fore": {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "description": "Forward axial spine docking collar (+Y) for main transit spokes, ore booms, distillation runs, or freight magrails.",
+      "compatible_roles": [
+        "spoke_truss",
+        "magrail_viaduct",
+        "ore_boom",
+        "conveyor_viaduct",
+        "fuel_pod",
+        "drydock_cradle"
+      ]
+    },
+    "spine_aft": {
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "description": "Aft axial spine docking collar (-Y) for counter-spokes, propellant farms, heavy cargo decks, or capital drydocks.",
+      "compatible_roles": [
+        "spoke_truss",
+        "fuel_pod",
+        "drydock_cradle",
+        "cargo_deck",
+        "ore_boom",
+        "smelter_bastion"
+      ]
+    },
+    "port_arm": {
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "description": "Port lateral arm socket (-X) for habitat ring spokes, mining crushers, cryo tank banks, or container vaults.",
+      "compatible_roles": [
+        "spoke_truss",
+        "ore_crusher",
+        "cryo_tanks",
+        "container_vault",
+        "docking_arm",
+        "smelter_bastion"
+      ]
+    },
+    "starboard_arm": {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "description": "Starboard lateral arm socket (+X) for habitat ring spokes, skip hoists, gantry cranes, or docking arms.",
+      "compatible_roles": [
+        "spoke_truss",
+        "skip_hoist",
+        "port_crane",
+        "docking_arm",
+        "fuel_pod",
+        "cargo_deck"
+      ]
+    },
+    "dorsal_tower": {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "description": "Dorsal zenith crown socket (+Z) for deep-space comms needles, cracking monoliths, exhaust stacks, or freight dispatch towers.",
+      "compatible_roles": [
+        "comms_needle",
+        "cracker_monolith",
+        "exhaust_stack",
+        "dispatch_tower",
+        "control_monolith",
+        "headframe"
+      ]
+    },
+    "ventral_keel": {
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "description": "Ventral nadir keel socket (-Z) for armored fusion reactor bulbs, flare/vent booms, or deep-belt anchor pylons.",
+      "compatible_roles": [
+        "fusion_reactor",
+        "headframe",
+        "relay_core",
+        "exhaust_stack",
+        "fuel_pod"
+      ]
+    },
+    "hangar_bay": {
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "description": "Unobstructed ship-envelope docking/landing socket for cantilever docking pads, capital drydock cradles, and heavy freighter decks.",
+      "compatible_roles": [
+        "docking_arm",
+        "drydock_cradle",
+        "cargo_deck",
+        "quarry_pad",
+        "cargo_pad",
+        "angled_hangar",
+        "approach_laser"
+      ]
+    },
+    "concourse_node": {
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "description": "Pressurized human-scale concourse / habitat ring junction linking exterior ring arcs and interior walkable decks.",
+      "compatible_roles": [
+        "hab_ring_arc",
+        "concourse_interior",
+        "observation_lounge",
+        "cantina",
+        "bazaar",
+        "customs_lounge",
+        "corridor"
+      ]
+    },
+    "radiator_wing": {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "description": "Elevated rotary-gimbal thermal rejection socket cleared above/below all ship approach corridors.",
+      "compatible_roles": [
+        "solar_thermal_wing",
+        "fuel_coolant_farm"
+      ]
+    },
+    "industrial_pod": {
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "description": "Heavy modular industrial attachment hardpoint for silos, hoppers, customs inspection arches, straddle cranes, and ISO freight stacks.",
+      "compatible_roles": [
+        "mineral_silo",
+        "ore_hopper",
+        "container_stack",
+        "customs_arch",
+        "straddle_crane",
+        "port_crane",
+        "flood_mast",
+        "mine_portal",
+        "cryo_transfer"
+      ]
+    }
+  },
+  "v7_ship_clearance_matrix": {
+    "bastion_v7": {
+      "ship_id": "bastion_v7",
+      "length_m": 156.82,
+      "width_m": 77.32,
+      "height_m": 43.66,
+      "required_bay_class": "capital_mooring_berth"
+    },
+    "foundry_v7": {
+      "ship_id": "foundry_v7",
+      "length_m": 66.29,
+      "width_m": 34.57,
+      "height_m": 18.0,
+      "required_bay_class": "heavy_drydock_or_freight_deck"
+    },
+    "halcyon_v7": {
+      "ship_id": "halcyon_v7",
+      "length_m": 53.5,
+      "width_m": 22.56,
+      "height_m": 11.84,
+      "required_bay_class": "heavy_drydock_or_freight_deck"
+    },
+    "kestrel_v7": {
+      "ship_id": "kestrel_v7",
+      "length_m": 33.85,
+      "width_m": 30.02,
+      "height_m": 7.36,
+      "required_bay_class": "standard_cantilever_pad"
+    },
+    "nightjar_v7": {
+      "ship_id": "nightjar_v7",
+      "length_m": 39.8,
+      "width_m": 28.19,
+      "height_m": 8.58,
+      "required_bay_class": "standard_cantilever_pad"
+    },
+    "shrike_v7": {
+      "ship_id": "shrike_v7",
+      "length_m": 18.96,
+      "width_m": 15.44,
+      "height_m": 3.83,
+      "required_bay_class": "standard_cantilever_pad"
+    },
+    "sovereign_v7": {
+      "ship_id": "sovereign_v7",
+      "length_m": 46.69,
+      "width_m": 28.44,
+      "height_m": 14.09,
+      "required_bay_class": "heavy_drydock_or_freight_deck"
+    },
+    "wyvern_v7": {
+      "ship_id": "wyvern_v7",
+      "length_m": 25.45,
+      "width_m": 21.96,
+      "height_m": 6.08,
+      "required_bay_class": "standard_cantilever_pad"
+    }
+  },
+  "station_classes": {
+    "trade_transit": {
+      "display_name": "Orbital Trade & Transit Hub",
+      "role_summary": "Pressurized civic docking concourses, multi-bay hangars, observation lounges, shopping & cantina promenade, centrifuge habitat rings, and glowing landing-guidance arrays.",
+      "palette_name": "native_orbital_aerospace_civic",
+      "interior_palette_name": "native_orbital_civic_interior",
+      "color_temp_k_range": [
+        3200,
+        4200
+      ],
+      "exterior_accent_rgb": [
+        0.14,
+        0.88,
+        1.0
+      ],
+      "interior_light_rgb": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "strobe_rgb": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "signature_exterior_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_cantilever_docking_arm_80m",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_comms_sensor_needle_90m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_solar_thermal_wing_140m",
+        "mc3_laser_approach_emitter"
+      ],
+      "signature_interior_ids": [
+        "orb3_galleria_concourse_interior_36m",
+        "cdi3_interior_starport_observation_lounge_24m",
+        "cdi2_interior_covered_market_bazaar_24m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi_interior_tech_market_shop_16m",
+        "cdi2_interior_starport_customs_lounge_24m",
+        "cdi_interior_medbay_clinic_16m",
+        "cdi3_interior_walkin_apartment_block_18m",
+        "oim_hangar_access_airlock_12m",
+        "oim_corridor_straight_8m"
+      ]
+    },
+    "orbital_mining": {
+      "display_name": "Orbital Mining Station",
+      "role_summary": "Heavy asteroid-anchor truss booms, ore-crusher hoppers, inclined slag chutes, industrial docking clamps, floodlit mining bays, working-class crew mess, and refinery intake.",
+      "palette_name": "native_orbital_mining_industrial",
+      "interior_palette_name": "native_orbital_mining_interior",
+      "color_temp_k_range": [
+        2400,
+        3100
+      ],
+      "exterior_accent_rgb": [
+        1.0,
+        0.56,
+        0.12
+      ],
+      "interior_light_rgb": [
+        1.0,
+        0.82,
+        0.56
+      ],
+      "strobe_rgb": [
+        1.0,
+        0.22,
+        0.06
+      ],
+      "signature_exterior_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_frontier_relay_core_52m",
+        "mn3_excavator_bore_bridge_84m",
+        "mn3_ore_crusher_monolith_52m",
+        "mn3_inclined_skip_hoist_64m",
+        "mn3_mineral_silo_battery_28m",
+        "mn3_ventilation_exhaust_stack_40m",
+        "mn3_mine_portal_tunnel_mouth_24m",
+        "mn3_quarry_cantilever_pad_32m",
+        "rf3_ore_hopper_silo_24m",
+        "orb3_capital_drydock_cradle_110m",
+        "mc3_deck_gantry_flood_mast"
+      ],
+      "signature_interior_ids": [
+        "orb3_drydock_engineering_interior_28m",
+        "mn3_bore_control_overlook_20m",
+        "rf3_smelter_hall_interior_40m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "oii_miner_locker_and_decon_10m",
+        "oii_ore_assay_lab_10m",
+        "oii_workshop_and_fabrication_12m",
+        "oim_barracks_bunkroom_12m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m"
+      ]
+    },
+    "orbital_refinery": {
+      "display_name": "Orbital Refinery Station",
+      "role_summary": "Tall pressurized distillation stacks, cryo-fuel storage spheres, glowing heat-radiator fins, flare & vent booms, pipe-bridge catwalks, hazardous processing decks, and tanker docking arms.",
+      "palette_name": "native_orbital_refinery_thermal",
+      "interior_palette_name": "native_orbital_refinery_interior",
+      "color_temp_k_range": [
+        2100,
+        2900
+      ],
+      "exterior_accent_rgb": [
+        1.0,
+        0.32,
+        0.06
+      ],
+      "interior_light_rgb": [
+        1.0,
+        0.78,
+        0.5
+      ],
+      "strobe_rgb": [
+        1.0,
+        0.12,
+        0.04
+      ],
+      "signature_exterior_ids": [
+        "orb3_axial_command_core_120m",
+        "rf3_cracker_monolith_150m",
+        "rf3_smelter_bastion_96m",
+        "rf3_cryo_tank_monolith_32m",
+        "rf3_ore_conveyor_viaduct_48m",
+        "rf3_plasma_bore_headframe_56m",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_cantilever_docking_arm_80m",
+        "rf3_cargo_pad_apron_36m",
+        "orb3_capital_drydock_cradle_110m"
+      ],
+      "signature_interior_ids": [
+        "rf3_smelter_hall_interior_40m",
+        "rf3_refinery_control_bridge_20m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_power_substation_10m",
+        "oii_miner_locker_and_decon_10m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "cdi_interior_medbay_clinic_16m",
+        "oim_barracks_bunkroom_12m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m"
+      ]
+    },
+    "orbital_cargo": {
+      "display_name": "Orbital Cargo Logistics Terminal",
+      "role_summary": "Massive modular container gantry arms, stacked intermodal freight racks, automated crane rails, customs inspection gates, wide freighter landing pads, and automated cargo transfer concourses.",
+      "palette_name": "native_orbital_cargo_logistics",
+      "interior_palette_name": "native_orbital_cargo_interior",
+      "color_temp_k_range": [
+        4400,
+        5600
+      ],
+      "exterior_accent_rgb": [
+        0.22,
+        0.84,
+        0.96
+      ],
+      "interior_light_rgb": [
+        0.94,
+        0.96,
+        1.0
+      ],
+      "strobe_rgb": [
+        1.0,
+        0.64,
+        0.08
+      ],
+      "signature_exterior_ids": [
+        "orb3_axial_command_core_120m",
+        "cg1_unified_heavy_cargo_deck_76m",
+        "cg1_cantilever_port_crane_48m",
+        "cg1_automated_container_vault_44m",
+        "cg1_intermodal_magrail_viaduct_48m",
+        "cg1_customs_inspection_arch_28m",
+        "cg1_freight_dispatch_tower_38m",
+        "cg1_bulk_cryo_transfer_bay_28m",
+        "cg1_iso_freight_pod_cluster_16m",
+        "rf3_straddle_gantry_crane_42m",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m"
+      ],
+      "signature_interior_ids": [
+        "cg1_sorting_warehouse_interior_44m",
+        "cg1_dispatch_control_interior_20m",
+        "cdi2_interior_starport_customs_lounge_24m",
+        "cdi2_interior_ship_parts_garage_20m",
+        "oii_cargo_loading_dock_12m",
+        "cdi_interior_city_cantina_bar_16m",
+        "oim_mess_hall_canteen_12m",
+        "oim_barracks_bunkroom_12m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m"
+      ]
+    }
+  },
+  "station_count": 12,
+  "hero_station_count": 4,
+  "procedural_variant_count": 8,
+  "stations": [
+    {
+      "station_id": "arden_highport_trade",
+      "title": "Arden Highport Transit Hub",
+      "station_class": "trade_transit",
+      "station_class_label": "Orbital Trade & Transit Hub",
+      "is_hero_variant": true,
+      "orbit_body": "Arden",
+      "faction": "Concord",
+      "seed": 4101,
+      "wealth": 0.92,
+      "manifest_path": "Content/Data/World/Stations/arden_highport_trade.json",
+      "bounds_span_m": [
+        643.72,
+        680.94,
+        274.15
+      ],
+      "counts": {
+        "instances": 90,
+        "unique_parts": 38,
+        "exterior_structural": 30,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 42,
+        "pads": 5,
+        "lights": 41,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 3185174,
+        "kits_used": {
+          "city_diversity_interiors_kit": 3,
+          "city_diversity_interiors_kit_w2": 1,
+          "city_diversity_interiors_kit_w3": 2,
+          "micro_kit": 6,
+          "micro_kit_hangar_armory": 2,
+          "micro_kit_high_society": 18,
+          "micro_kit_living_civic": 4,
+          "micro_kit_transit_systems": 12,
+          "military_v3": 9,
+          "orbital_v3": 25,
+          "outpost_interior_military_kit": 8
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 3500,
+        "interior_rgb": [
+          1.0,
+          0.755,
+          0.552
+        ],
+        "exterior_accent_rgb": [
+          0.14,
+          0.88,
+          1.0
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.14,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "DRYDOCK BAY 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "CAPITAL BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PAD 01 SOUTH",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "PAD 02 EAST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "PAD 03 WEST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_comms_sensor_needle_90m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_solar_thermal_wing_140m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "mc3_fuel_coolant_farm_16m",
+        "orb3_galleria_concourse_interior_36m",
+        "oim_corridor_straight_8m",
+        "oim_hangar_access_airlock_12m",
+        "cdi3_interior_starport_observation_lounge_24m",
+        "oim_corridor_t_junction_8m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi2_interior_covered_market_bazaar_24m",
+        "cdi_interior_tech_market_shop_16m",
+        "cdi3_interior_walkin_apartment_block_18m",
+        "cdi_interior_medbay_clinic_16m",
+        "mkhs_curved_velvet_lounge_sofa_4m",
+        "mkhs_marble_brass_coffee_table_2m",
+        "mkhs_concierge_reception_desk_4m",
+        "mkhs_upscale_cocktail_bar_4m",
+        "mkhs_brass_wayfinding_monolith_3m",
+        "mkhs_botanical_glass_terrarium_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_emergency_comm_pillar_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkh_eva_suit_locker_bay",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair",
+        "mk_int_holo_pedestal"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "kharis_belt_mining",
+      "title": "Kharis Belt Ore-Anchor Station",
+      "station_class": "orbital_mining",
+      "station_class_label": "Orbital Mining Station",
+      "is_hero_variant": true,
+      "orbit_body": "Kharis",
+      "faction": "Ringers' Guild",
+      "seed": 4201,
+      "wealth": 0.42,
+      "manifest_path": "Content/Data/World/Stations/kharis_belt_mining.json",
+      "bounds_span_m": [
+        451.09,
+        534.78,
+        240.92
+      ],
+      "counts": {
+        "instances": 84,
+        "unique_parts": 43,
+        "exterior_structural": 32,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 4,
+        "lights": 31,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 6496968,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 2,
+          "micro_kit_frontier": 10,
+          "micro_kit_hangar_armory": 14,
+          "micro_kit_living_civic": 4,
+          "micro_kit_underworld_grunge": 6,
+          "military_v3": 3,
+          "mine_v3": 10,
+          "orbital_v3": 20,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 3
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2650,
+        "interior_rgb": [
+          1.0,
+          0.647,
+          0.327
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.56,
+          0.12
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.22,
+          0.06
+        ]
+      },
+      "pads": [
+        {
+          "name": "MINING BAY 01",
+          "size_m": 41.8,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "ORE CARRIER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PROSPECTOR PAD 01",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "ORE SHUTTLE PAD 02",
+          "size_m": 41.0,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "mn3_ventilation_exhaust_stack_40m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "mn3_excavator_bore_bridge_84m",
+        "orb3_fuel_depot_pod_48m",
+        "mn3_ore_crusher_monolith_52m",
+        "rf3_ore_hopper_silo_24m",
+        "mn3_inclined_skip_hoist_64m",
+        "mn3_mineral_silo_battery_28m",
+        "mn3_mine_portal_tunnel_mouth_24m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "mn3_quarry_cantilever_pad_32m",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "mn3_bore_control_overlook_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "rf3_smelter_hall_interior_40m",
+        "oii_ore_assay_lab_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_workshop_and_fabrication_12m",
+        "mkh_eva_suit_locker_bay",
+        "mkh_welding_bot_arm_pedestal",
+        "mkh_thruster_service_cradle",
+        "mkh_mobile_power_apu_cart",
+        "mkh_armor_workbench_station",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mkf_strapped_cargo_cluster",
+        "mkf_tool_workbench_4m",
+        "mkf_cable_reel_and_hoses",
+        "mku_tangled_pipe_manifold_4m",
+        "mku_industrial_air_scrubber_3m",
+        "mku_exposed_breaker_bank_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_crew_locker_bank_4m",
+        "mk_int_tactical_console"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "cinder_orbit_refinery",
+      "title": "Cinder Orbit Thermal Refinery",
+      "station_class": "orbital_refinery",
+      "station_class_label": "Orbital Refinery Station",
+      "is_hero_variant": true,
+      "orbit_body": "Cinder",
+      "faction": "Aurelian Syndicate",
+      "seed": 4301,
+      "wealth": 0.64,
+      "manifest_path": "Content/Data/World/Stations/cinder_orbit_refinery.json",
+      "bounds_span_m": [
+        600.11,
+        551.38,
+        394.94
+      ],
+      "counts": {
+        "instances": 81,
+        "unique_parts": 40,
+        "exterior_structural": 29,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 4,
+        "lights": 37,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 4595224,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 16,
+          "micro_kit_hangar_armory": 4,
+          "micro_kit_living_civic": 8,
+          "micro_kit_underworld_grunge": 8,
+          "military_v3": 1,
+          "orbital_v3": 19,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 13
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2350,
+        "interior_rgb": [
+          1.0,
+          0.6,
+          0.218
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.32,
+          0.06
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.12,
+          0.04
+        ]
+      },
+      "pads": [
+        {
+          "name": "TANKER DRYDOCK 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "SUPERTANKER BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "TANKER ARM 01",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "TANKER ARM 02",
+          "size_m": 44.6,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "rf3_cracker_monolith_150m",
+        "orb3_fusion_reactor_bulb_64m",
+        "rf3_plasma_bore_headframe_56m",
+        "rf3_ore_conveyor_viaduct_48m",
+        "rf3_smelter_bastion_96m",
+        "rf3_cryo_tank_monolith_32m",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "rf3_smelter_hall_interior_40m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "rf3_refinery_control_bridge_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_miner_locker_and_decon_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_power_substation_10m",
+        "mk_cryo_sphere_cluster",
+        "mk_pipe_bundle_4m",
+        "mk_radiator_fin_bank",
+        "mk_switchgear_box",
+        "mkl_decon_airlock_arch",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_hab_galley_kitchenette_4m",
+        "mkh_cryo_fuel_cart",
+        "mkh_eva_suit_locker_bay",
+        "mku_industrial_air_scrubber_3m",
+        "mku_salvaged_generator_skid_3m",
+        "mku_noodle_bar_counter_4m",
+        "mku_grimy_vending_kiosk_2m",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "vesper_freight_terminal",
+      "title": "Vesper Intermodal Freight Terminal",
+      "station_class": "orbital_cargo",
+      "station_class_label": "Orbital Cargo Logistics Terminal",
+      "is_hero_variant": true,
+      "orbit_body": "Vesper",
+      "faction": "Concord Logistics",
+      "seed": 4401,
+      "wealth": 0.78,
+      "manifest_path": "Content/Data/World/Stations/vesper_freight_terminal.json",
+      "bounds_span_m": [
+        403.41,
+        509.87,
+        229.9
+      ],
+      "counts": {
+        "instances": 89,
+        "unique_parts": 42,
+        "exterior_structural": 32,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 42,
+        "pads": 5,
+        "lights": 31,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 6249362,
+        "kits_used": {
+          "cargo_hub_v1": 20,
+          "city_diversity_interiors_kit": 1,
+          "city_diversity_interiors_kit_w2": 2,
+          "city_diversity_interiors_kit_w3": 1,
+          "micro_kit": 6,
+          "micro_kit_frontier": 8,
+          "micro_kit_hangar_armory": 12,
+          "micro_kit_living_civic": 2,
+          "micro_kit_transit_systems": 12,
+          "micro_kit_vertical_and_maritime": 2,
+          "orbital_v3": 12,
+          "outpost_interior_industrial_kit": 8,
+          "outpost_interior_military_kit": 1,
+          "refinery_v3": 2
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 5000,
+        "interior_rgb": [
+          1.0,
+          0.894,
+          0.808
+        ],
+        "exterior_accent_rgb": [
+          0.22,
+          0.84,
+          0.96
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.64,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "FREIGHT DECK EAST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DECK WEST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DRYDOCK 01",
+          "size_m": 43.7,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "BULK FREIGHTER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "FREIGHT DECK SOUTH",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "cg1_freight_dispatch_tower_38m",
+        "orb3_fusion_reactor_bulb_64m",
+        "cg1_intermodal_magrail_viaduct_48m",
+        "cg1_automated_container_vault_44m",
+        "cg1_customs_inspection_arch_28m",
+        "cg1_iso_freight_pod_cluster_16m",
+        "cg1_bulk_cryo_transfer_bay_28m",
+        "cg1_unified_heavy_cargo_deck_76m",
+        "orb3_fuel_depot_pod_48m",
+        "cg1_cantilever_port_crane_48m",
+        "orb3_radial_spoke_truss_140m",
+        "rf3_straddle_gantry_crane_42m",
+        "orb3_capital_drydock_cradle_110m",
+        "rf3_container_stack_block_16m",
+        "orb3_solar_thermal_wing_140m",
+        "cg1_sorting_warehouse_interior_44m",
+        "oii_industrial_corridor_8m",
+        "oii_cargo_loading_dock_12m",
+        "cg1_dispatch_control_interior_20m",
+        "oii_industrial_junction_8m",
+        "cdi2_interior_starport_customs_lounge_24m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi2_interior_ship_parts_garage_20m",
+        "oim_barracks_bunkroom_12m",
+        "cdi3_interior_concord_security_precinct_20m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mktr_emergency_comm_pillar_2m",
+        "mkh_cryo_fuel_cart",
+        "mkh_mobile_boarding_gantry",
+        "mkh_mobile_power_apu_cart",
+        "mkh_eva_suit_locker_bay",
+        "mkf_strapped_cargo_cluster",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mk_gantry_trolley_hoist",
+        "mkvm_dock_shore_power_pedestal_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mk_int_tactical_console",
+        "mk_int_wall_cabinet"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "meridian_skyport_exchange",
+      "title": "Meridian Skyport Trade Exchange",
+      "station_class": "trade_transit",
+      "station_class_label": "Orbital Trade & Transit Hub",
+      "is_hero_variant": false,
+      "orbit_body": "Arden",
+      "faction": "Concord",
+      "seed": 5101,
+      "wealth": 0.84,
+      "manifest_path": "Content/Data/World/Stations/meridian_skyport_exchange.json",
+      "bounds_span_m": [
+        587.72,
+        652.94,
+        274.15
+      ],
+      "counts": {
+        "instances": 84,
+        "unique_parts": 38,
+        "exterior_structural": 24,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 42,
+        "pads": 5,
+        "lights": 37,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 2922726,
+        "kits_used": {
+          "city_diversity_interiors_kit": 3,
+          "city_diversity_interiors_kit_w2": 1,
+          "city_diversity_interiors_kit_w3": 2,
+          "micro_kit": 6,
+          "micro_kit_hangar_armory": 2,
+          "micro_kit_high_society": 18,
+          "micro_kit_living_civic": 4,
+          "micro_kit_transit_systems": 12,
+          "military_v3": 9,
+          "orbital_v3": 19,
+          "outpost_interior_military_kit": 8
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 3300,
+        "interior_rgb": [
+          1.0,
+          0.732,
+          0.507
+        ],
+        "exterior_accent_rgb": [
+          0.14,
+          0.88,
+          1.0
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.14,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "DRYDOCK BAY 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "CAPITAL BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PAD 01 SOUTH",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "PAD 02 EAST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "PAD 03 WEST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_comms_sensor_needle_90m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_solar_thermal_wing_140m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "mc3_fuel_coolant_farm_16m",
+        "orb3_galleria_concourse_interior_36m",
+        "oim_corridor_straight_8m",
+        "oim_hangar_access_airlock_12m",
+        "cdi3_interior_starport_observation_lounge_24m",
+        "oim_corridor_t_junction_8m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi2_interior_covered_market_bazaar_24m",
+        "cdi_interior_tech_market_shop_16m",
+        "cdi3_interior_walkin_apartment_block_18m",
+        "cdi_interior_medbay_clinic_16m",
+        "mkhs_curved_velvet_lounge_sofa_4m",
+        "mkhs_marble_brass_coffee_table_2m",
+        "mkhs_concierge_reception_desk_4m",
+        "mkhs_upscale_cocktail_bar_4m",
+        "mkhs_brass_wayfinding_monolith_3m",
+        "mkhs_botanical_glass_terrarium_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_emergency_comm_pillar_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkh_eva_suit_locker_bay",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair",
+        "mk_int_holo_pedestal"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "helion_crown_concourse",
+      "title": "Helion Crown Diplomatic Concourse",
+      "station_class": "trade_transit",
+      "station_class_label": "Orbital Trade & Transit Hub",
+      "is_hero_variant": false,
+      "orbit_body": "Vesper",
+      "faction": "Concord",
+      "seed": 5102,
+      "wealth": 0.96,
+      "manifest_path": "Content/Data/World/Stations/helion_crown_concourse.json",
+      "bounds_span_m": [
+        643.72,
+        720.7,
+        274.15
+      ],
+      "counts": {
+        "instances": 90,
+        "unique_parts": 38,
+        "exterior_structural": 31,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 42,
+        "pads": 6,
+        "lights": 43,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 3318028,
+        "kits_used": {
+          "city_diversity_interiors_kit": 3,
+          "city_diversity_interiors_kit_w2": 1,
+          "city_diversity_interiors_kit_w3": 2,
+          "micro_kit": 6,
+          "micro_kit_hangar_armory": 2,
+          "micro_kit_high_society": 18,
+          "micro_kit_living_civic": 4,
+          "micro_kit_transit_systems": 12,
+          "military_v3": 8,
+          "orbital_v3": 26,
+          "outpost_interior_military_kit": 8
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 4100,
+        "interior_rgb": [
+          1.0,
+          0.817,
+          0.669
+        ],
+        "exterior_accent_rgb": [
+          0.14,
+          0.88,
+          1.0
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.14,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "DRYDOCK BAY 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "CAPITAL BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "DRYDOCK BAY 02",
+          "size_m": 41.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "CAPITAL BERTH BETA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PAD 02 EAST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "PAD 03 WEST",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_comms_sensor_needle_90m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_solar_thermal_wing_140m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "mc3_fuel_coolant_farm_16m",
+        "orb3_galleria_concourse_interior_36m",
+        "oim_corridor_straight_8m",
+        "oim_hangar_access_airlock_12m",
+        "cdi3_interior_starport_observation_lounge_24m",
+        "oim_corridor_t_junction_8m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi2_interior_luxury_hotel_lobby_20m",
+        "cdi_interior_tech_market_shop_16m",
+        "cdi3_interior_walkin_apartment_block_18m",
+        "cdi_interior_medbay_clinic_16m",
+        "mkhs_curved_velvet_lounge_sofa_4m",
+        "mkhs_marble_brass_coffee_table_2m",
+        "mkhs_concierge_reception_desk_4m",
+        "mkhs_upscale_cocktail_bar_4m",
+        "mkhs_brass_wayfinding_monolith_3m",
+        "mkhs_botanical_glass_terrarium_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_emergency_comm_pillar_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkh_eva_suit_locker_bay",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair",
+        "mk_int_holo_pedestal"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "ironspine_rockhopper_rig",
+      "title": "Ironspine Rockhopper Extraction Rig",
+      "station_class": "orbital_mining",
+      "station_class_label": "Orbital Mining Station",
+      "is_hero_variant": false,
+      "orbit_body": "Arden",
+      "faction": "Frontier Prospectors",
+      "seed": 5201,
+      "wealth": 0.36,
+      "manifest_path": "Content/Data/World/Stations/ironspine_rockhopper_rig.json",
+      "bounds_span_m": [
+        451.09,
+        534.78,
+        240.92
+      ],
+      "counts": {
+        "instances": 84,
+        "unique_parts": 43,
+        "exterior_structural": 32,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 4,
+        "lights": 31,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 6020418,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 2,
+          "micro_kit_frontier": 10,
+          "micro_kit_hangar_armory": 14,
+          "micro_kit_living_civic": 4,
+          "micro_kit_underworld_grunge": 6,
+          "military_v3": 3,
+          "mine_v3": 11,
+          "orbital_v3": 19,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 3
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2500,
+        "interior_rgb": [
+          1.0,
+          0.624,
+          0.275
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.56,
+          0.12
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.22,
+          0.06
+        ]
+      },
+      "pads": [
+        {
+          "name": "MINING BAY 01",
+          "size_m": 41.8,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "ORE CARRIER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PROSPECTOR PAD 01",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "ORE SHUTTLE PAD 02",
+          "size_m": 41.0,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "mn3_ventilation_exhaust_stack_40m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "mn3_excavator_bore_bridge_84m",
+        "orb3_fuel_depot_pod_48m",
+        "mn3_ore_crusher_monolith_52m",
+        "rf3_ore_hopper_silo_24m",
+        "mn3_inclined_skip_hoist_64m",
+        "mn3_mineral_silo_battery_28m",
+        "mn3_mine_portal_tunnel_mouth_24m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "mn3_quarry_cantilever_pad_32m",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "mn3_bore_control_overlook_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "rf3_smelter_hall_interior_40m",
+        "oii_ore_assay_lab_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_workshop_and_fabrication_12m",
+        "mkh_eva_suit_locker_bay",
+        "mkh_welding_bot_arm_pedestal",
+        "mkh_thruster_service_cradle",
+        "mkh_mobile_power_apu_cart",
+        "mkh_armor_workbench_station",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mkf_strapped_cargo_cluster",
+        "mkf_tool_workbench_4m",
+        "mkf_cable_reel_and_hoses",
+        "mku_tangled_pipe_manifold_4m",
+        "mku_industrial_air_scrubber_3m",
+        "mku_exposed_breaker_bank_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_crew_locker_bank_4m",
+        "mk_int_tactical_console"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "brannoch_slag_anchor",
+      "title": "Brannoch Slag-Anchor Outpost",
+      "station_class": "orbital_mining",
+      "station_class_label": "Orbital Mining Station",
+      "is_hero_variant": false,
+      "orbit_body": "Kharis",
+      "faction": "Ringers' Guild",
+      "seed": 5202,
+      "wealth": 0.28,
+      "manifest_path": "Content/Data/World/Stations/brannoch_slag_anchor.json",
+      "bounds_span_m": [
+        451.09,
+        534.78,
+        241.94
+      ],
+      "counts": {
+        "instances": 79,
+        "unique_parts": 43,
+        "exterior_structural": 27,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 3,
+        "lights": 30,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 5081318,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 2,
+          "micro_kit_frontier": 10,
+          "micro_kit_hangar_armory": 14,
+          "micro_kit_living_civic": 4,
+          "micro_kit_underworld_grunge": 6,
+          "military_v3": 3,
+          "mine_v3": 7,
+          "orbital_v3": 18,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 3
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2950,
+        "interior_rgb": [
+          1.0,
+          0.688,
+          0.417
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.56,
+          0.12
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.22,
+          0.06
+        ]
+      },
+      "pads": [
+        {
+          "name": "MINING BAY 01",
+          "size_m": 41.8,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "ORE CARRIER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "PROSPECTOR PAD 01",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "orb3_frontier_relay_core_52m",
+        "orb3_fusion_reactor_bulb_64m",
+        "orb3_radial_spoke_truss_140m",
+        "mn3_excavator_bore_bridge_84m",
+        "orb3_fuel_depot_pod_48m",
+        "mn3_ore_crusher_monolith_52m",
+        "rf3_ore_hopper_silo_24m",
+        "mn3_inclined_skip_hoist_64m",
+        "mn3_mineral_silo_battery_28m",
+        "mn3_ventilation_exhaust_stack_40m",
+        "mn3_mine_portal_tunnel_mouth_24m",
+        "mc3_deck_gantry_flood_mast",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "mn3_bore_control_overlook_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "rf3_smelter_hall_interior_40m",
+        "oii_ore_assay_lab_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_workshop_and_fabrication_12m",
+        "mkh_eva_suit_locker_bay",
+        "mkh_welding_bot_arm_pedestal",
+        "mkh_thruster_service_cradle",
+        "mkh_mobile_power_apu_cart",
+        "mkh_armor_workbench_station",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mkf_strapped_cargo_cluster",
+        "mkf_tool_workbench_4m",
+        "mkf_cable_reel_and_hoses",
+        "mku_tangled_pipe_manifold_4m",
+        "mku_industrial_air_scrubber_3m",
+        "mku_exposed_breaker_bank_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_crew_locker_bank_4m",
+        "mk_int_tactical_console"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "brannoch_cryo_cracker",
+      "title": "Brannoch Ring Cryo-Cracker",
+      "station_class": "orbital_refinery",
+      "station_class_label": "Orbital Refinery Station",
+      "is_hero_variant": false,
+      "orbit_body": "Kharis",
+      "faction": "Ringers' Guild",
+      "seed": 5301,
+      "wealth": 0.52,
+      "manifest_path": "Content/Data/World/Stations/brannoch_cryo_cracker.json",
+      "bounds_span_m": [
+        375.03,
+        551.38,
+        394.94
+      ],
+      "counts": {
+        "instances": 77,
+        "unique_parts": 39,
+        "exterior_structural": 25,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 3,
+        "lights": 35,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 4683916,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 16,
+          "micro_kit_hangar_armory": 4,
+          "micro_kit_living_civic": 8,
+          "micro_kit_underworld_grunge": 8,
+          "military_v3": 1,
+          "orbital_v3": 14,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 14
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2200,
+        "interior_rgb": [
+          1.0,
+          0.574,
+          0.154
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.32,
+          0.06
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.12,
+          0.04
+        ]
+      },
+      "pads": [
+        {
+          "name": "TANKER DRYDOCK 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "SUPERTANKER BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "TANKER ARM 01",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "rf3_cracker_monolith_150m",
+        "orb3_fusion_reactor_bulb_64m",
+        "rf3_plasma_bore_headframe_56m",
+        "rf3_ore_conveyor_viaduct_48m",
+        "rf3_smelter_bastion_96m",
+        "rf3_cryo_tank_monolith_32m",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "rf3_smelter_hall_interior_40m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "rf3_refinery_control_bridge_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_miner_locker_and_decon_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_power_substation_10m",
+        "mk_cryo_sphere_cluster",
+        "mk_pipe_bundle_4m",
+        "mk_radiator_fin_bank",
+        "mk_switchgear_box",
+        "mkl_decon_airlock_arch",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_hab_galley_kitchenette_4m",
+        "mkh_cryo_fuel_cart",
+        "mkh_eva_suit_locker_bay",
+        "mku_industrial_air_scrubber_3m",
+        "mku_salvaged_generator_skid_3m",
+        "mku_noodle_bar_counter_4m",
+        "mku_grimy_vending_kiosk_2m",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "pyre_orbital_distillery",
+      "title": "Pyre Orbital Fuel Distillery",
+      "station_class": "orbital_refinery",
+      "station_class_label": "Orbital Refinery Station",
+      "is_hero_variant": false,
+      "orbit_body": "Cinder",
+      "faction": "Aurelian Syndicate",
+      "seed": 5302,
+      "wealth": 0.58,
+      "manifest_path": "Content/Data/World/Stations/pyre_orbital_distillery.json",
+      "bounds_span_m": [
+        600.11,
+        551.38,
+        394.94
+      ],
+      "counts": {
+        "instances": 83,
+        "unique_parts": 40,
+        "exterior_structural": 31,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 36,
+        "pads": 4,
+        "lights": 37,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 5108920,
+        "kits_used": {
+          "city_diversity_interiors_kit": 1,
+          "micro_kit": 16,
+          "micro_kit_hangar_armory": 4,
+          "micro_kit_living_civic": 8,
+          "micro_kit_underworld_grunge": 8,
+          "military_v3": 1,
+          "orbital_v3": 19,
+          "outpost_interior_industrial_kit": 9,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 15
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 2750,
+        "interior_rgb": [
+          1.0,
+          0.661,
+          0.359
+        ],
+        "exterior_accent_rgb": [
+          1.0,
+          0.32,
+          0.06
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.12,
+          0.04
+        ]
+      },
+      "pads": [
+        {
+          "name": "TANKER DRYDOCK 01",
+          "size_m": 42.6,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "SUPERTANKER BERTH ALPHA",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "TANKER ARM 01",
+          "size_m": 46.1,
+          "bay_class": "standard_cantilever_pad"
+        },
+        {
+          "name": "TANKER ARM 02",
+          "size_m": 44.6,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "rf3_cracker_monolith_150m",
+        "orb3_fusion_reactor_bulb_64m",
+        "rf3_plasma_bore_headframe_56m",
+        "rf3_ore_conveyor_viaduct_48m",
+        "rf3_smelter_bastion_96m",
+        "rf3_cryo_tank_monolith_32m",
+        "orb3_fuel_depot_pod_48m",
+        "orb3_radial_spoke_truss_140m",
+        "orb3_habitat_ring_arc_90deg",
+        "orb3_solar_thermal_wing_140m",
+        "orb3_capital_drydock_cradle_110m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "rf3_smelter_hall_interior_40m",
+        "oii_industrial_corridor_8m",
+        "oim_hangar_access_airlock_12m",
+        "rf3_refinery_control_bridge_20m",
+        "oii_industrial_junction_8m",
+        "cdi_interior_industrial_dive_diner_16m",
+        "orb3_drydock_engineering_interior_28m",
+        "oii_miner_locker_and_decon_10m",
+        "oim_barracks_bunkroom_12m",
+        "oii_power_substation_10m",
+        "mk_cryo_sphere_cluster",
+        "mk_pipe_bundle_4m",
+        "mk_radiator_fin_bank",
+        "mk_switchgear_box",
+        "mkl_decon_airlock_arch",
+        "mkl_medbay_scanner_bed",
+        "mkl_sleep_bunk_pod_4m",
+        "mkl_hab_galley_kitchenette_4m",
+        "mkh_cryo_fuel_cart",
+        "mkh_eva_suit_locker_bay",
+        "mku_industrial_air_scrubber_3m",
+        "mku_salvaged_generator_skid_3m",
+        "mku_noodle_bar_counter_4m",
+        "mku_grimy_vending_kiosk_2m",
+        "mk_int_tactical_console",
+        "mk_int_ergo_chair"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "arden_l4_container_yard",
+      "title": "Arden L4 Container Yard",
+      "station_class": "orbital_cargo",
+      "station_class_label": "Orbital Cargo Logistics Terminal",
+      "is_hero_variant": false,
+      "orbit_body": "Arden",
+      "faction": "Concord Logistics",
+      "seed": 5401,
+      "wealth": 0.82,
+      "manifest_path": "Content/Data/World/Stations/arden_l4_container_yard.json",
+      "bounds_span_m": [
+        403.41,
+        509.87,
+        229.9
+      ],
+      "counts": {
+        "instances": 91,
+        "unique_parts": 42,
+        "exterior_structural": 34,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 42,
+        "pads": 5,
+        "lights": 33,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 6555398,
+        "kits_used": {
+          "cargo_hub_v1": 22,
+          "city_diversity_interiors_kit": 1,
+          "city_diversity_interiors_kit_w2": 2,
+          "city_diversity_interiors_kit_w3": 1,
+          "micro_kit": 6,
+          "micro_kit_frontier": 8,
+          "micro_kit_hangar_armory": 12,
+          "micro_kit_living_civic": 2,
+          "micro_kit_transit_systems": 12,
+          "micro_kit_vertical_and_maritime": 2,
+          "orbital_v3": 12,
+          "outpost_interior_industrial_kit": 8,
+          "outpost_interior_military_kit": 1,
+          "refinery_v3": 2
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 5400,
+        "interior_rgb": [
+          1.0,
+          0.924,
+          0.859
+        ],
+        "exterior_accent_rgb": [
+          0.22,
+          0.84,
+          0.96
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.64,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "FREIGHT DECK EAST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DECK WEST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DRYDOCK 01",
+          "size_m": 43.7,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "BULK FREIGHTER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "FREIGHT DECK SOUTH",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "cg1_freight_dispatch_tower_38m",
+        "orb3_fusion_reactor_bulb_64m",
+        "cg1_intermodal_magrail_viaduct_48m",
+        "cg1_automated_container_vault_44m",
+        "cg1_customs_inspection_arch_28m",
+        "cg1_iso_freight_pod_cluster_16m",
+        "cg1_bulk_cryo_transfer_bay_28m",
+        "cg1_unified_heavy_cargo_deck_76m",
+        "orb3_fuel_depot_pod_48m",
+        "cg1_cantilever_port_crane_48m",
+        "orb3_radial_spoke_truss_140m",
+        "rf3_straddle_gantry_crane_42m",
+        "orb3_capital_drydock_cradle_110m",
+        "rf3_container_stack_block_16m",
+        "orb3_solar_thermal_wing_140m",
+        "cg1_sorting_warehouse_interior_44m",
+        "oii_industrial_corridor_8m",
+        "oii_cargo_loading_dock_12m",
+        "cg1_dispatch_control_interior_20m",
+        "oii_industrial_junction_8m",
+        "cdi2_interior_starport_customs_lounge_24m",
+        "cdi_interior_city_cantina_bar_16m",
+        "cdi2_interior_ship_parts_garage_20m",
+        "oim_barracks_bunkroom_12m",
+        "cdi3_interior_concord_security_precinct_20m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mktr_emergency_comm_pillar_2m",
+        "mkh_cryo_fuel_cart",
+        "mkh_mobile_boarding_gantry",
+        "mkh_mobile_power_apu_cart",
+        "mkh_eva_suit_locker_bay",
+        "mkf_strapped_cargo_cluster",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mk_gantry_trolley_hoist",
+        "mkvm_dock_shore_power_pedestal_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mk_int_tactical_console",
+        "mk_int_wall_cabinet"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    },
+    {
+      "station_id": "kharis_freeport_depot",
+      "title": "Kharis Freeport Logistics Depot",
+      "station_class": "orbital_cargo",
+      "station_class_label": "Orbital Cargo Logistics Terminal",
+      "is_hero_variant": false,
+      "orbit_body": "Kharis",
+      "faction": "Independent Haulers",
+      "seed": 5402,
+      "wealth": 0.45,
+      "manifest_path": "Content/Data/World/Stations/kharis_freeport_depot.json",
+      "bounds_span_m": [
+        403.41,
+        542.5,
+        229.9
+      ],
+      "counts": {
+        "instances": 87,
+        "unique_parts": 44,
+        "exterior_structural": 31,
+        "interior_rooms": 8,
+        "interior_corridors": 7,
+        "interior_props": 40,
+        "pads": 5,
+        "lights": 32,
+        "npc_spots": 6,
+        "walk_paths": 2,
+        "total_instanced_tris": 5783792,
+        "kits_used": {
+          "cargo_hub_v1": 19,
+          "city_diversity_interiors_kit_w2": 2,
+          "city_diversity_interiors_kit_w3": 1,
+          "micro_kit": 6,
+          "micro_kit_frontier": 6,
+          "micro_kit_hangar_armory": 12,
+          "micro_kit_living_civic": 2,
+          "micro_kit_transit_systems": 12,
+          "micro_kit_vertical_and_maritime": 2,
+          "military_v3": 1,
+          "orbital_v3": 12,
+          "outpost_interior_industrial_kit": 8,
+          "outpost_interior_military_kit": 2,
+          "refinery_v3": 2
+        }
+      },
+      "lighting_profile": {
+        "interior_color_temp_k": 4500,
+        "interior_rgb": [
+          1.0,
+          0.853,
+          0.735
+        ],
+        "exterior_accent_rgb": [
+          0.22,
+          0.84,
+          0.96
+        ],
+        "nav_strobe_rgb": [
+          1.0,
+          0.64,
+          0.08
+        ]
+      },
+      "pads": [
+        {
+          "name": "FREIGHT DECK EAST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DECK WEST",
+          "size_m": 44.0,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "FREIGHT DRYDOCK 01",
+          "size_m": 43.7,
+          "bay_class": "heavy_drydock_or_freight_deck"
+        },
+        {
+          "name": "BULK FREIGHTER BERTH",
+          "size_m": 96.0,
+          "bay_class": "capital_mooring_berth"
+        },
+        {
+          "name": "COURIER PAD SOUTH",
+          "size_m": 45.0,
+          "bay_class": "standard_cantilever_pad"
+        }
+      ],
+      "v7_ships_supported": [
+        "bastion_v7",
+        "foundry_v7",
+        "halcyon_v7",
+        "kestrel_v7",
+        "nightjar_v7",
+        "shrike_v7",
+        "sovereign_v7",
+        "wyvern_v7"
+      ],
+      "block_part_ids": [
+        "orb3_axial_command_core_120m",
+        "cg1_freight_dispatch_tower_38m",
+        "orb3_fusion_reactor_bulb_64m",
+        "cg1_intermodal_magrail_viaduct_48m",
+        "cg1_automated_container_vault_44m",
+        "cg1_customs_inspection_arch_28m",
+        "cg1_iso_freight_pod_cluster_16m",
+        "cg1_bulk_cryo_transfer_bay_28m",
+        "cg1_unified_heavy_cargo_deck_76m",
+        "orb3_fuel_depot_pod_48m",
+        "cg1_cantilever_port_crane_48m",
+        "orb3_radial_spoke_truss_140m",
+        "rf3_straddle_gantry_crane_42m",
+        "orb3_capital_drydock_cradle_110m",
+        "rf3_container_stack_block_16m",
+        "orb3_cantilever_docking_arm_80m",
+        "mc3_laser_approach_emitter",
+        "orb3_solar_thermal_wing_140m",
+        "cg1_sorting_warehouse_interior_44m",
+        "oii_industrial_corridor_8m",
+        "oii_cargo_loading_dock_12m",
+        "cg1_dispatch_control_interior_20m",
+        "oii_industrial_junction_8m",
+        "cdi2_interior_starport_customs_lounge_24m",
+        "oim_mess_hall_canteen_12m",
+        "cdi2_interior_ship_parts_garage_20m",
+        "oim_barracks_bunkroom_12m",
+        "cdi3_interior_concord_security_precinct_20m",
+        "mktr_luggage_security_scanner_3m",
+        "mktr_ticket_holo_kiosk_2m",
+        "mktr_transit_route_map_wall_4m",
+        "mktr_emergency_comm_pillar_2m",
+        "mkh_cryo_fuel_cart",
+        "mkh_mobile_boarding_gantry",
+        "mkh_mobile_power_apu_cart",
+        "mkh_eva_suit_locker_bay",
+        "mkf_strapped_cargo_cluster",
+        "mkf_cantina_bar_module_4m",
+        "mkf_padded_booth_table_4m",
+        "mk_gantry_trolley_hoist",
+        "mkvm_dock_shore_power_pedestal_2m",
+        "mkl_sleep_bunk_pod_4m",
+        "mk_int_tactical_console",
+        "mk_int_wall_cabinet"
+      ],
+      "sockets_used": [
+        "concourse_node",
+        "dorsal_tower",
+        "hangar_bay",
+        "industrial_pod",
+        "port_arm",
+        "radiator_wing",
+        "spine_aft",
+        "spine_fore",
+        "starboard_arm",
+        "ventral_keel"
+      ]
+    }
+  ],
+  "wave2_specialty_blender_components": [
+    {
+      "id": "orb3_armored_observatory_dome_48m",
+      "target_classes": [
+        "trade_transit"
+      ],
+      "socket_type": "dorsal_tower",
+      "target_size_m": [
+        48.0,
+        48.0,
+        26.0
+      ],
+      "target_tris": 68000,
+      "description": "Translucent-free armored geodesic observatory dome with opaque obsidian sun-baffle shutters, brushed titanium meridian ribs, and interior panoramic star-gallery ring.",
+      "visual_impact": "Gives flagship Trade & Transit Hubs an unmistakable Star Citizen Port Tressler / Orison observation crown with zero glass transparency artifacts."
+    },
+    {
+      "id": "orb3_rotating_hab_ring_segment_30deg",
+      "target_classes": [
+        "trade_transit",
+        "orbital_refinery"
+      ],
+      "socket_type": "concourse_node",
+      "target_size_m": [
+        62.0,
+        26.0,
+        22.0
+      ],
+      "target_tris": 54000,
+      "description": "Modular 30-degree centrifuge habitat ring arc with interchangeable radius collars, chamfered ceramic window bays, Whipple armor tiles, and recessed docking blisters.",
+      "visual_impact": "Enables variable-diameter 180m / 280m / 440m centrifuge wheels and twin counter-rotating hab rings without distorting the 90-degree hero ring."
+    },
+    {
+      "id": "orb3_ore_capture_tether_claw_64m",
+      "target_classes": [
+        "orbital_mining"
+      ],
+      "socket_type": "industrial_pod",
+      "target_size_m": [
+        32.0,
+        64.0,
+        28.0
+      ],
+      "target_tris": 72000,
+      "description": "Heavy three-jaw magnetic asteroid-capture grapple claw with hydraulic winch drums, tensioned braided tether cables, floodlight yokes, and ore-breaker laser emitter.",
+      "visual_impact": "Instantly communicates Orbital Mining identity from 10 km approach \u2014 physically clamping captured asteroid boulders to the mining rig."
+    },
+    {
+      "id": "orb3_docking_collar_airlock_16m",
+      "target_classes": [
+        "trade_transit",
+        "orbital_mining",
+        "orbital_refinery",
+        "orbital_cargo"
+      ],
+      "socket_type": "hangar_bay",
+      "target_size_m": [
+        16.0,
+        24.0,
+        14.0
+      ],
+      "target_tris": 38000,
+      "description": "Glowing hard-dock umbilical airlock collar with telescoping pressure bellows, dual cyan/amber optical alignment rails, and pressurized ship-to-station boarding hatch.",
+      "visual_impact": "Allows capital carriers (bastion_v7) and heavy haulers (foundry_v7) to hard-dock directly alongside station concourses for seamless EVA-free boarding."
+    },
+    {
+      "id": "orb3_foldout_thermal_radiator_wing_120m",
+      "target_classes": [
+        "orbital_refinery",
+        "trade_transit"
+      ],
+      "socket_type": "radiator_wing",
+      "target_size_m": [
+        120.0,
+        34.0,
+        10.0
+      ],
+      "target_tris": 46000,
+      "description": "Articulated accordion-hinge molten-salt radiator fin wing with glowing cherry-amber heat pipes, gold MLI manifold shrouds, and rotary coolant swivel hub.",
+      "visual_impact": "Gives Orbital Refineries huge glowing thermal-rejection sails distinct from photovoltaic solar wings, dramatic against dark orbital space."
+    },
+    {
+      "id": "orb3_intermodal_container_gantry_60m",
+      "target_classes": [
+        "orbital_cargo"
+      ],
+      "socket_type": "industrial_pod",
+      "target_size_m": [
+        28.0,
+        60.0,
+        32.0
+      ],
+      "target_tris": 62000,
+      "description": "Zero-G magnetic rail container transfer gantry arm with articulated four-point ISO grapple spreader, customs X-ray scanner bridge, and stacked freight rack clamps.",
+      "visual_impact": "Anchors Orbital Cargo Logistics Terminals with true zero-G spaceport freight-handling machinery instead of gravity-bound crane pedestals."
+    }
+  ]
+}

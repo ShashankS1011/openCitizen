@@ -1,0 +1,1348 @@
+{
+  "schema": "spacegame_planet_world_manifest_v1",
+  "generator_version": "ecumenopolis_phase4_shared_atlas",
+  "planet": {
+    "id": "coruscant",
+    "name": "Coruscant",
+    "archetype": "Ecumenopolis",
+    "seed": 42019,
+    "radius_m": 637100.0,
+    "surface_area_km2": 5100644.7,
+    "quadtree_streaming_level": 12,
+    "block_span_m": 256.0,
+    "shared_macro_atlas": {
+      "path": "Content/Places/coruscant_macro_atlas.json",
+      "schema": "spacegame_ecumenopolis_macro_atlas_v1",
+      "sha256": "8bea803379f3f1d48a670a83d01d57322d56eeab816b719ab59a6df77f05d4a7",
+      "counts": {
+        "metropolitan_hubs": 48,
+        "industrial_works_basins": 12,
+        "orbital_tether_spaceports": 6,
+        "total_macro_regions": 66,
+        "super_artery_splines": 150
+      }
+    },
+    "strata_datums_m": {
+      "stratum_0_underworld": 0.0,
+      "stratum_1_industrial_subdeck": 54.0,
+      "stratum_2_mid_civic_concourse": 140.0,
+      "stratum_3_luxury_sky_heights": 300.0
+    },
+    "orbital_maps": {
+      "albedo_4k": "SourceAssets/generated/cities/ecumenopolis_proto/maps/coruscant_albedo_4k.png",
+      "emission_4k": "SourceAssets/generated/cities/ecumenopolis_proto/maps/coruscant_emission_4k.png",
+      "orm_4k": "SourceAssets/generated/cities/ecumenopolis_proto/maps/coruscant_orm_4k.png",
+      "height_4k": "SourceAssets/generated/cities/ecumenopolis_proto/maps/coruscant_height_4k.png",
+      "clouds_4k": "SourceAssets/generated/cities/ecumenopolis_proto/maps/coruscant_clouds_4k.png",
+      "manifest": "SourceAssets/generated/cities/ecumenopolis_proto/maps/orbital_maps_manifest.json"
+    }
+  },
+  "sector_count": 16,
+  "sectors": [
+    {
+      "sector_id": "coruscant_sec_01",
+      "sector_index": 1,
+      "display_name": "Imperial Concord Senate Plaza",
+      "subtitle": "Executive Diplomatic Spire District",
+      "manifest_path": "Content/Places/coruscant_sec_01.json",
+      "archetype_id": "imperial_senate_core",
+      "archetype_name": "Imperial Senate Core",
+      "atlas_region_id": "hub_09",
+      "atlas_region_name": "Vesper Exchange 09",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "pearl_ceramic_gold_steel",
+      "featured_stratum": 3,
+      "faction": "Concord Senate",
+      "danger_level": "low_patrolled",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.949,
+      "max_spire_height_m": 940.0,
+      "street_topology": "twin_viaduct_trench",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 3117,
+        "y": 3817,
+        "packed_node_id": "0x0c0000c2d0000ee9",
+        "u": 0.522043,
+        "v": 0.86425,
+        "lat_deg": 36.4936,
+        "lon_deg": 23.49193,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 630,
+        "unique_mesh_assets": 114,
+        "enterable_rooms": 22,
+        "walk_nodes": 57,
+        "walk_paths": 68,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "dfdfff99339a9991a513aac3",
+        "valid_registry_paths": 630,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.339
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_10",
+          "distance_km": 193.8
+        },
+        {
+          "sector_id": "coruscant_sec_11",
+          "distance_km": 195.6
+        },
+        {
+          "sector_id": "coruscant_sec_07",
+          "distance_km": 396.3
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_02",
+      "sector_index": 2,
+      "display_name": "Orbital Tether Starport Alpha",
+      "subtitle": "Primary Intermodal Orbital Spaceport",
+      "manifest_path": "Content/Places/coruscant_sec_02.json",
+      "archetype_id": "intermodal_orbital_tether_port",
+      "archetype_name": "Intermodal Orbital-Tether Port",
+      "atlas_region_id": "tether_05",
+      "atlas_region_name": "Orbital Tether Epsilon (Southern Bulk Hub)",
+      "atlas_region_category": "orbital_tether_spaceport",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "industrial_heavy",
+      "palette": "aerospace_titanium_hazard_ochre",
+      "featured_stratum": 2,
+      "faction": "Orbital Port Authority",
+      "danger_level": "regulated",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.831,
+      "max_spire_height_m": 526.9,
+      "street_topology": "twin_viaduct_trench",
+      "planet_coords": {
+        "face": 1,
+        "level": 12,
+        "x": 567,
+        "y": 124,
+        "packed_node_id": "0x2c0000237000007c",
+        "u": -0.722901,
+        "v": -0.939398,
+        "lat_deg": -25.26517,
+        "lon_deg": -137.72709,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 574,
+        "unique_mesh_assets": 102,
+        "enterable_rooms": 21,
+        "walk_nodes": 56,
+        "walk_paths": 62,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "164b027a52d0ffce5dd7710f",
+        "valid_registry_paths": 574,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.5
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_04",
+          "distance_km": 310.9
+        },
+        {
+          "sector_id": "coruscant_sec_14",
+          "distance_km": 437.9
+        },
+        {
+          "sector_id": "coruscant_sec_05",
+          "distance_km": 555.5
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_03",
+      "sector_index": 3,
+      "display_name": "Grand Commercial Concourse",
+      "subtitle": "Mid-Level Boulevard & Transit Exchange",
+      "manifest_path": "Content/Places/coruscant_sec_03.json",
+      "archetype_id": "commercial_grand_concourse",
+      "archetype_name": "Commercial Grand Concourse",
+      "atlas_region_id": "hub_19",
+      "atlas_region_name": "Onyx Exchange 19",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "pearl_titanium_cyan_amber",
+      "featured_stratum": 2,
+      "faction": "Core Trade Guilds",
+      "danger_level": "low",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.819,
+      "max_spire_height_m": 590.0,
+      "street_topology": "perimeter_ring_arcade",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 339,
+        "y": 2679,
+        "packed_node_id": "0x0c00001530000a77",
+        "u": -0.834089,
+        "v": 0.308472,
+        "lat_deg": 11.08775,
+        "lon_deg": -37.534,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 678,
+        "unique_mesh_assets": 122,
+        "enterable_rooms": 21,
+        "walk_nodes": 56,
+        "walk_paths": 67,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "bca0f73d0ec26a06f754b295",
+        "valid_registry_paths": 678,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.361
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_16",
+          "distance_km": 218.0
+        },
+        {
+          "sector_id": "coruscant_sec_07",
+          "distance_km": 288.8
+        },
+        {
+          "sector_id": "coruscant_sec_13",
+          "distance_km": 291.3
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_04",
+      "sector_index": 4,
+      "display_name": "Corporate Foundry Works",
+      "subtitle": "Heavy Industrial Smelter & Reactor Basin",
+      "manifest_path": "Content/Places/coruscant_sec_04.json",
+      "archetype_id": "industrial_foundry_basin",
+      "archetype_name": "Industrial Foundry Basin",
+      "atlas_region_id": "works_07",
+      "atlas_region_name": "Crucible Freight Trench",
+      "atlas_region_category": "industrial_works_basin",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "industrial_heavy",
+      "palette": "brutalist_concrete_gunmetal_amber",
+      "featured_stratum": 1,
+      "faction": "Works Foundry Syndicate",
+      "danger_level": "medium_industrial",
+      "recommended_spawn_spot": "arrivals_industrial_catwalk",
+      "wealth": 0.408,
+      "max_spire_height_m": 271.0,
+      "street_topology": "perimeter_ring_arcade",
+      "planet_coords": {
+        "face": 3,
+        "level": 12,
+        "x": 532,
+        "y": 1992,
+        "packed_node_id": "0x6c000021400007c8",
+        "u": -0.74014,
+        "v": -0.027104,
+        "lat_deg": -1.01939,
+        "lon_deg": -123.3063,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 714,
+        "unique_mesh_assets": 107,
+        "enterable_rooms": 21,
+        "walk_nodes": 56,
+        "walk_paths": 64,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "e318748d8debb360816dde2c",
+        "valid_registry_paths": 714,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.667
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_14",
+          "distance_km": 127.9
+        },
+        {
+          "sector_id": "coruscant_sec_02",
+          "distance_km": 310.9
+        },
+        {
+          "sector_id": "coruscant_sec_05",
+          "distance_km": 396.4
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_05",
+      "sector_index": 5,
+      "display_name": "Deep Underworld Level 1313",
+      "subtitle": "Subterranean Neon Smuggler Labyrinth",
+      "manifest_path": "Content/Places/coruscant_sec_05.json",
+      "archetype_id": "old_quarter_bazaar_canyon",
+      "archetype_name": "Old-Quarter Bazaar Canyon",
+      "atlas_region_id": "hub_13",
+      "atlas_region_name": "Aldera Bazaar Quarter 13",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "frontier_salvage",
+      "palette": "weathered_stucco_rust_neon",
+      "featured_stratum": 0,
+      "faction": "Unaligned Syndicates",
+      "danger_level": "high_lawless",
+      "recommended_spawn_spot": "arrivals_underworld_alley",
+      "wealth": 0.448,
+      "max_spire_height_m": 262.1,
+      "street_topology": "diagonal_skyport_spine",
+      "planet_coords": {
+        "face": 1,
+        "level": 12,
+        "x": 3245,
+        "y": 691,
+        "packed_node_id": "0x2c0000cad00002b3",
+        "u": 0.584532,
+        "v": -0.662556,
+        "lat_deg": 23.21383,
+        "lon_deg": -150.18498,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 710,
+        "unique_mesh_assets": 106,
+        "enterable_rooms": 24,
+        "walk_nodes": 59,
+        "walk_paths": 71,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "488bd1b6468df976cae1ce8c",
+        "valid_registry_paths": 710,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.603
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_04",
+          "distance_km": 396.4
+        },
+        {
+          "sector_id": "coruscant_sec_14",
+          "distance_km": 396.5
+        },
+        {
+          "sector_id": "coruscant_sec_02",
+          "distance_km": 555.5
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_06",
+      "sector_index": 6,
+      "display_name": "Sky-Spire Financial District",
+      "subtitle": "High-Altitude Corporate Trading Towers",
+      "manifest_path": "Content/Places/coruscant_sec_06.json",
+      "archetype_id": "financial_spire_belt",
+      "archetype_name": "Financial Spire Belt",
+      "atlas_region_id": "hub_10",
+      "atlas_region_name": "Helios Promenade 10",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "blue_steel_obsidian_glass",
+      "featured_stratum": 3,
+      "faction": "Galactic Banking Consortium",
+      "danger_level": "low_corporate_sec",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.849,
+      "max_spire_height_m": 753.2,
+      "street_topology": "twin_viaduct_trench",
+      "planet_coords": {
+        "face": 1,
+        "level": 12,
+        "x": 3773,
+        "y": 3706,
+        "packed_node_id": "0x2c0000ebd0000e7a",
+        "u": 0.842629,
+        "v": 0.809944,
+        "lat_deg": 32.07219,
+        "lon_deg": 143.55252,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 606,
+        "unique_mesh_assets": 118,
+        "enterable_rooms": 24,
+        "walk_nodes": 59,
+        "walk_paths": 72,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "db1805a480e20f6a0006f082",
+        "valid_registry_paths": 606,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.341
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_09",
+          "distance_km": 184.4
+        },
+        {
+          "sector_id": "coruscant_sec_05",
+          "distance_km": 650.3
+        },
+        {
+          "sector_id": "coruscant_sec_08",
+          "distance_km": 650.6
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_07",
+      "sector_index": 7,
+      "display_name": "Aegis Defense Bastion Citadel",
+      "subtitle": "Planetary Garrison & Air-Defense Sector",
+      "manifest_path": "Content/Places/coruscant_sec_07.json",
+      "archetype_id": "military_defense_bastion",
+      "archetype_name": "Military Defense Bastion",
+      "atlas_region_id": "hub_14",
+      "atlas_region_name": "Boreal Heights 14",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "military_heavy",
+      "palette": "olive_era_armor_slate_concrete",
+      "featured_stratum": 3,
+      "faction": "Planetary Defense Fleet",
+      "danger_level": "restricted_military",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.742,
+      "max_spire_height_m": 316.7,
+      "street_topology": "central_airwell_courtyard",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 1509,
+        "y": 2921,
+        "packed_node_id": "0x0c00005e50000b69",
+        "u": -0.262809,
+        "v": 0.426346,
+        "lat_deg": 18.80722,
+        "lon_deg": -11.82641,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 700,
+        "unique_mesh_assets": 115,
+        "enterable_rooms": 22,
+        "walk_nodes": 57,
+        "walk_paths": 67,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "af8239c1afb24f94678695fb",
+        "valid_registry_paths": 700,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.664
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_15",
+          "distance_km": 169.7
+        },
+        {
+          "sector_id": "coruscant_sec_16",
+          "distance_km": 172.7
+        },
+        {
+          "sector_id": "coruscant_sec_03",
+          "distance_km": 288.8
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_08",
+      "sector_index": 8,
+      "display_name": "Solstice Arcology Terraces",
+      "subtitle": "Stepped Residential Megablock Plateau",
+      "manifest_path": "Content/Places/coruscant_sec_08.json",
+      "archetype_id": "residential_arcology_terrace",
+      "archetype_name": "Residential Arcology Terrace",
+      "atlas_region_id": "hub_12",
+      "atlas_region_name": "Chancery Arcology 12",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "warm_limestone_titanium_glass",
+      "featured_stratum": 2,
+      "faction": "Civic Housing Authority",
+      "danger_level": "low",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.721,
+      "max_spire_height_m": 368.9,
+      "street_topology": "cruciform_boulevard",
+      "planet_coords": {
+        "face": 2,
+        "level": 12,
+        "x": 3183,
+        "y": 2654,
+        "packed_node_id": "0x4c0000c6f0000a5e",
+        "u": 0.554641,
+        "v": 0.295924,
+        "lat_deg": 24.36668,
+        "lon_deg": 76.68342,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 652,
+        "unique_mesh_assets": 113,
+        "enterable_rooms": 24,
+        "walk_nodes": 59,
+        "walk_paths": 66,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "037f2d026ff0158b15f5afb0",
+        "valid_registry_paths": 652,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.489
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_10",
+          "distance_km": 327.1
+        },
+        {
+          "sector_id": "coruscant_sec_11",
+          "distance_km": 471.4
+        },
+        {
+          "sector_id": "coruscant_sec_09",
+          "distance_km": 480.1
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_09",
+      "sector_index": 9,
+      "display_name": "Meridian Seam-Boulevard Exchange",
+      "subtitle": "Great-Circle Planetary Super-Artery Wall",
+      "manifest_path": "Content/Places/coruscant_sec_09.json",
+      "archetype_id": "commercial_grand_concourse",
+      "archetype_name": "Commercial Grand Concourse",
+      "atlas_region_id": "hub_07",
+      "atlas_region_name": "Kestrel Sector Core 07",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 5.7885,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "pearl_titanium_cyan_amber",
+      "featured_stratum": 2,
+      "faction": "Planetary Transit Directorate",
+      "danger_level": "regulated",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.773,
+      "max_spire_height_m": 546.3,
+      "street_topology": "canyon_split_avenue",
+      "planet_coords": {
+        "face": 2,
+        "level": 12,
+        "x": 4094,
+        "y": 450,
+        "packed_node_id": "0x4c0000ffe00001c2",
+        "u": 0.9992,
+        "v": -0.78,
+        "lat_deg": 39.25302,
+        "lon_deg": 125.1,
+        "seam_role": "seam_boulevard_mega_wall"
+      },
+      "counts": {
+        "total_instances": 675,
+        "unique_mesh_assets": 117,
+        "enterable_rooms": 20,
+        "walk_nodes": 55,
+        "walk_paths": 67,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "2b8823fac68be0f2294ab6d2",
+        "valid_registry_paths": 675,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.44
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_06",
+          "distance_km": 184.4
+        },
+        {
+          "sector_id": "coruscant_sec_08",
+          "distance_km": 480.1
+        },
+        {
+          "sector_id": "coruscant_sec_10",
+          "distance_km": 685.9
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_10",
+      "sector_index": 10,
+      "display_name": "Polar Shield-Gate Tri-Face Citadel",
+      "subtitle": "Octahedral Orbital Shield-Generator Hub",
+      "manifest_path": "Content/Places/coruscant_sec_10.json",
+      "archetype_id": "industrial_foundry_basin",
+      "archetype_name": "Industrial Foundry Basin",
+      "atlas_region_id": "works_03",
+      "atlas_region_name": "Vulcan Deep-Core Refinery",
+      "atlas_region_category": "industrial_works_basin",
+      "atlas_angular_dist_deg": 11.647,
+      "on_super_artery": false,
+      "culture": "industrial_heavy",
+      "palette": "brutalist_concrete_gunmetal_amber",
+      "featured_stratum": 3,
+      "faction": "Planetary Defense Fleet",
+      "danger_level": "restricted_citadel",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.377,
+      "max_spire_height_m": 306.1,
+      "street_topology": "twin_viaduct_trench",
+      "planet_coords": {
+        "face": 4,
+        "level": 12,
+        "x": 4094,
+        "y": 4094,
+        "packed_node_id": "0x8c0000ffe0000ffe",
+        "u": 0.9992,
+        "v": 0.9992,
+        "lat_deg": 35.29834,
+        "lon_deg": 45.0,
+        "seam_role": "tri_face_shield_citadel"
+      },
+      "counts": {
+        "total_instances": 597,
+        "unique_mesh_assets": 103,
+        "enterable_rooms": 22,
+        "walk_nodes": 57,
+        "walk_paths": 62,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "5984d5b96e4c87d333c61156",
+        "valid_registry_paths": 597,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.474
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_01",
+          "distance_km": 193.8
+        },
+        {
+          "sector_id": "coruscant_sec_11",
+          "distance_km": 217.8
+        },
+        {
+          "sector_id": "coruscant_sec_08",
+          "distance_km": 327.1
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_11",
+      "sector_index": 11,
+      "display_name": "Chancery Diplomatic Spire Row",
+      "subtitle": "Embassy Skybridges & Senatorial Villas",
+      "manifest_path": "Content/Places/coruscant_sec_11.json",
+      "archetype_id": "imperial_senate_core",
+      "archetype_name": "Imperial Senate Core",
+      "atlas_region_id": "hub_17",
+      "atlas_region_name": "Arcturus Sector Core 17",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "pearl_ceramic_gold_steel",
+      "featured_stratum": 3,
+      "faction": "Diplomatic Corps",
+      "danger_level": "low_patrolled",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.884,
+      "max_spire_height_m": 940.0,
+      "street_topology": "tiered_terrace_esplanade",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 3454,
+        "y": 3101,
+        "packed_node_id": "0x0c0000d7e0000c1d",
+        "u": 0.686747,
+        "v": 0.514204,
+        "lat_deg": 20.13675,
+        "lon_deg": 30.90361,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 713,
+        "unique_mesh_assets": 118,
+        "enterable_rooms": 22,
+        "walk_nodes": 57,
+        "walk_paths": 63,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "7c472991e872ed96b844918b",
+        "valid_registry_paths": 713,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.629
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_01",
+          "distance_km": 195.6
+        },
+        {
+          "sector_id": "coruscant_sec_10",
+          "distance_km": 217.8
+        },
+        {
+          "sector_id": "coruscant_sec_15",
+          "distance_km": 371.4
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_12",
+      "sector_index": 12,
+      "display_name": "Deep-Core Smelter Trench",
+      "subtitle": "Sub-Deck Geothermal Ore Refinery",
+      "manifest_path": "Content/Places/coruscant_sec_12.json",
+      "archetype_id": "industrial_foundry_basin",
+      "archetype_name": "Industrial Foundry Basin",
+      "atlas_region_id": "works_11",
+      "atlas_region_name": "Pyre Catalytic Basin",
+      "atlas_region_category": "industrial_works_basin",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "industrial_heavy",
+      "palette": "brutalist_concrete_gunmetal_amber",
+      "featured_stratum": 1,
+      "faction": "Core Extraction Combine",
+      "danger_level": "medium_hazard",
+      "recommended_spawn_spot": "arrivals_industrial_catwalk",
+      "wealth": 0.414,
+      "max_spire_height_m": 361.3,
+      "street_topology": "canyon_split_avenue",
+      "planet_coords": {
+        "face": 5,
+        "level": 12,
+        "x": 3563,
+        "y": 3903,
+        "packed_node_id": "0xac0000deb0000f3f",
+        "u": 0.739763,
+        "v": 0.905805,
+        "lat_deg": -42.70252,
+        "lon_deg": 37.2977,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 651,
+        "unique_mesh_assets": 108,
+        "enterable_rooms": 23,
+        "walk_nodes": 58,
+        "walk_paths": 66,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "83491ce76125285b72b02023",
+        "valid_registry_paths": 651,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.549
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_13",
+          "distance_km": 672.6
+        },
+        {
+          "sector_id": "coruscant_sec_15",
+          "distance_km": 681.4
+        },
+        {
+          "sector_id": "coruscant_sec_11",
+          "distance_km": 701.8
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_13",
+      "sector_index": 13,
+      "display_name": "Starlight Maglev Transit Hub",
+      "subtitle": "Express Inter-Continental Terminal",
+      "manifest_path": "Content/Places/coruscant_sec_13.json",
+      "archetype_id": "commercial_grand_concourse",
+      "archetype_name": "Commercial Grand Concourse",
+      "atlas_region_id": "hub_27",
+      "atlas_region_name": "Valorum Sector Core 27",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "core_luxury",
+      "palette": "pearl_titanium_cyan_amber",
+      "featured_stratum": 2,
+      "faction": "Planetary Transit Directorate",
+      "danger_level": "low",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.781,
+      "max_spire_height_m": 487.7,
+      "street_topology": "canyon_split_avenue",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 1143,
+        "y": 1644,
+        "packed_node_id": "0x0c0000477000066c",
+        "u": -0.441803,
+        "v": -0.197136,
+        "lat_deg": -8.35009,
+        "lon_deg": -19.88114,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 678,
+        "unique_mesh_assets": 114,
+        "enterable_rooms": 21,
+        "walk_nodes": 56,
+        "walk_paths": 64,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "4e8c12ae5f8f5933415c833e",
+        "valid_registry_paths": 678,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.399
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_16",
+          "distance_km": 147.1
+        },
+        {
+          "sector_id": "coruscant_sec_15",
+          "distance_km": 273.8
+        },
+        {
+          "sector_id": "coruscant_sec_03",
+          "distance_km": 291.3
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_14",
+      "sector_index": 14,
+      "display_name": "Rust-Market Salvage Canyon",
+      "subtitle": "Lower-Level Chop-Shops & Scrap Bazaar",
+      "manifest_path": "Content/Places/coruscant_sec_14.json",
+      "archetype_id": "old_quarter_bazaar_canyon",
+      "archetype_name": "Old-Quarter Bazaar Canyon",
+      "atlas_region_id": "hub_21",
+      "atlas_region_name": "Elysian Senate Ring 21",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "frontier_salvage",
+      "palette": "weathered_stucco_rust_neon",
+      "featured_stratum": 0,
+      "faction": "Scavenger Guilds",
+      "danger_level": "high_contested",
+      "recommended_spawn_spot": "arrivals_underworld_alley",
+      "wealth": 0.538,
+      "max_spire_height_m": 204.4,
+      "street_topology": "tiered_terrace_esplanade",
+      "planet_coords": {
+        "face": 3,
+        "level": 12,
+        "x": 845,
+        "y": 2464,
+        "packed_node_id": "0x6c000034d00009a0",
+        "u": -0.587185,
+        "v": 0.203362,
+        "lat_deg": 8.20903,
+        "lon_deg": -116.42333,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 740,
+        "unique_mesh_assets": 101,
+        "enterable_rooms": 23,
+        "walk_nodes": 58,
+        "walk_paths": 67,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "ac12812e26643c43b8221d5e",
+        "valid_registry_paths": 740,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.688
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_04",
+          "distance_km": 127.9
+        },
+        {
+          "sector_id": "coruscant_sec_05",
+          "distance_km": 396.5
+        },
+        {
+          "sector_id": "coruscant_sec_02",
+          "distance_km": 437.9
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_15",
+      "sector_index": 15,
+      "display_name": "Vanguard Fleet Carrier Bastion",
+      "subtitle": "Heavy Cruiser Drydock & Orbital Battery",
+      "manifest_path": "Content/Places/coruscant_sec_15.json",
+      "archetype_id": "military_defense_bastion",
+      "archetype_name": "Military Defense Bastion",
+      "atlas_region_id": "hub_22",
+      "atlas_region_name": "Halcyon Arcology 22",
+      "atlas_region_category": "metropolitan_hub",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "military_heavy",
+      "palette": "olive_era_armor_slate_concrete",
+      "featured_stratum": 2,
+      "faction": "Planetary Defense Fleet",
+      "danger_level": "restricted_military",
+      "recommended_spawn_spot": "arrivals_civic_boulevard",
+      "wealth": 0.726,
+      "max_spire_height_m": 334.1,
+      "street_topology": "offset_bazaar_labyrinth",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 1997,
+        "y": 2396,
+        "packed_node_id": "0x0c00007cd000095c",
+        "u": -0.024594,
+        "v": 0.170028,
+        "lat_deg": 7.64985,
+        "lon_deg": -1.10673,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 718,
+        "unique_mesh_assets": 111,
+        "enterable_rooms": 22,
+        "walk_nodes": 57,
+        "walk_paths": 64,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "da499b30e0480ceeb7e6d40f",
+        "valid_registry_paths": 718,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.844
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_07",
+          "distance_km": 169.7
+        },
+        {
+          "sector_id": "coruscant_sec_16",
+          "distance_km": 197.6
+        },
+        {
+          "sector_id": "coruscant_sec_13",
+          "distance_km": 273.8
+        }
+      ]
+    },
+    {
+      "sector_id": "coruscant_sec_16",
+      "sector_index": 16,
+      "display_name": "High-Orbit Freight Tether South",
+      "subtitle": "Southern Hemisphere Bulk Cargo Anchor",
+      "manifest_path": "Content/Places/coruscant_sec_16.json",
+      "archetype_id": "intermodal_orbital_tether_port",
+      "archetype_name": "Intermodal Orbital-Tether Port",
+      "atlas_region_id": "tether_01",
+      "atlas_region_name": "Orbital Tether Alpha (Equatorial Prime)",
+      "atlas_region_category": "orbital_tether_spaceport",
+      "atlas_angular_dist_deg": 0.0,
+      "on_super_artery": true,
+      "culture": "industrial_heavy",
+      "palette": "aerospace_titanium_hazard_ochre",
+      "featured_stratum": 3,
+      "faction": "Orbital Port Authority",
+      "danger_level": "regulated",
+      "recommended_spawn_spot": "arrivals_luxury_pad",
+      "wealth": 0.658,
+      "max_spire_height_m": 564.8,
+      "street_topology": "offset_bazaar_labyrinth",
+      "planet_coords": {
+        "face": 0,
+        "level": 12,
+        "x": 1194,
+        "y": 2280,
+        "packed_node_id": "0x0c00004aa00008e8",
+        "u": -0.416853,
+        "v": 0.113363,
+        "lat_deg": 4.83169,
+        "lon_deg": -18.75838,
+        "seam_role": "standard_urban_block"
+      },
+      "counts": {
+        "total_instances": 682,
+        "unique_mesh_assets": 110,
+        "enterable_rooms": 21,
+        "walk_nodes": 56,
+        "walk_paths": 63,
+        "landing_pads": 3,
+        "turbolifts": 2
+      },
+      "validation": {
+        "fingerprint_sha256_24": "54c18c7cd63233143559fe8b",
+        "valid_registry_paths": 682,
+        "invalid_registry_paths": 0,
+        "walkable_graph_connected": true,
+        "non_finite_floats": 0,
+        "generation_ms": 1.462
+      },
+      "nearest_transit_links": [
+        {
+          "sector_id": "coruscant_sec_13",
+          "distance_km": 147.1
+        },
+        {
+          "sector_id": "coruscant_sec_07",
+          "distance_km": 172.7
+        },
+        {
+          "sector_id": "coruscant_sec_15",
+          "distance_km": 197.6
+        }
+      ]
+    }
+  ],
+  "inter_sector_sky_corridors": [
+    {
+      "from": "coruscant_sec_01",
+      "to": "coruscant_sec_10",
+      "great_circle_km": 193.8,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_01",
+      "to": "coruscant_sec_11",
+      "great_circle_km": 195.6,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_01",
+      "to": "coruscant_sec_07",
+      "great_circle_km": 396.3,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_02",
+      "to": "coruscant_sec_04",
+      "great_circle_km": 310.9,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_02",
+      "to": "coruscant_sec_14",
+      "great_circle_km": 437.9,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_02",
+      "to": "coruscant_sec_05",
+      "great_circle_km": 555.5,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_03",
+      "to": "coruscant_sec_16",
+      "great_circle_km": 218.0,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_03",
+      "to": "coruscant_sec_07",
+      "great_circle_km": 288.8,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_03",
+      "to": "coruscant_sec_13",
+      "great_circle_km": 291.3,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_04",
+      "to": "coruscant_sec_14",
+      "great_circle_km": 127.9,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_04",
+      "to": "coruscant_sec_05",
+      "great_circle_km": 396.4,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_05",
+      "to": "coruscant_sec_14",
+      "great_circle_km": 396.5,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_06",
+      "to": "coruscant_sec_09",
+      "great_circle_km": 184.4,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_05",
+      "to": "coruscant_sec_06",
+      "great_circle_km": 650.3,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_06",
+      "to": "coruscant_sec_08",
+      "great_circle_km": 650.6,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_07",
+      "to": "coruscant_sec_15",
+      "great_circle_km": 169.7,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_07",
+      "to": "coruscant_sec_16",
+      "great_circle_km": 172.7,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_08",
+      "to": "coruscant_sec_10",
+      "great_circle_km": 327.1,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_08",
+      "to": "coruscant_sec_11",
+      "great_circle_km": 471.4,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_08",
+      "to": "coruscant_sec_09",
+      "great_circle_km": 480.1,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_09",
+      "to": "coruscant_sec_10",
+      "great_circle_km": 685.9,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_10",
+      "to": "coruscant_sec_11",
+      "great_circle_km": 217.8,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_11",
+      "to": "coruscant_sec_15",
+      "great_circle_km": 371.4,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_12",
+      "to": "coruscant_sec_13",
+      "great_circle_km": 672.6,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_12",
+      "to": "coruscant_sec_15",
+      "great_circle_km": 681.4,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_11",
+      "to": "coruscant_sec_12",
+      "great_circle_km": 701.8,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "orbital_express_lane"
+    },
+    {
+      "from": "coruscant_sec_13",
+      "to": "coruscant_sec_16",
+      "great_circle_km": 147.1,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_13",
+      "to": "coruscant_sec_15",
+      "great_circle_km": 273.8,
+      "cruise_altitude_m": 620.0,
+      "corridor_type": "continental_sky_artery"
+    },
+    {
+      "from": "coruscant_sec_15",
+      "to": "coruscant_sec_16",
+      "great_circle_km": 197.6,
+      "cruise_altitude_m": 480.0,
+      "corridor_type": "continental_sky_artery"
+    }
+  ],
+  "validation_summary": {
+    "sectors_generated": 16,
+    "unique_fingerprints": 16,
+    "unique_quadtree_nodes": 16,
+    "cubemap_faces_covered": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "archetypes_covered": [
+      "commercial_grand_concourse",
+      "financial_spire_belt",
+      "imperial_senate_core",
+      "industrial_foundry_basin",
+      "intermodal_orbital_tether_port",
+      "military_defense_bastion",
+      "old_quarter_bazaar_canyon",
+      "residential_arcology_terrace"
+    ],
+    "cultures_covered": [
+      "core_luxury",
+      "frontier_salvage",
+      "industrial_heavy",
+      "military_heavy"
+    ],
+    "atlas_orbit_ground_coupling_pct": 100.0,
+    "atlas_regions_verified": 66,
+    "atlas_exact_matches": 66,
+    "atlas_sha256": "8bea803379f3f1d48a670a83d01d57322d56eeab816b719ab59a6df77f05d4a7",
+    "total_modular_instances": 10718,
+    "distinct_registry_meshes": 182,
+    "total_enterable_rooms": 353,
+    "valid_registry_paths": 10718,
+    "invalid_registry_paths": 0,
+    "registry_valid_pct": 100.0,
+    "walkable_4_stratum_connected_sectors": 16,
+    "walkable_connected_pct": 100.0,
+    "non_finite_floats": 0,
+    "total_generation_ms": 168.89,
+    "manifest_non_finite_floats": 0
+  }
+}

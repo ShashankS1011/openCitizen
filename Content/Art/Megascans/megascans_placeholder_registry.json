@@ -1,0 +1,3193 @@
+{
+  "schema_version": 1,
+  "catalog_name": "SpaceGame Megascans Asset Catalog & Greybox Placeholder Registry",
+  "description": "Single source of truth tracking every Quixel Megascans / Fab 3D asset planned or imported for SpaceGame (natural elements, civilian handhelds, and interior/street environmental storytelling props) alongside its silhouette-accurate greybox placeholder mesh for immediate world dressing and 1:1 drop-in swap.",
+  "ue_placeholder_root": "/Game/Art/Megascans/Placeholders",
+  "ue_final_root": "/Game/Fab/Megascans/3D",
+  "ue_surface_final_root": "/Game/Fab/Megascans/Surfaces",
+  "ue_decal_placeholder_root": "/Game/Art/Megascans/Placeholders/Decals",
+  "ue_decal_final_root": "/Game/Fab/Megascans/Decals",
+  "glb_output_dir": "SourceAssets/generated/megascans_placeholders",
+  "fab_seller_url": "https://www.fab.com/sellers/Quixel",
+  "min_surface_texels_per_m": 1024,
+  "categories": [
+    "handheld",
+    "natural_arden",
+    "natural_kharis",
+    "street_dressing",
+    "interior_cantina",
+    "interior_bazaar",
+    "industrial_outpost",
+    "civic_decor"
+  ],
+  "surface_families": [
+    "concrete",
+    "asphalt_paving",
+    "plaster_stucco",
+    "masonry_stone",
+    "rock_terrain",
+    "wood_timber",
+    "metal_industrial"
+  ],
+  "decal_categories": [
+    "damage_cracks",
+    "leaks_grime",
+    "plaster_masonry_wear",
+    "sand_organic_blend",
+    "industrial_hazard_scorch",
+    "urban_utility_fixtures"
+  ],
+  "placement_biomes": [
+    "meridian_civic",
+    "meridian_underworld",
+    "mos_karran",
+    "arden_outpost",
+    "kharis_outpost",
+    "arden_wild",
+    "kharis_wild",
+    "npc_handheld"
+  ],
+  "category_tints_rgb": {
+    "handheld": [
+      0.78,
+      0.62,
+      0.34
+    ],
+    "natural_arden": [
+      0.42,
+      0.56,
+      0.44
+    ],
+    "natural_kharis": [
+      0.74,
+      0.56,
+      0.38
+    ],
+    "street_dressing": [
+      0.54,
+      0.6,
+      0.66
+    ],
+    "interior_cantina": [
+      0.72,
+      0.48,
+      0.44
+    ],
+    "interior_bazaar": [
+      0.8,
+      0.66,
+      0.4
+    ],
+    "industrial_outpost": [
+      0.64,
+      0.52,
+      0.4
+    ],
+    "civic_decor": [
+      0.62,
+      0.64,
+      0.72
+    ]
+  },
+  "assets": [
+    {
+      "id": "ms_handheld_ceramic_mug",
+      "display_name": "Ceramic Coffee Mug",
+      "category": "handheld",
+      "megascans_query": "Ceramic Coffee Mug",
+      "megascans_pack_hint": "Quixel Domestic & Kitchen Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Ceramic+Coffee+Mug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_ceramic_mug",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_ceramic_mug",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.083,
+        0.11,
+        0.122
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "arden_outpost"
+      ],
+      "greybox_shape": "mug_handled",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_coffee_cup",
+      "notes": "Matches SpaceMetaHuman.cpp prop_coffee_cup (8.3 cm dia x 12.2 cm tall); grip_center at mid-height handle side.",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_earthenware_teacup",
+      "display_name": "Earthenware Tea Cup",
+      "category": "handheld",
+      "megascans_query": "Earthenware Clay Tea Cup",
+      "megascans_pack_hint": "Quixel Pottery & Historical Kitchenware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Earthenware+Clay+Cup",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_earthenware_teacup",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_earthenware_teacup",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.085,
+        0.105,
+        0.108
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "mos_karran"
+      ],
+      "greybox_shape": "mug_handled",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_tea_cup",
+      "notes": "Matches SpaceMetaHuman.cpp prop_tea_cup (8.5 cm dia x 10.8 cm tall).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_spiced_tea_tumbler",
+      "display_name": "Spiced Tea Clay Tumbler",
+      "category": "handheld",
+      "megascans_query": "Rustic Clay Tumbler Cup",
+      "megascans_pack_hint": "Quixel Pottery & Bazaar Vessels",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Clay+Tumbler+Cup",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_spiced_tea_tumbler",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_spiced_tea_tumbler",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.081,
+        0.081,
+        0.119
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "tumbler_tapered",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_spice_tea_cup",
+      "notes": "Matches SpaceMetaHuman.cpp prop_spice_tea_cup (8.1 cm dia x 11.9 cm tall spiced tea tumbler).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_tin_camp_mug",
+      "display_name": "Weathered Enamel Tin Camp Mug",
+      "category": "handheld",
+      "megascans_query": "Vintage Enamel Tin Camping Mug",
+      "megascans_pack_hint": "Quixel Medieval Farm & Rural Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Enamel+Tin+Mug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_tin_camp_mug",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_tin_camp_mug",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.096,
+        0.124,
+        0.121
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "mug_handled",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_tin_mug",
+      "notes": "Matches SpaceMetaHuman.cpp prop_tin_mug (9.6 cm dia x 12.1 cm tall frontier camp mug).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_cocktail_glass",
+      "display_name": "Cantina Cocktail & Whiskey Glass",
+      "category": "handheld",
+      "megascans_query": "Vintage Glass Goblet Whiskey Glass",
+      "megascans_pack_hint": "Quixel Domestic & Bar Glassware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Glass+Cup+Goblet",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_cocktail_glass",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_cocktail_glass",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.083,
+        0.083,
+        0.187
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "stemmed_glass",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_cocktail_glass",
+      "notes": "Matches SpaceMetaHuman.cpp prop_cocktail_glass (8.3 cm dia x 18.7 cm tall stemmed bar glass).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_ceramic_noodle_bowl",
+      "display_name": "Ceramic Noodle & Stew Bowl",
+      "category": "handheld",
+      "megascans_query": "Weathered Terracotta Ceramic Bowl",
+      "megascans_pack_hint": "Quixel Pottery & Historical Kitchenware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Ceramic+Bowl",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_ceramic_noodle_bowl",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_ceramic_noodle_bowl",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.182,
+        0.162,
+        0.09
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "mos_karran"
+      ],
+      "greybox_shape": "bowl_ceramic",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_noodle_bowl",
+      "notes": "Matches SpaceMetaHuman.cpp prop_noodle_bowl (18.2 x 16.2 x 9.0 cm ceramic food bowl).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_serving_cloth",
+      "display_name": "Folded Linen Serving Cloth",
+      "category": "handheld",
+      "megascans_query": "Folded Woven Linen Rag Cloth",
+      "megascans_pack_hint": "Quixel Fabric & Textile Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Folded+Cloth+Rag",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_serving_cloth",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_serving_cloth",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.24,
+        0.144,
+        0.028
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "meridian_underworld",
+        "mos_karran"
+      ],
+      "greybox_shape": "folded_cloth",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_serving_cloth",
+      "notes": "Matches SpaceMetaHuman.cpp prop_serving_cloth (24.0 x 14.4 x 2.8 cm folded wiping cloth).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_field_datapad",
+      "display_name": "Rugged Field Slate / Notebook",
+      "category": "handheld",
+      "megascans_query": "Rugged Industrial Tablet Notebook",
+      "megascans_pack_hint": "Quixel Industrial & Office Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Notebook+Tablet",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_field_datapad",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_field_datapad",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.18,
+        0.256,
+        0.023
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "tablet_slate",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_datapad",
+      "notes": "Matches SpaceMetaHuman.cpp prop_datapad (18.0 x 25.6 x 2.3 cm handheld field tablet/logbook).",
+      "art_direction_policy": "override_with_custom_scifi_tier3",
+      "scifi_note": "Sci-fi tech device: keep custom Tier-3 Blender mesh (emissive screen/bezel) instead of earth-contemporary Megascan."
+    },
+    {
+      "id": "ms_handheld_manifest_clipboard",
+      "display_name": "Dock Manifest Clipboard",
+      "category": "handheld",
+      "megascans_query": "Wooden Office Clipboard Notebook",
+      "megascans_pack_hint": "Quixel Construction Site & Warehouse Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Clipboard+Folder",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_manifest_clipboard",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_manifest_clipboard",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.299,
+        0.22,
+        0.02
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "tablet_slate",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_clipboard",
+      "notes": "Matches SpaceMetaHuman.cpp prop_clipboard (29.9 x 22.0 x 2.0 cm cargo manifest board).",
+      "art_direction_policy": "override_with_custom_scifi_tier3",
+      "scifi_note": "Sci-fi tech device: keep custom Tier-3 Blender mesh (emissive screen/bezel) instead of earth-contemporary Megascan."
+    },
+    {
+      "id": "ms_handheld_steel_spanner",
+      "display_name": "Forged Steel Open-End Spanner",
+      "category": "handheld",
+      "megascans_query": "Rusted Steel Open End Wrench",
+      "megascans_pack_hint": "Quixel Construction Site & Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Steel+Wrench+Spanner",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_steel_spanner",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_steel_spanner",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.37,
+        0.051,
+        0.059
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "wrench_spanner",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_wrench_tool",
+      "notes": "Matches SpaceMetaHuman.cpp prop_wrench_tool (37.0 x 5.1 x 5.9 cm engineering wrench).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_pipe_wrench",
+      "display_name": "Heavy Adjustable Pipe Wrench",
+      "category": "handheld",
+      "megascans_query": "Industrial Adjustable Pipe Wrench",
+      "megascans_pack_hint": "Quixel Construction Site Vol. 2",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Adjustable+Pipe+Wrench",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_pipe_wrench",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_pipe_wrench",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.37,
+        0.064,
+        0.068
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "pipe_wrench",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_wrench",
+      "notes": "Matches SpaceMetaHuman.cpp prop_wrench alias (37.0 cm heavy mechanic pipe wrench).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_field_scanner",
+      "display_name": "Handheld Diagnostic Field Meter",
+      "category": "handheld",
+      "megascans_query": "Industrial Handheld Diagnostic Meter",
+      "megascans_pack_hint": "Quixel Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Industrial+Meter+Tool",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_field_scanner",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_field_scanner",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.227,
+        0.14,
+        0.084
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "handheld_scanner",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_scanner",
+      "notes": "Matches SpaceMetaHuman.cpp prop_scanner (22.7 x 14.0 x 8.4 cm handheld survey/optic scanner).",
+      "art_direction_policy": "override_with_custom_scifi_tier3",
+      "scifi_note": "Sci-fi tech device: keep custom Tier-3 Blender mesh (emissive screen/bezel) instead of earth-contemporary Megascan."
+    },
+    {
+      "id": "ms_handheld_ammo_cargo_case_small",
+      "display_name": "Rugged Small Cargo / Ammo Case",
+      "category": "handheld",
+      "megascans_query": "Military Metal Ammo Cargo Case",
+      "megascans_pack_hint": "Quixel Military Trench & Industrial Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Military+Ammo+Case+Box",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_ammo_cargo_case_small",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_ammo_cargo_case_small",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.33,
+        0.426,
+        0.29
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "rugged_case",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_cargo_crate_small",
+      "notes": "Matches SpaceMetaHuman.cpp prop_cargo_crate_small (33.0 x 42.6 x 29.0 cm two-handed carry case).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_supply_crate_medium",
+      "display_name": "Weathered Carried Supply Crate",
+      "category": "handheld",
+      "megascans_query": "Weathered Wooden Military Supply Box",
+      "megascans_pack_hint": "Quixel Military Trench & Warehouse Pack",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Military+Supply+Crate",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_supply_crate_medium",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_supply_crate_medium",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.372,
+        0.481,
+        0.336
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "rugged_case",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": "prop_cargo_crate",
+      "notes": "Matches SpaceMetaHuman.cpp prop_cargo_crate (37.2 x 48.1 x 33.6 cm two-handed supply crate).",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_handheld_serving_tray",
+      "display_name": "Weathered Metal & Wood Serving Tray",
+      "category": "handheld",
+      "megascans_query": "Weathered Metal Wood Serving Tray",
+      "megascans_pack_hint": "Quixel Domestic & Hospitality Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Metal+Tray",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_handheld_serving_tray",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/handheld/ms_handheld_serving_tray",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.38,
+        0.28,
+        0.032
+      ],
+      "pivot": "grip_center",
+      "placement_biomes": [
+        "npc_handheld",
+        "meridian_civic",
+        "meridian_underworld",
+        "mos_karran"
+      ],
+      "greybox_shape": "serving_tray",
+      "greybox_tint_rgb": [
+        0.78,
+        0.62,
+        0.34
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Waitstaff handheld/bar-counter serving platter for Meridian cafes and cantinas.",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_nat_arden_mossy_boulder_small",
+      "display_name": "Forest Rock Boulder Small (Imported)",
+      "category": "natural_arden",
+      "megascans_query": "Forest American Rock Boulder Stone Small 02 wgqsedi",
+      "megascans_pack_hint": "Quixel Wildlands / American Forest Biome",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Forest+Rock+Boulder+Small",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_mossy_boulder_small",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/Forest_American_Rock_Boulder_Stone_Small_02_wgqsedi/Raw/SM_wgqsedi_tier_0/StaticMeshes/SM_wgqsedi_tier_0",
+      "status": "imported_real_megascan",
+      "dimensions_m": [
+        1.15,
+        0.92,
+        0.68
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "boulder_cluster",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Already imported in Content/Fab/Megascans/3D/Forest_American_Rock_Boulder_Stone_Small_02_wgqsedi (8K textures).",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_forest_ground_cluster",
+      "display_name": "Forest Ground Swamp Debris Medium (Imported)",
+      "category": "natural_arden",
+      "megascans_query": "Forest American Ground Swamp Mixed Medium 03 xdntdfz",
+      "megascans_pack_hint": "Quixel Wildlands / American Forest Biome",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Forest+Ground+Mixed+Medium",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_forest_ground_cluster",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/Forest_American_Ground_Swamp_Mixed_Medium_03_xdntdfz/Medium/SM_xdntdfz_tier_2/StaticMeshes/SM_xdntdfz_tier_2",
+      "status": "imported_real_megascan",
+      "dimensions_m": [
+        1.8,
+        1.55,
+        0.38
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "debris_scatter",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Already imported in Content/Fab/Megascans/3D/Forest_American_Ground_Swamp_Mixed_Medium_03_xdntdfz (2K ORM).",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_granite_cliff_a",
+      "display_name": "Nordic Mossy Granite Cliff Assembly",
+      "category": "natural_arden",
+      "megascans_query": "Nordic Mossy Granite Cliff Assembly",
+      "megascans_pack_hint": "Quixel Highlands Biome & Nordic Rauk Coast",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Nordic+Granite+Cliff+Assembly",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_granite_cliff_a",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_granite_cliff_a",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        6.8,
+        4.4,
+        5.2
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "cliff_monolith",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Primary rocky ridge and valley perimeter cliff assembly for Arden temperate/alpine terrain.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_mossy_boulder_hero",
+      "display_name": "Mossy Granite Forest Boulder Large",
+      "category": "natural_arden",
+      "megascans_query": "Mossy Forest Granite Boulder Large",
+      "megascans_pack_hint": "Quixel Wildlands & Nordic Forest Biome",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mossy+Granite+Boulder",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_mossy_boulder_hero",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_mossy_boulder_hero",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        2.65,
+        2.2,
+        1.75
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "boulder_cluster",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Hero cover-scale alpine boulder for Arden meadows, creek beds, and outpost rock borders.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_alpine_fern_clump",
+      "display_name": "Nordic Forest Wood Fern Clump",
+      "category": "natural_arden",
+      "megascans_query": "Nordic Forest Wood Fern 3D Plant",
+      "megascans_pack_hint": "Quixel Megaplants Nordic Forest",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Forest+Fern+3D+Plant",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_alpine_fern_clump",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_alpine_fern_clump",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.95,
+        0.9,
+        0.62
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "shrub_cluster",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Understory fern scatter around boulder skirts, fallen logs, and damp Arden clearings.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_alpine_shrub_a",
+      "display_name": "Alpine Mountain Heather Shrub",
+      "category": "natural_arden",
+      "megascans_query": "Nordic Mountain Heather Shrub Bush",
+      "megascans_pack_hint": "Quixel Highlands Biome Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Heather+Alpine+Shrub",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_alpine_shrub_a",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_alpine_shrub_a",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.45,
+        1.35,
+        1.05
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "shrub_cluster",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Mid-height alpine bush for hillside transitions and Arden outpost perimeters.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_fallen_log_mossy",
+      "display_name": "Mossy Fallen Pine Log",
+      "category": "natural_arden",
+      "megascans_query": "Mossy Fallen Forest Pine Log",
+      "megascans_pack_hint": "Quixel Wildlands Forest Floor",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mossy+Fallen+Log",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_fallen_log_mossy",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_fallen_log_mossy",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        3.8,
+        0.62,
+        0.58
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "fallen_log",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Organic forest ground storytelling and low combat cover along wooded Arden slopes.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_arden_tree_stump_weathered",
+      "display_name": "Weathered Mossy Tree Stump",
+      "category": "natural_arden",
+      "megascans_query": "Mossy Forest Tree Stump Roots",
+      "megascans_pack_hint": "Quixel Wildlands Forest Floor",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mossy+Tree+Stump",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_arden_tree_stump_weathered",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_arden/ms_nat_arden_tree_stump_weathered",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.2,
+        1.15,
+        0.95
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "greybox_shape": "tree_stump",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Cleared-perimeter logging stump around Arden homesteads and landing clearings.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_sandstone_mesa_a",
+      "display_name": "Desert Canyon Sandstone Mesa Cliff",
+      "category": "natural_kharis",
+      "megascans_query": "Desert Red Sandstone Cliff Assembly",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Desert+Sandstone+Cliff+Assembly",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_sandstone_mesa_a",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_sandstone_mesa_a",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        7.4,
+        5.1,
+        4.8
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "cliff_monolith",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Stratified canyon sandstone mesa outcrop framing Mos Karran approaches and Kharis mesas.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_sandstone_slab_b",
+      "display_name": "Layered Canyon Sandstone Slab",
+      "category": "natural_kharis",
+      "megascans_query": "Layered Canyon Sandstone Rock Slab",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sandstone+Rock+Slab",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_sandstone_slab_b",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_sandstone_slab_b",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        4.2,
+        2.9,
+        1.85
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "cliff_monolith",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Low horizontal desert rock shelf for blending outpost foundations into Kharis sand dunes.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_arid_boulder_large",
+      "display_name": "Eroded Desert Sandstone Boulder Large",
+      "category": "natural_kharis",
+      "megascans_query": "Eroded Desert Sandstone Boulder",
+      "megascans_pack_hint": "Quixel African & Canyonland Desert Biomes",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Desert+Sandstone+Boulder",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_arid_boulder_large",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_arid_boulder_large",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        2.4,
+        1.95,
+        1.45
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "boulder_cluster",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Sun-baked desert boulder providing natural tactical cover and terrain silhouette breakup.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_arid_boulder_cluster",
+      "display_name": "Canyon Desert Rock Cluster Medium",
+      "category": "natural_kharis",
+      "megascans_query": "Canyon Desert Rock Cluster Medium",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Desert+Rock+Cluster",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_arid_boulder_cluster",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_arid_boulder_cluster",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.6,
+        1.35,
+        0.78
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "boulder_cluster",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Secondary rock scatter along dry washes, roadsides, and sandstone wall bases.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_dry_scrub_bush",
+      "display_name": "Arid Desert Sagebrush Dry Scrub",
+      "category": "natural_kharis",
+      "megascans_query": "Arid Desert Sagebrush Dry Scrub",
+      "megascans_pack_hint": "Quixel Megaplants Desert & Savanna",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Desert+Dry+Scrub+Bush",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_dry_scrub_bush",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_dry_scrub_bush",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.25,
+        1.2,
+        0.82
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "shrub_cluster",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Dry thorny scrub bush clustered beside boulders and sun-bleached Mos Karran outskirts.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_desert_agave",
+      "display_name": "Desert Agave & Yucca Rosette",
+      "category": "natural_kharis",
+      "megascans_query": "Desert Agave Yucca Succulent 3D Plant",
+      "megascans_pack_hint": "Quixel Megaplants Arid Flora",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Desert+Agave+Yucca",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_desert_agave",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_desert_agave",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.05,
+        1.05,
+        0.88
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "shrub_cluster",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Architectural desert succulent for Kharis canyon rims and Mos Karran courtyard planters.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_nat_kharis_pebble_debris_scatter",
+      "display_name": "Desert Sandstone Pebble & Gravel Scatter",
+      "category": "natural_kharis",
+      "megascans_query": "Desert Sandstone Gravel Pebble Debris",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sandstone+Pebble+Debris",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_nat_kharis_pebble_debris_scatter",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/natural_kharis/ms_nat_kharis_pebble_debris_scatter",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        2.1,
+        1.85,
+        0.24
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "greybox_shape": "debris_scatter",
+      "greybox_tint_rgb": [
+        0.74,
+        0.56,
+        0.38
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Ground-level scree and pebble cluster breaking up flat sandstone plazas and trail edges.",
+      "art_direction_policy": "timeless_natural"
+    },
+    {
+      "id": "ms_bazaar_terracotta_amphora_large",
+      "display_name": "Large Terracotta Bazaar Amphora",
+      "category": "interior_bazaar",
+      "megascans_query": "Ancient Terracotta Clay Amphora Jar",
+      "megascans_pack_hint": "Quixel Historical Pottery & Archaeological Vessels",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Terracotta+Amphora+Jar",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_terracotta_amphora_large",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_terracotta_amphora_large",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.48,
+        0.48,
+        0.88
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "amphora_vessel",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Signature Mos Karran market vessel flanking stall arches, alleyways, and spice merchants.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_clay_urn_medium",
+      "display_name": "Handmade Weathered Clay Urn",
+      "category": "interior_bazaar",
+      "megascans_query": "Weathered Handmade Clay Pottery Urn",
+      "megascans_pack_hint": "Quixel Historical Pottery & Rural Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Clay+Pottery+Urn",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_clay_urn_medium",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_clay_urn_medium",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.38,
+        0.38,
+        0.56
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "pottery_vase",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Mid-sized bazaar pottery for grouping in trios beside amphorae and stall counters.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_woven_basket_wide",
+      "display_name": "Wide Woven Wicker Market Basket",
+      "category": "interior_bazaar",
+      "megascans_query": "Woven Straw Wicker Market Basket",
+      "megascans_pack_hint": "Quixel Medieval Farm & Market Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Woven+Wicker+Basket",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_woven_basket_wide",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_woven_basket_wide",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.58,
+        0.58,
+        0.36
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "woven_basket",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Open display basket for dried goods, spices, and produce in Mos Karran stalls.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_woven_basket_tall",
+      "display_name": "Tall Woven Reed Gathering Basket",
+      "category": "interior_bazaar",
+      "megascans_query": "Tall Woven Reed Gathering Basket",
+      "megascans_pack_hint": "Quixel Medieval Farm & Rural Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Tall+Woven+Basket",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_woven_basket_tall",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_woven_basket_tall",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.44,
+        0.44,
+        0.62
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "woven_basket",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Tall braided reed storage hamper for market corners and textiles stalls.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_spice_sack_open",
+      "display_name": "Open Burlap Spice & Grain Sack",
+      "category": "interior_bazaar",
+      "megascans_query": "Burlap Grain Flour Market Sack",
+      "megascans_pack_hint": "Quixel Medieval Farm & Rural Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Burlap+Grain+Sack",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_spice_sack_open",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_spice_sack_open",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.48,
+        0.44,
+        0.64
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "fabric_sack",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Slumped upright grain/spice sack for bazaar storefronts and merchant loading carts.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_grain_sacks_stack",
+      "display_name": "Stacked Jute Grain Cargo Sacks",
+      "category": "interior_bazaar",
+      "megascans_query": "Stacked Jute Burlap Cargo Sacks",
+      "megascans_pack_hint": "Quixel Medieval Farm & Warehouse Pack",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Burlap+Sacks+Stack",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_grain_sacks_stack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_grain_sacks_stack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.05,
+        0.78,
+        0.72
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost",
+        "arden_outpost"
+      ],
+      "greybox_shape": "fabric_sack",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Multi-sack cluster filling back-of-stall inventory and caravan trade depots.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_ceramic_crate_stack",
+      "display_name": "Stacked Wooden Produce & Pottery Crates",
+      "category": "interior_bazaar",
+      "megascans_query": "Weathered Wooden Fruit Produce Crate",
+      "megascans_pack_hint": "Quixel Medieval Farm & Market Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Fruit+Crate",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_ceramic_crate_stack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_ceramic_crate_stack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.64,
+        0.46,
+        0.58
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "crate_slatted",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Slatted wooden trade crates stacked beside bazaar stalls and food vendor carts.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_bazaar_hanging_rug_drape",
+      "display_name": "Hanging Woven Bazaar Rug Drape",
+      "category": "interior_bazaar",
+      "megascans_query": "Distressed Woven Oriental Carpet Rug",
+      "megascans_pack_hint": "Quixel Fabric & Textile Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Woven+Carpet+Rug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_bazaar_hanging_rug_drape",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_bazaar/ms_bazaar_hanging_rug_drape",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.35,
+        0.14,
+        1.85
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "draped_rug",
+      "greybox_tint_rgb": [
+        0.8,
+        0.66,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Vertical draped textile banner/carpet adding rich color breakup on Mos Karran sandstone walls.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_cantina_bar_bottles_cluster",
+      "display_name": "Cantina Bar Bottles Cluster",
+      "category": "interior_cantina",
+      "megascans_query": "Vintage Glass Wine Liquor Bottles",
+      "megascans_pack_hint": "Quixel Domestic & Bar Glassware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Glass+Wine+Bottles",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_bar_bottles_cluster",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_bar_bottles_cluster",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.36,
+        0.28,
+        0.32
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "bottle_group",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Back-bar and tabletop bottle grouping bringing cantina counters and diner booths to life.",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_cantina_glassware_tray_set",
+      "display_name": "Tabletop Glassware & Tumbler Group",
+      "category": "interior_cantina",
+      "megascans_query": "Rustic Bar Glassware Mug Bottle Set",
+      "megascans_pack_hint": "Quixel Domestic & Bar Glassware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Glassware+Bottles",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_glassware_tray_set",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_glassware_tray_set",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.42,
+        0.32,
+        0.22
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "mos_karran"
+      ],
+      "greybox_shape": "bottle_group",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Occupied-table storytelling cluster of mugs, glasses, and a carafe on cafe/cantina tables.",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_cantina_food_produce_crate",
+      "display_name": "Kitchen Food & Ration Crate",
+      "category": "interior_cantina",
+      "megascans_query": "Rustic Wooden Kitchen Food Crate",
+      "megascans_pack_hint": "Quixel Medieval Farm & Rural Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Food+Crate",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_food_produce_crate",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_food_produce_crate",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.56,
+        0.4,
+        0.34
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "crate_slatted",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Under-counter and kitchen-prep wooden supply box for cantinas and noodle bars.",
+      "art_direction_policy": "timeless_small_prop"
+    },
+    {
+      "id": "ms_cantina_tabletop_lantern",
+      "display_name": "Tabletop Brass Oil Lantern",
+      "category": "interior_cantina",
+      "megascans_query": "Vintage Brass Metal Oil Lantern",
+      "megascans_pack_hint": "Quixel Medieval Farm & Historical Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Metal+Oil+Lantern",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_tabletop_lantern",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_tabletop_lantern",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.18,
+        0.18,
+        0.34
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "table_lantern",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Warm evening centerpiece lantern for Mos Karran tea houses and cantina outdoor tables.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_cantina_potted_olive_plant",
+      "display_name": "Potted Mediterranean Olive / Fig Tree",
+      "category": "interior_cantina",
+      "megascans_query": "Mediterranean Olive Fig Tree Pot",
+      "megascans_pack_hint": "Quixel Megaplants Mediterranean",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mediterranean+Olive+Plant+Pot",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_potted_olive_plant",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_potted_olive_plant",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.65,
+        0.65,
+        1.35
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic",
+        "mos_karran"
+      ],
+      "greybox_shape": "plant_pot",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Biophilic corner greenery flanking Meridian cafe entrances and Mos Karran shaded patios.",
+      "art_direction_policy": "hybrid_insert_only",
+      "scifi_note": "Socket natural foliage/ceramic insert inside sleek custom Tier-3 sci-fi Meridian housing."
+    },
+    {
+      "id": "ms_cantina_potted_fern_small",
+      "display_name": "Small Potted Tabletop Fern",
+      "category": "interior_cantina",
+      "megascans_query": "Terracotta Potted Indoor Fern Plant",
+      "megascans_pack_hint": "Quixel Megaplants Forest & Domestic",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Potted+Fern+Plant",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_potted_fern_small",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_potted_fern_small",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.38,
+        0.38,
+        0.48
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic",
+        "arden_outpost"
+      ],
+      "greybox_shape": "plant_pot",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Compact potted fern for cafe windowsills, counter dividers, and hab-module shelves.",
+      "art_direction_policy": "hybrid_insert_only",
+      "scifi_note": "Socket natural foliage/ceramic insert inside sleek custom Tier-3 sci-fi Meridian housing."
+    },
+    {
+      "id": "ms_cantina_ceramic_pitcher_set",
+      "display_name": "Earthenware Water & Tea Pitcher",
+      "category": "interior_cantina",
+      "megascans_query": "Antique Earthenware Ceramic Pitcher",
+      "megascans_pack_hint": "Quixel Historical Pottery & Kitchenware",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Ceramic+Pitcher+Jug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_cantina_ceramic_pitcher_set",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/interior_cantina/ms_cantina_ceramic_pitcher_set",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.34,
+        0.28,
+        0.3
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "amphora_vessel",
+      "greybox_tint_rgb": [
+        0.72,
+        0.48,
+        0.44
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Served tabletop pitcher for Mos Karran tea lounges and cafe dining tables.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_ind_oil_drum_rusty",
+      "display_name": "Rusty 55-Gallon Steel Oil Drum",
+      "category": "industrial_outpost",
+      "megascans_query": "Rusty Metal 55 Gallon Oil Drum Barrel",
+      "megascans_pack_hint": "Quixel Industrial Megadrop & Warehouse Pack",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Rusty+Oil+Barrel+Drum",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_oil_drum_rusty",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_oil_drum_rusty",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.59,
+        0.59,
+        0.89
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "oil_drum",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Standard 55-gallon fuel/coolant drum for landing pads, underworld alleys, and mechanic bays.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_corrugated_metal_scrap",
+      "display_name": "Corrugated Sheet Metal Scrap Stack",
+      "category": "industrial_outpost",
+      "megascans_query": "Rusted Corrugated Sheet Metal Scrap",
+      "megascans_pack_hint": "Quixel Industrial Megadrop & Construction Site",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Corrugated+Metal+Sheet+Scrap",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_corrugated_metal_scrap",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_corrugated_metal_scrap",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.85,
+        0.36,
+        1.15
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "corrugated_scrap",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Leaning scrap-metal stack for frontier outpost repair yards and underworld service corridors.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_cable_spool_wood",
+      "display_name": "Industrial Wooden Cable Spool",
+      "category": "industrial_outpost",
+      "megascans_query": "Industrial Wooden Cable Drum Spool",
+      "megascans_pack_hint": "Quixel Construction Site & Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Cable+Spool+Reel",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_cable_spool_wood",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_cable_spool_wood",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.12,
+        0.74,
+        1.12
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "cable_spool",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Heavy-gauge power/comms spool beside outpost generators and starport hangars.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_concrete_rubble_pile",
+      "display_name": "Concrete Rubble & Debris Pile",
+      "category": "industrial_outpost",
+      "megascans_query": "Construction Site Concrete Rubble Debris",
+      "megascans_pack_hint": "Quixel Construction Site Vol. 2",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Concrete+Rubble+Pile",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_concrete_rubble_pile",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_concrete_rubble_pile",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.95,
+        1.55,
+        0.68
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "rubble_pile",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Broken slab & aggregate mound grounding underworld construction corners and outpost ruins.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_pallet_totes_stack",
+      "display_name": "Wooden Pallet with Industrial Totes",
+      "category": "industrial_outpost",
+      "megascans_query": "Wooden Shipping Pallet Plastic Totes",
+      "megascans_pack_hint": "Quixel Warehouse Pack & Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Pallet+Plastic+Crate",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_pallet_totes_stack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_pallet_totes_stack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.2,
+        1.0,
+        1.18
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "pallet_stack",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Standard EUR/ISO freight pallet loaded with logistic totes for cargo yards and hangars.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_sandbag_barricade",
+      "display_name": "Stacked Sandbag Defensive Wall",
+      "category": "industrial_outpost",
+      "megascans_query": "Military Trench Stacked Sandbag Wall",
+      "megascans_pack_hint": "Quixel Military Trench Sample Project",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sandbag+Wall+Stack",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_sandbag_barricade",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_sandbag_barricade",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.65,
+        0.62,
+        0.85
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_outpost",
+        "kharis_outpost",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "sandbag_wall",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Crouch-height tactical cover barricade for frontier outpost checkpoints and perimeter turrets.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_tarp_supply_stack",
+      "display_name": "Tarp-Covered Supply Stack",
+      "category": "industrial_outpost",
+      "megascans_query": "Tarpaulin Covered Cargo Supply Stack",
+      "megascans_pack_hint": "Quixel Construction Site & Military Trench",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Tarp+Covered+Supply+Cargo",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_tarp_supply_stack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_tarp_supply_stack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.75,
+        1.25,
+        1.1
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_outpost",
+        "kharis_outpost",
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "tarp_supply_stack",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Weather-protected supply cache breaking up repetitive boxy silhouettes on landing pads.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_metal_toolbox",
+      "display_name": "Weathered Steel Workshop Toolbox",
+      "category": "industrial_outpost",
+      "megascans_query": "Weathered Steel Workshop Toolbox",
+      "megascans_pack_hint": "Quixel Construction Site & Interior Construction",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Metal+Toolbox",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_metal_toolbox",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_metal_toolbox",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.52,
+        0.24,
+        0.26
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "toolbox_metal",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Workbench and hangar-deck mechanic prop paired with wrenches and cable spools.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_ind_gas_cylinder_rack",
+      "display_name": "Pressurized Industrial Gas Cylinders",
+      "category": "industrial_outpost",
+      "megascans_query": "Industrial Pressurized Steel Gas Cylinder",
+      "megascans_pack_hint": "Quixel Industrial Megadrop & Construction Site",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Gas+Cylinder+Tank",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_ind_gas_cylinder_rack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/industrial_outpost/ms_ind_gas_cylinder_rack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.68,
+        0.36,
+        1.38
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "gas_cylinder",
+      "greybox_tint_rgb": [
+        0.64,
+        0.52,
+        0.4
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Twin welding/propellant tanks for ship repair bays, underworld workshops, and fuel depots.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_street_cinderblock_pile",
+      "display_name": "Stacked Concrete Cinderblock Pile",
+      "category": "street_dressing",
+      "megascans_query": "Stacked Concrete Cinder Blocks Construction",
+      "megascans_pack_hint": "Quixel Construction Site & Urban Debris",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Concrete+Cinder+Blocks",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_street_cinderblock_pile",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/street_dressing/ms_street_cinderblock_pile",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.15,
+        0.92,
+        0.54
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "rubble_pile",
+      "greybox_tint_rgb": [
+        0.54,
+        0.6,
+        0.66
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Urban alley and construction-margin cinderblock stack adding grounded street clutter.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_street_wooden_shipping_crate",
+      "display_name": "Weathered Street Shipping Crate",
+      "category": "street_dressing",
+      "megascans_query": "Weathered Industrial Wooden Cargo Crate",
+      "megascans_pack_hint": "Quixel Warehouse Pack & Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wooden+Cargo+Crate",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_street_wooden_shipping_crate",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/street_dressing/ms_street_wooden_shipping_crate",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.95,
+        0.72,
+        0.78
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "greybox_shape": "crate_slatted",
+      "greybox_tint_rgb": [
+        0.54,
+        0.6,
+        0.66
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Versatile mid-scale delivery crate along street loading zones and market alleys.",
+      "art_direction_policy": "industrial_underworld_only"
+    },
+    {
+      "id": "ms_street_rolled_market_carpet",
+      "display_name": "Rolled Woven Market Carpet Bundle",
+      "category": "street_dressing",
+      "megascans_query": "Rolled Vintage Woven Carpet Rug",
+      "megascans_pack_hint": "Quixel Fabric & Textile Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Rolled+Carpet+Rug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_street_rolled_market_carpet",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/street_dressing/ms_street_rolled_market_carpet",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.4,
+        0.32,
+        0.3
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld"
+      ],
+      "greybox_shape": "draped_rug",
+      "greybox_tint_rgb": [
+        0.54,
+        0.6,
+        0.66
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Leaning or curb-stacked rolled carpets outside Mos Karran textile booths.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_street_weathered_barrel_wood",
+      "display_name": "Old Iron-Banded Wooden Barrel",
+      "category": "street_dressing",
+      "megascans_query": "Old Wooden Wine Storage Barrel",
+      "megascans_pack_hint": "Quixel Medieval Farm & European Rural Furniture",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Old+Wooden+Barrel",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_street_weathered_barrel_wood",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/street_dressing/ms_street_weathered_barrel_wood",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.64,
+        0.64,
+        0.92
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran",
+        "meridian_underworld",
+        "arden_outpost"
+      ],
+      "greybox_shape": "oil_drum",
+      "greybox_tint_rgb": [
+        0.54,
+        0.6,
+        0.66
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Weathered oak/iron-hoop barrel for Mos Karran water/spice storage and rustic taverns.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_sculpted_stone_planter",
+      "display_name": "Sculpted Limestone Civic Planter",
+      "category": "civic_decor",
+      "megascans_query": "Carved Limestone Architectural Planter",
+      "megascans_pack_hint": "Quixel European Architectural & Urban Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Stone+Planter+Architectural",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_sculpted_stone_planter",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_sculpted_stone_planter",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        1.4,
+        0.68,
+        0.78
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic"
+      ],
+      "greybox_shape": "stone_planter",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "High-society promenade stone planter lining Meridian civic plazas and hotel lobbies.",
+      "art_direction_policy": "hybrid_insert_only",
+      "scifi_note": "Socket natural foliage/ceramic insert inside sleek custom Tier-3 sci-fi Meridian housing."
+    },
+    {
+      "id": "ms_civic_terracotta_pot_large",
+      "display_name": "Weathered Terracotta Courtyard Pot",
+      "category": "civic_decor",
+      "megascans_query": "Weathered Mediterranean Terracotta Planter Pot",
+      "megascans_pack_hint": "Quixel Mediterranean & Historical Pottery",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Terracotta+Planter+Pot",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_terracotta_pot_large",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_terracotta_pot_large",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.58,
+        0.58,
+        0.68
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran"
+      ],
+      "greybox_shape": "plant_pot",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Classic sun-aged terracotta planter for residential balconies and civic terraces.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_lounge_rug_flat",
+      "display_name": "Upholstered Woven Lounge Floor Rug",
+      "category": "civic_decor",
+      "megascans_query": "Vintage Woven Textile Floor Rug",
+      "megascans_pack_hint": "Quixel Fabric & Domestic Interiors",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Woven+Floor+Rug",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_lounge_rug_flat",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_lounge_rug_flat",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        2.4,
+        1.6,
+        0.03
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran"
+      ],
+      "greybox_shape": "draped_rug",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Anchors lounge seating groups in Meridian penthouses, embassies, and Mos Karran tea rooms.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_lounge_cushions_set",
+      "display_name": "Woven Lounge Floor Cushions & Pillows",
+      "category": "civic_decor",
+      "megascans_query": "Woven Fabric Lounge Floor Cushions Pillows",
+      "megascans_pack_hint": "Quixel Fabric & Domestic Interiors",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Fabric+Pillow+Cushion",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_lounge_cushions_set",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_lounge_cushions_set",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.76,
+        0.64,
+        0.34
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran"
+      ],
+      "greybox_shape": "cushion_pile",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Soft accent pillows and floor seating cushions for lounges and Mos Karran cushion alcoves.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_hardcover_book_stack",
+      "display_name": "Hardcover Leather Book Stack",
+      "category": "civic_decor",
+      "megascans_query": "Old Leather Hardcover Book Stack",
+      "megascans_pack_hint": "Quixel Domestic & Historical Library Props",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Old+Books+Stack",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_hardcover_book_stack",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_hardcover_book_stack",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.28,
+        0.22,
+        0.26
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "arden_outpost"
+      ],
+      "greybox_shape": "book_stack",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Desk, bookshelf, and coffee-table residential clutter for Meridian apartments and offices.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_framed_wall_plaque",
+      "display_name": "Carved Stone & Framed Wall Plaque",
+      "category": "civic_decor",
+      "megascans_query": "Carved Stone Ornate Framed Wall Plaque",
+      "megascans_pack_hint": "Quixel European Architectural & Interior Decor",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Ornate+Frame+Wall+Plaque",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_framed_wall_plaque",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_framed_wall_plaque",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.72,
+        0.06,
+        0.94
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "mos_karran"
+      ],
+      "greybox_shape": "wall_plaque",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Framed art and architectural relief plaques breaking up interior lobby and lounge walls.",
+      "art_direction_policy": "frontier_bazaar_only"
+    },
+    {
+      "id": "ms_civic_ceramic_vase_tall",
+      "display_name": "Tall Glazed Ceramic Decorative Vase",
+      "category": "civic_decor",
+      "megascans_query": "Glazed Ceramic Decorative Tall Vase",
+      "megascans_pack_hint": "Quixel Domestic & Historical Pottery",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Ceramic+Decorative+Vase",
+      "placeholder_ue_mesh": "/Game/Art/Megascans/Placeholders/SM_ms_ph_ms_civic_ceramic_vase_tall",
+      "final_ue_mesh": "/Game/Fab/Megascans/3D/civic_decor/ms_civic_ceramic_vase_tall",
+      "status": "placeholder_greybox",
+      "dimensions_m": [
+        0.32,
+        0.32,
+        0.64
+      ],
+      "pivot": "base_center",
+      "placement_biomes": [
+        "meridian_civic",
+        "mos_karran"
+      ],
+      "greybox_shape": "pottery_vase",
+      "greybox_tint_rgb": [
+        0.62,
+        0.64,
+        0.72
+      ],
+      "linked_held_prop_id": null,
+      "notes": "Pedestal and sideboard hero ceramic vase for Meridian civic lobbies and residences.",
+      "art_direction_policy": "hybrid_insert_only",
+      "scifi_note": "Socket natural foliage/ceramic insert inside sleek custom Tier-3 sci-fi Meridian housing."
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "ms_surf_concrete_precast_clean",
+      "display_name": "Clean Architectural Precast Concrete",
+      "surface_family": "concrete",
+      "district_or_biome_role": "Meridian High-Society, Embassies & Civic Towers",
+      "megascans_query": "Clean Architectural Precast Concrete Panels",
+      "megascans_pack_hint": "Quixel Urban & Architectural Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Clean+Precast+Concrete+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_ConcretePrecastClean",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_civic"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Smooth light-grey cast architectural panels with subtle tie-holes and crisp joint seams for upscale Meridian towers."
+    },
+    {
+      "id": "ms_surf_concrete_board_formed",
+      "display_name": "Board-Formed Brutalist Concrete",
+      "surface_family": "concrete",
+      "district_or_biome_role": "Meridian Civic Plazas & Starport Concourses",
+      "megascans_query": "Board Formed Brutalist Concrete Wall",
+      "megascans_pack_hint": "Quixel Urban & Architectural Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Board+Formed+Concrete+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+      "new_variant_mi": false,
+      "target_resolution": "4K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 2048,
+      "placement_biomes": [
+        "meridian_civic",
+        "arden_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 4K swap for existing MI_PBR_ConcreteBrutalist; timber-plank formwork grain reads crisp up close at 2,048 px/m."
+    },
+    {
+      "id": "ms_surf_concrete_underworld_grime",
+      "display_name": "Cracked Wet Grime-Stained Concrete",
+      "surface_family": "concrete",
+      "district_or_biome_role": "Meridian Underworld, Service Tunnels & Dockside Alleys",
+      "megascans_query": "Cracked Dirty Grime Stained Concrete",
+      "megascans_pack_hint": "Quixel Industrial Megadrop & Urban Decay",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Dirty+Cracked+Concrete+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteUnderworldGrime",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_underworld"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Damp roughness variation, surface cracks, and soot staining separating Meridian Underworld from Civic plazas."
+    },
+    {
+      "id": "ms_surf_concrete_kharis_bunker",
+      "display_name": "Sun-Baked Dusty Reinforced Bunker Concrete",
+      "surface_family": "concrete",
+      "district_or_biome_role": "Kharis Industrial Yards, Outposts & Citadel Bunkers",
+      "megascans_query": "Dusty Weathered Dry Industrial Concrete",
+      "megascans_pack_hint": "Quixel Desert & Industrial Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Dusty+Weathered+Concrete+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteKharisBunker",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Warm sand-dusted concrete with eroded aggregate edges tailored to Kharis industrial installations."
+    },
+    {
+      "id": "ms_surf_concrete_arden_mossy",
+      "display_name": "Moss & Lichen-Weathered Alpine Concrete",
+      "surface_family": "concrete",
+      "district_or_biome_role": "Arden Frontier Outposts & Mountain Cloud Military Base",
+      "megascans_query": "Mossy Weathered Concrete Wall Alpine",
+      "megascans_pack_hint": "Quixel Highlands & Nordic Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mossy+Weathered+Concrete+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteArdenMossy",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "arden_outpost",
+        "arden_wild"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Rain-streaked cold concrete with organic moss/lichen crevices anchoring Arden mountain installations."
+    },
+    {
+      "id": "ms_surf_asphalt_starport_tarmac",
+      "display_name": "Fresh Starport Landing Pad Tarmac",
+      "surface_family": "asphalt_paving",
+      "district_or_biome_role": "Meridian Starport Pads & Heavy Aprons",
+      "megascans_query": "Fresh Fine Grain Dark Asphalt Tarmac",
+      "megascans_pack_hint": "Quixel Urban Road & Airport Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Dark+Asphalt+Tarmac+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_PadTarmac",
+      "new_variant_mi": false,
+      "target_resolution": "4K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 2048,
+      "placement_biomes": [
+        "meridian_civic",
+        "arden_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 4K swap for existing MI_PBR_PadTarmac; clean aggregate roughness pairs with hydraulic/scorch decals."
+    },
+    {
+      "id": "ms_surf_asphalt_cracked_frontier",
+      "display_name": "Cracked & Patched Frontier Pad Asphalt",
+      "surface_family": "asphalt_paving",
+      "district_or_biome_role": "Frontier Outpost Pads, Underworld Roads & Loading Yards",
+      "megascans_query": "Cracked Weathered Patched Road Asphalt",
+      "megascans_pack_hint": "Quixel Industrial & Urban Decay Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Cracked+Weathered+Asphalt+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 2K swap for existing MI_PBR_AsphaltPad with tar seams and aggregate pitting."
+    },
+    {
+      "id": "ms_surf_paving_travertine_plaza",
+      "display_name": "Meridian Travertine Civic Plaza Pavers",
+      "surface_family": "asphalt_paving",
+      "district_or_biome_role": "Meridian Civic Promenades, Galleries & Hotel Plazas",
+      "megascans_query": "Travertine Limestone Plaza Stone Pavers",
+      "megascans_pack_hint": "Quixel European Architectural Stone Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Travertine+Stone+Pavers+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_TravertinePlazaPaver",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_civic"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Warm porous travertine architectural pavers elevating Meridian civic walkways above bare concrete."
+    },
+    {
+      "id": "ms_surf_paving_sandstone_cobbles",
+      "display_name": "Mos Karran Hand-Cut Sandstone Cobbles",
+      "surface_family": "asphalt_paving",
+      "district_or_biome_role": "Mos Karran Bazaar Alleys, Souk Courtyards & Market Lanes",
+      "megascans_query": "Desert Sandstone Cobblestone Street Paving",
+      "megascans_pack_hint": "Quixel Historic Stone & Desert Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sandstone+Cobblestone+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_SandstoneCobbles",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Sun-worn sand-grouted cobblestones grounding Mos Karran market alleys with high-relief normal detail."
+    },
+    {
+      "id": "ms_surf_plaster_civic_stucco_clean",
+      "display_name": "Clean Architectural Matte Stucco Plaster",
+      "surface_family": "plaster_stucco",
+      "district_or_biome_role": "Meridian Civic Interiors, Lobbies & Residences",
+      "megascans_query": "Clean Smooth Architectural Stucco Plaster",
+      "megascans_pack_hint": "Quixel Architectural Interior Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Smooth+Stucco+Plaster+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_InteriorPlaster",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_civic"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_InteriorPlaster; fine matte grain prevents plastic-looking interior walls."
+    },
+    {
+      "id": "ms_surf_plaster_adobe_troweled",
+      "display_name": "Hand-Troweled Sandstone Adobe Plaster",
+      "surface_family": "plaster_stucco",
+      "district_or_biome_role": "Mos Karran Primary Facades, Domes & Bazaar Arches",
+      "megascans_query": "Hand Troweled Desert Adobe Clay Plaster",
+      "megascans_pack_hint": "Quixel Desert & Historical Plaster Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Adobe+Mud+Plaster+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_AdobePlaster",
+      "new_variant_mi": false,
+      "target_resolution": "4K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 2048,
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 4K swap for existing MI_PBR_AdobePlaster; organic trowel marks and subtle ochre sun fade."
+    },
+    {
+      "id": "ms_surf_plaster_adobe_peeling",
+      "display_name": "Weathered Peeling Kharis Adobe Plaster",
+      "surface_family": "plaster_stucco",
+      "district_or_biome_role": "Mos Karran Old Quarter, Back Alleys & Sun-Worn Outposts",
+      "megascans_query": "Damaged Peeling Old Plaster Wall Stucco",
+      "megascans_pack_hint": "Quixel House Ruin Sets & Historical Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Damaged+Peeling+Plaster+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost",
+        "meridian_underworld"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_WarmPlaster giving secondary walls older, salt-eroded plaster character."
+    },
+    {
+      "id": "ms_surf_masonry_limestone_clad",
+      "display_name": "Dressed Civic Limestone Ashlar Cladding",
+      "surface_family": "masonry_stone",
+      "district_or_biome_role": "Meridian High-Society Plinths & Monumental Facades",
+      "megascans_query": "Cut Ashlar Limestone Architectural Blocks",
+      "megascans_pack_hint": "Quixel European Architectural Stone Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Limestone+Ashlar+Blocks+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_civic"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_LimestoneClad across Meridian civic terraces and colonnades."
+    },
+    {
+      "id": "ms_surf_masonry_sandstone_block",
+      "display_name": "Hand-Hewn Desert Sandstone Masonry Blocks",
+      "surface_family": "masonry_stone",
+      "district_or_biome_role": "Mos Karran Retaining Walls, Gates & Bazaar Foundations",
+      "megascans_query": "Weathered Desert Sandstone Brick Block Wall",
+      "megascans_pack_hint": "Quixel Desert & Historical Masonry Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sandstone+Block+Wall+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_SandstoneBlock",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_SandstoneBlock providing structural contrast against smooth adobe plaster."
+    },
+    {
+      "id": "ms_surf_rock_arden_granite_cliff",
+      "display_name": "Alpine Stratified Granite Cliff Rock",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Arden Alpine Peaks, Buttresses & Valley Cliff Faces",
+      "megascans_query": "Nordic Rough Stratified Granite Cliff Rock",
+      "megascans_pack_hint": "Quixel Highlands Biome & Nordic Rauk Coast",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Granite+Cliff+Rock+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_CliffRock",
+      "new_variant_mi": false,
+      "target_resolution": "4K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 2048,
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 4K swap for existing MI_PBR_CliffRock used across Arden rock formations and M_PlanetGround Rock layer."
+    },
+    {
+      "id": "ms_surf_rock_arden_mossy_slate",
+      "display_name": "Mossy Alpine Forest Slate & Damp Outcrop",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Arden Damp Creek Beds, Shaded Slopes & Mountain Cloud Base",
+      "megascans_query": "Mossy Nordic Forest Slate Rock Surface",
+      "megascans_pack_hint": "Quixel Wildlands & Nordic Forest Biome",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Mossy+Slate+Rock+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_MossyAlpineSlate",
+      "new_variant_mi": true,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Dark fractured slate with wet mossy pockets differentiating shaded Arden gorges from sunlit granite peaks."
+    },
+    {
+      "id": "ms_surf_rock_kharis_canyon_strata",
+      "display_name": "Red Kharis Canyon Stratified Sandstone",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Kharis Mesas, Canyon Walls & Red Rock Ridges",
+      "megascans_query": "Red Canyon Stratified Desert Sandstone Rock",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Red+Sandstone+Cliff+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_RedCliffRock",
+      "new_variant_mi": false,
+      "target_resolution": "4K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 2048,
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 4K swap for existing MI_PBR_RedCliffRock matching Kharis stratified mesa cliffs."
+    },
+    {
+      "id": "ms_surf_terrain_arden_forest_loam",
+      "display_name": "Mossy Forest Loam & Pine Needle Ground",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Arden Temperate Forest Floor (M_PlanetGround Forest Layer)",
+      "megascans_query": "Nordic Mossy Forest Floor Pine Needles Loam",
+      "megascans_pack_hint": "Quixel Wildlands Forest Floor",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Forest+Floor+Pine+Needles+Surface",
+      "target_material_instance": "/Game/Materials/M_PlanetGround#Forest",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "arden_wild",
+        "arden_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Ingested via SourceAssets/megascans/surfaces/Forest/ into M_PlanetGround Forest layer (100k lux calibrated)."
+    },
+    {
+      "id": "ms_surf_terrain_kharis_rippled_sand",
+      "display_name": "Wind-Rippled Desert Sand",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Kharis Dunes, Desert Flats & Mos Karran Outskirts (M_PlanetGround Sand)",
+      "megascans_query": "Wind Rippled Desert Dune Sand Surface",
+      "megascans_pack_hint": "Quixel Wildlands & African Desert Biomes",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Rippled+Desert+Sand+Surface",
+      "target_material_instance": "/Game/Materials/M_PlanetGround#Sand",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Ingested via SourceAssets/megascans/surfaces/Sand/ into M_PlanetGround Sand layer."
+    },
+    {
+      "id": "ms_surf_terrain_kharis_cracked_clay",
+      "display_name": "Sun-Baked Cracked Desert Clay",
+      "surface_family": "rock_terrain",
+      "district_or_biome_role": "Kharis Dry Washes, Landing Clearings & Outpost Yards",
+      "megascans_query": "Dry Cracked Desert Mud Clay Ground",
+      "megascans_pack_hint": "Quixel Wildlands Canyonland Desert",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Cracked+Desert+Clay+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_DesertDirt",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "kharis_wild",
+        "kharis_outpost",
+        "mos_karran"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct 2K swap for existing MI_PBR_DesertDirt across compacted desert ground and outpost aprons."
+    },
+    {
+      "id": "ms_surf_wood_cantina_timber_warm",
+      "display_name": "Warm Oiled Cantina Timber Planks",
+      "surface_family": "wood_timber",
+      "district_or_biome_role": "Meridian Cafes, Cantina Bars & Mos Karran Shaded Pergolas",
+      "megascans_query": "Warm Oiled Aged Timber Wood Planks",
+      "megascans_pack_hint": "Quixel Interior Wood & Hospitality Surfaces",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Warm+Wood+Planks+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "mos_karran"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_WarmWood on bar counters, tabletops, and warm residential trim."
+    },
+    {
+      "id": "ms_surf_wood_dockside_weathered",
+      "display_name": "Weathered & Bleached Dockside Timber Planks",
+      "surface_family": "wood_timber",
+      "district_or_biome_role": "Underworld Docks, Frontier Walkways & Bazaar Stalls",
+      "megascans_query": "Weathered Sun Bleached Rough Wood Planks",
+      "megascans_pack_hint": "Quixel Medieval Farm & Industrial Docks",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Weathered+Wood+Planks+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_WeatheredWood",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_WeatheredWood on crates, market booths, and weathered decks."
+    },
+    {
+      "id": "ms_surf_metal_corrugated_rust",
+      "display_name": "Rusted Corrugated Industrial Steel",
+      "surface_family": "metal_industrial",
+      "district_or_biome_role": "Meridian Underworld Shanties & Frontier Outpost Storage Sheds",
+      "megascans_query": "Rusted Corrugated Sheet Metal Steel",
+      "megascans_pack_hint": "Quixel Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Rusted+Corrugated+Metal+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 2.0,
+      "effective_texels_per_m": 1024,
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_CorrugatedRust; anisotropic rib normals with oxidized rust streaks."
+    },
+    {
+      "id": "ms_surf_metal_brushed_industrial",
+      "display_name": "Brushed & Scuffed Industrial Metal Plating",
+      "surface_family": "metal_industrial",
+      "district_or_biome_role": "Starport Hangars, Airlocks & Outpost Structural Bulkheads",
+      "megascans_query": "Scratched Brushed Bare Industrial Steel Metal",
+      "megascans_pack_hint": "Quixel Industrial Megadrop",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Brushed+Scratched+Metal+Surface",
+      "target_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+      "new_variant_mi": false,
+      "target_resolution": "2K",
+      "physical_size_m": 1.5,
+      "effective_texels_per_m": 1365,
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "status": "planned_megascan_swap",
+      "notes": "Direct swap for existing MI_PBR_BrushedTitanium with fine micro-scratches at 1,365 px/m."
+    }
+  ],
+  "decals": [
+    {
+      "id": "ms_decal_asphalt_crack_long",
+      "display_name": "Linear Asphalt & Tarmac Fracture",
+      "decal_category": "damage_cracks",
+      "megascans_query": "Asphalt Road Crack Fracture Decal",
+      "megascans_pack_hint": "Quixel Damage & Destruction Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Asphalt+Crack+Decal",
+      "dimensions_m": [
+        3.2,
+        0.85,
+        0.25
+      ],
+      "placement_zones": [
+        "starport_pads",
+        "underworld_roads",
+        "outpost_tarmac"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_asphalt_crack_long",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/damage_cracks/MI_ms_decal_asphalt_crack_long",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.35,
+        0.35,
+        0.38
+      ],
+      "notes": "Breaks up repetitive tarmac slabs across landing aprons and frontier access roads."
+    },
+    {
+      "id": "ms_decal_asphalt_pothole_patch",
+      "display_name": "Patched Tar & Crumbling Asphalt Crack",
+      "decal_category": "damage_cracks",
+      "megascans_query": "Tar Patched Damaged Asphalt Pothole Decal",
+      "megascans_pack_hint": "Quixel Damage & Destruction Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Asphalt+Damage+Patch+Decal",
+      "dimensions_m": [
+        1.8,
+        1.4,
+        0.25
+      ],
+      "placement_zones": [
+        "underworld_roads",
+        "outpost_tarmac",
+        "loading_bays"
+      ],
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_asphalt_pothole_patch",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/damage_cracks/MI_ms_decal_asphalt_pothole_patch",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.35,
+        0.35,
+        0.38
+      ],
+      "notes": "Heavy-vehicle wear along cargo dock lanes and older frontier landing pads."
+    },
+    {
+      "id": "ms_decal_concrete_spall_damage",
+      "display_name": "Chipped & Spalled Concrete Corner Damage",
+      "decal_category": "damage_cracks",
+      "megascans_query": "Damaged Cracked Concrete Edge Chips Decal",
+      "megascans_pack_hint": "Quixel Damage & Destruction Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Concrete+Damage+Crack+Decal",
+      "dimensions_m": [
+        1.4,
+        0.9,
+        0.3
+      ],
+      "placement_zones": [
+        "bunker_walls",
+        "underworld_pillars",
+        "dock_curbs"
+      ],
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_concrete_spall_damage",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/damage_cracks/MI_ms_decal_concrete_spall_damage",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.35,
+        0.35,
+        0.38
+      ],
+      "notes": "Projects onto brutalist column bases and bunker corners to break razor-sharp modular edges."
+    },
+    {
+      "id": "ms_decal_hydraulic_oil_spill",
+      "display_name": "Landing Pad Hydraulic Oil & Fuel Spill",
+      "decal_category": "leaks_grime",
+      "megascans_query": "Industrial Oil Spill Grease Stain Decal",
+      "megascans_pack_hint": "Quixel Dirt, Grime & Stains Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Oil+Stain+Spill+Decal",
+      "dimensions_m": [
+        2.2,
+        1.8,
+        0.2
+      ],
+      "placement_zones": [
+        "starport_pads",
+        "hangar_floors",
+        "outpost_tarmac",
+        "repair_bays"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_hydraulic_oil_spill",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/leaks_grime/MI_ms_decal_hydraulic_oil_spill",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.24,
+        0.26,
+        0.22
+      ],
+      "notes": "Low-roughness specular sheen pool under parked ships, fuel drums, and hangar maintenance gantries."
+    },
+    {
+      "id": "ms_decal_concrete_water_leak_streak",
+      "display_name": "Vertical Concrete Water & Grime Leak Streak",
+      "decal_category": "leaks_grime",
+      "megascans_query": "Concrete Water Leakage Grime Stain Decal",
+      "megascans_pack_hint": "Quixel Dirt, Grime & Stains Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Concrete+Leakage+Stain+Decal",
+      "dimensions_m": [
+        1.6,
+        2.4,
+        0.3
+      ],
+      "placement_zones": [
+        "building_cornices",
+        "window_sills",
+        "retaining_walls",
+        "underworld_facades"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_concrete_water_leak_streak",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/leaks_grime/MI_ms_decal_concrete_water_leak_streak",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.24,
+        0.26,
+        0.22
+      ],
+      "notes": "Vertical rainwater runoff streaks below architectural sills, vents, and elevated walkways."
+    },
+    {
+      "id": "ms_decal_under_cornice_grime_band",
+      "display_name": "Under-Cornice & Ledge Dirt Runoff Band",
+      "decal_category": "leaks_grime",
+      "megascans_query": "Horizontal Concrete Grime Runoff Leakage Decal",
+      "megascans_pack_hint": "Quixel Dirt, Grime & Stains Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wall+Grime+Leakage+Decal",
+      "dimensions_m": [
+        3.0,
+        1.1,
+        0.3
+      ],
+      "placement_zones": [
+        "building_cornices",
+        "overhang_soffits",
+        "balcony_edges"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_under_cornice_grime_band",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/leaks_grime/MI_ms_decal_under_cornice_grime_band",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.24,
+        0.26,
+        0.22
+      ],
+      "notes": "Soft ambient-occlusion dirt band grounding horizontal roof cornices and modular floor-plate seams."
+    },
+    {
+      "id": "ms_decal_rust_drip_stains",
+      "display_name": "Bolt & Vent Rust Drip Streaks",
+      "decal_category": "leaks_grime",
+      "megascans_query": "Rust Drip Metal Oxidation Stain Decal",
+      "megascans_pack_hint": "Quixel Industrial & Leakage Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Rust+Leakage+Stain+Decal",
+      "dimensions_m": [
+        1.2,
+        1.9,
+        0.25
+      ],
+      "placement_zones": [
+        "outpost_bulkheads",
+        "industrial_pipes",
+        "hangar_doors",
+        "underworld_facades"
+      ],
+      "placement_biomes": [
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_rust_drip_stains",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/leaks_grime/MI_ms_decal_rust_drip_stains",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.24,
+        0.26,
+        0.22
+      ],
+      "notes": "Oxidized iron runoff trailing beneath exterior conduit brackets, exhaust grilles, and sign mounts."
+    },
+    {
+      "id": "ms_decal_peeling_adobe_brick",
+      "display_name": "Peeling Adobe Plaster Exposing Brick",
+      "decal_category": "plaster_masonry_wear",
+      "megascans_query": "Peeling Plaster Exposed Brick Damage Decal",
+      "megascans_pack_hint": "Quixel Damage & Historical Wall Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Peeling+Plaster+Brick+Decal",
+      "dimensions_m": [
+        1.85,
+        1.5,
+        0.25
+      ],
+      "placement_zones": [
+        "mos_karran_facades",
+        "bazaar_arches",
+        "courtyard_walls"
+      ],
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_peeling_adobe_brick",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/plaster_masonry_wear/MI_ms_decal_peeling_adobe_brick",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.76,
+        0.56,
+        0.36
+      ],
+      "notes": "Signature Mos Karran facade storytelling breaking large smooth adobe spans with aged sub-masonry."
+    },
+    {
+      "id": "ms_decal_peeling_adobe_stone",
+      "display_name": "Eroded Sandstone Plaster Exposing Stone",
+      "decal_category": "plaster_masonry_wear",
+      "megascans_query": "Damaged Stucco Exposed Stone Masonry Decal",
+      "megascans_pack_hint": "Quixel Damage & Historical Wall Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Damaged+Plaster+Stone+Decal",
+      "dimensions_m": [
+        2.1,
+        1.65,
+        0.25
+      ],
+      "placement_zones": [
+        "mos_karran_facades",
+        "retaining_walls",
+        "bazaar_arches"
+      ],
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_peeling_adobe_stone",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/plaster_masonry_wear/MI_ms_decal_peeling_adobe_stone",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.76,
+        0.56,
+        0.36
+      ],
+      "notes": "Exposed sandstone rubble core beneath wind-abraded Mos Karran exterior stucco."
+    },
+    {
+      "id": "ms_decal_wall_base_damp_stain",
+      "display_name": "Rising Damp & Splash-Back Wall Skirt",
+      "decal_category": "plaster_masonry_wear",
+      "megascans_query": "Wall Base Damp Grime Dirt Stain Decal",
+      "megascans_pack_hint": "Quixel Dirt, Grime & Stains Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Wall+Base+Dirt+Grime+Decal",
+      "dimensions_m": [
+        3.0,
+        0.95,
+        0.25
+      ],
+      "placement_zones": [
+        "building_bases",
+        "alley_walls",
+        "courtyard_walls"
+      ],
+      "placement_biomes": [
+        "meridian_underworld",
+        "mos_karran",
+        "arden_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_wall_base_damp_stain",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/plaster_masonry_wear/MI_ms_decal_wall_base_damp_stain",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.76,
+        0.56,
+        0.36
+      ],
+      "notes": "Grounds the wall-to-pavement seam so buildings never look pasted onto ground planes."
+    },
+    {
+      "id": "ms_decal_sand_drift_curb_edge",
+      "display_name": "Windblown Sand Drift Along Building Bases & Curbs",
+      "decal_category": "sand_organic_blend",
+      "megascans_query": "Windblown Desert Sand Drift Accumulation Decal",
+      "megascans_pack_hint": "Quixel Environmental & Weathering Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sand+Drift+Decal",
+      "dimensions_m": [
+        3.4,
+        1.35,
+        0.25
+      ],
+      "placement_zones": [
+        "building_bases",
+        "curb_edges",
+        "bazaar_alleys",
+        "outpost_foundations"
+      ],
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost",
+        "kharis_wild"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_sand_drift_curb_edge",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/sand_organic_blend/MI_ms_decal_sand_drift_curb_edge",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.7,
+        0.64,
+        0.42
+      ],
+      "notes": "Essential Kharis grounding decal blending cobblestone streets and landing pads into drifted desert sand."
+    },
+    {
+      "id": "ms_decal_sand_wind_streak",
+      "display_name": "Swept Desert Sand & Silt Streak",
+      "decal_category": "sand_organic_blend",
+      "megascans_query": "Desert Sand Dust Wind Streak Ground Decal",
+      "megascans_pack_hint": "Quixel Environmental & Weathering Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Sand+Dust+Ground+Decal",
+      "dimensions_m": [
+        2.8,
+        1.6,
+        0.2
+      ],
+      "placement_zones": [
+        "outpost_tarmac",
+        "bazaar_plazas",
+        "stair_landings"
+      ],
+      "placement_biomes": [
+        "mos_karran",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_sand_wind_streak",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/sand_organic_blend/MI_ms_decal_sand_wind_streak",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.7,
+        0.64,
+        0.42
+      ],
+      "notes": "Directional desert wind-dust streaks across Kharis landing aprons and Mos Karran stone steps."
+    },
+    {
+      "id": "ms_decal_arden_moss_wall_seam",
+      "display_name": "Creeping Moss & Lichen Wall-Ground Seam",
+      "decal_category": "sand_organic_blend",
+      "megascans_query": "Forest Moss Lichen Wall Seam Decal",
+      "megascans_pack_hint": "Quixel Organic & Biological Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Moss+Lichen+Wall+Decal",
+      "dimensions_m": [
+        2.6,
+        0.9,
+        0.25
+      ],
+      "placement_zones": [
+        "building_bases",
+        "outpost_foundations",
+        "retaining_walls",
+        "bunker_walls"
+      ],
+      "placement_biomes": [
+        "arden_outpost",
+        "arden_wild"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_arden_moss_wall_seam",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/sand_organic_blend/MI_ms_decal_arden_moss_wall_seam",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.4
+      ],
+      "notes": "Blends Arden outpost foundations and Mountain Cloud Military Base concrete walls into alpine terrain."
+    },
+    {
+      "id": "ms_decal_alpine_lichen_patch",
+      "display_name": "Weathered Alpine Lichen & Damp Moss Patch",
+      "decal_category": "sand_organic_blend",
+      "megascans_query": "Nordic Alpine Lichen Moss Patch Decal",
+      "megascans_pack_hint": "Quixel Organic & Biological Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Alpine+Lichen+Moss+Decal",
+      "dimensions_m": [
+        1.5,
+        1.4,
+        0.2
+      ],
+      "placement_zones": [
+        "bunker_roofs",
+        "rock_ledges",
+        "outpost_curbs"
+      ],
+      "placement_biomes": [
+        "arden_outpost",
+        "arden_wild"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_alpine_lichen_patch",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/sand_organic_blend/MI_ms_decal_alpine_lichen_patch",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.42,
+        0.56,
+        0.4
+      ],
+      "notes": "Organic lichen colonies softening flat concrete roofs, helipad edges, and alpine boulders."
+    },
+    {
+      "id": "ms_decal_thruster_scorch_mark",
+      "display_name": "Landing Pad Thruster & Blast Scorch Mark",
+      "decal_category": "industrial_hazard_scorch",
+      "megascans_query": "Burnt Soot Explosion Scorch Mark Decal",
+      "megascans_pack_hint": "Quixel Damage & Industrial Stains Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Scorch+Burn+Soot+Decal",
+      "dimensions_m": [
+        3.6,
+        3.6,
+        0.25
+      ],
+      "placement_zones": [
+        "starport_pads",
+        "outpost_tarmac",
+        "combat_zones"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_thruster_scorch_mark",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/industrial_hazard_scorch/MI_ms_decal_thruster_scorch_mark",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.22,
+        0.2,
+        0.2
+      ],
+      "notes": "Centered under VTOL ship thruster zones on landing pads and combat-scarred outpost walls."
+    },
+    {
+      "id": "ms_decal_tire_skid_cargo_tracks",
+      "display_name": "Cargo Loader Tire & Skid Tracks",
+      "decal_category": "industrial_hazard_scorch",
+      "megascans_query": "Asphalt Tire Tracks Skid Marks Decal",
+      "megascans_pack_hint": "Quixel Urban & Road Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Tire+Tracks+Skid+Marks+Decal",
+      "dimensions_m": [
+        3.8,
+        1.4,
+        0.2
+      ],
+      "placement_zones": [
+        "starport_pads",
+        "loading_bays",
+        "hangar_floors",
+        "underworld_roads"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_tire_skid_cargo_tracks",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/industrial_hazard_scorch/MI_ms_decal_tire_skid_cargo_tracks",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.22,
+        0.2,
+        0.2
+      ],
+      "notes": "Guides the eye along cargo loader paths between landing pads, ramps, and warehouse doors."
+    },
+    {
+      "id": "ms_decal_storm_drain_grate",
+      "display_name": "Cast-Iron Street Storm Drain Grate",
+      "decal_category": "urban_utility_fixtures",
+      "megascans_query": "Metal Street Storm Drain Grate Decal",
+      "megascans_pack_hint": "Quixel Urban & Industrial Elements Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Storm+Drain+Grate+Decal",
+      "dimensions_m": [
+        0.85,
+        0.55,
+        0.2
+      ],
+      "placement_zones": [
+        "curb_edges",
+        "underworld_roads",
+        "starport_pads",
+        "plaza_drains"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_storm_drain_grate",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/urban_utility_fixtures/MI_ms_decal_storm_drain_grate",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.46,
+        0.5,
+        0.54
+      ],
+      "notes": "High-detail roadside gutter drains along Meridian streets and rain-swept Arden landing aprons."
+    },
+    {
+      "id": "ms_decal_utility_manhole_cover",
+      "display_name": "Weathered Municipal Utility Manhole Cover",
+      "decal_category": "urban_utility_fixtures",
+      "megascans_query": "Rusty Iron Street Manhole Cover Decal",
+      "megascans_pack_hint": "Quixel Urban & Industrial Elements Decals",
+      "megascans_url_hint": "https://www.fab.com/search?q=Quixel+Megascans+Street+Manhole+Cover+Decal",
+      "dimensions_m": [
+        0.9,
+        0.9,
+        0.2
+      ],
+      "placement_zones": [
+        "meridian_plazas",
+        "underworld_roads",
+        "starport_pads",
+        "outpost_tarmac"
+      ],
+      "placement_biomes": [
+        "meridian_civic",
+        "meridian_underworld",
+        "arden_outpost",
+        "kharis_outpost"
+      ],
+      "placeholder_decal_material": "/Game/Art/Megascans/Placeholders/Decals/MI_ms_ph_decal_ms_decal_utility_manhole_cover",
+      "final_ue_decal_material": "/Game/Fab/Megascans/Decals/urban_utility_fixtures/MI_ms_decal_utility_manhole_cover",
+      "status": "planned_megascan_swap",
+      "greybox_tint_rgb": [
+        0.46,
+        0.5,
+        0.54
+      ],
+      "notes": "Recessed street access covers breaking up wide urban pavement and starport concourses."
+    }
+  ],
+  "art_direction_guidelines": {
+    "use_megascans_freely": [
+      "natural_biome_assets",
+      "pbr_surface_texture_variants",
+      "deferred_decals",
+      "timeless_small_handhelds_cups_bowls_glasses_tools",
+      "mos_karran_desert_bazaar",
+      "industrial_underworld_clutter"
+    ],
+    "keep_custom_tier3_scifi_blender": [
+      "ship_interiors_and_exteriors",
+      "meridian_civic_and_high_society_furniture",
+      "sci_fi_kiosks_consoles_booths_lighting",
+      "weapons_and_scifi_tech_handhelds_datapad_scanner_holoclipboard"
+    ],
+    "hybrid_kitbash_pattern": "Author futuristic metallic/architectural housings in Tier-3 Blender and socket Megascans organic foliage, soil, ceramics, or surface/decal weathering inside them."
+  }
+}

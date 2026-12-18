@@ -1,0 +1,3708 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "Tools/assets/stage_downloaded_megascans.py",
+  "mode": "staged_manifest",
+  "scanned_roots": [
+    "Content/Fab/Megascans",
+    "SourceAssets/megascans_downloaded",
+    "/Game/BlackAlder",
+    "/Game/Megaplant_Library",
+    "/Game/MSPresets"
+  ],
+  "summary": {
+    "total_uassets_found": 1130,
+    "total_staged_zips": 112,
+    "total_assets_evaluated": 495,
+    "classified_biome_assets": 291,
+    "classified_fabric_assets": 11,
+    "unclassified_assets": 0,
+    "nanite_enabled_count": 352,
+    "hism_materials_enabled_count": 0,
+    "verified_resolved_biome_assets": 291,
+    "verified_resolved_fabric_assets": 11
+  },
+  "biomes": {
+    "arden_conifer_highlands": {
+      "planet": "arden",
+      "folder_key": "Arden_ConiferHighlands",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_ForestFloorVmcjadofw.MI_MS_ForestFloorVmcjadofw",
+          "asset_name": "MI_MS_ForestFloorVmcjadofw",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_forest_floor",
+          "channel_hint": "Forest",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/forest_floor_vmcjadofw",
+          "score": 10.0,
+          "reason": "staged_surface:arden_forest_floor"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg",
+          "asset_name": "MI_MS_MossyRockCliffVmbibbgg",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_cliff",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/mossy_rock_cliff_vmbibbgg",
+          "score": 10.0,
+          "reason": "staged_surface:arden_mossy_cliff"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_NordicMossSe4rwei.MI_MS_NordicMossSe4rwei",
+          "asset_name": "MI_MS_NordicMossSe4rwei",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_moss",
+          "channel_hint": "Forest",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/nordic_moss_se4rwei",
+          "score": 10.0,
+          "reason": "staged_surface:arden_nordic_moss"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+          "asset_name": "SM_MS_MossyForestBoulderWgprcas",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgprcas",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+          "asset_name": "SM_MS_MossyForestBoulderWgptafd",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptafd",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+          "asset_name": "SM_MS_MossyForestBoulderWgptdfh",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptdfh",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_name": "SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgsqdh2",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_name": "SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwpfbf",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_name": "SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwtbb3",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tksucdtda",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlesfb1fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlwxfhrfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tmrwaj1da",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibjbg3/SM_MS_NordicForestCliffLargeXibjbg3.SM_MS_NordicForestCliffLargeXibjbg3",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibjbg3",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibjbg3",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibldbu/SM_MS_NordicForestCliffLargeXibldbu.SM_MS_NordicForestCliffLargeXibldbu",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibldbu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibldbu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibsff1/SM_MS_NordicForestCliffLargeXibsff1.SM_MS_NordicForestCliffLargeXibsff1",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibsff1",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibsff1",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tksucdtda",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlesfb1fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlwxfhrfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tmrwaj1da",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_name": "SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_fallen_medium_xicmfco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_name": "SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_stump_birch_medium_th5hcjjfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        }
+      ],
+      "trees": [
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+          "asset_name": "SM_BlackAlder_Forest_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:arden_trees"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02",
+          "asset_name": "SM_BlackAlder_Forest_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:arden_trees"
+        }
+      ],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia",
+          "asset_name": "SM_MS_LadyFernWdvlditia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_ferns",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/lady_fern_wdvlditia",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_ferns"
+        }
+      ],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/SM_MS_WildGrassVlkhcbxia.SM_MS_WildGrassVlkhcbxia",
+          "asset_name": "SM_MS_WildGrassVlkhcbxia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/wild_grass_vlkhcbxia",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_meadow_grasses"
+        }
+      ]
+    },
+    "arden_river_valley_meadows": {
+      "planet": "arden",
+      "folder_key": "Arden_RiverMeadows",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw",
+          "asset_name": "MI_MS_GravelGroundVixscfddw",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_gravel_ground",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/gravel_ground_vixscfddw",
+          "score": 10.0,
+          "reason": "staged_surface:arden_gravel_ground"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_WildGrassPjwgw0.MI_MS_WildGrassPjwgw0",
+          "asset_name": "MI_MS_WildGrassPjwgw0",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grass",
+          "channel_hint": "Grass",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/wild_grass_pjwgw0",
+          "score": 10.0,
+          "reason": "staged_surface:arden_meadow_grass"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+          "asset_name": "SM_MS_MossyForestBoulderWgprcas",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgprcas",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+          "asset_name": "SM_MS_MossyForestBoulderWgptafd",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptafd",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+          "asset_name": "SM_MS_MossyForestBoulderWgptdfh",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptdfh",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_name": "SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgsqdh2",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_name": "SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwpfbf",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_name": "SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwtbb3",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tksucdtda",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlesfb1fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlwxfhrfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tmrwaj1da",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        }
+      ],
+      "cliffs": [],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_name": "SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_fallen_medium_xicmfco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_name": "SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_stump_birch_medium_th5hcjjfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        }
+      ],
+      "trees": [
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_01.SM_BlackAlder_Field_01",
+          "asset_name": "SM_BlackAlder_Field_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_02.SM_BlackAlder_Field_02",
+          "asset_name": "SM_BlackAlder_Field_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_03.SM_BlackAlder_Field_03",
+          "asset_name": "SM_BlackAlder_Field_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_04.SM_BlackAlder_Field_04",
+          "asset_name": "SM_BlackAlder_Field_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_05.SM_BlackAlder_Field_05",
+          "asset_name": "SM_BlackAlder_Field_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+          "asset_name": "SM_BlackAlder_Forest_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02",
+          "asset_name": "SM_BlackAlder_Forest_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_03.SM_BlackAlder_Forest_03",
+          "asset_name": "SM_BlackAlder_Forest_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_04.SM_BlackAlder_Forest_04",
+          "asset_name": "SM_BlackAlder_Forest_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_05.SM_BlackAlder_Forest_05",
+          "asset_name": "SM_BlackAlder_Forest_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_06.SM_BlackAlder_Forest_06",
+          "asset_name": "SM_BlackAlder_Forest_06",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_07.SM_BlackAlder_Forest_07",
+          "asset_name": "SM_BlackAlder_Forest_07",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_08.SM_BlackAlder_Forest_08",
+          "asset_name": "SM_BlackAlder_Forest_08",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_09.SM_BlackAlder_Forest_09",
+          "asset_name": "SM_BlackAlder_Forest_09",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_01.SM_BlackAlder_Sapling_01",
+          "asset_name": "SM_BlackAlder_Sapling_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_02.SM_BlackAlder_Sapling_02",
+          "asset_name": "SM_BlackAlder_Sapling_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_03.SM_BlackAlder_Sapling_03",
+          "asset_name": "SM_BlackAlder_Sapling_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_04.SM_BlackAlder_Sapling_04",
+          "asset_name": "SM_BlackAlder_Sapling_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_05.SM_BlackAlder_Sapling_05",
+          "asset_name": "SM_BlackAlder_Sapling_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_06.SM_BlackAlder_Sapling_06",
+          "asset_name": "SM_BlackAlder_Sapling_06",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        }
+      ],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia",
+          "asset_name": "SM_MS_LadyFernWdvlditia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_ferns",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/lady_fern_wdvlditia",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_ferns"
+        }
+      ],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/WildGrassVlkhcbxia/SM_MS_WildGrassVlkhcbxia.SM_MS_WildGrassVlkhcbxia",
+          "asset_name": "SM_MS_WildGrassVlkhcbxia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/wild_grass_vlkhcbxia",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_meadow_grasses"
+        }
+      ]
+    },
+    "arden_alpine_crags": {
+      "planet": "arden",
+      "folder_key": "Arden_AlpineCrags",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_MossyRockCliffVmbibbgg.MI_MS_MossyRockCliffVmbibbgg",
+          "asset_name": "MI_MS_MossyRockCliffVmbibbgg",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_cliff",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/mossy_rock_cliff_vmbibbgg",
+          "score": 10.0,
+          "reason": "staged_surface:arden_mossy_cliff"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVebhcduva/SM_MS_NordicBeachBoulderVebhcduva.SM_MS_NordicBeachBoulderVebhcduva",
+          "asset_name": "SM_MS_NordicBeachBoulderVebhcduva",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_beach_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_beach_boulder/nordic_beach_boulder_vebhcduva",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_beach_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVenjcjyqx/SM_MS_NordicBeachBoulderVenjcjyqx.SM_MS_NordicBeachBoulderVenjcjyqx",
+          "asset_name": "SM_MS_NordicBeachBoulderVenjcjyqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_beach_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_beach_boulder/nordic_beach_boulder_venjcjyqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_beach_boulder"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlejebpfa/SM_MS_NordicCoastalCliffUlejebpfa.SM_MS_NordicCoastalCliffUlejebpfa",
+          "asset_name": "SM_MS_NordicCoastalCliffUlejebpfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_ulejebpfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlmiccava/SM_MS_NordicCoastalCliffUlmiccava.SM_MS_NordicCoastalCliffUlmiccava",
+          "asset_name": "SM_MS_NordicCoastalCliffUlmiccava",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_ulmiccava",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffVi5lcjpfa/SM_MS_NordicCoastalCliffVi5lcjpfa.SM_MS_NordicCoastalCliffVi5lcjpfa",
+          "asset_name": "SM_MS_NordicCoastalCliffVi5lcjpfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_vi5lcjpfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibjbg3/SM_MS_NordicForestCliffLargeXibjbg3.SM_MS_NordicForestCliffLargeXibjbg3",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibjbg3",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibjbg3",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibldbu/SM_MS_NordicForestCliffLargeXibldbu.SM_MS_NordicForestCliffLargeXibldbu",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibldbu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibldbu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestCliff/NordicForestCliffLargeXibsff1/SM_MS_NordicForestCliffLargeXibsff1.SM_MS_NordicForestCliffLargeXibsff1",
+          "asset_name": "SM_MS_NordicForestCliffLargeXibsff1",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_cliff/nordic_forest_cliff_large_xibsff1",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_cliff"
+        }
+      ],
+      "debris": [],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia",
+          "asset_name": "SM_MS_LadyFernWdvlditia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:arden_bushes"
+        }
+      ],
+      "grass": []
+    },
+    "arden_foothill_farmland": {
+      "planet": "arden",
+      "folder_key": "Arden_FoothillFarmland",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa",
+          "asset_name": "MI_MS_SoilMudSgekddoa",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_soil_mud",
+          "channel_hint": "Bare",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/soil_mud_sgekddoa",
+          "score": 10.0,
+          "reason": "staged_surface:arden_soil_mud"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_WildGrassPjwgw0.MI_MS_WildGrassPjwgw0",
+          "asset_name": "MI_MS_WildGrassPjwgw0",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grass",
+          "channel_hint": "Grass",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/wild_grass_pjwgw0",
+          "score": 10.0,
+          "reason": "staged_surface:arden_meadow_grass"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgprcas/SM_MS_MossyForestBoulderWgprcas.SM_MS_MossyForestBoulderWgprcas",
+          "asset_name": "SM_MS_MossyForestBoulderWgprcas",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgprcas",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptafd/SM_MS_MossyForestBoulderWgptafd.SM_MS_MossyForestBoulderWgptafd",
+          "asset_name": "SM_MS_MossyForestBoulderWgptafd",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptafd",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgptdfh/SM_MS_MossyForestBoulderWgptdfh.SM_MS_MossyForestBoulderWgptdfh",
+          "asset_name": "SM_MS_MossyForestBoulderWgptdfh",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgptdfh",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWgsqdh2/SM_MS_MossyForestBoulderWgsqdh2.SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_name": "SM_MS_MossyForestBoulderWgsqdh2",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wgsqdh2",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwpfbf/SM_MS_MossyForestBoulderWjwpfbf.SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_name": "SM_MS_MossyForestBoulderWjwpfbf",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwpfbf",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenMossyForestBoulder/MossyForestBoulderWjwtbb3/SM_MS_MossyForestBoulderWjwtbb3.SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_name": "SM_MS_MossyForestBoulderWjwtbb3",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_mossy_forest_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_mossy_forest_boulder/mossy_forest_boulder_wjwtbb3",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_mossy_forest_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTksucdtda/SM_MS_NordicForestLedgeRockLargeTksucdtda.SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTksucdtda",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tksucdtda",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlesfb1fa/SM_MS_NordicForestLedgeRockLargeTlesfb1fa.SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlesfb1fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlesfb1fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTlwxfhrfa/SM_MS_NordicForestLedgeRockLargeTlwxfhrfa.SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTlwxfhrfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tlwxfhrfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestLedge/NordicForestLedgeRockLargeTmrwaj1da/SM_MS_NordicForestLedgeRockLargeTmrwaj1da.SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_name": "SM_MS_NordicForestLedgeRockLargeTmrwaj1da",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_ledge/nordic_forest_ledge_rock_large_tmrwaj1da",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_ledge"
+        }
+      ],
+      "cliffs": [],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_name": "SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_fallen_medium_xicmfco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_name": "SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_stump_birch_medium_th5hcjjfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        }
+      ],
+      "trees": [
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_01.SM_BlackAlder_Field_01",
+          "asset_name": "SM_BlackAlder_Field_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_02.SM_BlackAlder_Field_02",
+          "asset_name": "SM_BlackAlder_Field_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_03.SM_BlackAlder_Field_03",
+          "asset_name": "SM_BlackAlder_Field_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_04.SM_BlackAlder_Field_04",
+          "asset_name": "SM_BlackAlder_Field_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Field_05.SM_BlackAlder_Field_05",
+          "asset_name": "SM_BlackAlder_Field_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_01.SM_BlackAlder_Forest_01",
+          "asset_name": "SM_BlackAlder_Forest_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_02.SM_BlackAlder_Forest_02",
+          "asset_name": "SM_BlackAlder_Forest_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_03.SM_BlackAlder_Forest_03",
+          "asset_name": "SM_BlackAlder_Forest_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_04.SM_BlackAlder_Forest_04",
+          "asset_name": "SM_BlackAlder_Forest_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_05.SM_BlackAlder_Forest_05",
+          "asset_name": "SM_BlackAlder_Forest_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_06.SM_BlackAlder_Forest_06",
+          "asset_name": "SM_BlackAlder_Forest_06",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_07.SM_BlackAlder_Forest_07",
+          "asset_name": "SM_BlackAlder_Forest_07",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_08.SM_BlackAlder_Forest_08",
+          "asset_name": "SM_BlackAlder_Forest_08",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Forest_09.SM_BlackAlder_Forest_09",
+          "asset_name": "SM_BlackAlder_Forest_09",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_01.SM_BlackAlder_Sapling_01",
+          "asset_name": "SM_BlackAlder_Sapling_01",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_02.SM_BlackAlder_Sapling_02",
+          "asset_name": "SM_BlackAlder_Sapling_02",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_03.SM_BlackAlder_Sapling_03",
+          "asset_name": "SM_BlackAlder_Sapling_03",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_04.SM_BlackAlder_Sapling_04",
+          "asset_name": "SM_BlackAlder_Sapling_04",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_05.SM_BlackAlder_Sapling_05",
+          "asset_name": "SM_BlackAlder_Sapling_05",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        },
+        {
+          "asset_path": "/Game/BlackAlder/Geometry/SimpleWind/SM_BlackAlder_Sapling_06.SM_BlackAlder_Sapling_06",
+          "asset_name": "SM_BlackAlder_Sapling_06",
+          "asset_kind": "StaticMesh",
+          "pack": "BlackAlder",
+          "family": "arden_black_alder_trees",
+          "nanite_enabled": true,
+          "score": 10.0,
+          "reason": "game_animation_sample:BlackAlder"
+        }
+      ],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/LadyFernWdvlditia/SM_MS_LadyFernWdvlditia.SM_MS_LadyFernWdvlditia",
+          "asset_name": "SM_MS_LadyFernWdvlditia",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:arden_bushes"
+        }
+      ],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/RoughMeadowGrassSkfjj/SM_MS_RoughMeadowGrassSkfjj.SM_MS_RoughMeadowGrassSkfjj",
+          "asset_name": "SM_MS_RoughMeadowGrassSkfjj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/rough_meadow_grass_skfjj",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_meadow_grasses"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/WildGrassVczndjqja/SM_MS_WildGrassVczndjqja.SM_MS_WildGrassVczndjqja",
+          "asset_name": "SM_MS_WildGrassVczndjqja",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_meadow_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/wild_grass_vczndjqja",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_meadow_grasses"
+        }
+      ]
+    },
+    "arden_coastal_marsh": {
+      "planet": "arden",
+      "folder_key": "Arden_CoastalMarsh",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_GravelGroundVixscfddw.MI_MS_GravelGroundVixscfddw",
+          "asset_name": "MI_MS_GravelGroundVixscfddw",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_gravel_ground",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/gravel_ground_vixscfddw",
+          "score": 10.0,
+          "reason": "staged_surface:arden_gravel_ground"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Arden/MI_MS_SoilMudSgekddoa.MI_MS_SoilMudSgekddoa",
+          "asset_name": "MI_MS_SoilMudSgekddoa",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "arden_soil_mud",
+          "channel_hint": "Bare",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/arden/soil_mud_sgekddoa",
+          "score": 10.0,
+          "reason": "staged_surface:arden_soil_mud"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVebhcduva/SM_MS_NordicBeachBoulderVebhcduva.SM_MS_NordicBeachBoulderVebhcduva",
+          "asset_name": "SM_MS_NordicBeachBoulderVebhcduva",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_beach_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_beach_boulder/nordic_beach_boulder_vebhcduva",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_beach_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicBeachBoulder/NordicBeachBoulderVenjcjyqx/SM_MS_NordicBeachBoulderVenjcjyqx.SM_MS_NordicBeachBoulderVenjcjyqx",
+          "asset_name": "SM_MS_NordicBeachBoulderVenjcjyqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_beach_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_beach_boulder/nordic_beach_boulder_venjcjyqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_beach_boulder"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlejebpfa/SM_MS_NordicCoastalCliffUlejebpfa.SM_MS_NordicCoastalCliffUlejebpfa",
+          "asset_name": "SM_MS_NordicCoastalCliffUlejebpfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_ulejebpfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffUlmiccava/SM_MS_NordicCoastalCliffUlmiccava.SM_MS_NordicCoastalCliffUlmiccava",
+          "asset_name": "SM_MS_NordicCoastalCliffUlmiccava",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_ulmiccava",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicCoastalCliff/NordicCoastalCliffVi5lcjpfa/SM_MS_NordicCoastalCliffVi5lcjpfa.SM_MS_NordicCoastalCliffVi5lcjpfa",
+          "asset_name": "SM_MS_NordicCoastalCliffVi5lcjpfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_coastal_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_coastal_cliff/nordic_coastal_cliff_vi5lcjpfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_coastal_cliff"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeFallenMediumXicmfco/SM_MS_NordicForestTreeFallenMediumXicmfco.SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_name": "SM_MS_NordicForestTreeFallenMediumXicmfco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_fallen_medium_xicmfco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/ArdenNordicForestDebris/NordicForestTreeStumpBirchMediumTh5hcjjfa/SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa.SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_name": "SM_MS_NordicForestTreeStumpBirchMediumTh5hcjjfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_nordic_forest_debris",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/arden_nordic_forest_debris/nordic_forest_tree_stump_birch_medium_th5hcjjfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:arden_nordic_forest_debris"
+        },
+        {
+          "asset_path": "/Game/Fab/Megascans/3D/Forest_American_Ground_Swamp_Mixed_Medium_03_xdntdfz/Medium/SM_xdntdfz_tier_2/StaticMeshes/SM_xdntdfz_tier_2.SM_xdntdfz_tier_2",
+          "asset_name": "SM_xdntdfz_tier_2",
+          "asset_kind": "StaticMesh",
+          "pack": "Megascans",
+          "score": 4.4,
+          "reason": "planet_affinity:2,biome_kw:1"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Arden/SwampGrassTefocd1r/SM_MS_SwampGrassTefocd1r.SM_MS_SwampGrassTefocd1r",
+          "asset_name": "SM_MS_SwampGrassTefocd1r",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "arden_marsh_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/arden/swamp_grass_tefocd1r",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:arden_marsh_grasses"
+        }
+      ]
+    },
+    "kharis_erg_sand_dunes": {
+      "planet": "kharis",
+      "folder_key": "Kharis_ErgDunes",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+          "asset_name": "MI_MS_BrightDesertSandSjzkfega",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dune_sand",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/bright_desert_sand_sjzkfega",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_dune_sand"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_DryRippledSandVl3jdcpg.MI_MS_DryRippledSandVl3jdcpg",
+          "asset_name": "MI_MS_DryRippledSandVl3jdcpg",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dune_sand",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/dry_rippled_sand_vl3jdcpg",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_dune_sand"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_large_03_vbvqbbofa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_layered_xl_01_vcercdtfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_name": "SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_medium_04_uk5ofde",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_name": "SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_small_07_uk5ebcp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_name": "SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_large_11_ulbpfjj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_name": "SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_medium_15_ulmfcft",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_name": "SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_06_uk4pdco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_name": "SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_10_ulmsfeu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "cliffs": [],
+      "debris": [],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+          "asset_name": "SM_MS_DeadShrubsVdknafgha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:kharis_bushes"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha",
+          "asset_name": "SM_MS_DeadShrubsVdknbbuha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:kharis_bushes"
+        }
+      ],
+      "grass": []
+    },
+    "kharis_rocky_badlands_mesas": {
+      "planet": "kharis",
+      "folder_key": "Kharis_BadlandsMesas",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+          "asset_name": "MI_MS_CanyonRockyGroundUlrkbiqdy",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_canyon_ground",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/canyon_rocky_ground_ulrkbiqdy",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_canyon_ground"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_large_03_vbvqbbofa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_layered_xl_01_vcercdtfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_name": "SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_medium_04_uk5ofde",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_name": "SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_large_11_ulbpfjj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_name": "SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_medium_15_ulmfcft",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge01Vcbkeavga/SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga.SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_large_01_vcbkeavga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge03Vbzmdd1ga/SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga.SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_large_03_vbzmdd1ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl01Veoneio/SM_MS_DesertWesternCliffLayeredXl01Veoneio.SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_01_veoneio",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl03Vceoferfa/SM_MS_DesertWesternCliffLayeredXl03Vceoferfa.SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_03_vceoferfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl05Vcepaakga/SM_MS_DesertWesternCliffLayeredXl05Vcepaakga.SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_05_vcepaakga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternFormationLayeredXl01Veonegs/SM_MS_DesertWesternFormationLayeredXl01Veonegs.SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+          "asset_name": "SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_formation_layered_xl_01_veonegs",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_large_03_vbvqbbofa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_layered_xl_01_vcercdtfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_name": "SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_medium_04_uk5ofde",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_name": "SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_06_uk4pdco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_name": "SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_10_ulmsfeu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+          "asset_name": "SM_MS_DeadShrubsVdknafgha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknafgha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha",
+          "asset_name": "SM_MS_DeadShrubsVdknbbuha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknbbuha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        }
+      ],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/SM_MS_DryGrassTbbqejqr.SM_MS_DryGrassTbbqejqr",
+          "asset_name": "SM_MS_DryGrassTbbqejqr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dry_grass_tbbqejqr",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_desert_grasses"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/SM_MS_GrassSlbm1.SM_MS_GrassSlbm1",
+          "asset_name": "SM_MS_GrassSlbm1",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/grass_slbm1",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_desert_grasses"
+        }
+      ]
+    },
+    "kharis_rift_canyons": {
+      "planet": "kharis",
+      "folder_key": "Kharis_RiftCanyons",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_CanyonRockyGroundUlrkbiqdy.MI_MS_CanyonRockyGroundUlrkbiqdy",
+          "asset_name": "MI_MS_CanyonRockyGroundUlrkbiqdy",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_canyon_ground",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/canyon_rocky_ground_ulrkbiqdy",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_canyon_ground"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_large_03_vbvqbbofa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_layered_xl_01_vcercdtfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_name": "SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_medium_04_uk5ofde",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_name": "SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_small_07_uk5ebcp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_name": "SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_large_11_ulbpfjj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_name": "SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_medium_15_ulmfcft",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge01Vcbkeavga/SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga.SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredLarge01Vcbkeavga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_large_01_vcbkeavga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredLarge03Vbzmdd1ga/SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga.SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredLarge03Vbzmdd1ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_large_03_vbzmdd1ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl01Veoneio/SM_MS_DesertWesternCliffLayeredXl01Veoneio.SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl01Veoneio",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_01_veoneio",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl03Vceoferfa/SM_MS_DesertWesternCliffLayeredXl03Vceoferfa.SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl03Vceoferfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_03_vceoferfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternCliffLayeredXl05Vcepaakga/SM_MS_DesertWesternCliffLayeredXl05Vcepaakga.SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+          "asset_name": "SM_MS_DesertWesternCliffLayeredXl05Vcepaakga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_cliff_layered_xl_05_vcepaakga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternCliff/DesertWesternFormationLayeredXl01Veonegs/SM_MS_DesertWesternFormationLayeredXl01Veonegs.SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+          "asset_name": "SM_MS_DesertWesternFormationLayeredXl01Veonegs",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_cliff/desert_western_formation_layered_xl_01_veonegs",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLarge03Vbvqbbofa/SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa.SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLarge03Vbvqbbofa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_large_03_vbvqbbofa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockLayeredXl01Vcercdtfa/SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa.SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_name": "SM_MS_DesertWesternLedgeRockLayeredXl01Vcercdtfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_layered_xl_01_vcercdtfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockMedium04Uk5ofde/SM_MS_DesertWesternLedgeRockMedium04Uk5ofde.SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_name": "SM_MS_DesertWesternLedgeRockMedium04Uk5ofde",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_medium_04_uk5ofde",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_name": "SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_06_uk4pdco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_name": "SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_10_ulmsfeu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+          "asset_name": "SM_MS_DeadShrubsVdknafgha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknafgha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha",
+          "asset_name": "SM_MS_DeadShrubsVdknbbuha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknbbuha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        }
+      ],
+      "grass": []
+    },
+    "kharis_gravel_salt_flats": {
+      "planet": "kharis",
+      "folder_key": "Kharis_GravelSaltFlats",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_BrightDesertSandSjzkfega.MI_MS_BrightDesertSandSjzkfega",
+          "asset_name": "MI_MS_BrightDesertSandSjzkfega",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dune_sand",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/bright_desert_sand_sjzkfega",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_dune_sand"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Kharis/MI_MS_DryCrackedMudWdrecez.MI_MS_DryCrackedMudWdrecez",
+          "asset_name": "MI_MS_DryCrackedMudWdrecez",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_cracked_playa",
+          "channel_hint": "Bare",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/kharis/dry_cracked_mud_wdrecez",
+          "score": 10.0,
+          "reason": "staged_surface:kharis_cracked_playa"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_name": "SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_small_07_uk5ebcp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockLarge11Ulbpfjj/SM_MS_DesertWesternRockLarge11Ulbpfjj.SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_name": "SM_MS_DesertWesternRockLarge11Ulbpfjj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_large_11_ulbpfjj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockMedium15Ulmfcft/SM_MS_DesertWesternRockMedium15Ulmfcft.SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_name": "SM_MS_DesertWesternRockMedium15Ulmfcft",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_medium_15_ulmfcft",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_name": "SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_06_uk4pdco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_name": "SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_10_ulmsfeu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "cliffs": [],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternLedge/DesertWesternLedgeRockSmall07Uk5ebcp/SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp.SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_name": "SM_MS_DesertWesternLedgeRockSmall07Uk5ebcp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_ledge",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_ledge/desert_western_ledge_rock_small_07_uk5ebcp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_ledge"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall06Uk4pdco/SM_MS_DesertWesternRockSmall06Uk4pdco.SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_name": "SM_MS_DesertWesternRockSmall06Uk4pdco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_06_uk4pdco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/KharisDesertWesternRock/DesertWesternRockSmall10Ulmsfeu/SM_MS_DesertWesternRockSmall10Ulmsfeu.SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_name": "SM_MS_DesertWesternRockSmall10Ulmsfeu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_western_rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/kharis_desert_western_rock/desert_western_rock_small_10_ulmsfeu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:kharis_desert_western_rock"
+        }
+      ],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+          "asset_name": "SM_MS_DeadShrubsVdknafgha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknafgha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknbbuha/SM_MS_DeadShrubsVdknbbuha.SM_MS_DeadShrubsVdknbbuha",
+          "asset_name": "SM_MS_DeadShrubsVdknbbuha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_dead_shrubs",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dead_shrubs_vdknbbuha",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_dead_shrubs"
+        }
+      ],
+      "grass": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DryGrassTbbqejqr/SM_MS_DryGrassTbbqejqr.SM_MS_DryGrassTbbqejqr",
+          "asset_name": "SM_MS_DryGrassTbbqejqr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/dry_grass_tbbqejqr",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_desert_grasses"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/GrassSlbm1/SM_MS_GrassSlbm1.SM_MS_GrassSlbm1",
+          "asset_name": "SM_MS_GrassSlbm1",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "kharis_desert_grasses",
+          "staged_dir": "SourceAssets/megascans_downloaded/plants/kharis/grass_slbm1",
+          "source_format": "ue_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_plants:kharis_desert_grasses"
+        }
+      ]
+    },
+    "vesper_glacier_ice_plains": {
+      "planet": "vesper",
+      "folder_key": "Vesper_GlacierIce",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn",
+          "asset_name": "MI_MS_FreshWindsweptSnowUehnaazn",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_arctic_snow",
+          "channel_hint": "Snow",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/fresh_windswept_snow_uehnaazn",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_arctic_snow"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FrozenLakeTcbkdcfr.MI_MS_FrozenLakeTcbkdcfr",
+          "asset_name": "MI_MS_FrozenLakeTcbkdcfr",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_glacier_ice",
+          "channel_hint": "Snow",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/frozen_lake_tcbkdcfr",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_glacier_ice"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_IceWallUebjabcr.MI_MS_IceWallUebjabcr",
+          "asset_name": "MI_MS_IceWallUebjabcr",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_glacier_ice",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/ice_wall_uebjabcr",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_glacier_ice"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_SnowRoadUexmcaer.MI_MS_SnowRoadUexmcaer",
+          "asset_name": "MI_MS_SnowRoadUexmcaer",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_arctic_snow",
+          "channel_hint": "Snow",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/snow_road_uexmcaer",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_arctic_snow"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffUhpocesfa/SM_MS_IceCliffUhpocesfa.SM_MS_IceCliffUhpocesfa",
+          "asset_name": "SM_MS_IceCliffUhpocesfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_uhpocesfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd4hbizcb/SM_MS_IceCliffVd4hbizcb.SM_MS_IceCliffVd4hbizcb",
+          "asset_name": "SM_MS_IceCliffVd4hbizcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_vd4hbizcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd5leh0ga/SM_MS_IceCliffVd5leh0ga.SM_MS_IceCliffVd5leh0ga",
+          "asset_name": "SM_MS_IceCliffVd5leh0ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_vd5leh0ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVeipbcmcb/SM_MS_IceCliffVeipbcmcb.SM_MS_IceCliffVeipbcmcb",
+          "asset_name": "SM_MS_IceCliffVeipbcmcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_veipbcmcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/HugeSnowPileVcyjaf1ga/SM_MS_HugeSnowPileVcyjaf1ga.SM_MS_HugeSnowPileVcyjaf1ga",
+          "asset_name": "SM_MS_HugeSnowPileVcyjaf1ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/huge_snow_pile_vcyjaf1ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+          "asset_name": "SM_MS_SnowPileXe2obbqqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xe2obbqqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+          "asset_name": "SM_MS_SnowPileXeslbfbqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xeslbfbqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wcrmbiar",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4hffaqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4icipcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffUhpocesfa/SM_MS_IceCliffUhpocesfa.SM_MS_IceCliffUhpocesfa",
+          "asset_name": "SM_MS_IceCliffUhpocesfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_uhpocesfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd4hbizcb/SM_MS_IceCliffVd4hbizcb.SM_MS_IceCliffVd4hbizcb",
+          "asset_name": "SM_MS_IceCliffVd4hbizcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_vd4hbizcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVd5leh0ga/SM_MS_IceCliffVd5leh0ga.SM_MS_IceCliffVd5leh0ga",
+          "asset_name": "SM_MS_IceCliffVd5leh0ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_vd5leh0ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/IceCliffVeipbcmcb/SM_MS_IceCliffVeipbcmcb.SM_MS_IceCliffVeipbcmcb",
+          "asset_name": "SM_MS_IceCliffVeipbcmcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/ice_cliff_veipbcmcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperIceCliff/LargeIceCliffVdsrdd0fa/SM_MS_LargeIceCliffVdsrdd0fa.SM_MS_LargeIceCliffVdsrdd0fa",
+          "asset_name": "SM_MS_LargeIceCliffVdsrdd0fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_ice_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_ice_cliff/large_ice_cliff_vdsrdd0fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_ice_cliff"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+          "asset_name": "SM_MS_RockySnowPileVcytca0fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/rocky_snow_pile_vcytca0fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+          "asset_name": "SM_MS_SnowPileXe2obbqqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xe2obbqqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+          "asset_name": "SM_MS_SnowPileXeslbfbqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xeslbfbqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": []
+    },
+    "vesper_frost_basalt_ridges": {
+      "planet": "vesper",
+      "folder_key": "Vesper_FrostBasalt",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw",
+          "asset_name": "MI_MS_TundraLichenedRockVjbode1mw",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_rock",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/tundra_lichened_rock_vjbode1mw",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_tundra_rock"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+          "asset_name": "SM_MS_RockySnowPileVcytca0fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/rocky_snow_pile_vcytca0fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViurbeqaw/SM_MS_TundraBoulderViurbeqaw.SM_MS_TundraBoulderViurbeqaw",
+          "asset_name": "SM_MS_TundraBoulderViurbeqaw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_viurbeqaw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViusbhwaw/SM_MS_TundraBoulderViusbhwaw.SM_MS_TundraBoulderViusbhwaw",
+          "asset_name": "SM_MS_TundraBoulderViusbhwaw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_viusbhwaw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderVixtbhndw/SM_MS_TundraBoulderVixtbhndw.SM_MS_TundraBoulderVixtbhndw",
+          "asset_name": "SM_MS_TundraBoulderVixtbhndw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_vixtbhndw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderWeiqaahfa/SM_MS_TundraBoulderWeiqaahfa.SM_MS_TundraBoulderWeiqaahfa",
+          "asset_name": "SM_MS_TundraBoulderWeiqaahfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_weiqaahfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_name": "SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/large_tundra_rock_formation_wdysbfoga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wcrmbiar",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4hffaqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4icipcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_name": "SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/large_tundra_rock_formation_wdysbfoga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWcrmbiar/SM_MS_MassiveTundraRockFormationWcrmbiar.SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWcrmbiar",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wcrmbiar",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4hffaqx/SM_MS_MassiveTundraRockFormationWd4hffaqx.SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4hffaqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4hffaqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/MassiveTundraRockFormationWd4icipcb/SM_MS_MassiveTundraRockFormationWd4icipcb.SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_name": "SM_MS_MassiveTundraRockFormationWd4icipcb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/massive_tundra_rock_formation_wd4icipcb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+          "asset_name": "SM_MS_RockySnowPileVcytca0fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/rocky_snow_pile_vcytca0fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+          "asset_name": "SM_MS_SnowPileXe2obbqqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xe2obbqqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+          "asset_name": "SM_MS_SnowPileXeslbfbqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xeslbfbqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": []
+    },
+    "vesper_frozen_tundra": {
+      "planet": "vesper",
+      "folder_key": "Vesper_FrozenTundra",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_FreshWindsweptSnowUehnaazn.MI_MS_FreshWindsweptSnowUehnaazn",
+          "asset_name": "MI_MS_FreshWindsweptSnowUehnaazn",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_arctic_snow",
+          "channel_hint": "Snow",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/fresh_windswept_snow_uehnaazn",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_arctic_snow"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_SnowRoadUexmcaer.MI_MS_SnowRoadUexmcaer",
+          "asset_name": "MI_MS_SnowRoadUexmcaer",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_arctic_snow",
+          "channel_hint": "Snow",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/snow_road_uexmcaer",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_arctic_snow"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Vesper/MI_MS_TundraLichenedRockVjbode1mw.MI_MS_TundraLichenedRockVjbode1mw",
+          "asset_name": "MI_MS_TundraLichenedRockVjbode1mw",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_rock",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/vesper/tundra_lichened_rock_vjbode1mw",
+          "score": 10.0,
+          "reason": "staged_surface:vesper_tundra_rock"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/HugeSnowPileVcyjaf1ga/SM_MS_HugeSnowPileVcyjaf1ga.SM_MS_HugeSnowPileVcyjaf1ga",
+          "asset_name": "SM_MS_HugeSnowPileVcyjaf1ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/huge_snow_pile_vcyjaf1ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/RockySnowPileVcytca0fa/SM_MS_RockySnowPileVcytca0fa.SM_MS_RockySnowPileVcytca0fa",
+          "asset_name": "SM_MS_RockySnowPileVcytca0fa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/rocky_snow_pile_vcytca0fa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXe2obbqqx/SM_MS_SnowPileXe2obbqqx.SM_MS_SnowPileXe2obbqqx",
+          "asset_name": "SM_MS_SnowPileXe2obbqqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xe2obbqqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperSnowPile/SnowPileXeslbfbqx/SM_MS_SnowPileXeslbfbqx.SM_MS_SnowPileXeslbfbqx",
+          "asset_name": "SM_MS_SnowPileXeslbfbqx",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_snow_pile",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_snow_pile/snow_pile_xeslbfbqx",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_snow_pile"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViurbeqaw/SM_MS_TundraBoulderViurbeqaw.SM_MS_TundraBoulderViurbeqaw",
+          "asset_name": "SM_MS_TundraBoulderViurbeqaw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_viurbeqaw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderViusbhwaw/SM_MS_TundraBoulderViusbhwaw.SM_MS_TundraBoulderViusbhwaw",
+          "asset_name": "SM_MS_TundraBoulderViusbhwaw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_viusbhwaw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderVixtbhndw/SM_MS_TundraBoulderVixtbhndw.SM_MS_TundraBoulderVixtbhndw",
+          "asset_name": "SM_MS_TundraBoulderVixtbhndw",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_vixtbhndw",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraBoulder/TundraBoulderWeiqaahfa/SM_MS_TundraBoulderWeiqaahfa.SM_MS_TundraBoulderWeiqaahfa",
+          "asset_name": "SM_MS_TundraBoulderWeiqaahfa",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_boulder/tundra_boulder_weiqaahfa",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/VesperTundraFormation/LargeTundraRockFormationWdysbfoga/SM_MS_LargeTundraRockFormationWdysbfoga.SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_name": "SM_MS_LargeTundraRockFormationWdysbfoga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "vesper_tundra_formation",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/vesper_tundra_formation/large_tundra_rock_formation_wdysbfoga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:vesper_tundra_formation"
+        }
+      ],
+      "cliffs": [],
+      "debris": [],
+      "trees": [],
+      "bushes": [
+        {
+          "asset_path": "/Game/Art/Megascans/Plants/Kharis/DeadShrubsVdknafgha/SM_MS_DeadShrubsVdknafgha.SM_MS_DeadShrubsVdknafgha",
+          "asset_name": "SM_MS_DeadShrubsVdknafgha",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "nanite_enabled": true,
+          "score": 8.5,
+          "reason": "verified_existing_fallback:vesper_bushes"
+        }
+      ],
+      "grass": []
+    },
+    "cinder_obsidian_lava_fields": {
+      "planet": "cinder",
+      "folder_key": "Cinder_ObsidianLava",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaFlowRockTbhoebfp.MI_MS_IcelandicLavaFlowRockTbhoebfp",
+          "asset_name": "MI_MS_IcelandicLavaFlowRockTbhoebfp",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_lava_basalt",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_lava_flow_rock_tbhoebfp",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_lava_basalt"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaRockTfyhfgzl.MI_MS_IcelandicLavaRockTfyhfgzl",
+          "asset_name": "MI_MS_IcelandicLavaRockTfyhfgzl",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_lava_basalt",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_lava_rock_tfyhfgzl",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_lava_basalt"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicRockCliffUcdmcawdy.MI_MS_IcelandicRockCliffUcdmcawdy",
+          "asset_name": "MI_MS_IcelandicRockCliffUcdmcawdy",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_basalt_cliff",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_rock_cliff_ucdmcawdy",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_basalt_cliff"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_name": "SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/icelandic_lava_outcrop_shcjg",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga/SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga.SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_large_02_yh2mdemga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj/SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj.SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_medium_01_yh1ifhj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_small_04_yh3naco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge03Yh4kdib/SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib.SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_large_03_yh4kdib",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge04Yickafjr/SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr.SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_large_04_yickafjr",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga/SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga.SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_medium_07_yibnbe0ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSieoz/SM_MS_HugeIcelandicLavaCliffSieoz.SM_MS_HugeIcelandicLavaCliffSieoz",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSieoz",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_sieoz",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSiere/SM_MS_HugeIcelandicLavaCliffSiere.SM_MS_HugeIcelandicLavaCliffSiere",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSiere",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_siere",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSjnbp/SM_MS_HugeIcelandicLavaCliffSjnbp.SM_MS_HugeIcelandicLavaCliffSjnbp",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSjnbp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_sjnbp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_name": "SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/icelandic_lava_outcrop_shcjg",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaSpireSjbrg/SM_MS_IcelandicLavaSpireSjbrg.SM_MS_IcelandicLavaSpireSjbrg",
+          "asset_name": "SM_MS_IcelandicLavaSpireSjbrg",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/icelandic_lava_spire_sjbrg",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_large_08_yh1ubby",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_medium_01_yh5ofgbr",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_small_02_yibkeej",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_small_04_yh3naco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": []
+    },
+    "cinder_black_ash_flats": {
+      "planet": "cinder",
+      "folder_key": "Cinder_BlackAshFlats",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicBlackGravelTcflbekn.MI_MS_IcelandicBlackGravelTcflbekn",
+          "asset_name": "MI_MS_IcelandicBlackGravelTcflbekn",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_ash",
+          "channel_hint": "Bare",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_black_gravel_tcflbekn",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_volcanic_ash"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicFineLavaSandSmtrcjdp.MI_MS_IcelandicFineLavaSandSmtrcjdp",
+          "asset_name": "MI_MS_IcelandicFineLavaSandSmtrcjdp",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_ash",
+          "channel_hint": "Sand",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_fine_lava_sand_smtrcjdp",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_volcanic_ash"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaOutcropShcjg/SM_MS_IcelandicLavaOutcropShcjg.SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_name": "SM_MS_IcelandicLavaOutcropShcjg",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/icelandic_lava_outcrop_shcjg",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga/SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga.SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicLarge02Yh2mdemga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_large_02_yh2mdemga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj/SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj.SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicMedium01Yh1ifhj",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_medium_01_yh1ifhj",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_small_04_yh3naco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_large_08_yh1ubby",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_medium_01_yh5ofgbr",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_small_02_yibkeej",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge03Yh4kdib/SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib.SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicLarge03Yh4kdib",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_large_03_yh4kdib",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicLarge04Yickafjr/SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr.SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicLarge04Yickafjr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_large_04_yickafjr",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCluster/TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga/SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga.SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterVolcanicMedium07Yibnbe0ga",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cluster",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cluster/tundra_icelandic_rock_cluster_volcanic_medium_07_yibnbe0ga",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cluster"
+        }
+      ],
+      "cliffs": [],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicBoulder/TundraIcelandicRockBoulderVolcanicSmall04Yh3naco/SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco.SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderVolcanicSmall04Yh3naco",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_boulder",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_boulder/tundra_icelandic_rock_boulder_volcanic_small_04_yh3naco",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_boulder"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": []
+    },
+    "cinder_sulfurous_fissure_canyons": {
+      "planet": "cinder",
+      "folder_key": "Cinder_SulfurCanyons",
+      "surfaces": [
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicLavaRockTfyhfgzl.MI_MS_IcelandicLavaRockTfyhfgzl",
+          "asset_name": "MI_MS_IcelandicLavaRockTfyhfgzl",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_lava_basalt",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_lava_rock_tfyhfgzl",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_lava_basalt"
+        },
+        {
+          "asset_path": "/Game/Materials/Megascans/Surfaces/Cinder/MI_MS_IcelandicRockCliffUcdmcawdy.MI_MS_IcelandicRockCliffUcdmcawdy",
+          "asset_name": "MI_MS_IcelandicRockCliffUcdmcawdy",
+          "asset_kind": "Material",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_basalt_cliff",
+          "channel_hint": "Rock",
+          "staged_dir": "SourceAssets/megascans_downloaded/surfaces/cinder/icelandic_rock_cliff_ucdmcawdy",
+          "score": 10.0,
+          "reason": "staged_surface:cinder_basalt_cliff"
+        }
+      ],
+      "rocks": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium04Yifkcgb/SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb.SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_boulder_sulfur_medium_04_yifkcgb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs/SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs.SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_boulder_sulfur_medium_07_yigjdjzs",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockClusterSulfurMedium01Yifaehl/SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl.SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_cluster_sulfur_medium_01_yifaehl",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockLedgeSulfurMedium02Yifjedu/SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu.SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu",
+          "asset_name": "SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_ledge_sulfur_medium_02_yifjedu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        }
+      ],
+      "cliffs": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSieoz/SM_MS_HugeIcelandicLavaCliffSieoz.SM_MS_HugeIcelandicLavaCliffSieoz",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSieoz",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_sieoz",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSiere/SM_MS_HugeIcelandicLavaCliffSiere.SM_MS_HugeIcelandicLavaCliffSiere",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSiere",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_siere",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/HugeIcelandicLavaCliffSjnbp/SM_MS_HugeIcelandicLavaCliffSjnbp.SM_MS_HugeIcelandicLavaCliffSjnbp",
+          "asset_name": "SM_MS_HugeIcelandicLavaCliffSjnbp",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/huge_icelandic_lava_cliff_sjnbp",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderIcelandicLavaCliff/IcelandicLavaSpireSjbrg/SM_MS_IcelandicLavaSpireSjbrg.SM_MS_IcelandicLavaSpireSjbrg",
+          "asset_name": "SM_MS_IcelandicLavaSpireSjbrg",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_icelandic_lava_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_icelandic_lava_cliff/icelandic_lava_spire_sjbrg",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_icelandic_lava_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockLedgeSulfurMedium02Yifjedu/SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu.SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu",
+          "asset_name": "SM_MS_TundraIcelandicRockLedgeSulfurMedium02Yifjedu",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_ledge_sulfur_medium_02_yifjedu",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicLarge08Yh1ubby/SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby.SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicLarge08Yh1ubby",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_large_08_yh1ubby",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr/SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr.SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicMedium01Yh5ofgbr",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_medium_01_yh5ofgbr",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderVolcanicCliff/TundraIcelandicRockCliffVolcanicSmall02Yibkeej/SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej.SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_name": "SM_MS_TundraIcelandicRockCliffVolcanicSmall02Yibkeej",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_volcanic_cliff",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_volcanic_cliff/tundra_icelandic_rock_cliff_volcanic_small_02_yibkeej",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_volcanic_cliff"
+        }
+      ],
+      "debris": [
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium04Yifkcgb/SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb.SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderSulfurMedium04Yifkcgb",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_boulder_sulfur_medium_04_yifkcgb",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs/SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs.SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+          "asset_name": "SM_MS_TundraIcelandicRockBoulderSulfurMedium07Yigjdjzs",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_boulder_sulfur_medium_07_yigjdjzs",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        },
+        {
+          "asset_path": "/Game/Art/Megascans/3DAssets/CinderSulfurVolcanic/TundraIcelandicRockClusterSulfurMedium01Yifaehl/SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl.SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl",
+          "asset_name": "SM_MS_TundraIcelandicRockClusterSulfurMedium01Yifaehl",
+          "asset_kind": "StaticMesh",
+          "pack": "MegascansDownloaded",
+          "family": "cinder_sulfur_volcanic",
+          "staged_dir": "SourceAssets/megascans_downloaded/3d_assets/cinder_sulfur_volcanic/tundra_icelandic_rock_cluster_sulfur_medium_01_yifaehl",
+          "source_format": "gltf_high",
+          "nanite_enabled": true,
+          "score": 9.5,
+          "reason": "staged_3d_assets:cinder_sulfur_volcanic"
+        }
+      ],
+      "trees": [],
+      "bushes": [],
+      "grass": []
+    }
+  },
+  "fabrics": {
+    "UniformFabrics": [
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricClothesCottonPlainWeaveWhiteXfeced0qx.MI_MS_FabricClothesCottonPlainWeaveWhiteXfeced0qx",
+        "asset_name": "MI_MS_FabricClothesCottonPlainWeaveWhiteXfeced0qx",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "cotton_plain_weave",
+        "cloth_role": "Spacer Shirt / Civilian Tunics (White Base)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_clothes_cotton_plain_weave_white_xfeced0qx",
+        "score": 10.0,
+        "reason": "staged_cloth:cotton_plain_weave"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricClothesCottonPolyesterTwillWeaveBlackXkskbia.MI_MS_FabricClothesCottonPolyesterTwillWeaveBlackXkskbia",
+        "asset_name": "MI_MS_FabricClothesCottonPolyesterTwillWeaveBlackXkskbia",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "cotton_twill_uniform",
+        "cloth_role": "Han Solo Vest / Black Uniforms",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_clothes_cotton_polyester_twill_weave_black_xkskbia",
+        "score": 10.0,
+        "reason": "staged_cloth:cotton_twill_uniform"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricClothesCottonTwillWeaveDarkGrayXgbdfdxqx.MI_MS_FabricClothesCottonTwillWeaveDarkGrayXgbdfdxqx",
+        "asset_name": "MI_MS_FabricClothesCottonTwillWeaveDarkGrayXgbdfdxqx",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "cotton_twill_uniform",
+        "cloth_role": "Naval Officer Uniform (Dark Gray Twill)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_clothes_cotton_twill_weave_dark_gray_xgbdfdxqx",
+        "score": 10.0,
+        "reason": "staged_cloth:cotton_twill_uniform"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricClothesCottonTwillWeaveGrayXgbcediqx.MI_MS_FabricClothesCottonTwillWeaveGrayXgbcediqx",
+        "asset_name": "MI_MS_FabricClothesCottonTwillWeaveGrayXgbcediqx",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "cotton_twill_uniform",
+        "cloth_role": "Naval Officer Uniform (Olive-Grey Tintable Twill)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_clothes_cotton_twill_weave_gray_xgbcediqx",
+        "score": 10.0,
+        "reason": "staged_cloth:cotton_twill_uniform"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricGenericLeatherFullGrainBlackXjghdaf.MI_MS_FabricGenericLeatherFullGrainBlackXjghdaf",
+        "asset_name": "MI_MS_FabricGenericLeatherFullGrainBlackXjghdaf",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "leather_gear",
+        "cloth_role": "Spacer Boots & Heavy Belts (Full-Grain Black)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_generic_leather_full_grain_black_xjghdaf",
+        "score": 10.0,
+        "reason": "staged_cloth:leather_gear"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricGenericLeatherTopGrainDarkBrownXjghehz.MI_MS_FabricGenericLeatherTopGrainDarkBrownXjghehz",
+        "asset_name": "MI_MS_FabricGenericLeatherTopGrainDarkBrownXjghehz",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "leather_gear",
+        "cloth_role": "Han Solo Holster / Frontier Belts (Dark Brown)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_generic_leather_top_grain_dark_brown_xjghehz",
+        "score": 10.0,
+        "reason": "staged_cloth:leather_gear"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_FabricGenericLeatherTopGrainSmoothBlackXjekdep.MI_MS_FabricGenericLeatherTopGrainSmoothBlackXjekdep",
+        "asset_name": "MI_MS_FabricGenericLeatherTopGrainSmoothBlackXjekdep",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "leather_gear",
+        "cloth_role": "Officer Boots, Belts & Holsters (Smooth Black)",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/fabric_generic_leather_top_grain_smooth_black_xjekdep",
+        "score": 10.0,
+        "reason": "staged_cloth:leather_gear"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/UniformFabrics/MI_MS_PlainWeaveCottonXiynbeil.MI_MS_PlainWeaveCottonXiynbeil",
+        "asset_name": "MI_MS_PlainWeaveCottonXiynbeil",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "cotton_plain_weave",
+        "cloth_role": "Spacer Shirt / Civilian Cloth",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/uniform_fabrics/plain_weave_cotton_xiynbeil",
+        "score": 10.0,
+        "reason": "staged_cloth:cotton_plain_weave"
+      }
+    ],
+    "JakkuTarps": [
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/JakkuTarps/MI_MS_FabricGenericJutePlainWeaveXjviejd.MI_MS_FabricGenericJutePlainWeaveXjviejd",
+        "asset_name": "MI_MS_FabricGenericJutePlainWeaveXjviejd",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "jakku_tarps_canvas",
+        "cloth_role": "Kharis / Mos Karran Jakku Sun-Cloth & Sacks",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/jakku_tarps/fabric_generic_jute_plain_weave_xjviejd",
+        "score": 10.0,
+        "reason": "staged_cloth:jakku_tarps_canvas"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/JakkuTarps/MI_MS_MilitaryTrenchesDetailSandbagCanvasYdzoagbga.MI_MS_MilitaryTrenchesDetailSandbagCanvasYdzoagbga",
+        "asset_name": "MI_MS_MilitaryTrenchesDetailSandbagCanvasYdzoagbga",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "jakku_tarps_canvas",
+        "cloth_role": "Kharis Bazaar Canopies & Cargo Sacks",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/jakku_tarps/military_trenches_detail_sandbag_canvas_ydzoagbga",
+        "score": 10.0,
+        "reason": "staged_cloth:jakku_tarps_canvas"
+      },
+      {
+        "asset_path": "/Game/Materials/Megascans/Cloth/JakkuTarps/MI_MS_StainedTarpWdipagu.MI_MS_StainedTarpWdipagu",
+        "asset_name": "MI_MS_StainedTarpWdipagu",
+        "asset_kind": "Material",
+        "pack": "MegascansDownloaded",
+        "family": "jakku_tarps_canvas",
+        "cloth_role": "Kharis / Arden Outpost Shade Tarps",
+        "staged_dir": "SourceAssets/megascans_downloaded/cloth/jakku_tarps/stained_tarp_wdipagu",
+        "score": 10.0,
+        "reason": "staged_cloth:jakku_tarps_canvas"
+      }
+    ]
+  },
+  "unclassified": []
+}

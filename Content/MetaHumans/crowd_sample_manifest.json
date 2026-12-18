@@ -1,0 +1,309 @@
+{
+  "schema": "spacegame_metahuman_crowd_sample_v1",
+  "mount_point": "/MetaHumanCrowdContent",
+  "plugin_dest": "Plugins/MetaHumanCrowdContent",
+  "outfit_tier": "curated10",
+  "character_count": 16,
+  "outfit_count": 10,
+  "harvest_file_count": 1192,
+  "harvest_total_bytes": 4190406822,
+  "harvest_total_human": "3.90 GB",
+  "characters": [
+    {
+      "role_key": "crowd_average_female_01",
+      "folder": "AverageFemale_Head01",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head01/BP_AverageFemale_Head01.BP_AverageFemale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head01/Body/SKM_MHC_AverageFemale_Head01_BodyMesh.SKM_MHC_AverageFemale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head01/Face/SKM_MHC_AverageFemale_Head01_FaceMesh.SKM_MHC_AverageFemale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_average_female_02",
+      "folder": "AverageFemale_Head02",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head02/BP_AverageFemale_Head02.BP_AverageFemale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head02/Body/SKM_MHC_AverageFemale_Head02_BodyMesh.SKM_MHC_AverageFemale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/AverageFemale_Head02/Face/SKM_MHC_AverageFemale_Head02_FaceMesh.SKM_MHC_AverageFemale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_average_male_01",
+      "folder": "AverageMale_Head01",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head01/BP_AverageMale_Head01.BP_AverageMale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head01/Body/SKM_MHC_AverageMale_Head01_BodyMesh.SKM_MHC_AverageMale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head01/Face/SKM_MHC_AverageMale_Head01_FaceMesh.SKM_MHC_AverageMale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_average_male_02",
+      "folder": "AverageMale_Head02",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head02/BP_AverageMale_Head02.BP_AverageMale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head02/Body/SKM_MHC_AverageMale_Head02_BodyMesh.SKM_MHC_AverageMale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/AverageMale_Head02/Face/SKM_MHC_AverageMale_Head02_FaceMesh.SKM_MHC_AverageMale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_heavyset_female_01",
+      "folder": "HeavysetFemale_Head01",
+      "gender": "female",
+      "body_build": "f_med_ovw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head01/BP_HeavysetFemale_Head01.BP_HeavysetFemale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head01/Body/SKM_MHC_HeavysetFemale_Head01_BodyMesh.SKM_MHC_HeavysetFemale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head01/Face/SKM_MHC_HeavysetFemale_Head01_FaceMesh.SKM_MHC_HeavysetFemale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_heavyset_female_02",
+      "folder": "HeavysetFemale_Head02",
+      "gender": "female",
+      "body_build": "f_med_ovw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head02/BP_HeavysetFemale_Head02.BP_HeavysetFemale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head02/Body/SKM_MHC_HeavysetFemale_Head02_BodyMesh.SKM_MHC_HeavysetFemale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetFemale_Head02/Face/SKM_MHC_HeavysetFemale_Head02_FaceMesh.SKM_MHC_HeavysetFemale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_heavyset_male_01",
+      "folder": "HeavysetMale_Head01",
+      "gender": "male",
+      "body_build": "m_med_ovw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head01/BP_HeavysetMale_Head01.BP_HeavysetMale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head01/Body/SKM_MHC_HeavysetMale_Head01_BodyMesh.SKM_MHC_HeavysetMale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head01/Face/SKM_MHC_HeavysetMale_Head01_FaceMesh.SKM_MHC_HeavysetMale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_heavyset_male_02",
+      "folder": "HeavysetMale_Head02",
+      "gender": "male",
+      "body_build": "m_med_ovw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head02/BP_HeavysetMale_Head02.BP_HeavysetMale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head02/Body/SKM_MHC_HeavysetMale_Head02_BodyMesh.SKM_MHC_HeavysetMale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/HeavysetMale_Head02/Face/SKM_MHC_HeavysetMale_Head02_FaceMesh.SKM_MHC_HeavysetMale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_short_female_01",
+      "folder": "ShortFemale_Head01",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head01/BP_ShortFemale_Head01.BP_ShortFemale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head01/Body/SKM_MHC_ShortFemale_Head01_BodyMesh.SKM_MHC_ShortFemale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head01/Face/SKM_MHC_ShortFemale_Head01_FaceMesh.SKM_MHC_ShortFemale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_short_female_02",
+      "folder": "ShortFemale_Head02",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head02/BP_ShortFemale_Head02.BP_ShortFemale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head02/Body/SKM_MHC_ShortFemale_Head02_BodyMesh.SKM_MHC_ShortFemale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/ShortFemale_Head02/Face/SKM_MHC_ShortFemale_Head02_FaceMesh.SKM_MHC_ShortFemale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_short_male_01",
+      "folder": "ShortMale_Head01",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head01/BP_ShortMale_Head01.BP_ShortMale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head01/Body/SKM_MHC_ShortMale_Head01_BodyMesh.SKM_MHC_ShortMale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head01/Face/SKM_MHC_ShortMale_Head01_FaceMesh.SKM_MHC_ShortMale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_short_male_02",
+      "folder": "ShortMale_Head02",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head02/BP_ShortMale_Head02.BP_ShortMale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head02/Body/SKM_MHC_ShortMale_Head02_BodyMesh.SKM_MHC_ShortMale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/ShortMale_Head02/Face/SKM_MHC_ShortMale_Head02_FaceMesh.SKM_MHC_ShortMale_Head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_tall_female_01",
+      "folder": "TallFemale_Head01",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head01/BP_TallFemale_Head01.BP_TallFemale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head01/Body/SKM_MHC_TallFemale_head01_BodyMesh.SKM_MHC_TallFemale_head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head01/Face/SKM_MHC_TallFemale_head01_FaceMesh.SKM_MHC_TallFemale_head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_tall_female_02",
+      "folder": "TallFemale_Head02",
+      "gender": "female",
+      "body_build": "f_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head02/BP_TallFemale_Head02.BP_TallFemale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head02/Body/SKM_MHC_TallFemale_head02_BodyMesh.SKM_MHC_TallFemale_head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/TallFemale_Head02/Face/SKM_MHC_TallFemale_head02_FaceMesh.SKM_MHC_TallFemale_head02_FaceMesh"
+    },
+    {
+      "role_key": "crowd_tall_male_01",
+      "folder": "TallMale_Head01",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head01/BP_TallMale_Head01.BP_TallMale_Head01",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head01/Body/SKM_MHC_TallMale_Head01_BodyMesh.SKM_MHC_TallMale_Head01_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head01/Face/SKM_MHC_TallMale_Head01_FaceMesh.SKM_MHC_TallMale_Head01_FaceMesh"
+    },
+    {
+      "role_key": "crowd_tall_male_02",
+      "folder": "TallMale_Head02",
+      "gender": "male",
+      "body_build": "m_med_nrw",
+      "blueprint": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head02/BP_TallMale_Head02.BP_TallMale_Head02",
+      "body": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head02/Body/SKM_MHC_TallMale_Head02_BodyMesh.SKM_MHC_TallMale_Head02_BodyMesh",
+      "face": "/MetaHumanCrowdContent/Characters/Assembled/TallMale_Head02/Face/SKM_MHC_TallMale_Head02_FaceMesh.SKM_MHC_TallMale_Head02_FaceMesh"
+    }
+  ],
+  "outfits": [
+    {
+      "outfit_id": "OA_Hoodie",
+      "slot": "top",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/ClothAssets/CA_hoodie_f_med_nrw.CA_hoodie_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/ClothAssets/CA_hoodie_f_med_ovw.CA_hoodie_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/ClothAssets/CA_hoodie_m_med_nrw.CA_hoodie_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/ClothAssets/CA_hoodie_m_med_ovw.CA_hoodie_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/Materials/Hoodie/MI_crowd_top_hoodie.MI_crowd_top_hoodie"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Tops/OA_Hoodie/Hoodie/Materials/Hoodie/MI_crowd_top_hoodie.MI_crowd_top_hoodie"
+    },
+    {
+      "outfit_id": "OA_Sweater",
+      "slot": "top",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/ClothAssets/CA_sweater_f_med_nrw.CA_sweater_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/ClothAssets/CA_sweater_f_med_ovw.CA_sweater_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/ClothAssets/CA_sweater_m_med_nrw.CA_sweater_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/ClothAssets/CA_sweater_m_med_ovw.CA_sweater_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/Materials/Sweater/MI_crowd_top_sweater.MI_crowd_top_sweater"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Tops/OA_Sweater/Sweater/Materials/Sweater/MI_crowd_top_sweater.MI_crowd_top_sweater"
+    },
+    {
+      "outfit_id": "OA_TshirtLngSlv",
+      "slot": "top",
+      "cloth_assets": {
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/ClothAssets/CA_TshirtLngSlv_F_med_ovw.CA_TshirtLngSlv_F_med_ovw",
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/ClothAssets/CA_TshirtLngSlv_f_med_nrw.CA_TshirtLngSlv_f_med_nrw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/ClothAssets/CA_TshirtLngSlv_m_med_nrw.CA_TshirtLngSlv_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/ClothAssets/CA_TshirtLngSlv_m_med_ovw.CA_TshirtLngSlv_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_crw.MI_crowd_crw",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_f_ovw_slv01_casuallng.MI_crowd_f_ovw_slv01_casuallng",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_f_slv01_casuallng.MI_crowd_f_slv01_casuallng",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_ovw_slv01_casuallng.MI_crowd_ovw_slv01_casuallng",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_slv01_casuallng.MI_crowd_slv01_casuallng"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtLngSlv/TshirtLngSlv/Materials/Crewneck/MI_crowd_crw.MI_crowd_crw"
+    },
+    {
+      "outfit_id": "OA_TshirtTkPushCufSlv",
+      "slot": "top",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/ClothAssets/CA_TshirtTkPushCufSlv_f_med_nrw.CA_TshirtTkPushCufSlv_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/ClothAssets/CA_TshirtTkPushCufSlv_f_med_ovw.CA_TshirtTkPushCufSlv_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/ClothAssets/CA_TshirtTkPushCufSlv_m_med_nrw.CA_TshirtTkPushCufSlv_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/ClothAssets/CA_TshirtTkPushCufSlv_m_med_ovw.CA_TshirtTkPushCufSlv_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_bod01_crewteetk.MI_crowd_bod01_crewteetk",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_crw.MI_crowd_crw",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_f_bod01_crewteetk.MI_crowd_f_bod01_crewteetk",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_f_ovw_bod01_crewteetk.MI_crowd_f_ovw_bod01_crewteetk",
+        "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_ovw_bod01_crewteetk.MI_crowd_ovw_bod01_crewteetk"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Tops/OA_TshirtTkPushCufSlv/OA_TshirtTkPushCufSlv/Materials/MI_crowd_bod01_crewteetk.MI_crowd_bod01_crewteetk"
+    },
+    {
+      "outfit_id": "OA_Cargopants",
+      "slot": "bottom",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/ClothAssets/CA_Cargopants_f_med_nrw.CA_Cargopants_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/ClothAssets/CA_Cargopants_f_med_ovw.CA_Cargopants_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/ClothAssets/CA_Cargopants_m_med_nrw.CA_Cargopants_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/ClothAssets/CA_Cargopants_m_med_ovw.CA_Cargopants_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/Materials/Cargopants/MI_crowd_btm_cargopants.MI_crowd_btm_cargopants"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Cargopants/Cargopants/Materials/Cargopants/MI_crowd_btm_cargopants.MI_crowd_btm_cargopants"
+    },
+    {
+      "outfit_id": "OA_Jeans",
+      "slot": "bottom",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/ClothAssets/CA_jeans_f_med_nrw.CA_jeans_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/ClothAssets/CA_jeans_f_med_ovw.CA_jeans_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/ClothAssets/CA_jeans_m_med_nrw.CA_jeans_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/ClothAssets/CA_jeans_m_med_ovw.CA_jeans_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/Materials/Jeans/MI_crowd_btm_jeans_nrm.MI_crowd_btm_jeans_nrm"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans/Jeans/Materials/Jeans/MI_crowd_btm_jeans_nrm.MI_crowd_btm_jeans_nrm"
+    },
+    {
+      "outfit_id": "OA_Jeans_slm",
+      "slot": "bottom",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/ClothAssets/CA_jeans_slm_f_med_nrw.CA_jeans_slm_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/ClothAssets/CA_jeans_slm_f_med_ovw.CA_jeans_slm_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/ClothAssets/CA_jeans_slm_m_med_nrw.CA_jeans_slm_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/ClothAssets/CA_jeans_slm_m_med_ovw.CA_jeans_slm_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/Materials/Jeans_slm/MI_crowd_btm_jeans_slm_custom.MI_crowd_btm_jeans_slm_custom",
+        "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/Materials/Jeans_slm/ovw/Female/MI_crowd_f_ovw.MI_crowd_f_ovw",
+        "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/Materials/Jeans_slm/ovw/Male/MI_crowd_m_ovw.MI_crowd_m_ovw"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Bottoms/OA_Jeans_slm/Jeans_slm/Materials/Jeans_slm/MI_crowd_btm_jeans_slm_custom.MI_crowd_btm_jeans_slm_custom"
+    },
+    {
+      "outfit_id": "OA_Boots",
+      "slot": "shoes",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/ClothAssets/CA_Boots_f_med_nrw.CA_Boots_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/ClothAssets/CA_Boots_f_med_ovw.CA_Boots_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/ClothAssets/CA_Boots_m_med_nrw.CA_Boots_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/ClothAssets/CA_Boots_m_med_ovw.CA_Boots_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/Materials/Boots/MI_crowd_shs_boots.MI_crowd_shs_boots"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Boots/Boots/Materials/Boots/MI_crowd_shs_boots.MI_crowd_shs_boots"
+    },
+    {
+      "outfit_id": "OA_CasualSneakers",
+      "slot": "shoes",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/ClothAssets/CA_casualsneakers_f_med_nrw.CA_casualsneakers_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/ClothAssets/CA_casualsneakers_f_med_ovw.CA_casualsneakers_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/ClothAssets/CA_casualsneakers_m_med_nrw.CA_casualsneakers_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/ClothAssets/CA_casualsneakers_m_med_ovw.CA_casualsneakers_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/Materials/CasualSneakers/MI_crowd_shs_casualsneakers.MI_crowd_shs_casualsneakers"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Shoes/OA_CasualSneakers/CasualSneakers/Materials/CasualSneakers/MI_crowd_shs_casualsneakers.MI_crowd_shs_casualsneakers"
+    },
+    {
+      "outfit_id": "OA_Hightop",
+      "slot": "shoes",
+      "cloth_assets": {
+        "f_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/ClothAssets/CA_hightop_f_med_nrw.CA_hightop_f_med_nrw",
+        "f_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/ClothAssets/CA_hightop_f_med_ovw.CA_hightop_f_med_ovw",
+        "m_med_nrw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/ClothAssets/CA_hightop_m_med_nrw.CA_hightop_m_med_nrw",
+        "m_med_ovw": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/ClothAssets/CA_hightop_m_med_ovw.CA_hightop_m_med_ovw"
+      },
+      "crowd_materials": [
+        "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/Materials/Hightops/MI_crowd_shs_hightops.MI_crowd_shs_hightops"
+      ],
+      "primary_crowd_material": "/MetaHumanCrowdContent/Outfits/Shoes/OA_Hightop/Hightop/Materials/Hightops/MI_crowd_shs_hightops.MI_crowd_shs_hightops"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+#include "SpacePlayerStride.h"
+#include "SpaceGait.h"
+
+#include <cassert>
+#include <limits>
+
+namespace
+{
+	using namespace SpacePlayerStride;
+
+	void Travel(double Cap, double Dt)
+	{
+		// A full acceleration, cruise, release, recovery and a second
+		// start. Test the same foot choice at low and high tick rates.
+		FState State;
+		double Phase = 0.;
+		double Speed = 0.;
+		const double Stride = Cap < 200. ? 156.09 : Cap < 400. ? 245.81 : 318.59;
+		const auto Tick = [&](bool Forward)
+		{
+			const double V = Forward ? std::min(Cap, Speed + 2048.*Dt)
+				: std::max(0.,Speed - (1400.+16.*Speed)*Dt);
+			const double D = (V+Speed)*.5*Dt;
+			Phase = SpaceGait::Advance(Phase,D/Dt,Stride,Dt);
+			Speed = V;
+			const auto S = State.Advance({Dt,D,0.,Speed,Cap,1.,Forward},Stride,Phase);
+			assert(S.Time >= 0. && S.Time <= 2.38);
+			assert(S.Weight >= 0. && S.Weight <= 1.);
+			assert(Phase >= 0. && Phase < 12.);
+			return S;
+		};
+		for (double T=0.; T<.2; T+=Dt) { assert(Tick(false).Weight == 0.); }
+		for (int Pass=0; Pass<2; ++Pass)
+		{
+			int Began = 0;
+			double LastT = 0.;
+			double LastPhase = Phase;
+			for (double T=0.; T<1.55; T+=Dt)
+			{
+				const auto S = Tick(true);
+				if (S.Starts())
+				{
+					if (S.Crossfade > 0.) { ++Began; }
+					const int Expected = (Cap < 200. ? 1 : Cap < 400. ? 3 : 5) + Pass;
+					assert(static_cast<int>(S.Take) == Expected);
+					assert(S.Time > LastT);
+					if (S.Weight < 1. && LastT > 0.)
+					{
+						assert(Phase > LastPhase && Phase-LastPhase <= Dt*2.1+.0001);
+					}
+					LastT = S.Time;
+				}
+				if (T > .8) { assert(S.Weight == 0.); }
+				LastPhase = Phase;
+			}
+			assert(Began == 1 && LastT > .54);
+			const auto Brake = Tick(false);
+			assert(Brake.Stops() && Brake.Crossfade > .1 && Brake.Weight == 1.);
+			for (double T=Dt; T<1.4; T+=Dt)
+			{
+				const auto S = Tick(false);
+				assert(S.Crossfade == 0.);
+				if (T < .40) { assert(S.Take == Brake.Take); }
+				if (T > 1.) { assert(S.Weight == 0.); }
+			}
+		}
+	}
+}
+
+int main()
+{
+	using namespace SpacePlayerStride;
+	// Mean knuckle, middle and tip rotations in the downhill walk.
+	const auto Index = FFreeFinger::Correction(0,25.,-11.,-7.);
+	const auto Pinky = FFreeFinger::Correction(3,14.,2.,3.);
+	assert(Index.Middle-11.>5. && Index.Tip-7.>2.);
+	assert(Pinky.Middle+2.>Index.Middle-11. && Pinky.Tip+3.>Index.Tip-7.);
+	assert(FFreeFinger::Correction(2,45.,41.,46.).Middle==0.);
+	assert(FFreeFinger::Correction(3,42.,42.,47.).Tip==0.);
+	assert(FFreeFinger::Correction(4,22.,-10.,-10.).Tip==0.);
+	assert(FFreeFinger::Correction(1,24.,-9.,8.).Middle>FFreeFinger::Correction(1,12.,-9.,8.).Middle);
+	for (const auto Hz : {15.,23.98,30.,60.,90.,120.,144.,240.})
+	{
+		for (const auto Cap : {156.,320.,650.}) { Travel(Cap,1./Hz); }
+	}
+	for (const auto& Curve : {Walk,Run,Sprint})
+	{
+		for (int I=0; I<10; ++I) { assert(std::abs(Curve.Match(Curve.Travel[I])-.1*I)<1.e-6); }
+	}
+	for (int I=0; I<550; ++I)
+	{
+		const auto A = FFootfall::Brake(.001*I,true);
+		const auto B = FFootfall::Brake(.001*I,false);
+		assert(A.Arc >= 0. && B.Arc >= 0. && (A.Arc == 0. || B.Arc == 0.));
+		if (I>=80 && I<=350)
+		{
+			// No simultaneous clearance pulses after the initial landing.
+			assert(std::max(A.Pressure,B.Pressure) == 1.);
+			for (double Gap : {-3.,0.,2.,10.})
+			{
+				const double Lowest = Gap+std::min(A.Place(Gap,8.),B.Place(Gap,8.));
+				assert(std::abs(Lowest) < 1.e-6);
+			}
+		}
+	}
+	// Distances between the initial prints and the idle stance in the
+	// walk, run and sprint stops. The sprint's forward boot travelled
+	// 55 cm even though its distance to the first recovery pose was 8.
+	for (double Travel : {0.,1.,8.,13.2,22.,24.6,28.1,31.3,35.8,55.2})
+	{
+		auto Prior = FFootfall::Recover(.176,false,Travel);
+		for (int I=177; I<=940; ++I)
+		{
+			const double Age = .001*I;
+			const auto A = FFootfall::Recover(Age,true,Travel);
+			const auto B = FFootfall::Recover(Age,false,Travel);
+			assert(A.Hold>=0. && A.Hold<=1. && B.Hold>=0. && B.Hold<=Prior.Hold);
+			assert(A.Arc>=0. && A.Arc<=11. && B.Arc>=0. && B.Arc<=11.);
+			assert(A.Arc==0. || B.Arc==0.);
+			assert(A.Pressure==1. && B.Pressure==1.);
+			assert(std::abs(B.Hold-Prior.Hold)*Travel*1000.<320.);
+			if (Age>.73) { assert(A.Hold==0. && B.Hold==0. && A.Arc==0. && B.Arc==0.); }
+			if (Age>.46) { assert(FFootfall::Settle(Age,Travel)==0.); }
+			for (double Gap : {-4.,0.,9.,14.})
+			{
+				const double Lowest = Gap+std::min(A.Place(Gap,6.),B.Place(Gap,6.));
+				assert(std::abs(Lowest)<1.e-6);
+			}
+			Prior=B;
+		}
+	}
+	FState State;
+	double P = 0.;
+	const FFrame Idle{.033,0.,0.,0.,320.,1.,false};
+	for (int I=0; I<12; ++I) { State.Advance(Idle,156.,P); }
+	auto Turn = Idle;
+	Turn.Yaw = -.08;
+	for (int I=0; I<42; ++I)
+	{
+		const auto S = State.Advance(Turn,156.,P);
+		assert(S.Take == ETake::TurnL && S.Time <= .39);
+	}
+	Turn.Yaw = .066;
+	assert(State.Advance(Turn,156.,P).Take == ETake::TurnR);
+	for (int I=0; I<20; ++I) { State.Advance(Idle,156.,P); }
+	assert(State.Playing == ETake::None);
+	const FFrame Start{.033,1.,0.,66.,320.,1.,true};
+	const FFrame Cruise{.033,10.,0.,320.,320.,1.,true};
+	assert(State.Advance(Start,245.,P).Starts());
+	assert(State.Advance(Cruise,245.,P).Starts());
+	assert(State.Advance(Idle,156.,P).Stops());
+	assert(State.Advance(Start,245.,P).Starts());
+	assert(State.Advance({.033,1.,0.,60.,320.,-1.,true},245.,P).Crossfade > 0.);
+	assert(State.Playing == ETake::None);
+	for (double Bad : {-1.,.5,std::numeric_limits<double>::quiet_NaN()})
+	{
+		auto Invalid = Start;
+		Invalid.Dt = Bad;
+		assert(State.Advance(Invalid,245.,P).Take == ETake::None);
+	}
+	assert(State.Advance({.033,760.,0.,320.,320.,1.,true},245.,P).Weight == 0.);
+	assert(State.Advance(Cruise,245.,P).Weight == 0.);
+}

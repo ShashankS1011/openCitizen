@@ -1,0 +1,138 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "civic_plaza_statues_kit",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Civic Plaza Hero Statues Kit (3 AAA Tier-3 Monuments)",
+  "ue_content_folder": "/Game/Art/Modular/civic_plaza_statues_kit",
+  "default_climate": "Temperate",
+  "default_wealth": "Civic",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneAshlar_Temperate_Civic",
+  "collision_required": true,
+  "grid_m": 4.0,
+  "grid_h_m": 4.0,
+  "grid_cm": 400.0,
+  "grid_h_cm": 400.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 3,
+  "rows": [
+    {
+      "Name": "statue_meridian_navigator_monument_6m",
+      "Culture": "civic_plaza_statues_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Civic Statue",
+      "Label": "6m tiered limestone/granite plinth + sculpted bronze sci-fi Navigator holding interlocking gilded orbital rings",
+      "StaticMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_meridian_navigator_monument_6m.SM_statue_meridian_navigator_monument_6m",
+      "CollisionMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_meridian_navigator_monument_6m_c.SM_statue_meridian_navigator_monument_6m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 20348,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -214.16,
+        -214.16,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        214.16,
+        214.16,
+        612.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneAshlar_Temperate_Civic",
+      "MaterialSlotMappings": {
+        "cps_limestone_carved": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "cps_granite_dark": "/Game/Materials/PBR/Instances/MI_PBR_CliffRock",
+        "cps_travertine_cream": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "cps_bronze_patina": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_bronze_verdigris": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_gilded_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_warm_uplight_emi": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "statue_concord_founder_obelisk_7m",
+      "Culture": "civic_plaza_statues_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Civic Monument",
+      "Label": "7m stepped granite pedestal + fluted bronze-inlaid civic obelisk crowned with sculpted twin-wing Concord crest",
+      "StaticMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_concord_founder_obelisk_7m.SM_statue_concord_founder_obelisk_7m",
+      "CollisionMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_concord_founder_obelisk_7m_c.SM_statue_concord_founder_obelisk_7m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 5044,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -185.0,
+        -185.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        185.0,
+        185.0,
+        722.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneAshlar_Temperate_Civic",
+      "MaterialSlotMappings": {
+        "cps_limestone_carved": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "cps_granite_dark": "/Game/Materials/PBR/Instances/MI_PBR_CliffRock",
+        "cps_travertine_cream": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "cps_bronze_patina": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_gilded_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_warm_uplight_emi": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow"
+      },
+      "Sockets": []
+    },
+    {
+      "Name": "statue_kharis_waterbearer_fountain_5m",
+      "Culture": "civic_plaza_statues_kit",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "Desert Monument",
+      "Label": "5m carved sandstone stepped octagonal basin + sculpted bronze Desert Waterbearer & equatorial sun-dial monument",
+      "StaticMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_kharis_waterbearer_fountain_5m.SM_statue_kharis_waterbearer_fountain_5m",
+      "CollisionMesh": "/Game/Art/Modular/civic_plaza_statues_kit/SM_statue_kharis_waterbearer_fountain_5m_c.SM_statue_kharis_waterbearer_fountain_5m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 16912,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -231.16,
+        -231.16,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        231.16,
+        231.16,
+        522.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneAshlar_Temperate_Civic",
+      "MaterialSlotMappings": {
+        "cps_sandstone_carved": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "cps_adobe_plaster": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "cps_bronze_patina": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_gilded_brass": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_copper_oxidized": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "cps_basin_mineral_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "cps_desert_amber_emi": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": []
+    }
+  ]
+}

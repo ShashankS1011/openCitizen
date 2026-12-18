@@ -1,0 +1,156 @@
+"""The six people: who they are (sex, height, build, face, skin, hair) and what they wear.
+
+Colours are linear. A slot's look is (base colour, roughness, metallic, kind); the vertex colours
+multiply the base colour, so the base is the lightest that surface gets.
+"""
+
+EYE_WHITE = ((0.86, 0.85, 0.83), 0.22, 0.0, "eye")
+
+
+def looks(**entries):
+    return {slot: {"base_color": list(colour), "roughness": rough, "metallic": metal, "kind": kind}
+            for slot, (colour, rough, metal, kind) in entries.items()}
+
+
+CAST = {
+    # The player: a man in his early thirties, average build, the proportions nearest the mannequin's.
+    "pilot": dict(
+        sex="male", height=1.80, sole=0.024,
+        who="the player: a man in his early thirties, average build, light skin, short brown hair swept back, a day's stubble",
+        build={"chest": 0.97, "waist": 0.96, "arm": 0.95, "thigh": 0.97},
+        face={"mix": 0.10, "jaw_wide": 0.3, "chin_fwd": 0.3, "nose_bridge": 0.5, "nose_long": 0.2, "brow_ridge": 0.2,
+              "cheekbones": 0.3, "eyes_deep": 0.2, "lips_full": -0.3, "mouth_wide": 0.2, "eye_open": 0.15},
+        skin={"age": 0.25, "stubble": 0.85, "stubble_colour": (0.52, 0.50, 0.52), "flush_amount": 0.45, "lips": (0.80, 0.56, 0.54),
+              "lip_amount": 0.7},
+        iris=(0.16, 0.24, 0.30),
+        brows={"brow_thick": 1.05, "brow_arch": 0.8},
+        hair={"style": "swept", "front": 1.0, "temples": 0.5, "sideburn": 0.55,
+              "thickness": {"top": 0.016, "front": 0.024, "side": 0.007, "back": 0.010, "nape": 0.004, "edge": 0.002},
+              "flow": ("parallel", (1.0, 0.0, 0.0)), "part": 0.030, "spacing": 0.0095, "depth": 0.0026, "wave": 0.004, "tousle": 0.12, "budget": 5500},
+        looks=looks(skin_head=((0.74, 0.48, 0.37), 0.55, 0.0, "skin"), skin_body=((0.74, 0.48, 0.37), 0.55, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.060, 0.038, 0.026), 0.6, 0.0, "hair"), hair=((0.105, 0.062, 0.036), 0.5, 0.0, "hair"),
+                    shirt=((0.46, 0.44, 0.40), 0.85, 0.0, "cloth"), jacket=((0.150, 0.160, 0.115), 0.75, 0.0, "cloth"),
+                    accent=((0.72, 0.22, 0.015), 0.7, 0.0, "cloth"), knit=((0.055, 0.058, 0.050), 0.9, 0.0, "cloth"),
+                    metal=((0.56, 0.57, 0.59), 0.35, 1.0, "metal"), trousers=((0.075, 0.085, 0.100), 0.8, 0.0, "cloth"),
+                    leather=((0.085, 0.050, 0.028), 0.55, 0.0, "leather"), boots=((0.050, 0.038, 0.030), 0.5, 0.0, "leather"),
+                    rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber"), lining=((0.014, 0.014, 0.016), 0.9, 0.0, "cloth")),
+        outfit="pilot", lining=True, shoulder_fit=0.5,
+    ),
+    # Station dock master: a woman in her fifties, solid, greying hair in a bun.
+    "dock_master": dict(
+        sex="female", height=1.68, sole=0.022,
+        who="a woman in her fifties, solidly built, brown skin, greying hair drawn back into a bun",
+        build={"chest": 1.07, "waist": 1.14, "hip": 1.08, "arm": 1.10, "forearm": 1.06, "thigh": 1.07, "calf": 1.04, "neck": 1.08, "belly": 0.012},
+        face={"mix": 0.12, "head_wide": 0.5, "jaw_wide": 0.5, "cheeks_full": 0.6, "jowls": 0.7, "nose_wide": 0.7, "nose_long": -0.2,
+              "lips_full": 0.2, "eye_bags": 0.8, "double_chin": 0.5, "brow_ridge": -0.2, "eye_open": -0.1, "mouth_wide": 0.3,
+              "chin_fwd": -0.2},
+        skin={"age": 0.75, "flush_amount": 0.25, "lips": (0.72, 0.50, 0.52), "lip_amount": 0.8, "socket": 1.2},
+        iris=(0.12, 0.065, 0.03),
+        brows={"brow_thick": 0.85, "brow_arch": 1.1, "brow_lift": 0.001},
+        hair={"style": "bun", "front": 0.98, "temples": 0.0, "sideburn": 0.15,
+              "thickness": {"top": 0.007, "front": 0.008, "side": 0.005, "back": 0.007, "nape": 0.004, "edge": 0.0018},
+              "flow": ("meridian", (0.0, 0.80, 0.45)), "spacing": 0.0060, "depth": 0.0014, "grey": 0.5, "grey_spread": 0.45, "dark": (0.16, 0.15, 0.15),
+              "bun_size": 0.041, "bun_dir": (0.0, 0.80, 0.45)},
+        looks=looks(skin_head=((0.43, 0.235, 0.14), 0.55, 0.0, "skin"), skin_body=((0.43, 0.235, 0.14), 0.55, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.035, 0.030, 0.028), 0.6, 0.0, "hair"), hair=((0.42, 0.42, 0.44), 0.5, 0.0, "hair"),
+                    trousers=((0.040, 0.050, 0.065), 0.8, 0.0, "cloth"), jacket=((0.085, 0.125, 0.165), 0.75, 0.0, "cloth"),
+                    accent=((0.72, 0.42, 0.05), 0.7, 0.0, "cloth"), brass=((0.60, 0.44, 0.17), 0.35, 1.0, "metal"),
+                    leather=((0.030, 0.026, 0.024), 0.5, 0.0, "leather"), tablet=((0.085, 0.095, 0.105), 0.25, 0.0, "rubber"),
+                    shoes=((0.022, 0.021, 0.022), 0.4, 0.0, "leather"), rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber")),
+        outfit="dock_master",
+    ),
+    # Mechanic: a woman in her late twenties, short and strong, black hair in a braid.
+    "mechanic": dict(
+        sex="female", height=1.63, sole=0.026, shoulders=1.03,
+        who="a woman in her late twenties, short and strong, light olive skin, black hair in a braid down the back",
+        build={"chest": 1.04, "waist": 1.06, "arm": 1.12, "forearm": 1.12, "thigh": 1.08, "calf": 1.06, "neck": 1.05},
+        face={"mix": 0.10, "head_wide": 0.8, "cheekbones": 0.9, "cheeks_full": 0.7, "jaw_wide": 0.5, "nose_bridge": -0.9, "nose_wide": 0.5,
+              "nose_long": -0.6, "eye_tilt": 0.8, "eye_open": -0.2, "eyes_apart": 0.5, "lips_full": 0.3, "chin_long": -0.6, "face_long": -0.7,
+              "brow_ridge": -0.6, "eyes_deep": -0.8, "forehead_slope": -0.3, "nose_up": 0.3, "mouth_wide": -0.2, "chin_wide": 0.3},
+        lids=(10.0, 1.0),
+        skin={"age": 0.1, "flush_amount": 0.4, "lips": (0.82, 0.52, 0.52), "lip_amount": 0.8},
+        iris=(0.10, 0.055, 0.028),
+        brows={"brow_thick": 0.9, "brow_arch": 0.6, "brow_tilt": 0.3},
+        hair={"style": "braid", "front": 0.90, "temples": 0.0, "sideburn": 0.2,
+              "thickness": {"top": 0.008, "front": 0.010, "side": 0.006, "back": 0.008, "nape": 0.005, "edge": 0.0018},
+              "flow": ("meridian", (0.0, 0.93, -0.36)), "spacing": 0.009, "depth": 0.0018, "braid_lumps": 11},
+        looks=looks(skin_head=((0.72, 0.49, 0.32), 0.55, 0.0, "skin"), skin_body=((0.72, 0.49, 0.32), 0.55, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.022, 0.020, 0.020), 0.6, 0.0, "hair"), hair=((0.030, 0.027, 0.028), 0.42, 0.0, "hair"),
+                    coveralls=((0.330, 0.165, 0.060), 0.8, 0.0, "cloth"), shirt=((0.075, 0.078, 0.082), 0.85, 0.0, "cloth"),
+                    metal=((0.56, 0.57, 0.59), 0.35, 1.0, "metal"), gloves=((0.36, 0.27, 0.15), 0.7, 0.0, "leather"),
+                    leather=((0.170, 0.100, 0.050), 0.6, 0.0, "leather"), accent=((0.65, 0.10, 0.05), 0.5, 0.0, "rubber"),
+                    boots=((0.045, 0.038, 0.032), 0.55, 0.0, "leather"), rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber")),
+        outfit="mechanic",
+    ),
+    # Trader: a man in his sixties, heavy, grey hair swept back and a full grey beard.
+    "trader": dict(
+        sex="male", height=1.74, sole=0.022, shoulders=0.98,
+        who="a man in his sixties, heavy, with a belly, pale ruddy skin, balding with grey hair at the sides and a full grey beard",
+        build={"chest": 1.08, "waist": 1.22, "hip": 1.10, "arm": 1.06, "thigh": 1.08, "calf": 1.04, "neck": 1.12, "belly": 0.040},
+        face={"head_wide": 0.7, "cheeks_full": 0.9, "jowls": 0.8, "nose_long": 0.6, "nose_wide": 0.8, "nose_drop": 0.8, "nose_bridge": 0.6,
+              "brow_ridge": 0.6, "eye_bags": 1.0, "ears_big": 0.8, "double_chin": 0.8, "eye_open": -0.2, "lips_full": -0.4, "chin_wide": 0.5,
+              "forehead_slope": 0.4},
+        skin={"age": 0.95, "flush_amount": 0.75, "lips": (0.78, 0.55, 0.55), "lip_amount": 0.6},
+        iris=(0.22, 0.26, 0.24),
+        brows={"brow_thick": 1.35, "brow_arch": 0.7, "brow_tilt": -0.2},
+        hair={"style": "swept", "front": 1.55, "temples": 0.2, "sideburn": 0.8, "nape": 0.4,
+              "thickness": {"top": 0.011, "front": 0.012, "side": 0.010, "back": 0.016, "nape": 0.012, "edge": 0.002},
+              "flow": ("parallel", (1.0, 0.0, 0.0)), "spacing": 0.0095, "depth": 0.0024, "wave": 0.005, "grey": 0.82, "dark": (0.32, 0.30, 0.30),
+              "budget": 5500},
+        beard={"beard_length": 1.0, "grey": 0.85, "dark": (0.34, 0.32, 0.32), "budget": 4200},
+        looks=looks(skin_head=((0.80, 0.55, 0.46), 0.55, 0.0, "skin"), skin_body=((0.80, 0.55, 0.46), 0.55, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.26, 0.25, 0.25), 0.6, 0.0, "hair"), hair=((0.58, 0.58, 0.59), 0.5, 0.0, "hair"),
+                    trousers=((0.060, 0.055, 0.042), 0.8, 0.0, "cloth"), coat=((0.105, 0.082, 0.064), 0.85, 0.0, "cloth"),
+                    shirt=((0.50, 0.45, 0.36), 0.8, 0.0, "cloth"), brass=((0.60, 0.44, 0.17), 0.35, 1.0, "metal"),
+                    scarf=((0.26, 0.065, 0.050), 0.9, 0.0, "cloth"), leather=((0.075, 0.045, 0.026), 0.55, 0.0, "leather"),
+                    boots=((0.070, 0.045, 0.028), 0.5, 0.0, "leather"), rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber")),
+        outfit="trader",
+    ),
+    # Bartender: a tall lean man in his forties, shaved head, a shadow of stubble.
+    "bartender": dict(
+        sex="male", height=1.88, sole=0.020, shoulders=1.01,
+        who="a tall lean man in his forties, dark brown skin, shaved head, a shadow of stubble",
+        build={"chest": 0.95, "waist": 0.93, "hip": 0.96, "arm": 0.92, "forearm": 0.95, "thigh": 0.93, "calf": 0.94, "neck": 0.97},
+        face={"mix": -0.12, "face_long": 0.7, "head_wide": -0.3, "nose_wide": 1.0, "nose_bridge": -0.3, "lips_full": 0.9, "mouth_wide": 0.5,
+              "jaw_square": 0.7, "cheeks_full": -0.6, "cheekbones": 0.6, "brow_ridge": 0.5, "chin_long": 0.4, "eyes_apart": 0.2,
+              "mouth_fwd": 0.6, "skull_long": 0.5, "eye_open": 0.1},
+        skin={"age": 0.5, "flush_amount": 0.12, "lips": (0.72, 0.50, 0.50), "lip_amount": 0.6, "stubble": 0.9, "stubble_colour": (0.50, 0.50, 0.53),
+              "scalp_shadow": 0.6, "scalp_colour": (0.56, 0.56, 0.60), "palm_light": 0.8, "socket": 0.7},
+        iris=(0.09, 0.05, 0.025),
+        brows={"brow_thick": 1.15, "brow_arch": 0.7, "brow_tilt": -0.1},
+        hair={"style": "none", "front": 1.08, "temples": 0.6, "sideburn": 0.4},
+        looks=looks(skin_head=((0.215, 0.108, 0.062), 0.5, 0.0, "skin"), skin_body=((0.215, 0.108, 0.062), 0.5, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.014, 0.012, 0.012), 0.6, 0.0, "hair"),
+                    trousers=((0.034, 0.034, 0.040), 0.8, 0.0, "cloth"), shirt=((0.47, 0.455, 0.41), 0.8, 0.0, "cloth"),
+                    button=((0.30, 0.28, 0.25), 0.4, 0.0, "rubber"), leather=((0.035, 0.028, 0.024), 0.5, 0.0, "leather"),
+                    metal=((0.56, 0.57, 0.59), 0.35, 1.0, "metal"), apron=((0.050, 0.070, 0.060), 0.9, 0.0, "cloth"),
+                    towel=((0.62, 0.55, 0.42), 0.9, 0.0, "cloth"), shoes=((0.022, 0.021, 0.022), 0.4, 0.0, "leather"),
+                    rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber")),
+        outfit="bartender",
+    ),
+    # Traveller: a young woman, slim, pale and freckled, short tousled auburn hair.
+    "traveller": dict(
+        sex="female", height=1.73, sole=0.024,
+        who="a slim woman in her early twenties, pale freckled skin, short tousled auburn hair",
+        build={"chest": 0.97, "waist": 0.96, "arm": 0.96, "thigh": 0.97},
+        face={"jaw_wide": -0.5, "chin_long": 0.2, "chin_wide": -0.4, "nose_up": 0.8, "nose_wide": -0.5, "nose_long": 0.2, "cheekbones": 0.4,
+              "lips_full": 0.5, "eye_open": 0.35, "eyes_apart": -0.2, "ears_out": 0.5, "mouth_wide": -0.3, "face_long": 0.2, "eye_tilt": -0.2},
+        skin={"age": 0.0, "flush_amount": 0.75, "freckles": 0.55, "lips": (0.86, 0.52, 0.52), "lip_amount": 0.85},
+        iris=(0.14, 0.30, 0.18),
+        brows={"brow_thick": 0.8, "brow_arch": 1.2, "brow_lift": 0.0005},
+        hair={"style": "crop", "front": 0.80, "temples": 0.0, "sideburn": 0.35, "nape": -0.2,
+              "thickness": {"top": 0.024, "front": 0.024, "side": 0.015, "back": 0.018, "nape": 0.007, "edge": 0.004},
+              "flow": ("meridian", (0.25, 0.42, 0.87)), "spacing": 0.011, "depth": 0.0034, "wave": 0.010, "tousle": 0.30, "ramp": 0.010,
+              "ragged": 0.007},
+        looks=looks(skin_head=((0.88, 0.66, 0.57), 0.55, 0.0, "skin"), skin_body=((0.88, 0.66, 0.57), 0.55, 0.0, "skin"),
+                    eyes=EYE_WHITE, lashes_brows=((0.20, 0.085, 0.040), 0.6, 0.0, "hair"), hair=((0.34, 0.115, 0.045), 0.45, 0.0, "hair"),
+                    trousers=((0.085, 0.075, 0.062), 0.8, 0.0, "cloth"), jacket=((0.060, 0.150, 0.150), 0.75, 0.0, "cloth"),
+                    shirt=((0.45, 0.44, 0.42), 0.85, 0.0, "cloth"), accent=((0.62, 0.40, 0.05), 0.7, 0.0, "cloth"),
+                    metal=((0.56, 0.57, 0.59), 0.35, 1.0, "metal"), boots=((0.130, 0.080, 0.045), 0.55, 0.0, "leather"),
+                    rubber=((0.018, 0.018, 0.018), 0.8, 0.0, "rubber"), leather=((0.090, 0.055, 0.030), 0.55, 0.0, "leather"),
+                    bag=((0.250, 0.210, 0.125), 0.9, 0.0, "cloth")),
+        outfit="traveller",
+    ),
+}
+
+ORDER = ["pilot", "dock_master", "mechanic", "trader", "bartender", "traveller"]

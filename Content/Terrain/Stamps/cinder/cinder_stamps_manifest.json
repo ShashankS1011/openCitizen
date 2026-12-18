@@ -1,0 +1,632 @@
+{
+  "schema_version": 1,
+  "planet": "Cinder",
+  "archetype": "Volcanic",
+  "stamp_count": 10,
+  "resolution": 1024,
+  "total_disk_bytes": 62915200,
+  "total_ram_base_mib": 60.0,
+  "total_ram_mipped_mib": 80.0,
+  "stamps": [
+    {
+      "id": "cinder_caldera_st_helens",
+      "file": "cinder_caldera_st_helens.pstamp",
+      "title": "Mt. St. Helens Blasted Caldera",
+      "provenance": {
+        "location": "Mount St. Helens, WA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 46.199,
+        "lon": -122.189,
+        "zoom": 15,
+        "raw_px_m": 3.307,
+        "raw_elevation_min_m": 1420.39,
+        "raw_elevation_max_m": 2538.76,
+        "raw_relief_m": 1118.37,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 49.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -187.95,
+        "max_delta_m": 523.16,
+        "delta_relief_m": 711.12,
+        "quant_step_mm": 10.85,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4609,
+          "talus": 0.6699,
+          "wear": 0.4273,
+          "strata": 0.602
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.9
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.55
+        ],
+        "recommended_height_gain": 1.05
+      }
+    },
+    {
+      "id": "cinder_caldera_crater_lake",
+      "file": "cinder_caldera_crater_lake.pstamp",
+      "title": "Crater Lake Collapsed Rim",
+      "provenance": {
+        "location": "Crater Lake / Hillman & Watchman Rim, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 42.948,
+        "lon": -122.182,
+        "zoom": 15,
+        "raw_px_m": 3.497,
+        "raw_elevation_min_m": 1820.74,
+        "raw_elevation_max_m": 2484.01,
+        "raw_relief_m": 663.27,
+        "flat_fraction": 0.0642,
+        "p95_slope_deg": 39.6
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -248.47,
+        "max_delta_m": 302.67,
+        "delta_relief_m": 551.14,
+        "quant_step_mm": 8.41,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4362,
+          "talus": 0.4889,
+          "wear": 0.3528,
+          "strata": 0.3633
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "cinder_volcano_kilauea",
+      "file": "cinder_volcano_kilauea.pstamp",
+      "title": "Kilauea Halema\u02bbuma\u02bbu Pit & Rift",
+      "provenance": {
+        "location": "Kilauea Summit Caldera, HI (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 19.406,
+        "lon": -155.268,
+        "zoom": 15,
+        "raw_px_m": 4.506,
+        "raw_elevation_min_m": 943.93,
+        "raw_elevation_max_m": 1246.42,
+        "raw_relief_m": 302.5,
+        "flat_fraction": 0.0522,
+        "p95_slope_deg": 23.1
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 5600.0,
+        "texel_size_m": 5.469,
+        "min_delta_m": -75.46,
+        "max_delta_m": 73.84,
+        "delta_relief_m": 149.3,
+        "quant_step_mm": 2.28,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4859,
+          "talus": 0.0058,
+          "wear": 0.1474,
+          "strata": 0.0
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.7
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.5
+        ],
+        "recommended_height_gain": 1.15
+      }
+    },
+    {
+      "id": "cinder_cones_craters_moon",
+      "file": "cinder_cones_craters_moon.pstamp",
+      "title": "Sunset Crater Cinder Cones",
+      "provenance": {
+        "location": "San Francisco Volcanic Field / Sunset Crater, AZ (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 35.382,
+        "lon": -111.515,
+        "zoom": 15,
+        "raw_px_m": 3.895,
+        "raw_elevation_min_m": 2005.38,
+        "raw_elevation_max_m": 2717.99,
+        "raw_relief_m": 712.61,
+        "flat_fraction": 0.0401,
+        "p95_slope_deg": 32.4
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -165.96,
+        "max_delta_m": 327.27,
+        "delta_relief_m": 493.23,
+        "quant_step_mm": 7.53,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3763,
+          "talus": 0.3664,
+          "wear": 0.3328,
+          "strata": 0.1751
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.8
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "cinder_basalt_canyon_rio",
+      "file": "cinder_basalt_canyon_rio.pstamp",
+      "title": "Rio Grande Basalt Rift Gorge",
+      "provenance": {
+        "location": "Rio Grande Gorge / Guadalupe Dome, NM (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 36.735,
+        "lon": -105.685,
+        "zoom": 15,
+        "raw_px_m": 3.829,
+        "raw_elevation_min_m": 2148.58,
+        "raw_elevation_max_m": 2691.76,
+        "raw_relief_m": 543.18,
+        "flat_fraction": 0.0017,
+        "p95_slope_deg": 33.3
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -163.2,
+        "max_delta_m": 130.51,
+        "delta_relief_m": 293.71,
+        "quant_step_mm": 4.48,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3685,
+          "talus": 0.1141,
+          "wear": 0.2646,
+          "strata": 0.0856
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.75,
+          1.4
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "cinder_crater_barringer",
+      "file": "cinder_crater_barringer.pstamp",
+      "title": "Barringer Impact Crater Rim",
+      "provenance": {
+        "location": "Meteor Crater (Barringer), AZ (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 35.0275,
+        "lon": -111.0225,
+        "zoom": 15,
+        "raw_px_m": 3.912,
+        "raw_elevation_min_m": 1562.62,
+        "raw_elevation_max_m": 1750.59,
+        "raw_relief_m": 187.96,
+        "flat_fraction": 0.067,
+        "p95_slope_deg": 32.0
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 2600.0,
+        "texel_size_m": 2.539,
+        "min_delta_m": -127.65,
+        "max_delta_m": 55.86,
+        "delta_relief_m": 183.51,
+        "quant_step_mm": 2.8,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4319,
+          "talus": 0.435,
+          "wear": 0.3043,
+          "strata": 0.1698
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 0.9,
+          "RockyHighland": 1.0
+        },
+        "recommended_scale_range": [
+          0.65,
+          1.4
+        ],
+        "recommended_height_gain": 1.1
+      }
+    },
+    {
+      "id": "cinder_plateau_newberry_obsidian",
+      "file": "cinder_plateau_newberry_obsidian.pstamp",
+      "title": "Newberry Obsidian Lava Plateau",
+      "provenance": {
+        "location": "Newberry Volcano / Big Obsidian Flow, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 43.695,
+        "lon": -121.255,
+        "zoom": 15,
+        "raw_px_m": 3.454,
+        "raw_elevation_min_m": 1881.99,
+        "raw_elevation_max_m": 2433.03,
+        "raw_relief_m": 551.04,
+        "flat_fraction": 0.0343,
+        "p95_slope_deg": 32.9
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -100.45,
+        "max_delta_m": 288.45,
+        "delta_relief_m": 388.9,
+        "quant_step_mm": 5.93,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3944,
+          "talus": 0.241,
+          "wear": 0.3269,
+          "strata": 0.1997
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.75
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.45
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "cinder_fault_steens_scarp",
+      "file": "cinder_fault_steens_scarp.pstamp",
+      "title": "Steens Basalt Fault-Block Scarp",
+      "provenance": {
+        "location": "Steens Mountain East Escarpment, OR (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 42.642,
+        "lon": -118.565,
+        "zoom": 15,
+        "raw_px_m": 3.514,
+        "raw_elevation_min_m": 1725.23,
+        "raw_elevation_max_m": 2972.16,
+        "raw_relief_m": 1246.92,
+        "flat_fraction": 0.0021,
+        "p95_slope_deg": 49.6
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -377.74,
+        "max_delta_m": 380.3,
+        "delta_relief_m": 758.04,
+        "quant_step_mm": 11.57,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3639,
+          "talus": 0.6476,
+          "wear": 0.408,
+          "strata": 0.5923
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.95
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.5
+        ],
+        "recommended_height_gain": 0.95
+      }
+    },
+    {
+      "id": "cinder_ash_haleakala_rift",
+      "file": "cinder_ash_haleakala_rift.pstamp",
+      "title": "Haleakala Ash Cones & Rift Basin",
+      "provenance": {
+        "location": "Haleakala Volcanic Rift Crater, HI (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 20.715,
+        "lon": -156.215,
+        "zoom": 15,
+        "raw_px_m": 4.468,
+        "raw_elevation_min_m": 2018.77,
+        "raw_elevation_max_m": 2891.71,
+        "raw_relief_m": 872.95,
+        "flat_fraction": 0.0035,
+        "p95_slope_deg": 37.7
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4400.0,
+        "texel_size_m": 4.297,
+        "min_delta_m": -145.34,
+        "max_delta_m": 198.71,
+        "delta_relief_m": 344.04,
+        "quant_step_mm": 5.25,
+        "detrend_mode": "disk",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.3883,
+          "talus": 0.3241,
+          "wear": 0.2761,
+          "strata": 0.2409
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.85
+        },
+        "recommended_scale_range": [
+          0.8,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    },
+    {
+      "id": "cinder_spur_shasta_lava",
+      "file": "cinder_spur_shasta_lava.pstamp",
+      "title": "Shastina Volcanic Vent & Lava Spur",
+      "provenance": {
+        "location": "Mt. Shasta / Shastina Cone, CA (USA)",
+        "source": "Mapzen Terrarium z15 (USGS 3DEP Lidar)",
+        "license": "Public Domain / Open Data (AWS Terrain Tiles \u2014 USGS 3DEP Lidar / IfSAR)",
+        "lat": 41.409,
+        "lon": -122.22,
+        "zoom": 15,
+        "raw_px_m": 3.583,
+        "raw_elevation_min_m": 2560.16,
+        "raw_elevation_max_m": 4316.41,
+        "raw_relief_m": 1756.25,
+        "flat_fraction": 0.0,
+        "p95_slope_deg": 43.1
+      },
+      "format": {
+        "magic": "PSTAMP01",
+        "width": 1024,
+        "height": 1024,
+        "physical_span_m": 4200.0,
+        "texel_size_m": 4.102,
+        "min_delta_m": -257.05,
+        "max_delta_m": 548.37,
+        "delta_relief_m": 805.43,
+        "quant_step_mm": 12.29,
+        "detrend_mode": "annulus",
+        "radial_feather_c2": [
+          0.68,
+          0.98
+        ],
+        "file_bytes": 6291520,
+        "biome_mask": "0x00002080",
+        "flags": "0x0000000F",
+        "channels": {
+          "height": "uint16 normalized [minDeltaM, maxDeltaM]",
+          "R": "hydraulic_flow_accumulation (MFD+D8)",
+          "G": "talus_scree_deposition (rockfall-routed repose)",
+          "B": "ridge_wear_exposure (multi-scale convex TPI)",
+          "A": "geological_rock_strata (dipped multi-harmonic)"
+        },
+        "mask_p95": {
+          "flow": 0.4006,
+          "talus": 0.6897,
+          "wear": 0.3435,
+          "strata": 0.5393
+        }
+      },
+      "placement": {
+        "biome_weights": {
+          "VolcanicBasalt": 1.0,
+          "RockyHighland": 0.95
+        },
+        "recommended_scale_range": [
+          0.85,
+          1.5
+        ],
+        "recommended_height_gain": 1.0
+      }
+    }
+  ]
+}

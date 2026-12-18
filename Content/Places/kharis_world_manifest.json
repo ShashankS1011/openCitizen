@@ -1,0 +1,528 @@
+{
+  "schema": "kharis_world_manifest_v1",
+  "planet": "Kharis",
+  "climate": "Arid",
+  "visual_themes": [
+    "kharis_adobe_shanty",
+    "kharis_desert_fortress",
+    "kharis_industrial_rust",
+    "kharis_salvage_rust"
+  ],
+  "stream_spawn_km": 14.0,
+  "stream_despawn_km": 18.0,
+  "min_separation_km": 5.0,
+  "site_count": 15,
+  "scale_stats": {
+    "min_span_m": 44.63,
+    "max_span_m": 961.45,
+    "scale_ratio": 21.54,
+    "by_size_tier": {
+      "Tiny": {
+        "count": 4,
+        "min_span_m": 44.63,
+        "max_span_m": 60.0,
+        "avg_span_m": 50.65
+      },
+      "Small": {
+        "count": 5,
+        "min_span_m": 127.75,
+        "max_span_m": 227.35,
+        "avg_span_m": 157.75
+      },
+      "Medium": {
+        "count": 4,
+        "min_span_m": 371.68,
+        "max_span_m": 433.71,
+        "avg_span_m": 393.75
+      },
+      "Large": {
+        "count": 2,
+        "min_span_m": 948.46,
+        "max_span_m": 961.45,
+        "avg_span_m": 954.96
+      }
+    }
+  },
+  "sites": [
+    {
+      "id": "kharis_loc_01",
+      "title": "Lars-Ridge Domed Homestead",
+      "subtitle": "Circular-domed plastered adobe moisture farm with tall vaporators, walled courtyard & rusted water cistern.",
+      "kind": "tiny_moisture_homestead",
+      "archetype": "tiny_moisture_homestead",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "dune_basin",
+      "biome_target": "dune_basin",
+      "elevation_range_m": [
+        15.0,
+        140.0
+      ],
+      "flat_radius_m": 39.2,
+      "blend_radius_m": 28.0,
+      "footprint_span_m": 60.0,
+      "seed": 6401,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 1,
+      "npc_spots": 8,
+      "clear_boxes_count": 42,
+      "groundworks_instances": 2,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_02",
+      "title": "Ochre Spire Comms Relay",
+      "subtitle": "Sun-scoured red-rock ridge telemetry bunker with scrap dish array, solar wings & dusty courier pad.",
+      "kind": "tiny_ridge_relay",
+      "archetype": "tiny_ridge_relay",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "kharis_salvage_rust",
+      "terrain_style": "red_rock_ridge",
+      "biome_target": "red_rock_ridge",
+      "elevation_range_m": [
+        90.0,
+        360.0
+      ],
+      "flat_radius_m": 31.1,
+      "blend_radius_m": 28.0,
+      "footprint_span_m": 44.63,
+      "seed": 6402,
+      "map_color": [
+        0.88,
+        0.56,
+        0.32
+      ],
+      "pads": 1,
+      "npc_spots": 6,
+      "clear_boxes_count": 17,
+      "groundworks_instances": 5,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_03",
+      "title": "Dune-Well Nomad Cache",
+      "subtitle": "Canvas-draped dune-edge nomad refueling & water cache with rusted cistern bladders and sandy landing circle.",
+      "kind": "tiny_nomad_cache",
+      "archetype": "tiny_nomad_cache",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "sweeping_dunes",
+      "biome_target": "dune_basin",
+      "elevation_range_m": [
+        10.0,
+        120.0
+      ],
+      "flat_radius_m": 32.8,
+      "blend_radius_m": 28.0,
+      "footprint_span_m": 50.99,
+      "seed": 6403,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 1,
+      "npc_spots": 6,
+      "clear_boxes_count": 41,
+      "groundworks_instances": 2,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_04",
+      "title": "Red-Rim Canyon Watchtower",
+      "subtitle": "Two-storey plastered adobe lookout & signal post perched on a sheer sandstone canyon rim.",
+      "kind": "tiny_canyon_watchtower",
+      "archetype": "tiny_canyon_watchtower",
+      "size_tier": "Tiny",
+      "tier": "tiny",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "canyon_rim_overlook",
+      "biome_target": "red_rock_ridge",
+      "elevation_range_m": [
+        100.0,
+        380.0
+      ],
+      "flat_radius_m": 31.2,
+      "blend_radius_m": 28.0,
+      "footprint_span_m": 46.98,
+      "seed": 6404,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 1,
+      "npc_spots": 6,
+      "clear_boxes_count": 15,
+      "groundworks_instances": 5,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_05",
+      "title": "Rust-Gulch Scrapper Yard",
+      "subtitle": "Jawa-style salvage compound of domed adobe shacks, corrugated scrap pens, derrick hoist & enterable Ship-Parts Garage.",
+      "kind": "small_salvage_yard",
+      "archetype": "small_salvage_yard",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "kharis_salvage_rust",
+      "terrain_style": "arroyo_wash",
+      "biome_target": "canyon_floor",
+      "elevation_range_m": [
+        20.0,
+        180.0
+      ],
+      "flat_radius_m": 87.9,
+      "blend_radius_m": 48.3,
+      "footprint_span_m": 149.43,
+      "seed": 6405,
+      "map_color": [
+        0.88,
+        0.56,
+        0.32
+      ],
+      "pads": 1,
+      "npc_spots": 7,
+      "clear_boxes_count": 87,
+      "groundworks_instances": 30,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_06",
+      "title": "Sirocco Arch Waystation",
+      "subtitle": "Sun-baked arched adobe trade courtyard with enterable gritty Cantina, Dive Diner & blast-walled dusty starport pad.",
+      "kind": "small_trade_waystation",
+      "archetype": "small_trade_waystation",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "dune_basin",
+      "biome_target": "dune_basin",
+      "elevation_range_m": [
+        15.0,
+        140.0
+      ],
+      "flat_radius_m": 81.9,
+      "blend_radius_m": 45.0,
+      "footprint_span_m": 130.39,
+      "seed": 6406,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 1,
+      "npc_spots": 12,
+      "clear_boxes_count": 82,
+      "groundworks_instances": 7,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_07",
+      "title": "Fort Dust-7 Bunker Garrison",
+      "subtitle": "Sand-blasted Concord frontier garrison bunker with single cantilevered launch arm, radar tower & blast barricades.",
+      "kind": "small_desert_garrison",
+      "archetype": "small_desert_garrison",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "kharis_desert_fortress",
+      "terrain_style": "mesa_bluff_garrison",
+      "biome_target": "mesa_plateau",
+      "elevation_range_m": [
+        110.0,
+        420.0
+      ],
+      "flat_radius_m": 124.8,
+      "blend_radius_m": 68.6,
+      "footprint_span_m": 227.35,
+      "seed": 6407,
+      "map_color": [
+        0.92,
+        0.62,
+        0.36
+      ],
+      "pads": 2,
+      "npc_spots": 17,
+      "clear_boxes_count": 80,
+      "groundworks_instances": 56,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_08",
+      "title": "Krait's Red-Rock Hideout",
+      "subtitle": "Smuggler's mesa alcove tucked beneath overhanging red-rock cliffs with hidden pad, Blackmarket Den & camo sun-tarps.",
+      "kind": "small_smuggler_hideout",
+      "archetype": "small_smuggler_hideout",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "kharis_salvage_rust",
+      "terrain_style": "cliff_alcove",
+      "biome_target": "mesa_plateau",
+      "elevation_range_m": [
+        85.0,
+        340.0
+      ],
+      "flat_radius_m": 88.4,
+      "blend_radius_m": 48.6,
+      "footprint_span_m": 127.75,
+      "seed": 6408,
+      "map_color": [
+        0.88,
+        0.56,
+        0.32
+      ],
+      "pads": 1,
+      "npc_spots": 6,
+      "clear_boxes_count": 48,
+      "groundworks_instances": 15,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_09",
+      "title": "Alkali-9 Vaporator Post",
+      "subtitle": "Salt-flat moisture-condenser extraction post bristling with tall vaporator spires, brine silos & domed crew quarters.",
+      "kind": "small_moisture_post",
+      "archetype": "small_moisture_post",
+      "size_tier": "Small",
+      "tier": "small",
+      "visual_theme": "kharis_industrial_rust",
+      "terrain_style": "alkali_salt_flat",
+      "biome_target": "salt_flat",
+      "elevation_range_m": [
+        5.0,
+        90.0
+      ],
+      "flat_radius_m": 86.5,
+      "blend_radius_m": 47.6,
+      "footprint_span_m": 153.85,
+      "seed": 6409,
+      "map_color": [
+        0.82,
+        0.48,
+        0.28
+      ],
+      "pads": 1,
+      "npc_spots": 6,
+      "clear_boxes_count": 60,
+      "groundworks_instances": 17,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_10",
+      "title": "Mos Vaelen Crossroads",
+      "subtitle": "Canyon crossroads bazaar town of circular-domed adobe clusters, cloth-tarped market alley, 4 enterable interiors & 2 dusty pads.",
+      "kind": "medium_bazaar_town",
+      "archetype": "medium_bazaar_town",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "canyon_crossroads",
+      "biome_target": "canyon_floor",
+      "elevation_range_m": [
+        25.0,
+        190.0
+      ],
+      "flat_radius_m": 221.5,
+      "blend_radius_m": 121.8,
+      "footprint_span_m": 394.14,
+      "seed": 6410,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 2,
+      "npc_spots": 10,
+      "clear_boxes_count": 217,
+      "groundworks_instances": 42,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_11",
+      "title": "Red-Slag Smelter Works",
+      "subtitle": "Deep-desert ore smelter & catalytic refinery of rusted towers, conveyor bridges, blast concrete decks & heavy cargo crane.",
+      "kind": "medium_desert_refinery",
+      "archetype": "medium_desert_refinery",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "kharis_industrial_rust",
+      "terrain_style": "badlands_industrial",
+      "biome_target": "badlands",
+      "elevation_range_m": [
+        35.0,
+        240.0
+      ],
+      "flat_radius_m": 191.5,
+      "blend_radius_m": 105.3,
+      "footprint_span_m": 371.68,
+      "seed": 6411,
+      "map_color": [
+        0.82,
+        0.48,
+        0.28
+      ],
+      "pads": 2,
+      "npc_spots": 12,
+      "clear_boxes_count": 149,
+      "groundworks_instances": 102,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_12",
+      "title": "Sandshear Docking Canyon",
+      "subtitle": "Red-rock canyon starport trading post with 3 blast-walled sunken docking bays, weathered control tower, Customs Hall & Mechanics Bay.",
+      "kind": "medium_canyon_starport",
+      "archetype": "medium_canyon_starport",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "kharis_salvage_rust",
+      "terrain_style": "canyon_starport_bowl",
+      "biome_target": "canyon_floor",
+      "elevation_range_m": [
+        25.0,
+        210.0
+      ],
+      "flat_radius_m": 224.1,
+      "blend_radius_m": 123.3,
+      "footprint_span_m": 433.71,
+      "seed": 6412,
+      "map_color": [
+        0.88,
+        0.56,
+        0.32
+      ],
+      "pads": 3,
+      "npc_spots": 9,
+      "clear_boxes_count": 117,
+      "groundworks_instances": 48,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_13",
+      "title": "Karran-Steps Cliff Village",
+      "subtitle": "Terraced mesa adobe cliff village of stepped domed homes, winding stone stairs & cliff-hanging cloth bazaars climbing a red-rock wall.",
+      "kind": "medium_cliff_village",
+      "archetype": "medium_cliff_village",
+      "size_tier": "Medium",
+      "tier": "medium",
+      "visual_theme": "kharis_adobe_shanty",
+      "terrain_style": "terraced_red_cliff",
+      "biome_target": "mesa_plateau",
+      "elevation_range_m": [
+        95.0,
+        360.0
+      ],
+      "flat_radius_m": 193.3,
+      "blend_radius_m": 106.3,
+      "footprint_span_m": 375.49,
+      "seed": 6413,
+      "map_color": [
+        0.94,
+        0.74,
+        0.44
+      ],
+      "pads": 2,
+      "npc_spots": 8,
+      "clear_boxes_count": 277,
+      "groundworks_instances": 25,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_14",
+      "title": "Crimson Maw Abyssal Quarry",
+      "subtitle": "Colossal -112 m 7-tier red-rock & rust spice/ore open-pit quarry with soaring bore gantry, walkable switchback scaffolding & tight rim smelter.",
+      "kind": "large_abyssal_quarry",
+      "archetype": "large_abyssal_quarry",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "kharis_industrial_rust",
+      "terrain_style": "abyssal_red_quarry",
+      "biome_target": "quarry_basin",
+      "elevation_range_m": [
+        175.0,
+        440.0
+      ],
+      "flat_radius_m": 520.6,
+      "blend_radius_m": 250.0,
+      "footprint_span_m": 961.45,
+      "seed": 6414,
+      "map_color": [
+        0.82,
+        0.48,
+        0.28
+      ],
+      "pads": 5,
+      "npc_spots": 20,
+      "clear_boxes_count": 225,
+      "groundworks_instances": 192,
+      "mine_pit_instances": 224,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    },
+    {
+      "id": "kharis_loc_15",
+      "title": "Citadel Red-Bastion",
+      "subtitle": "Sand-blasted Sherman-style desert fortress carved cleanly into towering red-rock sandstone gorge cliffs with triple cantilevered carrier arms.",
+      "kind": "large_desert_citadel",
+      "archetype": "large_desert_citadel",
+      "size_tier": "Large",
+      "tier": "large",
+      "visual_theme": "kharis_desert_fortress",
+      "terrain_style": "sandstone_gorge_citadel",
+      "biome_target": "mesa_plateau",
+      "elevation_range_m": [
+        90.0,
+        380.0
+      ],
+      "flat_radius_m": 486.7,
+      "blend_radius_m": 250.0,
+      "footprint_span_m": 948.46,
+      "seed": 6415,
+      "map_color": [
+        0.92,
+        0.62,
+        0.36
+      ],
+      "pads": 8,
+      "npc_spots": 33,
+      "clear_boxes_count": 175,
+      "groundworks_instances": 77,
+      "mine_pit_instances": 0,
+      "stream_spawn_km": 14.0,
+      "stream_despawn_km": 18.0
+    }
+  ]
+}

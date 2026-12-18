@@ -1,0 +1,119 @@
+{
+  "schema_version": "6.0.0",
+  "engine_target": "UE 5.8",
+  "size_tiers": {
+    "megascale_capital": "orbital_v6_megascale_kit (530m flat terraced saucer rings, 0.8-1.3km spans) + real AAA Tier-3 interconnected interiors",
+    "small_station": "orbital_v5_kit (230m compact rings, 370-610m spans) preserved cleanly for frontier/small stations"
+  },
+  "excluded_exterior_groundbase_v4_ids": [
+    "orb4_capital_hangar_bay_64m",
+    "orb4_intermodal_container_gantry_60m",
+    "orb4_pressurized_galleria_concourse_48m"
+  ],
+  "megascale_stations": [
+    {
+      "station_id": "v6_mega_everus_megascale_highport",
+      "size_tier": "megascale_capital",
+      "title": "Arden Everus Highport (Concord Ivory/Gold | 530m Ring)",
+      "station_class": "trade_transit",
+      "span_m": [
+        861.1,
+        945.5,
+        871.8
+      ],
+      "manifest_path": "Content/Data/World/Stations/v6_mega_everus_megascale_highport.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/everus_megascale_highport_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/orbital_v6_tier3_interconnected_interior.glb",
+      "counts": {
+        "instances": 176,
+        "unique_parts": 83,
+        "exterior_structural": 18,
+        "interior_rooms": 8,
+        "interior_corridors": 11,
+        "interior_seals_and_plinths": 18,
+        "interior_props": 121,
+        "total_exterior_tris": 259684,
+        "total_interior_tris": 8169836,
+        "total_instanced_tris": 8429520
+      }
+    },
+    {
+      "station_id": "v6_mega_tressler_megascale_freightport",
+      "size_tier": "megascale_capital",
+      "title": "Vesper Tressler Freightport (Logistics Navy/Copper | 1.3km)",
+      "station_class": "orbital_cargo",
+      "span_m": [
+        1380.4,
+        535.1,
+        66.3
+      ],
+      "manifest_path": "Content/Data/World/Stations/v6_mega_tressler_megascale_freightport.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/tressler_megascale_freightport_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/orbital_v6_tier3_interconnected_interior.glb",
+      "counts": {
+        "instances": 171,
+        "unique_parts": 80,
+        "exterior_structural": 13,
+        "interior_rooms": 8,
+        "interior_corridors": 11,
+        "interior_seals_and_plinths": 18,
+        "interior_props": 121,
+        "total_exterior_tris": 243800,
+        "total_interior_tris": 8169836,
+        "total_instanced_tris": 8413636
+      }
+    },
+    {
+      "station_id": "v6_mega_baijini_megascale_twin_spire",
+      "size_tier": "megascale_capital",
+      "title": "Baijini Twin-Spire Hub (Obsidian/Crimson | Ventral Hero)",
+      "station_class": "trade_transit",
+      "span_m": [
+        1010.1,
+        1051.0,
+        765.6
+      ],
+      "manifest_path": "Content/Data/World/Stations/v6_mega_baijini_megascale_twin_spire.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/baijini_megascale_twin_spire_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/orbital_v6_tier3_interconnected_interior.glb",
+      "counts": {
+        "instances": 175,
+        "unique_parts": 83,
+        "exterior_structural": 17,
+        "interior_rooms": 8,
+        "interior_corridors": 11,
+        "interior_seals_and_plinths": 18,
+        "interior_props": 121,
+        "total_exterior_tris": 250200,
+        "total_interior_tris": 8169836,
+        "total_instanced_tris": 8420036
+      }
+    },
+    {
+      "station_id": "v6_mega_kharis_megascale_refinery_hybrid",
+      "size_tier": "megascale_capital",
+      "title": "Kharis Orbital Refinery Hybrid (Ringers Rust/Ochre | V6+V4)",
+      "station_class": "orbital_refinery",
+      "span_m": [
+        816.3,
+        806.9,
+        545.0
+      ],
+      "manifest_path": "Content/Data/World/Stations/v6_mega_kharis_megascale_refinery_hybrid.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/kharis_megascale_refinery_hybrid_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v6_megascale_stations/orbital_v6_tier3_interconnected_interior.glb",
+      "counts": {
+        "instances": 175,
+        "unique_parts": 84,
+        "exterior_structural": 17,
+        "interior_rooms": 8,
+        "interior_corridors": 11,
+        "interior_seals_and_plinths": 18,
+        "interior_props": 121,
+        "total_exterior_tris": 524870,
+        "total_interior_tris": 8169836,
+        "total_instanced_tris": 8694706
+      }
+    }
+  ]
+}

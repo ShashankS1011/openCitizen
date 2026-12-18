@@ -1,0 +1,1743 @@
+{
+  "name": "wyvern_v7",
+  "display_name": "Wyvern V7",
+  "version": "v7.0_bespoke_sculpted_arrow_courier",
+  "articulation_schema_version": 2,
+  "manufacturer": "Tessel Yards",
+  "hull_registry": "WYVERN // V7-01",
+  "class": "courier",
+  "role": "Hand-Sculpted Multi-Plate Lifting-Body Arrow Courier & Tactical Gunship",
+  "seats": 2,
+  "triangles": 3321064,
+  "object_count": 73,
+  "bespoke_ext_instances": 17,
+  "bespoke_ext_parts_used": {
+    "tyv7_wyv_cheek_gun_trough": 4,
+    "tyv7_wyv_clamshell_drive_shroud": 2,
+    "tyv7_wyv_dorsal_service_pocket": 1,
+    "tyv7_wyv_flush_turret_barbette": 1,
+    "tyv7_wyv_glacis_sensor_prow_hood": 1,
+    "tyv7_wyv_nacelle_gill_deck": 2,
+    "tyv7_wyv_wingroot_actuator_fairing": 4,
+    "tyv7_wyv_wingroot_cheek_intake": 2
+  },
+  "engineered_zones": [
+    {
+      "zone": "1_bow_sensor_glacis_and_gun_troughs",
+      "x_range_m": [
+        9.25,
+        13.85
+      ],
+      "recess_depth_m": 0.16,
+      "bespoke_parts": [
+        "tyv7_wyv_glacis_sensor_prow_hood",
+        "tyv7_wyv_cheek_gun_trough"
+      ]
+    },
+    {
+      "zone": "2_wingroot_cheek_intakes_and_flap_canoes",
+      "x_range_m": [
+        -6.95,
+        4.05
+      ],
+      "recess_depth_m": 0.22,
+      "bespoke_parts": [
+        "tyv7_wyv_wingroot_cheek_intake",
+        "tyv7_wyv_wingroot_actuator_fairing",
+        "tyv7_wyv_cheek_gun_trough"
+      ]
+    },
+    {
+      "zone": "3_dorsal_service_pocket_and_turret_barbette",
+      "x_range_m": [
+        -4.2,
+        4.4
+      ],
+      "recess_depth_m": 0.2,
+      "bespoke_parts": [
+        "tyv7_wyv_dorsal_service_pocket",
+        "tyv7_wyv_flush_turret_barbette"
+      ]
+    },
+    {
+      "zone": "4_aft_nacelle_gills_clamshell_drives_and_ramp",
+      "x_range_m": [
+        -11.35,
+        -1.6
+      ],
+      "recess_depth_m": 0.18,
+      "bespoke_parts": [
+        "tyv7_wyv_nacelle_gill_deck",
+        "tyv7_wyv_clamshell_drive_shroud"
+      ]
+    }
+  ],
+  "kit_parts_used": [
+    "ty_cockpit_hotas_and_throttle",
+    "ty_cockpit_mfd_console_wrap",
+    "ty_cockpit_overhead_breakers",
+    "ty_cockpit_pilot_seat",
+    "ty_ext_landing_gear_strut",
+    "ty_ext_wing_weapon_pylon",
+    "ty_int_bulkhead_door_frame_2m",
+    "ty_int_bunk_module_2m",
+    "ty_int_ceiling_rib_duct_2m",
+    "ty_int_floor_corridor_solid_2m",
+    "ty_int_floor_grate_conduit_2m",
+    "ty_int_wall_ribbed_2m",
+    "ty_int_wall_window_2m",
+    "ty_sys_avionics_blade_rack",
+    "ty_sys_capacitor_bank_bay",
+    "ty_sys_cargo_mag_grid_2m",
+    "ty_sys_conduit_coolant_run_2m",
+    "ty_sys_conduit_junction_box",
+    "ty_sys_conduit_power_run_2m",
+    "ty_sys_cooler_unit_bay",
+    "ty_sys_jump_drive_core",
+    "ty_sys_life_support_unit",
+    "ty_sys_power_plant_bay",
+    "ty_sys_shield_generator_bay"
+  ],
+  "materials": [
+    "WYV7_sc_ext_greeble_trim_carbon",
+    "WYV7_sc_ext_ty_hull_accent_amber",
+    "WYV7_sc_ext_ty_hull_ceramic_white",
+    "WYV7_sc_ext_ty_hull_gunmetal",
+    "WYV7_sc_ext_ty_hull_slate",
+    "WYV7_sc_ext_ty_int_wall_light",
+    "WYV7_ty_brass_fitting",
+    "WYV7_ty_canopy_glass",
+    "WYV7_ty_chrome_rod",
+    "WYV7_ty_copper_coil",
+    "WYV7_ty_decal_stencil",
+    "WYV7_ty_emi_amber",
+    "WYV7_ty_emi_cyan",
+    "WYV7_ty_emi_green",
+    "WYV7_ty_emi_ion_blue",
+    "WYV7_ty_emi_red",
+    "WYV7_ty_emi_warm",
+    "WYV7_ty_fabric_bunk",
+    "WYV7_ty_fabric_seat",
+    "WYV7_ty_floor_deck_tile",
+    "WYV7_ty_floor_grate",
+    "WYV7_ty_glass_clear",
+    "WYV7_ty_hazard_yellow",
+    "WYV7_ty_hose_rubber",
+    "WYV7_ty_hull_accent_crimson",
+    "WYV7_ty_int_frame_dark",
+    "WYV7_ty_int_wall_mid",
+    "WYV7_ty_pipe_coolant_cyan",
+    "WYV7_ty_pipe_fuel_red",
+    "WYV7_ty_pipe_power_amber",
+    "WYV7_ty_titanium_bare",
+    "WYV7_ty_titanium_heatblued",
+    "WYV7_ty_ui_mfd",
+    "tyv7_sc_ext_armor_dark",
+    "tyv7_sc_ext_armor_light",
+    "tyv7_sc_ext_armor_slate",
+    "tyv7_sc_ext_armor_stripe_blue",
+    "tyv7_sc_ext_blast_soot",
+    "tyv7_sc_ext_chrome_piston",
+    "tyv7_sc_ext_emi_ion_blue",
+    "tyv7_sc_ext_emi_slit_amber",
+    "tyv7_sc_ext_optic_lens",
+    "tyv7_sc_ext_pipe_braid",
+    "tyv7_sc_ext_pipe_copper",
+    "tyv7_sc_ext_radar_dielectric",
+    "tyv7_sc_ext_recess_iron",
+    "tyv7_sc_ext_titanium_heatblued",
+    "tyv7_sc_ext_titanium_machined",
+    "tyv7_sc_ext_truss_steel"
+  ],
+  "clearcoat_audit": {
+    "checked_bsdf": 48,
+    "material_count": 49,
+    "clearcoat_violations": [],
+    "zero_clearcoat_pass": true
+  },
+  "cockpit_sightline_audit": {
+    "eye_pos": [
+      6.66,
+      0.0,
+      1.32
+    ],
+    "total_rays": 42,
+    "clear_rays": 42,
+    "clear_pct": 100.0,
+    "center_cone_clear": true,
+    "center_blocked": [],
+    "edge_blocked_count": 0
+  },
+  "inspection_renders": {
+    "1_hero_3q_bow": "wyvern_v7_1_hero_3q_bow.jpg",
+    "2_dorsal_engineering_macro": "wyvern_v7_2_dorsal_engineering_macro.jpg",
+    "3_profile_and_undercut": "wyvern_v7_3_profile_and_undercut.jpg",
+    "4_bow_cockpit_and_intakes_macro": "wyvern_v7_4_bow_cockpit_and_intakes_macro.jpg",
+    "5_aft_drives_and_ramp": "wyvern_v7_5_aft_drives_and_ramp.jpg",
+    "6_interior_and_cockpit_pov": "wyvern_v7_6_interior_and_cockpit_pov.jpg",
+    "sheet_6up": "wyvern_v7_sheet_6up.jpg"
+  },
+  "glb": {
+    "file": "wyvern_v7.glb",
+    "file_bytes": 63835392,
+    "material_count": 44,
+    "materials": [
+      "WYV7_sc_ext_ty_hull_ceramic_white",
+      "WYV7_sc_ext_ty_hull_gunmetal",
+      "WYV7_sc_ext_ty_hull_slate",
+      "WYV7_sc_ext_ty_hull_accent_amber",
+      "WYV7_ty_hull_accent_crimson",
+      "WYV7_sc_ext_greeble_trim_carbon",
+      "WYV7_ty_chrome_rod",
+      "WYV7_ty_brass_fitting",
+      "WYV7_ty_int_frame_dark",
+      "WYV7_ty_floor_deck_tile",
+      "WYV7_ty_hose_rubber",
+      "WYV7_ty_hazard_yellow",
+      "WYV7_ty_emi_cyan",
+      "WYV7_ty_emi_amber",
+      "WYV7_ty_emi_warm",
+      "WYV7_ty_emi_red",
+      "WYV7_ty_emi_green",
+      "WYV7_ty_ui_mfd",
+      "WYV7_ty_decal_stencil",
+      "WYV7_ty_titanium_bare",
+      "WYV7_ty_pipe_power_amber",
+      "WYV7_ty_pipe_coolant_cyan",
+      "WYV7_ty_copper_coil",
+      "WYV7_ty_emi_ion_blue",
+      "tyv7_sc_ext_armor_dark",
+      "tyv7_sc_ext_armor_slate",
+      "tyv7_sc_ext_recess_iron",
+      "tyv7_sc_ext_truss_steel",
+      "tyv7_sc_ext_titanium_machined",
+      "tyv7_sc_ext_titanium_heatblued",
+      "tyv7_sc_ext_chrome_piston",
+      "tyv7_sc_ext_blast_soot",
+      "tyv7_sc_ext_armor_light",
+      "tyv7_sc_ext_armor_stripe_blue",
+      "tyv7_sc_ext_emi_ion_blue",
+      "tyv7_sc_ext_pipe_braid",
+      "tyv7_sc_ext_pipe_copper",
+      "tyv7_sc_ext_emi_slit_amber",
+      "WYV7_sc_ext_ty_int_wall_light",
+      "WYV7_ty_floor_grate",
+      "WYV7_ty_fabric_seat",
+      "WYV7_ty_int_wall_mid",
+      "WYV7_ty_fabric_bunk",
+      "WYV7_ty_pipe_fuel_red"
+    ],
+    "primitive_count": 432,
+    "valid_multi_material": true
+  },
+  "collision_glb": {
+    "file": "wyvern_v7_c.glb",
+    "file_bytes": 20792,
+    "material_count": 1,
+    "materials": [
+      "WYV7_sc_ext_greeble_trim_carbon"
+    ],
+    "primitive_count": 1,
+    "valid_multi_material": false,
+    "valid_collision_mesh": true
+  },
+  "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Floor u=0, ground u=-gear_m.",
+  "gear_m": 1.45,
+  "belly_m": 0.54,
+  "length": 25.45,
+  "width": 21.96,
+  "height": 6.08,
+  "bounds": {
+    "f": [
+      -11.406,
+      14.04
+    ],
+    "r": [
+      -10.98,
+      10.98
+    ],
+    "u": [
+      -1.568,
+      4.512
+    ]
+  },
+  "hull_box": {
+    "middle": [
+      1.317,
+      0.0,
+      1.472
+    ],
+    "half": [
+      12.725,
+      10.98,
+      3.04
+    ]
+  },
+  "seat": {
+    "f": 6.72,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "pilot_eye": {
+    "f": 6.66,
+    "r": 0.0,
+    "u": 1.32
+  },
+  "stand_by_seat": {
+    "f": 5.85,
+    "r": 0.0,
+    "u": 0.0
+  },
+  "cockpit": {
+    "f": [
+      4.85,
+      8.2
+    ],
+    "r": [
+      -1.15,
+      1.15
+    ],
+    "u": [
+      0.0,
+      2.25
+    ]
+  },
+  "ramp_foot": {
+    "f": -11.35,
+    "r": 0.0,
+    "u": -1.45
+  },
+  "ramp": {
+    "hinge_f": -6.78,
+    "hinge_r": 0.0,
+    "hinge_u": 0.0,
+    "half_width": 1.19
+  },
+  "rooms": [
+    {
+      "name": "airlock",
+      "label": "AIRLOCK",
+      "box": {
+        "f": [
+          -6.8,
+          -4.8
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "cargo",
+      "label": "CARGO HOLD",
+      "box": {
+        "f": [
+          -4.8,
+          -0.8
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "engineering",
+      "label": "HAB & SYSTEMS",
+      "box": {
+        "f": [
+          -0.55,
+          4.55
+        ],
+        "r": [
+          -1.2,
+          1.2
+        ],
+        "u": [
+          0.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "name": "cockpit",
+      "label": "COCKPIT",
+      "box": {
+        "f": [
+          4.85,
+          8.2
+        ],
+        "r": [
+          -1.15,
+          1.15
+        ],
+        "u": [
+          0.0,
+          2.25
+        ]
+      }
+    }
+  ],
+  "doors": [
+    {
+      "name": "ramp_portal",
+      "between": [
+        "outside",
+        "airlock"
+      ],
+      "at": [
+        -6.8,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "mid_bulkhead",
+      "between": [
+        "cargo",
+        "engineering"
+      ],
+      "at": [
+        -0.76,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    },
+    {
+      "name": "cockpit_door",
+      "between": [
+        "engineering",
+        "cockpit"
+      ],
+      "at": [
+        4.72,
+        0.0,
+        0.0
+      ],
+      "kind": "bulkhead_split",
+      "width_m": 1.5,
+      "height_m": 2.2,
+      "slide_dist_m": 0.72,
+      "auto_open_m": 2.4,
+      "pressure_sealed": true,
+      "leaf_mesh_l": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_l",
+      "leaf_mesh_r": "/Game/Art/Ships/V7/SharedDoors/SM_v7_door_tessel_leaf_r"
+    }
+  ],
+  "bunks": [
+    {
+      "point": [
+        2.55,
+        0.85,
+        0.0
+      ],
+      "bed": [
+        2.55,
+        1.52,
+        0.52
+      ],
+      "faces": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "name": "pilot",
+      "role": "pilot",
+      "seat": [
+        6.72,
+        -0.0,
+        0.0
+      ],
+      "stand": [
+        5.85,
+        -0.0,
+        0.0
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "copilot",
+      "role": "navigator",
+      "seat": [
+        5.55,
+        -0.76,
+        0.0
+      ],
+      "stand": [
+        5.55,
+        -0.1,
+        0.0
+      ],
+      "faces": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "engineer",
+      "role": "engineer",
+      "seat": [
+        0.52,
+        0.85,
+        0.0
+      ],
+      "stand": [
+        0.52,
+        0.85,
+        0.0
+      ],
+      "faces": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "power_plant",
+      "kind": "power_plant",
+      "point": [
+        0.18,
+        -1.52,
+        0.94
+      ],
+      "stand": [
+        0.18,
+        -0.76,
+        0.0
+      ],
+      "size": [
+        1.12,
+        0.68,
+        1.88
+      ]
+    },
+    {
+      "name": "shield_generator",
+      "kind": "shield_generator",
+      "point": [
+        1.38,
+        -1.52,
+        0.94
+      ],
+      "stand": [
+        1.38,
+        -0.76,
+        0.0
+      ],
+      "size": [
+        1.12,
+        0.68,
+        1.88
+      ]
+    },
+    {
+      "name": "cooler",
+      "kind": "cooler",
+      "point": [
+        2.58,
+        -1.52,
+        0.94
+      ],
+      "stand": [
+        2.58,
+        -0.76,
+        0.0
+      ],
+      "size": [
+        1.12,
+        0.68,
+        1.88
+      ]
+    },
+    {
+      "name": "avionics",
+      "kind": "avionics",
+      "point": [
+        3.78,
+        -1.52,
+        0.94
+      ],
+      "stand": [
+        3.78,
+        -0.76,
+        0.0
+      ],
+      "size": [
+        1.12,
+        0.68,
+        1.88
+      ]
+    },
+    {
+      "name": "port_engine",
+      "kind": "engine",
+      "point": [
+        0.12,
+        1.6,
+        0.96
+      ],
+      "stand": [
+        0.12,
+        0.78,
+        0.0
+      ],
+      "size": [
+        1.04,
+        1.35,
+        1.86
+      ]
+    },
+    {
+      "name": "stbd_engine",
+      "kind": "engine",
+      "point": [
+        0.92,
+        1.6,
+        0.96
+      ],
+      "stand": [
+        0.92,
+        0.78,
+        0.0
+      ],
+      "size": [
+        1.04,
+        1.35,
+        1.86
+      ]
+    },
+    {
+      "name": "life_support",
+      "kind": "life_support",
+      "point": [
+        3.96,
+        1.52,
+        0.9
+      ],
+      "stand": [
+        3.96,
+        0.76,
+        0.0
+      ],
+      "size": [
+        1.05,
+        0.64,
+        1.76
+      ]
+    },
+    {
+      "name": "jump_drive",
+      "kind": "jump_drive",
+      "point": [
+        -2.25,
+        1.56,
+        0.85
+      ],
+      "stand": [
+        -2.25,
+        0.78,
+        0.0
+      ],
+      "size": [
+        1.1,
+        0.96,
+        1.66
+      ]
+    },
+    {
+      "name": "weapons_capacitor",
+      "kind": "weapons_capacitor",
+      "point": [
+        -3.85,
+        1.52,
+        0.94
+      ],
+      "stand": [
+        -3.85,
+        0.76,
+        0.0
+      ],
+      "size": [
+        1.12,
+        0.68,
+        1.88
+      ]
+    },
+    {
+      "name": "fuel_tank",
+      "kind": "fuel_tank",
+      "point": [
+        -0.96,
+        1.52,
+        0.94
+      ],
+      "stand": [
+        -0.96,
+        0.76,
+        0.0
+      ],
+      "size": [
+        0.72,
+        0.56,
+        1.88
+      ]
+    },
+    {
+      "name": "cargo_racks",
+      "kind": "cargo_rack",
+      "point": [
+        -2.8,
+        -0.0,
+        0.15
+      ],
+      "stand": [
+        -2.8,
+        -0.65,
+        0.0
+      ],
+      "size": [
+        4.0,
+        2.0,
+        0.2
+      ]
+    },
+    {
+      "name": "nose_sensor",
+      "kind": "utility",
+      "point": [
+        11.45,
+        -0.0,
+        0.64
+      ],
+      "stand": [
+        3.78,
+        -0.76,
+        0.0
+      ],
+      "size": [
+        2.8,
+        1.55,
+        0.24
+      ]
+    }
+  ],
+  "conduits": [
+    {
+      "from": "power_plant",
+      "to": "port_engine",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.66,
+          1.18,
+          1.24
+        ],
+        "stand": [
+          1.66,
+          0.52,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "stbd_engine",
+      "kind": "power",
+      "junction": {
+        "point": [
+          1.66,
+          1.18,
+          1.24
+        ],
+        "stand": [
+          1.66,
+          0.52,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "shield_generator",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -1.26,
+          -1.18,
+          1.22
+        ],
+        "stand": [
+          -1.26,
+          -0.52,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "cooler",
+      "to": "weapons_capacitor",
+      "kind": "coolant",
+      "junction": {
+        "point": [
+          -1.26,
+          -1.18,
+          1.22
+        ],
+        "stand": [
+          -1.26,
+          -0.52,
+          0.0
+        ]
+      }
+    },
+    {
+      "from": "power_plant",
+      "to": "jump_drive",
+      "kind": "power",
+      "junction": {
+        "point": [
+          -1.26,
+          -1.18,
+          1.22
+        ],
+        "stand": [
+          -1.26,
+          -0.52,
+          0.0
+        ]
+      }
+    }
+  ],
+  "guns": [
+    {
+      "name": "chin_port",
+      "point": [
+        11.75,
+        -0.92,
+        -0.05
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "chin_stbd",
+      "point": [
+        11.75,
+        0.92,
+        -0.05
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wing_port",
+      "point": [
+        3.05,
+        -4.86,
+        1.22
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "wing_stbd",
+      "point": [
+        3.05,
+        4.86,
+        1.22
+      ],
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "turrets": [
+    {
+      "name": "dorsal_remote",
+      "mount": [
+        3.15,
+        0.0,
+        2.78
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "forward": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "gunner_station": "copilot",
+      "asset_forward": "+X",
+      "pivot_m": [
+        0.12,
+        0.0,
+        0.56
+      ],
+      "muzzles_m": [
+        [
+          2.18,
+          -0.26,
+          0.0
+        ],
+        [
+          2.18,
+          0.26,
+          0.0
+        ]
+      ],
+      "camera_eye_m": [
+        -0.22,
+        0.0,
+        1.08
+      ],
+      "yaw_limits_deg": [
+        -180.0,
+        180.0
+      ],
+      "pitch_limits_deg": [
+        -6.0,
+        78.0
+      ],
+      "slew_deg_per_s": 120.0,
+      "recoil_m": 0.14,
+      "base_mesh": "/Game/Art/Ships/V7/Wyvern/Turrets/SM_wyvern_v7_turret_dorsal_remote_base",
+      "guns_mesh": "/Game/Art/Ships/V7/Wyvern/Turrets/SM_wyvern_v7_turret_dorsal_remote_guns"
+    }
+  ],
+  "engine_nozzles": [
+    {
+      "name": "main_port",
+      "point": [
+        -9.65,
+        -4.05,
+        1.5
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.72
+    },
+    {
+      "name": "main_stbd",
+      "point": [
+        -9.65,
+        4.05,
+        1.5
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.72
+    },
+    {
+      "name": "vernier_port",
+      "point": [
+        -7.68,
+        -2.66,
+        1.92
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.2
+    },
+    {
+      "name": "vernier_stbd",
+      "point": [
+        -7.68,
+        2.66,
+        1.92
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.2
+    }
+  ],
+  "lights": [
+    {
+      "kind": "cabin",
+      "point": [
+        -5.6,
+        -0.0,
+        2.48
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        -2.8,
+        -0.0,
+        2.48
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        0.45,
+        -0.0,
+        2.48
+      ]
+    },
+    {
+      "kind": "cabin",
+      "point": [
+        2.45,
+        -0.0,
+        2.48
+      ]
+    },
+    {
+      "kind": "cockpit",
+      "point": [
+        6.2,
+        -0.0,
+        2.02
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        7.45,
+        -0.0,
+        -0.55
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -2.2,
+        -3.15,
+        -0.35
+      ]
+    },
+    {
+      "kind": "landing",
+      "point": [
+        -2.2,
+        3.15,
+        -0.35
+      ]
+    }
+  ],
+  "walk_graph": {
+    "nodes": [
+      {
+        "at": [
+          -11.35,
+          -0.0,
+          -1.45
+        ]
+      },
+      {
+        "at": [
+          -6.78,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -5.6,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -2.8,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          -0.76,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          0.52,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          2.45,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          4.72,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "at": [
+          5.85,
+          -0.0,
+          0.0
+        ]
+      }
+    ],
+    "edges": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ]
+    ]
+  },
+  "parts": [
+    {
+      "name": "ramp_main",
+      "category": "ramp",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "walkable_complex",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_main",
+      "glb": "parts/wyvern_v7_ramp_main.glb",
+      "collider_glb": "parts/wyvern_v7_ramp_main_c.glb",
+      "turns": [
+        {
+          "pivot": [
+            -6.78,
+            0.0,
+            0.0
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 108.0
+        }
+      ],
+      "stow_scale": [
+        0.52,
+        1.0,
+        0.52
+      ]
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_piston_port",
+      "glb": "parts/wyvern_v7_ramp_piston_port.glb",
+      "parent": "ramp_main",
+      "aim": {
+        "from": [
+          -6.82,
+          -1.24,
+          1.96
+        ],
+        "to": [
+          -8.55,
+          -1.16,
+          -0.48
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.578182,
+          0.026737,
+          -0.81547
+        ],
+        "y": [
+          -0.046193,
+          -0.998933,
+          0.0
+        ],
+        "z": [
+          -0.814599,
+          0.037669,
+          0.578799
+        ]
+      }
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_piston_stbd",
+      "glb": "parts/wyvern_v7_ramp_piston_stbd.glb",
+      "parent": "ramp_main",
+      "aim": {
+        "from": [
+          -6.82,
+          1.24,
+          1.96
+        ],
+        "to": [
+          -8.55,
+          1.16,
+          -0.48
+        ]
+      },
+      "frame": {
+        "x": [
+          -0.578182,
+          -0.026737,
+          -0.81547
+        ],
+        "y": [
+          0.046193,
+          -0.998933,
+          0.0
+        ],
+        "z": [
+          -0.814599,
+          -0.037669,
+          0.578799
+        ]
+      }
+    },
+    {
+      "name": "gear_nose_door_port",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose_door_port",
+      "glb": "parts/wyvern_v7_gear_nose_door_port.glb",
+      "turns": [
+        {
+          "pivot": [
+            7.45,
+            -0.54,
+            -0.39
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose_door_stbd",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose_door_stbd",
+      "glb": "parts/wyvern_v7_gear_nose_door_stbd.glb",
+      "turns": [
+        {
+          "pivot": [
+            7.45,
+            0.54,
+            -0.39
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_port_door_in",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port_door_in",
+      "glb": "parts/wyvern_v7_gear_port_door_in.glb",
+      "turns": [
+        {
+          "pivot": [
+            -2.2,
+            -2.55,
+            -0.35
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_port_door_out",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port_door_out",
+      "glb": "parts/wyvern_v7_gear_port_door_out.glb",
+      "turns": [
+        {
+          "pivot": [
+            -2.2,
+            -3.75,
+            -0.35
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_stbd_door_in",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd_door_in",
+      "glb": "parts/wyvern_v7_gear_stbd_door_in.glb",
+      "turns": [
+        {
+          "pivot": [
+            -2.2,
+            2.55,
+            -0.35
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": 88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_stbd_door_out",
+      "category": "gear_door",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.0,
+        0.32
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd_door_out",
+      "glb": "parts/wyvern_v7_gear_stbd_door_out.glb",
+      "turns": [
+        {
+          "pivot": [
+            -2.2,
+            3.75,
+            -0.35
+          ],
+          "axis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "deg": -88.0
+        }
+      ]
+    },
+    {
+      "name": "gear_nose",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose",
+      "glb": "parts/wyvern_v7_gear_nose.glb",
+      "turns": [
+        {
+          "pivot": [
+            7.45,
+            -0.0,
+            -0.35
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 78.0
+        }
+      ],
+      "slide": [
+        0.0,
+        0.0,
+        0.35
+      ]
+    },
+    {
+      "name": "gear_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port",
+      "glb": "parts/wyvern_v7_gear_port.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.15
+      ]
+    },
+    {
+      "name": "gear_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "asset_forward": "+X",
+      "collision_mode": "none",
+      "nanite_enabled": true,
+      "window": [
+        0.25,
+        1.0
+      ],
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd",
+      "glb": "parts/wyvern_v7_gear_stbd.glb",
+      "slide": [
+        0.0,
+        0.0,
+        1.15
+      ]
+    }
+  ],
+  "articulated_parts": [
+    {
+      "name": "ramp_main",
+      "category": "ramp",
+      "drive": "ramp",
+      "glb": "parts/wyvern_v7_ramp_main.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_main",
+      "collision_mode": "walkable_complex",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "collider_glb": "parts/wyvern_v7_ramp_main_c.glb",
+      "triangles": 53540,
+      "material_count": 8,
+      "collider_triangles": 12
+    },
+    {
+      "name": "ramp_piston_port",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/wyvern_v7_ramp_piston_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_piston_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "ramp_piston_stbd",
+      "category": "ramp_piston",
+      "drive": "ramp",
+      "glb": "parts/wyvern_v7_ramp_piston_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_ramp_piston_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 13172,
+      "material_count": 7
+    },
+    {
+      "name": "gear_nose_door_port",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_nose_door_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose_door_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35388,
+      "material_count": 5
+    },
+    {
+      "name": "gear_nose_door_stbd",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_nose_door_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose_door_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35388,
+      "material_count": 5
+    },
+    {
+      "name": "gear_port_door_in",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_port_door_in.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port_door_in",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35196,
+      "material_count": 5
+    },
+    {
+      "name": "gear_port_door_out",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_port_door_out.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port_door_out",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35196,
+      "material_count": 5
+    },
+    {
+      "name": "gear_stbd_door_in",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_stbd_door_in.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd_door_in",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35196,
+      "material_count": 5
+    },
+    {
+      "name": "gear_stbd_door_out",
+      "category": "gear_door",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_stbd_door_out.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd_door_out",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 35196,
+      "material_count": 5
+    },
+    {
+      "name": "gear_nose",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_nose.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_nose",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_port",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_port.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_port",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    },
+    {
+      "name": "gear_stbd",
+      "category": "gear_strut",
+      "drive": "gear",
+      "glb": "parts/wyvern_v7_gear_stbd.glb",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/Parts/SM_wyvern_v7_gear_stbd",
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "nanite_enabled": true,
+      "triangles": 88080,
+      "material_count": 11
+    }
+  ],
+  "articulation_export": {
+    "static_hull_glb": "wyvern_v7_hull_static.glb",
+    "static_hull_ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_hull_static",
+    "hull_glass_glb": "wyvern_v7_glass.glb",
+    "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_glass",
+    "hull_glass_triangles": 528,
+    "static_hull_triangles": 2764852,
+    "articulated_parts_triangles": 555684,
+    "combined_triangles": 3321064,
+    "triangle_conservation_pass": true,
+    "static_hull_zero_translucent_pass": true,
+    "part_triangles": {
+      "ramp_main": 53540,
+      "ramp_piston_port": 13172,
+      "ramp_piston_stbd": 13172,
+      "gear_nose_door_port": 35388,
+      "gear_nose_door_stbd": 35388,
+      "gear_port_door_in": 35196,
+      "gear_port_door_out": 35196,
+      "gear_stbd_door_in": 35196,
+      "gear_stbd_door_out": 35196,
+      "gear_nose": 88080,
+      "gear_port": 88080,
+      "gear_stbd": 88080
+    },
+    "glass_extraction": {
+      "ship_id": "wyvern_v7",
+      "part_name": "glass",
+      "category": "canopy_glass",
+      "drive": "static",
+      "nanite_enabled": false,
+      "collision_mode": "none",
+      "asset_forward": "+X",
+      "ue_static_mesh": "/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_glass",
+      "glb": "wyvern_v7_glass.glb",
+      "objects_modified": 2,
+      "extracted_objects": 2,
+      "extracted_triangles": 528,
+      "extracted_material_slots": [
+        "WYV7_ty_canopy_glass",
+        "WYV7_ty_glass_clear",
+        "tyv7_sc_ext_optic_lens"
+      ],
+      "static_hull_tris_before": 2765380,
+      "static_hull_tris_after": 2764852,
+      "remaining_translucent_slots": [],
+      "zero_translucent_on_static_hull": true,
+      "triangle_conservation_pass": true
+    }
+  }
+}

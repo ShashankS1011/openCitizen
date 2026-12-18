@@ -1,0 +1,1667 @@
+{
+  "schema_version": "3.0.0",
+  "culture": "shanty_v2",
+  "tier": "tier2_3_flagship_nanite",
+  "display_name": "Shanty Bazaar V2 (Vertical Salvage Canyon & Terraced Starport)",
+  "ue_content_folder": "/Game/Art/Modular/shanty_v2",
+  "default_climate": "Arid",
+  "default_wealth": "Frontier",
+  "default_material_instance": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+  "collision_required": true,
+  "grid_m": 4.0,
+  "grid_h_m": 3.6,
+  "grid_cm": 400.0,
+  "grid_h_cm": 360.0,
+  "nanite_fallback_percent": 0.15,
+  "part_count": 26,
+  "rows": [
+    {
+      "Name": "sh2_terrace_foundation_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Terrace Foundation 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_terrace_foundation_8m.SM_sh2_terrace_foundation_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_terrace_foundation_8m_c.SM_sh2_terrace_foundation_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 14214,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -461.3,
+        -850.0
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        503.0,
+        96.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "top_plaza",
+          "Tag": "plaza",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_hull_adobe_wall_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Salvaged Hull-Adobe Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_hull_adobe_wall_4m.SM_sh2_hull_adobe_wall_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_hull_adobe_wall_4m_c.SM_sh2_hull_adobe_wall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "paired_convex_or_complex",
+      "Triangles": 18176,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -33.21,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        82.08,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_int_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "edge_w",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            -200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "edge_e",
+          "Tag": "wall_edge",
+          "LocationCm": [
+            200.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_hull_arch_portal_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Salvaged Bulkhead Arch Portal 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_hull_arch_portal_4m.SM_sh2_hull_arch_portal_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_hull_arch_portal_4m_c.SM_sh2_hull_arch_portal_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 18110,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -201.0,
+        -40.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        201.0,
+        117.61,
+        364.75
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "portal_center",
+          "Tag": "door_portal",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_cantilever_balcony_wall_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Cantilevered Balcony Facade 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_cantilever_balcony_wall_4m.SM_sh2_cantilever_balcony_wall_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_cantilever_balcony_wall_4m_c.SM_sh2_cantilever_balcony_wall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 18388,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -25.83,
+        -81.44
+      ],
+      "BoundsMaxCm": [
+        213.26,
+        175.07,
+        360.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_cloth_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_salvage_nacelle_bay_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Salvaged Starship Nacelle Hall 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_nacelle_bay_8m.SM_sh2_salvage_nacelle_bay_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_nacelle_bay_8m_c.SM_sh2_salvage_nacelle_bay_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 34664,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -404.0,
+        -206.64,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        404.0,
+        290.17,
+        436.5
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_corrugated_patch_wall_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Corrugated Salvage Patch Wall 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_corrugated_patch_wall_4m.SM_sh2_corrugated_patch_wall_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_corrugated_patch_wall_4m_c.SM_sh2_corrugated_patch_wall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 10150,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -30.2,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        200.97,
+        83.01,
+        360.0
+      ],
+      "IsInterior": false,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "tier_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_stair_terrace_flight_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Terrace & Cantina Stair 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_stair_terrace_flight_4m.SM_sh2_stair_terrace_flight_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_stair_terrace_flight_4m_c.SM_sh2_stair_terrace_flight_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 15512,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -144.78,
+        -205.69,
+        -2.0
+      ],
+      "BoundsMaxCm": [
+        118.0,
+        205.69,
+        468.0
+      ],
+      "IsInterior": false,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "stair_bot",
+          "Tag": "stair_bottom",
+          "LocationCm": [
+            0.0,
+            -200.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "stair_top",
+          "Tag": "stair_top",
+          "LocationCm": [
+            0.0,
+            200.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_salvage_rib_gate_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "1_salvage_shell",
+      "Label": "Salvaged Starship-Rib Bazaar Gate 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_rib_gate_8m.SM_sh2_salvage_rib_gate_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_rib_gate_8m_c.SM_sh2_salvage_rib_gate_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 42748,
+      "CollisionTriangles": 36,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -407.0,
+        -104.23,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        407.0,
+        104.23,
+        560.55
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_cloth_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "alley_span",
+          "Tag": "alley_span",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_atmo_condenser_spire_32m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Atmospheric Condenser Spire 32m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_atmo_condenser_spire_32m.SM_sh2_atmo_condenser_spire_32m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_atmo_condenser_spire_32m_c.SM_sh2_atmo_condenser_spire_32m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 23174,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -419.37,
+        -419.51,
+        -450.83
+      ],
+      "BoundsMaxCm": [
+        419.83,
+        420.18,
+        3247.5
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_emissive_crimson": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "base_plinth",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_rusted_skybridge_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Elevated Rusted Sky-Bridge 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_rusted_skybridge_8m.SM_sh2_rusted_skybridge_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_rusted_skybridge_8m_c.SM_sh2_rusted_skybridge_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 23256,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -402.2,
+        -160.0,
+        -102.9
+      ],
+      "BoundsMaxCm": [
+        401.6,
+        160.0,
+        285.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_cloth_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "bridge_w",
+          "Tag": "alley_span",
+          "LocationCm": [
+            -400.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "Name": "bridge_e",
+          "Tag": "alley_span",
+          "LocationCm": [
+            400.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_salvage_dome_roof_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Salvaged Tech Adobe Dome 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_dome_roof_4m.SM_sh2_salvage_dome_roof_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_dome_roof_4m_c.SM_sh2_salvage_dome_roof_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 22180,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -201.01,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        205.48,
+        201.83,
+        395.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "roof_base",
+          "Tag": "roof_mount",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_corrugated_cantilever_roof_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Corrugated Cantilever Roof 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_corrugated_cantilever_roof_8m.SM_sh2_corrugated_cantilever_roof_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_corrugated_cantilever_roof_8m_c.SM_sh2_corrugated_cantilever_roof_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 18528,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -403.32,
+        -206.4,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        405.39,
+        366.99,
+        219.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_cloth_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "roof_base",
+          "Tag": "roof_mount",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_multilayer_catenary_canopy_8m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Multi-Layer Catenary Canopy 8m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_multilayer_catenary_canopy_8m.SM_sh2_multilayer_catenary_canopy_8m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_multilayer_catenary_canopy_8m_c.SM_sh2_multilayer_catenary_canopy_8m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 19660,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -400.0,
+        -187.0,
+        298.88
+      ],
+      "BoundsMaxCm": [
+        400.0,
+        187.0,
+        479.79
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_cloth_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cloth_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cloth_c": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "alley_span",
+          "Tag": "alley_span",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_starport_pad_24m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "2_roofs_bridges_spires",
+      "Label": "Canyon Starport Pad 24m (PAD 01)",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_starport_pad_24m.SM_sh2_starport_pad_24m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_starport_pad_24m_c.SM_sh2_starport_pad_24m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 21232,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -1237.77,
+        -1238.08,
+        -600.7
+      ],
+      "BoundsMaxCm": [
+        1237.77,
+        1238.43,
+        495.75
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": true,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_pad_surface": "/Game/Materials/PBR/Instances/MI_PBR_PadTarmac",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "pad_center",
+          "Tag": "pad_edge",
+          "LocationCm": [
+            0.0,
+            0.0,
+            2.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_hull_vault_ceiling_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Salvaged-Hull Vault Ceiling 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_hull_vault_ceiling_4m.SM_sh2_int_hull_vault_ceiling_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_hull_vault_ceiling_4m_c.SM_sh2_int_hull_vault_ceiling_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 13976,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -200.0,
+        255.56
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        200.0,
+        380.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_int_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber"
+      },
+      "Sockets": [
+        {
+          "Name": "ceil_top",
+          "Tag": "tier",
+          "LocationCm": [
+            0.0,
+            0.0,
+            360.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_floor_grate_deck_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Oil-Stained Floor & Grate Pit 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_floor_grate_deck_4m.SM_sh2_int_floor_grate_deck_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_floor_grate_deck_4m_c.SM_sh2_int_floor_grate_deck_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 4172,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -200.0,
+        -200.0,
+        -48.0
+      ],
+      "BoundsMaxCm": [
+        200.0,
+        200.0,
+        1.9
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan"
+      },
+      "Sockets": [
+        {
+          "Name": "floor_top",
+          "Tag": "interior_floor",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_cantina_bar_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Outer-Rim Smuggler Cantina Bar 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_cantina_bar_4m.SM_sh2_int_cantina_bar_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_cantina_bar_4m_c.SM_sh2_int_cantina_bar_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 31866,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -202.0,
+        -40.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        202.0,
+        119.1,
+        358.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_wood_worn": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "sh2_cloth_c": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_glass_amber": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_glass_cyan": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart"
+      },
+      "Sockets": [
+        {
+          "Name": "bar_front",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            80.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_smuggler_booth_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Moody Smuggler Booth Alcove 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_smuggler_booth_4m.SM_sh2_int_smuggler_booth_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_smuggler_booth_4m_c.SM_sh2_int_smuggler_booth_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 28310,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -198.11,
+        -124.19,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        198.11,
+        102.29,
+        297.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_int_plaster": "/Game/Materials/PBR/Instances/MI_PBR_LimestoneClad",
+        "sh2_wood_worn": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "sh2_cloth_c": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_glass_amber": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_glass_cyan": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart"
+      },
+      "Sockets": [
+        {
+          "Name": "booth_front",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            90.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_holo_bounty_jukebox",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Holo-Bounty Board & Synth-Jukebox",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_holo_bounty_jukebox.SM_sh2_int_holo_bounty_jukebox",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_holo_bounty_jukebox_c.SM_sh2_int_holo_bounty_jukebox_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 7862,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -157.47,
+        -84.75,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        157.47,
+        84.75,
+        267.91
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_cyan": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart"
+      },
+      "Sockets": [
+        {
+          "Name": "jukebox_base",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_gantry_thruster_hoist",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Overhead Gantry & Thruster Hoist",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_gantry_thruster_hoist.SM_sh2_int_gantry_thruster_hoist",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_gantry_thruster_hoist_c.SM_sh2_int_gantry_thruster_hoist_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 27680,
+      "CollisionTriangles": 24,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -197.0,
+        -117.5,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        197.0,
+        117.5,
+        349.75
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "gantry_center",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_int_repair_workbench_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "3_cantina_garage_interior",
+      "Label": "Salvage & Droid Repair Workbench 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_repair_workbench_4m.SM_sh2_int_repair_workbench_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_int_repair_workbench_4m_c.SM_sh2_int_repair_workbench_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 17396,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -197.0,
+        -52.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        197.0,
+        50.75,
+        254.11
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_wood_worn": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart"
+      },
+      "Sockets": [
+        {
+          "Name": "bench_front",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            60.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_bazaar_salvage_stall_4m",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "4_bazaar_tech_props",
+      "Label": "Salvage Parts Market Stall 4m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_bazaar_salvage_stall_4m.SM_sh2_bazaar_salvage_stall_4m",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_bazaar_salvage_stall_4m_c.SM_sh2_bazaar_salvage_stall_4m_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 25394,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -216.47,
+        -115.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        216.47,
+        157.17,
+        312.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_adobe_trim": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_corrugated": "/Game/Materials/PBR/Instances/MI_PBR_CorrugatedRust",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_wood_worn": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "sh2_cloth_a": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cloth_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_glass_amber": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_glass_cyan": "/Game/Materials/PBR/Instances/MI_PBR_Glass_Tinted",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "stall_front",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            120.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_holo_banner_pylon",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "4_bazaar_tech_props",
+      "Label": "Holo-Banner & Streetlamp Pylon 5.5m",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_holo_banner_pylon.SM_sh2_holo_banner_pylon",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_holo_banner_pylon_c.SM_sh2_holo_banner_pylon_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 6050,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -164.98,
+        -47.23,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        138.25,
+        47.26,
+        564.0
+      ],
+      "IsInterior": true,
+      "IsPortal": true,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_glass_clear": "/Game/Materials/PBR/Instances/MI_Glass_Clear",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_emissive_crimson": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "pylon_base",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_salvage_power_skid",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "4_bazaar_tech_props",
+      "Label": "Salvage Fusion Power & Fuel Skid",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_power_skid.SM_sh2_salvage_power_skid",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_salvage_power_skid_c.SM_sh2_salvage_power_skid_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 7246,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -170.65,
+        -81.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        142.5,
+        98.84,
+        247.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_concrete_dark": "/Game/Materials/PBR/Instances/MI_PBR_ConcreteBrutalist",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart"
+      },
+      "Sockets": [
+        {
+          "Name": "skid_base",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_moisture_cistern_cluster",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "4_bazaar_tech_props",
+      "Label": "Moisture-Reclamation Cistern Cluster",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_moisture_cistern_cluster.SM_sh2_moisture_cistern_cluster",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_moisture_cistern_cluster_c.SM_sh2_moisture_cistern_cluster_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 9990,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -180.52,
+        -115.43,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        196.0,
+        115.56,
+        343.0
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": true,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_sandstone": "/Game/Materials/PBR/Instances/MI_PBR_WarmSandstone",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_titanium_raw": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_grate": "/Game/Materials/PBR/Instances/MI_PBR_RustyGrate",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "cistern_base",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "sh2_scrap_cargo_stack",
+      "Culture": "shanty_v2",
+      "Tier": "tier2_3_flagship_nanite",
+      "Category": "4_bazaar_tech_props",
+      "Label": "Salvage Freight & Starport Cargo Stack",
+      "StaticMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_scrap_cargo_stack.SM_sh2_scrap_cargo_stack",
+      "CollisionMesh": "/Game/Art/Modular/shanty_v2/SM_sh2_scrap_cargo_stack_c.SM_sh2_scrap_cargo_stack_c",
+      "CollisionRequired": true,
+      "CollisionMode": "complex_as_simple",
+      "Triangles": 9576,
+      "CollisionTriangles": 12,
+      "NaniteEnabled": true,
+      "NaniteFallbackPercent": 0.15,
+      "BoundsMinCm": [
+        -182.1,
+        -89.0,
+        0.0
+      ],
+      "BoundsMaxCm": [
+        186.0,
+        126.99,
+        155.04
+      ],
+      "IsInterior": true,
+      "IsPortal": false,
+      "IsStair": false,
+      "IsLandingPad": false,
+      "DefaultMaterial": "/Game/Materials/PBR/Instances/MI_FrontierAdobe_Arid_Frontier",
+      "MaterialSlotMappings": {
+        "sh2_adobe": "/Game/Materials/PBR/Instances/MI_PBR_WarmPlaster",
+        "sh2_salvage_hull_light": "/Game/Materials/PBR/Instances/MI_PBR_BrushedTitanium",
+        "sh2_salvage_hull_ochre": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_salvage_hull_teal": "/Game/Materials/PBR/Instances/MI_PBR_PaintedSteel",
+        "sh2_forged_iron": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal",
+        "sh2_weathered_copper": "/Game/Materials/PBR/Instances/MI_PBR_CopperBrass",
+        "sh2_wood_worn": "/Game/Materials/PBR/Instances/MI_PBR_WarmWood",
+        "sh2_cloth_b": "/Game/Materials/PBR/Instances/MI_PBR_CanvasTarp",
+        "sh2_cable_rubber": "/Game/Materials/PBR/Instances/MI_PBR_AsphaltPad",
+        "sh2_emissive_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
+        "sh2_emissive_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
+        "sh2_ui_screens": "/Game/Materials/PBR/Instances/MI_UIScreen_StarChart",
+        "sh2_signage_atlas": "/Game/Materials/PBR/Instances/MI_PBR_SignagePlate"
+      },
+      "Sockets": [
+        {
+          "Name": "cargo_base",
+          "Tag": "prop_ground",
+          "LocationCm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ]
+}

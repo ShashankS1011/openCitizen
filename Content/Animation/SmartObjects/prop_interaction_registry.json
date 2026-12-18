@@ -1,0 +1,7343 @@
+{
+  "schema": "spacegame_prop_smart_objects_v1",
+  "version": "1.0.0",
+  "description": "Define-Once Prop-Defined Smart Object Interaction Registry for SpaceGame UE 5.8 MetaHumans. Every slot coordinate is mathematically derived from exact 3D binary .glb vertex bounds (or interior_floorplan_grammar.PROP_CATALOG for arch_* ensembles) and automatically scales to every HISM exterior instance, streamed Tier-2 interior prop, outpost, and V7 ship worldwide.",
+  "coordinate_convention": {
+    "units": "metres",
+    "up_axis": "+Z (Z=0 at prop floor contact)",
+    "conversion_to_ue_cm": "multiply by 100.0; compose SlotWorld = SlotLocal * InstanceWorld in planet-up / ship-deck frame"
+  },
+  "summary": {
+    "total_prop_definitions": 49,
+    "modular_glb_definitions": 39,
+    "arch_ensemble_definitions": 10,
+    "distinct_families": 24,
+    "distinct_slot_kinds": 15,
+    "total_world_prop_instances_covered": 16506,
+    "total_live_prop_slots_worldwide": 42622,
+    "total_v7_ship_interactive_slots": 75,
+    "grand_total_live_slots_galaxy": 42697,
+    "instances_by_world": {
+      "meridian_ext": 4671,
+      "meridian_int": 7653,
+      "mos_karran_ext": 1122,
+      "mos_karran_int": 2498,
+      "arden_outposts": 294,
+      "kharis_outposts": 268
+    },
+    "live_slots_by_world": {
+      "meridian_ext": 10012,
+      "meridian_int": 11602,
+      "mos_karran_ext": 2332,
+      "mos_karran_int": 8789,
+      "arden_outposts": 494,
+      "kharis_outposts": 677
+    },
+    "live_slots_by_tier": {
+      "tier_1": 33549,
+      "tier_2": 357
+    },
+    "live_slots_by_family": {
+      "floor_cushions": 5472,
+      "plaza_bench": 4286,
+      "diner_booth": 3712,
+      "dining_table": 2882,
+      "holo_kiosk": 2504,
+      "market_stall": 2292,
+      "cargo_crate": 2124,
+      "workbench": 2120,
+      "office_chair": 1654,
+      "lounge_seating": 1512,
+      "workstation_desk": 1060,
+      "bar_counter": 864,
+      "console_panel": 822,
+      "vending_kiosk": 665,
+      "comm_booth": 335,
+      "crew_bunk": 305,
+      "conference_table": 264,
+      "kitchen_counter": 217,
+      "ticket_kiosk": 212,
+      "door_intercom": 210,
+      "transit_vehicle": 154,
+      "transit_bench": 128,
+      "elevator_cab": 60,
+      "medbay_bed": 52
+    }
+  },
+  "ship_station_bindings": {
+    "description": "Dynamic Smart Object slot bindings generated directly from Content/Ships/V7/*_report.json stations[], bunks[], doors[], elevators[].",
+    "slot_templates": {
+      "pilot": {
+        "slot_kind": "sit_pilot_helm",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Sit_PilotHelm",
+        "activity_tags": [
+          "Interact.Sit.Pilot",
+          "Interact.FlyShip"
+        ],
+        "vertical_slice_tier": 1
+      },
+      "copilot": {
+        "slot_kind": "sit_pilot_helm",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Sit_PilotHelm",
+        "activity_tags": [
+          "Interact.Sit.Copilot",
+          "Interact.Navigate"
+        ],
+        "vertical_slice_tier": 1
+      },
+      "engineer": {
+        "slot_kind": "sit_engineering_chair",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Sit_EngineeringStation",
+        "activity_tags": [
+          "Interact.Sit.Console",
+          "Interact.Work.Engineering"
+        ],
+        "vertical_slice_tier": 1
+      },
+      "bunk": {
+        "slot_kind": "lie_bunk_sleep",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep",
+        "activity_tags": [
+          "Interact.Sleep.Bunk"
+        ],
+        "vertical_slice_tier": 2
+      },
+      "door_switch": {
+        "slot_kind": "stand_button_press",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Press_WallButton_R",
+        "activity_tags": [
+          "Interact.PressButton",
+          "Interact.OperateDoor"
+        ],
+        "vertical_slice_tier": 1
+      },
+      "elevator_panel": {
+        "slot_kind": "stand_button_press",
+        "contextual_anim": "/Game/Animation/Contextual/CA_Press_WallButton_R",
+        "activity_tags": [
+          "Interact.PressButton",
+          "Interact.RideElevator"
+        ],
+        "vertical_slice_tier": 1
+      }
+    },
+    "ships": {
+      "bastion_v7": {
+        "stations": 6,
+        "bunks": 0,
+        "doors": 8,
+        "elevators": 1,
+        "total_slots": 15
+      },
+      "foundry_v7": {
+        "stations": 6,
+        "bunks": 0,
+        "doors": 4,
+        "elevators": 1,
+        "total_slots": 11
+      },
+      "halcyon_v7": {
+        "stations": 7,
+        "bunks": 6,
+        "doors": 7,
+        "elevators": 0,
+        "total_slots": 20
+      },
+      "kestrel_v7": {
+        "stations": 3,
+        "bunks": 0,
+        "doors": 3,
+        "elevators": 0,
+        "total_slots": 6
+      },
+      "nightjar_v7": {
+        "stations": 4,
+        "bunks": 0,
+        "doors": 4,
+        "elevators": 0,
+        "total_slots": 8
+      },
+      "shrike_v7": {
+        "stations": 0,
+        "bunks": 0,
+        "doors": 0,
+        "elevators": 0,
+        "total_slots": 0
+      },
+      "sovereign_v7": {
+        "stations": 5,
+        "bunks": 0,
+        "doors": 3,
+        "elevators": 0,
+        "total_slots": 8
+      },
+      "wyvern_v7": {
+        "stations": 3,
+        "bunks": 1,
+        "doors": 3,
+        "elevators": 0,
+        "total_slots": 7
+      }
+    }
+  },
+  "props": [
+    {
+      "part_id": "mk_int_ergo_chair",
+      "family": "office_chair",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit/mk_int_ergo_chair.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.364,
+          -0.305,
+          0.0
+        ],
+        "max": [
+          0.364,
+          0.36,
+          1.237
+        ],
+        "size": [
+          0.728,
+          0.665,
+          1.237
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 1561,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 67,
+        "kharis_outposts": 26,
+        "total_instances": 1654,
+        "total_live_slots": 1654
+      },
+      "slots": [
+        {
+          "slot_name": "seat_center",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Work.Desk",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            0.0,
+            -0.68,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.06,
+            0.51
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.44,
+            0.72
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkf_civic_planter_bench_4m",
+      "family": "plaza_bench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_civic_planter_bench_4m.SM_mkf_civic_planter_bench_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_civic_planter_bench_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.978,
+          -0.675,
+          0.0
+        ],
+        "max": [
+          1.978,
+          1.138,
+          1.176
+        ],
+        "size": [
+          3.956,
+          1.813,
+          1.176
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 2258,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 29,
+        "kharis_outposts": 0,
+        "total_instances": 1190,
+        "total_live_slots": 6861
+      },
+      "slots": [
+        {
+          "slot_name": "bench_seat_0",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -1.413,
+            -1.26,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.413,
+            -0.48,
+            0.485
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.413,
+            -0.72,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_1",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            0.0,
+            -1.26,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.48,
+            0.485
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.72,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_0",
+            "bench_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_2",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            1.413,
+            -1.26,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.413,
+            -0.48,
+            0.485
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.413,
+            -0.72,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_atrium_planter_bench_4m",
+      "family": "plaza_bench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_atrium_planter_bench_4m.SM_mkl_atrium_planter_bench_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_atrium_planter_bench_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.96,
+          -0.93,
+          0.0
+        ],
+        "max": [
+          1.96,
+          0.93,
+          1.062
+        ],
+        "size": [
+          3.92,
+          1.86,
+          1.062
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 16,
+        "meridian_int": 66,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 82,
+        "total_live_slots": 492
+      },
+      "slots": [
+        {
+          "slot_name": "bench_south_0",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -1.41,
+            -1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.41,
+            -0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.41,
+            -0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_south_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_south_1",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            0.0,
+            -1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_south_0",
+            "bench_south_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_south_2",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            1.41,
+            -1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.41,
+            -0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.41,
+            -0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_south_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_north_0",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -1.41,
+            1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.41,
+            0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.41,
+            0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_north_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_north_1",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            0.0,
+            1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_north_0",
+            "bench_north_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_north_2",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            1.41,
+            1.54,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.41,
+            0.68,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.41,
+            0.96,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_north_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkst_terraced_amphitheater_bench_6m",
+      "family": "plaza_bench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_terraced_amphitheater_bench_6m.SM_mkst_terraced_amphitheater_bench_6m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_urban_streetscape/mkst_terraced_amphitheater_bench_6m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.96,
+          -1.076,
+          0.0
+        ],
+        "max": [
+          3.018,
+          1.206,
+          1.577
+        ],
+        "size": [
+          5.978,
+          2.282,
+          1.577
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 631,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 56,
+        "total_live_slots": 2524
+      },
+      "slots": [
+        {
+          "slot_name": "bench_seat_0",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -2.35,
+            -1.48,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -2.35,
+            -0.62,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -2.35,
+            -0.88,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_1",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -1.35,
+            -1.48,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.35,
+            -0.62,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.35,
+            -0.88,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_0",
+            "bench_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_2",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -0.35,
+            -1.48,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.35,
+            -0.62,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.35,
+            -0.88,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_1",
+            "bench_seat_3"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_3",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            0.65,
+            -1.48,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.65,
+            -0.62,
+            0.49
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.65,
+            -0.88,
+            0.73
+          ],
+          "partner_slots": [
+            "bench_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mktr_platform_bench_and_shelter_6m",
+      "family": "transit_bench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_platform_bench_and_shelter_6m.SM_mktr_platform_bench_and_shelter_6m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_transit_systems/mktr_platform_bench_and_shelter_6m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -3.06,
+          -1.17,
+          0.0
+        ],
+        "max": [
+          3.06,
+          1.1,
+          3.228
+        ],
+        "size": [
+          6.12,
+          2.27,
+          3.228
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 421,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 32,
+        "total_live_slots": 1684
+      },
+      "slots": [
+        {
+          "slot_name": "bench_seat_0",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -2.15,
+            -1.05,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -2.15,
+            -0.08,
+            0.5
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -2.15,
+            -0.36,
+            0.74
+          ],
+          "partner_slots": [
+            "bench_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_1",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            -1.2,
+            -1.05,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.2,
+            -0.08,
+            0.5
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.2,
+            -0.36,
+            0.74
+          ],
+          "partner_slots": [
+            "bench_seat_0",
+            "bench_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_2",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            1.2,
+            -1.05,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.2,
+            -0.08,
+            0.5
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.2,
+            -0.36,
+            0.74
+          ],
+          "partner_slots": [
+            "bench_seat_1",
+            "bench_seat_3"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bench_seat_3",
+          "slot_kind": "sit_plaza_bench",
+          "activity_tags": [
+            "Interact.Sit.Bench",
+            "Interact.Rest",
+            "Interact.TalkSeated",
+            "Interact.UseDatapad"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Bench",
+          "entry_stand_local_m": [
+            2.15,
+            -1.05,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            2.15,
+            -0.08,
+            0.5
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            2.15,
+            -0.36,
+            0.74
+          ],
+          "partner_slots": [
+            "bench_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_tin_mug"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkf_padded_booth_table_4m",
+      "family": "diner_booth",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_padded_booth_table_4m.SM_mkf_padded_booth_table_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_padded_booth_table_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.55,
+          -0.82,
+          0.0
+        ],
+        "max": [
+          1.55,
+          0.98,
+          1.379
+        ],
+        "size": [
+          3.1,
+          1.8,
+          1.379
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 32,
+        "meridian_int": 193,
+        "mos_karran_ext": 61,
+        "mos_karran_int": 472,
+        "arden_outposts": 8,
+        "kharis_outposts": 0,
+        "total_instances": 757,
+        "total_live_slots": 3064
+      },
+      "slots": [
+        {
+          "slot_name": "booth_left_inner",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            -0.96,
+            -1.22,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.96,
+            0.16,
+            0.5
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.48,
+            0.16,
+            0.76
+          ],
+          "partner_slots": [
+            "booth_right_inner",
+            "booth_left_outer"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_left_outer",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            -0.96,
+            -1.22,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.96,
+            -0.36,
+            0.5
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.48,
+            -0.36,
+            0.76
+          ],
+          "partner_slots": [
+            "booth_right_outer",
+            "booth_left_inner"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_right_inner",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            0.96,
+            -1.22,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.96,
+            0.16,
+            0.5
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.48,
+            0.16,
+            0.76
+          ],
+          "partner_slots": [
+            "booth_left_inner",
+            "booth_right_outer"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_right_outer",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            0.96,
+            -1.22,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.96,
+            -0.36,
+            0.5
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.48,
+            -0.36,
+            0.76
+          ],
+          "partner_slots": [
+            "booth_left_outer",
+            "booth_right_inner"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "fs_int_booth_alcove_4m",
+      "family": "diner_booth",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_booth_alcove_4m.SM_fs_int_booth_alcove_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_booth_alcove_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.44,
+          -0.833,
+          0.0
+        ],
+        "max": [
+          1.433,
+          0.78,
+          1.691
+        ],
+        "size": [
+          2.873,
+          1.613,
+          1.691
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 47,
+        "mos_karran_int": 45,
+        "arden_outposts": 0,
+        "kharis_outposts": 79,
+        "total_instances": 171,
+        "total_live_slots": 684
+      },
+      "slots": [
+        {
+          "slot_name": "booth_left_inner",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            -0.91,
+            1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.91,
+            0.3,
+            0.52
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.42,
+            0.3,
+            0.78
+          ],
+          "partner_slots": [
+            "booth_right_inner",
+            "booth_left_outer"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_left_outer",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            -0.91,
+            1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.91,
+            -0.15,
+            0.52
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.42,
+            -0.15,
+            0.78
+          ],
+          "partner_slots": [
+            "booth_right_outer",
+            "booth_left_inner"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_right_inner",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            0.91,
+            1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.91,
+            0.3,
+            0.52
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.42,
+            0.3,
+            0.78
+          ],
+          "partner_slots": [
+            "booth_left_inner",
+            "booth_right_outer"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "booth_right_outer",
+          "slot_kind": "sit_diner_booth",
+          "activity_tags": [
+            "Interact.Sit.Booth",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_Booth_SlideIn",
+          "entry_stand_local_m": [
+            0.91,
+            1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.91,
+            -0.15,
+            0.52
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.42,
+            -0.15,
+            0.78
+          ],
+          "partner_slots": [
+            "booth_left_outer",
+            "booth_right_inner"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkhs_designer_accent_armchair_1m",
+      "family": "lounge_seating",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_designer_accent_armchair_1m.SM_mkhs_designer_accent_armchair_1m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_high_society/mkhs_designer_accent_armchair_1m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.56,
+          -0.95,
+          0.0
+        ],
+        "max": [
+          0.56,
+          0.589,
+          0.96
+        ],
+        "size": [
+          1.12,
+          1.539,
+          0.96
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 37,
+        "meridian_int": 404,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 441,
+        "total_live_slots": 441
+      },
+      "slots": [
+        {
+          "slot_name": "armchair_seat",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            0.0,
+            -1.48,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.42,
+            0.44
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.7,
+            0.64
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_lounge_sofa_curved",
+      "family": "lounge_seating",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_lounge_sofa_curved.SM_mkl_lounge_sofa_curved",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_lounge_sofa_curved.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.789,
+          -0.727,
+          0.0
+        ],
+        "max": [
+          1.789,
+          0.662,
+          0.887
+        ],
+        "size": [
+          3.578,
+          1.389,
+          0.887
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 12,
+        "meridian_int": 199,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 211,
+        "total_live_slots": 633
+      },
+      "slots": [
+        {
+          "slot_name": "sofa_seat_0",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            -0.85,
+            -1.28,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.85,
+            -0.4,
+            0.455
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.85,
+            -0.66,
+            0.68
+          ],
+          "partner_slots": [
+            "sofa_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "sofa_seat_1",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            0.0,
+            -1.28,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.3,
+            0.445
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.58,
+            0.67
+          ],
+          "partner_slots": [
+            "sofa_seat_0",
+            "sofa_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "sofa_seat_2",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            0.85,
+            -1.28,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.85,
+            -0.4,
+            0.455
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.85,
+            -0.66,
+            0.68
+          ],
+          "partner_slots": [
+            "sofa_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkhs_curved_velvet_lounge_sofa_4m",
+      "family": "lounge_seating",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_curved_velvet_lounge_sofa_4m.SM_mkhs_curved_velvet_lounge_sofa_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_high_society/mkhs_curved_velvet_lounge_sofa_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.239,
+          -0.781,
+          0.0
+        ],
+        "max": [
+          2.239,
+          0.928,
+          0.94
+        ],
+        "size": [
+          4.478,
+          1.709,
+          0.94
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 86,
+        "meridian_int": 60,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 146,
+        "total_live_slots": 438
+      },
+      "slots": [
+        {
+          "slot_name": "sofa_seat_0",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            -0.8,
+            -1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.8,
+            -0.22,
+            0.42
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.8,
+            -0.5,
+            0.66
+          ],
+          "partner_slots": [
+            "sofa_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "sofa_seat_1",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            0.0,
+            -1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.1,
+            0.41
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.4,
+            0.66
+          ],
+          "partner_slots": [
+            "sofa_seat_0",
+            "sofa_seat_2"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "sofa_seat_2",
+          "slot_kind": "sit_lounge_low",
+          "activity_tags": [
+            "Interact.Sit.Lounge",
+            "Interact.Rest",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_LoungeLow",
+          "entry_stand_local_m": [
+            0.8,
+            -1.18,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.8,
+            -0.22,
+            0.42
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.8,
+            -0.5,
+            0.66
+          ],
+          "partner_slots": [
+            "sofa_seat_1"
+          ],
+          "held_prop_pool": [
+            "prop_cocktail_glass",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkhs_executive_conference_table_5m",
+      "family": "conference_table",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_executive_conference_table_5m.SM_mkhs_executive_conference_table_5m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_high_society/mkhs_executive_conference_table_5m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.479,
+          -1.358,
+          0.0
+        ],
+        "max": [
+          2.479,
+          1.358,
+          1.054
+        ],
+        "size": [
+          4.958,
+          2.716,
+          1.054
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 44,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 44,
+        "total_live_slots": 264
+      },
+      "slots": [
+        {
+          "slot_name": "conf_south_0",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            -1.42,
+            -1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.42,
+            -0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.42,
+            -0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "conf_south_1",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            -0.48,
+            -1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.48,
+            -0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.48,
+            -0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "conf_south_2",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            1.42,
+            -1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.42,
+            -0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.42,
+            -0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "conf_north_0",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            -1.42,
+            1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.42,
+            0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.42,
+            0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "conf_north_1",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            0.48,
+            1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.48,
+            0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.48,
+            0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "conf_north_2",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Meeting",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            1.42,
+            1.85,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.42,
+            0.96,
+            0.48
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.42,
+            0.52,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mku_noodle_bar_counter_4m",
+      "family": "bar_counter",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_noodle_bar_counter_4m.SM_mku_noodle_bar_counter_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_noodle_bar_counter_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.02,
+          -0.968,
+          0.0
+        ],
+        "max": [
+          2.02,
+          1.006,
+          2.697
+        ],
+        "size": [
+          4.04,
+          1.974,
+          2.697
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 116,
+        "meridian_int": 4,
+        "mos_karran_ext": 9,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 129,
+        "total_live_slots": 516
+      },
+      "slots": [
+        {
+          "slot_name": "bartender_station",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Bartender",
+            "Interact.ServeDrink",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bar_TendCounter",
+          "entry_stand_local_m": [
+            0.88,
+            1.28,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.88,
+            0.72,
+            1.08
+          ],
+          "partner_slots": [
+            "bar_stool_0",
+            "bar_stool_1",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_tin_mug",
+            "prop_serving_cloth"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_0",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            -1.35,
+            -1.42,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.35,
+            -0.78,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.35,
+            -0.4,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_1",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            -0.45,
+            -1.42,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.45,
+            -0.78,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.45,
+            -0.4,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_0",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_2",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            0.45,
+            -1.42,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.45,
+            -0.78,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.45,
+            -0.4,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "fs_int_bar_counter_4m",
+      "family": "bar_counter",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_bar_counter_4m.SM_fs_int_bar_counter_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_bar_counter_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.93,
+          -0.44,
+          -0.002
+        ],
+        "max": [
+          1.93,
+          1.167,
+          3.2
+        ],
+        "size": [
+          3.86,
+          1.607,
+          3.202
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 47,
+        "mos_karran_int": 29,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 76,
+        "total_live_slots": 304
+      },
+      "slots": [
+        {
+          "slot_name": "bartender_station",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Bartender",
+            "Interact.ServeDrink",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bar_TendCounter",
+          "entry_stand_local_m": [
+            0.0,
+            -0.84,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.28,
+            1.08
+          ],
+          "partner_slots": [
+            "bar_stool_0",
+            "bar_stool_1",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_tin_mug",
+            "prop_serving_cloth"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_0",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            -1.05,
+            1.56,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.05,
+            0.96,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.05,
+            0.58,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_1",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            0.0,
+            1.56,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.96,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.58,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_0",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_2",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            1.05,
+            1.56,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.05,
+            0.96,
+            0.76
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.05,
+            0.58,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkhs_upscale_cocktail_bar_4m",
+      "family": "bar_counter",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHighSociety/SM_mkhs_upscale_cocktail_bar_4m.SM_mkhs_upscale_cocktail_bar_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_high_society/mkhs_upscale_cocktail_bar_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.0,
+          -1.403,
+          0.0
+        ],
+        "max": [
+          2.0,
+          1.09,
+          2.585
+        ],
+        "size": [
+          4.0,
+          2.493,
+          2.585
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 11,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 11,
+        "total_live_slots": 44
+      },
+      "slots": [
+        {
+          "slot_name": "bartender_station",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Bartender",
+            "Interact.ServeDrink",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bar_TendCounter",
+          "entry_stand_local_m": [
+            0.0,
+            0.35,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.14,
+            1.08
+          ],
+          "partner_slots": [
+            "bar_stool_0",
+            "bar_stool_1",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_tin_mug",
+            "prop_serving_cloth"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_0",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            -1.18,
+            -1.8,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -1.18,
+            -1.12,
+            0.77
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.18,
+            -0.76,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_1",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            0.0,
+            -1.8,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -1.12,
+            0.77
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.76,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_0",
+            "bar_stool_2"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "bar_stool_2",
+          "slot_kind": "sit_bar_stool_high",
+          "activity_tags": [
+            "Interact.Sit.BarStool",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_BarStool_High",
+          "entry_stand_local_m": [
+            1.18,
+            -1.8,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            1.18,
+            -1.12,
+            0.77
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.18,
+            -0.76,
+            1.08
+          ],
+          "partner_slots": [
+            "bartender_station",
+            "bar_stool_1"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_tin_mug",
+            "prop_cocktail_glass"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkf_street_kiosk_counter_4m",
+      "family": "market_stall",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_street_kiosk_counter_4m.SM_mkf_street_kiosk_counter_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_street_kiosk_counter_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.07,
+          -1.104,
+          0.0
+        ],
+        "max": [
+          2.07,
+          0.573,
+          2.89
+        ],
+        "size": [
+          4.14,
+          1.677,
+          2.89
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 369,
+        "meridian_int": 7,
+        "mos_karran_ext": 16,
+        "mos_karran_int": 0,
+        "arden_outposts": 15,
+        "kharis_outposts": 0,
+        "total_instances": 259,
+        "total_live_slots": 1221
+      },
+      "slots": [
+        {
+          "slot_name": "vendor_post",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Vendor",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
+          "entry_stand_local_m": [
+            0.0,
+            -1.684,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -1.104,
+            0.96
+          ],
+          "partner_slots": [
+            "customer_left",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_left",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            -0.994,
+            1.15,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.994,
+            0.57,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_right",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.994,
+            1.15,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.994,
+            0.57,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_left"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "fs_market_stall_4m",
+      "family": "market_stall",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_market_stall_4m.SM_fs_market_stall_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_modular/fs_market_stall_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.68,
+          -0.862,
+          0.0
+        ],
+        "max": [
+          1.691,
+          1.215,
+          2.86
+        ],
+        "size": [
+          3.371,
+          2.077,
+          2.86
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 306,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 27,
+        "total_instances": 310,
+        "total_live_slots": 999
+      },
+      "slots": [
+        {
+          "slot_name": "vendor_post",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Vendor",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
+          "entry_stand_local_m": [
+            0.0,
+            1.08,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.56,
+            0.96
+          ],
+          "partner_slots": [
+            "customer_left",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_left",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            -0.8,
+            -0.72,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.8,
+            -0.2,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_right",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.8,
+            -0.72,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.8,
+            -0.2,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_left"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mku_blackmarket_stall_canopy_4m",
+      "family": "market_stall",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_blackmarket_stall_canopy_4m.SM_mku_blackmarket_stall_canopy_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_blackmarket_stall_canopy_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.0,
+          -1.096,
+          0.0
+        ],
+        "max": [
+          2.0,
+          1.096,
+          2.968
+        ],
+        "size": [
+          4.0,
+          2.192,
+          2.968
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 126,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 4,
+        "total_instances": 78,
+        "total_live_slots": 390
+      },
+      "slots": [
+        {
+          "slot_name": "vendor_post",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Vendor",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
+          "entry_stand_local_m": [
+            0.0,
+            0.26,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.3,
+            0.96
+          ],
+          "partner_slots": [
+            "customer_left",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_left",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            -0.85,
+            -0.98,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.85,
+            -0.5,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_right",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.85,
+            -0.98,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.85,
+            -0.5,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_left"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "sh2_bazaar_salvage_stall_4m",
+      "family": "market_stall",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/shanty_v2/SM_sh2_bazaar_salvage_stall_4m.SM_sh2_bazaar_salvage_stall_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_v2/sh2_bazaar_salvage_stall_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -2.165,
+          -1.15,
+          0.0
+        ],
+        "max": [
+          2.165,
+          1.572,
+          3.12
+        ],
+        "size": [
+          4.33,
+          2.722,
+          3.12
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 163,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 11,
+        "total_instances": 49,
+        "total_live_slots": 522
+      },
+      "slots": [
+        {
+          "slot_name": "vendor_post",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Vendor",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
+          "entry_stand_local_m": [
+            0.0,
+            1.12,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.62,
+            0.96
+          ],
+          "partner_slots": [
+            "customer_left",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_left",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            -0.8,
+            -0.36,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.8,
+            0.14,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_right",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.8,
+            -0.36,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.8,
+            0.14,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_left"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_personal_workstation_desk",
+      "family": "workstation_desk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_personal_workstation_desk.SM_mkl_personal_workstation_desk",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_personal_workstation_desk.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.94,
+          -0.952,
+          0.0
+        ],
+        "max": [
+          0.94,
+          0.398,
+          1.341
+        ],
+        "size": [
+          1.88,
+          1.35,
+          1.341
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 35,
+        "meridian_int": 611,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 4,
+        "kharis_outposts": 0,
+        "total_instances": 650,
+        "total_live_slots": 650
+      },
+      "slots": [
+        {
+          "slot_name": "desk_operator",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Work.Console",
+            "Interact.Work.Desk"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            0.0,
+            -1.32,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.56,
+            0.5
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.1,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "fs_int_workbench_tech_4m",
+      "family": "workbench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_int_workbench_tech_4m.SM_fs_int_workbench_tech_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_modular/fs_int_workbench_tech_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.48,
+          -0.48,
+          0.0
+        ],
+        "max": [
+          1.48,
+          0.56,
+          2.28
+        ],
+        "size": [
+          2.96,
+          1.04,
+          2.28
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 47,
+        "mos_karran_int": 526,
+        "arden_outposts": 0,
+        "kharis_outposts": 84,
+        "total_instances": 657,
+        "total_live_slots": 1314
+      },
+      "slots": [
+        {
+          "slot_name": "work_station_0",
+          "slot_kind": "stand_workbench_repair",
+          "activity_tags": [
+            "Interact.Work.Workbench",
+            "Interact.Repair"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Workbench_Repair",
+          "entry_stand_local_m": [
+            -0.666,
+            0.88,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.666,
+            0.36,
+            0.94
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_wrench_tool",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "work_station_1",
+          "slot_kind": "stand_workbench_repair",
+          "activity_tags": [
+            "Interact.Work.Workbench",
+            "Interact.Repair"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Workbench_Repair",
+          "entry_stand_local_m": [
+            0.666,
+            0.88,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.666,
+            0.36,
+            0.94
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_wrench_tool",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkf_tool_workbench_4m",
+      "family": "workbench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_tool_workbench_4m.SM_mkf_tool_workbench_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_tool_workbench_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.59,
+          -0.58,
+          0.0
+        ],
+        "max": [
+          1.59,
+          0.519,
+          2.09
+        ],
+        "size": [
+          3.18,
+          1.099,
+          2.09
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 31,
+        "meridian_int": 223,
+        "mos_karran_ext": 42,
+        "mos_karran_int": 23,
+        "arden_outposts": 29,
+        "kharis_outposts": 0,
+        "total_instances": 348,
+        "total_live_slots": 696
+      },
+      "slots": [
+        {
+          "slot_name": "work_station_0",
+          "slot_kind": "stand_workbench_repair",
+          "activity_tags": [
+            "Interact.Work.Workbench",
+            "Interact.Repair"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Workbench_Repair",
+          "entry_stand_local_m": [
+            -0.716,
+            -0.96,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.716,
+            -0.44,
+            0.94
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_wrench_tool",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "work_station_1",
+          "slot_kind": "stand_workbench_repair",
+          "activity_tags": [
+            "Interact.Work.Workbench",
+            "Interact.Repair"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Workbench_Repair",
+          "entry_stand_local_m": [
+            0.716,
+            -0.96,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.716,
+            -0.44,
+            0.94
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_wrench_tool",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mk_int_tactical_console",
+      "family": "console_panel",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKit/SM_mk_int_tactical_console.SM_mk_int_tactical_console",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit/mk_int_tactical_console.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.11,
+          -0.48,
+          0.0
+        ],
+        "max": [
+          1.11,
+          0.525,
+          1.476
+        ],
+        "size": [
+          2.22,
+          1.005,
+          1.476
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 121,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 121,
+        "total_live_slots": 242
+      },
+      "slots": [
+        {
+          "slot_name": "work_station_0",
+          "slot_kind": "stand_console_operate",
+          "activity_tags": [
+            "Interact.Work.Console",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ConsoleOperate",
+          "entry_stand_local_m": [
+            -0.5,
+            -1.139,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.5,
+            -0.559,
+            0.96
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "work_station_1",
+          "slot_kind": "stand_console_operate",
+          "activity_tags": [
+            "Interact.Work.Console",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ConsoleOperate",
+          "entry_stand_local_m": [
+            0.5,
+            -1.139,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.5,
+            -0.559,
+            0.96
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkh_armor_workbench_station",
+      "family": "workbench",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_armor_workbench_station.SM_mkh_armor_workbench_station",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_hangar_armory/mkh_armor_workbench_station.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.3,
+          -0.496,
+          0.0
+        ],
+        "max": [
+          1.3,
+          0.48,
+          2.1
+        ],
+        "size": [
+          2.6,
+          0.976,
+          2.1
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 23,
+        "meridian_int": 88,
+        "mos_karran_ext": 8,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 110,
+        "total_live_slots": 119
+      },
+      "slots": [
+        {
+          "slot_name": "work_station_0",
+          "slot_kind": "stand_workbench_repair",
+          "activity_tags": [
+            "Interact.Work.Workbench",
+            "Interact.Repair"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Workbench_Repair",
+          "entry_stand_local_m": [
+            0.0,
+            -0.92,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.4,
+            0.94
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_wrench_tool",
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkst_neighborhood_holo_map_kiosk_3m",
+      "family": "holo_kiosk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_neighborhood_holo_map_kiosk_3m.SM_mkst_neighborhood_holo_map_kiosk_3m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_urban_streetscape/mkst_neighborhood_holo_map_kiosk_3m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.02,
+          -0.468,
+          0.0
+        ],
+        "max": [
+          1.02,
+          0.468,
+          2.885
+        ],
+        "size": [
+          2.04,
+          0.936,
+          2.885
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 888,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 888,
+        "total_live_slots": 1776
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            -1.142,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.408,
+            1.42
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "kiosk_back",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            1.142,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.408,
+            1.42
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_holo_directory_kiosk",
+      "family": "holo_kiosk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_holo_directory_kiosk.SM_mkl_holo_directory_kiosk",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_holo_directory_kiosk.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.747,
+          -0.567,
+          0.0
+        ],
+        "max": [
+          0.747,
+          0.42,
+          2.514
+        ],
+        "size": [
+          1.494,
+          0.987,
+          2.514
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 102,
+        "meridian_int": 199,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 59,
+        "kharis_outposts": 4,
+        "total_instances": 364,
+        "total_live_slots": 728
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            -1.241,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.507,
+            1.38
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "kiosk_back",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            1.094,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.36,
+            1.38
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkst_public_comm_booth_pod_3m",
+      "family": "comm_booth",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUrbanStreetscape/SM_mkst_public_comm_booth_pod_3m.SM_mkst_public_comm_booth_pod_3m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_urban_streetscape/mkst_public_comm_booth_pod_3m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.12,
+          -1.12,
+          0.0
+        ],
+        "max": [
+          1.12,
+          1.12,
+          3.06
+        ],
+        "size": [
+          2.24,
+          2.24,
+          3.06
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 335,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 335,
+        "total_live_slots": 335
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            -1.7,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -1.06,
+            1.36
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_vending_dispenser_unit",
+      "family": "vending_kiosk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_vending_dispenser_unit.SM_mkl_vending_dispenser_unit",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_vending_dispenser_unit.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.71,
+          -0.494,
+          0.0
+        ],
+        "max": [
+          0.71,
+          0.489,
+          2.34
+        ],
+        "size": [
+          1.42,
+          0.983,
+          2.34
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 156,
+        "meridian_int": 219,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 13,
+        "kharis_outposts": 0,
+        "total_instances": 388,
+        "total_live_slots": 388
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            1.139,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.42,
+            1.24
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mku_grimy_vending_kiosk_2m",
+      "family": "vending_kiosk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_grimy_vending_kiosk_2m.SM_mku_grimy_vending_kiosk_2m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_grimy_vending_kiosk_2m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.781,
+          -0.542,
+          0.0
+        ],
+        "max": [
+          0.815,
+          0.49,
+          2.355
+        ],
+        "size": [
+          1.596,
+          1.032,
+          2.355
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 165,
+        "meridian_int": 27,
+        "mos_karran_ext": 85,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 277,
+        "total_live_slots": 277
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            1.164,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.43,
+            1.22
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mktr_ticket_holo_kiosk_2m",
+      "family": "ticket_kiosk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_ticket_holo_kiosk_2m.SM_mktr_ticket_holo_kiosk_2m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_transit_systems/mktr_ticket_holo_kiosk_2m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.79,
+          -0.51,
+          0.0
+        ],
+        "max": [
+          0.79,
+          0.54,
+          2.307
+        ],
+        "size": [
+          1.58,
+          1.05,
+          2.307
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 237,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 106,
+        "total_live_slots": 474
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            -1.184,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.45,
+            1.32
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "kiosk_back",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            1.214,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.48,
+            1.32
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkvm_armored_service_door_intercom_3m",
+      "family": "door_intercom",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_armored_service_door_intercom_3m.SM_mkvm_armored_service_door_intercom_3m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_vertical_and_maritime/mkvm_armored_service_door_intercom_3m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.33,
+          -0.404,
+          0.0
+        ],
+        "max": [
+          1.33,
+          0.4,
+          2.948
+        ],
+        "size": [
+          2.66,
+          0.804,
+          2.948
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 105,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 105,
+        "total_live_slots": 210
+      },
+      "slots": [
+        {
+          "slot_name": "door_intercom_south",
+          "slot_kind": "stand_button_press",
+          "activity_tags": [
+            "Interact.PressButton",
+            "Interact.OperateDoor"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Press_WallButton_R",
+          "entry_stand_local_m": [
+            0.7,
+            -0.984,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.98,
+            -0.404,
+            1.24
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "door_intercom_north",
+          "slot_kind": "stand_button_press",
+          "activity_tags": [
+            "Interact.PressButton",
+            "Interact.OperateDoor"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Press_WallButton_R",
+          "entry_stand_local_m": [
+            -0.7,
+            0.98,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.98,
+            0.4,
+            1.24
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mku_metal_milk_crate_stack_1m",
+      "family": "cargo_crate",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitUnderworldGrunge/SM_mku_metal_milk_crate_stack_1m.SM_mku_metal_milk_crate_stack_1m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_underworld_grunge/mku_metal_milk_crate_stack_1m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.641,
+          -0.563,
+          0.0
+        ],
+        "max": [
+          0.511,
+          0.337,
+          1.076
+        ],
+        "size": [
+          1.152,
+          0.9,
+          1.076
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 459,
+        "meridian_int": 617,
+        "mos_karran_ext": 149,
+        "mos_karran_int": 0,
+        "arden_outposts": 43,
+        "kharis_outposts": 7,
+        "total_instances": 1179,
+        "total_live_slots": 1275
+      },
+      "slots": [
+        {
+          "slot_name": "crate_handle_front",
+          "slot_kind": "stand_crate_pickup_drop",
+          "activity_tags": [
+            "Interact.Carry.Pickup",
+            "Interact.Carry.Drop",
+            "Interact.Work.Cargo"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Crate_Pickup",
+          "entry_stand_local_m": [
+            0.0,
+            -1.14,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.42,
+            0.498
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_cargo_crate_small"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "fs_crate_cluster_a",
+      "family": "cargo_crate",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/FrontierShanty/SM_fs_crate_cluster_a.SM_fs_crate_cluster_a",
+      "source_glb": "SourceAssets/generated/loc_kit/shanty_modular/fs_crate_cluster_a.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.866,
+          -0.58,
+          0.0
+        ],
+        "max": [
+          0.856,
+          0.58,
+          1.45
+        ],
+        "size": [
+          1.722,
+          1.16,
+          1.45
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 494,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 24,
+        "total_instances": 413,
+        "total_live_slots": 518
+      },
+      "slots": [
+        {
+          "slot_name": "crate_handle_front",
+          "slot_kind": "stand_crate_pickup_drop",
+          "activity_tags": [
+            "Interact.Carry.Pickup",
+            "Interact.Carry.Drop",
+            "Interact.Work.Cargo"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Crate_Pickup",
+          "entry_stand_local_m": [
+            0.0,
+            -1.254,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.44,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_cargo_crate_small"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkvm_alley_crate_barrel_alcove_3m",
+      "family": "cargo_crate",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitVerticalityAlley/SM_mkvm_alley_crate_barrel_alcove_3m.SM_mkvm_alley_crate_barrel_alcove_3m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_vertical_and_maritime/mkvm_alley_crate_barrel_alcove_3m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.26,
+          -0.928,
+          0.0
+        ],
+        "max": [
+          1.36,
+          0.71,
+          1.419
+        ],
+        "size": [
+          2.62,
+          1.638,
+          1.419
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 333,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 333,
+        "total_live_slots": 333
+      },
+      "slots": [
+        {
+          "slot_name": "crate_handle_front",
+          "slot_kind": "stand_crate_pickup_drop",
+          "activity_tags": [
+            "Interact.Carry.Pickup",
+            "Interact.Carry.Drop",
+            "Interact.Work.Cargo"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Crate_Pickup",
+          "entry_stand_local_m": [
+            0.0,
+            -1.587,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.788,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_cargo_crate_small"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkh_ammo_magazine_crate_bank",
+      "family": "cargo_crate",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitHangarArmory/SM_mkh_ammo_magazine_crate_bank.SM_mkh_ammo_magazine_crate_bank",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_hangar_armory/mkh_ammo_magazine_crate_bank.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.039,
+          -0.634,
+          0.0
+        ],
+        "max": [
+          1.039,
+          0.619,
+          1.332
+        ],
+        "size": [
+          2.078,
+          1.253,
+          1.332
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 44,
+        "meridian_int": 138,
+        "mos_karran_ext": 15,
+        "mos_karran_int": 0,
+        "arden_outposts": 17,
+        "kharis_outposts": 2,
+        "total_instances": 199,
+        "total_live_slots": 216
+      },
+      "slots": [
+        {
+          "slot_name": "crate_handle_front",
+          "slot_kind": "stand_crate_pickup_drop",
+          "activity_tags": [
+            "Interact.Carry.Pickup",
+            "Interact.Carry.Drop",
+            "Interact.Work.Cargo"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Crate_Pickup",
+          "entry_stand_local_m": [
+            0.0,
+            -1.293,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.494,
+            0.599
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_cargo_crate_small"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mktr_panoramic_turbolift_car_4m",
+      "family": "elevator_cab",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_panoramic_turbolift_car_4m.SM_mktr_panoramic_turbolift_car_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_transit_systems/mktr_panoramic_turbolift_car_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.58,
+          -1.402,
+          0.0
+        ],
+        "max": [
+          1.58,
+          1.65,
+          3.874
+        ],
+        "size": [
+          3.16,
+          3.052,
+          3.874
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 30,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 30,
+        "total_live_slots": 60
+      },
+      "slots": [
+        {
+          "slot_name": "lift_control_panel",
+          "slot_kind": "stand_button_press",
+          "activity_tags": [
+            "Interact.PressButton",
+            "Interact.RideElevator"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Press_WallButton_R",
+          "entry_stand_local_m": [
+            0.94,
+            -0.84,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.36,
+            -0.84,
+            1.26
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "lift_rider_center",
+          "slot_kind": "stand_elevator_ride",
+          "activity_tags": [
+            "Interact.RideElevator"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
+          "entry_stand_local_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": null,
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mktr_street_tram_articulated_car_12m",
+      "family": "transit_vehicle",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_street_tram_articulated_car_12m.SM_mktr_street_tram_articulated_car_12m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_transit_systems/mktr_street_tram_articulated_car_12m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -6.263,
+          -1.436,
+          0.04
+        ],
+        "max": [
+          6.263,
+          1.436,
+          4.003
+        ],
+        "size": [
+          12.526,
+          2.872,
+          3.963
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 11,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 11,
+        "total_live_slots": 66
+      },
+      "slots": [
+        {
+          "slot_name": "transit_seat_south_0",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -3.633,
+            -0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            -3.633,
+            -1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -3.633,
+            -0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_north_0"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_0",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -3.633,
+            0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            -3.633,
+            1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -3.633,
+            0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_south_0"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_south_1",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            0.0,
+            -0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_north_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_1",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            0.0,
+            0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_south_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_south_2",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            3.633,
+            -0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            3.633,
+            -1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            3.633,
+            -0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_north_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_2",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            3.633,
+            0.35,
+            0.26
+          ],
+          "seat_hip_local_m": [
+            3.633,
+            1.016,
+            0.72
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            3.633,
+            0.786,
+            0.94
+          ],
+          "partner_slots": [
+            "transit_seat_south_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mktr_maglev_passenger_coach_14m",
+      "family": "transit_vehicle",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitTransitSystems/SM_mktr_maglev_passenger_coach_14m.SM_mktr_maglev_passenger_coach_14m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_transit_systems/mktr_maglev_passenger_coach_14m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -7.065,
+          -1.636,
+          0.14
+        ],
+        "max": [
+          7.065,
+          1.636,
+          3.72
+        ],
+        "size": [
+          14.13,
+          3.272,
+          3.58
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 11,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 11,
+        "total_live_slots": 88
+      },
+      "slots": [
+        {
+          "slot_name": "transit_seat_south_0",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -4.098,
+            -0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            -4.098,
+            -1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -4.098,
+            -0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_north_0"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_0",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -4.098,
+            0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            -4.098,
+            1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -4.098,
+            0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_south_0"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_south_1",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -1.366,
+            -0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            -1.366,
+            -1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.366,
+            -0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_north_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_1",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            -1.366,
+            0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            -1.366,
+            1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -1.366,
+            0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_south_1"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_south_2",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            1.366,
+            -0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            1.366,
+            -1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.366,
+            -0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_north_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_2",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            1.366,
+            0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            1.366,
+            1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            1.366,
+            0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_south_2"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_south_3",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            4.098,
+            -0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            4.098,
+            -1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            4.098,
+            -0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_north_3"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "transit_seat_north_3",
+          "slot_kind": "sit_transit_bench",
+          "activity_tags": [
+            "Interact.Sit.Transit",
+            "Interact.Commute",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "entry_stand_local_m": [
+            4.098,
+            0.35,
+            0.36
+          ],
+          "seat_hip_local_m": [
+            4.098,
+            1.216,
+            0.82
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            4.098,
+            0.986,
+            1.04
+          ],
+          "partner_slots": [
+            "transit_seat_south_3"
+          ],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "mkf_crew_bunk_pod_4m",
+      "family": "crew_bunk",
+      "vertical_slice_tier": 2,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitFrontier/SM_mkf_crew_bunk_pod_4m.SM_mkf_crew_bunk_pod_4m",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_frontier/mkf_crew_bunk_pod_4m.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.274,
+          -0.752,
+          0.0
+        ],
+        "max": [
+          1.274,
+          0.63,
+          2.2
+        ],
+        "size": [
+          2.548,
+          1.382,
+          2.2
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 77,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 35,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 112,
+        "total_live_slots": 112
+      },
+      "slots": [
+        {
+          "slot_name": "bunk_lower_sleep",
+          "slot_kind": "lie_bunk_sleep",
+          "activity_tags": [
+            "Interact.Sleep.Bunk",
+            "Interact.Rest"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep",
+          "entry_stand_local_m": [
+            0.0,
+            -1.202,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.0,
+            0.56
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.572,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 2
+        }
+      ]
+    },
+    {
+      "part_id": "mkl_medbay_scanner_bed",
+      "family": "medbay_bed",
+      "vertical_slice_tier": 2,
+      "ue_static_mesh": "/Game/Art/Modular/MicroKitLivingCivic/SM_mkl_medbay_scanner_bed.SM_mkl_medbay_scanner_bed",
+      "source_glb": "SourceAssets/generated/loc_kit/micro_kit_living_civic/mkl_medbay_scanner_bed.glb",
+      "bounds_source": "binary_glb_vertices",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.327,
+          -0.792,
+          0.0
+        ],
+        "max": [
+          1.239,
+          0.846,
+          2.094
+        ],
+        "size": [
+          2.566,
+          1.638,
+          2.094
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 42,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 10,
+        "kharis_outposts": 0,
+        "total_instances": 52,
+        "total_live_slots": 52
+      },
+      "slots": [
+        {
+          "slot_name": "bunk_lower_sleep",
+          "slot_kind": "lie_bunk_sleep",
+          "activity_tags": [
+            "Interact.Sleep.Bunk",
+            "Interact.Rest"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep",
+          "entry_stand_local_m": [
+            0.0,
+            -1.242,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.0,
+            0.56
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.612,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 2
+        }
+      ]
+    },
+    {
+      "part_id": "arch_kharis_low_table_cushions",
+      "family": "floor_cushions",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.875,
+          -0.675,
+          0.0
+        ],
+        "max": [
+          0.875,
+          0.675,
+          0.65
+        ],
+        "size": [
+          1.75,
+          1.35,
+          0.65
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 0,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 1368,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 1368,
+        "total_live_slots": 5472
+      },
+      "slots": [
+        {
+          "slot_name": "cushion_west",
+          "slot_kind": "sit_floor_cushion",
+          "activity_tags": [
+            "Interact.Sit.FloorCushion",
+            "Interact.Drink",
+            "Interact.Eat",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_FloorCushion",
+          "entry_stand_local_m": [
+            -1.38,
+            0.0,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.76,
+            0.0,
+            0.21
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.19,
+            0.0,
+            0.46
+          ],
+          "partner_slots": [
+            "cushion_east",
+            "cushion_south",
+            "cushion_north"
+          ],
+          "held_prop_pool": [
+            "prop_spice_tea_cup",
+            "prop_noodle_bowl"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "cushion_east",
+          "slot_kind": "sit_floor_cushion",
+          "activity_tags": [
+            "Interact.Sit.FloorCushion",
+            "Interact.Drink",
+            "Interact.Eat",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_FloorCushion",
+          "entry_stand_local_m": [
+            1.38,
+            0.0,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.76,
+            0.0,
+            0.21
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.19,
+            0.0,
+            0.46
+          ],
+          "partner_slots": [
+            "cushion_west",
+            "cushion_south",
+            "cushion_north"
+          ],
+          "held_prop_pool": [
+            "prop_spice_tea_cup",
+            "prop_noodle_bowl"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "cushion_south",
+          "slot_kind": "sit_floor_cushion",
+          "activity_tags": [
+            "Interact.Sit.FloorCushion",
+            "Interact.Drink",
+            "Interact.Eat",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_FloorCushion",
+          "entry_stand_local_m": [
+            0.0,
+            -1.24,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.62,
+            0.21
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.14,
+            0.46
+          ],
+          "partner_slots": [
+            "cushion_west",
+            "cushion_east",
+            "cushion_north"
+          ],
+          "held_prop_pool": [
+            "prop_spice_tea_cup",
+            "prop_noodle_bowl"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "cushion_north",
+          "slot_kind": "sit_floor_cushion",
+          "activity_tags": [
+            "Interact.Sit.FloorCushion",
+            "Interact.Drink",
+            "Interact.Eat",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_FloorCushion",
+          "entry_stand_local_m": [
+            0.0,
+            1.24,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.62,
+            0.21
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.14,
+            0.46
+          ],
+          "partner_slots": [
+            "cushion_west",
+            "cushion_east",
+            "cushion_south"
+          ],
+          "held_prop_pool": [
+            "prop_spice_tea_cup",
+            "prop_noodle_bowl"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_cafe_bistro_table",
+      "family": "dining_table",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.55,
+          -0.55,
+          0.0
+        ],
+        "max": [
+          0.55,
+          0.55,
+          0.76
+        ],
+        "size": [
+          1.1,
+          1.1,
+          0.76
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 1129,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 1129,
+        "total_live_slots": 2258
+      },
+      "slots": [
+        {
+          "slot_name": "chair_west",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            -1.08,
+            0.0,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.46,
+            0.0,
+            0.46
+          ],
+          "facing_local": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.14,
+            0.0,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_east"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "chair_east",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            1.08,
+            0.0,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.46,
+            0.0,
+            0.46
+          ],
+          "facing_local": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.14,
+            0.0,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_west"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_dining_table_set",
+      "family": "dining_table",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.925,
+          -0.55,
+          0.0
+        ],
+        "max": [
+          0.925,
+          0.55,
+          0.76
+        ],
+        "size": [
+          1.85,
+          1.1,
+          0.76
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 156,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 156,
+        "total_live_slots": 624
+      },
+      "slots": [
+        {
+          "slot_name": "chair_sw",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            -0.46,
+            -1.08,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.46,
+            -0.44,
+            0.46
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.46,
+            -0.14,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_nw",
+            "chair_se"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "chair_se",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            0.46,
+            -1.08,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.46,
+            -0.44,
+            0.46
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.46,
+            -0.14,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_ne",
+            "chair_sw"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "chair_nw",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            -0.46,
+            1.08,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            -0.46,
+            0.44,
+            0.46
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.46,
+            0.14,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_sw",
+            "chair_ne"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "chair_ne",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Eat",
+            "Interact.Drink",
+            "Interact.TalkSeated"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_DiningChair",
+          "entry_stand_local_m": [
+            0.46,
+            1.08,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.46,
+            0.44,
+            0.46
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.46,
+            0.14,
+            0.76
+          ],
+          "partner_slots": [
+            "chair_se",
+            "chair_nw"
+          ],
+          "held_prop_pool": [
+            "prop_noodle_bowl",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_wall_terminal_screen",
+      "family": "console_panel",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.575,
+          -0.14,
+          0.0
+        ],
+        "max": [
+          0.575,
+          0.14,
+          1.65
+        ],
+        "size": [
+          1.15,
+          0.28,
+          1.65
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 580,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 580,
+        "total_live_slots": 580
+      },
+      "slots": [
+        {
+          "slot_name": "kiosk_front",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.UseKiosk",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.0,
+            -0.72,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.08,
+            1.287
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_cluttered_desk_gritty",
+      "family": "workstation_desk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.675,
+          -0.36,
+          0.0
+        ],
+        "max": [
+          0.675,
+          0.36,
+          0.85
+        ],
+        "size": [
+          1.35,
+          0.72,
+          0.85
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 218,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 218,
+        "total_live_slots": 218
+      },
+      "slots": [
+        {
+          "slot_name": "desk_seat",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Work.Desk",
+            "Interact.Work.Console"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            0.0,
+            -1.04,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.58,
+            0.47
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.14,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_exec_desk_walnut",
+      "family": "workstation_desk",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.025,
+          -0.475,
+          0.0
+        ],
+        "max": [
+          1.025,
+          0.475,
+          0.78
+        ],
+        "size": [
+          2.05,
+          0.95,
+          0.78
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 192,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 192,
+        "total_live_slots": 192
+      },
+      "slots": [
+        {
+          "slot_name": "desk_seat",
+          "slot_kind": "sit_office_chair",
+          "activity_tags": [
+            "Interact.Sit.Chair",
+            "Interact.Work.Desk",
+            "Interact.Work.Console"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_OfficeChair",
+          "entry_stand_local_m": [
+            0.0,
+            -1.155,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            -0.695,
+            0.47
+          ],
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.255,
+            0.78
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad",
+            "prop_coffee_cup"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_checkout_pos_counter",
+      "family": "market_stall",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.2,
+          -0.44,
+          0.0
+        ],
+        "max": [
+          1.2,
+          0.44,
+          1.05
+        ],
+        "size": [
+          2.4,
+          0.88,
+          1.05
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 68,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 68,
+        "total_live_slots": 204
+      },
+      "slots": [
+        {
+          "slot_name": "vendor_post",
+          "slot_kind": "stand_vendor_counter",
+          "activity_tags": [
+            "Interact.Work.Vendor",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
+          "entry_stand_local_m": [
+            0.0,
+            0.84,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            0.34,
+            0.96
+          ],
+          "partner_slots": [
+            "customer_left",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": false,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_left",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            -0.58,
+            -0.86,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            -0.58,
+            -0.36,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_right"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        },
+        {
+          "slot_name": "customer_right",
+          "slot_kind": "stand_kiosk_browse",
+          "activity_tags": [
+            "Interact.Browse",
+            "Interact.Trade",
+            "Interact.TalkStanding"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
+          "entry_stand_local_m": [
+            0.58,
+            -0.86,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.58,
+            -0.36,
+            0.96
+          ],
+          "partner_slots": [
+            "vendor_post",
+            "customer_left"
+          ],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive",
+            "Angry"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_kitchen_counter_compact",
+      "family": "kitchen_counter",
+      "vertical_slice_tier": 1,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.05,
+          -0.34,
+          0.0
+        ],
+        "max": [
+          1.05,
+          0.34,
+          2.1
+        ],
+        "size": [
+          2.1,
+          0.68,
+          2.1
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 217,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 217,
+        "total_live_slots": 217
+      },
+      "slots": [
+        {
+          "slot_name": "work_station_0",
+          "slot_kind": "stand_console_operate",
+          "activity_tags": [
+            "Interact.Work.Console",
+            "Interact.OperatePanel"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KitchenPrep",
+          "entry_stand_local_m": [
+            0.0,
+            -0.92,
+            0.0
+          ],
+          "seat_hip_local_m": null,
+          "facing_local": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.374,
+            0.92
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [
+            "prop_datapad"
+          ],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful",
+            "Defensive"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 1
+        }
+      ]
+    },
+    {
+      "part_id": "arch_bunk_metal_tenement",
+      "family": "crew_bunk",
+      "vertical_slice_tier": 2,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -1.025,
+          -0.49,
+          0.0
+        ],
+        "max": [
+          1.025,
+          0.49,
+          2.15
+        ],
+        "size": [
+          2.05,
+          0.98,
+          2.15
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 122,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 122,
+        "total_live_slots": 122
+      },
+      "slots": [
+        {
+          "slot_name": "bunk_lower_sleep",
+          "slot_kind": "lie_bunk_sleep",
+          "activity_tags": [
+            "Interact.Sleep.Bunk",
+            "Interact.Rest"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep",
+          "entry_stand_local_m": [
+            0.0,
+            -0.94,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.0,
+            0.56
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.31,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 2
+        }
+      ]
+    },
+    {
+      "part_id": "arch_bed_double",
+      "family": "crew_bunk",
+      "vertical_slice_tier": 2,
+      "ue_static_mesh": "",
+      "source_glb": null,
+      "bounds_source": "interior_floorplan_grammar.PROP_CATALOG",
+      "mesh_bounds_local_m": {
+        "min": [
+          -0.975,
+          -1.075,
+          0.0
+        ],
+        "max": [
+          0.975,
+          1.075,
+          1.05
+        ],
+        "size": [
+          1.95,
+          2.15,
+          1.05
+        ]
+      },
+      "world_instances": {
+        "meridian_ext": 0,
+        "meridian_int": 71,
+        "mos_karran_ext": 0,
+        "mos_karran_int": 0,
+        "arden_outposts": 0,
+        "kharis_outposts": 0,
+        "total_instances": 71,
+        "total_live_slots": 71
+      },
+      "slots": [
+        {
+          "slot_name": "bunk_lower_sleep",
+          "slot_kind": "lie_bunk_sleep",
+          "activity_tags": [
+            "Interact.Sleep.Bunk",
+            "Interact.Rest"
+          ],
+          "contextual_anim": "/Game/Animation/Contextual/CA_Bunk_LieDown_Sleep",
+          "entry_stand_local_m": [
+            0.0,
+            -1.525,
+            0.0
+          ],
+          "seat_hip_local_m": [
+            0.0,
+            0.0,
+            0.56
+          ],
+          "facing_local": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "hand_ik_target_local_m": [
+            0.0,
+            -0.895,
+            0.62
+          ],
+          "partner_slots": [],
+          "held_prop_pool": [],
+          "supported_moods": [
+            "Neutral",
+            "Cheerful"
+          ],
+          "allow_player": true,
+          "allow_npc": true,
+          "vertical_slice_tier": 2
+        }
+      ]
+    }
+  ]
+}

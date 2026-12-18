@@ -1,0 +1,123 @@
+{
+  "schema_version": "5.0.0",
+  "engine_target": "UE 5.8",
+  "generator": "Tools/world/generate_orbital_v5_stations.py",
+  "excluded_groundbase_v4_ids": [
+    "orb4_capital_hangar_bay_64m",
+    "orb4_intermodal_container_gantry_60m",
+    "orb4_pressurized_galleria_concourse_48m"
+  ],
+  "exterior_kit_manifest": "SourceAssets/generated/loc_kit/orbital_v5_kit/orbital_v5_kit_manifest.json",
+  "interior_kit_manifest": "SourceAssets/generated/loc_kit/orbital_v5_interior_kit/orbital_v5_interior_kit_manifest.json",
+  "station_count": 4,
+  "stations": [
+    {
+      "station_id": "v5_everus_crescent_highport",
+      "title": "Everus Crescent Highport (Ref 1 Match)",
+      "station_class": "trade_transit",
+      "orbit_body": "Arden",
+      "faction": "Concord",
+      "manifest_path": "Content/Data/World/Stations/v5_everus_crescent_highport.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v5_stations/everus_crescent_highport_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v5_stations/orbital_v5_interconnected_interior_assembled.glb",
+      "span_m": [
+        417.1,
+        453.4,
+        480.7
+      ],
+      "counts": {
+        "instances": 27,
+        "unique_parts": 17,
+        "exterior_structural": 17,
+        "interior_rooms": 8,
+        "interior_corridors": 2,
+        "pads": 2,
+        "lights": 10,
+        "npc_spots": 7,
+        "walk_paths": 3,
+        "total_instanced_tris": 241924
+      }
+    },
+    {
+      "station_id": "v5_tressler_ring_freightport",
+      "title": "Tressler Ring Freightport (Ref 2 Match)",
+      "station_class": "orbital_cargo",
+      "orbit_body": "Vesper",
+      "faction": "Concord Logistics",
+      "manifest_path": "Content/Data/World/Stations/v5_tressler_ring_freightport.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v5_stations/tressler_ring_freightport_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v5_stations/orbital_v5_interconnected_interior_assembled.glb",
+      "span_m": [
+        613.8,
+        236.4,
+        45.3
+      ],
+      "counts": {
+        "instances": 23,
+        "unique_parts": 14,
+        "exterior_structural": 13,
+        "interior_rooms": 8,
+        "interior_corridors": 2,
+        "pads": 2,
+        "lights": 10,
+        "npc_spots": 7,
+        "walk_paths": 3,
+        "total_instanced_tris": 211704
+      }
+    },
+    {
+      "station_id": "v5_baijini_twin_dock_spire",
+      "title": "Baijini Twin-Dock Spire (Ref 3 Match)",
+      "station_class": "trade_transit",
+      "orbit_body": "Arden",
+      "faction": "Concord",
+      "manifest_path": "Content/Data/World/Stations/v5_baijini_twin_dock_spire.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v5_stations/baijini_twin_dock_spire_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v5_stations/orbital_v5_interconnected_interior_assembled.glb",
+      "span_m": [
+        512.5,
+        492.5,
+        427.3
+      ],
+      "counts": {
+        "instances": 26,
+        "unique_parts": 17,
+        "exterior_structural": 16,
+        "interior_rooms": 8,
+        "interior_corridors": 2,
+        "pads": 2,
+        "lights": 10,
+        "npc_spots": 7,
+        "walk_paths": 3,
+        "total_instanced_tris": 233192
+      }
+    },
+    {
+      "station_id": "v5_kharis_orbital_refinery_hybrid",
+      "title": "Kharis Orbital Refinery Hybrid (V5 + Approved V4)",
+      "station_class": "orbital_refinery",
+      "orbit_body": "Kharis",
+      "faction": "Ringers' Guild",
+      "manifest_path": "Content/Data/World/Stations/v5_kharis_orbital_refinery_hybrid.json",
+      "assembled_exterior_glb": "SourceAssets/generated/orbital_v5_stations/kharis_orbital_refinery_hybrid_assembled.glb",
+      "assembled_interior_glb": "SourceAssets/generated/orbital_v5_stations/orbital_v5_interconnected_interior_assembled.glb",
+      "span_m": [
+        396.7,
+        418.6,
+        302.8
+      ],
+      "counts": {
+        "instances": 28,
+        "unique_parts": 20,
+        "exterior_structural": 18,
+        "interior_rooms": 8,
+        "interior_corridors": 2,
+        "pads": 2,
+        "lights": 10,
+        "npc_spots": 7,
+        "walk_paths": 3,
+        "total_instanced_tris": 593550
+      }
+    }
+  ]
+}

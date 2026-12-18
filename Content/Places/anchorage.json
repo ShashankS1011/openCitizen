@@ -1,0 +1,3359 @@
+{
+  "name": "anchorage",
+  "triangles": 540712,
+  "collision_triangles": 4812,
+  "files": {
+    "model": "anchorage.glb",
+    "collision": "anchorage_collision.glb"
+  },
+  "comment": "Anchorage space, metres: f forward (out to space: ships come in from +f; the giant is behind, at -f), r right, u up. There is no ground: down is the station's own -u. The origin is the middle of the concourse's floor. The landing deck, the apron, the works deck and the concourse are u = 0; the viewing gallery is u = 0.9. Exported exactly as the ship and Highport are (Blender (-r, -f, u), glb, Y up).",
+  "bounds": {
+    "f": [
+      -354.99,
+      137.22
+    ],
+    "r": [
+      -168.29,
+      330.3
+    ],
+    "u": [
+      -103.45,
+      132.0
+    ]
+  },
+  "size_m": {
+    "length": 492.2,
+    "width": 498.6,
+    "height": 235.4
+  },
+  "farthest_point_from_origin_m": 356.0,
+  "site_radius_m": 380.0,
+  "materials": {
+    "hull_primary": {
+      "base_color": [
+        0.25,
+        0.265,
+        0.28
+      ],
+      "metallic": 0.35,
+      "roughness": 0.46,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "hull_secondary": {
+      "base_color": [
+        0.075,
+        0.085,
+        0.1
+      ],
+      "metallic": 0.4,
+      "roughness": 0.48,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "hull_accent": {
+      "base_color": [
+        0.72,
+        0.22,
+        0.015
+      ],
+      "metallic": 0.1,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "armor_dark": {
+      "base_color": [
+        0.035,
+        0.04,
+        0.045
+      ],
+      "metallic": 0.55,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "metal_bare": {
+      "base_color": [
+        0.56,
+        0.57,
+        0.59
+      ],
+      "metallic": 1.0,
+      "roughness": 0.3,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "metal_dark": {
+      "base_color": [
+        0.07,
+        0.075,
+        0.08
+      ],
+      "metallic": 1.0,
+      "roughness": 0.38,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "glass": {
+      "base_color": [
+        0.02,
+        0.05,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.05,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false,
+      "note": "thin, closed, two-sided translucent glass, as on the ship (opacity about 0.14)"
+    },
+    "interior_dark": {
+      "base_color": [
+        0.05,
+        0.052,
+        0.058
+      ],
+      "metallic": 0.2,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.6,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "floor_grate": {
+      "base_color": [
+        0.035,
+        0.036,
+        0.04
+      ],
+      "metallic": 0.7,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "seat_fabric": {
+      "base_color": [
+        0.028,
+        0.032,
+        0.045
+      ],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "hazard": {
+      "base_color": [
+        0.8,
+        0.56,
+        0.02
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "decal_dark": {
+      "base_color": [
+        0.02,
+        0.02,
+        0.022
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "rubber": {
+      "base_color": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "screen": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.2,
+      "glow_nits": [
+        150.0,
+        2200.0,
+        2600.0
+      ],
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "light_white": {
+      "base_color": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        30000.0,
+        27000.0,
+        22000.0
+      ],
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "light_red": {
+      "base_color": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        60000.0,
+        900.0,
+        300.0
+      ],
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "light_green": {
+      "base_color": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        500.0,
+        60000.0,
+        2500.0
+      ],
+      "paint": 0.0,
+      "new_for_station": false,
+      "new_for_anchorage": false
+    },
+    "deck_plate": {
+      "base_color": [
+        0.085,
+        0.09,
+        0.1
+      ],
+      "metallic": 0.55,
+      "roughness": 0.62,
+      "glow_nits": null,
+      "paint": 0.8,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "floor_tile": {
+      "base_color": [
+        0.15,
+        0.155,
+        0.16
+      ],
+      "metallic": 0.1,
+      "roughness": 0.42,
+      "glow_nits": null,
+      "paint": 0.3,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "pad_paint": {
+      "base_color": [
+        0.72,
+        0.72,
+        0.68
+      ],
+      "metallic": 0.0,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "foil_gold": {
+      "base_color": [
+        0.78,
+        0.52,
+        0.14
+      ],
+      "metallic": 1.0,
+      "roughness": 0.36,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "counter_top": {
+      "base_color": [
+        0.47,
+        0.22,
+        0.09
+      ],
+      "metallic": 1.0,
+      "roughness": 0.34,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "cargo_teal": {
+      "base_color": [
+        0.03,
+        0.17,
+        0.19
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "cargo_rust": {
+      "base_color": [
+        0.3,
+        0.075,
+        0.03
+      ],
+      "metallic": 0.1,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "fabric_awning": {
+      "base_color": [
+        0.48,
+        0.15,
+        0.06
+      ],
+      "metallic": 0.0,
+      "roughness": 0.9,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "plant_green": {
+      "base_color": [
+        0.05,
+        0.17,
+        0.03
+      ],
+      "metallic": 0.0,
+      "roughness": 0.7,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "window_lit": {
+      "base_color": [
+        0.8,
+        0.7,
+        0.5
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        6000.0,
+        4400.0,
+        2100.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "sign_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        5200.0,
+        2600.0,
+        350.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "field_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "glow_nits": [
+        220.0,
+        1000.0,
+        1400.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "light_amber": {
+      "base_color": [
+        0.4,
+        0.2,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        48000.0,
+        19000.0,
+        600.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "light_blue": {
+      "base_color": [
+        0.0,
+        0.1,
+        0.4
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        1500.0,
+        9000.0,
+        60000.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": false
+    },
+    "rock": {
+      "base_color": [
+        0.085,
+        0.074,
+        0.066
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "rock_dark": {
+      "base_color": [
+        0.04,
+        0.036,
+        0.033
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "rock_cut": {
+      "base_color": [
+        0.17,
+        0.125,
+        0.09
+      ],
+      "metallic": 0.15,
+      "roughness": 0.8,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "iron_plate": {
+      "base_color": [
+        0.085,
+        0.08,
+        0.076
+      ],
+      "metallic": 0.55,
+      "roughness": 0.58,
+      "glow_nits": null,
+      "paint": 0.5,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "iron_dark": {
+      "base_color": [
+        0.04,
+        0.038,
+        0.037
+      ],
+      "metallic": 0.6,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.4,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "guild_orange": {
+      "base_color": [
+        0.5,
+        0.19,
+        0.065
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "rust": {
+      "base_color": [
+        0.2,
+        0.085,
+        0.04
+      ],
+      "metallic": 0.3,
+      "roughness": 0.82,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "ore": {
+      "base_color": [
+        0.13,
+        0.085,
+        0.055
+      ],
+      "metallic": 0.4,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "pipe_green": {
+      "base_color": [
+        0.07,
+        0.17,
+        0.11
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "slag_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        26000.0,
+        7000.0,
+        500.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "furnace_glow": {
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        7000.0,
+        1300.0,
+        120.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    },
+    "light_sodium": {
+      "base_color": [
+        0.6,
+        0.45,
+        0.2
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        34000.0,
+        21000.0,
+        7000.0
+      ],
+      "paint": 0.0,
+      "new_for_station": true,
+      "new_for_anchorage": true
+    }
+  },
+  "new_slots": [
+    {
+      "name": "rock",
+      "base_color": [
+        0.085,
+        0.074,
+        0.066
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "the captured ring rock: its natural surface"
+    },
+    {
+      "name": "rock_dark",
+      "base_color": [
+        0.04,
+        0.036,
+        0.033
+      ],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "darker bands and crater floors in the rock, boulders"
+    },
+    {
+      "name": "rock_cut",
+      "base_color": [
+        0.17,
+        0.125,
+        0.09
+      ],
+      "metallic": 0.15,
+      "roughness": 0.8,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "freshly quarried rock: the benches behind the yard, the smelter's notch, the adits"
+    },
+    {
+      "name": "iron_plate",
+      "base_color": [
+        0.085,
+        0.08,
+        0.076
+      ],
+      "metallic": 0.55,
+      "roughness": 0.58,
+      "glow_nits": null,
+      "paint": 0.5,
+      "used_for": "the Guild's iron: plating, girders, tanks, the concourse's walls"
+    },
+    {
+      "name": "iron_dark",
+      "base_color": [
+        0.04,
+        0.038,
+        0.037
+      ],
+      "metallic": 0.6,
+      "roughness": 0.55,
+      "glow_nits": null,
+      "paint": 0.4,
+      "used_for": "darker iron: frames, the roof, the undersides, dados, machinery"
+    },
+    {
+      "name": "guild_orange",
+      "base_color": [
+        0.5,
+        0.19,
+        0.065
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "used_for": "the Guild's burnt orange paint: bands, trusses, crane beams, doors, lettering"
+    },
+    {
+      "name": "rust",
+      "base_color": [
+        0.2,
+        0.085,
+        0.04
+      ],
+      "metallic": 0.3,
+      "roughness": 0.82,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "rusted and scorched plate: the furnace shell, hoppers, old pods"
+    },
+    {
+      "name": "ore",
+      "base_color": [
+        0.13,
+        0.085,
+        0.055
+      ],
+      "metallic": 0.4,
+      "roughness": 0.75,
+      "glow_nits": null,
+      "paint": 0.0,
+      "used_for": "crushed ore: in the hoppers, the skips, the barge and the sample trays"
+    },
+    {
+      "name": "pipe_green",
+      "base_color": [
+        0.07,
+        0.17,
+        0.11
+      ],
+      "metallic": 0.1,
+      "roughness": 0.5,
+      "glow_nits": null,
+      "paint": 1.0,
+      "used_for": "coolant and gas lines, valve wheels, some tanks"
+    },
+    {
+      "name": "slag_glow",
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        26000.0,
+        7000.0,
+        500.0
+      ],
+      "paint": 0.0,
+      "used_for": "molten metal and slag: the stack's vents, the runners, the ladles, the tap hole"
+    },
+    {
+      "name": "furnace_glow",
+      "base_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        7000.0,
+        1300.0,
+        120.0
+      ],
+      "paint": 0.0,
+      "used_for": "the dull red of hot openings: cast-house bays, roof vents, stove ports, the bar's still"
+    },
+    {
+      "name": "light_sodium",
+      "base_color": [
+        0.6,
+        0.45,
+        0.2
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "glow_nits": [
+        34000.0,
+        21000.0,
+        7000.0
+      ],
+      "paint": 0.0,
+      "used_for": "the works' warm lamps: pendants in the concourse, yard and deck work lights"
+    }
+  ],
+  "wear_layer": {
+    "name": "Wear",
+    "exported_as": "COLOR_0",
+    "red": "exposed edges",
+    "green": "crevices and underside grime",
+    "note": "the far plating, the steelwork and the rock (faces metres across, no bevel) carry a low, patchy red rather than edge wear",
+    "red_mean": 0.226,
+    "green_mean": 0.188,
+    "red_over_half": 0.184,
+    "green_over_half": 0.135
+  },
+  "uv": "box projection, 1 UV unit = 1 metre",
+  "pads": [
+    {
+      "name": "pad_1",
+      "centre": [
+        80.0,
+        16.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 64.0,
+      "clear_height_m": 200.0,
+      "ramp_foot_lands_at": [
+        71.7,
+        16.0,
+        0.0
+      ],
+      "note": "painted square 64 m on a side on the open deck; nothing stands on it and nothing hangs over it (open to space; the flood masts stand at the deck's corners outside the square, the kerb and rail run along the deck's edge 5 m beyond it); the large pad, for ships up to about 55 m",
+      "checked_clear": true
+    },
+    {
+      "name": "pad_2",
+      "centre": [
+        66.0,
+        -44.0,
+        0.0
+      ],
+      "nose": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "size_m": 36.0,
+      "clear_height_m": 200.0,
+      "ramp_foot_lands_at": [
+        57.7,
+        -44.0,
+        0.0
+      ],
+      "note": "painted square 36 m on a side on the open deck; nothing stands on it and nothing hangs over it (open to space; the flood masts stand at the deck's corners outside the square, the kerb and rail run along the deck's edge 5 m beyond it)",
+      "checked_clear": true
+    }
+  ],
+  "approach": {
+    "point": [
+      2100.0,
+      120.0,
+      420.0
+    ],
+    "facing": [
+      -0.9778,
+      -0.0575,
+      -0.2013
+    ],
+    "note": "ahead of the deck, a little to the right and above: both pads are in front, the concourse and its name behind them, the smelter's stack and the rock behind that, the docking arm running out to the left of the view (+r) and the tank farm to the right (-r)"
+  },
+  "lights": [
+    {
+      "kind": "quarry_flood",
+      "point": [
+        -54.0,
+        -26.0,
+        20.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 500000,
+      "radius_m": 70.0
+    },
+    {
+      "kind": "yard_lamp",
+      "point": [
+        -42.0,
+        0.0,
+        -4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 320000,
+      "radius_m": 50.0
+    },
+    {
+      "kind": "nav_green_starboard",
+      "point": [
+        118.1,
+        52.0,
+        -2.2
+      ],
+      "colour": [
+        0.1,
+        1.0,
+        0.25
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "nav_red_port",
+      "point": [
+        90.1,
+        -67.0,
+        -2.2
+      ],
+      "colour": [
+        1.0,
+        0.1,
+        0.05
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "deck_flood",
+      "point": [
+        113.487,
+        49.487,
+        23.303
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 600000,
+      "radius_m": 85.0
+    },
+    {
+      "kind": "deck_flood",
+      "point": [
+        112.891,
+        -20.052,
+        22.993
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 600000,
+      "radius_m": 85.0
+    },
+    {
+      "kind": "deck_flood",
+      "point": [
+        85.762,
+        -64.685,
+        22.763
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 600000,
+      "radius_m": 85.0
+    },
+    {
+      "kind": "deck_flood",
+      "point": [
+        27.165,
+        -64.609,
+        22.862
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 600000,
+      "radius_m": 85.0
+    },
+    {
+      "kind": "deck_flood",
+      "point": [
+        27.288,
+        49.793,
+        22.806
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 600000,
+      "radius_m": 85.0
+    },
+    {
+      "kind": "apron_podium",
+      "point": [
+        44.4,
+        -21.0,
+        2.6
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 14.0
+    },
+    {
+      "kind": "works_lamp",
+      "point": [
+        -16.0,
+        35.2,
+        4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "works_lamp",
+      "point": [
+        8.0,
+        35.2,
+        4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 22.0
+    },
+    {
+      "kind": "hall_pendant",
+      "point": [
+        -7.0,
+        -14.0,
+        4.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "hall_pendant",
+      "point": [
+        15.0,
+        -14.0,
+        4.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "hall_pendant",
+      "point": [
+        -7.0,
+        2.0,
+        4.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "hall_pendant",
+      "point": [
+        15.0,
+        2.0,
+        4.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "hall_pendant",
+      "point": [
+        4.0,
+        10.0,
+        4.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 70000,
+      "radius_m": 20.0
+    },
+    {
+      "kind": "gallery_strip",
+      "point": [
+        -17.0,
+        -10.0,
+        5.6
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "gallery_strip",
+      "point": [
+        -17.0,
+        8.0,
+        5.6
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "airlock",
+      "point": [
+        21.0,
+        4.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 12.0
+    },
+    {
+      "kind": "bar",
+      "point": [
+        6.8,
+        -2.0,
+        2.5
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.42
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 11.0
+    },
+    {
+      "kind": "market",
+      "point": [
+        4.0,
+        -19.6,
+        3.4
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 55000,
+      "radius_m": 18.0
+    },
+    {
+      "kind": "port_office",
+      "point": [
+        17.5,
+        16.0,
+        2.6
+      ],
+      "colour": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 10.0
+    },
+    {
+      "kind": "shipyard",
+      "point": [
+        -5.2,
+        17.4,
+        2.3
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 30000,
+      "radius_m": 11.0
+    },
+    {
+      "kind": "airlock_canopy",
+      "point": [
+        25.1,
+        4.0,
+        3.8
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "airlock_canopy",
+      "point": [
+        25.1,
+        -16.0,
+        3.1
+      ],
+      "colour": [
+        1.0,
+        0.8,
+        0.52
+      ],
+      "lumens_suggested": 45000,
+      "radius_m": 16.0
+    },
+    {
+      "kind": "roof_sign",
+      "point": [
+        25.5,
+        -2.0,
+        12.8
+      ],
+      "colour": [
+        1.0,
+        0.6,
+        0.15
+      ],
+      "lumens_suggested": 120000,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "beacon_mast",
+      "point": [
+        -20.2,
+        -22.2,
+        38.599999999999994
+      ],
+      "colour": [
+        1.0,
+        0.1,
+        0.05
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 120.0
+    },
+    {
+      "kind": "smelter_lamp",
+      "point": [
+        -40.0,
+        62.0,
+        -4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 400000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "smelter_lamp",
+      "point": [
+        -90.0,
+        80.0,
+        -4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 400000,
+      "radius_m": 60.0
+    },
+    {
+      "kind": "beacon_stack",
+      "point": [
+        -72.0,
+        55.2,
+        119.0
+      ],
+      "colour": [
+        1.0,
+        0.1,
+        0.05
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 150.0
+    },
+    {
+      "kind": "stack_glow",
+      "point": [
+        -72.0,
+        50.0,
+        134.0
+      ],
+      "colour": [
+        1.0,
+        0.45,
+        0.12
+      ],
+      "lumens_suggested": 900000,
+      "radius_m": 90.0
+    },
+    {
+      "kind": "slag_runner",
+      "point": [
+        -55.0,
+        50.0,
+        -10.0
+      ],
+      "colour": [
+        1.0,
+        0.45,
+        0.12
+      ],
+      "lumens_suggested": 300000,
+      "radius_m": 30.0
+    },
+    {
+      "kind": "cast_house",
+      "point": [
+        -57.0,
+        29.0,
+        -10.0
+      ],
+      "colour": [
+        1.0,
+        0.4,
+        0.1
+      ],
+      "lumens_suggested": 400000,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "hopper_lamp",
+      "point": [
+        -13.0,
+        37.0,
+        16.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 300000,
+      "radius_m": 45.0
+    },
+    {
+      "kind": "ore_dock",
+      "point": [
+        20.0,
+        48.0,
+        4.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 200000,
+      "radius_m": 40.0
+    },
+    {
+      "kind": "beacon_arm",
+      "point": [
+        8.0,
+        326.0,
+        23.8
+      ],
+      "colour": [
+        1.0,
+        0.1,
+        0.05
+      ],
+      "lumens_suggested": 60000,
+      "radius_m": 150.0
+    },
+    {
+      "kind": "arm_flood",
+      "point": [
+        22.0,
+        190.0,
+        12.0
+      ],
+      "colour": [
+        1.0,
+        0.96,
+        0.88
+      ],
+      "lumens_suggested": 500000,
+      "radius_m": 90.0
+    },
+    {
+      "kind": "flare",
+      "point": [
+        -70.24,
+        -149.1,
+        37.96
+      ],
+      "colour": [
+        1.0,
+        0.5,
+        0.15
+      ],
+      "lumens_suggested": 800000,
+      "radius_m": 110.0
+    },
+    {
+      "kind": "tank_farm",
+      "point": [
+        2.0,
+        -70.0,
+        2.0
+      ],
+      "colour": [
+        1.0,
+        0.72,
+        0.4
+      ],
+      "lumens_suggested": 300000,
+      "radius_m": 60.0
+    }
+  ],
+  "npc_spots": [
+    {
+      "role": "guard",
+      "point": [
+        25.7,
+        7.8,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "outside the main airlock, beside the sentry box, facing the pads"
+    },
+    {
+      "role": "worker",
+      "point": [
+        43.65,
+        -21.0,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the deck marshal, behind the podium between the two pads"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        23.92,
+        -8.3,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench against the concourse's front wall, watching the pads (seat top 0.47 above the deck)"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        25.25,
+        -21.6,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the work bench on the concourse's front wall, left of the second airlock"
+    },
+    {
+      "role": "worker",
+      "point": [
+        33.8,
+        -43.6,
+        0.0
+      ],
+      "facing": [
+        0.503,
+        -0.865,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a fueller by the bowser, near the small pad"
+    },
+    {
+      "role": "worker",
+      "point": [
+        31.2,
+        41.4,
+        0.0
+      ],
+      "facing": [
+        -0.914,
+        -0.406,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "tallying the ingots stacked by the cargo containers"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -9.5,
+        22.95,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the valve manifold on the works deck, reading the gauges"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -13.0,
+        34.15,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "at the hoppers' console on the works deck, watching the ore come in"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -29.15,
+        30.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the rail at the aft end of the works deck, looking down on the cast house and up at the furnace"
+    },
+    {
+      "role": "guard",
+      "point": [
+        8.9,
+        22.4,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "outside the concourse's side door, on the works deck"
+    },
+    {
+      "role": "bartender",
+      "point": [
+        7.0,
+        -1.8,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Slag Pot's counter, in the island bar, facing the airlocks"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        8.88,
+        -3.15,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bar stool at the Slag Pot (seat top 0.74 above the floor), facing the bar"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        5.05,
+        1.45,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the Slag Pot's counter, right-hand side"
+    },
+    {
+      "role": "trader",
+      "point": [
+        11.9,
+        -22.65,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the Guild Stores' counter in the market"
+    },
+    {
+      "role": "trader",
+      "point": [
+        4.4,
+        -22.65,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the assayer, behind the ore exchange's counter in the market"
+    },
+    {
+      "role": "trader",
+      "point": [
+        -3.1,
+        -22.65,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the provisions stall's counter in the market"
+    },
+    {
+      "role": "worker",
+      "point": [
+        -8.4,
+        -20.4,
+        0.0
+      ],
+      "facing": [
+        -0.958,
+        -0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "a porter with a hand truck by the stores corner, under the gallery"
+    },
+    {
+      "role": "dock_master",
+      "point": [
+        17.6,
+        14.65,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the port office's counter, at its open hatch, in the front right-hand corner of the concourse"
+    },
+    {
+      "role": "mechanic",
+      "point": [
+        -5.5,
+        17.65,
+        0.0
+      ],
+      "facing": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "behind the shipyard's desk on the concourse's right wall"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        21.58,
+        -11.4,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench under the front wall's windows, facing into the concourse (seat top 0.47 above the floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        21.58,
+        -5.2,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench under the front wall's windows, between the two airlocks (seat top 0.47 above the floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -11.58,
+        -7.5,
+        0.0
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a bench below the gallery's balustrade, facing the bar (seat top 0.47 above the floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        18.2,
+        8.6,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "reading the arrivals board inside the main airlock"
+    },
+    {
+      "role": "guard",
+      "point": [
+        19.7,
+        -13.0,
+        0.0
+      ],
+      "facing": [
+        -0.958,
+        0.287,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the watch inside the second airlock"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -18.3,
+        -16.2,
+        0.9
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a gallery bench, facing the quarry through the windows (seat top 0.47 above the gallery's floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -18.3,
+        12.3,
+        0.9
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "sit",
+      "note": "on a gallery bench, facing the smelter through the windows (seat top 0.47 above the gallery's floor)"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -22.0,
+        3.0,
+        0.9
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the rail at the gallery's windows, watching the smelter"
+    },
+    {
+      "role": "traveller",
+      "point": [
+        -12.6,
+        -19.5,
+        0.9
+      ],
+      "facing": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "pose": "lean",
+      "note": "leaning on the gallery's balustrade, looking down the concourse"
+    },
+    {
+      "role": "guard",
+      "point": [
+        -14.2,
+        17.6,
+        0.9
+      ],
+      "facing": [
+        0.707,
+        -0.707,
+        0.0
+      ],
+      "pose": "stand",
+      "note": "the gallery watch, in its right-hand corner"
+    }
+  ],
+  "walk_paths": [
+    {
+      "name": "apron_round",
+      "note": "the apron between the concourse's front wall and the pads, past both airlocks",
+      "closed": true,
+      "points": [
+        [
+          29.5,
+          -52.0,
+          0.0
+        ],
+        [
+          29.5,
+          -16.0,
+          0.0
+        ],
+        [
+          29.5,
+          4.0,
+          0.0
+        ],
+        [
+          29.5,
+          30.0,
+          0.0
+        ],
+        [
+          41.0,
+          30.0,
+          0.0
+        ],
+        [
+          41.0,
+          -52.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "concourse_round",
+      "note": "in at the main airlock, across to the second airlock, down the market, behind the bar, past the shipyard and the side door",
+      "closed": true,
+      "points": [
+        [
+          19.5,
+          4.0,
+          0.0
+        ],
+        [
+          19.5,
+          -16.0,
+          0.0
+        ],
+        [
+          14.0,
+          -18.0,
+          0.0
+        ],
+        [
+          -2.0,
+          -18.0,
+          0.0
+        ],
+        [
+          -2.0,
+          6.0,
+          0.0
+        ],
+        [
+          -2.0,
+          13.5,
+          0.0
+        ],
+        [
+          6.0,
+          15.5,
+          0.0
+        ],
+        [
+          10.5,
+          11.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "gallery_round",
+      "note": "up the left-hand ramp, along the gallery, down the right-hand ramp and back below the balustrade",
+      "closed": true,
+      "points": [
+        [
+          -3.5,
+          -13.25,
+          0.0
+        ],
+        [
+          -4.8,
+          -13.25,
+          0.0
+        ],
+        [
+          -12.0,
+          -13.25,
+          0.9
+        ],
+        [
+          -15.0,
+          -13.25,
+          0.9
+        ],
+        [
+          -15.0,
+          9.25,
+          0.9
+        ],
+        [
+          -12.0,
+          9.25,
+          0.9
+        ],
+        [
+          -4.8,
+          9.25,
+          0.0
+        ],
+        [
+          -3.5,
+          9.25,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "works_round",
+      "note": "the works deck along the concourse's right side: out to the smelter overlook and back",
+      "closed": true,
+      "points": [
+        [
+          20.0,
+          25.0,
+          0.0
+        ],
+        [
+          -26.0,
+          25.0,
+          0.0
+        ],
+        [
+          -26.0,
+          33.0,
+          0.0
+        ],
+        [
+          20.0,
+          33.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "player_spots": {
+    "arrivals": {
+      "point": [
+        20.0,
+        4.0,
+        0.0
+      ],
+      "facing": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "note": "just inside the main airlock (the one facing pad 1), looking down the concourse past the bar to the gallery's windows"
+    }
+  },
+  "enterable": {
+    "concourse": {
+      "f": [
+        -22.0,
+        22.0
+      ],
+      "r": [
+        -24.0,
+        20.0
+      ],
+      "floor_u": 0.0,
+      "gallery_floor_u": 0.9,
+      "ceiling_u": 7.6,
+      "doors": [
+        "airlock 1, front wall at r 4: 5.0 m wide, 3.6 m high, open",
+        "airlock 2, front wall at r -16: 3.2 m wide, 3.0 m high, open",
+        "works door, right wall at f 6: 3.2 m wide, 3.0 m high, open"
+      ],
+      "services": {
+        "trader": "the market's three stalls on the left wall (Guild Stores, Assay - Ore, Provisions)",
+        "bartender": "the Slag Pot, the island bar in the middle",
+        "dock_master": "the port office, front right-hand corner",
+        "mechanic": "the shipyard's desk on the right wall (a second mechanic has a bench outside on the apron)"
+      }
+    }
+  },
+  "layout": {
+    "rock": "the captured ring rock, some 300 m long, behind and to the left of everything (its middle is at f -185, r -35, u 5): quarried in four benches behind the yard and notched on its right flank for the smelter; two iron girdles round it, four thruster packs on it",
+    "landing_deck": "u = 0, ahead of the concourse: the big pad (pad_1, 64 m) on the right-hand part, the small pad (pad_2, 36 m) on the left-hand part, which stops 28 m short of the big pad's front edge; the apron between the pads and the concourse's front wall; kerbs with rails round every open edge",
+    "concourse": "the public hall, f -22..22, r -24..20, floor u = 0, ceiling 7.6 m (roof trusses' underside 6.3 m): two airlocks in the front wall (airlock 1 at r 4, 5 m wide; airlock 2 at r -16, 3.2 m wide), a door to the works deck in the right wall at f 6; the bar (the Slag Pot) is an island in the middle, the market's three stalls are on the left wall, the port office is a glazed booth in the front right-hand corner, the shipyard's desk is on the right wall",
+    "gallery": "the back third of the concourse (f -22..-12), raised to u = 0.9 and reached by two ramps (r -15..-11.5 and r 7.5..11, from f -4.8 up to f -12: 7.1 degrees); its back wall and the aft end of its right wall are glass from floor to head, looking over the yard at the quarried rock and the smelter",
+    "works_deck": "u = 0, along the concourse's right side (f -30..23.5, r 21.2..36.5), open to the apron at its forward end; the hoppers stand outboard of its rail, the smelter overlook is its aft end",
+    "yard": "u = -10, behind the concourse between the gallery's windows and the quarry (not reachable on foot)",
+    "smelter": "on a platform at u = -14 in the rock's notch, aft and right of the concourse: the blast furnace's axis is f -72, r 50; its stack's lip is u = 132",
+    "docking_arm": "a lattice girder from the transfer house (f 0..16, r 38..58) out to r = 330 on the right, u -8..2, with two gantry cranes and a moored ore barge",
+    "tank_farm": "on a frame at u = -12 off the body's left side, r -112..-30, f -46..18, with a flare boom raked out past its aft outboard corner"
+  },
+  "slabs": [
+    {
+      "name": "deck_right",
+      "f": [
+        23.5,
+        117.0
+      ],
+      "r": [
+        -22.0,
+        53.0
+      ],
+      "top": 0.0
+    },
+    {
+      "name": "deck_left",
+      "f": [
+        23.5,
+        89.0
+      ],
+      "r": [
+        -68.0,
+        -22.0
+      ],
+      "top": 0.0
+    },
+    {
+      "name": "works_deck",
+      "f": [
+        -30.0,
+        23.5
+      ],
+      "r": [
+        21.2,
+        36.5
+      ],
+      "top": 0.0
+    },
+    {
+      "name": "concourse",
+      "f": [
+        -12.0,
+        22.0
+      ],
+      "r": [
+        -24.0,
+        20.0
+      ],
+      "top": 0.0
+    },
+    {
+      "name": "gallery",
+      "f": [
+        -22.0,
+        -12.0
+      ],
+      "r": [
+        -24.0,
+        20.0
+      ],
+      "top": 0.9
+    }
+  ],
+  "integration": [
+    "anchorage.glb and anchorage_collision.glb are exported exactly as Highport's are (Blender -Y forward, +Z up, glTF +Y up), so build_place() imports them unchanged: add \"anchorage\" to the tuple in build_places() and an entry to PLACE_DAYLIGHT (suggested: \"anchorage\": (0.45, 0.5), Highport's own). Both files share one origin: the middle of the concourse's floor. The game should then build the site with Build(TEXT(\"anchorage\"), ...) instead of TEXT(\"station\").",
+    "The station's +f is the way ships arrive from (FSpaceSystem::AnchorageForward, away from the giant): the pads, the name on the roof and the front wall all face +f. The rock and the smelter are behind, toward the giant. Nothing reaches lower than the rock's underside or farther than `farthest_point_from_origin_m`.",
+    "anchorage_collision.glb is one mesh of simple closed solids (floors, walls, kerbs and rails as thin boxes, furniture as boxes, the ramps as wedges, coarse boxes round the works and the arm, and the rock as a coarse copy of itself: 1,280 triangles). Use it as the complex collision ('use complex as simple').",
+    "Gravity is along -u everywhere aboard. Walkable floors: u = 0 (landing deck, apron, works deck, concourse) and u = 0.9 (gallery), joined by two 7.1 degree ramps. Every open edge has a kerb and rail; the pads are open deck (no field frame overhead: only a field emitter bar outside the kerbs, slot field_glow).",
+    "Materials: one tiling material per slot from `materials` (base_color linear, metallic, roughness, glow_nits, paint = share that chips to bare metal by the Wear layer's red). `new_slots` lists the twelve that are new here with what each is for; the rest carry the ship's or Highport's values. slag_glow and furnace_glow are the smelter's light: they want to bloom. 'glass' is the ship's translucent two-sided glass (the gallery's windows, the port office, the sentry box).",
+    "Pads: as Highport's. Land with the ship's origin over `centre`, feet on u = 0, nose along `nose` (+f, out to space): the tail ramp then comes down toward the concourse, 8.3 m behind the centre. pad_1 is the 64 m pad (first in the list), pad_2 the 36 m one.",
+    "lights: one point light each, sized as Highport's are. Kinds beginning nav_ and beacon_ are coloured marker lights; stack_glow, stack_vents, slag_runner, cast_house and flare are the orange light of the works.",
+    "npc_spots: `point` is on the floor; for pose 'sit' it is the floor under the seat (bench seats are 0.47 m above it, bar stools 0.74 m); for 'lean' the rail or counter is in front of the person (they face it).",
+    "walk_paths are closed loops of points with their own heights: gallery_round climbs one ramp and comes down the other, each as one straight leg. See nav_check for how the game's own walk network comes out of them.",
+    "The landed ships and the figures in the previews are not part of the model; the ore barge moored at the docking arm is."
+  ],
+  "npc_roles": {
+    "guard": 4,
+    "worker": 7,
+    "traveller": 11,
+    "mechanic": 2,
+    "bartender": 1,
+    "trader": 3,
+    "dock_master": 1
+  },
+  "walkable_area": {
+    "interior_m2": 1667.0,
+    "works_deck_m2": 706.0,
+    "landing_deck_m2": 9532.0,
+    "note": "floor where a 0.3 m body can stand, so it stops 0.3 m short of every wall, counter and seat"
+  },
+  "walk_check": {
+    "how": "routes found on the collision model for a 0.3 m body, from the arrivals spot to the foot of a landed ship's ramp on each pad and to every npc spot (for seats and for places against a rail or counter, to the nearest standing place), then walked on the visible model in 2 cm steps",
+    "steepest_slope_deg": 8.1,
+    "largest_step_m": 0.015,
+    "min_headroom_m": 2.5,
+    "min_width_m": 2.04,
+    "min_width_behind_counter_m": 0.92,
+    "largest_step_note": "the joints between floor plates are 12 mm wide and 12 mm deep; painted markings stand 3 mm proud; the ramps' anti-slip bars 6 mm",
+    "doorways": {
+      "airlock_1": {
+        "clear_width_m": 4.88,
+        "clear_height_m": 3.54
+      },
+      "airlock_2": {
+        "clear_width_m": 3.08,
+        "clear_height_m": 2.94
+      },
+      "works_door": {
+        "clear_width_m": 3.08,
+        "clear_height_m": 3.0
+      }
+    },
+    "unreachable": [],
+    "passes": {
+      "every_pad_and_spot_reached": true,
+      "ramps_8_deg_or_gentler": true,
+      "no_step_over_2_cm": true,
+      "headroom_2.5_m_or_more": true,
+      "doors_3_m_or_wider": true
+    },
+    "routes": {
+      "pad_1": {
+        "length_m": 56.3,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.015,
+        "largest_step_at": [
+          48.0,
+          4.12
+        ],
+        "min_headroom_m": 3.54,
+        "min_headroom_at": [
+          22.81,
+          4.12
+        ],
+        "min_width_m": 4.88,
+        "min_width_at": [
+          22.71,
+          4.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "pad_2": {
+        "length_m": 64.8,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.015,
+        "largest_step_at": [
+          48.0,
+          -32.27
+        ],
+        "min_headroom_m": 3.54,
+        "min_headroom_at": [
+          22.79,
+          3.46
+        ],
+        "min_width_m": 11.71,
+        "min_width_at": [
+          31.07,
+          -15.32
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_00_guard": {
+        "length_m": 7.4,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          22.02,
+          4.12
+        ],
+        "min_headroom_m": 3.54,
+        "min_headroom_at": [
+          22.82,
+          4.22
+        ],
+        "min_width_m": 4.97,
+        "min_width_at": [
+          22.38,
+          4.13
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.11
+      },
+      "npc_01_worker": {
+        "length_m": 36.2,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          40.7,
+          -18.45
+        ],
+        "min_headroom_m": 2.73,
+        "min_headroom_at": [
+          43.49,
+          -21.06
+        ],
+        "min_width_m": 2.42,
+        "min_width_at": [
+          25.12,
+          0.96
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_02_traveller": {
+        "length_m": 16.3,
+        "steepest_slope_deg": 0.34,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          22.16,
+          3.98
+        ],
+        "min_headroom_m": 3.54,
+        "min_headroom_at": [
+          22.67,
+          3.58
+        ],
+        "min_width_m": 2.42,
+        "min_width_at": [
+          25.12,
+          0.96
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.71
+      },
+      "npc_03_mechanic": {
+        "length_m": 28.5,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          20.12,
+          -0.02
+        ],
+        "min_headroom_m": 2.94,
+        "min_headroom_at": [
+          22.71,
+          -15.64
+        ],
+        "min_width_m": 9.78,
+        "min_width_at": [
+          21.23,
+          -14.73
+        ],
+        "min_width_behind_counter_m": 2.93,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_04_worker": {
+        "length_m": 53.5,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          26.79,
+          -22.04
+        ],
+        "min_headroom_m": 2.94,
+        "min_headroom_at": [
+          22.71,
+          -15.64
+        ],
+        "min_width_m": 2.93,
+        "min_width_at": [
+          25.12,
+          -18.21
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_05_worker": {
+        "length_m": 45.4,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          25.11,
+          6.59
+        ],
+        "min_headroom_m": 3.54,
+        "min_headroom_at": [
+          22.82,
+          4.22
+        ],
+        "min_width_m": 2.04,
+        "min_width_at": [
+          26.07,
+          7.65
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_06_worker": {
+        "length_m": 39.0,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          5.54,
+          21.21
+        ],
+        "min_headroom_m": 3.0,
+        "min_headroom_at": [
+          6.71,
+          19.81
+        ],
+        "min_width_m": 12.11,
+        "min_width_at": [
+          2.1,
+          23.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_07_worker": {
+        "length_m": 47.0,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          5.54,
+          21.21
+        ],
+        "min_headroom_m": 2.72,
+        "min_headroom_at": [
+          -13.03,
+          33.91
+        ],
+        "min_width_m": 12.11,
+        "min_width_at": [
+          2.1,
+          23.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_08_worker": {
+        "length_m": 61.1,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          5.54,
+          21.21
+        ],
+        "min_headroom_m": 3.0,
+        "min_headroom_at": [
+          6.71,
+          19.81
+        ],
+        "min_width_m": 10.7,
+        "min_width_at": [
+          -28.25,
+          29.68
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_09_guard": {
+        "length_m": 25.6,
+        "steepest_slope_deg": 0.34,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          6.54,
+          21.2
+        ],
+        "min_headroom_m": 3.0,
+        "min_headroom_at": [
+          6.71,
+          19.81
+        ],
+        "min_width_m": 3.15,
+        "min_width_at": [
+          6.38,
+          20.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_10_bartender": {
+        "length_m": 31.3,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          1.09,
+          3.98
+        ],
+        "min_headroom_m": 2.71,
+        "min_headroom_at": [
+          1.83,
+          -0.13
+        ],
+        "min_width_m": 7.34,
+        "min_width_at": [
+          0.02,
+          3.02
+        ],
+        "min_width_behind_counter_m": 0.99,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_11_traveller": {
+        "length_m": 14.3,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          20.01,
+          4.01
+        ],
+        "min_headroom_m": 2.75,
+        "min_headroom_at": [
+          9.42,
+          -3.62
+        ],
+        "min_width_m": 7.39,
+        "min_width_at": [
+          8.92,
+          -3.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.48
+      },
+      "npc_12_traveller": {
+        "length_m": 16.1,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          7.98,
+          3.38
+        ],
+        "min_headroom_m": 2.75,
+        "min_headroom_at": [
+          5.3,
+          1.96
+        ],
+        "min_width_m": 5.19,
+        "min_width_at": [
+          5.14,
+          1.52
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.11
+      },
+      "npc_13_trader": {
+        "length_m": 33.9,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          19.91,
+          1.98
+        ],
+        "min_headroom_m": 2.5,
+        "min_headroom_at": [
+          8.88,
+          -21.12
+        ],
+        "min_width_m": 11.83,
+        "min_width_at": [
+          18.62,
+          -5.88
+        ],
+        "min_width_behind_counter_m": 0.95,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_14_trader": {
+        "length_m": 37.0,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          1.98,
+          -19.77
+        ],
+        "min_headroom_m": 2.5,
+        "min_headroom_at": [
+          1.38,
+          -21.15
+        ],
+        "min_width_m": 12.76,
+        "min_width_at": [
+          17.15,
+          0.81
+        ],
+        "min_width_behind_counter_m": 0.95,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_15_trader": {
+        "length_m": 41.6,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          7.98,
+          -7.38
+        ],
+        "min_headroom_m": 2.5,
+        "min_headroom_at": [
+          -6.12,
+          -21.15
+        ],
+        "min_width_m": 12.18,
+        "min_width_at": [
+          -3.1,
+          -17.35
+        ],
+        "min_width_behind_counter_m": 0.95,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_16_worker": {
+        "length_m": 38.9,
+        "steepest_slope_deg": 1.72,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          4.74,
+          -8.01
+        ],
+        "min_headroom_m": 6.21,
+        "min_headroom_at": [
+          17.99,
+          1.99
+        ],
+        "min_width_m": 7.15,
+        "min_width_at": [
+          -7.45,
+          -20.14
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_17_dock_master": {
+        "length_m": 28.1,
+        "steepest_slope_deg": 0.19,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          9.34,
+          16.02
+        ],
+        "min_headroom_m": 2.5,
+        "min_headroom_at": [
+          13.12,
+          19.09
+        ],
+        "min_width_m": 5.35,
+        "min_width_at": [
+          10.95,
+          17.7
+        ],
+        "min_width_behind_counter_m": 1.01,
+        "ends_m_from_spot": 0.04
+      },
+      "npc_18_mechanic": {
+        "length_m": 32.2,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          7.98,
+          7.39
+        ],
+        "min_headroom_m": 2.5,
+        "min_headroom_at": [
+          -0.62,
+          16.08
+        ],
+        "min_width_m": 15.14,
+        "min_width_at": [
+          7.84,
+          7.42
+        ],
+        "min_width_behind_counter_m": 0.92,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_19_traveller": {
+        "length_m": 16.0,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          20.12,
+          -0.02
+        ],
+        "min_headroom_m": 6.3,
+        "min_headroom_at": [
+          20.12,
+          -6.08
+        ],
+        "min_width_m": 11.83,
+        "min_width_at": [
+          20.12,
+          -5.88
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.71
+      },
+      "npc_20_traveller": {
+        "length_m": 9.7,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          20.12,
+          -0.02
+        ],
+        "min_headroom_m": 6.3,
+        "min_headroom_at": [
+          20.12,
+          2.04
+        ],
+        "min_width_m": 12.41,
+        "min_width_at": [
+          20.12,
+          -4.12
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.71
+      },
+      "npc_21_traveller": {
+        "length_m": 35.8,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          -10.0,
+          -7.23
+        ],
+        "min_headroom_m": 3.65,
+        "min_headroom_at": [
+          14.6,
+          4.12
+        ],
+        "min_width_m": 7.34,
+        "min_width_at": [
+          0.02,
+          3.02
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.72
+      },
+      "npc_22_traveller": {
+        "length_m": 5.2,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          19.98,
+          5.16
+        ],
+        "min_headroom_m": 6.45,
+        "min_headroom_at": [
+          19.24,
+          6.01
+        ],
+        "min_width_m": 15.93,
+        "min_width_at": [
+          19.88,
+          5.32
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      },
+      "npc_23_guard": {
+        "length_m": 17.4,
+        "steepest_slope_deg": 1.37,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          20.12,
+          -0.02
+        ],
+        "min_headroom_m": 6.3,
+        "min_headroom_at": [
+          20.12,
+          -6.08
+        ],
+        "min_width_m": 11.83,
+        "min_width_at": [
+          20.12,
+          -5.88
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.15
+      },
+      "npc_24_traveller": {
+        "length_m": 49.5,
+        "steepest_slope_deg": 8.1,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          7.98,
+          -7.38
+        ],
+        "min_headroom_m": 5.4,
+        "min_headroom_at": [
+          -18.7,
+          -13.95
+        ],
+        "min_width_m": 3.55,
+        "min_width_at": [
+          -11.88,
+          -12.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.58
+      },
+      "npc_25_traveller": {
+        "length_m": 44.3,
+        "steepest_slope_deg": 8.1,
+        "largest_step_m": 0.015,
+        "largest_step_at": [
+          -3.77,
+          8.02
+        ],
+        "min_headroom_m": 3.65,
+        "min_headroom_at": [
+          14.6,
+          4.12
+        ],
+        "min_width_m": 3.55,
+        "min_width_at": [
+          -11.88,
+          8.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.58
+      },
+      "npc_26_traveller": {
+        "length_m": 46.0,
+        "steepest_slope_deg": 8.1,
+        "largest_step_m": 0.015,
+        "largest_step_at": [
+          -3.77,
+          8.02
+        ],
+        "min_headroom_m": 3.65,
+        "min_headroom_at": [
+          14.6,
+          4.12
+        ],
+        "min_width_m": 3.55,
+        "min_width_at": [
+          -11.88,
+          8.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.18
+      },
+      "npc_27_traveller": {
+        "length_m": 46.7,
+        "steepest_slope_deg": 8.1,
+        "largest_step_m": 0.012,
+        "largest_step_at": [
+          7.98,
+          -7.38
+        ],
+        "min_headroom_m": 5.4,
+        "min_headroom_at": [
+          -12.38,
+          -13.88
+        ],
+        "min_width_m": 3.56,
+        "min_width_at": [
+          -6.38,
+          -12.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.13
+      },
+      "npc_28_guard": {
+        "length_m": 43.1,
+        "steepest_slope_deg": 8.1,
+        "largest_step_m": 0.015,
+        "largest_step_at": [
+          -3.77,
+          8.02
+        ],
+        "min_headroom_m": 3.65,
+        "min_headroom_at": [
+          14.6,
+          4.12
+        ],
+        "min_width_m": 3.56,
+        "min_width_at": [
+          -6.38,
+          8.62
+        ],
+        "min_width_behind_counter_m": null,
+        "ends_m_from_spot": 0.08
+      }
+    }
+  },
+  "walk_paths_check": [
+    {
+      "name": "apron_round",
+      "clearance_m": "0.9 or more",
+      "tightest_at": null,
+      "largest_gap_between_path_and_floor_m": 0.012,
+      "points_with_no_floor": 0,
+      "min_headroom_m": "open to space",
+      "min_headroom_at": null,
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "concourse_round",
+      "clearance_m": "0.9 or more",
+      "tightest_at": null,
+      "largest_gap_between_path_and_floor_m": 0.012,
+      "points_with_no_floor": 0,
+      "min_headroom_m": 3.65,
+      "min_headroom_at": [
+        14.6,
+        7.81
+      ],
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "gallery_round",
+      "clearance_m": "0.9 or more",
+      "tightest_at": null,
+      "largest_gap_between_path_and_floor_m": 0.012,
+      "points_with_no_floor": 0,
+      "min_headroom_m": 5.4,
+      "min_headroom_at": [
+        -15.0,
+        1.95
+      ],
+      "steepest_leg_deg": 7.13,
+      "clear_by_0.6_m": true
+    },
+    {
+      "name": "works_round",
+      "clearance_m": 0.85,
+      "tightest_at": [
+        1.6,
+        33.0
+      ],
+      "largest_gap_between_path_and_floor_m": 0.012,
+      "points_with_no_floor": 0,
+      "min_headroom_m": "open to space",
+      "min_headroom_at": null,
+      "steepest_leg_deg": 0.0,
+      "clear_by_0.6_m": true
+    }
+  ],
+  "nav_check": {
+    "how": "ASpaceSite::BuildNav repeated on the collision model: the loops cut into steps of 5 m or less; two points of different loops are joined when they are within 11 m with a clear way between them (traces at 0.45 and 1.15 m, no floor more than 0.38 m off the line); each spot is joined to the nearest of the ten loop points within 32 m that it has a clear way to. A trace passes out through the back of a face, as the game's does, so a seat's own box does not stop the trace from the floor under it",
+    "loop_points": 107,
+    "crossings_between_loops": {
+      "apron_round - concourse_round": 2,
+      "apron_round - works_round": 6,
+      "concourse_round - gallery_round": 46,
+      "concourse_round - works_round": 1
+    },
+    "loops_form_one_network": true,
+    "spots": 29,
+    "spots_reached": 23,
+    "spots_reached_if_traces_stopped_by_back_faces_too": 16,
+    "spots_not_reached": [
+      "10 bartender (stand): behind the Slag Pot's counter, in the island bar",
+      "13 trader (stand): behind the Guild Stores' counter in the market",
+      "14 trader (stand): the assayer, behind the ore exchange's counter i",
+      "15 trader (stand): behind the provisions stall's counter in the mar",
+      "17 dock_master (stand): behind the port office's counter, at its open ha",
+      "18 mechanic (stand): behind the shipyard's desk on the concourse's ri"
+    ],
+    "not_reached_note": "these stand behind counters with no straight gap to a loop point: the game keeps such people at their posts (they do not wander), which is what staff should do"
+  },
+  "spot_check": {
+    "how": "the floor under each spot on both models (for a seat, 0.6 m in front of it), the nearest thing looking 16 ways at 0.3, 1.0 and 1.7 m (0.3 m wanted for someone standing, 0.2 m for someone leaning on a rail or a counter), and the headroom",
+    "all_ok": true,
+    "not_ok": [],
+    "spots": [
+      {
+        "spot": "00 guard (stand)",
+        "note": "outside the main airlock, beside the sentry box, facing the pads",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "01 worker (stand)",
+        "note": "the deck marshal, behind the podium between the two pads",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.57,
+        "headroom_m": 2.74,
+        "ok": true
+      },
+      {
+        "spot": "02 traveller (sit)",
+        "note": "on a bench against the concourse's front wall, watching the pads (seat top 0.47 above the deck)",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "03 mechanic (stand)",
+        "note": "at the work bench on the concourse's front wall, left of the second airlock",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "04 worker (stand)",
+        "note": "a fueller by the bowser, near the small pad",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "05 worker (stand)",
+        "note": "tallying the ingots stacked by the cargo containers",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "06 worker (stand)",
+        "note": "at the valve manifold on the works deck, reading the gauges",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "07 worker (stand)",
+        "note": "at the hoppers' console on the works deck, watching the ore come in",
+        "floor_seen_u": 0.003,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.57,
+        "headroom_m": 2.74,
+        "ok": true
+      },
+      {
+        "spot": "08 worker (lean)",
+        "note": "leaning on the rail at the aft end of the works deck, looking down on the cast house and up at the furnace",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.45,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "09 guard (stand)",
+        "note": "outside the concourse's side door, on the works deck",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": "open to space",
+        "ok": true
+      },
+      {
+        "spot": "10 bartender (stand)",
+        "note": "behind the Slag Pot's counter, in the island bar, facing the airlocks",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "11 traveller (sit)",
+        "note": "on a bar stool at the Slag Pot (seat top 0.74 above the floor), facing the bar",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.74,
+        "headroom_m": 2.75,
+        "ok": true
+      },
+      {
+        "spot": "12 traveller (lean)",
+        "note": "leaning on the Slag Pot's counter, right-hand side",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.45,
+        "headroom_m": 2.75,
+        "ok": true
+      },
+      {
+        "spot": "13 trader (stand)",
+        "note": "behind the Guild Stores' counter in the market",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.27,
+        "ok": true
+      },
+      {
+        "spot": "14 trader (stand)",
+        "note": "the assayer, behind the ore exchange's counter in the market",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.27,
+        "ok": true
+      },
+      {
+        "spot": "15 trader (stand)",
+        "note": "behind the provisions stall's counter in the market",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.27,
+        "ok": true
+      },
+      {
+        "spot": "16 worker (stand)",
+        "note": "a porter with a hand truck by the stores corner, under the gallery",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.37,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "17 dock_master (stand)",
+        "note": "behind the port office's counter, at its open hatch, in the front right-hand corner of the concourse",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 3.0,
+        "ok": true
+      },
+      {
+        "spot": "18 mechanic (stand)",
+        "note": "behind the shipyard's desk on the concourse's right wall",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "19 traveller (sit)",
+        "note": "on a bench under the front wall's windows, facing into the concourse (seat top 0.47 above the floor)",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "20 traveller (sit)",
+        "note": "on a bench under the front wall's windows, between the two airlocks (seat top 0.47 above the floor)",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "21 traveller (sit)",
+        "note": "on a bench below the gallery's balustrade, facing the bar (seat top 0.47 above the floor)",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "22 traveller (stand)",
+        "note": "reading the arrivals board inside the main airlock",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "23 guard (stand)",
+        "note": "the watch inside the second airlock",
+        "floor_seen_u": 0.0,
+        "floor_felt_u": 0.0,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 7.57,
+        "ok": true
+      },
+      {
+        "spot": "24 traveller (sit)",
+        "note": "on a gallery bench, facing the quarry through the windows (seat top 0.47 above the gallery's floor)",
+        "floor_seen_u": 0.9,
+        "floor_felt_u": 0.9,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": 6.67,
+        "ok": true
+      },
+      {
+        "spot": "25 traveller (sit)",
+        "note": "on a gallery bench, facing the smelter through the windows (seat top 0.47 above the gallery's floor)",
+        "floor_seen_u": 0.9,
+        "floor_felt_u": 0.9,
+        "on_its_floor": true,
+        "seat_top_above_floor_m": 0.47,
+        "headroom_m": 6.67,
+        "ok": true
+      },
+      {
+        "spot": "26 traveller (lean)",
+        "note": "leaning on the rail at the gallery's windows, watching the smelter",
+        "floor_seen_u": 0.888,
+        "floor_felt_u": 0.9,
+        "on_its_floor": true,
+        "clearance_m": 0.4,
+        "headroom_m": 5.71,
+        "ok": true
+      },
+      {
+        "spot": "27 traveller (lean)",
+        "note": "leaning on the gallery's balustrade, looking down the concourse",
+        "floor_seen_u": 0.9,
+        "floor_felt_u": 0.9,
+        "on_its_floor": true,
+        "clearance_m": 0.41,
+        "headroom_m": 6.67,
+        "ok": true
+      },
+      {
+        "spot": "28 guard (stand)",
+        "note": "the gallery watch, in its right-hand corner",
+        "floor_seen_u": 0.9,
+        "floor_felt_u": 0.9,
+        "on_its_floor": true,
+        "clearance_m": 0.6,
+        "headroom_m": 6.67,
+        "ok": true
+      }
+    ]
+  },
+  "pad_check": {
+    "pad_1": {
+      "rays": 1089,
+      "lowest_thing_over_the_pad_m": "open to space",
+      "at": null,
+      "surface_u_max": 0.003,
+      "surface_u_min": -0.012,
+      "clear": true
+    },
+    "pad_2": {
+      "rays": 361,
+      "lowest_thing_over_the_pad_m": "open to space",
+      "at": null,
+      "surface_u_max": 0.003,
+      "surface_u_min": -0.0001,
+      "clear": true
+    }
+  },
+  "hall_check": {
+    "how": "a ray up from every place a person can stand inside the concourse (0.25 m grid), on the visible model",
+    "standing_places": 26666,
+    "least_headroom_concourse_m": 2.5,
+    "at": [
+      8.88,
+      -21.12
+    ],
+    "least_headroom_gallery_m": 5.4,
+    "gallery_at": [
+      -18.38,
+      9.88
+    ],
+    "share_under_3_m": 0.021,
+    "roof_trusses_underside_u": 6.3,
+    "ceiling_u": 7.6,
+    "note": "the low places are under the bar's canopy (2.75 m), the hung lamps (4.5 m) and the arrivals board (3.65 m)"
+  },
+  "enclosure_check": {
+    "how": "a walker that steps over anything lower than 1.1 m (counters, benches, kerbs) floods out from the arrivals spot on a 0.25 m grid; an escape is a clear step on to a place with no floor within 0.8 m below. Run on the collision model (rays 1.08 and 1.6 m above the floor) and on the visible model (rays at the height of the top rails: 1.07 and 1.09 m for the rails that stand on a floor, 1.36 and 1.38 m for those on the decks' kerbs)",
+    "collision_model": {
+      "cells_reached": 198525,
+      "escapes": 0,
+      "examples": []
+    },
+    "visible_model": {
+      "cells_reached": 200993,
+      "escapes": 0,
+      "examples": []
+    },
+    "reached_bounds": {
+      "f": [
+        -29.38,
+        116.38
+      ],
+      "r": [
+        -67.38,
+        52.38
+      ]
+    },
+    "enclosed": true
+  },
+  "collision_check": {
+    "how": "under every standing place (one random point in each 0.25 m cell) the visible floor and the collision floor are found by casting down",
+    "samples": 190473,
+    "samples_on_plate_tops": 189708,
+    "samples_in_plate_joints": 765,
+    "largest_difference_on_plate_tops_m": 0.006,
+    "largest_difference_at": [
+      -7.52,
+      8.34,
+      0.3458,
+      0.3397
+    ],
+    "mean_difference_m": 0.0002,
+    "largest_difference_anywhere_m": 0.0122,
+    "within_7_mm": true,
+    "samples_with_no_floor": 0,
+    "joint_note": "joints between floor plates are 12 mm wide and 12 mm deep and the collision floor bridges them; paint stands 3 mm proud of it, the ramps' anti-slip bars 6 mm"
+  }
+}
