@@ -122,18 +122,21 @@ make test
 make test-orbit
 ```
 
-### Option B: Play a Packaged Linux Release
+### Option B: Play a Packaged Linux Release (Single-File Download)
 
-Download all `SpaceGame_v0.4_Linux.tar.zst.part-*` files and `SHA256SUMS.txt` from **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases)**, verify checksums, extract, and launch (no Unreal Engine or Megascans downloads required):
+Download the single-file `OpenCitizen_v0.4.0_Linux.tar.zst` archive (19 GB, hosted with zero egress limits on **[Hugging Face](https://huggingface.co/datasets/adamstecklov/openCitizen-releases)** — no Unreal Engine, Fab, or Megascans downloads required), extract, and launch:
 
 ```bash
-sha256sum -c SHA256SUMS.txt
-cat SpaceGame_v0.4_Linux.tar.zst.part-* | tar --zstd -xf -
+curl -L -o OpenCitizen_v0.4.0_Linux.tar.zst \
+  https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Linux.tar.zst
+tar --zstd -xf OpenCitizen_v0.4.0_Linux.tar.zst
 cd SpaceGame_v0.4_Linux
 
 # Recommended launch (Port Meridian NEXT on Arden, full ground streaming & biome shaders)
 ./play_spacegame.sh
 ```
+
+*(Prefer GitHub Releases? Split `< 2 GiB` mirror parts + `SHA256SUMS.txt` are also available on **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0)**.)*
 
 Or invoke `./Linux/SpaceGame.sh` directly with custom flags:
 
