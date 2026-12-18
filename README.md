@@ -122,10 +122,21 @@ make test
 make test-orbit
 ```
 
-### Option B: Play a Packaged Linux Release (Single-File Download)
+### Option B: Play a Packaged Release — Windows & Linux (Single-File Downloads)
 
-Download the single-file `OpenCitizen_v0.4.0_Linux.tar.zst` archive (19 GB, hosted with zero egress limits on **[Hugging Face](https://huggingface.co/datasets/adamstecklov/openCitizen-releases)** — no Unreal Engine, Fab, or Megascans downloads required), extract, and launch:
+Download a complete packaged `v0.4.0` build directly from **[Hugging Face](https://huggingface.co/datasets/adamstecklov/openCitizen-releases)** (**no Unreal Engine, Fab, or Megascans downloads required**):
 
+| Platform | Renderer | Size | Single-File Download | Checksums |
+| --- | --- | --- | --- | --- |
+| **Windows 64-bit** | DirectX 12 SM6 | 18.38 GiB | **[OpenCitizen_v0.4.0_Windows.zip](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Windows.zip)** | [SHA256SUMS_WINDOWS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/SHA256SUMS_WINDOWS.txt) |
+| **Linux 64-bit** | Vulkan 1.3 SM6 | 18.4 GiB | **[OpenCitizen_v0.4.0_Linux.tar.zst](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Linux.tar.zst)** | [SHA256SUMS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/SHA256SUMS.txt) |
+
+**Windows 64-bit Quick Start:**
+1. Extract `OpenCitizen_v0.4.0_Windows.zip` completely (Windows Explorer or 7-Zip).
+2. Double-click **`Play_OpenCitizen.bat`** to start in Port Meridian NEXT on Arden (or `Play_OpenCitizen_NoNPCs.bat` / `Play_OpenCitizen_MosKarris.bat`).
+3. *(If prompted for DirectX/VC++ DLLs on first run, run `Windows\Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe`.)*
+
+**Linux 64-bit Quick Start:**
 ```bash
 curl -L -o OpenCitizen_v0.4.0_Linux.tar.zst \
   https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Linux.tar.zst
@@ -136,9 +147,9 @@ cd SpaceGame_v0.4_Linux
 ./play_spacegame.sh
 ```
 
-*(Prefer GitHub Releases? Split `< 2 GiB` mirror parts + `SHA256SUMS.txt` are also available on **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0)**.)*
+*(Prefer GitHub Releases? Release notes and Linux split `< 2 GiB` mirror parts are also on **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0)**.)*
 
-Or invoke `./Linux/SpaceGame.sh` directly with custom flags:
+Or invoke `./Linux/SpaceGame.sh` (or `Windows\SpaceGame.exe`) directly with custom flags:
 
 ```bash
 ./Linux/SpaceGame.sh \
@@ -154,11 +165,11 @@ Or invoke `./Linux/SpaceGame.sh` directly with custom flags:
 - `-MeridianNext` — enable the expanded Meridian NEXT city (Foundry, Calyx, Harbour Quays)
 - `-NoNpcs` — explore without city/outpost NPCs (faster FPS on lower-end GPUs)
 - `-NoVoices` — disable recorded `SVO2` dialogue audio (falls back to subtitles)
-- `-rdgasynccompute=0 -norhithread` — recommended stability flags on older NVIDIA Turing / Tesla T4 GPUs
+- `-rdgasynccompute=0 -norhithread` — recommended stability flags on older NVIDIA Turing / Tesla T4 GPUs (Linux Vulkan)
 
-**Requirements (Packaged Linux Build):**
-- 64-bit Linux (Ubuntu 22.04/24.04 tested), Vulkan 1.3 SM6 GPU with **>= 12–16 GB VRAM** recommended (NVIDIA RTX 3060 / L4 / T4 or AMD RDNA2+)
-- PulseAudio or PipeWire for 24 kHz dialogue & world audio
+**Requirements (Packaged Builds):**
+- **Windows:** 64-bit Windows 10/11, DirectX 12 SM6 GPU with **>= 12–16 GB VRAM** recommended
+- **Linux:** 64-bit Linux (Ubuntu 22.04/24.04 tested), Vulkan 1.3 SM6 GPU with **>= 12–16 GB VRAM** recommended, PulseAudio or PipeWire audio
 
 ### Option C: Build From Source (Unreal Engine 5.8)
 
