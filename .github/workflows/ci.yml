@@ -15,10 +15,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build & run PlanetCore unit tests (144 tests)
-        run: make test
+        run: make test CXX=clang++
 
       - name: Build & run Wyvern orbital approach tests
-        run: make test-orbit
+        run: make test-orbit CXX=clang++
 
       - name: Run Unreal strict C++ & config pre-flight audit
         run: python3 Tools/build_v01_linux.py --check-only --strict-cpp

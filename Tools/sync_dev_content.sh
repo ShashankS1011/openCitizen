@@ -26,4 +26,8 @@ BUCKET="${BUCKET%/}"
 echo "Syncing OpenCitizen dev content from ${BUCKET}/Content/ -> ${REPO_ROOT}/Content/"
 aws s3 sync "${BUCKET}/Content/" "${REPO_ROOT}/Content/" "$@"
 
+echo "Syncing MetaHumanCrowdContent plugin from ${BUCKET}/Plugins/MetaHumanCrowdContent/ -> ${REPO_ROOT}/Plugins/MetaHumanCrowdContent/"
+mkdir -p "${REPO_ROOT}/Plugins/MetaHumanCrowdContent"
+aws s3 sync "${BUCKET}/Plugins/MetaHumanCrowdContent/" "${REPO_ROOT}/Plugins/MetaHumanCrowdContent/" "$@"
+
 echo "Sync complete. Run 'python3 Tools/build_v01_linux.py --check-only --strict-cpp' to verify."

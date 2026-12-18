@@ -6,12 +6,16 @@
 #   make map       build the planet_map preview tool (Intermediate/Standalone/planet_map)
 #   make clean
 
-CXX ?= clang++
+ifeq ($(origin CXX), default)
+CXX := $(shell command -v clang++ >/dev/null 2>&1 && echo clang++ || echo c++)
+endif
 OUT := Intermediate/Standalone
+
+SHORTEN_FLAG := $(shell $(CXX) --version 2>/dev/null | grep -qi clang && echo -Wshorten-64-to-32)
 
 # Mirrors the constraints Unreal compiles gameplay modules with: no exceptions, no RTTI,
 # shadowing and narrowing conversions treated as errors.
-CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Wfloat-conversion -Wshorten-64-to-32 -Werror \
+CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Wfloat-conversion $(SHORTEN_FLAG) -Werror \
             -fno-exceptions -fno-rtti -ISource/PlanetCore/Public
 
 CORE_SRC := $(wildcard Source/PlanetCore/Private/Core/*.cpp)
