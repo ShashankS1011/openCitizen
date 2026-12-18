@@ -27,11 +27,34 @@ We are open-sourcing OpenCitizen (`v0.4`) so engine programmers, procedural-gene
 
 ## Visual Showcase (`v0.4` — Live Unreal Engine 5.8 Vulkan SM6)
 
+### Seamless Orbit-to-Surface Flight & Ships
+
 | | |
 | :---: | :---: |
-| ![Low-altitude terrain approach over Arden](Docs/media/02_low_altitude_approach.jpg)<br/>**Arden Low-Altitude Approach (101 m)** — `Sward41` terrain streaming, opaque contoured Nanite grass & conifer woodland, live terrain pull-up HUD. | ![Wyvern atmospheric flight over Arden](Docs/media/03_wyvern_arden_flight.jpg)<br/>**Wyvern Atmospheric Flight** — 3rd-person banking over Arden alpine ridges with volumetric circulation clouds. |
-| ![Port Meridian East Foundry](Docs/media/07_meridian_foundry.jpg)<br/>**Port Meridian — East Foundry (Block 113)** — 4-level walkable industrial block, canal viaducts, stairs, furnace gallery & 109 shop counters. | ![Port Meridian Calyx Music Hall](Docs/media/04_meridian_calyx_hall.jpg)<br/>**Port Meridian — The Calyx (Block 701)** — Walkable multi-level neon music hall, bar, balconies, and playable roof access. |
-| ![Port Meridian Capitol Garden in rain](Docs/media/05_meridian_capitol_rain.jpg)<br/>**Port Meridian — Capitol Garden** — Dynamic rain & wet stonework, elevated skytrain viaduct, Lumen GI & reflections. | ![Mos Karris desert medina alley](Docs/media/06_mos_karris_medina.jpg)<br/>**Mos Karris Medina (Kharis)** — Desert bazaar alleys, windworks, cloth awnings, and voiced MetaHuman residents. |
+| ![Atmospheric descent through volumetric clouds at 4,464 m](Docs/media/02_cloud_descent_4500m.jpg)<br/>**Cloud Entry Descent (4,464 m / 1,359 m/s)** — Continuous supersonic plunge through volumetric clouds toward Arden's coastline & alpine peaks. | ![Low-altitude terrain approach over Arden at 101 m](Docs/media/03_low_altitude_approach.jpg)<br/>**Low-Altitude Pull-Up (101 m)** — Seamless `Sward41` meadow & conifer woodland streaming with live cockpit terrain-closure alerts. |
+| ![Wyvern 3rd-person liftoff over Valehaven](Docs/media/04_wyvern_liftoff_3p.jpg)<br/>**Wyvern Atmospheric Flight (3rd Person)** — Lifting off from Valehaven toward Arden's alpine ridges with live flight HUD, gear & ramp telemetry. | ![Wyvern parked on Valehaven Pad 01](Docs/media/05_wyvern_valehaven_pad.jpg)<br/>**Wyvern on Valehaven Pad 01** — Walkable multi-role ship with lowered boarding ramp, hoverbike, and frontier starport town. |
+
+### Port Meridian NEXT — Multi-Level Living City
+
+| | |
+| :---: | :---: |
+| ![Port Meridian NEXT rainy skyline and harbour](Docs/media/06_meridian_skyline_harbour.jpg)<br/>**Port Meridian Skyline & Harbour** — Rain-swept downtown towers, clock tower, Capitol dome, skytrain viaducts, and harbour quays. | ![Crown Quay Starport Landing Pad 01](Docs/media/07_meridian_crown_quay_pad.jpg)<br/>**Crown Quay Starport (Pad 01)** — Canal-front landing apron flanked by cafés, Tern House, glass-vaulted terminals & service craft. |
+| ![Port Meridian covered promenade with voiced NPCs](Docs/media/08_meridian_promenade_npcs.jpg)<br/>**Meridian Promenade & Voiced Residents** — Covered commercial avenues with Bakery, Bazaar, Hotel & Tern House signage and daily-routine MetaHumans. | ![Port Meridian East Foundry furnace core](Docs/media/09_meridian_foundry_core.jpg)<br/>**East Foundry (Block 113)** — 4-level walkable industrial block, molten furnace core, brass conduits, stairs & 109 shop counters. |
+| ![Port Meridian The Calyx neon music hall](Docs/media/10_meridian_calyx_hall.jpg)<br/>**The Calyx (Block 701)** — Walkable multi-level neon music hall, stage, bar, balconies, and playable roof access. | ![Port Meridian Capitol Garden in rain](Docs/media/11_meridian_capitol_rain.jpg)<br/>**Capitol Garden** — Dynamic precipitation, wet stonework, planted courts, and elevated skytrain transit under Lumen GI. |
+
+### Mos Karris, Natural Worlds & Orbital Stations
+
+| | |
+| :---: | :---: |
+| ![Mos Karris desert medina alley](Docs/media/12_mos_karris_medina_alley.jpg)<br/>**Mos Karris Medina (Kharis)** — Desert bazaar alleys with woven awnings, windworks, and voiced residents. | ![Ornate walkable Mos Karris interior](Docs/media/13_mos_karris_interior.jpg)<br/>**Mos Karris Walkable Interior** — Hand-dressed desert trading room with patterned rugs, brass tea tables, lanterns, and freight lift. |
+| ![Walled desert city of Mos Karris from the air](Docs/media/14_mos_karris_aerial.jpg)<br/>**Mos Karris Aerial** — Full walled desert metropolis surrounded by Kharis's wind-carved erg dunes. | ![Pelagos turquoise ocean archipelago](Docs/media/15_pelagos_archipelago.jpg)<br/>**Pelagos Ocean Archipelago** — Turquoise lagoons, sandy islets, and volumetric clouds rendered with `SpaceViewShaders` Lumen precision fixes. |
+| ![Arden shoreline water, reeds and mountain peak](Docs/media/16_arden_shoreline_water.jpg)<br/>**Arden Lakeside Shoreline** — Clear shallow water over river pebbles, cattail rushes, deciduous shoreline, and distant alpine peak. | ![Arden conifer forest floor](Docs/media/17_arden_conifer_forest.jpg)<br/>**Arden Conifer Woodland** — Opaque contoured Nanite ferns, mossy woodland floor, deadfall, and tall conifer stands. |
+
+<p align="center">
+  <img src="Docs/media/18_highport_orbital_station.jpg" alt="Highport orbital station in space over the Milky Way starfield" width="85%" />
+  <br />
+  <em><strong>Highport Orbital Station</strong> — Walkable 1g orbital hub suspended above Arden against the NASA SVS Milky Way starfield.</em>
+</p>
 
 ---
 
