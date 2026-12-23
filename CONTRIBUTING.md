@@ -8,7 +8,9 @@ Thanks for your interest in contributing to **OpenCitizen** (`SpaceGame`)! Becau
 
 Set up your machine with [Docs/SETUP.md](Docs/SETUP.md) first.
 
-1. **Say what you take.** Open an issue, or comment on one, before larger work, so that two people do not build the same thing.
+1. **Say what you take.** All work is listed under [Issues](https://github.com/adamkutak/openCitizen/issues). Write `/take` under a free
+   one and it is assigned to you; `/drop` gives it back. If your idea is not there, open an issue first, so that two people do not build
+   the same thing. Put "Closes #12" (its number) in your pull request, and the issue closes when that is merged.
 2. **Branch from the newest `main`**, named after the area: `planets/river-width`, `cities/market-lamps`, `ships/kestrel-glass`,
    `people/walks`, `combat/cover`, `ui/map`, `gameplay/trade`, `tools/…`, `docs/…`.
    ```bash

@@ -1,0 +1,25 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A picture or a short film helps most.
+    validations: { required: true }
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the game, and how do we get there?
+    validations: { required: true }
+  - type: input
+    id: machine
+    attributes:
+      label: System and graphics card
+      placeholder: Windows 11, RTX 4070, driver 5xx
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: packaged v0.4.0, or the commit from "git rev-parse --short HEAD"

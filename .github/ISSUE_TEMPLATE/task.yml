@@ -1,0 +1,25 @@
+name: Task
+description: Something to build or improve
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [planets, cities, ships, people, combat, ui, gameplay, tools, docs]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be different afterwards?
+      description: Add a picture of how it is now, if one can see it.
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: How do we know it is done?
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Who does it?
+      options:
+        - label: I want to do this myself (write `/take` as a comment after opening it)
