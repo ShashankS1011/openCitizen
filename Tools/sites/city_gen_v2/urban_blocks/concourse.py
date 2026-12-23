@@ -28,6 +28,7 @@ class Foyer:
     block: int
     steps: int = 0
     toe: tuple = ()
+    landing: float = 0.
 
     @property
     def last(self):
@@ -59,6 +60,20 @@ HALLS = {
     641: Foyer(641, 17, (-2.686, -2.610, -2.512, -2.425, -2.352,
                          -2.277, -2.195, -2.133, -2.117)),
 }
+
+
+def fitted(hall, sections):
+    """Match both faces of an inter-block entrance to the installed lot.
+
+    The low door of hall 761 lands on 43. Its new paved walk is 4.332 m
+    (4.334 on the brass inlay), above the 4.140 m old terrace. The paved
+    edge starts just beyond the last riser. Bridge the old gutter with a
+    440 mm stone sill, 4 mm proud of the highest inlay. Keep the original
+    entrance length, upper door, nosings and all ten equal risers.
+    """
+    if hall.block == 761 and 43 in sections:
+        return Foyer(761, hall.steps, (-1.302,) * len(XS), .44)
+    return hall
 
 
 def survey(site, catalogue):
@@ -123,6 +138,12 @@ def section(m, foyer):
             for i,a,b in ((0,1,0),(-1,0,1)):
                 m.face([base[a][i],base[b][i],top[b][i],top[a][i]],coat,solid)
 
+    if foyer.landing:
+        a, b = foyer.last, foyer.last + foyer.landing
+        row(a, b, 1., 1., ASHLAR, .23, solid=True)
+        for d in (.047, .122, .193):
+            row(a+d, a+d+.018, 1., 1., m.bronze, .009, lift=.003)
+
     for (y1,f1),(y2,f2) in zip(grid,grid[1:]):
         row(y1,y2,f1,f2,-1,.23,solid=True)
         row(y1,y2,f1,f2,m.graphite,1.05,lift=-.156)
@@ -165,10 +186,12 @@ def section(m, foyer):
                 q.box(0,0,.066,.232,.214,.31,m.bronze,cut=.025)
 
 
-def set_out(site, catalogue):
+def set_out(site, catalogue, *, sections=()):
     """Old parent row, expected site pose and revised pivot. Keep the row index."""
     corrections, placements, walks = [], [], []
+    selected = frozenset(sections)
     for hall, index, axis, z, old in survey(site, catalogue):
+        hall = fitted(hall, selected)
         corrections.append([index, axis.x, axis.y, old, axis.angle, round(z+CROWN-NAVE,5)])
         if hall.steps:
             key = f'ub49_entry{hall.block}'

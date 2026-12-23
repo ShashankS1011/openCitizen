@@ -10,8 +10,8 @@ import shapely as s
 
 from .. import pergola
 from ..urban_blocks.plans import Axis,edges,clean,union,contour
-from . import verge
-from .grounds import commons,fields,Outside,offset
+from . import verge, streetscape
+from .grounds import canopy_access,commons,fields,Outside,offset
 
 
 @dataclass(frozen=True)
@@ -173,7 +173,8 @@ def furnish(g):
     out=commons(g)
     edges_=list(margins(out,fields(out)))
     if not edges_:
-        out.banks=list(fields(out))
+        out.details=streetscape.terraces(out)
+        out.banks=list(fields(out,[offset(out.bays,.24)]))
         return out
     low,air=setout(out)
     largest=sorted(edges_,key=lambda e:-e.score*min(e.length,29.)**.62)
@@ -186,11 +187,12 @@ def furnish(g):
         p=shelter(out,e,low,air,room)
         if not p:continue
         out.shelters.append(p)
-        room=room.union(p.reserve)
+        room=room.union(p.reserve).union(canopy_access(p))
         if len(out.shelters)>=aim:break
     benches(out,sorted(edges_,key=lambda e:-e.score),low,room)
     stop=union([*(a.box(-verge.SIZES[k][0]*.5,-1.73,verge.SIZES[k][0]*.5,verge.SIZES[k][1])
                   for k,a,f in out.seats),room])
-    out.banks=list(fields(out,[offset(stop,.236)]))
+    out.details=streetscape.terraces(out)
+    out.banks=list(fields(out,[offset(stop,.236),offset(out.bays,.24)]))
     return out
 

@@ -61,6 +61,9 @@ PLANET_API double heightAboveWaterM(const TerrainSample& sample);
 // to gentler slopes and line the rivers in dry country. Their extent is patchy at every size
 // from kilometres down to single glades, and the cover falls away gradually at the edges, so
 // a wood thins into scattered trees instead of stopping at a line.
+// The woods of the open country alone (TerrainModel::wildAt), as fine as fineM can show.
+PLANET_API double wildWoods(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg,
+                            const Climate& climate, double fineM);
 PLANET_API double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
                                 double slopeDeg);
 // The vertex blend already has the climate and biome at this height and slope.
@@ -71,6 +74,11 @@ PLANET_API double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDi
 // material, distant preview and scatter agree, including on sheltered slopes.
 PLANET_API double snowCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, double heightM, double slopeDeg,
                               const Climate& climate);
+
+// The same in the open country alone: drifts in the hollows and on the shaded side, bare ribs where the wind has been.
+// shade: how far the ground leans towards the near pole, away from the noon sun, -1..1 (0: unknown); fineM: the finest patch worth drawing.
+PLANET_API double wildSnow(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg,
+                           const Climate& climate, double shade, double fineM);
 
 // Share of candidates kept at a point, 0..1, before the per-candidate random test.
 PLANET_API double scatterDensityAt(const TerrainModel& terrain, const ScatterLayer& layer, const Vec3d& unitDir,

@@ -33,11 +33,11 @@ BROWSE = {
 }
 
 
-def visit(t, spec):
+def visit(t, spec, units=cat.UNITS):
     """Prove the prescribed door reaches a real counter and a staff stance."""
     key = spec["id"]
     name = key.removeprefix(cat.PREFIX)
-    w, d, x, width, reach = cat.UNITS[name]
+    w, d, x, width, reach = units[name]
     body = survey.near(t, [-w * 0.5, -0.2, 0.0], [w * 0.5, d + 0.02, 2.529])
     a, b = np.array([x - width * 0.396, -0.188, 0.065]), np.array([x + width * 0.396, 0.044, 2.171])
     survey.require(not intersects(body, a, b), "sill obstructed", key)
@@ -109,9 +109,9 @@ def stack(t, spec, folder, solid):
     return count
 
 
-def check(directory, record, stock, *, full=True):
+def check(directory, record, stock, *, full=True, inventory=editor.ENTRIES, units=cat.UNITS):
     k = record["id"]
-    spec = editor.ENTRIES[k]
+    spec = inventory[k]
     results = Counter()
     for solid in (False, True):
         t = survey.faces(directory, k, solid)
@@ -120,9 +120,10 @@ def check(directory, record, stock, *, full=True):
         prefix = "body" if solid else "visual"
         results[prefix + "_triangles"] += len(t)
         results[prefix + "_routes"] += survey.access(t, spec, k)
-        extra = visit(t, spec)
-        results[prefix + "_side_aisles"] += int(extra > 0.0)
-        results[prefix + "_counters"] += 1
+        if spec["doors"]:
+            extra = visit(t, spec, units)
+            results[prefix + "_side_aisles"] += int(extra > 0.0)
+            results[prefix + "_counters"] += 1
         if full:
             results[prefix + "_stacks"] += stack(t, spec, stock, solid)
         if not solid:

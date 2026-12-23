@@ -180,6 +180,34 @@ class EnvelopeTests(unittest.TestCase):
         self.assertFalse(stair_clear(np.array(panel(-2.1, -1.9, 2.0, 9.0, 31.0)), row))
         self.assertFalse(stair_clear(np.array(panel(-4.0, -3.9, 2.0, 9.0, 30.0)), row))
 
+    def test_paving_abuts_low_kerb_without_covering_tread_or_down_stair(self):
+        rim = panel(3., 5., 2., 9., 31.22)
+        side = [[[3., 2., 31.22], [3., 2., 30.6], [3., 9., 31.22]]]
+        down = panel(9., 10., 2., 9., 31.)
+        for tri in down:
+            for p in tri:
+                if p[0] == 10.:
+                    p[2] -= .42
+        b = atlas(faces=rim + side + down, cut=True).block(74, e.SITE)
+        for paving in (b.ground, b.paving_at(.18)):
+            self.assertTrue(paving.covers(s.LineString([(2., 6.), (3., 6.)])))
+            self.assertEqual(paving.intersection(s.box(3., 2., 5., 9.)).area, 0.)
+            self.assertTrue(paving.disjoint(s.Point(9.5, 6.)))
+        self.assertFalse(b.walk.covers(s.Point(2.8, 6.)))
+
+    def test_paving_preserves_walls_and_steep_ramp_guard(self):
+        rim = panel(3., 5., 2., 9., 31.22)
+        wall = [[[7., 0., 31.], [7., 12., 31.], [7., 12., 35.]]]
+        ramp = panel(10., 12., 2., 9., 31.22)
+        for tri in ramp:
+            for p in tri:
+                if p[0] == 12.:
+                    p[2] += .68
+        b = atlas(faces=rim + wall + ramp).block(74, e.SITE)
+        for x in (7., 10.):
+            self.assertTrue(b.ground.disjoint(s.Point(x - .002, 6.)))
+            self.assertTrue(b.ground.covers(s.Point(x - .004, 6.)))
+
     def test_toe_kerb_vertical_strut_and_support_surface(self):
         cap = panel(0, 20, 0, 12, 31.0)
         kerb = panel(3.0, 4.0, 3.0, 7.0, 31.16)

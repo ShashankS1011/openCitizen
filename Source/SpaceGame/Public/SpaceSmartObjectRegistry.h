@@ -288,6 +288,15 @@ public:
 	int32 RegisterSitePropSlot(FName SiteKey, int32 BuildingId, const FString& Part,
 		const FString& SlotName, const FTransform& InstanceWorldCm, bool bModularYMirror);
 
+	/** A place measured in the world: it behaves as one slot of a known part, but stands exactly here. */
+	struct FFitted
+	{
+		FVector EntryCm = FVector::ZeroVector, HipCm = FVector::ZeroVector, FacingWorld = FVector::ForwardVector;
+		bool bSeat = false;
+	};
+	/** Returns the slot's id, or INDEX_NONE when there is no such part. The hands are left free. */
+	int32 RegisterFittedSlot(FName SiteKey, const FString& Part, const FString& SlotName, const FFitted& Fit);
+
 	/** Instant zero-leak teardown of every slot belonging to (SiteKey, BuildingId). Returns removed slot count. */
 	int32 UnregisterBuilding(FName SiteKey, int32 BuildingId);
 
@@ -342,6 +351,12 @@ public:
 		uint8& OutPeekMode,
 		bool bForPlayer = false,
 		uint32 CoverKindMask = ESpaceSmartSlotKind::CoverAny);
+
+	/** Is there room for a person at a place? Asked once, when one is first wanted, and the answer kept; no answer: asked again the next time.
+	 * It may move the place along its front; the second argument says whether another place is too near. Without it all places are taken as free. */
+	using FRoom = TFunction<TOptional<bool>(FSpaceSmartObjectClaim& Place, TFunctionRef<bool(const FVector&)> Taken)>;
+	void SetRoom(FRoom In) { Room = MoveTemp(In); }
+	bool HasRoom(int32 SlotId);
 
 	/** Releases an active reservation. Fails safely if ClaimHandle is invalid or owned by another ClaimantId. */
 	bool ReleaseClaim(int32 ClaimHandle, int32 ClaimantId);
@@ -406,11 +421,13 @@ private:
 		}
 	};
 
+	enum class ERoom : uint8 { NotAsked, Free, Blocked };
 	struct FLiveSlot
 	{
 		bool bOccupied = false;
+		ERoom Room = ERoom::NotAsked;
 		bool bIsCoverSlot = false;
-		bool bPlayerOnly = false;
+		bool bPlayerOnly = false, bNpcOnly = false;
 		int32 PropDefIndex = INDEX_NONE;
 		int32 SlotDefIndex = INDEX_NONE;
 		FName SiteKey = NAME_None;
@@ -474,6 +491,7 @@ private:
 	TMap<FName, TSet<int32>> SiteToBuildings;
 	TMap<int32, int32> ClaimHandleToSlotIndex;
 
+	FRoom Room;
 	int32 LiveSlotCounter = 0;
 	int32 ActiveClaimCounter = 0;
 	int32 NextClaimHandle = 1;

@@ -1,12 +1,22 @@
 #include "SpaceSite.h"
+#include "Algo/AnyOf.h"
+#include "SpaceDailyLife.h"
+#include "SpaceFallComponent.h"
 #include "SpaceFrontierWorks.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "SpaceWalkNet.h"
+#include "SpaceCarryYard.h"
+#include "SpaceQuarterPatrons.h"
+#include "SpaceTownsfolk.h"
+#include "SpaceStreetFronts.h"
+#include "SpacePlaceRoom.h"
+#include "SpaceQuarterWalks.h"
 #include "SpaceFootway.h"
 #include "SpaceDaylight.h"
 #include "SpaceRoomLights.h"
 
 #include "Algo/Sort.h"
+#include "Misc/Crc.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -17,6 +27,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StreamableManager.h"
 #include "Engine/SkinnedAssetCommon.h"
+#include "Engine/DirectionalLight.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -35,6 +46,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpaceAnimInstance.h"
+#include "SpaceBerthPose.h"
 #include "SpaceCharacter.h"
 #include "PlanetActor.h"
 #include "PlanetUnreal.h"
@@ -42,6 +54,7 @@
 #include "SpaceDiegeticScreen.h"
 #include "SpaceGameMode.h"
 #include "SpaceMetaHuman.h"
+#include "SpaceStreetNames.h"
 #include "SpaceMeridianTransit.h"
 #include "SpaceWallWalk.h"
 #include "SpaceConcord.h"
@@ -64,9 +77,13 @@
 #include "SpaceMeridianWindward.h"
 #include "SpaceMeridianQuarters.h"
 #include "SpaceMeridianDistricts.h"
+#include "SpaceMeridianWear.h"
+#include "SpaceMeridianReadAhead.h"
 #include "SpaceQuarterLights.h"
 #include "SpaceMeridianDecks.h"
 #include "SpaceMeridianBark.h"
+#include "SpaceMeridianNursery.h"
+#include "SpaceMeridianTopiary.h"
 #include "SpaceMedinaSteps.h"
 #include "SpaceStreetLife.h"
 #include "SpaceMeridianSockets.h"
@@ -618,10 +635,17 @@ namespace
 		UHierarchicalInstancedStaticMeshComponent* Hism,
 		const int32 InstIdx,
 		const FSpaceWeatheringValues& W,
-		const float Seed)
+		const float Seed,
+		const bool bWholeRow = false)
 	{
 		if (!Hism || InstIdx == INDEX_NONE || Hism->NumCustomDataFloats < 6)
 		{
+			return;
+		}
+		if (bWholeRow)
+		{
+			const float Values[] = { W.DirtGrime, W.SandblastWear, W.OilRustStreaks, W.WetPuddleSheen, W.FloorScuffDust, Seed };
+			Hism->SetCustomData(InstIdx, MakeArrayView(Values), false);
 			return;
 		}
 		Hism->SetCustomDataValue(InstIdx, 0, W.DirtGrime, false);
@@ -1425,6 +1449,7 @@ bool ASpaceSite::EnsureSmartObjectDefinitionsLoaded()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[site] failed loading VS2 tactical cover props '%s': %s"), *CoverPropsPath, *CoverLoadErr);
 	}
+	SmartObjectRegistry.SetRoom(SpacePlaceRoom::For(*this));
 	bSmartObjectDefsLoaded = true;
 	return true;
 }
@@ -1773,6 +1798,8 @@ void ASpaceSite::UpdateResidentVisibility()
 		if (!IsValid(Person) || Person->OnDayTrip()) { return; }
 		const FVector Gap = Person->GetActorLocation() - Eye;
 		const double DistSq = Gap.SizeSquared();
+		// The dead stay as they fell, whoever looks away: another body in their place would lie some other way.
+		if (Person->IsDead() && Person->HasAppearance() && DistSq < FMath::Square(17500.0)) { return; }
 		if (Person->IsAway() || DistSq > FMath::Square(17500.0))
 		{
 			Person->ReleaseAppearance();
@@ -1811,6 +1838,9 @@ void ASpaceSite::UpdateResidentVisibility()
 				const double FacingEye = FVector::DotProduct(Gap, Forward) / FMath::Sqrt(DistSq);
 				Priority *= 1. + 1.4 * FMath::Clamp(.34 - FacingEye, 0., 1.);
 			}
+			// Whoever is shooting is looked at from further off than whoever is buying noodles. (Only the full bodies can use cover well.)
+			static const bool bPriorFightRigs = FParse::Param(FCommandLine::Get(), TEXT("PriorFightRigs"));
+			if (!bPriorFightRigs && Person->IsFighting() && !Person->IsDead()) { Priority *= .30; }
 			Nearby.Add({Person, DistSq, Person->InFocus() ? -1.0 : Priority, bScreened});
 		}
 	};
@@ -1823,6 +1853,29 @@ void ASpaceSite::UpdateResidentVisibility()
 	// rig, hair, cloth and shadow pipeline for each person in a distant crowd.
 	int32 Changes = 0;
 	int32 Pending = 0;
+	static const bool bPriorBehindEye = FParse::Param(FCommandLine::Get(), TEXT("PriorBehindEye"));
+	int32 Unseen = 0, UnseenFull = 0, Shown = 0, ShownFull = 0;
+	// In the picture or near its edge: they themself, or the shadow they throw into it.
+	static TWeakObjectPtr<ADirectionalLight> SunLight;
+	static double SunLooked = -10.;
+	if (!SunLight.IsValid() && FMath::Abs(Now-SunLooked) > 2.) { SunLooked = Now; if (TActorIterator<ADirectionalLight> It(GetWorld()); It) { SunLight = *It; } }
+	const FVector ToSun = SunLight.IsValid() ? -SunLight->GetActorForwardVector() : FVector::ZeroVector;
+	const double EdgeRad = FMath::DegreesToRadians(FMath::Min(PC->PlayerCameraManager->GetFOVAngle()*.5+16., 88.));
+	const auto InPicture = [&](const ASpaceNpc& Who)
+	{
+		const FVector Feet = Who.FloorPoint(), Up = Who.GetActorUpVector();
+		const auto Shows = [&](const FVector& At, const double Wide)
+		{
+			const FVector Ray = At-Eye;
+			const double Far = Ray.Size();
+			return Far < Wide*1.2 || FMath::Acos(FMath::Clamp(Ray.Dot(Forward)/Far, -1., 1.)) < EdgeRad+FMath::Asin(FMath::Min(1., Wide/Far));
+		};
+		if (Shows(Feet+Up*90., 105.)) { return true; }
+		const double High = ToSun.Dot(Up);
+		if (High < .06) { return false; }
+		const FVector Along = (Up*High-ToSun)*(1./High); // (how far a shadow reaches for each centimetre of height)
+		return Shows(Feet+Along*60., 60.) || Shows(Feet+Along*130., 60.) || Shows(Feet+Along*180., 60.);
+	};
 	for (int32 Rank = 0; Rank < Nearby.Num(); ++Rank)
 	{
 		ASpaceNpc* Person = Nearby[Rank].Person;
@@ -1864,8 +1917,18 @@ void ASpaceSite::UpdateResidentVisibility()
 			}
 			Changes += bDistant ? 1 : 4;
 		}
-		if (Person->HasAppearance()) { Person->SetAppearanceDetail(Distance, Nearby[Rank].bBehindWall); }
+		if (Person->HasAppearance())
+		{
+			// (Those behind the eye used to be posed in full in every frame, clothes and skin and all.)
+			const bool bUnseen = !bPriorBehindEye && Distance > 170. && !Person->InFocus() && !Person->IsFighting() && !Person->IsFleeing()
+				&& (Nearby[Rank].bBehindWall || !InPicture(*Person));
+			Person->SetAppearanceDetail(Distance, Nearby[Rank].bBehindWall, bUnseen);
+			Unseen += bUnseen; UnseenFull += bUnseen && !Person->HasDistantBody(); Shown += !bUnseen; ShownFull += !bUnseen && !Person->HasDistantBody();
+		}
 	}
+	static const bool bCounts = FParse::Param(FCommandLine::Get(), TEXT("CarryDay"));
+	static double Counted = 0.;
+	if (bCounts && Nearby.Num() > 4 && FMath::Abs(Now-Counted) > 10.) { Counted = Now; UE_LOG(LogTemp, Display, TEXT("[posed] in the picture %d (%d in full), out of it %d (%d in full)"), Shown, ShownFull, Unseen, UnseenFull); }
 	// Keep the delayed render/RHI cost separate from game-thread assembly.
 	if (bProfile && GFrameCounter >= LastResidentRigFrame && GFrameCounter - LastResidentRigFrame <= 8)
 	{
@@ -1897,6 +1960,10 @@ void ASpaceSite::TickLivingWorldDirector(const float DeltaSeconds)
 	if (ConversationRefreshAccum >= 0.5f)
 	{
 		ConversationRefreshAccum = 0.0f;
+		if (QuarterWalks) { QuarterWalks->UpdateVisitors(*this); }
+		if (QuarterPatrons) { QuarterPatrons->Update(*this); }
+		if (!LandingPads.IsEmpty() || QuarterPatrons) { if (!CarryYards) { CarryYards = MakeShared<FSpaceCarryYards>(); } CarryYards->Update(*this); }
+		if (PeopleSeed != 0u || QuarterPatrons) { if (!Townsfolk) { Townsfolk = MakeShared<FSpaceTownsfolk>(); } Townsfolk->Update(*this); }
 		RefreshNpcConversationClusters();
 		RefreshNearFaceLodBudget();
 	}
@@ -4721,6 +4788,12 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 	FSpaceMeridianDistricts MeridianDistricts;
 	const bool bDistrictFinish = SiteKeyName == TEXT("meridian_next_v2")
 		&& !FParse::Param(FCommandLine::Get(),TEXT("NoMeridianWear")) && MeridianDistricts.Build(Report);
+	const bool bWardMaterials = bDistrictFinish && SpaceMeridianQuarters::FullDistricts()
+		&& !FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianWear"));
+	const bool bStreetFinish = bWardMaterials && !FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianPatina"));
+	const auto* StreetBiome = WeatherCache.Biomes.Find(ResolvedSiteBiome);
+	const float StreetWetLimit = (ResolvedSiteBiome == TEXT("arid") || ResolvedSiteBiome == TEXT("volcanic"))
+		? 0.f : (StreetBiome ? StreetBiome->WetCap : .96f);
 	int32 DistrictSamples=0, ShelteredSamples=0, CleanSamples=0, PavementSamples=0;
 	TArray<FSiteWeatheringDistrict> WeatherDistricts;
 	{
@@ -4783,9 +4856,15 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 					+.027*FMath::Cos(JsonPosM.X*.498+JsonPosM.Y*.762));
 				const float Wealth=FMath::Clamp(Lot->Wealth-.43f*Stain,0.f,1.f);
 				const float Wear=FMath::Clamp(Lot->Wear+Stain,0.f,1.f);
+				const bool bPad=!bInstInterior && IsCleanLandingPadPiece(BlockName,Wealth,Wear);
+				if (bStreetFinish && !bInstInterior)
+				{
+					const auto Film = SpaceMeridianWear::Deposits(Wealth, Wear, Lot->Industry,
+						Lot->Drainage, bPad ? 0.f : StreetWetLimit);
+					return { Film.Soot, Film.Abrasion, Film.Runoff, Film.Water, Film.Scuffs };
+				}
 				FSpaceWeatheringValues W=ComputeWeatheringProfileValues(
 					Wealth,Wear,Lot->Industry,ResolvedSiteBiome,bInstInterior);
-				const bool bPad=!bInstInterior && IsCleanLandingPadPiece(BlockName,Wealth,Wear);
 				const float Exposure=FMath::Clamp(.62f+.58f*Wear+.225f*Lot->Industry, .62f,1.28f);
 				W.DirtGrime=FMath::Clamp(W.DirtGrime*Exposure,.035f,.77f);
 				W.OilRustStreaks=FMath::Clamp(W.OilRustStreaks*(.61f+.56f*Lot->Industry+.16f*Wear),.031f,.72f);
@@ -4931,8 +5010,13 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		Quays.Prepare(GuestHouses.IsValid());
 	}
 	TMap<FString, UStaticMesh*> CanopyVisuals;
+	const bool bCityGardens = SiteKeyName == TEXT("meridian_next_v2")
+		&& SpaceMeridianQuarters::FullDistricts()
+		&& !FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianGardens"));
+	SpaceMeridianNursery::FCollection Nursery;
+	if (SiteKeyName == TEXT("meridian_next_v2")) { Nursery.Prepare(CanopyVisuals,bCityGardens); }
 	SpaceMeridianBark::FPair FittedBark;
-	if (SiteKeyName == TEXT("meridian_next_v2") && FParse::Param(FCommandLine::Get(), TEXT("MeridianCanopy")))
+	if (bCityGardens || (SiteKeyName == TEXT("meridian_next_v2") && FParse::Param(FCommandLine::Get(), TEXT("MeridianCanopy"))))
 	{
 		auto Canopy = [](const TCHAR* Package) -> UStaticMesh*
 		{
@@ -4941,7 +5025,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		};
 		UStaticMesh* Olive = Canopy(TEXT("/Game/Art/Modular/MeridianCanopy/SM_cy01_olive"));
 		UStaticMesh* Linden = nullptr;
-		if (Olive && FParse::Param(FCommandLine::Get(), TEXT("MeridianBark")))
+		if (Olive && (bCityGardens || FParse::Param(FCommandLine::Get(), TEXT("MeridianBark"))))
 		{
 			if (FittedBark.Prepare(Olive, Canopy(TEXT("/Game/Art/Modular/MeridianBark/SM_cy02_linden"))))
 			{
@@ -4969,6 +5053,8 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 	TSet<int32> MissingKinds;
 	TArray<FFootprintClearing> TerraceWalkwayClearings;
 	const bool bIsOpenRuralTown = SiteKeyName.StartsWith(TEXT("arden_town_"), ESearchCase::IgnoreCase);
+	FSpaceStreetFronts Fronts;
+	if (FSpaceStreetFronts::In(SiteKeyName)) { Fronts.Learn(SiteKeyName, *Report, [bModularV2](const FVector& Point) { return SiteLocalCm(Point, bModularV2); }); }
 	// The seam offsets and hand-built Capitol apron belong to the original plan.
 	const bool bIsMeridianCity = SiteKeyName.Contains(TEXT("meridian"), ESearchCase::IgnoreCase)
 		&& SiteKeyName != TEXT("meridian_next_v2");
@@ -4978,6 +5064,121 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 	int32 RegisteredSmartSlots = 0;
 	const FName SiteRegKey = ResolvedSiteKey();
 	const FTransform SiteWorldXf = GetActorTransform();
+
+	// A movable HISM inserts a Chaos body at AddInstance time. Keep exactly that
+	// order, the source indices and each registered component. Only its render
+	// hierarchy can wait until the last transform and custom data have arrived.
+	const bool bNextBlocks = SiteKeyName == TEXT("meridian_next_v2");
+	const bool bFillOnce = bNextBlocks && !FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianHISM"));
+	// NEXT does not hide the outer walls on entering a room. The other
+	// consumers of these duplicate transforms are adaptive supports, the
+	// optional terrace correction and the cargo apron height lookup.
+	const TSharedPtr<FJsonObject>* Terrace = nullptr;
+	const bool bKeepArchive = !bFillOnce || !bBuiltAdaptiveFoundations
+		|| !Report->TryGetObjectField(TEXT("terrace_field"), Terrace) || !Terrace || !Terrace->IsValid()
+		|| (*Terrace)->HasField(TEXT("interior_delta_z_m"));
+	const TArray<TSharedPtr<FJsonValue>>* ClearBoxesArr = nullptr;
+	const bool bAuthoredClearings = Report->TryGetArrayField(TEXT("clear_boxes"), ClearBoxesArr) && !ClearBoxesArr->IsEmpty();
+	SpaceMeridianTopiary::FCollection Topiary;
+	if (bNextBlocks && SpaceMeridianTopiary::Requested(SpaceMeridianQuarters::FullDistricts()))
+	{
+		Topiary.Prepare(*Names);
+	}
+	SpaceMeridianWear::FCollection SurfaceWear;
+	if (bWardMaterials)
+	{
+		SurfaceWear.Prepare(*Names, Topiary.Growth.Num(), MeridianDistricts, bStreetFinish);
+	}
+	auto BatchFor = [&](int32 B, int32 P, const SpaceMeridianWear::FCollection::FRow& Placement)
+	{
+		return SurfaceWear.Group(Topiary.Kind(B, P, Placement), B, Placement);
+	};
+	const bool bTimeFill = bNextBlocks && FParse::Param(FCommandLine::Get(), TEXT("TraceMeridianHISM"));
+	struct FFillTimes
+	{
+		double Reserve = 0., Mesh = 0., Setup = 0., Register = 0., Add = 0., Weather = 0.;
+		double Custom = 0., Smart = 0., Trees = 0., Other = 0.;
+		double WithPhysics = 0.;
+		int32 PhysicsCount = 0;
+	} FillTimes;
+	const double FillStarted = bTimeFill ? FPlatformTime::Seconds() : 0.;
+	double FillLast = FillStarted;
+	auto Charge = [&](double& Bucket)
+	{
+		if (!bTimeFill) { return; }
+		const double Now = FPlatformTime::Seconds();
+		Bucket += (Now - FillLast) * 1000.;
+		FillLast = Now;
+	};
+	struct FMeridianFill
+	{
+		int32 Remaining = 0;
+		UHierarchicalInstancedStaticMeshComponent* Pending = nullptr;
+	};
+	TMap<int32, FMeridianFill> Fills;
+	// Paths, authored unit scales and the two immutable prop catalogues
+	// are keyed by source block, not by paint batch or instance. Keep
+	// registration, weather and transform order in the original loop.
+	struct FMeridianPart
+	{
+		FString Path;
+		FVector UnitScale = FVector::OneVector;
+		int32 FinishSalt = 0;
+		bool bHasDefinitions = false;
+		bool bRecordPiece = true;
+	};
+	TArray<FMeridianPart> Parts;
+	TArray<FString> Labels;
+	SpaceMeridianReadAhead::FWindow ReadAhead(bFillOnce, bTimeFill);
+	if (bFillOnce)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(SpaceMeridianCountInstances);
+		Parts.Reserve(Names->Num());
+		for (const auto& Value : *Names)
+		{
+			FMeridianPart& Part = Parts.AddDefaulted_GetRef();
+			Part.Path = Value->AsString();
+			Part.UnitScale = ComputeCalibratedPropScale(Part.Path, 1.);
+			Part.FinishSalt = static_cast<int32>(GetTypeHash(Part.Path));
+			Part.bRecordPiece = bKeepArchive || Part.Path.Contains(TEXT("rf3_cargo_pad_apron_36m"), ESearchCase::IgnoreCase);
+			Part.bHasDefinitions = !bSmartObjectDefsLoaded || SmartObjectRegistry.FindPropDef(Part.Path)
+				|| SmartObjectRegistry.FindCoverPropDef(Part.Path);
+		}
+		Labels.Reserve(PaletteNames->Num());
+		for (const auto& Value : *PaletteNames) { Labels.Add(Value->AsString()); }
+		// Upper bounds only. Do not repeat asset resolution or placement filters.
+		Fills.Reserve(Names->Num());
+		if (bKeepArchive) { PlacedModularPieces.Reserve(PlacedModularPieces.Num() + Laid->Num()); }
+		else { PlacedModularPieces.Empty(); }
+		for (const auto& Item : *Laid)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* SourceRow = nullptr;
+			if (!Item->TryGetArray(SourceRow) || SourceRow->Num() < 6) { continue; }
+			const int32 B = static_cast<int32>((*SourceRow)[0]->AsNumber());
+			const int32 P = static_cast<int32>((*SourceRow)[1]->AsNumber());
+			if (Names->IsValidIndex(B) && PaletteNames->IsValidIndex(P))
+			{
+				auto& Counted = Fills.FindOrAdd(BatchFor(B, P, *SourceRow).Key);
+				if (Counted.Remaining == 0 && ReadAhead.Enabled())
+				{
+					ReadAhead.Observe(B, Parts[B].Path);
+				}
+				++Counted.Remaining;
+			}
+		}
+		ReadAhead.Prime();
+	}
+	Charge(FillTimes.Reserve);
+	auto FinishFill = [&](FMeridianFill& Fill)
+	{
+		if (!Fill.Pending) { return; }
+		Charge(FillTimes.Other);
+		TRACE_CPUPROFILER_EVENT_SCOPE(SpaceMeridianFinishTree);
+		Fill.Pending->bAutoRebuildTreeOnInstanceChanges = true;
+		Fill.Pending->BuildTreeIfOutdated(true, false);
+		Fill.Pending = nullptr;
+		Charge(FillTimes.Trees);
+	};
 	for (const TSharedPtr<FJsonValue>& Entry : *Laid)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
@@ -4991,13 +5192,21 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		{
 			continue;
 		}
-		const int32 KindKey = Block * 1000 + Palette;
+		const auto SurfaceBatch = BatchFor(Block, Palette, *Row);
+		const int32 KindKey = SurfaceBatch.Key;
 		if (MissingKinds.Contains(KindKey))
 		{
 			continue;
 		}
-		const FString BlockNameStr = (*Names)[Block]->AsString();
-		const FString InstPaletteName = (*PaletteNames)[Palette]->AsString();
+		const FMeridianPart* Part = bFillOnce ? &Parts[Block] : nullptr;
+		FString UncachedPath, UncachedLabel;
+		if (!Part)
+		{
+			UncachedPath = (*Names)[Block]->AsString();
+			UncachedLabel = (*PaletteNames)[Palette]->AsString();
+		}
+		const FString& BlockNameStr = Part ? Part->Path : UncachedPath;
+		const FString& InstPaletteName = Part ? Labels[Palette] : UncachedLabel;
 		if (WorkingStreets && SpaceMeridianSockets::IsBuried(SiteKeyName, BlockNameStr, *Row, Report)) { continue; }
 		// Never spawn legacy hardcoded fake conifer clusters — Arden's own native regional trees
 		// grow organically right up to and around every location!
@@ -5015,10 +5224,13 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			MissingKinds.Add(KindKey);
 			continue;
 		}
+		FMeridianFill* Fill = bFillOnce ? &Fills.FindChecked(KindKey) : nullptr;
 		UHierarchicalInstancedStaticMeshComponent*& Shapes = ByKind.FindOrAdd(KindKey);
 		if (!Shapes)
 		{
 			const FString& Name = BlockNameStr;
+			ReadAhead.Before(Block);
+			Charge(FillTimes.Other);
 			const FString& PaletteName = InstPaletteName;
 			UStaticMesh* Mesh = nullptr;
 			if (Name.StartsWith(TEXT("/Game/")))
@@ -5028,6 +5240,10 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 				if (Mesh)
 				{
 					UE_LOG(LogTemp, Display, TEXT("[meridian-canopy] selected %s"), *Mesh->GetName());
+				}
+				else if (UStaticMesh* Planted = Topiary.Get(KindKey))
+				{
+					Mesh = Planted;
 				}
 				else if (UStaticMesh* Fitted = Quays.Get(Name))
 				{
@@ -5047,6 +5263,8 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			{
 				Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Blocks/SM_%s.SM_%s"), *Name, *Name));
 			}
+			Charge(FillTimes.Mesh);
+			ReadAhead.After(Mesh != nullptr);
 			if (!Mesh)
 			{
 				if (bModularV2)
@@ -5095,7 +5313,21 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 				NameLow.Contains(TEXT("foundation_skirt"))
 				|| NameLow.Contains(TEXT("plinth_skirt"))
 				|| NameLow.Contains(TEXT("int_floor"));
-			const bool bIsSmallStreetProp = !bIsLargeLandmark && !bIsFoundationOrIntFloor && (
+			// A fitted cabinet contains "bin", the turbine workstation contains
+			// "bench", and a roof lantern can span 14 m. Use the same bounds
+			// rules as their shelf, compressor and collector counterparts.
+			const bool bUseWorksBounds =
+				NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_vault_cabinet_"))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_drydock_vanebench."))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_roof_lantern"))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_lantern_"))
+				// Crowns and upper floors can be named "lantern" or "condenser".
+				// Preserve their distance-field contribution before fitting the bays.
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_crown_"))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_upper_"))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_awning_arbour."))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_apron_hall_lamps"));
+			const bool bIsSmallStreetProp = !bUseWorksBounds && !bIsLargeLandmark && !bIsFoundationOrIntFloor && (
 				NameLow.Contains(TEXT("lamp"))
 				|| NameLow.Contains(TEXT("lantern"))
 				|| NameLow.Contains(TEXT("sconce"))
@@ -5212,7 +5444,17 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 				|| NameLow.Contains(TEXT("bench"))
 				|| NameLow.Contains(TEXT("kiosk"));
 
-			if (NameLow.Contains(TEXT("/starlingpost/")))
+			if (NameLow.Contains(TEXT("/meridianworks/sm_ub49_streetgoods_")) ||
+				NameLow.Contains(TEXT("/meridianworks/sm_ub49_streetlife_")))
+			{
+				// The word "street" also occurs on the road network. These are
+				// 0.4–4 m furnishings. Keep their contact shadows and full seating
+				// groups intact well beyond the pedestrian and tram approaches.
+				Shapes->SetCullDistances(90000,120000);
+				Shapes->SetCastShadow(true);
+				Shapes->bCastFarShadow = false;
+			}
+			else if (NameLow.Contains(TEXT("/starlingpost/")))
 			{
 				if (NameLow.EndsWith(TEXT("_glass"))) { Shapes->SetCullDistances(15600,23200); }
 				else if (NameLow.EndsWith(TEXT("_office")) || NameLow.EndsWith(TEXT("_deck")) ||
@@ -5600,11 +5842,29 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			}
 			if (SiteEnamels) { SiteEnamels->Fit(*Shapes); }
 			if (CraftFinishes) { CraftFinishes->Fit(*Shapes); }
+			Nursery.Apply(BlockNameStr,*Shapes);
 			if (UMaterialInterface* TwigFinish = FittedBark.FinishFor(Mesh))
 			{
 				Shapes->SetMaterial(FittedBark.TwigSlot, TwigFinish);
 			}
+			SurfaceWear.Apply(*Shapes, SurfaceBatch);
+			if (bTimeFill && Topiary.Get(KindKey))
+			{
+				Topiary.Inspect(KindKey,*Shapes,ComputeCalibratedPropScale(BlockNameStr,1.));
+			}
+			Charge(FillTimes.Setup);
 			Shapes->RegisterComponent();
+			Charge(FillTimes.Register);
+			if (Fill)
+			{
+				Shapes->PreAllocateInstancesMemory(Fill->Remaining);
+				if (Shapes->bAutoRebuildTreeOnInstanceChanges)
+				{
+					Fill->Pending = Shapes;
+					Shapes->bAutoRebuildTreeOnInstanceChanges = false;
+				}
+				Charge(FillTimes.Reserve);
+			}
 			Blocks.Add(Shapes);
 		}
 		// Extended instance tuples: 6 elems [block, pal, x, y, z, yaw] or 9 elems [..., pitch, roll, scale].
@@ -5614,7 +5874,8 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		const double Pitch = Row->Num() >= 7 ? (*Row)[6]->AsNumber() : 0.0;
 		const double Roll = Row->Num() >= 8 ? (*Row)[7]->AsNumber() : 0.0;
 		const double Scale = Row->Num() >= 9 ? FMath::Max((*Row)[8]->AsNumber(), 0.01) : 1.0;
-		FVector CalibratedScale = ComputeCalibratedPropScale(BlockNameStr, Scale);
+		FVector CalibratedScale = Part && Scale == 1. ? Part->UnitScale
+			: ComputeCalibratedPropScale(BlockNameStr, Scale);
 		if (!bModularV2 && BlockNameStr.Equals(TEXT("slab_tile"), ESearchCase::IgnoreCase))
 		{
 			// Two 4 m paving bays share an edge along the centre of the walk.
@@ -5627,6 +5888,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		FTransform InstTransform = InstanceLocalTransform(
 			FVector((*Row)[2]->AsNumber(), (*Row)[3]->AsNumber(), (*Row)[4]->AsNumber()),
 			Yaw, Pitch, Roll, CalibratedScale, bModularV2);
+		Fronts.Face(BlockNameStr, InstTransform);
 		FVector LocCm = InstTransform.GetLocation();
 		UStaticMesh* PlacedMesh = Shapes->GetStaticMesh();
 		// Preserve bottom-Z ground contact when human-scale calibration adjusts a prop whose local pivot Min.Z != 0.
@@ -5707,7 +5969,17 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			InstTransform.SetLocation(LocCm);
 		}
 		const FRotator Rot = InstTransform.Rotator();
+		Charge(FillTimes.Other);
+		const double PriorAdd = FillTimes.Add;
 		const int32 AddedInstIdx = Shapes->AddInstance(InstTransform, false);
+		Charge(FillTimes.Add);
+		// A registered movable ISM creates its per-instance body here.
+		// Attribute the whole AddInstance call, not just the physics work.
+		if (bTimeFill && Shapes->IsPhysicsStateCreated())
+		{
+			++FillTimes.PhysicsCount;
+			FillTimes.WithPhysics += FillTimes.Add - PriorAdd;
+		}
 		if (bLocalStalls && BlockNameStr.Contains(TEXT("mkst_street_food_synth_cart_3m")))
 		{
 			if (auto* Signs = MarketSigns[(NextMarketSign++) % UE_ARRAY_COUNT(MarketSigns)])
@@ -5724,19 +5996,23 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			InstWeather.FloorScuffDust = FMath::Min(InstWeather.FloorScuffDust, 0.14f);
 			InstWeather.OilRustStreaks = FMath::Min(InstWeather.OilRustStreaks, 0.10f);
 		}
-		const int32 FinishSalt = bDistrictFinish ? static_cast<int32>(GetTypeHash(BlockNameStr)) : (AddedInstIdx ^ KindKey);
+		const int32 FinishSalt = bDistrictFinish ? (Part ? Part->FinishSalt : static_cast<int32>(GetTypeHash(BlockNameStr)))
+			: (AddedInstIdx ^ KindKey);
 		const float InstWeatherSeed = ComputeDeterministicWeatheringSeed(SiteKeyName, LocCm, FinishSalt);
-		ApplyHismInstanceWeathering(Shapes, AddedInstIdx, InstWeather, InstWeatherSeed);
+		Charge(FillTimes.Weather);
+		ApplyHismInstanceWeathering(Shapes, AddedInstIdx, InstWeather, InstWeatherSeed, bFillOnce);
+		Charge(FillTimes.Custom);
+		if (Fill && --Fill->Remaining == 0) { FinishFill(*Fill); }
 		++Count;
 		const bool bTransitMachine = NextTransit && BlockNameStr.Contains(TEXT("mktr_ticket_holo_kiosk_2m"))
 			&& NextTransit->UsesTicketKioskAt(JsonPosM);
 		if (bSmartObjectDefsLoaded && !bTransitMachine)
 		{
-			const FTransform InstWorldCm = InstTransform * SiteWorldXf;
 			const bool bShelf = BlockNameStr.Contains(TEXT("sm01_handoff"))
 				|| (WaterGuild && BlockNameStr.Contains(TEXT("rh01_sherbet")));
 			if (bShelf || BlockNameStr.Contains(TEXT("sm01_counter")) || BlockNameStr.Contains(TEXT("sm01_marketbar")))
 			{
+				const FTransform InstWorldCm = InstTransform * SiteWorldXf;
 				// Fitted bakery and soup shelves are just the work surface.
 				// Full counters keep the two outer seats and leave the centre
 				// pickup area open, even when a customer wants to sit.
@@ -5752,13 +6028,15 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 					Register(TEXT("bar_stool_2"));
 				}
 			}
-			else
+			else if (!Part || Part->bHasDefinitions)
 			{
+				const FTransform InstWorldCm = InstTransform * SiteWorldXf;
 				RegisteredSmartSlots += SmartObjectRegistry.RegisterSitePropInstance(
 					SiteRegKey, INDEX_NONE, BlockNameStr, InstWorldCm, bModularV2);
 			}
 		}
 
+		Charge(FillTimes.Smart);
 		// Record tight per-footprint clearing around every physical ground-contacting building,
 		// landing pad, paved road, plaza slab, monument, and walkway (used automatically when the
 		// site JSON does not already provide explicit authored clear_boxes).
@@ -5767,27 +6045,46 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			const FBox RawBox = PlacedMesh->GetBounds().GetBox();
 			const FBox ScaledBox(RawBox.Min * CalibratedScale, RawBox.Max * CalibratedScale);
 
-			FPlacedModularPiece PlacedPiece;
-			PlacedPiece.BlockName = BlockNameStr;
-			PlacedPiece.LocalTransform = FTransform(Rot, LocCm, FVector::OneVector);
-			PlacedPiece.LocalScaledBoxCm = ScaledBox;
-			PlacedPiece.CalibratedScale = CalibratedScale;
-			PlacedPiece.HismComp = Shapes;
-			PlacedPiece.InstanceIndex = AddedInstIdx;
-			PlacedPiece.OriginalInstanceTransform = InstTransform;
-			PlacedModularPieces.Add(MoveTemp(PlacedPiece));
+			if (!Part || Part->bRecordPiece)
+			{
+				FPlacedModularPiece PlacedPiece;
+				PlacedPiece.BlockName = BlockNameStr;
+				PlacedPiece.LocalTransform = FTransform(Rot, LocCm, FVector::OneVector);
+				PlacedPiece.LocalScaledBoxCm = ScaledBox;
+				PlacedPiece.CalibratedScale = CalibratedScale;
+				PlacedPiece.HismComp = Shapes;
+				PlacedPiece.InstanceIndex = AddedInstIdx;
+				PlacedPiece.OriginalInstanceTransform = InstTransform;
+				PlacedModularPieces.Add(MoveTemp(PlacedPiece));
+			}
 
 			const double BottomZCm = LocCm.Z + ScaledBox.Min.Z;
 			const double MaxHorizHalfCm = FMath::Max(ScaledBox.GetExtent().X, ScaledBox.GetExtent().Y);
 			const bool bSkipTreeProp = BlockNameStr.Contains(TEXT("planter_tree"), ESearchCase::IgnoreCase)
 				&& MaxHorizHalfCm < 160.0;
-			if (BottomZCm <= 260.0 && MaxHorizHalfCm >= 90.0 && !bSkipTreeProp)
+			if (!bAuthoredClearings && BottomZCm <= 260.0 && MaxHorizHalfCm >= 90.0 && !bSkipTreeProp)
 			{
 				FFootprintClearing Footprint;
 				Footprint.RelTransform = FTransform(Rot, LocCm, FVector::OneVector);
 				Footprint.BoxCm = ScaledBox.ExpandBy(FVector(120.0, 120.0, 500.0));
 				Footprint.bTreesAndRocksOnly = false;
 				ClearFootprints.Add(MoveTemp(Footprint));
+			}
+			// The authored boxes are drawn in for the grass further down, so between two slabs of one street a strip stayed open and
+			// grass stood in it from kerb to kerb. Every paved piece therefore keeps its own floor clear, by its mesh.
+			// (Tools/qa/check_paving_clear.py walks the paving of every settlement with the same names and the same rule.)
+			static const TCHAR* const Paving[] = {TEXT("gw_paved_road"), TEXT("gw_plaza"), TEXT("gw_frontier_boardwalk"), TEXT("gw_industrial_deckway"), TEXT("gw_metal_walkway"),
+				TEXT("gw_concrete_"), TEXT("gw_access_ramp"), TEXT("gw_culvert_footbridge"), TEXT("urb_side_street"), TEXT("urb_intersection"), TEXT("urb_transit_hub_plaza"),
+				TEXT("plaza_tile"), TEXT("pad_apron"), TEXT("starport_pad"), TEXT("starport_apron"), TEXT("skyport_apron"), TEXT("cargo_deck"), TEXT("capital_pad"),
+				TEXT("city_block_plinth"), TEXT("maglock_deck")};
+			if (bAuthoredClearings && !bReportHasTerraceField && BottomZCm <= 260.0
+				&& Algo::AnyOf(Paving, [&](const TCHAR* Kind) { return BlockNameStr.Contains(Kind, ESearchCase::IgnoreCase); }))
+			{
+				FFootprintClearing Floor;
+				Floor.RelTransform = FTransform(Rot, LocCm, FVector::OneVector);
+				Floor.BoxCm = ScaledBox.ExpandBy(FVector(-10.0, -10.0, 500.0));
+				Floor.bTreesAndRocksOnly = false;
+				TerraceWalkwayClearings.Add(MoveTemp(Floor));
 			}
 			// On terraced cities (e.g. Port Meridian), also record tight ground-anchored grass clearings
 			// for hillside stairs, terrace pads, ramps, plazas, and sidewalks so grass never pokes
@@ -5941,6 +6238,11 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			SpawnOutpostDoor(TEXT("conn"), ESiteDoorStyle::SplitLeafPocket, FVector::ZeroVector, FVector(0.0, 1.0, 0.0), 220.0, 250.0, 10.0);
 		}
 	}
+	// Filtered entries (e.g. replaced lamps) consume no index. Close any
+	// associated partial groups before post-layout work needs their bounds.
+	for (auto& Pair : Fills) { FinishFill(Pair.Value); }
+	if (Fronts.Known) { UE_LOG(LogTemp, Display, TEXT("[town] %s: turned %d of %d stalls, tables, booths and benches to face their street, %d left as planned for want of room"), *SiteKeyName, Fronts.Turned, Fronts.Known, Fronts.Stayed); }
+	Charge(FillTimes.Other);
 	// Synthesize permanent walkable civic plaza & landing-pad decks where needed:
 	// 1. 3-tier volcanic/glacial amphitheater cities (Obsidian Forge on Cinder, Frostveil Spire on Vesper)
 	//    lack baked Tier-2/Tier-3 floor meshes in their JSONs -> lay crisp SM_gw_plaza_courtyard_tile_16m
@@ -6232,8 +6534,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		}
 	}
 
-	const TArray<TSharedPtr<FJsonValue>>* ClearBoxesArr = nullptr;
-	if (Report->TryGetArrayField(TEXT("clear_boxes"), ClearBoxesArr) && !ClearBoxesArr->IsEmpty())
+	if (bAuthoredClearings)
 	{
 		ClearFootprints.Reset();
 		ClearFootprints.Reserve(ClearBoxesArr->Num() * 2 + TerraceWalkwayClearings.Num() + 32);
@@ -6388,6 +6689,33 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			KindPair.Value->MarkRenderStateDirty();
 		}
 	}
+	if (bTimeFill)
+	{
+		// Snapshot the completed source-order arrays outside the timed interval.
+		const double End = FPlatformTime::Seconds();
+		uint32 PoseCRC = 0, FinishCRC = 0;
+		int32 WithoutNanite = 0;
+		for (const auto& Pair : ByKind)
+		{
+			const UHierarchicalInstancedStaticMeshComponent* Group = Pair.Value;
+			if (!Group) { continue; }
+			if (!Group->HasValidNaniteData()) { WithoutNanite += Group->GetInstanceCount(); }
+			PoseCRC = FCrc::MemCrc32(&Pair.Key, sizeof(Pair.Key), PoseCRC);
+			PoseCRC = FCrc::MemCrc32(Group->PerInstanceSMData.GetData(),
+				Group->GetInstanceCount() * sizeof(FInstancedStaticMeshInstanceData), PoseCRC);
+			FinishCRC = FCrc::MemCrc32(Group->PerInstanceSMCustomData.GetData(),
+				Group->PerInstanceSMCustomData.Num() * sizeof(float), FinishCRC);
+		}
+		UE_LOG(LogTemp, Display, TEXT("[meridian-add] physics_state=%d state_ms=%.2f no_state=%d no_state_ms=%.2f"),
+			FillTimes.PhysicsCount, FillTimes.WithPhysics, Count - FillTimes.PhysicsCount, FillTimes.Add - FillTimes.WithPhysics);
+		UE_LOG(LogTemp, Display, TEXT("[meridian-hism] fast=%d instances=%d groups=%d no_nanite_data=%d poses=%08x finishes=%08x total_ms=%.2f reserve=%.2f mesh=%.2f setup=%.2f register=%.2f add=%.2f weather=%.2f custom=%.2f smart=%.2f tree_submit=%.2f other=%.2f tail=%.2f"),
+			int32(bFillOnce), Count, ByKind.Num(), WithoutNanite, PoseCRC, FinishCRC, (End-FillStarted)*1000.,
+			FillTimes.Reserve, FillTimes.Mesh, FillTimes.Setup, FillTimes.Register, FillTimes.Add,
+			FillTimes.Weather, FillTimes.Custom, FillTimes.Smart, FillTimes.Trees, FillTimes.Other, (End-FillLast)*1000.);
+		ReadAhead.Report();
+		UE_LOG(LogTemp, Display, TEXT("[meridian-archive] full=%d retained=%d array_bytes=%llu clearings=%d"),
+			int32(bKeepArchive), PlacedModularPieces.Num(), static_cast<uint64>(PlacedModularPieces.GetAllocatedSize()), ClearFootprints.Num());
+	}
 	UE_LOG(LogTemp, Display, TEXT("[site] laid out from blocks: %d instances, %d kinds (%d native PBR), %d legacy surfaces, %d smart-object slots, weathering=%s (0 extra actors)"),
 		Count, Blocks.Num(), NativePbrKinds, BlockLooks.Num(), RegisteredSmartSlots, *ResolvedSiteBiome);
 	if (bDistrictFinish)
@@ -6395,6 +6723,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 		UE_LOG(LogTemp,Display,TEXT("[district-finish] anchors=%d samples=%d clean=%d worn=%d pavement=%d"),
 			WeatherDistricts.Num(),DistrictSamples,CleanSamples,ShelteredSamples,PavementSamples);
 	}
+	SurfaceWear.Report();
 	if (SiteEnamels) { SiteEnamels->Describe(SiteKeyName); }
 	if (CraftFinishes)
 	{
@@ -6420,7 +6749,7 @@ bool ASpaceSite::Trace(FHitResult& Hit, const FVector& A, const FVector& B) cons
 	return GetWorld()->LineTraceSingleByChannel(Hit, A, B, ECC_Visibility, Query) && Hit.GetActor() == this;
 }
 
-bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Title)
+bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Title, bool bUseAuthoredSupports)
 {
 	FString Text;
 	TSharedPtr<FJsonObject> Report;
@@ -6456,7 +6785,7 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 	SpaceMeridianShops::Apply(Name,FPaths::GetPath(ReportPath(Name)),Report);
 	SpaceMeridianWindward::Apply(Name,Report);
 	if (QuarterLighting) { QuarterLighting->Stop(); QuarterLighting.Reset(); }
-	QuarterLighting = SpaceMeridianQuarters::Apply(Name, FPaths::GetPath(ReportPath(Name)), Text, Report);
+	QuarterLighting = SpaceMeridianQuarters::Apply(Name, FPaths::GetPath(ReportPath(Name)), Text, Report, QuarterWalks);
 	SeededStaffCount = INDEX_NONE;
 	Report->TryGetNumberField(TEXT("seeded_staff_count"), SeededStaffCount);
 	if (!bApproachesMatched)
@@ -6504,6 +6833,10 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 	bHasInteriorDeltaZField = false;
 	InteriorDeltaZField = planet::TerrainModel::SiteTerraceField{};
 	DestroyAdaptiveFoundations();
+	// Only the NEXT city placement in GameMode opts into finished piers
+	// and skirts. Other sites and direct Build/Bind callers stay adaptive.
+	bBuiltAdaptiveFoundations = bUseAuthoredSupports && Name == TEXT("meridian_next_v2")
+		&& !FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianArchive"));
 	DestroyDiegeticTerminals();
 	DestroyPersistentSlidingDoors();
 	SiteTerminalMounts.Reset();
@@ -6610,6 +6943,7 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 				PadMount.LocalTransformCm = FTransform(FRotator(0.0, TermYawDeg, 0.0), TermPosCm, FVector::OneVector);
 				PadMount.SizeCm = FVector2D(68.0, 92.0);
 				PadMount.Label = Pad.Name;
+				PadMount.bOwnStand = !Object->HasField(TEXT("terminal_centre"));
 				SiteTerminalMounts.Add(MoveTemp(PadMount));
 			}
 
@@ -6779,10 +7113,12 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 			}
 			if (Loop.Num() == 2 && !Loop[0].Equals(Loop[1], 1.))
 			{
+				if (QuarterWalks) { QuarterWalks->Bind(*this,Entry,bClosed,Loop,Passages.Num(),true); }
 				Passages.Add(MoveTemp(Loop));
 			}
 			else if (Loop.Num() >= 3)
 			{
+				if (QuarterWalks) { QuarterWalks->Bind(*this,Entry,bClosed,Loop,Paths.Num(),false); }
 				if (!bClosed) { OpenWalks.Add(Paths.Num()); }
 				Paths.Add(MoveTemp(Loop));
 			}
@@ -12283,15 +12619,9 @@ void ASpaceSite::Repopulate(FSpaceFactions* Factions)
 	Populate(PeopleSeed, Factions);
 }
 
-void ASpaceSite::Populate(const uint32 Seed, FSpaceFactions* Factions)
+bool ASpaceSite::ValidateAndSnapSpawnFloor(const FVector& RawAtCm, FVector& OutSafeCm, const bool bIsSitSpot,
+	const bool bExact) const
 {
-	PeopleSeed = Seed;
-	BuildNav();
-	if (ASpaceNpc::AreNpcsDisabled())
-	{
-		return;
-	}
-
 	const FVector SiteUp = GetActorUpVector().GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	FVector TanA = FVector::CrossProduct(SiteUp, FVector::ForwardVector);
 	if (TanA.SizeSquared() < 0.01)
@@ -12303,110 +12633,126 @@ void ASpaceSite::Populate(const uint32 Seed, FSpaceFactions* Factions)
 	const FQuat StandQuat = FRotationMatrix::MakeFromZ(SiteUp).ToQuat();
 	const FCollisionShape SpawnCapsule = FCollisionShape::MakeCapsule(20.f, 60.f);
 
-	auto ValidateAndSnapSpawnFloor = [&](const FVector& RawAtCm, FVector& OutSafeCm, const bool bIsSitSpot) -> bool
+	OutSafeCm = RawAtCm;
+	if (!GetWorld())
 	{
-		OutSafeCm = RawAtCm;
-		if (!GetWorld())
+		return !bExact;
+	}
+	FCollisionQueryParams Query(FName(TEXT("SiteSpawnValidate")), false);
+	for (AActor* Existing : People)
+	{
+		if (IsValid(Existing))
 		{
-			return true;
+			Query.AddIgnoredActor(Existing);
 		}
-		FCollisionQueryParams Query(FName(TEXT("SiteSpawnValidate")), false);
-		for (AActor* Existing : People)
-		{
-			if (IsValid(Existing))
-			{
-				Query.AddIgnoredActor(Existing);
-			}
-		}
+	}
 
-		auto TryColumn = [&](const FVector& ColCm, FVector& OutFloor, const bool bCheckCapsule) -> bool
+	auto TryColumn = [&](const FVector& ColCm, FVector& OutFloor, const bool bCheckCapsule) -> bool
+	{
+		TArray<FHitResult> Hits;
+		if (!GetWorld()->LineTraceMultiByChannel(Hits, ColCm + SiteUp * 115.0, ColCm - SiteUp * 220.0, ECC_Visibility, Query))
 		{
-			TArray<FHitResult> Hits;
-			if (!GetWorld()->LineTraceMultiByChannel(Hits, ColCm + SiteUp * 115.0, ColCm - SiteUp * 220.0, ECC_Visibility, Query))
-			{
-				return false;
-			}
-			double BestScore = 1.0e30;
-			bool bHitValid = false;
-			for (const FHitResult& Hit : Hits)
-			{
-				if (!Hit.bBlockingHit || FVector::DotProduct(Hit.ImpactNormal, SiteUp) < 0.72)
-				{
-					continue;
-				}
-				const double DeltaZ = FVector::DotProduct(Hit.ImpactPoint - ColCm, SiteUp);
-				if (DeltaZ > 60.0 || DeltaZ < -200.0)
-				{
-					continue;
-				}
-				// Anti-railing / anti-bollard 4-point foot support check
-				static const double Offs[4][2] = {{16.0, 0.0}, {-16.0, 0.0}, {0.0, 16.0}, {0.0, -16.0}};
-				int32 Supported = 0;
-				for (int32 i = 0; i < 4; ++i)
-				{
-					const FVector ProbeBase = Hit.ImpactPoint + TanA * Offs[i][0] + TanB * Offs[i][1];
-					FHitResult FHit;
-					if (GetWorld()->LineTraceSingleByChannel(FHit, ProbeBase + SiteUp * 26.0, ProbeBase - SiteUp * 28.0, ECC_Visibility, Query)
-						&& FMath::Abs(FVector::DotProduct(FHit.ImpactPoint - Hit.ImpactPoint, SiteUp)) <= 16.0
-						&& FVector::DotProduct(FHit.ImpactNormal, SiteUp) >= 0.65)
-					{
-						++Supported;
-					}
-				}
-				if (Supported < 3)
-				{
-					continue;
-				}
-				if (bCheckCapsule && GetWorld()->OverlapBlockingTestByChannel(
-					Hit.ImpactPoint + SiteUp * 94.0, StandQuat, ECC_Visibility, SpawnCapsule, Query))
-				{
-					continue;
-				}
-				const double Score = FMath::Abs(DeltaZ) + (DeltaZ > 30.0 ? (DeltaZ - 30.0) * 3.0 : 0.0);
-				if (Score < BestScore)
-				{
-					BestScore = Score;
-					OutFloor = Hit.ImpactPoint;
-					bHitValid = true;
-				}
-			}
-			return bHitValid;
-		};
-
-		if (bIsSitSpot)
-		{
-			// Preserve bench/seat XY alignment; only snap vertical floor Z gently if within +-50 cm.
-			FVector Grounded;
-			if (TryColumn(RawAtCm, Grounded, false) && FMath::Abs(FVector::DotProduct(Grounded - RawAtCm, SiteUp)) <= 50.0)
-			{
-				OutSafeCm = Grounded;
-			}
-			return true;
+			return false;
 		}
-
-		if (TryColumn(RawAtCm, OutSafeCm, true))
+		double BestScore = 1.0e30;
+		bool bHitValid = false;
+		for (const FHitResult& Hit : Hits)
 		{
-			return true;
-		}
-		// Radial nudge off bollards, planters, columns, or walls (45..120 cm)
-		static const double Radii[] = {45.0, 85.0, 125.0};
-		for (const double Radius : Radii)
-		{
-			for (int32 DirIdx = 0; DirIdx < 8; ++DirIdx)
+			if (!Hit.bBlockingHit || FVector::DotProduct(Hit.ImpactNormal, SiteUp) < 0.72)
 			{
-				const double Ang = (UE_TWO_PI * DirIdx) / 8.0;
-				const FVector Cand = RawAtCm + (TanA * FMath::Cos(Ang) + TanB * FMath::Sin(Ang)) * Radius;
-				if (TryColumn(Cand, OutSafeCm, true))
+				continue;
+			}
+			const double DeltaZ = FVector::DotProduct(Hit.ImpactPoint - ColCm, SiteUp);
+			if (DeltaZ > 60.0 || DeltaZ < -200.0)
+			{
+				continue;
+			}
+			// Anti-railing / anti-bollard 4-point foot support check
+			static const double Offs[4][2] = {{16.0, 0.0}, {-16.0, 0.0}, {0.0, 16.0}, {0.0, -16.0}};
+			int32 Supported = 0;
+			for (int32 i = 0; i < 4; ++i)
+			{
+				const FVector ProbeBase = Hit.ImpactPoint + TanA * Offs[i][0] + TanB * Offs[i][1];
+				FHitResult FHit;
+				if (GetWorld()->LineTraceSingleByChannel(FHit, ProbeBase + SiteUp * 26.0, ProbeBase - SiteUp * 28.0, ECC_Visibility, Query)
+					&& FMath::Abs(FVector::DotProduct(FHit.ImpactPoint - Hit.ImpactPoint, SiteUp)) <= 16.0
+					&& FVector::DotProduct(FHit.ImpactNormal, SiteUp) >= 0.65)
 				{
-					return true;
+					++Supported;
 				}
+			}
+			if (Supported < 3)
+			{
+				continue;
+			}
+			if (bCheckCapsule && GetWorld()->OverlapBlockingTestByChannel(
+				Hit.ImpactPoint + SiteUp * 94.0, StandQuat, ECC_Visibility, SpawnCapsule, Query))
+			{
+				continue;
+			}
+			const double Score = FMath::Abs(DeltaZ) + (DeltaZ > 30.0 ? (DeltaZ - 30.0) * 3.0 : 0.0);
+			if (Score < BestScore)
+			{
+				BestScore = Score;
+				OutFloor = Hit.ImpactPoint;
+				bHitValid = true;
 			}
 		}
-		// Reject spawns completely buried inside solid walls/buildings (unless site collision isn't built yet)
-		return !GetWorld()->OverlapBlockingTestByChannel(
-			RawAtCm + SiteUp * 94.0, StandQuat, ECC_Visibility, SpawnCapsule, Query);
+		return bHitValid;
 	};
 
+	if (bIsSitSpot)
+	{
+		// Preserve bench/seat XY alignment; only snap vertical floor Z gently if within +-50 cm.
+		FVector Grounded;
+		if (TryColumn(RawAtCm, Grounded, false) && FMath::Abs(FVector::DotProduct(Grounded - RawAtCm, SiteUp)) <= 50.0)
+		{
+			OutSafeCm = Grounded;
+		}
+		return true;
+	}
+
+	if (TryColumn(RawAtCm, OutSafeCm, true))
+	{
+		return true;
+	}
+	if (bExact) { return false; }
+	// Radial nudge off bollards, planters, columns, or walls (45..120 cm)
+	static const double Radii[] = {45.0, 85.0, 125.0};
+	for (const double Radius : Radii)
+	{
+		for (int32 DirIdx = 0; DirIdx < 8; ++DirIdx)
+		{
+			const double Ang = (UE_TWO_PI * DirIdx) / 8.0;
+			const FVector Cand = RawAtCm + (TanA * FMath::Cos(Ang) + TanB * FMath::Sin(Ang)) * Radius;
+			if (TryColumn(Cand, OutSafeCm, true))
+			{
+				return true;
+			}
+		}
+	}
+	// Reject spawns completely buried inside solid walls/buildings (unless site collision isn't built yet)
+	return !GetWorld()->OverlapBlockingTestByChannel(
+		RawAtCm + SiteUp * 94.0, StandQuat, ECC_Visibility, SpawnCapsule, Query);
+}
+
+void ASpaceSite::Populate(const uint32 Seed, FSpaceFactions* Factions)
+{
+	PeopleSeed = Seed;
+	FSpaceTownsfolk::Keepers(*this);
+	BuildNav();
+	if (ASpaceNpc::AreNpcsDisabled())
+	{
+		return;
+	}
+
+
+	if (QuarterWalks)
+	{
+		QuarterWalks->Open(Seed);
+		if (!QuarterPatrons) { QuarterPatrons = MakeShared<FSpaceQuarterPatrons>(); }
+		QuarterPatrons->Open(*this);
+	}
 	// Both Meridian plans share a world destination. Keep saved staff keys
 	// and character seeds distinct across that switch. Indoor keys start at 30M.
 	const int32 StaffOffset = SiteKeyName == TEXT("meridian_next_v2") ? 29000000 : 0;
@@ -12988,6 +13334,7 @@ void ASpaceSite::BuildDiegeticTerminals()
 				}
 			};
 			Screen->ConfigurePadHangar(InitState, MoveTemp(PadCmds));
+			if (Mount.bOwnStand) { Screen->AddStand(145.); }
 		}
 
 		FDiegeticTerminalBinding Binding;
@@ -13147,17 +13494,89 @@ struct FSpaceSiteRouting
 {
 	FSpaceWalkNet Graph;
 	FSpaceWalkNet::FSearch Query;
+	int32 FirstDistrict = MAX_int32;
+	TSet<int32> Adjusted;
+
+	bool Measured(int32 Id) const { return Id >= FirstDistrict || Adjusted.Contains(Id); }
 
 	static planet::Vec3d Point(const FVector& P) { return {P.X, P.Y, P.Z}; }
 };
 
+void FSpaceQuarterWalks::RecordArrival(ASpaceSite& Site, const FVector& FloorCm)
+{
+	if (!Site.QuarterWalks || !Site.WalkIndex) { return; }
+	const auto& Network = *Site.QuarterWalks;
+	auto& Result = Site.QuarterWalks->Arrival;
+	Result = {};
+	const int32 Base = Site.WalkIndex->FirstDistrict;
+	if (!Site.Nodes.IsValidIndex(Base)) { return; }
+	const auto& Graph = Site.WalkIndex->Graph;
+	const auto From = FSpaceSiteRouting::Point(FloorCm);
+	const auto Local = [&Site](const FVector& At)
+	{
+		return ASpaceSite::SiteMetersFromLocalCm(Site.GetActorTransform().InverseTransformPositionNoScale(At),true);
+	};
+	std::vector<int> Starts;
+	for (int32 Id : Graph.Nearby(From,64,900.))
+	{
+		if (Site.QuarterConnection(FloorCm,Site.Nodes[Id])) { Starts.push_back(Id); }
+	}
+	Result.Starts = static_cast<int32>(Starts.size());
+	const auto Reaches = [&](int32 Goal)
+	{
+		for (int32 Id : Starts) { if (Graph.SameIsland(Id,Goal)) { return true; } }
+		return false;
+	};
+	for (int32 Gate : Network.Portals) { if (Reaches(Base+Gate)) { ++Result.Portals; } }
+	int32 End = INDEX_NONE;
+	for (int32 Door : Network.Doors)
+	{
+		const int32 Id = Base+Door;
+		if (!Reaches(Id)) { continue; }
+		++Result.Doors;
+		if (End == INDEX_NONE || FVector::DistSquared(FloorCm,Site.Nodes[Id]) < FVector::DistSquared(FloorCm,Site.Nodes[End]))
+		{
+			End = Id;
+		}
+	}
+	const int32 Nearest = Graph.Closest(From);
+	UE_LOG(LogTemp,Display,TEXT("[quarters-arrival] floor=%s nearest_m=%.2f starts=%d doors=%d/%d portals=%d/%d"),
+		*Local(FloorCm).ToString(), Nearest>=0 ? FVector::Dist(FloorCm,Site.Nodes[Nearest])*.01 : -1.,
+		Result.Starts,Result.Doors,Network.Doors.Num(),Result.Portals,Network.Portals.Num());
+	if (End == INDEX_NONE) { return; }
+	FSpaceWalkNet::FSearch Search;
+	const auto Walk = Graph.Route(From,FSpaceSiteRouting::Point(Site.Nodes[End]),Starts,{End},Search);
+	Result.DistanceM = Walk.Length*.01;
+	Result.Path.Add(Local(FloorCm));
+	for (int32 Id : Walk.Nodes)
+	{
+		const FVector Step = Local(Site.Nodes[Id]);
+		if (FVector::DistSquared(Result.Path.Last(),Step) > .000001) { Result.Path.Add(Step); }
+	}
+	UE_LOG(LogTemp,Display,TEXT("[quarters-arrival] shop=%s via=%d distance_m=%.2f"),
+		*Local(Site.Nodes[End]).ToString(),Result.Path.Num(),Result.DistanceM);
+}
+
 void ASpaceSite::BuildNav()
 {
+	// The legacy street tape repeats identical directed segments in many
+	// named walks. Only the first synchronous NEXT survey can share their
+	// answers. Keep live movement, doorway tests and repopulation uncached.
+	const bool bNextSurvey = SiteKeyName == TEXT("meridian_next_v2");
+	const bool bCheckReuse = bNextSurvey && FParse::Param(FCommandLine::Get(), TEXT("CheckMeridianNavReuse"));
+	const bool bRequestReuse = bCheckReuse || (bNextSurvey && FParse::Param(FCommandLine::Get(), TEXT("MeridianNavReuse")));
+	const bool bTraceNav = bRequestReuse || (bNextSurvey && FParse::Param(FCommandLine::Get(), TEXT("TraceMeridianHISM")));
+	const double SurveyStart = bTraceNav ? FPlatformTime::Seconds() : 0.;
+	const UWorld* NavWorld = GetWorld();
+	const bool bReuse = bRequestReuse && !WalkIndex && People.IsEmpty() && IsInGameThread()
+		&& NavWorld && !NavWorld->bInTick && NavWorld->WorldType == EWorldType::Game && NavWorld->GetNetMode() == NM_Standalone;
 	Nodes.Reset();
+	WalkIndex = MakeShared<FSpaceSiteRouting>();
 	TArray<TArray<int32>> Links;
 	SpotNodes.Init(-1, Spots.Num());
 	Users.SetNum(Spots.Num());
 	TArray<int32> PathOf;
+	TSet<int32> GradeSamples;
 	const auto Join = [&Links](const int32 A, const int32 B)
 	{
 		if (A != B)
@@ -13185,11 +13604,35 @@ void ASpaceSite::BuildNav()
 		}
 		return Raw;
 	};
+	// Exact world doubles in order. Do not snap, reverse or weld edges.
+	TMap<TPair<FVector, FVector>, bool> Clearance;
+	int32 Requests = 0, Hits = 0, Mismatches = 0;
+	auto TestSegment = [&](const FVector& A, const FVector& B)
+	{
+		if (bTraceNav) { ++Requests; }
+		if (!bReuse) { return ClearWay(A, B); }
+		const TPair<FVector, FVector> Segment(A, B);
+		if (const bool* Seen = Clearance.Find(Segment))
+		{
+			++Hits;
+			if (!bCheckReuse) { return *Seen; }
+			// Proof mode always uses the real sweep, even on a mismatch.
+			const bool Fresh = ClearWay(A, B);
+			if (*Seen != Fresh) { ++Mismatches; }
+			return Fresh;
+		}
+		const bool Result = ClearWay(A, B);
+		Clearance.Add(Segment, Result);
+		return Result;
+	};
 	for (int32 Which = 0; Which < Paths.Num() + Passages.Num(); ++Which)
 	{
 		const bool bPassage = Which >= Paths.Num();
 		const bool bOpen = bPassage || OpenWalks.Contains(Which);
-		const TArray<FVector>& Loop = bPassage ? Passages[Which - Paths.Num()] : Paths[Which];
+		const int32 SourceIndex = bPassage ? Which - Paths.Num() : Which;
+		const auto* Grade = QuarterWalks ? QuarterWalks->Approach(SourceIndex,bPassage) : nullptr;
+		const TArray<FVector>& Original = bPassage ? Passages[SourceIndex] : Paths[SourceIndex];
+		const TArray<FVector>& Loop = Grade ? *Grade : Original;
 		const int32 First = Nodes.Num();
 		for (int32 Index = 0; Index < Loop.Num() - (bOpen ? 1 : 0); ++Index)
 		{
@@ -13209,14 +13652,27 @@ void ASpaceSite::BuildNav()
 		}
 		Links.SetNum(Nodes.Num());
 		const int32 Count = Nodes.Num() - First;
+		if (Grade)
+		{
+			// A sample midway up a ramp is not a new road junction.
+			for (int32 Node=First; Node<Nodes.Num(); ++Node)
+			{
+				WalkIndex->Adjusted.Add(Node);
+				if (!Original.ContainsByPredicate([&](const FVector& P)
+					{ return FVector::VectorPlaneProject(Nodes[Node]-P,NavUp).SizeSquared() < 1.; }))
+				{
+					GradeSamples.Add(Node);
+				}
+			}
+		}
 		for (int32 Index = 0; Index < Count - (bOpen ? 1 : 0); ++Index)
 		{
 			const int32 NodeA = First + Index;
 			const int32 NodeB = First + (Index + 1) % Count;
 			// Always verify wrap-around edge (and any long segment) so walk paths never cut straight through buildings!
-			if (bGradeWalks || bPassage || Index + 1 == Count || FVector::DistSquared(Nodes[NodeA], Nodes[NodeB]) > FMath::Square(600.0))
+			if (!Grade && (bGradeWalks || bPassage || Index + 1 == Count || FVector::DistSquared(Nodes[NodeA], Nodes[NodeB]) > FMath::Square(600.0)))
 			{
-				if (!ClearWay(Nodes[NodeA], Nodes[NodeB]))
+				if (!TestSegment(Nodes[NodeA], Nodes[NodeB]))
 				{
 					continue;
 				}
@@ -13241,10 +13697,12 @@ void ASpaceSite::BuildNav()
 	NavGrid.Reserve(FMath::Max(64, OnWalks / 3));
 	for (int32 A = 0; A < OnWalks; ++A)
 	{
+		if (GradeSamples.Contains(A)) { continue; }
 		NavGrid.FindOrAdd(GridCellOf(Nodes[A])).Add(A);
 	}
 	for (int32 A = 0; A < OnWalks; ++A)
 	{
+		if (GradeSamples.Contains(A)) { continue; }
 		const FIntPoint BaseCell = GridCellOf(Nodes[A]);
 		for (int32 Dx = -1; Dx <= 1; ++Dx)
 		{
@@ -13254,7 +13712,7 @@ void ASpaceSite::BuildNav()
 				{
 					for (const int32 B : *Bucket)
 					{
-						if (B > A && PathOf[A] != PathOf[B] && FVector::DistSquared(Nodes[A], Nodes[B]) < CrossRadiusSq && ClearWay(Nodes[A], Nodes[B]))
+						if (B > A && PathOf[A] != PathOf[B] && FVector::DistSquared(Nodes[A], Nodes[B]) < CrossRadiusSq && TestSegment(Nodes[A], Nodes[B]))
 						{
 							Join(A, B);
 							++Crossings;
@@ -13264,6 +13722,8 @@ void ASpaceSite::BuildNav()
 			}
 		}
 	}
+	const uint64 SurveyBytes = static_cast<uint64>(Clearance.GetAllocatedSize());
+	Clearance.Empty();
 	// Each spot where someone stands, to the walks near it (via spatial grid).
 	int32 Reached = 0;
 	constexpr double SpotReachSq = 3200.0 * 3200.0;
@@ -13303,9 +13763,90 @@ void ASpaceSite::BuildNav()
 		SpotNodes[Spot] = Joined > 0 ? Mine : -1;
 		Reached += Joined > 0 ? 1 : 0;
 	}
-	WalkIndex = MakeShared<FSpaceSiteRouting>();
+	// Attach the measured network only at its actual pavement ends and
+	// retained lobbies. Running the 11 m proximity pass on these vertices
+	// would shortcut the turns of the market lanes and the station stairs.
+	TArray<int32> JoinedPortals;
+	if (QuarterWalks)
+	{
+		const int32 Base = Nodes.Num();
+		WalkIndex->FirstDistrict = Base;
+		for (const FVector& P : QuarterWalks->Points) { Nodes.Add(ToWorld(P)); }
+		Links.SetNum(Nodes.Num());
+		for (FIntPoint Edge : QuarterWalks->Edges) { Join(Base+Edge.X, Base+Edge.Y); }
+		for (int32 Portal : QuarterWalks->Portals)
+		{
+			const int32 Gate = Base+Portal;
+			const FVector At = Nodes[Gate];
+			const FIntPoint Cell = GridCellOf(At);
+			TArray<int32> Near;
+			for (int32 Dx=-1; Dx<=1; ++Dx)
+			{
+				for (int32 Dy=-1; Dy<=1; ++Dy)
+				{
+					const auto* Bucket = NavGrid.Find(Cell + FIntPoint(Dx,Dy));
+					if (!Bucket) { continue; }
+					for (int32 Node : *Bucket)
+					{
+						const FVector D = Nodes[Node]-At;
+						if (!Links[Node].IsEmpty() && D.SizeSquared() < FMath::Square(875.)
+							&& FMath::Abs(D.Dot(NavUp)) < 65.) { Near.Add(Node); }
+					}
+				}
+			}
+			Near.Sort([this,At](int32 A, int32 B)
+				{ return FVector::DistSquared(Nodes[A],At) < FVector::DistSquared(Nodes[B],At); });
+			for (int32 Node : Near)
+			{
+				if (QuarterConnection(At,Nodes[Node]))
+				{
+					Join(Gate,Node);
+					JoinedPortals.Add(Gate);
+					break;
+				}
+			}
+		}
+	}
 	WalkIndex->Graph.Build(Nodes.Num(), [this](int I) { return FSpaceSiteRouting::Point(Nodes[I]); },
 		[&Links](int I) -> const TArray<int32>& { return Links[I]; });
+	if (QuarterWalks)
+	{
+		const int32 Base = WalkIndex->FirstDistrict;
+		const auto ReachedFromCity = [&](int32 Id)
+		{
+			return JoinedPortals.ContainsByPredicate([&](int32 Gate)
+				{ return WalkIndex->Graph.SameIsland(Base+Id,Gate); });
+		};
+		QuarterWalks->Connected = JoinedPortals.Num();
+		QuarterWalks->Reached = 0;
+		for (int32 Door : QuarterWalks->Doors)
+		{
+			if (ReachedFromCity(Door)) { ++QuarterWalks->Reached; }
+		}
+		QuarterWalks->UpperReached = 0;
+		for (int32 Landing : QuarterWalks->Upper)
+		{
+			if (ReachedFromCity(Landing)) { ++QuarterWalks->UpperReached; }
+		}
+		QuarterWalks->bThrough = !QuarterWalks->Portals.ContainsByPredicate(
+			[&](int32 Gate) { return !ReachedFromCity(Gate); });
+		UE_LOG(LogTemp,Display,TEXT("[quarters] streets vertices=%d edges=%d contacts=%d/%d access=%d doors=%d/%d approaches=%d/%d"),
+			QuarterWalks->Points.Num(),QuarterWalks->Edges.Num(),QuarterWalks->Connected,QuarterWalks->Portals.Num(),
+			QuarterWalks->bThrough,QuarterWalks->Reached,QuarterWalks->Doors.Num(),QuarterWalks->Fitted(),QuarterWalks->Requested());
+	}
+	if (bTraceNav)
+	{
+		const double ElapsedMs = (FPlatformTime::Seconds() - SurveyStart) * 1000.;
+		uint32 GraphCrc = FCrc::MemCrc32(Nodes.GetData(), Nodes.Num() * sizeof(FVector));
+		for (const auto& Neighbours : Links)
+		{
+			const int32 Degree = Neighbours.Num();
+			GraphCrc = FCrc::MemCrc32(&Degree, sizeof(Degree), GraphCrc);
+			if (Degree) { GraphCrc = FCrc::MemCrc32(Neighbours.GetData(), Degree * sizeof(int32), GraphCrc); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[meridian-nav] reuse=%d check=%d probes=%d hits=%d mismatches=%d map_bytes=%llu graph=%08x ms=%.2f"),
+			int32(bReuse), int32(bCheckReuse), Requests, Hits, Mismatches, SurveyBytes, GraphCrc, ElapsedMs);
+	}
 	// The way in and out: the point of the walks farthest from the middle.
 	GateCm = GetActorLocation();
 	double Farthest = -1.0;
@@ -13326,8 +13867,26 @@ int32 ASpaceSite::NearestNode(const FVector& AtCm) const
 	return WalkIndex ? WalkIndex->Graph.Closest(FSpaceSiteRouting::Point(AtCm)) : INDEX_NONE;
 }
 
-TArray<FVector> ASpaceSite::Route(const FVector& FromCm, const FVector& ToCm) const
+bool ASpaceSite::QuarterConnection(const FVector& A, const FVector& B) const
 {
+	const double Distance = FVector::Dist(A,B);
+	if (Distance < 5.) { return true; }
+	if (Distance > 900. || !ClearWay(A,B)) { return false; }
+	const FVector Up = GetActorUpVector();
+	const int32 Samples = FMath::Max(2,FMath::CeilToInt32(Distance/70.));
+	for (int32 I=1; I<Samples; ++I)
+	{
+		FHitResult Hit;
+		const FVector P = FMath::Lerp(A,B,double(I)/Samples);
+		if (!Trace(Hit,P+Up*49.,P-Up*44.) || Hit.ImpactNormal.Dot(Up) < .65
+			|| FMath::Abs((Hit.ImpactPoint-P).Dot(Up)) > 26.) { return false; }
+	}
+	return true;
+}
+
+TArray<FVector> ASpaceSite::Route(const FVector& FromCm, const FVector& ToCm, bool* bKeepTurns) const
+{
+	if (bKeepTurns) { *bKeepTurns = false; }
 	TArray<FVector> Out;
 	const int32 Start = NearestNode(FromCm);
 	const int32 End = NearestNode(ToCm);
@@ -13336,17 +13895,36 @@ TArray<FVector> ASpaceSite::Route(const FVector& FromCm, const FVector& ToCm) co
 		Out.Add(ToCm);
 		return Out;
 	}
+	const auto Entry = [&](const FVector& At, int32 Nearest) -> std::vector<int>
+	{
+		if (!QuarterWalks || !WalkIndex->Measured(Nearest) || QuarterConnection(At,Nodes[Nearest]))
+		{
+			return {Nearest};
+		}
+		// The closest measured point can be just across a wall.
+		for (int I : WalkIndex->Graph.Nearby(FSpaceSiteRouting::Point(At),16,875.))
+		{
+			if (I != Nearest && QuarterConnection(At,Nodes[I])) { return {I}; }
+		}
+		return {};
+	};
 	const auto Path = WalkIndex->Graph.Route(FSpaceSiteRouting::Point(FromCm), FSpaceSiteRouting::Point(ToCm),
-		{Start}, {End}, WalkIndex->Query);
+		Entry(FromCm,Start),Entry(ToCm,End),WalkIndex->Query);
 	if (Path.Nodes.empty()) { return Out; }
 	Out.Reserve(static_cast<int32>(Path.Nodes.size()) + 1);
-	for (const int I : Path.Nodes) { Out.Add(Nodes[I]); }
+	bool bMeasured = false;
+	for (const int I : Path.Nodes)
+	{
+		Out.Add(Nodes[I]);
+		bMeasured |= QuarterWalks && WalkIndex->Measured(I);
+	}
+	if (bKeepTurns) { *bKeepTurns = bMeasured; }
 	// (Not back to the first point if the second is as near, nor on to the last past where one is going.)
-	if (Out.Num() >= 2 && FVector::Dist(FromCm, Out[1]) < FVector::Dist(Out[0], Out[1]) + 60.0)
+	if (!bMeasured && Out.Num() >= 2 && FVector::Dist(FromCm, Out[1]) < FVector::Dist(Out[0], Out[1]) + 60.0)
 	{
 		Out.RemoveAt(0);
 	}
-	if (Out.Num() >= 2 && FVector::Dist(Out[Out.Num() - 2], ToCm) < FVector::Dist(Out[Out.Num() - 2], Out.Last()) + 60.0)
+	if (!bMeasured && Out.Num() >= 2 && FVector::Dist(Out[Out.Num() - 2], ToCm) < FVector::Dist(Out[Out.Num() - 2], Out.Last()) + 60.0)
 	{
 		Out.Pop();
 	}
@@ -13685,6 +14263,8 @@ bool ASpaceNpc::BehindBuilding(const FVector& Eye, double Now)
 
 FString ASpaceNpc::WardrobeRegion() const
 {
+	// The player's own people dress for the ship, whatever port they signed on in.
+	if (bCrew && CrewTrade >= 0) { return TEXT("ship"); }
 	// City staff have a site place, strollers sometimes have only their
 	// parent body, and itinerant residents can have no home at all.
 	if (IsValid(Site.Get()))
@@ -13743,11 +14323,18 @@ void ASpaceNpc::BuildAppearance(const bool bDistant)
 	SetActorEnableCollision(!bAway && !IsDead());
 	Body->SetComponentTickEnabled(true);
 	Body->SetComponentTickInterval(0.f);
+	if (IsDead() && !Body->GetSkeletalMeshAsset())
+	{
+		// (A body that has been let go is no longer held by the capsule, nor where it was made.)
+		if (Body->GetAttachParent() != GetRootComponent()) { Body->AttachToComponent(GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); }
+		Body->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -90.0), FRotator(0.0, -90.0, 0.0));
+	}
 	if (!Body->GetSkeletalMeshAsset())
 	{
 		TArray<USceneComponent*> MetaHumanParts;
 		const FString RegionHint = WardrobeRegion();
 		bDistantBody = bDistant;
+		bool bDressed = false;
 		// Simple crowd meshes have no groom binding or cloth deformation.
 		// Skin these directly in the vertex shader. Allocating a persistent
 		// GPU skin-cache section per button, eye and hair card is expensive
@@ -13779,13 +14366,28 @@ void ASpaceNpc::BuildAppearance(const bool bDistant)
 			Body->SetRenderInDepthPass(true);
 			Body->SetCastShadow(!bDistant);
 			Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
-			USkeletalMesh* Shape = PersonMesh(Person, Seed, bDistant);
+			USkeletalMesh* Shape = nullptr;
+			// The figure in the distance wears what the same person wears close up.
+			if (const FString Street = bDistant ? SpaceMetaHuman::StreetFigure(InRole, static_cast<int32>(Seed), RegionHint) : FString(); !Street.IsEmpty())
+			{
+				Shape = LoadObject<USkeletalMesh>(nullptr, *(Street + TEXT(".") + FPackageName::GetShortName(Street)));
+				bDressed = Shape != nullptr;
+			}
+			if (!Shape) { Shape = PersonMesh(Person, Seed, bDistant); }
 			static const bool bCacheAll = FParse::Param(FCommandLine::Get(), TEXT("CacheResidentSkins"));
 			if (Shape && bDistant && !bCacheAll)
 			{
 				Body->SkinCacheUsage.Init(ESkinCacheUsage::Disabled, Shape->GetLODNum());
 			}
 			Body->SetSkeletalMesh(Shape);
+			if (UMaterialInstanceDynamic* Skin = bDressed ? Body->CreateDynamicMaterialInstance(0) : nullptr)
+			{
+				SpaceMetaHuman::PaintStreetFigure(Skin, InRole, static_cast<int32>(Seed), RegionHint);
+			}
+			if (bDressed)
+			{
+				if (USceneComponent* Hat = SpaceMetaHuman::PutOnHeadwear(Body, this, InRole, static_cast<int32>(Seed), RegionHint)) { ResidentParts.Add(Hat); }
+			}
 		}
 		Body->SetAnimInstanceClass(bMetaHuman ? SpaceMetaHuman::ResolveBodyAnimClass() : USpaceAnimInstance::StaticClass());
 		// The face mesh extends down to the shoulders. Start its native
@@ -13809,7 +14411,7 @@ void ASpaceNpc::BuildAppearance(const bool bDistant)
 				}
 			}
 		}
-		if (!bMetaHuman)
+		if (!bMetaHuman && !bDressed)
 		{
 			// The same few people play many parts: each wears their clothes in colours of their own.
 			static const FLinearColor Dyes[] = {FLinearColor(1.f, 1.f, 1.f), FLinearColor(0.72f, 0.8f, 0.95f), FLinearColor(0.95f, 0.8f, 0.66f), FLinearColor(0.7f, 0.86f, 0.74f),
@@ -13851,6 +14453,7 @@ void ASpaceNpc::ReleaseAppearance(const bool bKeepCapsule)
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceReleaseResident);
 	// SetActorTickEnabled(false) alone leaves independent skeletal ticks, hidden
 	// shadow casters and hair cards registered with the renderer on distant planets.
+	if (Fall) { Fall->Abandon(); }
 	SyncHeldPropVisual(NAME_None);
 	ClearCounter();
 	for (int32 I = ResidentParts.Num() - 1; I >= 0; --I)
@@ -13901,9 +14504,9 @@ void ASpaceNpc::UpdateRemotePose(const FVector& Eye)
 	}
 }
 
-void ASpaceNpc::SetAppearanceDetail(const double DistanceCm, const bool bBehindWall)
+void ASpaceNpc::SetAppearanceDetail(const double DistanceCm, const bool bBehindWall, const bool bUnseen)
 {
-	const int32 Detail = bDistantBody ? (DistanceCm < 3000.0 ? 2 : (DistanceCm < 7000.0 ? 3 : 4))
+	const int32 Detail = bUnseen ? 5 : bDistantBody ? (DistanceCm < 3000.0 ? 2 : (DistanceCm < 7000.0 ? 3 : 4))
 		: (DistanceCm < 1800.0 ? 0 : 1);
 	// Preserve silhouettes and near contact shadows. Defer distant,
 	// single-section bystanders' shadow work when hidden behind masonry.
@@ -13913,27 +14516,33 @@ void ASpaceNpc::SetAppearanceDetail(const double DistanceCm, const bool bBehindW
 	{
 		return;
 	}
+	// (Back into the picture: posed again at once, not when the slow rate would have come round to it.)
+	const bool bAtOnce = AppearanceDetail == 5;
+	static const bool bTell = FParse::Param(FCommandLine::Get(), TEXT("WhipTurn"));
+	if (bTell && bAtOnce) { UE_LOG(LogTemp, Display, TEXT("[posed] %u back in the picture at frame %llu, %.0f cm off"), GetUniqueID(), GFrameCounter, DistanceCm); }
+	const auto Rate = [bAtOnce](UActorComponent& Part, const float Seconds) { if (bAtOnce) { Part.SetComponentTickIntervalAndCooldown(Seconds); } else { Part.SetComponentTickInterval(Seconds); } };
 	AppearanceDetail = Detail;
 	bCloseShadows = bFacialShadows;
 	bStreetShadow = bStreetCaster;
-	constexpr float Intervals[] = {0.f, 1.f / 24.f, 1.f / 18.f, 1.f / 12.f, 1.f / 8.f};
+	constexpr float Intervals[] = {0.f, 1.f / 24.f, 1.f / 18.f, 1.f / 12.f, 1.f / 8.f, 1.f / 10.f};
 	const float Interval = Intervals[Detail];
-	Body->SetComponentTickInterval(Interval);
+	Rate(*Body, Interval);
 	if (bDistantBody)
 	{
 		Body->SetCastShadow(bStreetCaster);
 		const int32 Lods = Body->GetSkeletalMeshAsset()->GetLODNum();
-		Body->SetForcedLOD(Detail >= 3 && Lods > 1 ? Lods : 0);
+		if (!bUnseen) { Body->SetForcedLOD(Detail >= 3 && Lods > 1 ? Lods : 0); }
 	}
 	for (const TWeakObjectPtr<USceneComponent>& PartWeak : ResidentParts)
 	{
 		if (UPrimitiveComponent* PartComp = Cast<UPrimitiveComponent>(PartWeak.Get()))
 		{
-			PartComp->SetComponentTickInterval(Interval);
+			Rate(*PartComp, Interval);
 			// Only the player needs to cast a shadow from a first-person hidden head.
 			PartComp->SetCastHiddenShadow(false);
 			const bool bSmallDetail = PartComp->ComponentHasTag(TEXT("SpaceFacialHair")) || PartComp->ComponentHasTag(TEXT("PortOptics"));
-			const bool bCast = bSmallDetail ? bFacialShadows : (Detail == 0 || PartComp->IsA<USkinnedMeshComponent>());
+			const bool bCast = bSmallDetail ? bFacialShadows : (Detail == 0 || Detail == 5 || PartComp->IsA<USkinnedMeshComponent>()
+				|| (PartComp->ComponentHasTag(TEXT("Headwear")) && Body->CastShadow));
 			PartComp->SetCastShadow(bCast);
 		}
 	}
@@ -13949,7 +14558,7 @@ void ASpaceNpc::Stand(const FString& InRole, const uint32 Seed, const FVector& F
 	Role = Person.Title;
 	RawRole = InRole;
 	Home = InPlace;
-	Called = Person.Names[Seed % 3];
+	Called = InPlace < 0 ? SpaceStreetNames::Pick(Seed) : FString(Person.Names[Seed % 3]);
 	Lines.Reset();
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
@@ -13973,7 +14582,7 @@ void ASpaceNpc::Stand(const FString& InRole, const uint32 Seed, const FVector& F
 	// seated/standing bone coordinate matches our millimeter-audited furniture SmartObjects with zero height drift.
 	const double CanonicalScale = SpaceMetaHuman::IsSingleArchetypeNpcModeEnabled()
 		? 1.0
-		: (0.94 + 0.03 * (Seed % 4));
+		: SpaceMetaHuman::BodyScale(InRole, static_cast<int32>(PortraitSeed));
 	SetActorScale3D(FVector(CanonicalScale));
 	Place(FloorCm, InFacing);
 	HomeFacing = Facing;
@@ -14003,6 +14612,7 @@ void ASpaceNpc::Stand(const FString& InRole, const uint32 Seed, const FVector& F
 void ASpaceNpc::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (DayTrip) { FinishDayTrip(); }
+	LetGoPortSeat();
 	PrepareRoutineProp(NAME_None);
 	DropCloseupRequest();
 	if (InFocus()) { EndDialogue(); }
@@ -14044,6 +14654,8 @@ void ASpaceNpc::SetTrade(const int32 InTrade, const int32 InSkill)
 	bCrew = true;
 	bFighter = true;
 	SideCache = PlayerSide;
+	// (Stood up with their clothes put off until it was known whose crew they are.)
+	if (!HasAppearance()) { BuildAppearance(); }
 	ReadWeapon();
 	if (CrewTrade == static_cast<int32>(FSpaceCrew::ERole::Security))
 	{
@@ -14063,7 +14675,7 @@ void ASpaceNpc::SetPost(const FSpacePostSpec& Post)
 void ASpaceNpc::BoardAsEnemy(ASpaceShip* InShip, const FVector& EntryM, const uint32 Seed, const ESpaceFaction Faction)
 {
 	Arm(nullptr, nullptr, Seed);
-	Berth = InShip;
+	SetBerth(InShip);
 	bBoarder = true;
 	bHostile = true;
 	SideCache = static_cast<int32>(Faction);
@@ -14075,28 +14687,94 @@ void ASpaceNpc::BoardAsEnemy(ASpaceShip* InShip, const FVector& EntryM, const ui
 	Body->SetCullDistance(0.f);
 }
 
+bool ASpaceNpc::CanGoStraight(const FVector& FromM, const FVector& ToM) const
+{
+	if (!Berth || FMath::Abs(FromM.Z - ToM.Z) > .06) { return false; }
+	const FVector Along = (ToM - FromM).GetSafeNormal2D();
+	const double Far = FVector::Dist2D(FromM, ToM);
+	if (Far < .05) { return true; }
+	if (Far > 9.) { return false; }
+	const FVector Side(-Along.Y, Along.X, 0.);
+	FCollisionQueryParams Query(TEXT("CrewWay"), true, this);
+	const UWorld* World = GetWorld();
+	// Room for a body all the way: knees, hips and shoulders, either side of the line.
+	for (const double Height : {.32, .95, 1.45})
+	{
+		for (const double Off : {-.25, 0., .25})
+		{
+			const FVector Rise = Side*Off + FVector(0., 0., Height);
+			if (World->LineTraceTestByChannel(Berth->FromShipM(FromM + Rise), Berth->FromShipM(ToM + Rise), ECC_Visibility, Query)) { return false; }
+		}
+	}
+	// And a level deck under it, with no well or step on the way.
+	const int32 Steps = FMath::CeilToInt32(Far/.3);
+	for (int32 Step = 1; Step < Steps; ++Step)
+	{
+		const FVector At = FMath::Lerp(FromM, ToM, static_cast<double>(Step)/Steps);
+		FHitResult Deck;
+		if (!World->LineTraceSingleByChannel(Deck, Berth->FromShipM(At + FVector(0., 0., .3)), Berth->FromShipM(At - FVector(0., 0., .2)), ECC_Visibility, Query)
+			|| FMath::Abs(Berth->ToShipM(Deck.ImpactPoint).Z - At.Z) > .07) { return false; }
+	}
+	return true;
+}
+
 double ASpaceNpc::WalkAboard(const double Dt)
 {
 	if (Route.IsEmpty())
 	{
+		WayTo = FVector(1.e9);
+		PaceMps = 0.0;
 		return 0.0;
 	}
-	const double Gait = 1.4; // metres a second
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCrewWalk"));
+	// The marked ways go from middle to middle of the rooms. Past any mark they need not visit, straight on:
+	// nobody walks to the middle of a room and back to reach what is beside the door.
+	if (!bPrior && (Route.Last() != WayTo || Route.Num() != WayLeft))
+	{
+		for (int32 Skip = FMath::Min(Route.Num() - 1, 4); Skip > 0; --Skip)
+		{
+			if (CanGoStraight(AtM, Route[Skip])) { Route.RemoveAt(0, Skip); break; }
+		}
+		WayTo = Route.Last();
+		WayLeft = Route.Num();
+		StallFor = 0.0;
+		StallFar = 1.0e9;
+	}
 	FVector To = Route[0] - AtM;
 	To.Z = 0.0;
-	const double Far = To.Size();
+	double Far = To.Size();
+	// Round a corner, not up to it and then about.
+	if (!bPrior && Route.Num() > 1 && Far < .5 && FMath::Abs(AtM.Z - Route[0].Z) < .06 && CanGoStraight(AtM, Route[1]))
+	{
+		Route.RemoveAt(0);
+		WayLeft = Route.Num();
+		StallFor = NoGainFor = 0.0;
+		StallFar = LastGap = 1.0e9;
+		To = Route[0] - AtM;
+		To.Z = 0.0;
+		Far = To.Size();
+	}
+	const double Gait = FMath::Max(1.4, HasteMps); // metres a second
 	// (Someone standing on the very spot: within arm's length and getting no nearer, that is near enough.)
-	StallFor = Far < 0.75 && Far > StallFar - 0.02 * Dt * 10.0 ? StallFor + Dt : 0.0;
-	StallFar = FMath::Min(StallFar, Far);
+	// (Judged by the nearest they have been, so that going round and round it is no nearer either.)
+	if (bPrior)
+	{
+		StallFor = Far < 0.75 && Far > StallFar - 0.02 * Dt * 10.0 ? StallFor + Dt : 0.0;
+		StallFar = FMath::Min(StallFar, Far);
+	}
+	else if (Far < StallFar - .04) { StallFar = Far; StallFor = 0.0; }
+	else { StallFor = Far < 0.75 ? StallFor + Dt : 0.0; }
 	if (Far < 0.08 || StallFor > 1.2)
 	{
+		// (Pushed off the very end of it by somebody standing there: not to be set out for again at once.)
+		if (!bPrior && Route.Num() == 1 && Far > .35) { bWayBlocked = true; }
 		StallFor = 0.0;
 		StallFar = 1.0e9;
 		NoGainFor = 0.0;
 		LastGap = 1.0e9;
 		AtM.Z = Route[0].Z;
 		Route.RemoveAt(0);
-		return Route.IsEmpty() ? 0.0 : Gait * 100.0;
+		return Route.IsEmpty() ? 0.0 : (bPrior ? Gait : PaceMps) * 100.0;
 	}
 	// (Getting nowhere for a while, someone in the way who will not give way: the way is given up.)
 	NoGainFor = Far < LastGap - 0.05 * Dt ? 0.0 : NoGainFor + Dt;
@@ -14109,12 +14787,27 @@ double ASpaceNpc::WalkAboard(const double Dt)
 		Route.Reset();
 		return 0.0;
 	}
-	const double Step = FMath::Min(Far, Gait * Dt);
-	AtM += To / Far * Step;
+	FVector Way = To / Far;
+	double Pace = Gait;
+	if (!bPrior)
+	{
+		// They come round to it as they go, slower the further they have to turn, and ease up to the last of it.
+		const FVector Head = FaceM.GetSafeNormal2D(UE_SMALL_NUMBER, Way);
+		const double Off = FMath::Atan2(Head.X*Way.Y - Head.Y*Way.X, Head.Dot(Way));
+		const double Turn = FMath::Sign(Off)*FMath::Min(FMath::Abs(Off), FMath::Max(4.4, 2.4*PaceMps/Far)*Dt);
+		const double C = FMath::Cos(Turn), S = FMath::Sin(Turn);
+		Way = FVector(Head.X*C - Head.Y*S, Head.X*S + Head.Y*C, 0.);
+		double Want = Gait*FMath::Lerp(.2, 1., FMath::SmoothStep(-.1, .92, FMath::Cos(Off)));
+		if (Route.Num() == 1) { Want = FMath::Min(Want, FMath::Max(.36, FMath::Sqrt(2.*1.5*Far))); }
+		PaceMps = FMath::FInterpConstantTo(PaceMps, Want, Dt, Want > PaceMps ? 2.8 : 4.2);
+		Pace = FMath::Max(PaceMps, .25);
+	}
+	const double Step = FMath::Min(Far, Pace * Dt);
+	AtM += Way * Step;
 	// (Up and down a ramp or a step with the way itself.)
 	AtM.Z = FMath::Lerp(AtM.Z, Route[0].Z, FMath::Clamp(Step / Far, 0.0, 1.0));
-	FaceM = To / Far;
-	return Gait * 100.0;
+	FaceM = Way;
+	return Pace * 100.0;
 }
 
 AActor* ASpaceNpc::NearestAboard(const bool bBoarders, const bool bAndPlayer) const
@@ -14228,7 +14921,7 @@ void ASpaceNpc::TickCrew(const double Dt)
 {
 	const FSpaceShipClass& Kind = Berth->Class();
 	ASpaceGameMode* Game = GetWorld()->GetAuthGameMode<ASpaceGameMode>();
-	CrewSpeed = WalkAboard(Dt);
+	CrewSpeed = bInPortSeat || Lying > 0. ? 0. : WalkAboard(Dt);
 	ThinkClock -= Dt;
 	IdleFor = FMath::Max(IdleFor - Dt, 0.0);
 	Lacking[0] = FMath::Max(Lacking[0] - Dt, 0.0);
@@ -14499,7 +15192,7 @@ void ASpaceNpc::Stroll(const TArray<FVector>& Loop, const double StartShare)
 
 void ASpaceNpc::Board(ASpaceShip* InShip, const FVector& InStationM, const FString& InName, const FString& InRole, const FString& Says)
 {
-	Berth = InShip;
+	SetBerth(InShip);
 	StationM = InStationM;
 	AtM = InStationM;
 	Called = InName;
@@ -14568,6 +15261,12 @@ void ASpaceNpc::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 		UE_LOG(LogTemp, Display, TEXT("[aboard] %s, who had given up, is hit for %.0f by %s"), *Called, Damage, By ? *By->GetName() : TEXT("nobody"));
 	}
 	Health -= Damage * (1.0 - Stopped);
+	FightStruck(Damage * (1.0 - Stopped), AtCm, By, bBlastHit);
+	if (Health <= 0.0 && !Berth && !bLaidDown && FallsWounded(Damage))
+	{
+		GoDown(By);
+		return;
+	}
 	if (Health <= 0.0 && Berth && (bCrew || bBoarder) && !bSurrendered && Damage < 60.0 && Chance() < 0.8)
 	{
 		// Aboard, most who are shot down are not killed outright: down, and bleeding, until someone gets to them.
@@ -14624,6 +15323,7 @@ void ASpaceNpc::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 		bInCover = false;
 		bCoverLow = false;
 		bPeeking = false;
+		if (CoverMind()) { LeaveCover(); ShapeBehindCover(false); }
 		Capsule->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		Path.Reset();
 		Way.Reset();
@@ -14661,8 +15361,12 @@ void ASpaceNpc::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 
 			Pose->Ride.bOn = false;
 			Pose->bIsDead = true;
-			Pose->DeathElapsedSec = 0.0f;
-			Pose->DeathDirLocal = LocalDeathDir;
+			// (Bled out where they lay: they are down already.)
+			if (DeadFor <= 0.0)
+			{
+				Pose->DeathElapsedSec = 0.0f;
+				Pose->DeathDirLocal = LocalDeathDir;
+			}
 			Pose->DeathSeed = (PersonId >= 0 ? PersonId : static_cast<int32>(GetUniqueID()));
 			Pose->SetDivisionCoverSnapshot(FSpaceCoverAnimSnapshot());
 			Pose->SetShipErgonomicPose(FSpaceShipErgonomicPoseTarget());
@@ -14672,12 +15376,35 @@ void ASpaceNpc::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 			Pose->Bridge.CoverPeekMode = 0u;
 			Pose->Bridge.WeaponForegripIKAlpha = 0.0f;
 			Pose->Bridge.ActiveCombatMontageSlot = NAME_None;
+			if (Berth && !bLaidDown) { PickFall(FloorAt + FlatSource * 200.); }
+			if (!Berth && !Fall && !bLaidDown)
+			{
+				StandWhereSeen();
+				const APlanetActor* World = Game ? Game->BodyAt(FloorAt) : nullptr;
+				Fall = NewObject<USpaceFallComponent>(this);
+				Fall->RegisterComponent();
+				Fall->Begin(Body, HeldPropMeshComp && HeldPropMeshComp->IsVisible() ? HeldPropMeshComp.Get() : Gun.Get(),
+					-FlatSource, Damage / 60.0, World ? World->SurfaceGravityCm : 981.0);
+				if (LiesProne()) { Fall->AtOnce(); }
+			}
 		}
 	}
 }
 
 void ASpaceNpc::TickDead(const double Dt)
 {
+	if (LieDead())
+	{
+		DeadFor += Dt;
+		if (DeadFor > 300.0) { Destroy(); }
+		return;
+	}
+	if (Berth && LayDown(DeadFor + Dt, false))
+	{
+		DeadFor += Dt;
+		if (DeadFor > 300.0) { Destroy(); }
+		return;
+	}
 	if (Berth)
 	{
 		// Aboard, they lie where they fell on the ship's own floor, and go where she goes.
@@ -14695,7 +15422,25 @@ void ASpaceNpc::TickDead(const double Dt)
 		Pose->bIsDead = true;
 		Pose->DeathElapsedSec = static_cast<float>(DeadFor);
 	}
-	if (Pose && Pose->HasDeathMocapClip())
+	if (Fall)
+	{
+		Fall->Step(Dt, Up);
+		// (What there is to find and to search is where they have come to, not where they stood.)
+		if (Fall->IsLoose() && !Fall->IsAtRest()) { FloorAt = Fall->HipsCm() - Up * 12.0; }
+	}
+	static const bool bTraceDead = FParse::Param(FCommandLine::Get(), TEXT("CoverTrace"));
+	if (bTraceDead && Fall && DeadFor < 9.0 && FMath::FloorToInt32(DeadFor*4.0) != FMath::FloorToInt32((DeadFor-Dt)*4.0))
+	{
+		// (Bodies were seen to be gone a few seconds after they fell, with the weapon still lying there.)
+		UE_LOG(LogTemp, Display, TEXT("[dead] %s %.2f s loose %d rest %d shown %d mesh %s body off %.0f hips off %.0f bounds off %.0f radius %.0f attached %d"), *Name(), DeadFor, Fall->IsLoose(), Fall->IsAtRest(), Body->IsVisible(), *GetNameSafe(Body->GetSkeletalMeshAsset()),
+			FVector::Dist(Body->GetComponentLocation(), FloorAt), FVector::Dist(Fall->HipsCm(), FloorAt), FVector::Dist(Body->Bounds.Origin, FloorAt), Body->Bounds.SphereRadius, Body->GetAttachParent() != nullptr);
+	}
+	static const bool bPriorDeadRest = FParse::Param(FCommandLine::Get(), TEXT("PriorDeadRest"));
+	if (!bPriorDeadRest && Fall && Fall->IsLoose() && Fall->IsAtRest())
+	{
+		// Lying still, and asleep as far as physics goes: nothing moves them about under it.
+	}
+	else if (Pose && Pose->HasDeathMocapClip())
 	{
 		SetActorLocationAndRotation(FloorAt + Up * (91.0 * GetActorScale3D().Z), Stood);
 	}
@@ -14740,6 +15485,8 @@ void ASpaceNpc::Tick(const float DeltaSeconds)
 		TickDowned(Dt);
 		return;
 	}
+	if (TickRise(Dt)) { return; }
+	if (!Berth && Daily && Daily->Ride(*this, Dt)) { return; }
 	if (!Berth)
 	{
 		// On their own feet in the world: a mind of their own (SpaceNpcMind.cpp, SpaceNpcLife.cpp).
@@ -14759,22 +15506,55 @@ void ASpaceNpc::Tick(const float DeltaSeconds)
 			return; // (gone down the ramp after the captain)
 		}
 		Up = Berth->GetActorUpVector();
+		if (TickPortSeat(Dt)) { return; }
 		// At a post with a seat, and nothing else to be about: into it.
-		const bool bAtPost = Route.IsEmpty() && !bHasJob && FVector::Dist2D(AtM, StationM) < 0.65 && Doing_.Kind == FDuty::EKind::Post;
+		const bool bAtPost = !TakesPortSeat() && Route.IsEmpty() && !bHasJob && FVector::Dist2D(AtM, StationM) < 0.65 && Doing_.Kind == FDuty::EKind::Post;
 		// (Or at the helm, in the pilot's own seat; or off watch, on a stool at the mess.)
 		const bool bSeatDuty = Doing_.Kind == FDuty::EKind::Helm || Doing_.Kind == FDuty::EKind::Mess;
 		const bool bHelm = bSeatDuty && Route.IsEmpty() && FVector::Dist2D(AtM, Doing_.AtM) < 0.5;
 		Sitting = FMath::FInterpConstantTo(Sitting, (bAtPost && bPostSeat) || bHelm ? 1.0 : 0.0, Dt, 2.2);
-		FloorAt = Berth->FromShipM(FMath::Lerp(AtM, bHelm || (bSeatDuty && Sitting > 0.0) ? Doing_.SeatM : SeatAtM, FMath::SmoothStep(0.0, 1.0, Sitting)));
+		FloorAt = Berth->FromShipM(FMath::Lerp(AtM, bHelm || (bSeatDuty && Sitting > 0.0) ? Doing_.SeatM : bAtPost || Sitting <= 0.0 ? (SatAtM = SeatAtM) : SatAtM, FMath::SmoothStep(0.0, 1.0, Sitting)));
 		HomeFacing = Berth->GetActorQuat().RotateVector(FaceM).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
 		Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, HomeFacing);
 		// Off watch in their berth: in it and lying down (and out of it again, when called).
 		if (IsInBunk())
 		{
 			LastBedM = Doing_.SeatM;
-			BunkAlong = Doing_.FaceM;
+			// (The Wyvern's pillow is at the forward end.)
+			BunkAlong = FVector::CrossProduct(FVector::UpVector, Doing_.FaceM) * (Berth->UsesWyvernView() ? -1. : 1.);
 		}
-		Lying = FMath::FInterpConstantTo(Lying, IsInBunk() ? 1.0 : 0.0, Dt, IsInBunk() ? 0.8 : 2.0);
+		static const bool bPriorBerth = FParse::Param(FCommandLine::Get(), TEXT("PriorBerth"));
+		if (bIsMetaHumanBody && !bPriorBerth)
+		{
+			// Their back to it first; then down on the edge, the legs up and over, and back onto the pillow.
+			const FVector Aisle = FVector::VectorPlaneProject(FVector::CrossProduct(BunkAlong, FVector::UpVector) * (Berth->UsesWyvernView() ? -1. : 1.), FVector::UpVector)
+				.GetSafeNormal(UE_SMALL_NUMBER, FVector::RightVector);
+			const bool bTurned = Lying > 0. || FVector::DotProduct(Facing, Berth->GetActorQuat().RotateVector(Aisle)) > .985;
+			Lying = FMath::FInterpConstantTo(Lying, IsInBunk() && bTurned ? 1. : 0., Dt, IsInBunk() ? 1./5.6 : 1./4.4);
+			USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Body->GetAnimInstance());
+			if (Lying > 0. && Pose)
+			{
+				const double Size = GetActorScale3D().Z;
+				SpaceBerth::FBed Bed;
+				Bed.Top = LastBedM.Z - AtM.Z + .1;
+				Bed.Stand = FMath::Clamp(FVector::DotProduct(AtM - LastBedM, Aisle), .5, .95);
+				Bed.Side = Berth->UsesWyvernView() ? 1. : -1.;
+				Bed.Scale = Body->GetSocketTransform(TEXT("pelvis"), RTS_Component).GetLocation().Z * Size / 95.;
+				const SpaceBerth::FPose Way = SpaceBerth::Sample(Bed, Lying);
+				// They sit down where they came to it, and work their way along to the pillow as the legs come up.
+				const FVector Slip = BunkAlong * (FVector::DotProduct(AtM - LastBedM, BunkAlong) * (1. - FMath::SmoothStep(.3, .84, Lying)));
+				const FVector Middle = Berth->FromShipM(FVector(LastBedM.X, LastBedM.Y, AtM.Z) + Slip);
+				// Berth space to the world: along the mattress, out to the aisle, up from the deck.
+				const FQuat Deck = Berth->GetActorQuat();
+				WearLaidPose(*Pose, Way, Middle, Deck.RotateVector(BunkAlong), Deck.RotateVector(Aisle), Deck.RotateVector(FVector::UpVector));
+				Facing = FVector::VectorPlaneProject(Berth->GetActorQuat().RotateVector(Aisle), Up).GetSafeNormal();
+				return;
+			}
+		}
+		else
+		{
+			Lying = FMath::FInterpConstantTo(Lying, IsInBunk() ? 1.0 : 0.0, Dt, IsInBunk() ? 0.8 : 2.0);
+		}
 		if (Lying > 0.0)
 		{
 			const bool bSmartBunkSlot = HasActiveSmartClaim()
@@ -14871,14 +15651,16 @@ void ASpaceNpc::Tick(const float DeltaSeconds)
 		AtM += Berth->GetActorQuat().UnrotateVector(FloorAt - Before) * 0.01;
 	}
 	// (Seated, the hips come down to the cushion: 38 cm lower than they stand; crouched behind a doorway's edge, lower still.)
-	const double Low = 42.0 * FMath::SmoothStep(0.0, 1.0, CrouchAboard) * (1.0 - Sitting);
+	// (Only the old bodies crouch by being let down whole. The others bend their legs, and would go through the deck.)
+	static const bool bPriorLow = FParse::Param(FCommandLine::Get(), TEXT("PriorCrouchAboard"));
+	const double Low = bIsMetaHumanBody && !bPriorLow ? 0.0 : 42.0 * FMath::SmoothStep(0.0, 1.0, CrouchAboard) * (1.0 - Sitting);
 	SetActorLocationAndRotation(FloorAt + Up * ((91.0 - SeatDropCm * FMath::SmoothStep(0.0, 1.0, Sitting)) * GetActorScale3D().Z - Low), FRotationMatrix::MakeFromZX(Up, Facing).ToQuat());
 	// In a fight aboard, whoever has something to fight with has it out.
 	const FDuty::EKind DutyNow = Doing_.Kind;
 	const bool bArmsOut = IsArmed() && (DutyNow == FDuty::EKind::Hold || DutyNow == FDuty::EKind::Hunt || DutyNow == FDuty::EKind::Follow || DutyNow == FDuty::EKind::Secure);
 	// (Security carry theirs at their post too; off watch, at the mess or in their berth, nobody does.)
 	const bool bOffWatch = Doing_.Kind == FDuty::EKind::Mess || Doing_.Kind == FDuty::EKind::Galley || Doing_.Kind == FDuty::EKind::Rest
-		|| Doing_.Kind == FDuty::EKind::Firefight || Doing_.Kind == FDuty::EKind::Patch;
+		|| Doing_.Kind == FDuty::EKind::Firefight || Doing_.Kind == FDuty::EKind::Patch || Doing_.Kind == FDuty::EKind::Chore;
 	if (bArmsOut || CrewTrade != static_cast<int32>(FSpaceCrew::ERole::Security) || bOffWatch)
 	{
 		ShowGun(bArmsOut && !bOffWatch);
@@ -14960,7 +15742,9 @@ void ASpaceNpc::Tick(const float DeltaSeconds)
 		HeadTurn += (Look - HeadTurn) * FMath::Min(1.0, 3.5 * Dt);
 		Pose->HeadYawRad = static_cast<float>(HeadTurn.X);
 		Pose->HeadPitchRad = static_cast<float>(HeadTurn.Y);
-		if (bInDialogue || Pose->Bridge.bYieldingToPlayer)
+		TickChore(*Pose, Dt);
+		KeepFooting(*Pose, Dt);
+		if (bInDialogue || Pose->Bridge.bYieldingToPlayer || StreetPeer.IsValid() || Pose->Bridge.bInStreetTalk)
 		{
 			SyncAnimBridgeAndFaceLod(Pose, Dt, Speed, Facing, Toward, bArmsOut);
 		}

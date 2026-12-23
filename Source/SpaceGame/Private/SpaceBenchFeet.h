@@ -14,6 +14,27 @@ namespace SpaceBench
 		const double F = State.Clock;
 		const double S = State.Scale;
 		constexpr double Rad = .017453292519943295;
+		if (State.Swivelling())
+		{
+			// Four short steps round the stool, the leading boot first. Each
+			// stays where it lands until the body has turned past it.
+			const double From=State.Mode==FState::EMode::TurnIn ? State.Turned : 0., To=State.Turned-From, U=State.Swivel;
+			const auto Boot = [&](bool Right)
+			{
+				const bool Leads=Right==(To>From);
+				double Angle=From, Lift=0.;
+				for (int I=0; I<2; ++I)
+				{
+					const double T=std::clamp((U-(Leads ? .02 : .25)-.47*I)/.225,0.,1.);
+					Angle+=(To-From)*.5*Ease(.03,.95,T);
+					Lift+=4.6*Ease(0.,.5,T)*Ease(0.,.5,1.-T);
+				}
+				const double Off=Angle-P.Swing, C=std::cos(Rad*Off), S1=std::sin(Rad*Off), X=53.6, Y=Right ? 16.4 : -16.4;
+				return FSole{C*X-S1*Y,S1*X+C*Y,1.50+Lift,std::clamp(Off,-32.,32.)};
+			};
+			return {Boot(false),Boot(true),true};
+		}
+		const FMark Body = FState::Rotate(P.Root,-P.Swing);
 		// Outside the measured approaches, preserve the recorded step
 		// until both feet reach the common sitting pose. An unusual slot
 		// can still use its original stand animation independently.
@@ -144,9 +165,9 @@ namespace SpaceBench
 		}
 		const auto Local = [&](FSole Toe)
 		{
-			auto Out=Turn(-P.Root.Yaw,Toe.Fwd-P.Root.Fwd/S,Toe.Side-P.Root.Side/S);
+			auto Out=Turn(-Body.Yaw,Toe.Fwd-Body.Fwd/S,Toe.Side-Body.Side/S);
 			const double Ground=P.Rising ? Ease(70.,80.,F) : 1.-Ease(State.First,State.First+10.,F);
-			Out.Height=1.50+.94*Ground+Toe.Height-P.Root.Up/S;
+			Out.Height=1.50+.94*Ground+Toe.Height-Body.Up/S;
 			return Out;
 		};
 		return {Local(L),Local(R),true};

@@ -15,11 +15,15 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import X, Y, Z, PALETTE, YARD, mark, crest, _latch
     from .wyvern_refit_mesh import Glb, Mesh, ring, norm
+    from . import wyvern_prow as prow
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import X, Y, Z, PALETTE, YARD, mark, crest, _latch
     from wyvern_refit_mesh import Glb, Mesh, ring, norm
+    import wyvern_prow as prow
 
 
 OUTPUT = YARD / "wyvern_induction"
@@ -394,11 +398,11 @@ def _panel(m, s, shape, rim):
         for v in (11.069, 11.829):
             m.keeper(top(u, v, 0.003), norm_top(u, v), 0.021, "Steel")
     _strip(m, lambda u, v: top(u, v, 0.005), [3.721, 3.768], [11.064, 11.839], "Ceramic", Z)
-    _strip(m, lambda u, v: top(u, v, 0.005), [3.824, 4.0], [11.064, 11.839], "Copper", Z)
+    _strip(m, lambda u, v: top(u, v, 0.005), [3.824, 4.0], [11.064, 11.839], "Keel", Z)
     centre = top(4.674, 11.435, 0.012)
     axis = norm_top(4.674, 11.435)
     right = norm(np.cross(X, axis))
-    crest(m, centre, right, norm(np.cross(axis, right)), 0.401, "Ceramic", "Copper")
+    pw.port(m, centre-0.008*axis, right, norm(np.cross(axis, right)), 0.058, "Slate")
 
 
 def _cuff(m, s):
@@ -485,7 +489,7 @@ def _cuff(m, s):
             m.keeper(cap(y, f, 0.002), n(y, f), 0.032, "Steel")
     # A tapered triangular seam runs out along the outermost flat panel.
     _strip(m, lambda y, u: cap(y, u, 0.009), [4.917, 4.974, 5.034], [0.413, 0.548, 0.637], "Ceramic", Z)
-    _strip(m, lambda y, u: cap(y, u, 0.009), [5.063, 5.106], [0.413, 0.548, 0.637], "Copper", Z)
+    _strip(m, lambda y, u: cap(y, u, 0.009), [5.063, 5.106], [0.413, 0.548, 0.637], "Keel", Z)
     for f in (0.272, 0.502):
         for y in (5.443, 5.764):
             m.keeper(seat(y, f, 0.002), nseat(y, f), 0.02, "Bronze")
@@ -701,8 +705,15 @@ def _chine(m, s):
             normal = n(u, v)
             up = norm(np.cross(normal, -s * norm(plate(u + 0.02, v) - plate(u, v))))
             right = norm(np.cross(up, normal))
-            mark(m, "WYVERN 07", plate(u, v, 0.014), right, up, 0.096, "Ceramic")
-        if i in (2, 5):
+            pw.hatch(m, plate(u, v, 0.004), right, up, 0.52, 0.170, "Wave", screw=0.0085, pitch=0.17, latches=1)
+        if i == 2:
+            # Pale skin carries no dark gills: seen from ahead they read as writing.
+            u, v = 7.0, 5.72
+            normal = n(u, v)
+            up = norm(np.cross(normal, -s * norm(plate(u + 0.02, v) - plate(u, v))))
+            right = norm(np.cross(up, normal))
+            pw.hatch(m, plate(u, v, 0.004), right, up, 0.60, 0.185, "Ceramic", gap=0.007, screw=0.0085, pitch=0.20, latches=2)
+        if i == 5:
             for x in np.linspace(a + 0.235, b - 0.287, 5):
                 start, end = plate(x, 4.723, 0.013), plate(x + 0.077, 6.773, 0.013)
                 m.beam(start, end, 0.059, 0.042, "Seal", n(x, 5.0), 0.009)
@@ -711,14 +722,11 @@ def _chine(m, s):
                     end - 0.018 * X + n(x, 5.0) * 0.021,
                     0.022,
                     0.013,
-                    "Copper" if x > a + 0.4 else "Steel",
+                    "Slate" if x > a + 0.4 else "Steel",
                     n(x, 5.0),
                     0.004,
                 )
         if i == 3:
-            _strip(
-                m, lambda x, u: plate(x, u, 0.005), [7.791, 7.924], [4.206, 5.0, 6.0, 7.0, 7.66], "Copper", Y * s
-            )
             _strip(m, lambda x, u: plate(x, u, 0.005), [7.974, 8.017], [4.206, 5.0, 6.0, 7.0, 7.66], "Wave", Y * s)
 
 
@@ -819,7 +827,7 @@ def _shoulder(m, s):
                     lambda a, b: plate(a, b, 0.007),
                     _subdivide(x, x + 0.067, rows[0]),
                     [3.011, 4.0, 5.0, 5.91],
-                    "Copper" if x < lo + 0.35 else "Slate",
+                    "Slate" if x < lo + 0.35 else "Slate",
                     Z,
                 )
         if i in (2, 6):
@@ -968,6 +976,8 @@ def build(output=OUTPUT):
         name = "wyvern_" + part
         rec = fn().add_to(doc, name, PALETTE)
         _soften(doc)
+        if part == "induction":
+            prow.cut(doc)
         if len(doc.slots) > limit:
             raise ValueError(f"{name} exceeds {limit} material slots")
         for prim in doc.doc["meshes"][0]["primitives"]:

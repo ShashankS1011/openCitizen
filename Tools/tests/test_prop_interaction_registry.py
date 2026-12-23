@@ -292,7 +292,10 @@ class TestPropInteractionRegistry(unittest.TestCase):
                 edist = point_dist_outside_aabb_xy(entry, bmin, bmax)
                 if edist > 0.85:
                     issues.append(f"{pid}.{sn}: entry_stand too far from mesh ({edist:.2f}m)")
-                if not (-0.05 <= entry[2] <= max(0.45, bmin[2] + 0.35)):
+                # (Whoever rides stands on the cabin floor; heights are taken from there.)
+                rides = pe["family"] == "transit_vehicle"
+                floor = entry[2] if rides else 0.0
+                if not (-0.05 <= entry[2] <= (1.60 if rides else max(0.45, bmin[2] + 0.35))):
                     issues.append(f"{pid}.{sn}: entry_stand Z out of floor range ({entry[2]:.2f}m)")
 
                 # Seat hip height & proximity
@@ -300,7 +303,7 @@ class TestPropInteractionRegistry(unittest.TestCase):
                     sdist = point_dist_outside_aabb_xy(seat, bmin, bmax)
                     if sdist > 0.30:
                         issues.append(f"{pid}.{sn}: seat_hip too far outside mesh ({sdist:.2f}m)")
-                    if not (0.18 <= seat[2] <= 0.90):
+                    if not (0.18 <= seat[2] - floor <= 0.90):
                         issues.append(f"{pid}.{sn}: seat_hip Z non-ergonomic ({seat[2]:.2f}m)")
 
                 # Hand IK target proximity & reachable human height
@@ -308,7 +311,7 @@ class TestPropInteractionRegistry(unittest.TestCase):
                     hdist = point_dist_outside_aabb_xy(hand, bmin, bmax)
                     if hdist > 0.30:
                         issues.append(f"{pid}.{sn}: hand_ik too far outside mesh ({hdist:.2f}m)")
-                    if not (0.28 <= hand[2] <= 1.60):
+                    if not (0.28 <= hand[2] - floor <= 1.60):
                         issues.append(f"{pid}.{sn}: hand_ik Z unreachable ({hand[2]:.2f}m)")
 
                 # Partner slot references

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian after dark · OpenCitizen</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e10;--ink:#f4f4ec;--soft:#acaead;--gold:#ffc788;--rule:#393a3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.54 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1400px;width:93%;margin:0 auto 54px}nav,.row,#caption{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid var(--rule);font-size:14px}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(30px,3.2vw,54px);letter-spacing:-.051em;font-weight:540;line-height:1.13;margin:25px 0 7px}
+p{color:var(--soft);max-width:82ch;margin:7px 0 16px}.row{margin:19px 0 10px}.controls{display:flex;gap:5px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;min-height:36px;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:5px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}button[aria-pressed=true]{color:#151210;background:var(--gold);border-color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #93eafa;outline-offset:3px}
+#photo{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:#15171a;--portion:37%}
+#photo img{position:absolute;inset:0;width:100%;height:100%}#old{clip-path:inset(0 calc(100% - var(--portion)) 0 0)}
+#rule{position:absolute;inset:0 auto 0 var(--portion);width:2px;background:#ffe2bf;box-shadow:0 0 7px #0008}
+#rule:after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#ffcf96;color:#271a0c;border-radius:28px;font-size:22px;text-align:center;width:43px;height:43px;line-height:40px}
+#slider{margin:0;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#photo:has(:focus-visible){outline:2px solid #93eafa;outline-offset:3px}
+.chip{position:absolute;top:14px;padding:4px 10px;background:#080b0edf;border-radius:3px;font-size:13px}
+#left{left:14px}#right{right:14px}#caption{padding:13px 0;border-bottom:1px solid var(--rule)}#caption div{display:flex;gap:18px;flex-wrap:wrap}
+#numbers{font-variant-numeric:tabular-nums;color:var(--soft);margin-top:8px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:4vw;margin-top:22px}.notes b{font-weight:540}
+@media(max-width:700px){main{width:94%}button{padding:6px 10px;font-size:13px}.row{gap:9px;margin-top:12px}nav{font-size:13px;padding:13px 0}h1{margin-top:17px}.chip{font-size:11px;padding:2px 6px;top:7px}#left{left:6px}#right{right:6px}#rule:after{font-size:18px;line-height:32px;width:34px;height:34px}.notes{display:block}.notes p{font-size:14px}#numbers{font-size:13px}}
+</style></head>
+<body><main>
+<nav><a href="index.html">← Review library</a><a id="plan" href="meridian-harbor.html">Find this block on the plan ↗</a></nav>
+<h1>Meridian after dark</h1>
+<p>Drag across the street to compare two renders with the sun 24° below the horizon. Switch to dusk or day to see the same place in different light.</p>
+<div class="row"><div class="controls" id="places" aria-label="Street"></div><div class="controls" id="modes" aria-label="Light"></div></div>
+<div id="photo">
+<img id="current" alt=""><img id="old" alt=""><span id="left" class="chip">Previous light</span><span id="right" class="chip">Local night</span>
+<div id="rule"></div><input type="range" id="slider" min="0" max="1000" value="370" aria-label="How much of the previous lighting to show">
+</div>
+<div id="caption"><strong id="location"></strong><div><a id="rawOld" href="">Previous night ↗</a><a id="raw" href="">Full size ↗</a></div></div>
+<div id="numbers" aria-live="polite"></div>
+<div class="notes"><div><b>Why the streets glowed</b><p id="cause"></p></div>
+<div><b>What the camera recorded</b><p>These are unedited 1920 × 1080 captures of the same 36-block Linux build on a Tesla T4. The night comparison changes the sunlight calculation. Rain and moving clouds can vary slightly between runs. Frame rates are samples from these runs.</p></div></div>
+</main>
+<script>
+const scenes=@@NIGHT@@
+const el=id=>document.getElementById(id)
+const labels={split:'Split',night:'Night',dusk:'Dusk −5°',day:'Day'}
+let selected=scenes.find(s=>String(s.bid)===location.hash.slice(1))||scenes[0],mode='split'
+function option(group,title,choose){
+ const b=document.createElement('button')
+ b.textContent=title;b.onclick=()=>{choose();render()};el(group).append(b)
+}
+function percent(){
+ const x=el('slider').value/10
+ el('photo').style.setProperty('--portion',x+'%')
+ el('slider').setAttribute('aria-valuetext',x+' percent previous light')
+ el('left').style.visibility=x<21?'hidden':''
+ el('right').style.visibility=x>79?'hidden':''
+}
+function render(){
+ const pair=mode==='split',a=selected.earlier,b=selected[pair?'night':mode]
+ for(const key of ['old','left','right','rule','slider','rawOld'])el(key).hidden=!pair
+ el('current').src=el('raw').href=b.src
+ el('old').src=el('rawOld').href=a.src
+ el('current').alt=selected.title+' · '+(pair?'new night':labels[mode])
+ el('old').alt=selected.title+' · previous night'
+ el('location').textContent=selected.title+' · Block '+selected.bid
+ el('plan').href='meridian-harbor.html?block='+selected.bid+'#modes'
+ el('numbers').textContent=(pair?'Previous night '+a.fps.toFixed(1)+' FPS    ·    ':'')+(pair?'Local night':labels[mode])+' '+b.fps.toFixed(1)+' FPS  ·  1920 × 1080'
+ el('cause').textContent='The sun was '+a.pole.toFixed(1)+'° above the planet’s north pole while it was already night here. The directional light still supplied '+a.lux.toLocaleString('en-US')+' lux. The game now accounts for the local horizon and altitude. The same scene receives less than one lux of direct light at night.'
+ for(const group of ['places','modes'])for(const btn of el(group).children)btn.setAttribute('aria-pressed',String(btn.textContent===(group==='places'?selected.title:labels[mode])))
+ percent()
+}
+for(const scene of scenes)option('places',scene.title,()=>{selected=scene;history.replaceState(null,'','#'+selected.bid)})
+for(const [name,label] of Object.entries(labels))option('modes',label,()=>{mode=name})
+el('slider').oninput=percent
+function drag(e){const rect=el('photo').getBoundingClientRect();el('slider').value=1000*(e.clientX-rect.left)/rect.width;percent()}
+el('photo').onpointerdown=e=>{if(mode==='split'){el('photo').setPointerCapture(e.pointerId);drag(e)}}
+el('photo').onpointermove=e=>{if(el('photo').hasPointerCapture(e.pointerId)&&mode==='split')drag(e)}
+render()
+</script></body></html>

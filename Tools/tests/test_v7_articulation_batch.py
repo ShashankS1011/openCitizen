@@ -658,9 +658,8 @@ class TestV7ArticulationBatch(unittest.TestCase):
         self.assertEqual(hatch.get("drive"), "service")
         self.assertEqual(parts_by_name["canopy_glass"].get("drive"), "canopy")
 
-        hatch_glb = REPO_ROOT / "SourceAssets" / "generated" / "ships_v7" / "shrike_v7" / str(
-            hatch.get("glb", "parts/shrike_v7_service_hatch_port.glb")
-        )
+        # (The report's hinge belongs to the rebuilt ship: SpaceShrike.h shows its lid.)
+        hatch_glb = REPO_ROOT / "SourceAssets" / "generated" / "ships_v7" / "shrike_refit" / "shrike_service_hatch_port.glb"
         if hatch_glb.is_file():
             verts = _read_glb_ship_vertices(hatch_glb)
             self.assertGreater(len(verts), 0)
@@ -673,8 +672,8 @@ class TestV7ArticulationBatch(unittest.TestCase):
                 _, _, rz = _rot_axis_angle((vx - piv[0], vy - piv[1], vz - piv[2]), axis, deg)
                 stowed_u.append(piv[2] + rz)
             u_min, u_max = min(stowed_u), max(stowed_u)
-            self.assertGreaterEqual(u_min, 0.90, f"shrike_v7 service_hatch_port closed u_min={u_min:.3f}m < 0.90m")
-            self.assertLessEqual(u_max, 1.30, f"shrike_v7 service_hatch_port closed u_max={u_max:.3f}m > 1.30m")
+            self.assertGreaterEqual(u_min, 0.66, f"shrike_v7 service_hatch_port closed u_min={u_min:.3f}m < 0.66m")
+            self.assertLessEqual(u_max, 1.24, f"shrike_v7 service_hatch_port closed u_max={u_max:.3f}m > 1.24m")
 
 
 if __name__ == "__main__":

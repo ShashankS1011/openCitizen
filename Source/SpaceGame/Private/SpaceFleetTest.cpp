@@ -168,7 +168,11 @@ void ASpaceGameMode::TickFleetTest(const float DeltaSeconds)
 			Check(Spread(Anvil) < 2500.0, FString::Printf(TEXT("Anvil keeps its line: its ships %.0f m from their places on average"), Spread(Anvil)));
 			const FFleetGroup* R = War->Group(Red);
 			Check(R->Acting.Strike == EFleetStrike::Strike && R->Target.IsValid(), FString::Printf(TEXT("Red is on its strike: %s"), *R->Doing));
-			// A picture of it: from behind Anvil, toward the enemy.
+		}
+		// A picture of it: from behind Anvil, toward the enemy. The camera goes along with her for three seconds first: taken at the
+		// jump it still had the cockpit's exposure, and every hull in the sun was white.
+		if (TestNote == 2 && T < 47.0)
+		{
 			const ASpaceRaider* Lead = A->Members.Num() > 0 ? A->Members[0].Get() : nullptr;
 			if (Lead)
 			{
@@ -178,10 +182,11 @@ void ASpaceGameMode::TickFleetTest(const float DeltaSeconds)
 				Camera->SetActorLocationAndRotation(From, FRotationMatrix::MakeFromXZ(Lead->GetActorLocation() + Toward * 30000.0 - From, War->Up).Rotator());
 				Camera->GetCameraComponent()->SetFieldOfView(50.f);
 				GetWorld()->GetFirstPlayerController()->SetViewTarget(Camera);
-				Picture(TEXT("2_line"), false);
+				static bool bLinePictured = false;
+				if (T > 46.2 && !bLinePictured) { bLinePictured = true; Picture(TEXT("2_line"), false); }
 			}
 		}
-		if (T > 42.0 && TestNote == 2)
+		if (T > 47.5 && TestNote == 2)
 		{
 			// And the command view, close on Anvil's line.
 			TestNote = 3;
@@ -189,19 +194,19 @@ void ASpaceGameMode::TickFleetTest(const float DeltaSeconds)
 			FleetSelected = Anvil;
 			Ship->bTacticalMap = true;
 		}
-		if (T > 43.0 && TestNote == 3 && CommandView.bOpen)
+		if (T > 49.0 && TestNote == 3 && CommandView.bOpen)
 		{
 			TestNote = 4;
 			CommandView.Focus = A->Anchor;
 			CommandView.Distance = 350000.0;
 			CommandView.Pitch = 0.55;
 		}
-		if (T > 44.5 && TestNote == 4)
+		if (T > 50.5 && TestNote == 4)
 		{
 			TestNote = 5;
 			Picture(TEXT("2b_command_close"), true);
 		}
-		if (T > 46.0 && TestNote == 5)
+		if (T > 52.0 && TestNote == 5)
 		{
 			Ship->bTacticalMap = false;
 			Next();

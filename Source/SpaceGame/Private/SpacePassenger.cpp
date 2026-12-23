@@ -1,3 +1,4 @@
+#include "SpaceDailyLife.h"
 #include "SpaceSite.h"
 
 #include "Components/CapsuleComponent.h"
@@ -150,7 +151,7 @@ struct FSpacePassenger
 	}
 };
 
-bool ASpaceNpc::OnFlightDeck() const { return DayTrip && DayTrip->Trip.OnDeck(); }
+bool ASpaceNpc::OnFlightDeck() const { return (DayTrip && DayTrip->Trip.OnDeck()) || (Daily && Daily->Riding()); }
 bool ASpaceNpc::WaitingByRamp() const { return DayTrip && DayTrip->Trip.Leg == SpaceDayTrip::ELeg::Waiting; }
 bool ASpaceNpc::WalkingHome() const { return DayTrip && DayTrip->Trip.Leg == SpaceDayTrip::ELeg::Home; }
 bool ASpaceNpc::InOtherSeat() const { return DayTrip && DayTrip->Trip.Leg == SpaceDayTrip::ELeg::InSeat; }

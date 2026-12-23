@@ -22,13 +22,28 @@ CORE_SRC := $(wildcard Source/PlanetCore/Private/Core/*.cpp)
 CORE_HDR := $(wildcard Source/PlanetCore/Public/*.h Source/PlanetCore/Private/Core/*.inl)
 TEST_SRC := $(wildcard Tests/PlanetCore/*.cpp)
 TEST_HDR := $(wildcard Tests/PlanetCore/*.h)
-TEST_HDR += Source/SpaceGame/Private/PlanetFieldCardVisibility.h $(wildcard Source/SpaceGame/Private/Ground*.h)
+TEST_HDR += Source/SpaceGame/Private/PlanetFieldCardVisibility.h $(wildcard Tools/qa/ground_reference/Ground*.h)
 MAP_SRC := $(wildcard Tools/planet_map/*.cpp)
 
-.PHONY: test test-orbit map clean
+.PHONY: test test-all test-biomes test-orbit map clean
 
 test: $(OUT)/core_tests
 	$(OUT)/core_tests
+	@bash Tools/planet_lab/check_jagged.sh
+	@python3 Tools/qa/check_thread_tables.py
+
+# Every Python test file as well, a few minutes: before a move, a release or a hand-over.
+test-all: test
+	@python3 Tools/qa/run_all_tests.py
+
+# The biome part alone, for its own Python test: all of the core tests take minutes.
+test-biomes: $(OUT)/biome_tests
+	$(OUT)/biome_tests
+
+BIOME_SRC := Tests/PlanetCore/TestMain.cpp Tests/PlanetCore/BiomeRegistryTests.cpp
+$(OUT)/biome_tests: $(CORE_SRC) $(CORE_HDR) $(BIOME_SRC) $(TEST_HDR)
+	@mkdir -p $(OUT)
+	$(CXX) $(CXXFLAGS) -ITests/PlanetCore $(CORE_SRC) $(BIOME_SRC) -o $@
 
 test-orbit: $(OUT)/orbital_approach
 	$(OUT)/orbital_approach

@@ -2,7 +2,7 @@
 
 from math import cos, sin, pi
 from ..nightlane.metal import cubic
-from .shop import curve, arc, lower, needle, ledge
+from .shop import curve, arc, lower, needle, ledge, compact
 
 
 def tern(q):
@@ -227,29 +227,34 @@ def fit(r):
         q.beam((-0.347 * s, 0.0, 1.902), (-0.347 * s, 0.0, 2.697), 0.021, m.tire, n=6)
         lantern(q.moved(-0.347 * s, 0.0, 1.498), m.honey)
     # Real aisles lead behind this window and past the goods on both sides.
-    p = m.moved(1.198, 4.594)
-    base = lower(p, 0.0, -0.187, 4.931, 0.835, 0.728, m.cobalt, m.wood, m.brass)
-    p.box(0.0, 0.236, 2.047, 4.908, 0.136, 2.918, m.wood)
+    # Shorten the stock wall from the till end, including the solid base.
+    # Four smaller bays hold the same inventory without sealing the well.
+    pitch = 0.935
+    width = 4 * pitch + 0.128
+    p = m.moved(3.663 - width / 2, 4.594)
+    base = lower(p, 0.0, -0.187, width, 0.835, 0.728, m.cobalt, m.wood, m.brass, drawers=7)
+    p.box(0.0, 0.236, 2.047, width - 0.023, 0.136, 2.918, m.wood)
     for i in range(5):
-        p.box((i - 2) * 1.198, 0.004, 2.076, 0.108, 0.523, 2.761, m.timber, cut=0.023)
+        p.box((i - 2) * pitch, 0.004, 2.076, 0.094, 0.523, 2.761, m.timber, cut=0.023)
     for i in range(4):
-        q = p.moved((i - 1.5) * 1.195)
+        x = (i - 1.5) * pitch
+        q = p.moved(x)
         for z in (1.528, 2.232, 2.922, 3.311):
-            ledge(q.moved(z=z), 1.191, 0.549, 0.091, m.timber, m.brass)
+            ledge(q.moved(z=z), pitch - 0.004, 0.549, 0.091, m.timber, m.brass)
         for j in (-1.0, 1.0):
             keg(
-                base.moved((i - 1.5) * 1.195 + 0.282 * j, -0.018, yaw=8 * j),
+                compact(base.moved(x + 0.21 * j, -0.018, yaw=8 * j), 0.67),
                 m.woodgrain if i % 2 else m.bronze,
             )
-            coil(q.moved(0.283 * j, -0.023, 1.561), m.wood if i % 2 else m.linen)
+            coil(compact(q.moved(0.21 * j, -0.023, 1.544), 0.79), m.wood if i % 2 else m.linen)
         for j in range(3):
-            lantern(q.moved((j - 1) * 0.336, -0.047, 2.231), (m.honey, m.rose, m.warm, m.jade)[i])
+            lantern(q.moved((j - 1) * 0.266, -0.047, 2.231), (m.honey, m.rose, m.warm, m.jade)[i])
         for j in range(4):
             q.box(
-                (j - 1.5) * 0.219,
+                (j - 1.5) * 0.194,
                 0.0,
                 3.052,
-                0.193,
+                0.168,
                 0.423,
                 0.267,
                 m.wine if (i + j) % 2 else m.indigo,

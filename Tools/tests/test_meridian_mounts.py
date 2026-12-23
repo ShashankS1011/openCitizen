@@ -19,10 +19,11 @@ from Tools.sites.city_gen_v2 import mounted
 from Tools.sites.city_gen_v2.mesh_contacts import groups
 from Tools.sites.city_gen_v2.nightlane import catalogue as nl, verify as survey
 from Tools.sites.city_gen_v2.tenants50 import catalogue as tn
+from Tools.sites.city_gen_v2.trades import catalogue as trades
 from Tools.sites.city_gen_v2.urban_blocks import fabrication, finish, kit, spines
 
 
-UNITS = {p["id"]: p for p in (*nl.units(), *tn.pieces())}
+UNITS = {p["id"]: p for p in (*nl.units(), *tn.pieces(), *trades.pieces())}
 
 
 def arcade(w):
@@ -104,7 +105,8 @@ class MountedTests(unittest.TestCase):
         awnings = {}
         for key in mounted.MOUNTS:
             item = UNITS[key]
-            folder = kit.KIT / (tn.KIT if key.startswith(tn.PREFIX) else nl.KIT)
+            library = tn.KIT if key.startswith(tn.PREFIX) else nl.KIT
+            folder = kit.KIT / (trades.KIT if key[5:] in trades.UNITS else library)
             shop = survey.faces(folder, key)
             proxy = survey.faces(folder, key, True)
             frame = arches[item["width_m"]]

@@ -1832,6 +1832,41 @@ def build_rf3_cryo_tank_monolith_32m(b: RefineryBuilder) -> None:
 # MODULE 7: `rf3_cargo_pad_apron_36m`
 # Heavy-lift 36m cantilevered octagonal freighter landing deck (ZERO 'H'!)
 # ===========================================================================
+def _add_jet_deflector(b: RefineryBuilder) -> None:
+    """One raked jet deflector, 5.4 x 3.3 m: a framed bank of vanes that throws the exhaust upwards.
+    A single smooth plate here mirrored the sky and read as a blank white board beside every parked ship."""
+    b.push_xform(Matrix.Translation(Vector((0.0, 0.6, 1.55))) @ Matrix.Rotation(math.radians(-26.0), 4, "X"))
+    # Backing plate with stiffeners behind it, set deep so that the gaps between the vanes stay dark.
+    b.box((0.0, 0.20, 0.0), (5.05, 0.07, 3.0), "mk_steel_dark", bucket="fine")
+    for x in (-1.72, 0.0, 1.72):
+        b.box((x, 0.29, 0.0), (0.12, 0.14, 2.9), "rf3_steel_weathered", bucket="fine")
+    for z in (-0.85, 0.75):
+        b.box((0.0, 0.28, z), (5.0, 0.12, 0.14), "rf3_steel_weathered", bucket="fine")
+    # Frame: cheeks, a heavy hinge beam at the foot, a lighter cap.
+    for sx in (-1.0, 1.0):
+        b.chamfer_box((sx * 2.575, 0.0, 0.0), (0.25, 0.58, 3.3), cut=0.07, mat="rf3_container_slate", bucket="mech")
+        b.box((sx * 2.575, -0.30, -1.02), (0.19, 0.03, 0.66), "rf3_hazard_yellow", bucket="fine")
+        b.box((sx * 2.575, -0.30, 1.16), (0.13, 0.03, 0.42), "mk_steel_dark", bucket="fine")
+        b.box((sx * 2.575, -0.02, 1.685), (0.15, 0.22, 0.07), "mk_emissive_amber", bucket="raw")
+        b.cylinder((sx * 2.05, 0.02, 1.72), 0.075, 0.16, "mk_chrome", segs=14, bucket="smooth")
+    b.box((0.0, -0.02, 1.53), (4.92, 0.44, 0.22), "rf3_container_slate", bucket="mech")
+    b.box((0.0, -0.255, 1.53), (1.30, 0.03, 0.11), "rf3_hazard_yellow", bucket="fine")
+    b.box((0.0, 0.0, -1.48), (4.92, 0.54, 0.32), "rf3_container_slate", bucket="mech")
+    for x in (-1.9, -0.65, 0.65, 1.9):
+        b.box((x, -0.02, -1.62), (0.34, 0.66, 0.24), "rf3_steel_weathered", bucket="mech")
+    # Three bays of vanes. The lowest ones take the blast and are burnt dark. (The importer turns oxide into accent red.)
+    for x in (-0.82, 0.82):
+        b.box((x, -0.03, 0.05), (0.13, 0.46, 2.76), "rf3_container_slate", bucket="mech")
+    for x, w in ((-1.665, 1.56), (0.0, 1.51), (1.665, 1.56)):
+        for i in range(9):
+            z = -1.17 + i * 0.305
+            b.box((x, -0.02, z), (w, 0.40, 0.05), "mk_steel_dark" if i < 3 else "rf3_steel_weathered",
+                  bucket="fine", rot=(math.radians(-38.0), 0.0, 0.0))
+            for sx in (-1.0, 1.0):
+                b.box((x + sx * (w * 0.5 - 0.05), -0.05, z), (0.05, 0.30, 0.12), "rf3_container_slate", bucket="fine")
+    b.pop_xform()
+
+
 def build_rf3_cargo_pad_apron_36m(b: RefineryBuilder) -> None:
     # Top surface cleanly at Z = 0.0m, deep under-deck structure Z = -4.2..0.0m!
     # 1. Monumental Cantilevered Octagonal Steel Rim Carapace (36m x 36m!)
@@ -1854,12 +1889,11 @@ def build_rf3_cargo_pad_apron_36m(b: RefineryBuilder) -> None:
     # 3. 4 Heavy Angled Thruster Exhaust Blast Deflector Louver Shields along Rear Flank (+Y = +16.4m)!
     for bx in (-9.6, -3.2, +3.2, +9.6):
         b.push_xform(Matrix.Translation(Vector((bx, 15.8, 0.0))))
-        b.chamfer_box((0.0, 0.6, 1.55), (5.4, 0.55, 3.3), cut=0.18, mat="rf3_gunmetal_plate",
-                      bucket="monolith", rot=(math.radians(-26.0), 0.0, 0.0))
+        _add_jet_deflector(b)
         # Twin hydraulic elevation rams propping the blast deflector from behind!
         for rx in (-1.8, +1.8):
-            b.tube((rx, 1.65, 0.25), (rx, 0.95, 2.45), 0.14, "rf3_steel_weathered", segs=12, bucket="smooth")
-            b.tube((rx, 1.35, 1.25), (rx, 0.90, 2.55), 0.085, "mk_chrome", segs=12, bucket="smooth")
+            b.tube((rx, 1.75, 0.25), (rx, 1.20, 2.30), 0.14, "rf3_steel_weathered", segs=12, bucket="smooth")
+            b.tube((rx, 1.48, 1.25), (rx, 1.16, 2.45), 0.085, "mk_chrome", segs=12, bucket="smooth")
         b.hazard_bumper((-2.4, -0.35, 0.28), (+2.4, -0.35, 0.28), radius=0.11, segments=7)
         b.pop_xform()
 
@@ -1888,11 +1922,10 @@ def build_rf3_cargo_pad_apron_36m(b: RefineryBuilder) -> None:
     for bx in (-9.6, -3.2, +3.2, +9.6):
         for rx in (-1.8, +1.8):
             t3.add_telescoping_hydraulic_piston(
-                a, p0=(bx + rx, 17.42, 0.25), p1=(bx + rx, 16.72, 2.48),
+                a, p0=(bx + rx, 17.42, 0.25), p1=(bx + rx, 17.04, 2.36),   # (short of the backing plate: the vanes do not hide a clevis)
                 barrel_r=0.11, extend_frac=0.44, stages=2,
             )
             t3.add_gusset_bracket_rib(a, center=(bx + rx, 17.45, 0.02), length=0.52, height=0.45, thick=0.05, rot=(0.0, 0.0, math.pi * 0.5))
-        t3.add_rivet_seam_strip(a, p0=(bx - 2.4, 16.05, 0.85), p1=(bx + 2.4, 16.05, 0.85), width=0.10, pitch=0.28, up=(0.0, -1.0, 0.0))
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
             t3.add_fresnel_strobe_beacon(a, center=(sx * 14.2, sy * 14.2, 1.56), radius=0.13, height=0.28, emitter_mat="emi_amber")

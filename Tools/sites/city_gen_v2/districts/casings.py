@@ -18,10 +18,12 @@ import shapely as s
 
 from ..walkin_survey import read_triangles
 from ..quarters import survey,renewal
+from ..quarters._envelope_geometry import checked
 from ..quarters.wards import unit
 from ..urban_blocks.fabrication import at,CONCRETE,GRATE
 from ..urban_blocks.plans import Axis
 from .promenade import parts
+from .bridges import reservation
 
 
 @dataclass(frozen=True)
@@ -90,16 +92,25 @@ def sheets(g):
         used.append(q)
 
 
-@lru_cache(1)
-def sources():return survey.files()
+@lru_cache(4)
+def sources(folders=()):
+    from .habitat import measured_catalogue
+    return measured_catalogue(folders)
 
 
 @lru_cache(None)
-def planes(key):
+def carrier(key, folders=()):
+    # Measuring an artist's newer export can hide a real door on an older
+    # cooked building. Apply the same source selection as the street survey.
+    return checked(sources(folders).get(key, {}))
+
+
+@lru_cache(None)
+def planes(key, folders=()):
     if not key.startswith(('cdi_interior_','cdi2_interior_','cdi3_interior_',
                            'cg1_dispatch_control_','cdi3_harbor_maritime_','ms01_arcade')):
         return ()
-    path=sources().get(key)
+    path=carrier(key,folders)
     if not path or key=='cdi2_interior_underground_tram_station_24m':return ()
     xyz=read_triangles(path.read_bytes())
     normal=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
@@ -149,10 +160,15 @@ def name(key,style):
 
 def installed(b):
     for host in kept(b):
-        walls=planes(host.key)
+        walls=planes(host.key,b.district.parcel.sources)
         if not walls:continue
         style=int(unit(host.key,host.row,b.id,'side')*3.)
-        yield host,style,name(host.key,style)
+        mounted=reservation.walls(host,walls,b.district.parcel.sources)
+        if not mounted:continue
+        label=name(host.key,style)
+        if mounted!=walls:
+            label=reservation.key_for(label,mounted)
+        yield host,style,label,mounted
 
 
 
@@ -197,7 +213,9 @@ def halls(d):
         q=Axis(x,y,yaw).box(*lo[:2],*hi[:2])
         if len(overhead().query(q,predicate='intersects')):continue
         if not d.site.plot.buffer(2.32).covers(d.site.axis.local_geometry(q)):continue
-        yield shell,name,method,d.site.axis.local_geometry(q)
+        fit=reservation.hall(shell,name,d.parcel.sources)
+        if fit:
+            yield shell,*fit,d.site.axis.local_geometry(q)
 
 
 def accept(d):

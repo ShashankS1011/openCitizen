@@ -17,8 +17,10 @@ import math
 import os
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(str(Path(__file__).resolve().parents[1]/"assets"))
 
 import bpy                                                      # noqa: E402
 import bmesh                                                    # noqa: E402
@@ -27,6 +29,7 @@ from mathutils import Vector                                    # noqa: E402
 import outpost_kit as kit                                       # noqa: E402
 import blocks_kit as bk                                         # noqa: E402
 import blocks_parts                                             # noqa: E402,F401
+import calm_worn_faces                                          # noqa: E402
 
 VERSION = 2
 
@@ -210,6 +213,7 @@ def main():
         }
         if "--no-export" not in arguments:
             export(obj, os.path.join(out_dir, name + ".glb"))
+            calm_worn_faces.calm(Path(out_dir)/(name + ".glb"), Path(out_dir)/(name + ".glb"))     # no chips all over flat faces
             export(collision, os.path.join(out_dir, name + "_c.glb"))
         bpy.data.objects.remove(collision)
         built[name] = obj

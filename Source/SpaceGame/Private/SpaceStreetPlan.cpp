@@ -1,4 +1,6 @@
 #include "SpaceStreetLife.h"
+#include "SpaceStreetFits.h"
+#include "SpaceMeridianQuarters.h"
 
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
@@ -171,10 +173,11 @@ namespace StreetPlan
 			: Place.Point.Distance({-72.08,348.5,3.779})<.012 && Place.Y>.999;
 	}
 
-	static bool Refit(const FDoc& Plan,const FRows& Ids,FRows& Instances,const FRows& Extra)
+	static bool Refit(const FDoc& Plan,const FRows& Ids,FRows& Instances,const FRows& Extra,
+		TMap<int32,FVector2D>& OriginalSites)
 	{
 		const FRows* Adjustments=nullptr;
-		if (!Plan->TryGetArrayField(TEXT("streets"),Adjustments) || Adjustments->Num()!=54) { return false; }
+		if (!Plan->TryGetArrayField(TEXT("streets"),Adjustments) || Adjustments->Num()!=52+UE_ARRAY_COUNT(SpaceStreetFits::Survey)) { return false; }
 		// Keep indices in place for saved entrances and other optional
 		// layers. Reuse only the surveyed lane obstructions for street
 		// fixtures. A stale model or placement cancels the whole overlay.
@@ -204,14 +207,31 @@ namespace StreetPlan
 			}
 			else
 			{
-				if (!Id.StartsWith(TEXT("mc6_")) || !Numbers(To,7) || (*To)[6]->AsNumber()<.40 || (*To)[6]->AsNumber()>.75) { return false; }
+				if (!Numbers(From,4) || !Numbers(To,7)) { return false; }
+				const SpaceStreetFits::FLandmark* Site=nullptr;
+				for (const auto& Fit:SpaceStreetFits::Survey)
+				{
+					if (Index==Fit.Index) { Site=&Fit; break; }
+				}
+				if (!Site || Id!=Site->Part) { return false; }
+				const double Source[]={Site->X,Site->Y,Site->Base,Site->Yaw};
+				const double Target[]={Site->NewX,Site->NewY,Site->Base,Site->Yaw,0.,0.,Site->Scale};
+				for (int J=0; J<4; ++J)
+				{
+					if (FMath::Abs((*From)[J]->AsNumber()-Source[J])>.0001) { return false; }
+				}
+				for (int J=0; J<7; ++J)
+				{
+					if (FMath::Abs((*To)[J]->AsNumber()-Target[J])>.0001) { return false; }
+				}
+				OriginalSites.Add(Index,FVector2D(Site->X,Site->Y));
 				FRows Row={(*Old)[0],(*Old)[1]};
 				Row.Append(*To);
 				Instances[Index]=MakeShared<FJsonValueArray>(MoveTemp(Row));
 			}
 		}
 		for (int32 I=Next; I<Extra.Num(); ++I) { Instances.Add(Extra[I]); }
-		return Next==52;
+		return Next==52 && OriginalSites.Num()==UE_ARRAY_COUNT(SpaceStreetFits::Survey);
 	}
 }
 
@@ -275,7 +295,8 @@ TSharedPtr<FSpaceStreetLife> FSpaceStreetLife::Apply(const FString& Name,const F
 	if (!Life->Parse(Plan)) { return Reject(TEXT("lane survey")); }
 	if (!Resolve(Report,Plan,53,Blocks,Ids,Extra)) { return Reject(TEXT("street assets")); }
 	FRows Instances=Report->GetArrayField(TEXT("instances"));
-	if (!StreetPlan::Refit(Plan,Ids,Instances,Extra)) { return Reject(TEXT("curbs")); }
+	TMap<int32,FVector2D> OriginalSites;
+	if (!StreetPlan::Refit(Plan,Ids,Instances,Extra,OriginalSites)) { return Reject(TEXT("curbs")); }
 	FRows Staff=Report->GetArrayField(TEXT("npc_spots"));
 	if (After<0 || Staff.Num()<After) { return Reject(TEXT("resident roster")); }
 	const auto& NewPeople=Plan->GetArrayField(TEXT("npc_spots"));
@@ -289,12 +310,21 @@ TSharedPtr<FSpaceStreetLife> FSpaceStreetLife::Apply(const FString& Name,const F
 	Append(Report,TEXT("walk_paths"),Plan->GetArrayField(TEXT("walk_paths")));
 	MergeMarkers(Report,Plan);
 	SpaceMeridianFinishes::Apply(Name,Directory,Report);
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianReliefs")))
+	// Use the kit combinations measured by the district builder. Each
+	// optional layer can still fall back when its own packages are absent.
+	const TCHAR* Args = FCommandLine::Get();
+	const bool bDistricts = SpaceMeridianQuarters::FullDistricts() &&
+		!FParse::Param(Args, TEXT("PriorMeridianSkyline"));
+	auto UseKit = [Args, bDistricts](const TCHAR* Flag)
+	{
+		return bDistricts || FParse::Param(Args, Flag);
+	};
+	if (UseKit(TEXT("MeridianReliefs")))
 	{
 		const bool bAdded = StreetPlan::FitCapitol(Report);
 		UE_LOG(LogTemp, Display, TEXT("[meridian-reliefs] Capitol fronts=%d"), bAdded ? 2 : 0);
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianFittings")))
+	if (UseKit(TEXT("MeridianFittings")))
 	{
 		Life->bFittedSignals = SpaceMeridianFittings::Apply(Report);
 		if (!Life->bFittedSignals)
@@ -302,11 +332,11 @@ TSharedPtr<FSpaceStreetLife> FSpaceStreetLife::Apply(const FString& Name,const F
 			UE_LOG(LogTemp, Warning, TEXT("[meridian-fittings] Missing kit or changed sockets, keeping the surveyed posts"));
 		}
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianSkyline")) && !SpaceMeridianSkyline::Apply(Report))
+	if (UseKit(TEXT("MeridianSkyline")) && !SpaceMeridianSkyline::Apply(Report,OriginalSites))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[meridian-skyline] Missing kit or changed parcel, keeping the original towers"));
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianCivic")))
+	if (UseKit(TEXT("MeridianCivic")))
 	{
 		const FRows* Seat = nullptr;
 		if (!StreetPlan::CapitolSeat(Report, TEXT("cp36_"), Seat) || !SpaceMeridianCivic::Apply(Report, Directory, *Seat))
@@ -319,17 +349,17 @@ TSharedPtr<FSpaceStreetLife> FSpaceStreetLife::Apply(const FString& Name,const F
 			Life->ChamberOriginM = FVector(At[0], At[1], At[2]);
 		}
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianViaduct"))
+	if (UseKit(TEXT("MeridianViaduct"))
 		&& !SpaceMeridianViaduct::Apply(Report, Directory))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[meridian-viaduct] Missing kit or changed rail, keeping the original viaduct"));
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianHarbour"))
+	if (UseKit(TEXT("MeridianHarbour"))
 		&& !SpaceMeridianHarbour::Apply(Report, Directory, FParse::Param(FCommandLine::Get(), TEXT("HarbourLamps"))))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[meridian-harbour] Missing kit or changed shore, keeping the original harbour"));
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("MeridianGalleries"))
+	if (UseKit(TEXT("MeridianGalleries"))
 		&& !SpaceMeridianGalleries::Apply(Report, Directory))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[meridian-galleries] Missing kit or changed supports, keeping the original placement"));

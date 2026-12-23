@@ -16,6 +16,7 @@
 #include "SpaceItems.h"
 #include "SpaceMenu.h"
 #include "SpaceSystem.h"
+#include "SpaceShipExterior.h"
 #include "SpaceGameMode.generated.h"
 
 class ACameraActor;
@@ -143,6 +144,8 @@ public:
 	int32 TradeIn(int32 Bay) const;
 	FSpaceMenu& Menu() { return MenuStack; }
 	const FSpaceMenu& Menu() const { return MenuStack; }
+	/** Behind an open page the world goes out of focus. (Called with every picture, so it works with the clock stopped too.) */
+	void SoftenBehindMenu() const;
 	bool HasServices(const int32 Place) const { return Economy.MarketAt(Place) != nullptr; }
 	/** Opens a port's services; Role is whose business to go straight to ("trader", "dock_master", "mechanic", "bartender"), or empty. */
 	void OpenServices(int32 Place, const FString& Role);
@@ -160,6 +163,7 @@ public:
 	void DrawFlightCamera(const struct FSpacePaint& Paint, float Width) const;
 	const TCHAR* FlightCameraRemark(const ASpaceNpc& Who);
 	void DrawStreetTalk(const struct FSpacePaint& Paint, float Width) const;
+	void DrawHeardAtHelm(const struct FSpacePaint& Paint, float Width) const;
 	/** Opens what someone has on them, to take from (the dead) or pass things to and fro (crew). */
 	void OpenPack(int32 PersonId, bool bTrade);
 	/** The player's own character, whether they are on their feet or sat at a ship's helm. */
@@ -296,7 +300,7 @@ private:
 	/** Relocates and reconfigures atmosphere and volumetric clouds to match whichever planet the camera is near. */
 	void ApplyWorldEnvironment(const APlanetActor* ActiveWorld);
 	/** Updates spherical-planet ground-hugging valley mist from the active world and camera altitude. */
-	void UpdateValleyFog(const APlanetActor* ActiveWorld, const FVector& ViewCmNow, double ActiveAltM, double Showers);
+	void UpdateValleyFog(const APlanetActor* ActiveWorld, const FVector& ViewCmNow, double ActiveAltM, double Showers, double SunGain);
 	double UpdatePrecipitation(const APlanetActor* Body, const FVector& ViewCm, const FVector& ToSun, double Dt);
 	FString DescribePrecipitation() const;
 	double CoverPressure() const;
@@ -398,6 +402,10 @@ private:
 	 *  light off everything about, which there is nothing else to stand for, so that a hull's shaded side is dark and not a hole. */
 	UPROPERTY()
 	TObjectPtr<ADirectionalLight> Fill;
+
+	/** Arden's moon, from its true position and phase above the local horizon. */
+	UPROPERTY()
+	TObjectPtr<ADirectionalLight> PaleLight;
 
 	/** The speeder bike, parked by the ship. */
 	UPROPERTY()
@@ -958,6 +966,8 @@ private:
 	FString AwayPrizeName;
 	FString BoardersAimGiven;
 	TSet<FString> CrewDownCalled;
+	/** Rounds of her machinery on a quiet watch (SpaceCrewRoutine.h). */
+	TSharedPtr<struct FSpaceCrewWatch> CrewWatch;
 	/**
 	 * Prize money: what the crew expect a share of after a fight won or a prize taken (cr), and since when (the game's
 	 * clock). Shared out (Y), their spirits rise; left owing past a day, they sour, a little each day.
@@ -1180,6 +1190,7 @@ private:
 	TWeakObjectPtr<ASpaceNpc> JustIntroduced;
 	double IntroductionTime = 0.;
 	friend struct FSpaceWalkTake;
+	friend struct FSpaceDailyLife; // counts which way the places of all sites look (-PlaceFacing -EveryPlace)
 	friend struct FSpaceFlightVisit;
 	friend struct FSpaceReplyTake;
 	friend struct FSpaceCourierTake;
@@ -1268,6 +1279,7 @@ private:
 	void FillCamp();
 	void PopulatePlaces();
 	bool bCampBuilt = false;
+	FSpaceShipExterior CampShip;
 	void TickGroundTest(float DeltaSeconds);
 	/** A look round Meridian, with pictures (SpaceCityTest.cpp). */
 	void TickCityTest(float DeltaSeconds);

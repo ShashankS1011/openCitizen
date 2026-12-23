@@ -19,7 +19,7 @@ constexpr double kApronDownCells = 0.9;
 // Face-independent tangent-frame surface normal at unitDir, evaluated at a consistent physical
 // ground step and wavelength. Adjacent chunks across cube-face edges and LOD borders evaluate
 // the exact same tangent basis, eliminating lighting crease seams.
-Vec3d surfaceNormalAt(const TerrainModel& terrain, const Vec3d& unitDir, double stepM, double minWavelength) {
+Vec3d surfaceNormalAt(const TerrainModel& terrain, const Vec3d& unitDir, double stepM, double minWavelength, double* around = nullptr) {
     const double radius = terrain.radiusM();
     const Vec3d helper = std::fabs(unitDir.z) < 0.9 ? Vec3d(0.0, 0.0, 1.0) : Vec3d(1.0, 0.0, 0.0);
     const Vec3d t1 = normalized(cross(helper, unitDir));
@@ -29,10 +29,9 @@ Vec3d surfaceNormalAt(const TerrainModel& terrain, const Vec3d& unitDir, double 
     const Vec3d d1m = normalized(unitDir - t1 * angle);
     const Vec3d d2p = normalized(unitDir + t2 * angle);
     const Vec3d d2m = normalized(unitDir - t2 * angle);
-    const Vec3d p1p = d1p * (radius + terrain.heightAt(d1p, minWavelength));
-    const Vec3d p1m = d1m * (radius + terrain.heightAt(d1m, minWavelength));
-    const Vec3d p2p = d2p * (radius + terrain.heightAt(d2p, minWavelength));
-    const Vec3d p2m = d2m * (radius + terrain.heightAt(d2m, minWavelength));
+    const double h[4] = {terrain.heightAt(d1p, minWavelength), terrain.heightAt(d1m, minWavelength), terrain.heightAt(d2p, minWavelength), terrain.heightAt(d2m, minWavelength)};
+    if (around) { std::copy(h, h + 4, around); }
+    const Vec3d p1p = d1p * (radius + h[0]), p1m = d1m * (radius + h[1]), p2p = d2p * (radius + h[2]), p2m = d2m * (radius + h[3]);
     return normalized(cross(p1p - p1m, p2p - p2m));
 }
 
@@ -40,7 +39,7 @@ Vec3d surfaceNormalAt(const TerrainModel& terrain, const Vec3d& unitDir, double 
 // outward along the sphere and sits safely below the lowest of the border, midpoint, and outer
 // terrain heights so it never pokes above downhill slopes, crater rims, or canyons.
 void appendApronStrip(const TerrainModel& terrain, const std::vector<uint32_t>& edge, std::vector<Vec3d>& radialDirs,
-                      bool split, double outM, double cellSizeM, double minWavelength, double recessM,
+                      int stride, double outM, double cellSizeM, double minWavelength, double recessM,
                       ChunkMesh& mesh,
                       std::vector<uint32_t>& outLower) {
     const double radius = terrain.radiusM();
@@ -48,7 +47,7 @@ void appendApronStrip(const TerrainModel& terrain, const std::vector<uint32_t>& 
     const double coarseWave = minWavelength * 2.0;
     const uint32_t firstSkirt = static_cast<uint32_t>(mesh.positions.size());
     outLower.clear();
-    for (size_t i = 0; i < edge.size(); i += split ? 2u : 1u) {
+    for (size_t i = 0; i < edge.size(); i += static_cast<size_t>(stride)) {
         const uint32_t top = edge[i];
         const Vec3d at = toDouble(mesh.positions[top]);
         const Vec3d up = radialDirs[top];
@@ -64,18 +63,25 @@ void appendApronStrip(const TerrainModel& terrain, const std::vector<uint32_t>& 
         const double floorH = std::min(borderH, std::min(midH, neighbourH));
         const double apronH = floorH - apronDown;
         const Vec3d lowered = outDir * (radius + apronH) - mesh.origin;
-        const Vec3d outNormal = surfaceNormalAt(terrain, outDir, cellSizeM * 2.0, coarseWave);
+        // (It lies below the neighbour's ground. In the open country the edge's own light is near enough.)
+        const Vec3d outNormal = terrain.nature() ? toDouble(mesh.normals[top]) : surfaceNormalAt(terrain, outDir, cellSizeM * 2.0, coarseWave);
         const Vec3d blendedNormal = normalized(toDouble(mesh.normals[top]) * 0.55 + outNormal * 0.45);
-        if (split && i > 0) {
+        if (stride > 1 && i > 0) {
             // Split the original apron on its chord as well. This avoids
             // six additional terrain probes for each inserted edge point.
-            outLower.push_back(static_cast<uint32_t>(mesh.positions.size()));
-            mesh.positions.push_back(toFloat((toDouble(mesh.positions.back()) + lowered) * .5));
-            mesh.normals.push_back(toFloat(normalized(toDouble(mesh.normals.back()) + blendedNormal)));
-            mesh.heights.push_back(.5f * (mesh.heights.back() + static_cast<float>(apronH)));
-            mesh.waters.push_back(mesh.waters[edge[i-1]]);
-            mesh.masks.push_back(mesh.masks[edge[i-1]]);
-            radialDirs.push_back(normalized(radialDirs.back() + outDir));
+            const Vec3d fromAt = toDouble(mesh.positions.back()), fromNormal = toDouble(mesh.normals.back()), fromDir = radialDirs.back();
+            const float fromH = mesh.heights.back();
+            for (int k = 1; k < stride; ++k) {
+                const double q = static_cast<double>(k) / stride;
+                const uint32_t above = edge[i - static_cast<size_t>(stride - k)];
+                outLower.push_back(static_cast<uint32_t>(mesh.positions.size()));
+                mesh.positions.push_back(toFloat(fromAt * (1. - q) + lowered * q));
+                mesh.normals.push_back(toFloat(normalized(fromNormal * (1. - q) + blendedNormal * q)));
+                mesh.heights.push_back(static_cast<float>((1. - q) * fromH + q * apronH));
+                mesh.waters.push_back(mesh.waters[above]);
+                mesh.masks.push_back(mesh.masks[above]);
+                radialDirs.push_back(normalized(fromDir * (1. - q) + outDir * q));
+            }
         }
         outLower.push_back(static_cast<uint32_t>(mesh.positions.size()));
         mesh.positions.push_back(toFloat(lowered));
@@ -139,6 +145,73 @@ void appendSkirtStrip(const std::vector<uint32_t>& edge, std::vector<Vec3d>& rad
 
 } // namespace
 
+namespace {
+
+// A wall narrower than a cell falls between the grid's corners: one stands on top, the next below, and the face breaks into
+// tall teeth. Where the ground is that steep a corner takes the mean height of the ground around it (as an image does with an
+// edge), so the wall becomes a slope two cells wide, which is the steepest thing a grid can draw straight.
+// (Low steps count too: a ledge half a cell high that runs slantwise over the grid shows as a zigzag in its light and its snow.)
+double tooSteep(double rise, double cellM) { return smoothstep(0.42, 0.85, rise / cellM); }
+
+double meanHeight(const TerrainModel& terrain, const Vec3d& dir, const Vec3d& alongU, const Vec3d& alongV, double height, double wave) {
+    static constexpr double kAt[8][2] = {{0.125, 0.375}, {-0.375, 0.125}, {-0.125, -0.375}, {0.375, -0.125}, {0.44, 0.44}, {-0.44, 0.44}, {-0.44, -0.44}, {0.44, -0.44}};
+    double sum = height;
+    for (const auto& at : kAt) { sum += terrain.heightAt(normalized(dir + alongU * at[0] + alongV * at[1]), wave); }
+    return sum / 9.0;
+}
+
+// The ground at half steps of a grid, asked for once and then shared: a steep corner needs the eight points around it, and its
+// neighbours need most of the same ones.
+class HalfSteps {
+public:
+    HalfSteps(const TerrainModel& terrain, const NodeId& node, int cells, double wave)
+        : terrain_(terrain), node_(node), area_(nodeBounds(node)), side_(2 * cells + 1), wave_(wave) {}
+    double at(int x, int y) { // (in half cells)
+        double& h = at0(x, y);
+        if (std::isnan(h)) { h = terrain_.heightAt(faceUvToDirection(node_.face, area_.u0 + area_.size * x / (side_ - 1), area_.v0 + area_.size * y / (side_ - 1)), wave_); }
+        return h;
+    }
+    void put(int x, int y, double h) { at0(x, y) = h; }
+    double mean(int i, int j) { // over the cell around a corner of the grid
+        const int x = 2 * i, y = 2 * j;
+        return 0.25 * at(x, y) + 0.125 * (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1))
+             + 0.0625 * (at(x - 1, y - 1) + at(x + 1, y - 1) + at(x - 1, y + 1) + at(x + 1, y + 1));
+    }
+
+private:
+    double& at0(int x, int y) {
+        if (known_.empty()) { known_.assign(static_cast<size_t>(side_) * static_cast<size_t>(side_), std::numeric_limits<double>::quiet_NaN()); }
+        return known_[static_cast<size_t>(y) * static_cast<size_t>(side_) + static_cast<size_t>(x)];
+    }
+    const TerrainModel& terrain_;
+    NodeId node_;
+    NodeBounds area_;
+    int side_;
+    double wave_;
+    std::vector<double> known_;
+};
+
+} // namespace
+
+DrawnFace drawnFaceAt(const ChunkMesh& drawn, double u, double v) {
+    DrawnFace face;
+    const int side = static_cast<int>(std::lround(std::sqrt(static_cast<double>(drawn.surfaceVertexCount))));
+    if (side < 2 || (drawn.broad.empty() && drawn.steep.empty())) { return face; }
+    const double x = clampd(u, 0.0, 1.0) * (side - 1), y = clampd(v, 0.0, 1.0) * (side - 1);
+    const int i = std::min(static_cast<int>(x), side - 2), j = std::min(static_cast<int>(y), side - 2);
+    const double s = x - i, t = y - j;
+    const auto between = [&](const std::vector<Vec3f>& of) {
+        const auto at = [&](int a, int b) { return toDouble(of[static_cast<size_t>((j + b) * side + i + a)]); };
+        return normalized((at(0, 0) * (1.0 - s) + at(1, 0) * s) * (1.0 - t) + (at(0, 1) * (1.0 - s) + at(1, 1) * s) * t);
+    };
+    if (!drawn.broad.empty()) { face.broad = between(drawn.broad); face.wide = 0.8 * (1.0 - smoothstep(3.0, 14.0, drawn.cellSizeM)); }
+    if (drawn.steep.empty()) { face.normal = face.broad; return face; }
+    face.normal = between(drawn.normals);
+    const auto near = [&](int a, int b) { return static_cast<double>(drawn.steep[static_cast<size_t>((j + b) * side + i + a)]); };
+    face.steep = (near(0, 0) * (1.0 - s) + near(1, 0) * s) * (1.0 - t) + (near(0, 1) * (1.0 - s) + near(1, 1) * s) * t;
+    return face;
+}
+
 double chunkMinWavelengthM(const NodeId& node, double radiusM, int resolution) {
     // Two cells per wavelength is the finest a grid can carry.
     return 2.0 * nodeEdgeLengthM(node, radiusM) / static_cast<double>(resolution);
@@ -180,6 +253,22 @@ ChunkMeshParams strataLandscape(const TerrainModel& terrain, const NodeId& node)
     const double width = nodeEdgeLengthM(node, terrain.radiusM());
     // Keep the walking and collision grids, far shells and orbital mesh unchanged.
     if (width < 70. || width > 8200.) return plan;
+
+    // Open country: the drawn face must lie close to the rocks set in it, and towers and walls a kilometre off need
+    // cells of a few metres, or they are drawn as pointed hats. Eight probes a side find a tower a tenth of a patch wide.
+    if (terrain.nature() && width > 140. && width < 4200. && plan.resolution == 32 && terrain.wildAt(nodeCenterDirection(node)) >= 1.0) {
+        constexpr int many = 9;
+        const NodeBounds area = nodeBounds(node);
+        double h[many * many], most = 0.0;
+        for (int k = 0; k < many * many; ++k) {
+            const int i = k % many, j = k / many;
+            h[k] = terrain.heightAt(faceUvToDirection(node.face, area.u0 + i * area.size / (many - 1), area.v0 + j * area.size / (many - 1)), width / 64.);
+            if (i) { most = std::max(most, std::abs(h[k] - h[k - 1])); }
+            if (j) { most = std::max(most, std::abs(h[k] - h[k - many])); }
+        }
+        const double lean = most * (many - 1) / width;
+        if (lean > 0.45) { return ChunkMeshParams{lean > 0.85 && width < 2100. && terrain.nature()->rockWalls <= 0.0 ? 128 : 64, true, 32}; } // (with a rock skin the land itself is not seen there)
+    }
 
     // At most 16 probes per node, always at the same planet addresses. Slope
     // across a quarter of the tile identifies a sustained wall or a high spur.
@@ -223,6 +312,8 @@ void initDetail(const NodeId& node, int size, bool emitErosion, ChunkDetail& out
     outDetail.north = cross(outDetail.up, outDetail.east);
     outDetail.texels.resize(static_cast<size_t>(size) * static_cast<size_t>(size) * 4);
     outDetail.erosionTexels.resize(emitErosion ? outDetail.texels.size() : 0);
+    outDetail.ground.resize(outDetail.keepGround ? outDetail.texels.size() / 4 : 0);
+    outDetail.facings.resize(outDetail.ground.size());
 }
 
 uint8_t detailByte(double v) {
@@ -238,6 +329,21 @@ int chunkDetailResolution(const NodeId& node, double radiusM, const ChunkMeshPar
     return nodeEdgeLengthM(node, radiusM) < 25.0 * cells ? 64 : 128;
 }
 
+double sampleBendDeg(const ChunkMesh& mesh) {
+    const int side = static_cast<int>(std::lround(std::sqrt(static_cast<double>(mesh.samples.size()))));
+    if (side < 3) { return 180.0; }
+    const auto h = [&](int i, int j) { return mesh.samples[static_cast<size_t>(j) * static_cast<size_t>(side) + static_cast<size_t>(i)].heightM; };
+    double sum = 0.0;
+    for (int j = 1; j < side - 1; ++j) {
+        for (int i = 1; i < side - 1; ++i) {
+            const Vec3d before = normalized(Vec3d(h(i - 1, j) - h(i, j), h(i, j - 1) - h(i, j), mesh.cellSizeM));
+            const Vec3d after = normalized(Vec3d(h(i, j) - h(i + 1, j), h(i, j) - h(i, j + 1), mesh.cellSizeM));
+            sum += std::acos(clampd(dot(before, after), -1.0, 1.0));
+        }
+    }
+    return sum / ((side - 2) * (side - 2)) * (180.0 / kPi);
+}
+
 void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const ChunkMeshParams& params,
                     ChunkMesh& outMesh) {
     const int n = params.resolution;
@@ -245,9 +351,10 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
     const double radius = terrain.radiusM();
     const NodeBounds bounds = nodeBounds(node);
     const double cellUv = bounds.size / static_cast<double>(n);
-    const bool strata = params.strataEdge > 0 && (params.strataEdge == n || (n % 2 == 0 && params.strataEdge == n/2));
+    const bool strata = params.strataEdge > 0 && (params.strataEdge == n || params.strataEdge * 2 == n || params.strataEdge * 4 == n);
     const int edgeCells = strata ? params.strataEdge : n;
     const bool split = edgeCells != n;
+    const int stride = n / edgeCells; // this many cells of the middle to one of the edge
     const double edgeStep = nodeEdgeLengthM(node, radius) / static_cast<double>(edgeCells);
     const double minWavelength = chunkMinWavelengthM(node, radius, edgeCells);
 
@@ -257,6 +364,8 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
     outMesh.heights.clear();
     outMesh.waters.clear();
     outMesh.masks.clear();
+    outMesh.steep.clear();
+    outMesh.broad.clear();
     const bool retainErosion = terrain.hasActiveStamps();
     const size_t grid = static_cast<size_t>(n + 1);
     outMesh.masks.reserve(grid * (grid + (params.skirts ? 8 : 0)));
@@ -265,6 +374,24 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
 
     const Vec3d centerDir = nodeCenterDirection(node);
     outMesh.origin = centerDir * (radius + terrain.heightAt(centerDir, minWavelength));
+
+    // Where a fine middle meets its coarse edge within a few cells, the two ground heights differ by metres and the seam stands
+    // up as a row of teeth. In the open country the coarse ground is therefore carried on inward from the edge, and the fine one
+    // comes in over the next few of its cells. (Older places keep their ground, so the whole patch must lie clear of them.)
+    bool calmRim = split && params.calmEdge && terrain.nature();
+    for (int k = 0; calmRim && k < 9; ++k) {
+        calmRim = terrain.wildAt(faceUvToDirection(node.face, bounds.u0 + bounds.size * 0.5 * (k % 3), bounds.v0 + bounds.size * 0.5 * (k / 3))) >= 1.0;
+    }
+    bool keep = outMesh.keepSamples && calmRim && n >= 128;
+    if (!keep && outMesh.keepCoarse && terrain.nature()) {
+        keep = true;
+        for (int k = 0; keep && k < 9; ++k) {
+            keep = terrain.wildAt(faceUvToDirection(node.face, bounds.u0 + bounds.size * 0.5 * (k % 3), bounds.v0 + bounds.size * 0.5 * (k / 3))) >= 1.0;
+        }
+    }
+    outMesh.samples.clear();
+    if (keep) { outMesh.samples.reserve(static_cast<size_t>(samplesPerSide) * static_cast<size_t>(samplesPerSide)); }
+    const auto fromRim = [n](int i, int j) { return std::min(std::min(i, n - i), std::min(j, n - j)); };
 
     // Border normals have their own tangent-space probes. Interior normals
     // only read neighbours inside the grid, including its outer edge.
@@ -286,9 +413,10 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
             double wave = minWavelength;
             if (strata) {
                 const int rim = std::min(std::min(i, n-i), std::min(j, n-j));
-                wave = lerpd(minWavelength, outMesh.cellSizeM, smoothstep(0., split ? 3. : 2., rim));
+                wave = lerpd(minWavelength, outMesh.cellSizeM, calmRim ? (rim > 0 ? 1.0 : 0.0) : smoothstep(0., split ? 1.5 * stride : 2., rim));
             }
             const TerrainSample sample = terrain.sampleAt(dir, wave);
+            if (keep) { outMesh.samples.push_back(sample); }
             const double h = sample.heightM;
             const size_t idx = sampleIndex(i, j);
             sampleDirs[idx] = dir;
@@ -309,19 +437,120 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
         }
     }
 
+    std::vector<Vec3d> rimNormals; // asked for already while looking for steep ground
+    // (Only in the open country: the ground around the older places stays as it was, corner by corner.)
+    if (terrain.nature() && outMesh.cellSizeM < 400.0) {
+        std::vector<double> share(samples.size(), 0.0);
+        rimNormals.resize(samples.size());
+        const std::vector<double> raw(sampleHeights);
+        bool any = false;
+        for (int j = 0; j <= n; ++j) {
+            for (int i = 0; i <= n; ++i) {
+                const size_t idx = sampleIndex(i, j);
+                const int ring = fromRim(i, j);
+                const bool rim = ring == 0;
+                if (rim) {
+                    // Both sides of a border must agree, so it asks around itself and not along either grid.
+                    if (split && (i + j) % stride != 0) { continue; }
+                    const Vec3d& dir = sampleDirs[idx];
+                    double around[4], rise = 0.0, sum = 0.0;
+                    rimNormals[idx] = surfaceNormalAt(terrain, dir, edgeStep, minWavelength, around);
+                    for (const double h : around) { rise = std::max(rise, std::fabs(h - sampleHeights[idx])); sum += h; }
+                    const Vec3d side = normalized(cross(std::fabs(dir.z) < 0.999 ? Vec3d(0.0, 0.0, 1.0) : Vec3d(1.0, 0.0, 0.0), dir)), ahead = cross(dir, side);
+                    const double q = edgeStep / radius;
+                    const double w = tooSteep(rise, edgeStep) * terrain.wildAt(dir);
+                    if (w > 0.0) { sampleHeights[idx] = lerpd(sampleHeights[idx], 0.5 * meanHeight(terrain, dir, side * q, ahead * q, sampleHeights[idx], minWavelength) + 0.125 * sum, w); share[idx] = -1.0; any = true; }
+                    continue;
+                }
+                double rise = 0.0;
+                for (int b = -1; b <= 1; ++b) { for (int a = -1; a <= 1; ++a) { rise = std::max(rise, std::fabs(raw[sampleIndex(i + a, j + b)] - raw[idx])); } }
+                const double w = tooSteep(rise, outMesh.cellSizeM);
+                if (w > 0.0) { share[idx] = w * terrain.wildAt(sampleDirs[idx]); any = any || share[idx] > 0.0; }
+            }
+        }
+        if (any) {
+            std::vector<double> mean(sampleHeights);
+            HalfSteps ground(terrain, node, n, outMesh.cellSizeM);
+            for (int j = 1; j < n; ++j) {
+                for (int i = 1; i < n; ++i) {
+                    const size_t idx = sampleIndex(i, j);
+                    if (share[idx] <= 0.0) { continue; }
+                    // On a slope the corners already known are enough. A wall is narrower than their step, and so is a ridge for the
+                    // great far patches: there the ground in between is asked for too.
+                    double rise = 0.0;
+                    for (const size_t other : {idx - 1, idx + 1, idx - grid, idx + grid}) { rise = std::max(rise, std::fabs(raw[other] - raw[idx])); }
+                    if (outMesh.cellSizeM < 60.0 && rise < 1.3 * outMesh.cellSizeM) {
+                        mean[idx] = 0.25 * raw[idx] + 0.125 * (raw[idx - 1] + raw[idx + 1] + raw[idx - grid] + raw[idx + grid])
+                                  + 0.0625 * (raw[idx - grid - 1] + raw[idx - grid + 1] + raw[idx + grid - 1] + raw[idx + grid + 1]);
+                        continue;
+                    }
+                    ground.put(2 * i, 2 * j, raw[idx]);
+                    mean[idx] = ground.mean(i, j);
+                }
+            }
+            for (int j = 1; j < n; ++j) {
+                for (int i = 1; i < n; ++i) {
+                    const size_t idx = sampleIndex(i, j);
+                    if (share[idx] <= 0.0) { continue; }
+                    const double around = 0.25 * mean[idx] + 0.125 * (mean[idx - 1] + mean[idx + 1] + mean[idx - grid] + mean[idx + grid])
+                                        + 0.0625 * (mean[idx - grid - 1] + mean[idx - grid + 1] + mean[idx + grid - 1] + mean[idx + grid + 1]);
+                    sampleHeights[idx] = lerpd(sampleHeights[idx], around, share[idx]);
+                }
+            }
+            for (size_t idx = 0; idx < samples.size(); ++idx) { if (share[idx] != 0.0) { samples[idx] = sampleDirs[idx] * (radius + sampleHeights[idx]); } }
+        }
+    }
+
     if (split) {
         // Each odd perimeter sample lies on the original triangle edge.
         // This works independently of the adjacent terrain LOD and across
         // cube faces. Even samples use exactly the original directions.
-        const auto chord = [&](size_t mid, size_t offset) {
-            samples[mid] = (samples[mid - offset] + samples[mid + offset]) * .5;
-            sampleHeights[mid] = .5 * (sampleHeights[mid - offset] + sampleHeights[mid + offset]);
+        const auto chord = [&](int k, size_t mid, size_t offset) {
+            const int past = k % stride;
+            const size_t a = mid - offset * static_cast<size_t>(past), b = a + offset * static_cast<size_t>(stride);
+            const double s = static_cast<double>(past) / stride;
+            samples[mid] = samples[a] * (1. - s) + samples[b] * s;
+            sampleHeights[mid] = (1. - s) * sampleHeights[a] + s * sampleHeights[b];
         };
-        for (int k = 1; k < n; k += 2) {
-            chord(sampleIndex(k, 0), 1);
-            chord(sampleIndex(k, n), 1);
-            chord(sampleIndex(0, k), grid);
-            chord(sampleIndex(n, k), grid);
+        for (int k = 1; k < n; ++k) {
+            if (k % stride == 0) { continue; }
+            chord(k, sampleIndex(k, 0), 1);
+            chord(k, sampleIndex(k, n), 1);
+            chord(k, sampleIndex(0, k), grid);
+            chord(k, sampleIndex(n, k), grid);
+        }
+        const int band = 5 * stride; // cells from the edge to where the fine ground is alone
+        std::vector<Vec3d> broad;
+        std::vector<double> broadHeights;
+        if (calmRim) {
+            broad = samples; broadHeights = sampleHeights;
+            HalfSteps coarse(terrain, node, edgeCells, minWavelength);
+            for (int j = stride; j < n; j += stride) {
+                for (int i = stride; i < n; i += stride) {
+                    if (fromRim(i, j) > band) { continue; }
+                    // (As the edge itself: averaged where it is too steep for the coarse grid.)
+                    const size_t idx = sampleIndex(i, j);
+                    const Vec3d& dir = sampleDirs[idx];
+                    const int x = 2 * (i / stride), y = 2 * (j / stride);
+                    double h = coarse.at(x, y), rise = 0.0;
+                    for (const double other : {coarse.at(x - 2, y), coarse.at(x + 2, y), coarse.at(x, y - 2), coarse.at(x, y + 2)}) { rise = std::max(rise, std::fabs(other - h)); }
+                    if (const double w = tooSteep(rise, edgeStep); w > 0.0) { h = lerpd(h, coarse.mean(x / 2, y / 2), w); }
+                    broadHeights[idx] = h; broad[idx] = dir * (radius + h);
+                }
+            }
+        }
+        for (int j = 1; calmRim && j < n; ++j) {
+            for (int i = 1; i < n; ++i) {
+                const double fine = smoothstep(0.0, static_cast<double>(band - stride), fromRim(i, j));
+                if (fine >= 1.0) { continue; }
+                const int a = std::min(i / stride, edgeCells - 1) * stride, b = std::min(j / stride, edgeCells - 1) * stride;
+                const double s = static_cast<double>(i - a) / stride, q = static_cast<double>(j - b) / stride;
+                const size_t c00 = sampleIndex(a, b), c10 = sampleIndex(a + stride, b), c01 = sampleIndex(a, b + stride), c11 = sampleIndex(a + stride, b + stride), idx = sampleIndex(i, j);
+                const Vec3d at = (broad[c00] * (1. - s) + broad[c10] * s) * (1. - q) + (broad[c01] * (1. - s) + broad[c11] * s) * q;
+                const double h = (broadHeights[c00] * (1. - s) + broadHeights[c10] * s) * (1. - q) + (broadHeights[c01] * (1. - s) + broadHeights[c11] * s) * q;
+                samples[idx] = at * (1.0 - fine) + samples[idx] * fine;
+                sampleHeights[idx] = lerpd(h, sampleHeights[idx], fine);
+            }
         }
     }
 
@@ -343,14 +572,14 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
             const Vec3d local = samples[idx] - outMesh.origin;
             const bool isBorder = (i == 0 || i == n || j == 0 || j == n);
             Vec3d normal;
-            if (split && isBorder && (i+j)%2 != 0) {
+            if (split && isBorder && (i+j)%stride != 0) {
                 // Filled from the final original edge normals below.
                 normal = sampleDirs[idx];
             } else if (isBorder) {
                 // Consistent face-independent tangent-frame gradient along chunk boundaries, softly
                 // blended with the coarser LOD gradient so adjacent chunks across cube-face edges
                 // and LOD transitions meet without lighting crease seams.
-                const Vec3d fineN = surfaceNormalAt(terrain, sampleDirs[idx], edgeStep, minWavelength);
+                const Vec3d fineN = rimNormals.empty() ? surfaceNormalAt(terrain, sampleDirs[idx], edgeStep, minWavelength) : rimNormals[idx];
                 if (node.level > 0) {
                     const Vec3d coarseN = surfaceNormalAt(terrain, sampleDirs[idx], edgeStep * 2.0, minWavelength * 2.0);
                     normal = normalized(fineN * 0.65 + coarseN * 0.35);
@@ -374,18 +603,60 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
         }
     }
     if (split) {
-        const auto blend = [&](size_t mid, size_t offset) {
+        const auto blend = [&](int k, size_t mid, size_t offset) {
             auto& normals = outMesh.normals;
-            normals[mid] = toFloat(normalized(toDouble(normals[mid-offset]) + toDouble(normals[mid+offset])));
+            const int past = k % stride;
+            const size_t a = mid - offset * static_cast<size_t>(past), b = a + offset * static_cast<size_t>(stride);
+            normals[mid] = toFloat(normalized(toDouble(normals[a]) * (stride - past) + toDouble(normals[b]) * past));
         };
-        for (int k = 1; k < n; k += 2) {
-            blend(sampleIndex(k, 0), 1);
-            blend(sampleIndex(k, n), 1);
-            blend(sampleIndex(0, k), grid);
-            blend(sampleIndex(n, k), grid);
+        for (int k = 1; k < n; ++k) {
+            if (k % stride == 0) { continue; }
+            blend(k, sampleIndex(k, 0), 1);
+            blend(k, sampleIndex(k, n), 1);
+            blend(k, sampleIndex(0, k), grid);
+            blend(k, sampleIndex(n, k), grid);
         }
     }
     outMesh.surfaceVertexCount = static_cast<uint32_t>(outMesh.positions.size());
+    if (terrain.nature() && terrain.wildAt(node.level > 3 ? nodeCenterDirection(node) : sampleDirs[0]) > 0.0) {
+        // (Twice the mean over a square: as smooth as a bell, and no direction of the grid stands out.)
+        const int wide = static_cast<int>(clampd(std::lround(1.2 / outMesh.cellSizeM), 1.0, 3.0));
+        outMesh.broad = outMesh.normals;
+        std::vector<Vec3f> was;
+        for (int pass = 0; pass < 4; ++pass) {
+            was = outMesh.broad;
+            for (int j = 0; j <= n; ++j) {
+                for (int i = 0; i <= n; ++i) {
+                    Vec3d sum;
+                    for (int k = -wide; k <= wide; ++k) {
+                        const int a = pass & 1 ? i : std::clamp(i + k, 0, n), b = pass & 1 ? std::clamp(j + k, 0, n) : j;
+                        sum = sum + toDouble(was[sampleIndex(a, b)]);
+                    }
+                    outMesh.broad[sampleIndex(i, j)] = toFloat(normalized(sum));
+                }
+            }
+        }
+    }
+    if (terrain.nature()) {
+        // The corners of a steep face and all their neighbours: a texel at the foot or the lip of a wall belongs to it too.
+        std::vector<float> own(surfaceVertices);
+        bool any = false;
+        for (size_t v = 0; v < surfaceVertices; ++v) {
+            const double lean = dot(toDouble(outMesh.normals[v]), sampleDirs[v]);
+            own[v] = lean < 0.80 ? static_cast<float>((1.0 - smoothstep(0.52, 0.80, lean)) * terrain.wildAt(sampleDirs[v])) : 0.0f; // (59 and 37 degrees)
+            any = any || own[v] > 0.0f;
+        }
+        if (any) {
+            outMesh.steep.resize(surfaceVertices);
+            for (int j = 0; j <= n; ++j) {
+                for (int i = 0; i <= n; ++i) {
+                    float most = 0.0f;
+                    for (int b = std::max(j - 1, 0); b <= std::min(j + 1, n); ++b) { for (int a = std::max(i - 1, 0); a <= std::min(i + 1, n); ++a) { most = std::max(most, own[sampleIndex(a, b)]); } }
+                    outMesh.steep[sampleIndex(i, j)] = most;
+                }
+            }
+        }
+    }
 
     const auto vertexIndex = [vertsPerSide](int i, int j) {
         return static_cast<uint32_t>(j) * vertsPerSide + static_cast<uint32_t>(i);
@@ -439,7 +710,7 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
         unused.reserve(vertsPerSide);
         for (int side = 0; side < 4; ++side) {
             aprons[side].reserve(vertsPerSide);
-            appendApronStrip(terrain, edges[side], radialDirs, split, apronOut, edgeStep, minWavelength,
+            appendApronStrip(terrain, edges[side], radialDirs, stride, apronOut, edgeStep, minWavelength,
                              recessM, outMesh, aprons[side]);
         }
         for (int side = 0; side < 4; ++side) {
@@ -451,7 +722,7 @@ void buildChunkMesh(const TerrainModel& terrain, const NodeId& node, const Chunk
                               (params.skirts ? edgeStep * (kSkirtCells + kApronOutCells + kApronDownCells) + 0.1 : 0.0);
 }
 
-void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size, ChunkDetail& outDetail) {
+void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size, ChunkDetail& outDetail, const ChunkMesh* drawn, bool facingAndSnowOnly) {
     const double radius = terrain.radiusM();
     const NodeBounds bounds = nodeBounds(node);
     const double texelUv = bounds.size / static_cast<double>(size - 1);
@@ -460,6 +731,20 @@ void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size,
     // from, and a mountainside with its smaller gullies slightly soft looks better than one
     // without them. (A mesh cannot take the same liberty: there it shows as saw teeth.)
     const double minWavelength = 1.2 * texelM;
+
+    // A fifth of the work here is asking for a snow that cannot lie: never in a desert, nor where even the top is too warm for it.
+    bool noSnow = false;
+    if (facingAndSnowOnly && terrain.params().living) {
+        noSnow = terrain.params().terrainKind == EPlanetTerrainKind::Desert;
+        if (!noSnow && drawn && !drawn->heights.empty() && texelM * size < 20000.0) {
+            const double top = static_cast<double>(*std::max_element(drawn->heights.begin(), drawn->heights.end()));
+            double coldest = 99.0;
+            for (int k = 0; k < 9; ++k) {
+                coldest = std::min(coldest, terrain.temperatureAt(faceUvToDirection(node.face, bounds.u0 + bounds.size * 0.5 * (k % 3), bounds.v0 + bounds.size * 0.5 * (k / 3)), top));
+            }
+            noSnow = coldest > 9.0;
+        }
+    }
 
     const bool emitErosion = terrain.hasActiveStamps();
     initDetail(node, size, emitErosion, outDetail);
@@ -472,13 +757,44 @@ void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size,
     std::vector<TerrainSample> samples(points.size());
     std::vector<Vec3d> dirs(points.size());
     const auto row = [side](int y) { return static_cast<size_t>((y + 1) % 3) * side; };
+    // The mesh's own samples, one ring wider and with its edge asked for as finely as its middle.
+    const int cells = drawn && !drawn->samples.empty() ? static_cast<int>(std::lround(std::sqrt(static_cast<double>(drawn->samples.size())))) - 1 : 0;
+    std::vector<TerrainSample> own;
+    const size_t wide = static_cast<size_t>(cells + 3);
+    if (cells > 0) {
+        own.resize(wide * wide);
+        for (int j = -1; j <= cells + 1; ++j) {
+            for (int i = -1; i <= cells + 1; ++i) {
+                const bool inside = i > 0 && j > 0 && i < cells && j < cells;
+                own[static_cast<size_t>(j + 1) * wide + static_cast<size_t>(i + 1)] = inside ? drawn->samples[static_cast<size_t>(j) * static_cast<size_t>(cells + 1) + static_cast<size_t>(i)]
+                    : terrain.sampleAt(faceUvToDirection(node.face, bounds.u0 + bounds.size * i / cells, bounds.v0 + bounds.size * j / cells), drawn->cellSizeM);
+            }
+        }
+    }
+    const auto known = [&](int x, int y) {
+        // Heights by a curve through four corners each way, so that the picture stays as sharp as they are; all else from the nearest.
+        const double at = clampd(static_cast<double>(x) * cells / (size - 1.0), -1.0, cells + 1.0), to = clampd(static_cast<double>(y) * cells / (size - 1.0), -1.0, cells + 1.0);
+        const int i = std::clamp(static_cast<int>(std::floor(at)), 0, cells - 1), j = std::clamp(static_cast<int>(std::floor(to)), 0, cells - 1);
+        const auto weights = [](double s, double* w) {
+            w[0] = 0.5 * s * (-1.0 + s * (2.0 - s)); w[1] = 0.5 * (2.0 + s * s * (3.0 * s - 5.0)); w[2] = 0.5 * s * (1.0 + s * (4.0 - 3.0 * s)); w[3] = 0.5 * s * s * (s - 1.0);
+        };
+        double wx[4], wy[4], h = 0.0;
+        weights(at - i, wx); weights(to - j, wy);
+        for (int q = 0; q < 4; ++q) {
+            const TerrainSample* line = &own[static_cast<size_t>(j + q) * wide + static_cast<size_t>(i)];
+            h += wy[q] * (line[0].heightM * wx[0] + line[1].heightM * wx[1] + line[2].heightM * wx[2] + line[3].heightM * wx[3]);
+        }
+        TerrainSample s = own[static_cast<size_t>(std::lround(to) + 1) * wide + static_cast<size_t>(std::lround(at) + 1)];
+        s.heightM = h;
+        return s;
+    };
     const auto sampleRow = [&](int y) {
         const size_t base = row(y);
         for (int x = -1; x <= size; ++x) {
             const auto dir = faceUvToDirection(node.face, bounds.u0 + texelUv * x, bounds.v0 + texelUv * y);
             const size_t index = base + static_cast<size_t>(x + 1);
             dirs[index] = dir;
-            samples[index] = terrain.sampleAt(dir, minWavelength);
+            samples[index] = cells > 0 ? known(x, y) : terrain.sampleAt(dir, minWavelength);
             points[index] = dir * (radius + samples[index].heightM);
         }
     };
@@ -501,8 +817,19 @@ void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size,
                 const Vec3d dv = points[after + column] - points[before + column];
                 normal = normalized(cross(du, dv));
             }
-            const double slopeDeg = std::acos(clampd(dot(normal, dirs[index]), -1.0, 1.0)) * (180.0 / kPi);
-            const auto mix = groundDetailAt(terrain, dirs[index], samples[index], slopeDeg);
+            if (outDetail.keepGround) {
+                const size_t kept = static_cast<size_t>(y) * static_cast<size_t>(size) + static_cast<size_t>(x);
+                outDetail.ground[kept] = samples[index]; outDetail.facings[kept] = toFloat(normal);
+            }
+            Vec3d lies = normal;
+            if (drawn && terrain.nature()) {
+                const DrawnFace face = drawnFaceAt(*drawn, x / (size - 1.0), y / (size - 1.0));
+                if (face.steep > 0.0) { normal = normalized(normal * (1.0 - face.steep) + face.normal * face.steep); }
+                lies = groundLies(normal, face);
+            }
+            const double slopeDeg = std::acos(clampd(dot(lies, dirs[index]), -1.0, 1.0)) * (180.0 / kPi);
+            const Vec3d poleward = Vec3d(0.0, 0.0, dirs[index].z < 0.0 ? -1.0 : 1.0) - dirs[index] * std::fabs(dirs[index].z);
+            const GroundDetail mix = noSnow ? GroundDetail{} : groundDetailAt(terrain, dirs[index], samples[index], slopeDeg, dot(lies, poleward), texelM);
             // Store rock as what lies under the snow, rather than the uncovered fraction.
             const double rock = mix.snow < 0.999 ? mix.rock / (1.0 - mix.snow) : 1.0;
             uint8_t* texel = &outDetail.texels[(static_cast<size_t>(y) * static_cast<size_t>(size) + static_cast<size_t>(x)) * 4];

@@ -523,6 +523,7 @@ def readout(text, height, bars=0, lit=0):
 # ----------------------------------------------------------------------------------------------
 
 PARTS = []
+IN_MAGAZINE = [False]      # parts made while this is set belong to the magazine, which a reload takes out
 MATERIALS = {}
 
 
@@ -559,6 +560,7 @@ class Part:
 
     def __init__(self, bm, bevel=0.5, segs=2, angle=30.0):
         self.obj = to_object(bm)
+        self.obj["magazine"] = IN_MAGAZINE[0]
         if bevel > 0.0:
             apply_modifier(self.obj, "BEVEL", width=bevel, segments=segs, limit_method="ANGLE", angle_limit=math.radians(angle),
                            use_clamp_overlap=True, harden_normals=False, miter_outer="MITER_ARC")
@@ -684,7 +686,7 @@ def build_rifle():
     rake = 0.14
     mag_back = lambda z: 90.0 + (30.0 - z) * rake
     mag_front = lambda z: mag_back(z) + 58.0
-    lower.cut(prism([(mag_back(-10) - 1.3, -10), (mag_front(-10) + 1.3, -10), (mag_front(8) + 1.3, 8), (mag_back(8) - 1.3, 8)], -14.3, 14.3))
+    lower.cut(prism([(mag_back(-10) - 1.3, -10), (mag_front(-10) + 1.3, -10), (mag_front(40) + 1.3, 40), (mag_back(40) - 1.3, 40)], -14.3, 14.3))
     for s in sides:
         lower.cut(side_line([(-80, 58), (-30, 58), (-24, 52), (60, 52)], 19.5, s))
         plate = prism([(95, 40), (166, 40), (163, 17), (155, 8.5), (97.5, 2.5)], s * 17.0, s * 21.2, "gun_body")
@@ -723,6 +725,7 @@ def build_rifle():
     add(screw((-27, 0, -71), (0, 0, -1), 2.6), 0.0)
 
     # Magazine: a raked box with channelled sides and a rubber floor plate.
+    IN_MAGAZINE[0] = True
     mag_bottom = -80.0
     mag = Part(slab([(mag_back(30), 30), (mag_front(30), 30), (mag_front(mag_bottom), mag_bottom), (mag_back(mag_bottom), mag_bottom)], 13.0, "gun_dark", 1.6), 0.5)
     for s in sides:
@@ -736,6 +739,14 @@ def build_rifle():
     loop = ring_prism([(mag_back(-84) - 14, -80), (mag_back(-84) - 14, -92), (mag_back(-84) - 1, -92), (mag_back(-84) - 1, -80)],
                       [(mag_back(-84) - 10.5, -83), (mag_back(-84) - 10.5, -89), (mag_back(-84) - 2, -89), (mag_back(-84) - 2, -83)], -2.5, 2.5, "gun_accent")
     add(loop, 0.5)                                                                                # pull loop
+    # What only shows with the magazine out: the feed lips with a charge cell between them, and its contacts.
+    mag.cut(box((mag_back(24) + 7, -8.6, 21.5), (mag_front(24) - 5, 8.6, 34)), slot="gun_metal")
+    add(cyl((mag_back(24) + 10, 0, 26.5), (mag_front(24) - 9, 0, 26.5), 6.6, 20, "gun_metal"), 0.4)
+    add(revolve((mag_front(24) - 9, 0, 26.5), (1, 0, 0), [(0, 5.4), (2.0, 5.4), (3.4, 3.0), (3.4, 0.0)], 20, "gun_light"), 0.0)
+    for s in sides:
+        add(cbox((mag_back(12) + 12, s * 12.4, 6), (mag_back(12) + 15, s * 13.5, 18), "gun_accent", 0.4, "y"), 0.0)
+        add(cbox((mag_back(12) + 20, s * 12.4, 6), (mag_back(12) + 23, s * 13.5, 18), "gun_accent", 0.4, "y"), 0.0)
+    IN_MAGAZINE[0] = False
 
     # Handguard: a black core that the support hand holds, under a grey hooded shell with vents.
     vents = [para(x, 86, x + 9, 108, 0.5) for x in [244 + 17 * i for i in range(6)]]
@@ -945,11 +956,21 @@ def build_pistol():
                 curve([(-58, -54), (-53, -40), (-47, -22), (-42, -4), (-36, 16), (-33, 32), (-36, 40)], 5) + [(-54, 46), (-60, 50), (-60, 56)],
                 14.5, "gun_rubber", corners=2.5, corner_segs=3, corner_where=lambda m: m.z < -57.0)
     chamfer(grip, rim(grip, 1, 14.5), 6.0, 4)
-    add(grip, 0.0)
+    grip = add(grip, 0.0)
+    lean = 0.287 / 0.958
+    well = lambda z, grow=0.0: (-47.5 + (z + 60.0) * lean - grow, -11.5 + (z + 60.0) * lean + grow)
+    grip.cut(prism([(well(-75, 1)[0], -75), (well(-75, 1)[1], -75), (well(30, 1)[1], 30), (well(30, 1)[0], 30)], -10.4, 10.4), slot="gun_dark")
     for s in sides:
         grip_texture(offset([(6, 2), (-6, -48), (-49, -48), (-43.5, -22), (-38, -4), (-29, 26), (13, 26)], 1.5), 12.5, 15.4, s)
+    IN_MAGAZINE[0] = True
+    body = Part(slab([(well(-62)[0], -62), (well(-62)[1], -62), (well(27)[1], 27), (well(27)[0], 27)], 9.6, "gun_metal", 1.4), 0.4)
+    body.cut(box((well(24)[0] + 6, -6.0, 19), (well(24)[1] - 4, 6.0, 32)), slot="gun_dark")
+    add(cyl((well(24)[0] + 9, 0, 23.0), (well(24)[1] - 7, 0, 23.0), 4.6, 16, "gun_metal"), 0.3)
+    for s in sides:
+        body.cut(*[cutter(stadium(well(z)[1] - 17, z - 1.5, well(z)[1] - 10, z + 1.5), s * 8.6, s * 9.6) for z in (-40, -26, -12, 2)], slot="gun_light")
     add(slab([(3, -60), (6, -64), (3, -67.5), (-57, -67.5), (-61, -63), (-59, -60)], 14.5, "gun_dark", 1.5), 0.4)
     add(slab([(3.4, -61.5), (6.6, -64), (4.2, -66.5), (-6, -66.5), (-6, -61.5)], 14.8, "gun_accent", 0.6), 0.0)
+    IN_MAGAZINE[0] = False
     info["grip"] = {"rake_degrees": 16.0, "thickness": 0.029, "front_to_back": 0.052, "height": 0.104,
                     "note": "centered on firing palm hollow (0,0,0) after +15mm X / +15mm Z grip-alignment shift"}
     info["left_hand"] = {"point": [-0.004, 0.006, -0.008], "axis": [-0.276, 0.0, -0.961],
@@ -1318,8 +1339,14 @@ def bake_wear(weapon):
             "red_over_half": round(float((red > 0.5).mean()), 3), "green_over_half": round(float((green > 0.5).mean()), 3)}
 
 
-def finish_weapon(name, origin_shift_mm=(0.0, 0.0, 0.0)):
-    """Joins the parts into the one mesh, in metres, with wear loops, shading, UVs and Wear colours."""
+def finish_weapon(name, origin_shift_mm=(0.0, 0.0, 0.0), magazine=None):
+    """Joins the parts into the one mesh, in metres, with wear loops, shading, UVs and Wear colours.
+
+    magazine: None keeps everything, False leaves the magazine out and True makes only the magazine."""
+    if magazine is not None:
+        for obj in [o for o in PARTS if bool(o["magazine"]) != magazine]:
+            PARTS.remove(obj)
+            bpy.data.objects.remove(obj)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in PARTS:
         obj.select_set(True)
@@ -1585,7 +1612,11 @@ def render_previews(weapon, name, out_dir, views, camera, lamps):
 # ----------------------------------------------------------------------------------------------
 
 BUILDERS = {"pistol": build_pistol, "rifle": build_rifle}
-TRIANGLE_BUDGET = {"pistol": (15000, 40000), "rifle": (30000, 70000)}
+# Every weapon comes whole, with an empty well, and as the magazine alone in the same axes. The game shows
+# the last two only while a magazine is being changed.
+PIECES = {"": None, "_open": False, "_mag": True}
+TRIANGLE_BUDGET = {"pistol": (15000, 40000), "rifle": (30000, 70000), "pistol_open": (15000, 40000), "rifle_open": (30000, 70000),
+                   "pistol_mag": (300, 6000), "rifle_mag": (300, 6000)}
 
 
 def main():
@@ -1610,13 +1641,13 @@ def main():
                       for slot, look in PALETTE.items()},
         "weapons": {},
     }
-    for name, builder in BUILDERS.items():
-        if only and name != only:
+    for name, builder, magazine in [(base + end, builder, part) for base, builder in BUILDERS.items() for end, part in PIECES.items()]:
+        if only and name != only and name not in [only + end for end in PIECES]:
             continue
         started = time.time()
         info = builder()
         shift_mm = tuple(info.get("origin_shift_mm", (0.0, 0.0, 0.0)))
-        weapon, stats = finish_weapon(name, origin_shift_mm=shift_mm)
+        weapon, stats = finish_weapon(name, origin_shift_mm=shift_mm, magazine=magazine)
         low = [min(v.co[i] for v in weapon.data.vertices) for i in range(3)]
         high = [max(v.co[i] for v in weapon.data.vertices) for i in range(3)]
         print(f"BUILT {name}: {stats} in {time.time() - started:.1f} s; from {[round(v, 3) for v in low]} to {[round(v, 3) for v in high]}")
@@ -1651,6 +1682,8 @@ def main():
             preview_material(slot, look)
         camera, lamps = setup_studio()
         for name, weapon in weapons.items():
+            if name not in VIEWS:
+                VIEWS[name] = VIEWS[name.split("_")[0]]
             for other in weapons.values():
                 other.hide_render = other is not weapon
             render_previews(weapon, name, out_dir, views, camera, lamps)

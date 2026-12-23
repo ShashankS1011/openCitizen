@@ -408,8 +408,10 @@ class TestEyeLevelTexelDensity(unittest.TestCase):
         def_ini = (REPO_ROOT / "Config" / "DefaultEngine.ini").read_text(encoding="utf-8")
         lin_ini = (REPO_ROOT / "Config" / "Linux" / "LinuxEngine.ini").read_text(encoding="utf-8")
         for line in ("r.MaxAnisotropy=16", "r.MipMapLODBias=0", "r.Streaming.UseAllMips=1"):
+            # Linux reads DefaultEngine.ini as well: once there is enough, as long as LinuxEngine.ini does not say otherwise.
             self.assertIn(line, def_ini, f"DefaultEngine.ini missing {line}")
-            self.assertIn(line, lin_ini, f"LinuxEngine.ini missing {line}")
+            for own in re.findall(rf"^{re.escape(line.split('=')[0])}=.*$", lin_ini, re.MULTILINE):
+                self.assertEqual(own.strip(), line, "LinuxEngine.ini says otherwise")
         self.assertIn("r.Streaming.FullyLoadUsedTextures=1", lin_ini)
         self.assertIn("r.Streaming.LimitPoolSizeToVRAM=0", lin_ini)
 

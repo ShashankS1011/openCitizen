@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 from .test_arcade_card import native,SOURCE
-from ..sites.city_gen_v2.streets import plan as p,layout,clearance,survey,walksheet
+from ..sites.city_gen_v2.streets import plan as p,layout,clearance,survey,walksheet,curbs
 from ..sites.city_gen_v2.streets.__main__ import encode
 from ..sites.city_gen_v2.arcades.plan import BASE,OUT
 from ..sites.city_gen_v2.arcades import access
@@ -304,12 +304,26 @@ class StreetSurvey(unittest.TestCase):
         self.assertEqual(len(parts),35)
         layer=layout.generate(json.loads(BASE.read_text()),p.KIT)
         self.assertEqual(encode(layer),p.OUT.read_text())
-        for key,expected in dict(required=53,streets=54,npc_spots=27,signals=8,instances=83,
+        for key,expected in dict(required=53,streets=63,npc_spots=27,signals=8,instances=83,
                                  lights=36,walk_paths=89,lanes=7).items():
             self.assertEqual(len(layer[key]),expected,key)
         self.assertEqual(sum(l["vehicles"]for l in layer["lanes"]),38)
         self.assertEqual(len(set(layer["required"])),53)
-        self.assertEqual(len(set(s["host"] for s in layer["streets"])),54)
+        self.assertEqual(len(set(s["host"] for s in layer["streets"])),63)
+        sites={row["host"]:row for row in layer["streets"] if row["after"]}
+        self.assertEqual(set(sites),{35,36,37,38,39,40,41,54,74,468,469})
+        self.assertEqual(sites[74]["after"],[344.46,465.93,5.5,360.,0.,0.,.94])
+        self.assertEqual(sites[38]["after"][-1],.482)
+        for change in sites.values():
+            self.assertEqual(change["before"][2:]+[0.,0.],change["after"][2:6])
+        header=p.ROOT/"Source/SpaceGame/Private/SpaceStreetFits.h"
+        self.assertEqual(header.read_text(),curbs.header())
+
+    def test_stale_landmark(self):
+        base=json.loads(BASE.read_text())
+        base["instances"][35][3]+=.3
+        with self.assertRaisesRegex(ValueError,"landmark 35"):
+            curbs.changes(base)
 
     def test_eyes_and_hands(self):
         self.assertGreaterEqual(survey.clear(self.city,self.layer),390)

@@ -205,7 +205,7 @@ void ASpaceShip::PickWyvernSwitch(const FVector& Origin, const FVector& Ray, dou
 		{
 			const FTransform& Panel = Touchscreen->GetComponentTransform();
 			const int32 Hit = HelmControls::Pick(Slot, PanelLocal(Panel.InverseTransformPosition(Origin)),
-				PanelLocal(Panel.InverseTransformVectorNoScale(Ray)), NearestCm);
+				PanelLocal(Panel.InverseTransformVector(Ray)), NearestCm);
 			if (WyvernSwitches.IsValidIndex(Hit) && IsValid(WyvernSwitches[Hit]))
 			{
 				FocusedSwitch = Hit;
@@ -455,7 +455,7 @@ void ASpaceShip::MatchWyvernHands(FSpaceShipErgonomicPoseTarget& Pose) const
 		}
 		const FTransform& Panel = Touchscreen->GetComponentTransform();
 		const FVector Touch = Panel.TransformPosition(TouchCm);
-		const FVector Shoulder = FromShipM(FVector(6.84, bRightHand ? .19 : -.19, 1.14));
+		const FVector Shoulder = FromShipM(FVector(6.68, bRightHand ? .19 : -.19, 1.09));
 		const FVector Point = ((Touch-Shoulder).GetSafeNormal()*.54-Panel.GetRotation().GetForwardVector()*.46).GetSafeNormal();
 		FQuat PointRot = FRotationMatrix::MakeFromXZ(Point, GetActorUpVector()).ToQuat();
 		if (bTurning)

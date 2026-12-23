@@ -1,6 +1,11 @@
 #include "PlanetTerrain.h"
 
+#include "PlanetCubeSphere.h"
+#include "PlanetCreeks.h"
 #include "PlanetNoise.h"
+
+#include <atomic>
+#include <memory>
 
 namespace planet {
 
@@ -36,6 +41,13 @@ double terrainOctaveWeight(double wavelengthM, double minWavelengthM) {
         return 1.0;
     }
     return saturate(wavelengthM / minWavelengthM - 1.0);
+}
+
+// The same for a form that stands alone: a cone, a crater, a sea cliff. An octave of noise may go within one level of detail, being
+// small beside the ground it lies on; a hill that did so would be cut off along the border of the patch that no longer has it. It
+// sinks by a quarter from one level to the next.
+double terrainFormWeight(double widthM, double minWavelengthM) {
+    return minWavelengthM <= 0.0 ? 1.0 : saturate((3.0 - std::log2(minWavelengthM / widthM)) * 0.25);
 }
 
 // Fractal noise over the sphere in [-1, 1]. Each octave halves wavelength and amplitude.
@@ -232,6 +244,32 @@ GullySample gullyNoise(const Vec3d& p, const Vec3d& wave, uint32_t seed) {
     return out;
 }
 
+// The same for the open country, with the eight waves side by side and a short series for each (right to a hundred thousandth):
+// they were a sixth of all the work on new land. The older places keep the one above, to the last bit.
+GullySample gullyWaves(const Vec3d& p, const Vec3d& wave, uint32_t seed) {
+    const double fx = std::floor(p.x), fy = std::floor(p.y), fz = std::floor(p.z);
+    const Vec3d f(p.x - fx, p.y - fy, p.z - fz);
+    const Vec3d blend(f.x * f.x * (3.0 - 2.0 * f.x), f.y * f.y * (3.0 - 2.0 * f.y), f.z * f.z * (3.0 - 2.0 * f.z));
+    const int64_t ix = static_cast<int64_t>(fx), iy = static_cast<int64_t>(fy), iz = static_cast<int64_t>(fz);
+    double turns[8], weights[8];
+    for (int corner = 0; corner < 8; ++corner) {
+        const int cx = corner & 1, cy = (corner >> 1) & 1, cz = (corner >> 2) & 1;
+        weights[corner] = (cx ? blend.x : 1.0 - blend.x) * (cy ? blend.y : 1.0 - blend.y) * (cz ? blend.z : 1.0 - blend.z);
+        turns[corner] = dot(f - Vec3d(cx, cy, cz) - latticeJitter(ix + cx, iy + cy, iz + cz, seed), wave);
+    }
+    double value = 0.0, tilt = 0.0;
+    for (int k = 0; k < 8; ++k) {
+        const double half = std::floor(2.0 * turns[k] + 0.5), a = 2.0 * kPi * (turns[k] - 0.5 * half), q = a * a;
+        const double weight = weights[k] * (1.0 - 2.0 * (half - 2.0 * std::floor(0.5 * half))); // (each half turn changes the sign)
+        value += weight * (1.0 + q * (-1.0 / 2.0 + q * (1.0 / 24.0 + q * (-1.0 / 720.0 + q * (1.0 / 40320.0 - q / 3628800.0)))));
+        tilt -= weight * a * (1.0 + q * (-1.0 / 6.0 + q * (1.0 / 120.0 + q * (-1.0 / 5040.0 + q / 362880.0))));
+    }
+    GullySample out;
+    out.value = value;
+    out.change = wave * (2.0 * kPi * tilt);
+    return out;
+}
+
 } // namespace
 
 TerrainParams makeEarthlikeParams(double radiusM, uint32_t seed) {
@@ -309,7 +347,8 @@ TerrainModel::TerrainModel(const TerrainParams& inParams, SurveyBatches survey) 
         }
     }
 
-    if (!Params.rivers) {
+    drawCharts(survey);
+    if (!Params.rivers || (Params.riversOnlyWhereBuilt && Built)) {
         return;
     }
     // The drainage is worked out on the land's broad shape: everything finer than a couple of
@@ -2028,11 +2067,15 @@ double TerrainModel::gulliesAt(const Vec3d& unitDir, double relief, double mount
     return depth > 0.0 ? most * std::tanh(depth / most) : depth;
 }
 
+#include "PlanetCharts.inl"
+
 namespace {
 double riverPresence(double range) { return 1.0 - smoothstep(0.03, 0.15, range); }
 } // namespace
 
 double TerrainModel::riverPresenceAt(const Vec3d& unitDir) const {
+    if (Vec3d then; chartAt(unitDir, then) > 0.5 && !(Nature && wildAt(unitDir) > 0.5)) { return Built->land->riverPresenceAt(then); }
+    if (Nature && wildAt(unitDir) > 0.5) { return sampleWild(unitDir, 0.0).heightM > -3.0 ? 1.0 : 0.0; }
     const Land land = landAt(unitDir, 0.0);
     double presence = riverPresence(land.range);
     if (Water.isBuilt() && presence > 0.0) {
@@ -2048,162 +2091,10 @@ double TerrainModel::riverPresenceAt(const Vec3d& unitDir) const {
     return presence;
 }
 
-TerrainSample TerrainModel::sampleAt(const Vec3d& unitDir, double minWavelengthM) const {
+// Ground made level for something built on it. Leaves in siteKeep how much of the wild ground remains.
+void TerrainModel::gradeSites(const Vec3d& unitDir, const Vec3d& groundM, double& height, double& siteKeep, bool& inPit) const {
     const TerrainParams& p = Params;
     const double r = p.radiusM;
-    const Land land = landAt(unitDir, minWavelengthM);
-
-    TerrainSample s;
-    s.landness = land.landness;
-    s.mountain = land.mountain;
-    double height = land.heightM;
-    double calm = 1.0; // 0 in a river channel, where fine bumps are smoothed away
-    double bankFloor = kNoWaterM; // beside a river: the level the ground must stay above
-    bool inRiverCorridor = false;
-
-    if (Water.isBuilt()) {
-        // Levelled-basin fill is C1-smooth everywhere and zero over open ocean; applying it
-        // unconditionally (rather than behind a hard land.landness > 0.0 gate) prevents enclosed
-        // inland basins whose fine coastline octaves dip landness to 0 from dropping vertically
-        // by hundreds of metres along the landness == 0 contour.
-        height += Water.fillAt(unitDir);
-        const RiverSample river = Water.riverAt(unitDir);
-        // The river network is planned on the broad shape of the land. Smoothly fade presence to
-        // zero inside mountain belts, below sea level (ocean river mouths), or where uncut valleys
-        // dip far below the coarse planned level (preventing elevated aqueducts or shore steps).
-        const double aboveSea = smoothstep(-3.0, 1.0, height);
-        const double valleyDrop = river.found ? (river.waterHeightM - height) : 0.0;
-        const double presence = riverPresence(land.range) * aboveSea * (1.0 - smoothstep(14.0, 38.0, valleyDrop));
-        inRiverCorridor = river.found && aboveSea > 0.0;
-        if (river.found && presence > 0.0) {
-            const double uncut = height;
-            const double d = river.distanceM;
-            // A coarse mesh cannot show a channel narrower than its own cells, and would draw the
-            // river as a string of puddles. Seen from far off, then, the channel is widened to
-            // what can be shown (within reason), as rivers are drawn wider than life on a map.
-            const double widest = 9.0 * river.halfWidthM + 25.0;
-            const double shown = 0.55 * minWavelengthM;
-            const double baseHw = river.halfWidthM > shown ? river.halfWidthM : (shown < widest ? shown : widest);
-            // Multi-scale organic width variation so rivers widen into natural pebble bars & pools
-            // and narrow between bends instead of running as uniform straight canals.
-            const double widthVar = 1.0 + 0.24 * gradientNoise3(unitDir * (r / 240.0), p.seed + 8710u) +
-                                    0.12 * gradientNoise3(unitDir * (r / 75.0), p.seed + 8720u);
-            const double minHw = baseHw * 0.82 > 1.5 ? baseHw * 0.82 : 1.5;
-            const double maxHw = baseHw + 2.0;
-            const double hw = clampd(baseHw * widthVar, minHw, maxHw);
-            const double c = river.corridorM > hw * 2.0 ? river.corridorM : hw * 2.0;
-            if (d <= hw) {
-                // The channel: a shallow dish, deepest in the middle.
-                const double across = d / hw;
-                height = river.waterHeightM - river.depthM * (1.0 - across * across);
-                calm = 0.0;
-            } else {
-                // Beside the river the land is cut down to a valley profile where it stood
-                // higher: a soft organic bank, gently undulating flood plain, then rising valley walls.
-                const double x = d - hw;
-                // (The bank starts level with the water at the channel's edge, so there is no step.)
-                const double lip = smoothstep(0.0, 8.5, x);
-                const double bankNoise = 0.5 + 0.5 * gradientNoise3(unitDir * (r / 95.0), p.seed + 8730u);
-                const double bankUndul =
-                    (0.35 + 1.45 * bankNoise) * smoothstep(0.0, 18.0, x) * (1.0 - smoothstep(0.55 * c, c, d));
-                const double valley = river.waterHeightM + 0.35 * lip + 0.015 * x + 0.00035 * x * x + bankUndul;
-                const double cut = lerpd(height < valley ? height : valley, height, smoothstep(0.6 * c, c, d));
-                // And held above the water where it stood lower, so the river keeps its banks.
-                const double bank = river.waterHeightM + 0.25 * lip + 0.012 * x + 0.45 * bankUndul;
-                const double held = cut > bank ? cut : bank;
-                height = lerpd(held, cut, smoothstep(0.85 * c, c, d));
-                calm = smoothstep(0.0, 28.0, x);
-                // Keep the micro/detail bumps from dipping river banks under water out to where
-                // s.waterHeightM drops underground (0.7*c..c), fading smoothly with zero vertical step.
-                const double bankGuard = 1.0 - smoothstep(0.72 * c, 0.86 * c, d);
-                if (bankGuard > 0.0) {
-                    const double floorLip = smoothstep(0.0, 1.0, x);
-                    const double targetFloor = river.waterHeightM + 0.08 * floorLip - 0.55 * (1.0 - floorLip);
-                    bankFloor = lerpd(height - 4.0, targetFloor, bankGuard);
-                }
-            }
-            // The river's level reaches across its whole corridor (under the banks), sinking
-            // out of the way toward the edge.
-            s.waterHeightM = river.waterHeightM - 8.0 * smoothstep(0.7 * c, c, d);
-            s.riverDistanceM = d > hw ? d - hw : 0.0;
-            if (presence < 1.0) {
-                height = lerpd(uncut, height, presence);
-                calm = lerpd(1.0, calm, presence);
-                s.waterHeightM -= 60.0 * (1.0 - presence);
-                bankFloor = kNoWaterM;
-                if (s.waterHeightM < height - 3.0) {
-                    // Well underground: as far as anything standing here can tell, no river.
-                    s.waterHeightM = kNoWaterM;
-                    s.riverDistanceM = TerrainSample().riverDistanceM;
-                }
-            }
-        }
-    }
-
-    // Bumps of a few metres and less, everywhere — damped sharply inside Desert sand-dune ergs
-    // so wind-sculpted dune faces stay silky smooth with zero rocky gravel bumps.
-    double detailScale = 1.0;
-    double microScale = 1.0;
-    if (p.terrainKind == EPlanetTerrainKind::Desert && p.duneAmplitudeM > 0.0) {
-        const double duneProv = desertDuneProvinceAt(p, unitDir, minWavelengthM);
-        const double ergSmooth = smoothstep(0.30, 0.55, duneProv) *
-                                 (1.0 - smoothstep(0.10, 0.34, land.mountain));
-        detailScale = 1.0 - 0.98 * ergSmooth;
-        microScale = 1.0 - 0.96 * ergSmooth;
-    }
-    const double fine = (0.35 + 0.65 * land.landness) * calm;
-    height += p.detailAmplitudeM * detailScale * (0.6 + 0.8 * land.roughness + 2.0 * land.mountain) * fine *
-              fbmOnSphere(unitDir, r, p.detailWavelengthM, 4, p.seed + 4000u, minWavelengthM);
-    height += p.microAmplitudeM * microScale * (0.3 + 0.7 * calm) *
-              fbmOnSphere(unitDir, r, p.microWavelengthM, 3, p.seed + 4500u, minWavelengthM);
-
-    // The bumps must not dip a river bank under its own river: ground that would fall below
-    // the water beside a channel is eased up onto a low, flat margin instead.
-    if (bankFloor > kNoWaterM * 0.5 && height < bankFloor + 0.6) {
-        height = bankFloor + 0.6 * smoothstep(-2.0, 0.6, height - bankFloor);
-    }
-
-    // A bare world's craters, and its ground lifted clear of the datum.
-    if (p.craterDensity > 0.0) {
-        height += craterField(p, unitDir, minWavelengthM);
-    }
-    height += p.baseLiftM;
-
-    // Fine terrain can cut below a coarse spillway. Carry the bank up
-    // to the lip of the basin, leaving the water plane perfectly level.
-    // The submerged apron shelves gradually and the dry back slope blends
-    // out before grading a settlement. The buried water table is separate.
-    LakeSample lake;
-    if (Water.isBuilt() && p.living && !inRiverCorridor && s.waterHeightM <= kNoWaterM * .5 &&
-        (land.landness > 0. || height > 0.)) {
-        lake = Water.lakeAt(unitDir);
-        if (lake.levelM > 0.) {
-            const double delta = lake.levelM - height;
-            // Do not build a hanging basin over a deep ravine.
-            lake.insideM = std::min(lake.insideM, (27.-delta)*13.);
-            if (lake.insideM > -205. && lake.insideM < 260. && delta > -18.) {
-                const double m = lake.insideM;
-                const Vec3d pos = unitDir*r;
-                const double ridge = gradientNoise3(pos*(1./152.),p.seed+15401u);
-                const double bar = gradientNoise3(pos*(1./41.),p.seed+15402u);
-                const double shingle = gradientNoise3(pos*(1./9.8),p.seed+15403u);
-                const double rough = gradientNoise3(pos*(1./2.63),p.seed+15404u);
-                const double grade = .069 + .042*ridge + .022*bar;
-                const double slope = -std::max(m,-52.)*grade - .00064*std::max(m,0.)*std::max(m,0.);
-                const double toe = std::max(-23.,slope+.83*bar+.26*shingle+.073*rough);
-                const double floor = lake.levelM + toe;
-                const double width = .86;
-                const double blend = std::max(0.,width-std::abs(height-floor));
-                const double supported = std::max(height,floor)+.25*blend*blend/width;
-                const double weight = smoothstep(-205.,-66.,m)*(1.-smoothstep(212.,260.,m));
-                height = lerpd(height,supported,weight);
-            }
-        }
-    }
-
-    // Ground made level for something built on it.
-    double siteKeep = 1.0;
-    bool inPit = false;
     for (const Site& site : Sites) {
         const double d = length(unitDir - site.dir) * r;
         const double maxReach = (site.gradeMode == ESiteGradeMode::TerracedCityField && site.terraceMaxReachM > 0.0)
@@ -2303,7 +2194,7 @@ TerrainSample TerrainModel::sampleAt(const Vec3d& unitDir, double minWavelengthM
                 if (sampleTerraceFieldAt(tf, e, n, gridH, maskW)) {
                     double radialW = 1.0;
                     if (tf.weights.empty() && tf.innerRadiusM > 1.0 && d > tf.innerRadiusM) {
-                        const double skirtWarp = gradientNoise3(unitDir * (r / 88.0), p.seed + 8821u);
+                        const double skirtWarp = gradientNoise3(groundM * (1.0 / 88.0), p.seed + 8821u);
                         const double effRadBlend = std::max(10.0, tf.blendM) * (0.86 + 0.28 * skirtWarp);
                         radialW = 1.0 - smoothstep(tf.innerRadiusM, tf.innerRadiusM + effRadBlend, d);
                     }
@@ -2334,7 +2225,7 @@ TerrainSample TerrainModel::sampleAt(const Vec3d& unitDir, double minWavelengthM
             if (d > site.radiusM) {
                 // Keep the level building core 100% flat so zero foundations float, while organically
                 // breaking up the outer cut-and-fill grading skirt so hillsides wrap naturally around the site.
-                const double skirtWarp = gradientNoise3(unitDir * (r / 88.0), p.seed + 8821u);
+                const double skirtWarp = gradientNoise3(groundM * (1.0 / 88.0), p.seed + 8821u);
                 const double effBlend = site.blendM * (0.86 + 0.28 * skirtWarp);
                 fade = smoothstep(site.radiusM, site.radiusM + effBlend, d);
             }
@@ -2356,6 +2247,177 @@ TerrainSample TerrainModel::sampleAt(const Vec3d& unitDir, double minWavelengthM
             }
         }
     }
+}
+
+#include "PlanetWildland.inl"
+
+TerrainSample TerrainModel::sampleOlder(const Vec3d& unitDir, double minWavelengthM, const TerrainModel& graded, const Vec3d& gradeDir) const {
+    const TerrainParams& p = Params;
+    const double r = p.radiusM;
+    const Land land = landAt(unitDir, minWavelengthM);
+
+    TerrainSample s;
+    s.landness = land.landness;
+    s.mountain = land.mountain;
+    double height = land.heightM;
+    // (Only where the world has grown: at its first size the settlements stand on this very ground.)
+    double quiet = 1.0;
+    if (graded.Built && graded.Nature && graded.Nature->p.shores > 0.0 && p.living && std::fabs(height) < 5.6) {
+        const double slope = ringSlope(unitDir, r, [&](const Vec3d& at) { return landAt(at, std::max(200.0, minWavelengthM)).heightM; });
+        // (Before it falls away this land lies level within a hand's breadth of the sea for hundreds of metres: its shore is where it falls.)
+        height += 0.10 * (1.0 - smoothstep(0.5, 3.0, std::fabs(height)));
+        const double shelter = graded.shelterAt(gradeDir), marsh = (1.0 - smoothstep(0.02, 0.05, slope)) * smoothstep(-3.0, -1.5, height) * (1.0 - smoothstep(3.6, 5.6, height));
+        if (shelter > 0.0 && marsh > 0.0) { height += marsh * strandAt(graded.Nature->p, graded.Nature->creeks.get(), gradeDir, height, height, shelter, minWavelengthM); }
+        height = shoreForm(unitDir, height, slope, graded.Nature->p.shores * (1.0 - shelter), minWavelengthM, quiet);
+    }
+    double calm = 1.0; // 0 in a river channel, where fine bumps are smoothed away
+    double bankFloor = kNoWaterM; // beside a river: the level the ground must stay above
+    bool inRiverCorridor = false;
+
+    if (Water.isBuilt()) {
+        // Levelled-basin fill is C1-smooth everywhere and zero over open ocean; applying it
+        // unconditionally (rather than behind a hard land.landness > 0.0 gate) prevents enclosed
+        // inland basins whose fine coastline octaves dip landness to 0 from dropping vertically
+        // by hundreds of metres along the landness == 0 contour.
+        height += Water.fillAt(unitDir);
+        const RiverSample river = Water.riverAt(unitDir);
+        // The river network is planned on the broad shape of the land. Smoothly fade presence to
+        // zero inside mountain belts, below sea level (ocean river mouths), or where uncut valleys
+        // dip far below the coarse planned level (preventing elevated aqueducts or shore steps).
+        const double aboveSea = smoothstep(-3.0, 1.0, height);
+        const double valleyDrop = river.found ? (river.waterHeightM - height) : 0.0;
+        const double presence = riverPresence(land.range) * aboveSea * (1.0 - smoothstep(14.0, 38.0, valleyDrop));
+        inRiverCorridor = river.found && aboveSea > 0.0;
+        if (river.found && presence > 0.0) {
+            const double uncut = height;
+            const double d = river.distanceM;
+            // A coarse mesh cannot show a channel narrower than its own cells, and would draw the
+            // river as a string of puddles. Seen from far off, then, the channel is widened to
+            // what can be shown (within reason), as rivers are drawn wider than life on a map.
+            const double widest = 9.0 * river.halfWidthM + 25.0;
+            const double shown = 0.55 * minWavelengthM;
+            const double baseHw = river.halfWidthM > shown ? river.halfWidthM : (shown < widest ? shown : widest);
+            // Multi-scale organic width variation so rivers widen into natural pebble bars & pools
+            // and narrow between bends instead of running as uniform straight canals.
+            const double widthVar = 1.0 + 0.24 * gradientNoise3(unitDir * (r / 240.0), p.seed + 8710u) +
+                                    0.12 * gradientNoise3(unitDir * (r / 75.0), p.seed + 8720u);
+            const double minHw = baseHw * 0.82 > 1.5 ? baseHw * 0.82 : 1.5;
+            const double maxHw = baseHw + 2.0;
+            const double hw = clampd(baseHw * widthVar, minHw, maxHw);
+            const double c = river.corridorM > hw * 2.0 ? river.corridorM : hw * 2.0;
+            if (d <= hw) {
+                // The channel: a shallow dish, deepest in the middle.
+                const double across = d / hw;
+                height = river.waterHeightM - river.depthM * (1.0 - across * across);
+                calm = 0.0;
+            } else {
+                // Beside the river the land is cut down to a valley profile where it stood
+                // higher: a soft organic bank, gently undulating flood plain, then rising valley walls.
+                const double x = d - hw;
+                // (The bank starts level with the water at the channel's edge, so there is no step.)
+                const double lip = smoothstep(0.0, 8.5, x);
+                const double bankNoise = 0.5 + 0.5 * gradientNoise3(unitDir * (r / 95.0), p.seed + 8730u);
+                const double bankUndul =
+                    (0.35 + 1.45 * bankNoise) * smoothstep(0.0, 18.0, x) * (1.0 - smoothstep(0.55 * c, c, d));
+                const double valley = river.waterHeightM + 0.35 * lip + 0.015 * x + 0.00035 * x * x + bankUndul;
+                const double cut = lerpd(height < valley ? height : valley, height, smoothstep(0.6 * c, c, d));
+                // And held above the water where it stood lower, so the river keeps its banks.
+                const double bank = river.waterHeightM + 0.25 * lip + 0.012 * x + 0.45 * bankUndul;
+                const double held = cut > bank ? cut : bank;
+                height = lerpd(held, cut, smoothstep(0.85 * c, c, d));
+                calm = smoothstep(0.0, 28.0, x);
+                // Keep the micro/detail bumps from dipping river banks under water out to where
+                // s.waterHeightM drops underground (0.7*c..c), fading smoothly with zero vertical step.
+                const double bankGuard = 1.0 - smoothstep(0.72 * c, 0.86 * c, d);
+                if (bankGuard > 0.0) {
+                    const double floorLip = smoothstep(0.0, 1.0, x);
+                    const double targetFloor = river.waterHeightM + 0.08 * floorLip - 0.55 * (1.0 - floorLip);
+                    bankFloor = lerpd(height - 4.0, targetFloor, bankGuard);
+                }
+            }
+            // The river's level reaches across its whole corridor (under the banks), sinking
+            // out of the way toward the edge.
+            s.waterHeightM = river.waterHeightM - 8.0 * smoothstep(0.7 * c, c, d);
+            s.riverDistanceM = d > hw ? d - hw : 0.0;
+            if (presence < 1.0) {
+                height = lerpd(uncut, height, presence);
+                calm = lerpd(1.0, calm, presence);
+                s.waterHeightM -= 60.0 * (1.0 - presence);
+                bankFloor = kNoWaterM;
+                if (s.waterHeightM < height - 3.0) {
+                    // Well underground: as far as anything standing here can tell, no river.
+                    s.waterHeightM = kNoWaterM;
+                    s.riverDistanceM = TerrainSample().riverDistanceM;
+                }
+            }
+        }
+    }
+
+    // Bumps of a few metres and less, everywhere — damped sharply inside Desert sand-dune ergs
+    // so wind-sculpted dune faces stay silky smooth with zero rocky gravel bumps.
+    double detailScale = 1.0;
+    double microScale = 1.0;
+    if (p.terrainKind == EPlanetTerrainKind::Desert && p.duneAmplitudeM > 0.0) {
+        const double duneProv = desertDuneProvinceAt(p, unitDir, minWavelengthM);
+        const double ergSmooth = smoothstep(0.30, 0.55, duneProv) *
+                                 (1.0 - smoothstep(0.10, 0.34, land.mountain));
+        detailScale = 1.0 - 0.98 * ergSmooth;
+        microScale = 1.0 - 0.96 * ergSmooth;
+    }
+    const double fine = (0.35 + 0.65 * land.landness) * calm * quiet;
+    height += p.detailAmplitudeM * detailScale * (0.6 + 0.8 * land.roughness + 2.0 * land.mountain) * fine *
+              fbmOnSphere(unitDir, r, p.detailWavelengthM, 4, p.seed + 4000u, minWavelengthM);
+    height += p.microAmplitudeM * microScale * (0.3 + 0.7 * calm) * quiet *
+              fbmOnSphere(unitDir, r, p.microWavelengthM, 3, p.seed + 4500u, minWavelengthM);
+
+    // The bumps must not dip a river bank under its own river: ground that would fall below
+    // the water beside a channel is eased up onto a low, flat margin instead.
+    if (bankFloor > kNoWaterM * 0.5 && height < bankFloor + 0.6) {
+        height = bankFloor + 0.6 * smoothstep(-2.0, 0.6, height - bankFloor);
+    }
+
+    // A bare world's craters, and its ground lifted clear of the datum.
+    if (p.craterDensity > 0.0) {
+        height += craterField(p, unitDir, minWavelengthM);
+    }
+    height += p.baseLiftM;
+
+    // Fine terrain can cut below a coarse spillway. Carry the bank up
+    // to the lip of the basin, leaving the water plane perfectly level.
+    // The submerged apron shelves gradually and the dry back slope blends
+    // out before grading a settlement. The buried water table is separate.
+    LakeSample lake;
+    if (Water.isBuilt() && p.living && !inRiverCorridor && s.waterHeightM <= kNoWaterM * .5 &&
+        (land.landness > 0. || height > 0.)) {
+        lake = Water.lakeAt(unitDir);
+        if (lake.levelM > 0.) {
+            const double delta = lake.levelM - height;
+            // Do not build a hanging basin over a deep ravine.
+            lake.insideM = std::min(lake.insideM, (27.-delta)*13.);
+            if (lake.insideM > -205. && lake.insideM < 260. && delta > -18.) {
+                const double m = lake.insideM;
+                const Vec3d pos = unitDir*r;
+                const double ridge = gradientNoise3(pos*(1./152.),p.seed+15401u);
+                const double bar = gradientNoise3(pos*(1./41.),p.seed+15402u);
+                const double shingle = gradientNoise3(pos*(1./9.8),p.seed+15403u);
+                const double rough = gradientNoise3(pos*(1./2.63),p.seed+15404u);
+                const double grade = .069 + .042*ridge + .022*bar;
+                const double slope = -std::max(m,-52.)*grade - .00064*std::max(m,0.)*std::max(m,0.);
+                const double toe = std::max(-23.,slope+.83*bar+.26*shingle+.073*rough);
+                const double floor = lake.levelM + toe;
+                const double width = .86;
+                const double blend = std::max(0.,width-std::abs(height-floor));
+                const double supported = std::max(height,floor)+.25*blend*blend/width;
+                const double weight = smoothstep(-205.,-66.,m)*(1.-smoothstep(212.,260.,m));
+                height = lerpd(height,supported,weight);
+            }
+        }
+    }
+
+    // Ground made level for something built on it.
+    double siteKeep = 1.0;
+    bool inPit = false;
+    graded.gradeSites(gradeDir, unitDir * r, height, siteKeep, inPit);
 
     s.heightM = height;
     if (inPit) {
@@ -2683,6 +2745,8 @@ double TerrainModel::organicSiteAt(const Vec3d& unitDir, double innerFrac, doubl
     double most = 0.0;
     const double r = Params.radiusM;
     const uint32_t seed = Params.seed + 9871u;
+    Vec3d then;
+    const Vec3d groundM = chartAt(unitDir, then) > 0.5 ? then * Built->land->radiusM() : unitDir * r;
     for (const Site& site : Sites) {
         const double d = length(unitDir - site.dir) * r;
         const double maxReach = site.radiusM * (outerFrac + 0.48) + site.blendM * 0.55;
@@ -2694,8 +2758,8 @@ double TerrainModel::organicSiteAt(const Vec3d& unitDir, double innerFrac, doubl
             const double dirLobe = 0.50 * std::sin(ang * 3.0 + static_cast<double>(seed & 31u)) +
                                    0.30 * std::cos(ang * 5.0 - static_cast<double>((seed >> 5) & 31u)) +
                                    0.20 * std::sin(ang * 7.0 + 1.3);
-            const double spatial = 0.60 * gradientNoise3(unitDir * (r / 84.0), seed) +
-                                   0.40 * gradientNoise3(unitDir * (r / 28.0), seed + 19u);
+            const double spatial = 0.60 * gradientNoise3(groundM * (1.0 / 84.0), seed) +
+                                   0.40 * gradientNoise3(groundM * (1.0 / 28.0), seed + 19u);
             const double warp = 1.0 + 0.22 * dirLobe + 0.24 * spatial;
             const double rIn = site.radiusM * innerFrac * clampd(warp, 0.58, 1.32);
             const double rOut = site.radiusM * outerFrac * clampd(warp, 0.62, 1.38) + site.blendM * 0.30;
@@ -2731,24 +2795,51 @@ double TerrainModel::slopeDegAt(const Vec3d& unitDir, double stepM) const {
     return std::atan(std::sqrt(dx * dx + dy * dy)) * (180.0 / kPi);
 }
 
+double TerrainModel::temperatureAt(const Vec3d& unitDir, double heightM) const {
+    const TerrainParams& p = Params;
+    double t = lerpd(p.equatorTempC, p.poleTempC, std::pow(std::fabs(unitDir.z), 2.2));
+    t -= p.lapseRateCPerKm * (heightM > 0.0 ? heightM : 0.0) / 1000.0;
+    t += 3.0 * fbmOnSphere(unitDir, p.radiusM, p.radiusM * 0.4, 2, p.seed + 5000u, 0.0);
+    Vec3d then;
+    if (const double share = chartAt(unitDir, then); share > 0.0) { t = lerpd(t, Built->land->temperatureAt(then, heightM), share); }
+    // Snow lines and tree lines never follow a parallel: mild coasts and cold interiors first, then warm valleys and cold corners.
+    if (const double wild = wildAt(unitDir); wild > 0.0) {
+        t += wild * (13.0 * fbmOnSphere(unitDir, p.radiusM, p.radiusM * 0.75, 2, p.seed + 5101u, 0.0) + 6.0 * fbmOnSphere(unitDir, p.radiusM, 70000.0, 3, p.seed + 5100u, 0.0));
+    }
+    return t;
+}
+
 Climate TerrainModel::climateAt(const Vec3d& unitDir, double heightM) const {
     const TerrainParams& p = Params;
-    const double sinLatitude = std::fabs(unitDir.z);
-
     Climate c;
-    c.temperatureC = lerpd(p.equatorTempC, p.poleTempC, std::pow(sinLatitude, 2.2));
-    c.temperatureC -= p.lapseRateCPerKm * (heightM > 0.0 ? heightM : 0.0) / 1000.0;
-    c.temperatureC += 3.0 * fbmOnSphere(unitDir, p.radiusM, p.radiusM * 0.4, 2, p.seed + 5000u, 0.0);
+    c.temperatureC = temperatureAt(unitDir, heightM);
+    const double wild = wildAt(unitDir);
+    if (wild >= 1.0) { c.moisture = saturate(natureAt(unitDir).rain + p.moistureBias); return c; }
     c.moisture = saturate(0.55 + p.moistureBias + 1.0 * fbmOnSphere(unitDir, p.radiusM, p.radiusM * 0.45, 4, p.seed + 6000u, 0.0));
+    Vec3d then;
+    if (const double share = chartAt(unitDir, then); share > 0.0) { c.moisture = lerpd(c.moisture, Built->land->climateAt(then, heightM).moisture, share); }
+    if (wild > 0.0) {
+        c.moisture = lerpd(c.moisture, saturate(natureAt(unitDir).rain + p.moistureBias), wild);
+    }
     return c;
 }
 
 double TerrainModel::coastalCliffMaskAt(const Vec3d& unitDir, double mountainHint) const {
-    return coastalCliffMask(Params, unitDir, mountainHint, 0.0);
+    Vec3d then;
+    const double share = chartAt(unitDir, then);
+    const double here = share < 1.0 ? coastalCliffMask(Params, unitDir, mountainHint, 0.0) : 0.0;
+    return share > 0.0 ? lerpd(here, coastalCliffMask(Built->land->params(), then, mountainHint, 0.0), share) : here;
 }
 
 double TerrainModel::duneProvinceAt(const Vec3d& unitDir) const {
-    return desertDuneProvinceAt(Params, unitDir, 0.0);
+    const double wild = wildAt(unitDir);
+    const double sand = wild > 0.0 ? smoothstep(1.5, 16.0, natureAt(unitDir).sandM) : 0.0;
+    if (wild >= 1.0) { return sand; }
+    Vec3d then;
+    const double share = chartAt(unitDir, then);
+    double older = share < 1.0 ? desertDuneProvinceAt(Params, unitDir, 0.0) : 0.0;
+    if (share > 0.0) { older = lerpd(older, desertDuneProvinceAt(Built->land->params(), then, 0.0), share); }
+    return lerpd(older, sand, wild);
 }
 
 BiomeSample TerrainModel::biomeAt(const Vec3d& unitDir, double heightM, double slopeDeg, double mountainHint) const {
@@ -2780,7 +2871,7 @@ BiomeSample TerrainModel::biomeAt(const Vec3d& unitDir, double heightM, double s
     }
 
     if (p.terrainKind == EPlanetTerrainKind::Desert) {
-        const double duneProv = desertDuneProvinceAt(p, unitDir, 0.0);
+        const double duneProv = duneProvinceAt(unitDir);
         const double mtn = mountainHint > 0.0 ? mountainHint : 0.0;
         const double ergSand = duneProv * (1.0 - smoothstep(0.14, 0.36, mtn));
         const double ergMask = smoothstep(0.35, 0.55, ergSand);
@@ -2807,9 +2898,11 @@ BiomeSample TerrainModel::biomeAt(const Vec3d& unitDir, double heightM, double s
     const double elevScale = clampd(r / 300000.0, 0.42, 1.0);
     const double macroWl = r * 0.24 < 34000.0 ? r * 0.24 : 34000.0;
     const double mesoWl = r * 0.075 < 6800.0 ? r * 0.075 : 6800.0;
-    const double macroProvince = gradientNoise3(unitDir * (r / macroWl), p.seed + 8100u);
-    const double mesoPatch = gradientNoise3(unitDir * (r / mesoWl), p.seed + 8110u);
-    const double edgePatch = gradientNoise3(unitDir * (r / 820.0), p.seed + 8120u);
+    Vec3d then;
+    const double older = chartAt(unitDir, then);
+    const double macroProvince = chartNoise(unitDir, then, older, macroWl, p.seed + 8100u);
+    const double mesoPatch = chartNoise(unitDir, then, older, mesoWl, p.seed + 8110u);
+    const double edgePatch = chartNoise(unitDir, then, older, 820.0, p.seed + 8120u);
 
     // Mountain / rocky massif prominence works even when callers (like chunk vertex shading)
     // do not pass sample.mountain, by combining the hint with elevation & slope signals.
@@ -2818,7 +2911,7 @@ BiomeSample TerrainModel::biomeAt(const Vec3d& unitDir, double heightM, double s
     const double massif = massifHint > elevMassif ? massifHint : lerpd(elevMassif, massifHint, 0.25);
     const double steepRock = smoothstep(18.0 - 4.0 * massif, 32.0 - 4.0 * massif, slopeDeg);
     b.highlandRock = saturate(massif * 0.65 + steepRock * 0.85);
-    b.coastalCliff = coastalCliffMask(p, unitDir, massif, 0.0);
+    b.coastalCliff = coastalCliffMaskAt(unitDir, massif);
 
     // Open valley floors favor sweeping meadows; moist foothills & valley flanks favor cohesive woods.
     const double valleyFloor = (1.0 - smoothstep(5.5, 14.5, slopeDeg)) *
@@ -2827,9 +2920,15 @@ BiomeSample TerrainModel::biomeAt(const Vec3d& unitDir, double heightM, double s
                                 smoothstep(70.0 * elevScale, 240.0 * elevScale, heightM) *
                                 (1.0 - smoothstep(650.0 * elevScale, 1150.0 * elevScale, heightM));
     const double alpineBoost = p.terrainKind == EPlanetTerrainKind::Alpine ? 0.14 : 0.0;
-    const double forestAxis = 0.56 * macroProvince + 0.34 * mesoPatch + 0.14 * edgePatch +
-                              0.22 * foothillBelt - 0.08 * valleyFloor +
-                              0.48 * (climate.moisture - 0.50) + alpineBoost;
+    double forestAxis = 0.56 * macroProvince + 0.34 * mesoPatch + 0.14 * edgePatch +
+                        0.22 * foothillBelt - 0.08 * valleyFloor +
+                        0.48 * (climate.moisture - 0.50) + alpineBoost;
+    if (const double wild = wildAt(unitDir); wild > 0.0) {
+        // In the baked country rain decides where woods stand, and chance only how they are frayed.
+        const double byRain = 0.16 * macroProvince + 0.24 * mesoPatch + 0.20 * edgePatch + 0.16 * foothillBelt - 0.05 * valleyFloor +
+                              2.1 * (climate.moisture - 0.47) + alpineBoost;
+        forestAxis = lerpd(forestAxis, byRain, wild);
+    }
     b.woodland = smoothstep(-0.14, 0.24, forestAxis);
     b.meadow = 1.0 - b.woodland;
 

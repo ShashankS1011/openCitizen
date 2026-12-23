@@ -25,6 +25,7 @@
 #include "SpaceHarbourSurvey.h"
 #include "SpaceGallerySurvey.h"
 #include "SpaceWindwardSurvey.h"
+#include "SpaceMeridianQuarters.h"
 #include "SpaceQuarterSurvey.h"
 #include "SpaceDockSurvey.h"
 #include "SpaceConcourseSurvey.h"
@@ -36,6 +37,7 @@
 #include "SpaceFringeSurvey.h"
 #include "SpaceFacadeSurvey.h"
 #include "SpaceTypeSurvey.h"
+#include "SpaceKharisSigns.h"
 #include "SpaceTextureReview.h"
 #include "SpaceCoverReview.h"
 
@@ -49,6 +51,7 @@
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Dom/JsonObject.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -86,6 +89,24 @@
 #include "SpaceCityInteriors.h"
 #include "SpaceMetaHuman.h"
 #include "SpaceMotionTake.h"
+#include "SpaceStopTake.h"
+#include "SpaceFightTake.h"
+#include "SpaceActTake.h"
+#include "SpaceHoldTake.h"
+#include "SpaceHudTake.h"
+#include "SpaceLog.h"
+#include "SpaceCrewTake.h"
+#include "SpaceWardrobeTake.h"
+#include "SpaceLookTake.h"
+#include "SpaceWyvernTake.h"
+#include "SpacePatronTake.h"
+#include "SpaceDailyTake.h"
+#include "SpaceBodyTake.h"
+#include "SpaceCarryTake.h"
+#include "SpaceBodyTape.h"
+#include "SpaceBodyThings.h"
+#include "SpaceDogfightTake.h"
+#include "SpacePlanetTake.h"
 #include "SpaceReviewCamera.h"
 #include "SpaceBenchTake.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -540,6 +561,8 @@ namespace SpaceAutoQADetail
 		{65, TEXT("wyvern"), TEXT("65_wyvern_landing_1p"), TEXT("65_wyvern_landing_1p.png"), 8.0, 2.4, false, EMotionKind::None },
 		{66, TEXT("wyvern"), TEXT("66_wyvern_open_service"), TEXT("66_wyvern_open_service.png"), 4.0, 2.4, false, EMotionKind::None },
 		{67, TEXT("wyvern"), TEXT("67_wyvern_seated_pilot"), TEXT("67_wyvern_seated_pilot.png"), 4.0, 2.4, false, EMotionKind::None },
+		{912, TEXT("wyvern"), TEXT("912_wyvern_walk_aboard"), TEXT("912_wyvern_walk_aboard.png"), 6.0, 32.0, false, EMotionKind::None },
+		{913, TEXT("wyvern"), TEXT("913_wyvern_under_way"), TEXT("913_wyvern_under_way.png"), 5.0, 30.0, false, EMotionKind::None },
 		{68, TEXT("movement"), TEXT("68_walk"), TEXT("68_walk.png"), 2.6, 3.2, false, EMotionKind::None },
 		{69, TEXT("movement"), TEXT("69_sprint_brake"), TEXT("69_sprint_brake.png"), 2.6, 3.2, false, EMotionKind::None },
 		{70, TEXT("movement"), TEXT("70_sidestep_turn"), TEXT("70_sidestep_turn.png"), 2.6, 3.2, false, EMotionKind::None },
@@ -571,6 +594,145 @@ namespace SpaceAutoQADetail
 		{239, TEXT("pilot_stairs"), TEXT("239_jog_down_1p"), TEXT("239_jog_down_1p.png"), 2.4, 6.6, false, EMotionKind::None },
 		{250, TEXT("pilot_bench"), TEXT("250_bench_turn"), TEXT("250_bench_turn.png"), 3.2, 7.4, false, EMotionKind::None },
 		{251, TEXT("pilot_bench"), TEXT("251_bench_1p"), TEXT("251_bench_1p.png"), 2.4, 7.4, false, EMotionKind::None },
+		{700, TEXT("weapon_hold"), TEXT("700_rifle_ready"), TEXT("700_rifle_ready.png"), 2.6, 4.2, false, EMotionKind::None },
+		{701, TEXT("weapon_hold"), TEXT("701_rifle_aim"), TEXT("701_rifle_aim.png"), 2.6, 4.8, false, EMotionKind::None },
+		{702, TEXT("weapon_hold"), TEXT("702_rifle_walk"), TEXT("702_rifle_walk.png"), 2.6, 4.8, false, EMotionKind::None },
+		{703, TEXT("weapon_hold"), TEXT("703_rifle_run"), TEXT("703_rifle_run.png"), 2.6, 3.0, false, EMotionKind::None },
+		{704, TEXT("weapon_hold"), TEXT("704_rifle_crouch_aim"), TEXT("704_rifle_crouch_aim.png"), 2.6, 4.2, false, EMotionKind::None },
+		{705, TEXT("weapon_hold"), TEXT("705_rifle_reload"), TEXT("705_rifle_reload.png"), 2.6, 4.8, false, EMotionKind::None },
+		{706, TEXT("weapon_hold"), TEXT("706_pistol_aim"), TEXT("706_pistol_aim.png"), 2.6, 4.8, false, EMotionKind::None },
+		{707, TEXT("weapon_hold"), TEXT("707_rifle_aim_1p"), TEXT("707_rifle_aim_1p.png"), 2.6, 4.8, false, EMotionKind::None },
+		{708, TEXT("weapon_hold"), TEXT("708_pistol_reload"), TEXT("708_pistol_reload.png"), 2.6, 4.8, false, EMotionKind::None },
+		{709, TEXT("weapon_hold"), TEXT("709_pistol_reload_1p"), TEXT("709_pistol_reload_1p.png"), 2.6, 4.8, false, EMotionKind::None },
+		{710, TEXT("weapon_hold"), TEXT("710_guard_watch"), TEXT("710_guard_watch.png"), 3.0, 4.8, false, EMotionKind::None },
+		{711, TEXT("weapon_hold"), TEXT("711_guard_fight"), TEXT("711_guard_fight.png"), 3.0, 6.0, false, EMotionKind::None },
+		{785, TEXT("foot_hud"), TEXT("785_hud_street"), TEXT("785_hud_street.png"), 3.0, 16.0, false, EMotionKind::None },
+		{786, TEXT("foot_hud"), TEXT("786_hud_cabin"), TEXT("786_hud_cabin.png"), 3.0, 16.0, false, EMotionKind::None },
+		{787, TEXT("foot_hud"), TEXT("787_hud_hold"), TEXT("787_hud_hold.png"), 3.0, 16.0, false, EMotionKind::None },
+		{788, TEXT("foot_hud"), TEXT("788_hud_field"), TEXT("788_hud_field.png"), 4.0, 16.0, false, EMotionKind::None },
+		{797, TEXT("foot_hud"), TEXT("797_hud_log"), TEXT("797_hud_log.png"), 3.0, 2.0, false, EMotionKind::None },
+		{789, TEXT("cover_fight"), TEXT("789_cover_tall"), TEXT("789_cover_tall.png"), 5.0, 22.0, false, EMotionKind::None },
+		{790, TEXT("cover_fight"), TEXT("790_cover_low"), TEXT("790_cover_low.png"), 5.0, 22.0, false, EMotionKind::None },
+		{791, TEXT("cover_fight"), TEXT("791_cover_corner"), TEXT("791_cover_corner.png"), 5.0, 20.0, false, EMotionKind::None },
+		{792, TEXT("cover_fight"), TEXT("792_cover_moving"), TEXT("792_cover_moving.png"), 5.0, 26.0, false, EMotionKind::None },
+		{793, TEXT("cover_fight"), TEXT("793_cover_many"), TEXT("793_cover_many.png"), 5.0, 34.0, false, EMotionKind::None },
+		{794, TEXT("cover_fight"), TEXT("794_cover_pressed"), TEXT("794_cover_pressed.png"), 5.0, 18.0, false, EMotionKind::None },
+		{795, TEXT("cover_fight"), TEXT("795_cover_hurt"), TEXT("795_cover_hurt.png"), 5.0, 18.0, false, EMotionKind::None },
+		{796, TEXT("cover_fight"), TEXT("796_cover_town"), TEXT("796_cover_town.png"), 5.0, 30.0, false, EMotionKind::None },
+		{840, TEXT("fight_acts"), TEXT("840_struck"), TEXT("840_struck.png"), 5.0, 20.0, false, EMotionKind::None },
+		{841, TEXT("fight_acts"), TEXT("841_blown_down"), TEXT("841_blown_down.png"), 5.0, 20.0, false, EMotionKind::None },
+		{842, TEXT("fight_acts"), TEXT("842_lamed"), TEXT("842_lamed.png"), 5.0, 24.0, false, EMotionKind::None },
+		{843, TEXT("fight_acts"), TEXT("843_charge"), TEXT("843_charge.png"), 5.0, 26.0, false, EMotionKind::None },
+		{844, TEXT("fight_acts"), TEXT("844_man_down"), TEXT("844_man_down.png"), 5.0, 30.0, false, EMotionKind::None },
+		{845, TEXT("fight_acts"), TEXT("845_gives_up"), TEXT("845_gives_up.png"), 5.0, 18.0, false, EMotionKind::None },
+		{846, TEXT("fight_acts"), TEXT("846_afterwards"), TEXT("846_afterwards.png"), 5.0, 26.0, false, EMotionKind::None },
+		{847, TEXT("fight_acts"), TEXT("847_over_ground"), TEXT("847_over_ground.png"), 5.0, 26.0, false, EMotionKind::None },
+		{848, TEXT("fight_more"), TEXT("848_whole_fight"), TEXT("848_whole_fight.png"), 5.0, 44.0, false, EMotionKind::None },
+		{849, TEXT("fight_more"), TEXT("849_bystanders"), TEXT("849_bystanders.png"), 5.0, 22.0, false, EMotionKind::None },
+		{850, TEXT("fight_more"), TEXT("850_run_dry"), TEXT("850_run_dry.png"), 5.0, 24.0, false, EMotionKind::None },
+		{851, TEXT("fight_more"), TEXT("851_flat"), TEXT("851_flat.png"), 5.0, 22.0, false, EMotionKind::None },
+		{852, TEXT("fight_free"), TEXT("852_free"), TEXT("852_free.png"), 5.0, 300.0, false, EMotionKind::None },
+		{853, TEXT("fight_cost"), TEXT("853_cost"), TEXT("853_cost.png"), 5.0, 45.0, false, EMotionKind::None },
+		{854, TEXT("fight_shots"), TEXT("854_shots"), TEXT("854_shots.png"), 5.0, 12.0, false, EMotionKind::None },
+		{855, TEXT("fight_close"), TEXT("855_close"), TEXT("855_close.png"), 5.0, 14.0, false, EMotionKind::None },
+		{720, TEXT("cockpit"), TEXT("720_pilot_view"), TEXT("720_pilot_view.png"), 4.5, 2.0, false, EMotionKind::None },
+		{721, TEXT("cockpit"), TEXT("721_pilot_side"), TEXT("721_pilot_side.png"), 4.5, 2.0, false, EMotionKind::None },
+		{722, TEXT("maps"), TEXT("722_map_system"), TEXT("722_map_system.png"), 3.0, 1.5, false, EMotionKind::None },
+		{723, TEXT("maps"), TEXT("723_map_space"), TEXT("723_map_space.png"), 3.0, 1.5, false, EMotionKind::None },
+		{724, TEXT("maps"), TEXT("724_map_surface"), TEXT("724_map_surface.png"), 3.0, 1.5, false, EMotionKind::None },
+		{725, TEXT("maps"), TEXT("725_map_galaxy"), TEXT("725_map_galaxy.png"), 3.0, 1.5, false, EMotionKind::None },
+		{738, TEXT("clips"), TEXT("738_at_the_bench"), TEXT("738_at_the_bench.png"), 3.0, 24.0, false, EMotionKind::None },
+		{739, TEXT("clips"), TEXT("739_at_the_counter"), TEXT("739_at_the_counter.png"), 3.0, 24.0, false, EMotionKind::None },
+		{736, TEXT("clips"), TEXT("736_bent_to_work"), TEXT("736_bent_to_work.png"), 3.0, 8.0, false, EMotionKind::None },
+		{737, TEXT("clips"), TEXT("737_ducking"), TEXT("737_ducking.png"), 3.0, 6.0, false, EMotionKind::None },
+		{740, TEXT("aboard"), TEXT("740_living_deck"), TEXT("740_living_deck.png"), 9.0, 40.0, false, EMotionKind::None },
+		{741, TEXT("aboard"), TEXT("741_navigator"), TEXT("741_navigator.png"), 3.0, 12.0, false, EMotionKind::None },
+		{742, TEXT("aboard"), TEXT("742_bench"), TEXT("742_bench.png"), 3.0, 24.0, false, EMotionKind::None },
+		{743, TEXT("aboard"), TEXT("743_berth"), TEXT("743_berth.png"), 3.0, 24.0, false, EMotionKind::None },
+		{744, TEXT("aboard"), TEXT("744_hold"), TEXT("744_hold.png"), 3.0, 24.0, false, EMotionKind::None },
+		{745, TEXT("aboard"), TEXT("745_flight_deck"), TEXT("745_flight_deck.png"), 3.0, 24.0, false, EMotionKind::None },
+		{746, TEXT("aboard"), TEXT("746_a_word"), TEXT("746_a_word.png"), 12.0, 20.0, false, EMotionKind::None },
+		{760, TEXT("falls"), TEXT("760_shot_in_front"), TEXT("760_shot_in_front.png"), 3.0, 7.0, false, EMotionKind::None },
+		{761, TEXT("falls"), TEXT("761_shot_behind"), TEXT("761_shot_behind.png"), 3.0, 7.0, false, EMotionKind::None },
+		{762, TEXT("falls"), TEXT("762_shot_at_counter"), TEXT("762_shot_at_counter.png"), 3.0, 7.0, false, EMotionKind::None },
+		{763, TEXT("falls"), TEXT("763_given_up"), TEXT("763_given_up.png"), 3.0, 8.0, false, EMotionKind::None },
+		{764, TEXT("patrons"), TEXT("764_tables"), TEXT("764_tables.png"), 6.0, 24.0, false, EMotionKind::None },
+		{765, TEXT("patrons"), TEXT("765_counters"), TEXT("765_counters.png"), 6.0, 24.0, false, EMotionKind::None },
+		{766, TEXT("patrons"), TEXT("766_served"), TEXT("766_served.png"), 6.0, 24.0, false, EMotionKind::None },
+		{767, TEXT("patrons"), TEXT("767_coming_and_going"), TEXT("767_coming_and_going.png"), 6.0, 75.0, false, EMotionKind::None },
+		{770, TEXT("patrons"), TEXT("770_stool"), TEXT("770_stool.png"), 6.0, 30.0, false, EMotionKind::None },
+		{771, TEXT("patrons"), TEXT("771_bistro_chair"), TEXT("771_bistro_chair.png"), 6.0, 30.0, false, EMotionKind::None },
+		{755, TEXT("wardrobe"), TEXT("755_port_people"), TEXT("755_port_people.png"), 8.0, 22.0, false, EMotionKind::None },
+		{756, TEXT("wardrobe"), TEXT("756_working_hands"), TEXT("756_working_hands.png"), 8.0, 22.0, false, EMotionKind::None },
+		{900, TEXT("look"), TEXT("900_ship_skins"), TEXT("900_ship_skins.png"), 8.0, 24.0, false, EMotionKind::None },
+		{901, TEXT("look"), TEXT("901_wyvern_rooms"), TEXT("901_wyvern_rooms.png"), 6.0, 24.0, false, EMotionKind::None },
+		{902, TEXT("look"), TEXT("902_pad_paint"), TEXT("902_pad_paint.png"), 4.0, 12.0, false, EMotionKind::None },
+		{905, TEXT("look"), TEXT("905_big_ships"), TEXT("905_big_ships.png"), 8.0, 24.0, false, EMotionKind::None },
+		{907, TEXT("yard"), TEXT("907_shrike"), TEXT("907_shrike.png"), 8.0, 28.0, false, EMotionKind::None },
+		{908, TEXT("yard"), TEXT("908_every_make"), TEXT("908_every_make.png"), 6.0, 72.0, false, EMotionKind::None },
+		{910, TEXT("yard"), TEXT("910_kestrel"), TEXT("910_kestrel.png"), 8.0, 32.0, false, EMotionKind::None },
+		{916, TEXT("yard"), TEXT("916_kestrel_parked"), TEXT("916_kestrel_parked.png"), 8.0, 36.0, false, EMotionKind::None },
+		{911, TEXT("yard_rest"), TEXT("911_nightjar"), TEXT("911_nightjar.png"), 8.0, 36.0, false, EMotionKind::None },
+		{914, TEXT("yard_rest"), TEXT("914_halcyon"), TEXT("914_halcyon.png"), 8.0, 40.0, false, EMotionKind::None },
+		{903, TEXT("wardrobe"), TEXT("903_near_and_far"), TEXT("903_near_and_far.png"), 9.0, 36.0, false, EMotionKind::None },
+		{904, TEXT("wardrobe"), TEXT("904_faces_and_cloth"), TEXT("904_faces_and_cloth.png"), 9.0, 32.0, false, EMotionKind::None },
+		{915, TEXT("faces_in_use"), TEXT("915_faces_in_use"), TEXT("915_faces_in_use.png"), 9.0, 72.0, false, EMotionKind::None },
+		{909, TEXT("hair_cut"), TEXT("909_first_frames"), TEXT("909_first_frames.png"), 9.0, 24.0, false, EMotionKind::None },
+		{906, TEXT("wardrobe"), TEXT("906_skin_in_every_light"), TEXT("906_skin_in_every_light.png"), 9.0, 39.0, false, EMotionKind::None },
+		{772, TEXT("daily"), TEXT("772_rifles_at_ease"), TEXT("772_rifles_at_ease.png"), 4.0, 22.0, false, EMotionKind::None },
+		{773, TEXT("daily"), TEXT("773_rifles_strolling"), TEXT("773_rifles_strolling.png"), 4.0, 20.0, false, EMotionKind::None },
+		{774, TEXT("daily"), TEXT("774_called_to_arms"), TEXT("774_called_to_arms.png"), 4.0, 28.0, false, EMotionKind::None },
+		{775, TEXT("daily"), TEXT("775_strolls"), TEXT("775_strolls.png"), 4.0, 20.0, false, EMotionKind::None },
+		{776, TEXT("daily"), TEXT("776_standing_about"), TEXT("776_standing_about.png"), 4.0, 30.0, false, EMotionKind::None },
+		{777, TEXT("daily"), TEXT("777_at_table"), TEXT("777_at_table.png"), 4.0, 32.0, false, EMotionKind::None },
+		{778, TEXT("daily"), TEXT("778_behind_the_bar"), TEXT("778_behind_the_bar.png"), 4.0, 32.0, false, EMotionKind::None },
+		{779, TEXT("daily"), TEXT("779_at_the_bar"), TEXT("779_at_the_bar.png"), 4.0, 30.0, false, EMotionKind::None },
+		{780, TEXT("daily"), TEXT("780_at_work"), TEXT("780_at_work.png"), 4.0, 32.0, false, EMotionKind::None },
+		{781, TEXT("daily"), TEXT("781_on_one_knee"), TEXT("781_on_one_knee.png"), 4.0, 24.0, false, EMotionKind::None },
+		{782, TEXT("daily"), TEXT("782_in_company"), TEXT("782_in_company.png"), 4.0, 30.0, false, EMotionKind::None },
+		{831, TEXT("acts"), TEXT("831_trades"), TEXT("831_trades.png"), 4.0, 32.0, false, EMotionKind::None },
+		{832, TEXT("acts"), TEXT("832_washing_down"), TEXT("832_washing_down.png"), 4.0, 32.0, false, EMotionKind::None },
+		{833, TEXT("acts"), TEXT("833_kitchen"), TEXT("833_kitchen.png"), 4.0, 36.0, false, EMotionKind::None },
+		{834, TEXT("acts"), TEXT("834_resting_places"), TEXT("834_resting_places.png"), 4.0, 46.0, false, EMotionKind::None },
+		{835, TEXT("acts"), TEXT("835_two_together"), TEXT("835_two_together.png"), 4.0, 44.0, false, EMotionKind::None },
+		{836, TEXT("acts"), TEXT("836_what_they_make_of_you"), TEXT("836_what_they_make_of_you.png"), 4.0, 22.0, false, EMotionKind::None },
+		{837, TEXT("acts"), TEXT("837_friend_and_quarrel"), TEXT("837_friend_and_quarrel.png"), 4.0, 30.0, false, EMotionKind::None },
+		{838, TEXT("acts"), TEXT("838_strolls_more"), TEXT("838_strolls_more.png"), 4.0, 34.0, false, EMotionKind::None },
+		{839, TEXT("acts"), TEXT("839_a_weapon_about"), TEXT("839_a_weapon_about.png"), 4.0, 28.0, false, EMotionKind::None },
+		{800, TEXT("body"), TEXT("800_walk_and_stop"), TEXT("800_walk_and_stop.png"), 4.0, 24.0, false, EMotionKind::None },
+		{801, TEXT("body"), TEXT("801_run_and_breathe"), TEXT("801_run_and_breathe.png"), 4.0, 22.0, false, EMotionKind::None },
+		{802, TEXT("body"), TEXT("802_making_room"), TEXT("802_making_room.png"), 4.0, 16.0, false, EMotionKind::None },
+		{803, TEXT("body"), TEXT("803_nothing_to_do"), TEXT("803_nothing_to_do.png"), 4.0, 24.0, false, EMotionKind::None },
+		{805, TEXT("body"), TEXT("805_by_a_route"), TEXT("805_by_a_route.png"), 4.0, 26.0, false, EMotionKind::None },
+		{806, TEXT("walks"), TEXT("806_six_who_walk"), TEXT("806_six_who_walk.png"), 4.0, 26.0, false, EMotionKind::None },
+		{807, TEXT("walks"), TEXT("807_six_more"), TEXT("807_six_more.png"), 4.0, 26.0, false, EMotionKind::None },
+		{808, TEXT("walks"), TEXT("808_in_the_street"), TEXT("808_in_the_street.png"), 4.0, 26.0, false, EMotionKind::None },
+		{809, TEXT("walks"), TEXT("809_coming_near"), TEXT("809_coming_near.png"), 4.0, 11.0, false, EMotionKind::None },
+		{810, TEXT("stops"), TEXT("810_letting_go"), TEXT("810_letting_go.png"), 3.0, 19.0, false, EMotionKind::None },
+		{811, TEXT("stops"), TEXT("811_then_something_else"), TEXT("811_then_something_else.png"), 3.0, 36.0, false, EMotionKind::None },
+		{812, TEXT("stops"), TEXT("812_edge_and_wall"), TEXT("812_edge_and_wall.png"), 3.0, 11.0, false, EMotionKind::None },
+		{813, TEXT("stops"), TEXT("813_letting_go_1p"), TEXT("813_letting_go_1p.png"), 3.0, 10.5, false, EMotionKind::None },
+		{804, TEXT("body"), TEXT("804_steps_and_ramp"), TEXT("804_steps_and_ramp.png"), 4.0, 26.0, false, EMotionKind::None },
+		{820, TEXT("carry"), TEXT("820_box_in_both_arms"), TEXT("820_box_in_both_arms.png"), 4.0, 40.0, false, EMotionKind::None },
+		{821, TEXT("carry"), TEXT("821_heavy_and_high"), TEXT("821_heavy_and_high.png"), 4.0, 44.0, false, EMotionKind::None },
+		{822, TEXT("carry"), TEXT("822_sack_and_parcel"), TEXT("822_sack_and_parcel.png"), 4.0, 42.0, false, EMotionKind::None },
+		{823, TEXT("carry"), TEXT("823_the_yard"), TEXT("823_the_yard.png"), 4.0, 40.0, false, EMotionKind::None },
+		{824, TEXT("carry"), TEXT("824_beside_the_pad"), TEXT("824_beside_the_pad.png"), 8.0, 45.0, false, EMotionKind::None },
+		{825, TEXT("carry"), TEXT("825_floating_pallet"), TEXT("825_floating_pallet.png"), 4.0, 38.0, false, EMotionKind::None },
+		{826, TEXT("carry"), TEXT("826_trunk_between_two"), TEXT("826_trunk_between_two.png"), 4.0, 26.0, false, EMotionKind::None },
+		{829, TEXT("carry"), TEXT("829_toolbox_and_shelf"), TEXT("829_toolbox_and_shelf.png"), 4.0, 44.0, false, EMotionKind::None },
+		{830, TEXT("carry"), TEXT("830_drawn_along"), TEXT("830_drawn_along.png"), 4.0, 22.0, false, EMotionKind::None },
+		{828, TEXT("carry"), TEXT("828_her_hold"), TEXT("828_her_hold.png"), 8.0, 95.0, false, EMotionKind::None },
+		{783, TEXT("patrons"), TEXT("783_waiter"), TEXT("783_waiter.png"), 6.0, 62.0, false, EMotionKind::None },
+		{784, TEXT("patrons"), TEXT("784_out_walking"), TEXT("784_out_walking.png"), 6.0, 36.0, false, EMotionKind::None },
+		{827, TEXT("patrons"), TEXT("827_dock_cart"), TEXT("827_dock_cart.png"), 6.0, 44.0, false, EMotionKind::None },
+		{768, TEXT("faces"), TEXT("768_lamp_in_front"), TEXT("768_lamp_in_front.png"), 5.0, 16.0, false, EMotionKind::None },
+		{769, TEXT("faces"), TEXT("769_lamp_beside"), TEXT("769_lamp_beside.png"), 5.0, 16.0, false, EMotionKind::None },
+		{750, TEXT("dogfight"), TEXT("750_tail_chase_air"), TEXT("750_tail_chase_air.png"), 2.0, 40.0, false, EMotionKind::None },
+		{751, TEXT("dogfight"), TEXT("751_tail_chase_vacuum"), TEXT("751_tail_chase_vacuum.png"), 2.0, 40.0, false, EMotionKind::None },
+		{752, TEXT("dogfight"), TEXT("752_wing_of_four"), TEXT("752_wing_of_four.png"), 2.0, 40.0, false, EMotionKind::None },
+		{748, TEXT("aboard"), TEXT("748_struck"), TEXT("748_struck.png"), 3.0, 18.0, false, EMotionKind::None },
+		{747, TEXT("aboard"), TEXT("747_down_and_up"), TEXT("747_down_and_up.png"), 3.0, 16.0, false, EMotionKind::None },
 		{89, TEXT("harbour"), TEXT("89_pier"), TEXT("89_pier.png"), 5.5, 2.4, true, EMotionKind::None },
 		{90, TEXT("harbour"), TEXT("90_launch"), TEXT("90_launch.png"), 5.5, 2.4, true, EMotionKind::None },
 		{91, TEXT("harbour"), TEXT("91_salon"), TEXT("91_salon.png"), 5.5, 2.4, true, EMotionKind::None },
@@ -871,6 +1033,24 @@ namespace SpaceAutoQADetail
 		{561, TEXT("calyx"), TEXT("561_stage_door"), TEXT("561_stage_door.png"), 7.8, 20.5, false, EMotionKind::None },
 		{562, TEXT("calyx"), TEXT("562_balcony_walk"), TEXT("562_balcony_walk.png"), 7.8, 20.5, false, EMotionKind::None },
 		{563, TEXT("calyx"), TEXT("563_double_ascent"), TEXT("563_double_ascent.png"), 7.8, 20.5, false, EMotionKind::None },
+		// Each city bake chooses its own blocks, viewpoints and three 8 s
+		// routes. The suite stays opt-in on cooks without these survey rows.
+		{564, TEXT("district_blocks"), TEXT("564_district_view"), TEXT("564_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{565, TEXT("district_blocks"), TEXT("565_district_view"), TEXT("565_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{566, TEXT("district_blocks"), TEXT("566_district_view"), TEXT("566_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{567, TEXT("district_blocks"), TEXT("567_district_view"), TEXT("567_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{568, TEXT("district_blocks"), TEXT("568_district_view"), TEXT("568_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{569, TEXT("district_blocks"), TEXT("569_district_view"), TEXT("569_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{570, TEXT("district_blocks"), TEXT("570_district_view"), TEXT("570_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{571, TEXT("district_blocks"), TEXT("571_district_view"), TEXT("571_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{572, TEXT("district_blocks"), TEXT("572_district_view"), TEXT("572_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{573, TEXT("district_blocks"), TEXT("573_district_view"), TEXT("573_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{574, TEXT("district_blocks"), TEXT("574_district_view"), TEXT("574_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{575, TEXT("district_blocks"), TEXT("575_district_view"), TEXT("575_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{576, TEXT("district_blocks"), TEXT("576_district_view"), TEXT("576_district_view.png"), 7.8, 4.5, false, EMotionKind::None },
+		{577, TEXT("district_blocks"), TEXT("577_district_walk"), TEXT("577_district_walk.png"), 7.8, 8.5, false, EMotionKind::None },
+		{578, TEXT("district_blocks"), TEXT("578_district_walk"), TEXT("578_district_walk.png"), 7.8, 8.5, false, EMotionKind::None },
+		{579, TEXT("district_blocks"), TEXT("579_district_walk"), TEXT("579_district_walk.png"), 7.8, 8.5, false, EMotionKind::None },
 		{492, TEXT("windward_survey"), TEXT("492_port_loggia"), TEXT("492_port_loggia.png"), 7.6, 4.5, false, EMotionKind::None },
 		{493, TEXT("windward_survey"), TEXT("493_sunburst_rail"), TEXT("493_sunburst_rail.png"), 7.6, 4.5, false, EMotionKind::None },
 		{494, TEXT("windward_survey"), TEXT("494_avenue_turn"), TEXT("494_avenue_turn.png"), 7.6, 4.5, false, EMotionKind::None },
@@ -934,6 +1114,46 @@ namespace SpaceAutoQADetail
 		{152, TEXT("fieldwork"), TEXT("152_survey"), TEXT("152_survey.png"), 3.0, 14., false, EMotionKind::None },
 		{153, TEXT("fieldwork"), TEXT("153_notes"), TEXT("153_notes.png"), 2.8, 14., false, EMotionKind::None },
 		{154, TEXT("fieldwork"), TEXT("154_receiver"), TEXT("154_receiver.png"), 2.1, 11., false, EMotionKind::None },
+		{860, TEXT("planet_sky"), TEXT("860_arden_skies"), TEXT("860_arden_skies.jpg"), 4., 158., false, EMotionKind::None },
+		{861, TEXT("planet_sky"), TEXT("861_arden_day"), TEXT("861_arden_day.jpg"), 4., 85., false, EMotionKind::None },
+		{862, TEXT("planet_sky"), TEXT("862_arden_from_space"), TEXT("862_arden_from_space.jpg"), 4., 45., false, EMotionKind::None },
+		{863, TEXT("planet_sky"), TEXT("863_kharis_skies"), TEXT("863_kharis_skies.jpg"), 4., 132., false, EMotionKind::None },
+		{865, TEXT("planet_storm"), TEXT("865_arden_storm"), TEXT("865_arden_storm.jpg"), 4., 95., false, EMotionKind::None },
+		{866, TEXT("planet_storm"), TEXT("866_arden_storm_night"), TEXT("866_arden_storm_night.jpg"), 4., 34., false, EMotionKind::None },
+		{867, TEXT("planet_storm"), TEXT("867_arden_hurricane"), TEXT("867_arden_hurricane.jpg"), 4., 60., false, EMotionKind::None },
+		{868, TEXT("planet_storm"), TEXT("868_kharis_dust"), TEXT("868_kharis_dust.jpg"), 4., 75., false, EMotionKind::None },
+		{864, TEXT("planet_worlds"), TEXT("864_other_worlds"), TEXT("864_other_worlds.jpg"), 4., 75., false, EMotionKind::None },
+		{879, TEXT("planet_night"), TEXT("879_arden_night_side"), TEXT("879_arden_night_side.jpg"), 4., 70., false, EMotionKind::None },
+		{869, TEXT("planet_night_film"), TEXT("869_arden_night_flight"), TEXT("869_arden_night_flight.jpg"), 8., 30., false, EMotionKind::None },
+		{870, TEXT("planet_sky"), TEXT("870_arden_climb"), TEXT("870_arden_climb.jpg"), 4., 38., false, EMotionKind::None },
+		{871, TEXT("planet_sky"), TEXT("871_kharis_climb"), TEXT("871_kharis_climb.jpg"), 4., 38., false, EMotionKind::None },
+		{872, TEXT("planet_sky"), TEXT("872_arden_among"), TEXT("872_arden_among.jpg"), 4., 12., false, EMotionKind::None },
+		{873, TEXT("planet_weather"), TEXT("873_arden_storm_comes"), TEXT("873_arden_storm_comes.jpg"), 8., 42., false, EMotionKind::None },
+		{874, TEXT("planet_weather"), TEXT("874_arden_storm_flight"), TEXT("874_arden_storm_flight.jpg"), 8., 42., false, EMotionKind::None },
+		{875, TEXT("planet_weather"), TEXT("875_arden_hurricane"), TEXT("875_arden_hurricane.jpg"), 8., 30., false, EMotionKind::None },
+		{876, TEXT("planet_weather"), TEXT("876_kharis_dust_comes"), TEXT("876_kharis_dust_comes.jpg"), 26., 42., false, EMotionKind::None },
+		{877, TEXT("planet_weather"), TEXT("877_arden_rain_arrives"), TEXT("877_arden_rain_arrives.jpg"), 8., 20., false, EMotionKind::None },
+		{878, TEXT("planet_weather"), TEXT("878_arden_night_storm"), TEXT("878_arden_night_storm.jpg"), 8., 20., false, EMotionKind::None },
+		{894, TEXT("planet_ground"), TEXT("894_arden_country"), TEXT("894_arden_country.jpg"), 4., 480., false, EMotionKind::None },
+		{897, TEXT("planet_cards"), TEXT("897_postcards"), TEXT("897_postcards.jpg"), 4., 290., false, EMotionKind::None },
+		{896, TEXT("planet_shores"), TEXT("896_postcards"), TEXT("896_postcards.jpg"), 4., 330., false, EMotionKind::None },
+		{895, TEXT("planet_desert"), TEXT("895_kharis_country"), TEXT("895_kharis_country.jpg"), 4., 420., false, EMotionKind::None },
+		{899, TEXT("planet_rocks"), TEXT("899_arden_rocks"), TEXT("899_arden_rocks.jpg"), 4., 420., false, EMotionKind::None },
+		{898, TEXT("planet_mesas"), TEXT("898_kharis_rocks"), TEXT("898_kharis_rocks.jpg"), 4., 420., false, EMotionKind::None },
+		{882, TEXT("planet_space"), TEXT("882_arden_space"), TEXT("882_arden_space.jpg"), 4., 240., false, EMotionKind::None },
+		{885, TEXT("planet_space"), TEXT("885_kharis_space"), TEXT("885_kharis_space.jpg"), 4., 200., false, EMotionKind::None },
+		{881, TEXT("planet_old"), TEXT("881_arden_air"), TEXT("881_arden_air.jpg"), 4., 140., false, EMotionKind::None },
+		{884, TEXT("planet_sea"), TEXT("884_arden_sea"), TEXT("884_arden_sea.jpg"), 4., 320., false, EMotionKind::None },
+		{880, TEXT("planet_old"), TEXT("880_arden_foot"), TEXT("880_arden_foot.jpg"), 4., 230., false, EMotionKind::None },
+		{883, TEXT("planet_old"), TEXT("883_kharis_foot"), TEXT("883_kharis_foot.jpg"), 4., 270., false, EMotionKind::None },
+		{886, TEXT("planet_fast"), TEXT("886_arden_fast"), TEXT("886_arden_fast.jpg"), 8., 24., false, EMotionKind::None },
+		{887, TEXT("planet_fast"), TEXT("887_kharis_fast"), TEXT("887_kharis_fast.jpg"), 8., 24., false, EMotionKind::None },
+		{888, TEXT("planet_moves"), TEXT("888_arden_walk"), TEXT("888_arden_walk.jpg"), 8., 14., false, EMotionKind::None },
+		{889, TEXT("planet_moves"), TEXT("889_arden_flight"), TEXT("889_arden_flight.jpg"), 8., 24., false, EMotionKind::None },
+		{890, TEXT("planet_moves"), TEXT("890_arden_ascent"), TEXT("890_arden_ascent.jpg"), 8., 38., false, EMotionKind::None },
+		{891, TEXT("planet_moves"), TEXT("891_kharis_walk"), TEXT("891_kharis_walk.jpg"), 8., 14., false, EMotionKind::None },
+		{892, TEXT("planet_moves"), TEXT("892_kharis_flight"), TEXT("892_kharis_flight.jpg"), 8., 24., false, EMotionKind::None },
+		{893, TEXT("planet_moves"), TEXT("893_kharis_ascent"), TEXT("893_kharis_ascent.jpg"), 8., 38., false, EMotionKind::None },
 		{155, TEXT("fieldwork"), TEXT("155_filing"), TEXT("155_filing.png"), 2.8, 16., false, EMotionKind::None },
 		{276, TEXT("pilot_scanner"), TEXT("276_look_up"), TEXT("276_look_up.png"), 2.7, 7., false, EMotionKind::None },
 		{277, TEXT("pilot_scanner"), TEXT("277_read_and_turn"), TEXT("277_read_and_turn.png"), 2.1, 5., false, EMotionKind::None },
@@ -1038,11 +1258,27 @@ namespace SpaceAutoQADetail
 		TMap<TWeakObjectPtr<ASpaceNpc>, FVector> Pedestrians;
 		double ApproachTime = 0.;
 		TWeakObjectPtr<AHUD> HiddenForCanopy;
+		TOptional<planet::Vec3d> BeforeQuarterSun;
 		planet::Vec3d DuneAnchor{}, DuneAxis{};
 		double DuneLevel = 0., LowestPass = 1.e7;
 		double MinStep = 0.0;
 		double MaxStep = 0.0;
 		FSpaceMotionTake MotionTake;
+		FSpaceStopTake StopTake;
+		FSpaceHoldTake HoldTake;
+		FSpaceHudTake HudTake;
+		FSpaceFightTake FightTake;
+		FSpaceActTake ActTake;
+		FSpaceCrewTake CrewTake;
+		FSpaceWardrobeTake WardrobeTake;
+		FSpaceLookTake LookTake;
+		FSpaceWyvernTake WyvernTake;
+		FSpacePatronTake PatronTake;
+		FSpaceDailyTake DailyTake;
+		FSpaceBodyTake BodyTake;
+		FSpaceCarryTake CarryTake;
+		FSpaceDogfightTake DogfightTake;
+		FSpacePlanetTake PlanetTake;
 		FSpaceBenchTake BenchTake;
 		FSpaceMedinaTake Medina;
 		FSpaceOrbitalTake Orbital;
@@ -1108,6 +1344,7 @@ namespace SpaceAutoQADetail
 			SubStage = 0;
 			Clock = 0.0;
 			TotalRunStartSec = 0.0;
+			BeforeQuarterSun.Reset();
 			ActiveBody.Reset();
 			ActiveNote.Reset();
 			bStageSkipped = false;
@@ -1738,6 +1975,11 @@ void ASpaceGameMode::InitAutoQAObserver()
 
 void ASpaceGameMode::ShutdownAutoQAObserver()
 {
+	if (SpaceAutoQADetail::GAutoQA.BeforeQuarterSun.IsSet())
+	{
+		SunPlanetM = SpaceAutoQADetail::GAutoQA.BeforeQuarterSun.GetValue();
+		SpaceAutoQADetail::GAutoQA.BeforeQuarterSun.Reset();
+	}
 	SpaceReview::Finish();
 	if (SpaceAutoQADetail::GAutoQA.bObserverAttached && GLog)
 	{
@@ -1868,7 +2110,8 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 
 	APlayerController* Player = World->GetFirstPlayerController();
 	const int32 CanonicalIdx = GAutoQA.StageIndices[GAutoQA.PlanCursor];
-	const FAutoQAStageSpec& Spec = GStages[CanonicalIdx];
+	// (With -CarryDay the yard is not set up for the lens: three minutes of whatever goes on between dock and shops.)
+	const FAutoQAStageSpec Spec = [&] { FAutoQAStageSpec Each = GStages[CanonicalIdx]; if ((Each.Id == 824 || Each.Id == 784) && FSpaceCarryTake::Day()) { Each.SettleSec = 12.; Each.MeasureSec = 180.; FParse::Value(FCommandLine::Get(), TEXT("DaySeconds="), Each.MeasureSec); } return Each; }();
 	const FTransitTrip* TransitTrip = TripFor(Spec.Id);
 
 	// Helper lambdas for resolving sites, bodies, and clean camera/walker setup.
@@ -1965,6 +2208,40 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			Player->SetViewTarget(Camera);
 		}
 		UpdateSiteVisibility(CamPosCm, true);
+	};
+
+	// The fixed cameras of the natural planets (SpacePlanetViews.h): the take says where, the sun follows it.
+	auto PlanetView = [&](const double Time, const double Dt)
+	{
+		APlanetActor* Land = GAutoQA.ActiveBody.Get();
+		if (!Land) { return; }
+		FSpacePlanetTake::FShot Shot;
+		GAutoQA.PlanetTake.Step(*Land, ShotDir, Time, Dt, Shot);
+		if (!GAutoQA.BeforeQuarterSun.IsSet()) { GAutoQA.BeforeQuarterSun = SunPlanetM; }
+		SunPlanetM = PlanetUnreal::ToPlanetPosition(Shot.Eye) + Shot.ToSun * planet::length(GAutoQA.BeforeQuarterSun.GetValue());
+		SetCameraLook(Shot.Eye, Shot.Look, Shot.Up, Shot.Fov);
+		static const bool bShipInSky = FString(FCommandLine::Get()).Contains(TEXT("-PlanetWorld=ship"));
+		if (bShipInSky && Ship)
+		{
+			// Hung in the air at three lengths, seen a little from below, for judging the light on a hull.
+			FVector Middle, Half;
+			Ship->GetActorBounds(true, Middle, Half);
+			const FVector Aim = (Shot.Look - Shot.Eye).GetSafeNormal(), Level = Land->UpAt(Shot.Eye), Side = FVector::CrossProduct(Level, Aim).GetSafeNormal();
+			const double Away = FMath::Clamp(Half.GetMax() * 3., 3000., 12000.);
+			Ship->SetThirdPersonCamera(true); // (the light of the ground reaches her only while she is seen from outside)
+			Ship->PlaceInFlight(Land, Shot.Eye + Aim * Away + Level * (Away * .16), (Side * -.86 - Aim * .5).GetSafeNormal(), Level);
+			if (Dt > 0. && Time < 1.) { Ship->SnapParts(0., 0.); }
+		}
+		// Under test the grass grows only for a lens that is handed to it; without this every view is bare.
+		if (!Camera) { return; }
+		if (!GAutoQA.PlanetTake.bLens)
+		{
+			FIntPoint Pixels(0, 0);
+			if (Player) { Player->GetViewportSize(Pixels.X, Pixels.Y); }
+			Land->SetGrassSurvey(Camera->GetActorTransform(), Shot.Fov, Pixels, false);
+			GAutoQA.PlanetTake.bLens = true;
+		}
+		Land->MoveGrassSurvey(Camera->GetActorTransform(), Shot.Fov);
 	};
 
 	// Begin a kilometre above the meadows and descend past both foliage
@@ -2260,6 +2537,11 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 	// =========================================================================
 	if (GAutoQA.SubStage == 0)
 	{
+		if (GAutoQA.BeforeQuarterSun.IsSet())
+		{
+			SunPlanetM = GAutoQA.BeforeQuarterSun.GetValue();
+			GAutoQA.BeforeQuarterSun.Reset();
+		}
 		GAutoQA.Clock = 0.0;
 		GAutoQA.FrameMsSamples.Reset();
 		GAutoQA.SampleSec = 0.0;
@@ -2298,6 +2580,45 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 
 		switch (Spec.Id)
 		{
+		case 860: case 861: case 862: case 863: case 864: case 865: case 866: case 867: case 868: case 869: case 870: case 871: case 872: case 873: case 874: case 875: case 876: case 877: case 878: case 879:
+		case 880: case 881: case 882: case 883: case 884: case 885: case 886: case 887: case 888: case 889:
+		case 890: case 891: case 892: case 893: case 894: case 895: case 896: case 897: case 898: case 899:
+		{
+			UnseatIfPiloting();
+			const int32 World = FSpacePlanetTake::World(Spec.Id);
+			APlanetActor* Land = World == FSpaceSystem::Home ? Planet.Get() : LandableWorlds.FindRef(World).Get();
+			if (World == INDEX_NONE || !Land) { GAutoQA.bStageSkipped = true; break; }
+			GAutoQA.ActiveBody = Land;
+			GAutoQA.PlanetTake.Begin(Spec.Id);
+			// Every built place of every world, by the name on its sign: where it stands and how high.
+			static bool bSitesTold = false;
+			if (!bSitesTold)
+			{
+				bSitesTold = true;
+				const auto Tell = [this](const int32 Index, const APlanetActor* Body)
+				{
+					if (!Body) { return; }
+					for (const auto& Site : Body->Terrain().sites())
+					{
+						FString Name = TEXT("-");
+						double Near = 400.;
+						for (TActorIterator<ASpaceSite> It(GetWorld()); It; ++It)
+						{
+							const planet::Vec3d At = Body->ToPlanetM(It->GetActorLocation());
+							const double Apart = planet::length(At - Site.dir * (Body->Terrain().radiusM() + Site.heightM));
+							if (Apart < Near) { Near = Apart; Name = It->SiteName(); }
+						}
+						UE_LOG(LogAutoQA, Display, TEXT("[planet-site] %d %.12f %.12f %.12f %.1f %.1f %.3f %d %.0f %s | %s"), Index, Site.dir.x, Site.dir.y, Site.dir.z,
+							Site.radiusM, Site.blendM, Site.heightM, int32(Site.gradeMode), Body->Terrain().radiusM(), *System.Place(Index).Name, *Name);
+					}
+				};
+				Tell(FSpaceSystem::Home, Planet.Get());
+				for (const auto& Pair : LandableWorlds) { if (Pair.Key != FSpaceSystem::Home) { Tell(Pair.Key, Pair.Value.Get()); } }
+			}
+			PlanetView(0., 0.);
+			if (AHUD* Overlay = Player ? Player->GetHUD() : nullptr; Overlay && Overlay->bShowHUD) { GAutoQA.HiddenForCanopy = Overlay; Overlay->bShowHUD = false; }
+			break;
+		}
 		case 170:
 		{
 			// Probe the actual launch. Do not reposition either participant.
@@ -2400,6 +2721,9 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 		case 59:
 		case 60:
 		case 67:
+		case 720:
+		case 721:
+		case 722: case 723: case 724: case 725:
 		case 5: // 05_ship_interior_cockpit
 		{
 			UnseatIfPiloting();
@@ -2427,6 +2751,20 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				Ship->SetPowerTriangle(2, 2, 2);
 				GAutoQA.ActiveNote = TEXT("Divert power to engines on the port display");
 			}
+			if (Spec.Id >= 722 && Spec.Id <= 725)
+			{
+				Ship->ShowMap(Spec.Id-722);
+				GAutoQA.ActiveNote = TEXT("The navigation map from the pilot's seat");
+				GAutoQA.bStageSkipped = !Ship->IsMapOpen();
+			}
+			if (Spec.Id == 721)
+			{
+				// From beside the port console, level with the pilot's shoulder.
+				Ship->SetThirdPersonCamera(true);
+				SetCameraLook(Ship->FromShipM(FVector(7.25, -.92, 1.42)), Ship->FromShipM(FVector(6.80, .0, 1.02)),
+					Ship->GetActorUpVector(), 82.f);
+				GAutoQA.ActiveNote = TEXT("Seated pilot from the port side");
+			}
 			if (Spec.Id == 67)
 			{
 				Ship->SetThirdPersonCamera(true);
@@ -2440,6 +2778,158 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 					Ship->GetActorUpVector(), 32.f);
 				GAutoQA.ActiveNote = TEXT("Pilot through forward canopy");
 			}
+			break;
+		}
+		case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796:
+		case 840: case 841: case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852: case 853: case 854: case 855:
+		{
+			// A landing pad with the ship sent off it, and walls put up.
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			UnseatIfPiloting();
+			Outpost->SetShown(true);
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			const FVector Pad = Ship->FromShipM(FVector(0.0, 0.0, -1.45)), Up = Ship->GetActorUpVector(), Ahead = Ship->GetActorForwardVector();
+			PlaceWalkerOnSiteFloor(Outpost, Planet, Pad, Ahead, true);
+			Ship->PlaceInFlight(Planet, Ship->GetActorLocation() + Up*300000., Ahead, Up);
+			if (AHUD* Overlay = Player ? Player->GetHUD() : nullptr; Overlay && Overlay->bShowHUD) { GAutoQA.HiddenForCanopy = Overlay; Overlay->bShowHUD = false; }
+			int32 Watch = 0; // whoever would shoot raiders on sight
+			while (Watch < static_cast<int32>(ESpaceFaction::Count) && !Factions.AtOdds(static_cast<ESpaceFaction>(Watch), ESpaceFaction::Kites)) { ++Watch; }
+			GAutoQA.ActiveNote = FString::Printf(TEXT("faction %d against the raiders"), Watch);
+			TArray<FVector> Streets;
+			for (AActor* Actor : Outpost->Folk()) { if (const ASpaceNpc* Npc = Cast<ASpaceNpc>(Actor); IsValid(Npc) && !Npc->IsDead() && !Npc->IsAway()) { Streets.Add(Npc->FloorPoint()); } }
+			if (FSpaceActTake::Is(Spec.Id)) { GAutoQA.ActTake.Begin(Spec.Id, *this, Battle, Planet, *Walker, Watch, Pad, Ahead, Up); }
+			else { GAutoQA.FightTake.Start(Spec.Id, *this, Battle, Planet, *Walker, Watch, Pad, Ahead, Up, Streets); }
+			GAutoQA.ActTake.HeroFile = GAutoQA.FightTake.HeroFile = Spec.FileName;
+			GAutoQA.ActTake.bHero = GAutoQA.FightTake.bHero = false;
+			SetCameraLook(Pad + Ahead*-800. + Up*180., Pad + Up*100., Up, 60.f);
+			break;
+		}
+		case 797:
+		{
+			// Where what used to be banners is read now.
+			UnseatIfPiloting();
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->FromShipM(FVector(-4., 11., -1.45)), Ship->GetActorForwardVector(), true);
+			Walker->SetFirstPerson(true);
+			SpaceLog::Note(*this, FString::Printf(TEXT("CONTRACT TAKEN: 6 t OF MEDICINE TO %s"), *(Places().Num() ? Places().Place(0).Name : FString(TEXT("Port"))).ToUpper()));
+			SpaceLog::Alarm(*this, TEXT("RAIDERS ON THE SCOPE: 3"));
+			SpaceLog::Note(*this, TEXT("RAIDER DESTROYED: SALVAGE +180 cr"));
+			BooksTab = 9;
+			MenuStack.Open([this](FSpaceMenuPage& Page) { BooksPage(Page); });
+			break;
+		}
+		case 785: case 786: case 787: case 788:
+		{
+			// The view as the player has it, over a bright street, a dim room, the hold and a field.
+			UnseatIfPiloting();
+			MenuStack.Close();
+			TickDialogue(0.f);
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			Outpost->SetShown(true);
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			Ship->SnapParts(1.0, 0.0);
+			GAutoQA.HudTake.Start();
+			GAutoQA.Resident = nullptr;
+			if (Spec.Id == FSpaceHudTake::Hold)
+			{
+				PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->GetActorLocation(), Ship->GetActorForwardVector(), true);
+				Walker->StandAt(Ship->FromShipM(FVector(-5.0, .75, 1.0)));
+				Walker->bGroundFound = true;
+				Walker->FaceAlong(Ship->GetActorForwardVector());
+			}
+			else if (Spec.Id == FSpaceHudTake::Field)
+			{
+				// Out past the last houses, on open ground.
+				const FVector Out = Outpost->GetActorLocation() + (Outpost->GetActorForwardVector() + Outpost->GetActorRightVector()*.35).GetSafeNormal()*26000.;
+				PlaceWalkerOnBodyTerrain(Planet, planet::normalized(PlanetUnreal::ToPlanetPosition(Out - Planet->GetActorLocation())),
+					PlanetUnreal::ToPlanetPosition(Outpost->GetActorRightVector()*100.), -3.);
+				Walker->SetFirstPerson(false);
+			}
+			else
+			{
+				for (AActor* Actor : Outpost->Folk())
+				{
+					ASpaceNpc* Npc = Cast<ASpaceNpc>(Actor);
+					if (!IsValid(Npc) || Npc->IsDead() || Npc->IsAway() || !Npc->CanConverse()) { continue; }
+					FHitResult Roof;
+					const FVector Crown = Npc->TalkPoint() + Npc->GetActorUpVector()*60.;
+					const bool bIndoors = Spec.Id == FSpaceHudTake::Cabin && Npc->Trade() != TEXT("guard")
+						&& GetWorld()->LineTraceSingleByChannel(Roof, Crown, Crown + Npc->GetActorUpVector()*520., ECC_Visibility)
+						&& GetWorld()->LineTraceSingleByChannel(Roof, Npc->FloorPoint() + Npc->GetActorUpVector()*230. + Npc->GetActorForwardVector()*230., Crown + Npc->GetActorForwardVector()*230. + Npc->GetActorUpVector()*520., ECC_Visibility);
+					if (Spec.Id == FSpaceHudTake::Cabin ? bIndoors : Npc->Trade() == TEXT("guard")) { GAutoQA.Resident = Npc; break; }
+				}
+				ASpaceNpc* Subject = GAutoQA.Resident.Get();
+				if (!Subject && Spec.Id == FSpaceHudTake::Cabin)
+				{
+					// Nobody is under a roof at this hour: the dim side of the ship's own hold, then.
+					PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->GetActorLocation(), Ship->GetActorForwardVector(), true);
+					Walker->StandAt(Ship->FromShipM(FVector(-5.0, .75, 1.0)));
+					Walker->bGroundFound = true;
+					Walker->FaceAlong((Ship->GetActorForwardVector()*-.8 - Ship->GetActorRightVector()*.6).GetSafeNormal());
+					break;
+				}
+				if (!Subject) { GAutoQA.ActiveNote = TEXT("nobody to talk to"); GAutoQA.bStageSkipped = true; break; }
+				const FVector Face = Subject->GetActorForwardVector();
+				PlaceWalkerOnSiteFloor(Outpost, Planet, Subject->FloorPoint() + Face*175., -Face, true);
+				GAutoQA.ActiveNote = Subject->Name() + TEXT(" / ") + Subject->Trade();
+			}
+			break;
+		}
+		case 740: case 741: case 742: case 743: case 744: case 745: case 746: case 747: case 748:
+		{
+			// Under way, high over the port, with three hands signed on and the captain at the controls.
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			GAutoQA.CrewTake = FSpaceCrewTake();
+			if (Spec.Id == 740 || Economy.Crew().Num() != 3)
+			{
+				UnseatIfPiloting();
+				Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+				Ship->SnapParts(1.0, 0.0);
+				const FVector Up = Planet->UpAt(Ship->GetActorLocation());
+				Ship->PlaceInFlight(Planet, Ship->GetActorLocation() + Up*300000., Ship->GetActorForwardVector(), Up);
+				Ship->SnapParts(0.0, 0.0);
+				Walker->StandAt(Ship->FromShipM(FVector(-5.0, .75, 1.0))); // (aft, out of everybody's way)
+				Walker->bGroundFound = true;
+				FSpaceCrewTake::SignOn(*this);
+			}
+			// The captain is on their feet by the ramp, so the eye settles to the lamps on deck and not to the windscreen.
+			if (AHUD* Overlay = Player ? Player->GetHUD() : nullptr; Overlay && Overlay->bShowHUD)
+			{
+				GAutoQA.HiddenForCanopy = Overlay;
+				Overlay->bShowHUD = false;
+			}
+			Ship->Script = ASpaceShip::FCommands();
+			SetCameraLook(Ship->FromShipM(FVector(4.15, -.55, 1.72)), Ship->FromShipM(FVector(.6, .55, .95)), Ship->GetActorUpVector(), 78.f);
+			GAutoQA.ActiveNote = TEXT("Crew about the Wyvern under way");
+			break;
+		}
+		case 750: case 751: case 752:
+		{
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			UnseatIfPiloting();
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			Ship->SnapParts(1.0, 0.0);
+			const FVector Up = Planet->UpAt(Ship->GetActorLocation());
+			Ship->PlaceInFlight(Planet, Ship->GetActorLocation() + Up*(Spec.Id == 751 ? 2.5e7 : 260000.), Ship->GetActorForwardVector(), Up);
+			Ship->SnapParts(0.0, 0.0);
+			Walker->StandAt(Ship->FromShipM(Ship->StandBySeatM() + FVector(0., 0., 1.)));
+			Walker->bGroundFound = true;
+			Ship->SeatPilot(Walker);
+			Ship->SetThirdPersonCamera(true);
+			if (FSpaceDogfightTake::IsWing(Spec.Id)) { FSpaceCrewTake::SignOn(*this); } // (somebody to call it)
+			GAutoQA.DogfightTake.Begin(Spec.Id, *this, *Ship);
+			if (Player)
+			{
+				Player->Possess(Ship);
+				if (FSpaceDogfightTake::IsWing(Spec.Id)) { Player->SetViewTarget(Ship); }
+				else
+				{
+					if (AHUD* Overlay = Player->GetHUD(); Overlay && Overlay->bShowHUD) { GAutoQA.HiddenForCanopy = Overlay; Overlay->bShowHUD = false; }
+					SetCameraLook(Ship->FromShipM(FVector(40., 8., 8.)), Ship->FromShipM(FVector(90., 0., 0.)), Up, 62.f);
+				}
+			}
+			GAutoQA.ActiveNote = TEXT("Fighters defending themselves");
 			break;
 		}
 		case 6: // 06_ship_flight_3p_burst
@@ -3304,7 +3794,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			const FVector Up = PlanetUnreal::Direction(Foot);
 			SetCameraLook(At,At+PlanetUnreal::Direction(Ahead)*960.-Up*(bRiver ? 390. : 213.),Up,65.f);
 			planet::Vec3d Current{};
-			if (bRiver) { Ground.hydrology().riverAt(Way(Advance+1.7),&Current); }
+			if (bRiver) { Ground.riverAt(Way(Advance+1.7),&Current); }
 			GAutoQA.bActionOk = Edge.waterHeightM > -.1 && FMath::Abs(Edge.heightM-Edge.waterHeightM)<.05 &&
 				(bRiver ? Edge.waterHeightM>.1 && planet::length(Current)>.10 : Edge.waterHeightM<=.1);
 			GAutoQA.ActiveNote = FString::Printf(TEXT("%s / %.2f m level, %.3f m from wet edge, %.2f m/s flow"),
@@ -3804,6 +4294,13 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 		case 71: case 72: case 73:
 		case 86: case 87: case 88:
 		case 232: case 233: case 234: case 235:
+		case 700: case 701: case 702: case 703:
+		case 704: case 705: case 706: case 707: case 708: case 709:
+		case 710: case 711:
+		case 736: case 737: case 738: case 739:
+		case 760: case 761: case 762: case 763:
+		case 768: case 769:
+		case 755: case 756:
 		case 35:
 		case 36:
 		case 37:
@@ -3819,12 +4316,24 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			UnseatIfPiloting();
 			Outpost->SetShown(true);
 			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
-			if (Spec.Id <= 36 || Spec.Id >= 68)
+			if ((Spec.Id <= 36 || Spec.Id >= 68) && !FSpaceHoldTake::IsGuard(Spec.Id) && !FSpaceCrewTake::IsClip(Spec.Id))
 			{
 				const FVector At = Ship->FromShipM(FVector(-10.0, 12.0, -1.45));
-				PlaceWalkerOnSiteFloor(Outpost, Planet, At, Ship->GetActorForwardVector(), FSpaceMotionTake::FirstPerson(Spec.Id));
+				PlaceWalkerOnSiteFloor(Outpost, Planet, At, Ship->GetActorForwardVector(),
+					FSpaceMotionTake::FirstPerson(Spec.Id) || FSpaceHoldTake::FirstPerson(Spec.Id));
 				GAutoQA.ActiveNote = TEXT("Player on the pad");
-				if (Spec.Id >= 68)
+				if (FSpaceWardrobeTake::IsScenario(Spec.Id))
+				{
+					GAutoQA.WardrobeTake.Start(Spec.Id, *Outpost, At + Ship->GetActorRightVector() * 520., Ship->GetActorForwardVector(), Ship->GetActorUpVector());
+					GAutoQA.ActiveNote = TEXT("Eight people in a row");
+				}
+				else if (FSpaceHoldTake::IsScenario(Spec.Id))
+				{
+					GAutoQA.HoldTake.Start(Spec.Id, At, Ship->GetActorForwardVector(), Ship->GetActorUpVector());
+					GAutoQA.ActiveNote = TEXT("Weapon in the hands");
+					if (FSpaceHoldTake::FirstPerson(Spec.Id)) { break; }
+				}
+				else if (Spec.Id >= 68)
 				{
 					GAutoQA.MotionTake.Start(Spec.Id, At, Ship->GetActorForwardVector(), Ship->GetActorUpVector());
 					GAutoQA.ActiveNote = TEXT("Full body on level ground");
@@ -3834,15 +4343,16 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			else
 			{
 				const TCHAR* Roles[] = {TEXT("dock_master"), TEXT("trader"), TEXT("mechanic"), TEXT("guard")};
-				const FString Wanted = Roles[Spec.Id - 37];
+				const FString Wanted = FSpaceHoldTake::IsGuard(Spec.Id) ? TEXT("guard") : Spec.Id == 760 ? TEXT("guard") : Spec.Id == 768 ? TEXT("dock_master") : Spec.Id == 739 || Spec.Id == 762 ? TEXT("trader") : FSpaceCrewTake::IsClip(Spec.Id) ? TEXT("mechanic") : Roles[Spec.Id - 37];
+				// (For a habit at a bench or a counter: anybody who is at one, and of that trade only if nobody is.)
+				const uint32 Place = Spec.Id == 738 ? ESpaceSmartSlotKind::StandWorkbenchRepair : Spec.Id == 739 || Spec.Id == 762 ? ESpaceSmartSlotKind::StandVendorCounter : 0u;
 				for (AActor* Actor : Outpost->Folk())
 				{
 					ASpaceNpc* Npc = Cast<ASpaceNpc>(Actor);
-					if (IsValid(Npc) && !Npc->IsDead() && !Npc->IsAway() && Npc->Trade() == Wanted)
-					{
-						GAutoQA.Resident = Npc;
-						break;
-					}
+					if (!IsValid(Npc) || Npc->IsDead() || Npc->IsAway()) { continue; }
+					const bool bAtPlace = Place && Npc->IsArrivedAtSmartSlot() && (Npc->GetActiveSmartClaim().SlotKindMask & Place);
+					if (bAtPlace || Npc->Trade() == Wanted) { GAutoQA.Resident = Npc; }
+					if (bAtPlace || (!Place && GAutoQA.Resident == Npc)) { break; }
 				}
 				ASpaceNpc* Subject = GAutoQA.Resident.Get();
 				if (!Subject)
@@ -3852,7 +4362,21 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 					break;
 				}
 				const FVector Face = Subject->GetActorForwardVector();
-				PlaceWalkerOnSiteFloor(Outpost, Planet, Subject->FloorPoint() + Face * 360.0, -Face, true);
+				// A fight wants some room. The camera moves round the guard, so the player stands clear of it.
+				PlaceWalkerOnSiteFloor(Outpost, Planet, Subject->FloorPoint() + Face * (FSpaceHoldTake::IsGuard(Spec.Id) ? 900.0 : FSpaceCrewTake::IsClip(Spec.Id) ? 1400.0 : 360.0), -Face, true);
+				if (FSpaceCrewTake::IsClip(Spec.Id)) { GAutoQA.CrewTake = FSpaceCrewTake(); }
+				if (FSpaceCrewTake::IsFace(Spec.Id))
+				{
+					const auto Above = PlanetUnreal::ToPlanetPosition(Outpost->GetActorUpVector() * 100.);
+					const auto Way = planet::normalized(SunPlanetM);
+					const auto Level = planet::normalized(Way - Above * planet::dot(Way, Above));
+					GAutoQA.BeforeQuarterSun = SunPlanetM;
+					SunPlanetM = (Level * FMath::Cos(-.45) + Above * FMath::Sin(-.45)) * planet::length(SunPlanetM);
+				}
+				if (FSpaceHoldTake::IsGuard(Spec.Id))
+				{
+					GAutoQA.HoldTake.Start(Spec.Id, Subject->FloorPoint(), Face, Outpost->GetActorUpVector());
+				}
 				GAutoQA.ActiveNote = Subject->Name() + TEXT(" / ") + Subject->Trade();
 			}
 			// Keep the active view local during the first frame as well. An
@@ -4520,6 +5044,10 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 		case 552: case 553: case 554: case 555:
 		case 556: case 557: case 558: case 559:
 		case 560: case 561: case 562: case 563:
+		case 564: case 565: case 566: case 567:
+		case 568: case 569: case 570: case 571:
+		case 572: case 573: case 574: case 575:
+		case 576: case 577: case 578: case 579:
 		{
 			GAutoQA.ActiveNote = TEXT("block survey requires -MeridianNext with active streets");
 			if (!City || !Planet || !Camera || !Player || !Walker || !City->StreetLife()
@@ -4530,8 +5058,35 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			}
 			GAutoQA.ActiveBody = Planet.Get();
 			const auto& Lens = SpaceQuarterSurvey::View(Spec.Id, -1.);
-			if (Lens.Block < 0) { GAutoQA.bStageSkipped = true; break; }
-			PlaceWalkerOnSiteFloor(City, Planet, City->ToWorld(FVector(225.,299.95,3.6122)),
+			if (Lens.Block < 0)
+			{
+				GAutoQA.ActiveNote = TEXT("Missing or invalid block survey view or walk");
+				GAutoQA.bStageSkipped = true;
+				break;
+			}
+			// Optional matched dusk and daytime passes. Set the solar angle
+			// relative to the city, leaving the normal atmosphere, exposure
+			// adaptation, shadowing and district light budgets unchanged.
+			double Elevation = 0.;
+			if (FParse::Value(FCommandLine::Get(), TEXT("QuarterSunElevation="), Elevation)
+				&& FMath::IsFinite(Elevation) && FMath::Abs(Elevation) <= 90.)
+			{
+				const auto Up = PlanetUnreal::ToPlanetPosition(City->GetActorUpVector() * 100.);
+				const auto Direction = planet::normalized(SunPlanetM);
+				const auto Horizon = Direction - Up * planet::dot(Direction,Up);
+				const auto Across = planet::length(Horizon) > .001 ? planet::normalized(Horizon) :
+					PlanetUnreal::ToPlanetPosition(City->GetActorForwardVector() * 100.);
+				const double Angle = FMath::DegreesToRadians(Elevation);
+				GAutoQA.BeforeQuarterSun = SunPlanetM;
+				SunPlanetM = (Across * FMath::Cos(Angle) + Up * FMath::Sin(Angle)) * planet::length(SunPlanetM);
+				UE_LOG(LogAutoQA, Display, TEXT("[quarters] survey sun %.2f degrees"), Elevation);
+			}
+			// Put the player on the same measured floor as the street camera.
+			// Nearby people and doors are driven by player distance. Keep the
+			// old safe spawn for aerial views that have no supporting floor.
+			const bool bInStreet = SpaceQuarterSurvey::IsDistrictShot(Spec.Id) && Lens.Ground != -1.;
+			const FVector Stand = bInStreet ? FVector(Lens.Eye.X,Lens.Eye.Y,Lens.Ground) : FVector(225.,299.95,3.6122);
+			PlaceWalkerOnSiteFloor(City, Planet, City->ToWorld(Stand),
 				City->ToWorldDirection((Lens.Target - Lens.Eye).GetSafeNormal2D()), true);
 			SetCameraLook(City->ToWorld(Lens.Eye), City->ToWorld(Lens.Target),
 				City->GetActorUpVector(), Lens.Fov);
@@ -4541,6 +5096,58 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				Overlay->bShowHUD = false;
 			}
 			GAutoQA.ActiveNote = TEXT("Meridian block survey");
+			break;
+		}
+		case 772: case 773: case 774: case 775: case 776: case 777: case 778: case 779: case 780: case 781: case 782:
+		case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808: case 809: case 810: case 811: case 812: case 813:
+		case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 828: case 829: case 830:
+		case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839:
+		{
+			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			UnseatIfPiloting();
+			Outpost->SetShown(true);
+			// The open pad, our own ship on the other one, and everybody with the sun on their face.
+			const auto& Pad = Outpost->Pads()[0];
+			Ship->ParkOnPad(Planet, Spec.Id == 828 ? Pad : Outpost->Pads().Last());
+			if (Spec.Id == 828) { Ship->SetRamp(true, false); }
+			const FVector Middle = Pad.CentreCm, ToSun = Sun ? -Sun->GetActorForwardVector() : Pad.Nose;
+			const FVector Outward = FVector::VectorPlaneProject(ToSun, Pad.Up).GetSafeNormal(UE_SMALL_NUMBER, Pad.Nose).RotateAngleAxis(34., Pad.Up);
+			PlaceWalkerOnSiteFloor(Outpost, Planet, Middle + Outward * 1250.0, -Outward, true);
+			if (FSpaceCarryTake::Is(Spec.Id)) { GAutoQA.CarryTake.Begin(Spec.Id, *Outpost, Middle, Outward); }
+			else if (FSpaceBodyTake::Is(Spec.Id)) { GAutoQA.BodyTake.Begin(Spec.Id, *Outpost, Middle, Outward); }
+			else if (FSpaceStopTake::Is(Spec.Id))
+			{
+				GAutoQA.StopTake.Begin(Spec.Id, *Outpost, Middle, Outward);
+				PlaceWalkerOnSiteFloor(Outpost, Planet, GAutoQA.StopTake.Start(), GAutoQA.StopTake.Way(), FSpaceStopTake::FirstPerson(Spec.Id));
+				GAutoQA.ActiveNote = TEXT("The keys let go of");
+				if (FSpaceStopTake::FirstPerson(Spec.Id)) { break; }
+			}
+			else { GAutoQA.DailyTake.Begin(Spec.Id, *Outpost, Middle, Outward); }
+			GAutoQA.ActiveNote = TEXT("What people do of an ordinary day");
+			Camera->SetActorLocationAndRotation(Walker->GetActorLocation(), Walker->GetActorRotation());
+			bAutoQACameraActive = true;
+			if (Player) { Player->SetViewTarget(Camera); }
+			break;
+		}
+		case 764: case 765: case 766: case 767: case 770: case 771: case 783: case 784: case 827:
+		{
+			GAutoQA.ActiveNote = TEXT("People at the new quarters' tables and counters: requires -MeridianNext");
+			if (!City || !Planet || !Camera || !Player || !Walker || City->SiteName() != TEXT("meridian_next_v2") || !GAutoQA.PatronTake.Begin(Spec.Id, *City))
+			{
+				GAutoQA.bStageSkipped = true;
+				break;
+			}
+			UnseatIfPiloting();
+			GAutoQA.ActiveBody = Planet.Get();
+			const auto& Take = GAutoQA.PatronTake;
+			PlaceWalkerOnSiteFloor(City, Planet, Take.Floor(), FVector::VectorPlaneProject(Take.Target()-Take.Eye(), City->GetActorUpVector()).GetSafeNormal(), true);
+			SetCameraLook(Take.Eye(), Take.Target(), City->GetActorUpVector(), 62.f);
+			if (Spec.Id == 784 && FSpaceCarryTake::Day()) { GAutoQA.CarryTake.Begin(824, *City, Take.Floor(), FVector::VectorPlaneProject(Take.Eye()-Take.Target(), City->GetActorUpVector()).GetSafeNormal()); }
+			if (AHUD* Overlay = Player->GetHUD(); Overlay && Overlay->bShowHUD)
+			{
+				GAutoQA.HiddenForCanopy = Overlay;
+				Overlay->bShowHUD = false;
+			}
 			break;
 		}
 		case 492: case 493: case 494: case 495:
@@ -4839,6 +5446,48 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			City->UpdateCityInteriorStreaming(Floor);
 			PlaceWalkerOnSiteFloor(City, Planet, Floor, Facing, true);
 			GAutoQA.ActiveNote = Marker;
+			break;
+		}
+		case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907: case 908: case 909: case 910: case 911: case 914: case 915: case 916:
+		{
+			UnseatIfPiloting();
+			if (!Ship || !Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			Outpost->SetShown(true);
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->FromShipM(FVector(-10., -14., -1.45)), Ship->GetActorForwardVector(), true);
+			if (Spec.Id == 906) { GAutoQA.LookTake.StartSkins(*Outpost, *Ship); }
+			else if (FSpaceLookTake::IsPeople(Spec.Id))
+			{
+				GAutoQA.LookTake.StartPeople(Spec.Id, *Outpost, Ship->FromShipM(FVector(-10., 17., -1.45)), Ship->GetActorForwardVector(), Ship->GetActorUpVector());
+			}
+			else { GAutoQA.LookTake.Start(Spec.Id, *Ship); }
+			GAutoQA.LookTake.Step(Spec.Id, *Ship, *Camera, ShotDir, 0., Spec.MeasureSec);
+			SetCameraLook(Camera->GetActorLocation(), Camera->GetActorLocation() + Camera->GetActorForwardVector() * 1000., Ship->GetActorUpVector(), 55.f);
+			GAutoQA.ActiveNote = TEXT("Surfaces of the ships and the pad");
+			break;
+		}
+		case 912: case 913:
+		{
+			UnseatIfPiloting();
+			if (!Ship || !Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			Outpost->SetShown(true);
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			if (Spec.Id == 912)
+			{
+				PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->FromShipM(FVector(-13.6, 0., -1.45)), Ship->GetActorForwardVector(), false);
+			}
+			else
+			{
+				const FVector Up = Planet->UpAt(Ship->GetActorLocation());
+				Ship->PlaceInFlight(Planet, Ship->GetActorLocation()+Up*120000., Ship->GetActorForwardVector(), Up);
+				Walker->StandAt(Ship->FromShipM(Ship->StandBySeatM()+FVector(0., 0., 1.)));
+				Walker->bGroundFound = true;
+				Ship->SeatPilot(Walker);
+				if (Player) { Player->Possess(Ship); }
+			}
+			GAutoQA.WyvernTake.Start(Spec.Id, *Ship, *Walker);
+			SetCameraLook(Ship->FromShipM(FVector(-16.4, 2.6, 1.3)), Ship->FromShipM(FVector(-6.8, 0., .7)), Ship->GetActorUpVector(), 56.f);
+			GAutoQA.ActiveNote = Ship->HasWyvernRefit() ? TEXT("V7 Wyvern refit") : TEXT("Legacy Wyvern");
 			break;
 		}
 		case 56:
@@ -5343,6 +5992,127 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 		GAutoQA.MotionTake.Step(Spec.Id, *Walker, *Camera, ShotDir,
 			GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
 	}
+	if (FSpaceWardrobeTake::IsScenario(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.WardrobeTake.Step(Spec.Id, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec);
+	}
+	if (FSpaceWyvernTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.WyvernTake.Step(Spec.Id, *Ship, *Walker, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceLookTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.LookTake.Step(Spec.Id, *Ship, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec);
+	}
+	if (FSpaceHoldTake::IsScenario(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.HoldTake.Step(Spec.Id, *Walker, *Camera, ShotDir,
+			GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceFightTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.FightTake.Step(Spec.Id, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceActTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.ActTake.Move(Spec.Id, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceHudTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.HudTake.Step(Spec.Id, *this, *Walker, GAutoQA.Resident.Get(), ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds);
+	}
+	if (FSpaceHoldTake::IsGuard(Spec.Id) && GAutoQA.Resident.IsValid() && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.HoldTake.StepGuard(Spec.Id, *GAutoQA.Resident, *Walker, *Camera, ShotDir,
+			GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceCrewTake::IsClip(Spec.Id) && GAutoQA.Resident.IsValid() && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.CrewTake.StepClip(Spec.Id, *GAutoQA.Resident, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec);
+	}
+	if (FSpacePatronTake::Is(Spec.Id) && City && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		auto& Take = GAutoQA.PatronTake;
+		// (-CarryDay: the same walk as beside the pads, through the city's streets to its stalls.)
+		if (Spec.Id == 784 && FSpaceCarryTake::Day() && Walker) { GAutoQA.CarryTake.Step(*City, *Walker, *Camera, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec); }
+		else if (Take.Step(Spec.Id, *City, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec))
+		{
+			// (Put down somewhere, the player has the picture too, from their own eyes. It belongs to the lens the checks look through.)
+			const FTransform Lens = Camera->GetActorTransform();
+			const float Fov = Camera->GetCameraComponent()->FieldOfView;
+			PlaceWalkerOnSiteFloor(City, Planet, Take.Floor(), FVector::VectorPlaneProject(Take.Target()-Take.Eye(), City->GetActorUpVector()).GetSafeNormal(), true);
+			static const bool bPriorEyes = FParse::Param(FCommandLine::Get(), TEXT("PriorPatronEyes"));
+			if (!bPriorEyes)
+			{
+				SetCameraLook(Lens.GetLocation(), Lens.GetLocation()+Lens.GetUnitAxis(EAxis::X)*100., City->GetActorUpVector(), Fov);
+			}
+		}
+		if (Walker) { Walker->GetRootComponent()->SetHiddenInGame(true, true); }
+	}
+	if (FSpaceDailyTake::Is(Spec.Id) && Outpost && Walker && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.DailyTake.Step(*Outpost, *Walker, *Camera, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceStopTake::Is(Spec.Id) && Walker && Camera && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.StopTake.Step(*Walker, *Camera, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds);
+	}
+	if (FSpaceBodyTake::Is(Spec.Id) && Outpost && Walker && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.BodyTake.Step(*Outpost, *Walker, *Camera, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceCarryTake::Is(Spec.Id) && Outpost && Walker && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.CarryTake.Step(*Outpost, *Walker, *Camera, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpaceCrewTake::IsAboard(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		// (The captain's first-person body has no head, and these cameras stand outside it.)
+		if (Walker) { Walker->GetRootComponent()->SetHiddenInGame(true, true); }
+		GAutoQA.CrewTake.StepAboard(Spec.Id, *this, *Ship, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec);
+	}
+	if (FSpaceDogfightTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.DogfightTake.Step(Spec.Id, *Ship, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if (FSpacePlanetTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		PlanetView(GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds);
+	}
+	if (SpaceBodyTape::On())
+	{
+		static int32 Taped = 0;
+		const int32 Wanted = GAutoQA.SubStage == 2 && !GAutoQA.bStageSkipped ? Spec.Id : 0;
+		if (Wanted != Taped) { Taped = Wanted; if (Wanted) { SpaceBodyTape::Stage(Wanted); SpaceBodyThings::Stage(Wanted); } else { SpaceBodyTape::Close(); SpaceBodyThings::Close(); } }
+		if (Wanted && GetWorld()) { SpaceBodyThings::Write(*GetWorld()); }
+	}
+	{
+		// -QAFilm keeps every drawn frame of a stage, to see flicker and motion rather than poses.
+		static const bool bFilm = FParse::Param(FCommandLine::Get(), TEXT("QAFilm"));
+		static int32 FilmStage = INDEX_NONE, FilmFrame = 0, FilmMost = 200, FilmEach = 1, FilmStep = 0;
+		// (-QAFilmOnly=789+792 films those stages and leaves the rest of the suite as stills.)
+		static FString FilmOnly;
+		static const bool bSome = FParse::Value(FCommandLine::Get(), TEXT("QAFilmOnly="), FilmOnly);
+		if (bFilm && !GAutoQA.bStageSkipped && GAutoQA.SubStage == 2 && (!bSome || FilmOnly.Contains(FString::FromInt(Spec.Id))))
+		{
+			if (FilmStage != Spec.Id)
+			{
+				FilmStage = Spec.Id;
+				FilmFrame = 0;
+				FParse::Value(FCommandLine::Get(), TEXT("QAFilmMost="), FilmMost);
+				IFileManager::Get().MakeDirectory(*(ShotDir / FString::Printf(TEXT("film_%d"), Spec.Id)), true);
+				// (-QAFilmLong=852: that stage from beginning to end, every third frame; encode.py reads beside them how fast they are to be shown.)
+				FString Long;
+				FilmEach = FParse::Value(FCommandLine::Get(), TEXT("QAFilmLong="), Long) && Long.Contains(FString::FromInt(Spec.Id)) ? 3 : 1;
+				if (FilmEach > 1) { FilmMost = 4000; FFileHelper::SaveStringToFile(TEXT("10"), *(ShotDir / FString::Printf(TEXT("film_%d/fps.txt"), Spec.Id))); }
+				FilmStep = 0;
+			}
+			if (FilmFrame < FilmMost && FilmStep++ % FilmEach == 0 && !FScreenshotRequest::IsScreenshotRequested())
+			{
+				FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("film_%d/%04d.jpg"), Spec.Id, FilmFrame++), false, false);
+			}
+		}
+	}
 	if (FSpaceBenchTake::IsScenario(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
 	{
 		GAutoQA.BenchTake.Step(*Walker,*Camera,ShotDir,GAutoQA.SubStage==2 ? GAutoQA.SampleSec+DeltaSeconds : 0.,DeltaSeconds);
@@ -5590,7 +6360,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			|| (FSpaceTernTake::IsScenario(Spec.Id) && GAutoQA.Tern.Finished())
 			|| (FSpaceSaffronTake::IsScenario(Spec.Id) && GAutoQA.Saffron.Finished())
 			|| (FSpaceMedinaTake::IsService(Spec.Id) && GAutoQA.Medina.Service.Done());
-		if ((GAutoQA.SampleSec >= Spec.MeasureSec || bDelivered) && GAutoQA.FrameMsSamples.Num() >= 15)
+		if ((GAutoQA.SampleSec >= Spec.MeasureSec || bDelivered || (FSpacePlanetTake::Is(Spec.Id) && GAutoQA.PlanetTake.Done())) && GAutoQA.FrameMsSamples.Num() >= 15)
 		{
 			const int32 FrameCount = FMath::Max(1, GAutoQA.FrameMsSamples.Num());
 			const double N = static_cast<double>(FrameCount);
@@ -6051,6 +6821,91 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				M.bActionPassed = GAutoQA.MotionTake.Finish(Spec.Id, ShotDir, M.Note);
 				Walker->Script = ASpaceCharacter::FCommands();
 			}
+			if ((FSpaceHoldTake::IsScenario(Spec.Id) || FSpaceHoldTake::IsGuard(Spec.Id)) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.HoldTake.Finish(Spec.Id, ShotDir, M.Note);
+				Walker->Script = ASpaceCharacter::FCommands();
+			}
+			if (FSpaceFightTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.FightTake.Finish(Spec.Id, ShotDir, M.Note);
+				Walker->GetRootComponent()->SetHiddenInGame(false, true);
+			}
+			if (FSpaceActTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.ActTake.End(Spec.Id, ShotDir, M.Note);
+				Walker->GetRootComponent()->SetHiddenInGame(false, true);
+			}
+			if (FSpaceHudTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.HudTake.Finish(Spec.Id, M.Note);
+				Walker->Script = ASpaceCharacter::FCommands();
+			}
+			if (FSpaceWardrobeTake::IsScenario(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.WardrobeTake.Finish(M.Note);
+			}
+			if (FSpaceWyvernTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.WyvernTake.Finish(Spec.Id, *Ship, *Walker, ShotDir, M.Note);
+			}
+			if (FSpaceLookTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.LookTake.Finish(Spec.Id, M.Note);
+			}
+			if (FSpacePatronTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.PatronTake.Finish(Spec.Id, ShotDir, M.Note);
+				if (Spec.Id == 784 && FSpaceCarryTake::Day()) { M.bActionPassed = GAutoQA.CarryTake.Finish(ShotDir, M.Note); GAutoQA.CarryTake.End(); }
+			}
+			if (FSpaceDailyTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.DailyTake.Finish(ShotDir, M.Note);
+			}
+			if (FSpaceStopTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.StopTake.Finish(M.Note);
+				Walker->Script = ASpaceCharacter::FCommands();
+			}
+			if (FSpaceBodyTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.BodyTake.Finish(M.Note);
+			}
+			if (FSpaceCarryTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.CarryTake.Finish(ShotDir, M.Note);
+			}
+			if ((FSpaceCrewTake::IsClip(Spec.Id) || FSpaceCrewTake::IsAboard(Spec.Id)) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.CrewTake.Finish(Spec.Id, ShotDir, M.Note);
+			}
+			if (FSpaceDogfightTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.DogfightTake.Finish(Spec.Id, *Ship, ShotDir, M.Note);
+			}
+			if (FSpacePlanetTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.PlanetTake.Finish(ShotDir, M.Note);
+			}
+			if (FSpaceHoldTake::IsCockpit(Spec.Id) && !GAutoQA.bStageSkipped)
+			{
+				FSpaceHoldTake::ReportCockpit(*Ship, *Walker, ShotDir, Spec.Id, M.Note);
+			}
 			if (FSpaceBenchTake::IsScenario(Spec.Id) && !GAutoQA.bStageSkipped && Outpost)
 			{
 				M.bActionProbed = true;
@@ -6201,7 +7056,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				M.bActionProbed = true;
 				M.bActionPassed = bReady && SpaceTypeSurvey::Verify(*Town, Spec.Id, Camera->GetActorLocation(),
 					Camera->GetActorForwardVector(), Camera->GetCameraComponent()->FieldOfView,
-					FParse::Param(FCommandLine::Get(), TEXT("KharisType")), M.Note);
+					SpaceKharisSigns::Letters() || SpaceKharisSigns::Quiet(), M.Note);
 				UE_LOG(LogAutoQA, Display, TEXT("[auto-qa] TYPE #%d ready=%d pass=%d %s"),
 					Spec.Id, bReady, M.bActionPassed, *M.Note);
 			}
@@ -6331,7 +7186,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				M.bActionProbed = true;
 				M.bActionPassed = bReady && SpaceQuarterSurvey::Verify(*City, Spec.Id, ReviewTime, Camera->GetActorLocation(),
 					Camera->GetActorForwardVector(), Camera->GetCameraComponent()->FieldOfView,
-					FParse::Param(FCommandLine::Get(), TEXT("MeridianQuarters")), M.Note);
+					SpaceMeridianQuarters::Requested(), M.Note);
 				UE_LOG(LogAutoQA, Display, TEXT("[auto-qa] QUARTER #%d ready=%d pass=%d %s"),
 					Spec.Id, bReady, M.bActionPassed, *M.Note);
 			}
@@ -6677,8 +7532,12 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			// Request 1920x1080 PNG screenshot!
 			const FString OutFile = ShotDir / Spec.FileName;
 			IFileManager::Get().MakeDirectory(*ShotDir, true);
-			IFileManager::Get().Delete(*OutFile, false, true, true);
-			FScreenshotRequest::RequestScreenshot(OutFile, false, false);
+			// (A fight has had its picture already, while it was going on. By now the place is empty.)
+			if (!((FSpaceActTake::Is(Spec.Id) && GAutoQA.ActTake.bHero) || (FSpaceFightTake::Is(Spec.Id) && GAutoQA.FightTake.bHero)))
+			{
+				IFileManager::Get().Delete(*OutFile, false, true, true);
+				FScreenshotRequest::RequestScreenshot(OutFile, false, false);
+			}
 
 			GAutoQA.Clock = 0.0;
 			GAutoQA.SubStage = 3;
@@ -6813,6 +7672,10 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 	if (GAutoQA.SubStage == 3 && (GAutoQA.bStageSkipped || GAutoQA.Clock >= 0.75))
 	{
 		if (FSpaceResidentTake::IsScenario(Spec.Id)) { GAutoQA.Acting.End(); }
+		if (FSpaceDailyTake::Is(Spec.Id)) { GAutoQA.DailyTake.End(); if (Walker) { Walker->GetRootComponent()->SetHiddenInGame(false, true); } }
+		if (FSpaceStopTake::Is(Spec.Id)) { GAutoQA.StopTake.End(); }
+		if (FSpaceBodyTake::Is(Spec.Id)) { GAutoQA.BodyTake.End(); if (Walker) { Walker->GetRootComponent()->SetHiddenInGame(false, true); } }
+		if (FSpaceCarryTake::Is(Spec.Id)) { GAutoQA.CarryTake.End(); if (Walker) { Walker->GetRootComponent()->SetHiddenInGame(false, true); } }
 		if (FSpacePadTake::IsScenario(Spec.Id))
 		{
 			MenuStack.Close();
@@ -6820,6 +7683,8 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			MenuStack.KeyboardHints();
 			TickDialogue(0.f);
 		}
+		if (FSpaceCrewTake::IsAboard(Spec.Id) && Walker) { Walker->GetRootComponent()->SetHiddenInGame(false, true); }
+		if (FSpacePatronTake::Is(Spec.Id) && Walker) { Walker->GetRootComponent()->SetHiddenInGame(false, true); }
 		if (GAutoQA.HiddenForCanopy.IsValid())
 		{
 			GAutoQA.HiddenForCanopy->bShowHUD = true;

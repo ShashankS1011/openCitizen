@@ -45,7 +45,10 @@ public:
 	 * clearly the stars are seen, 0 under a daylit sky to 1 in space. Warp is 0 normally and
 	 * rises to 1 in hyperspace, when the stars streak away from the direction Ahead.
 	 */
-	void Update(const FVector& CameraCm, const FVector& SunCm, double StarShow, double Warp, const FVector& Ahead);
+	void Update(const FVector& CameraCm, const FVector& SunCm, double StarShow, double Warp, const FVector& Ahead, double SunShown = 1.);
+
+	/** The dome's own look, for the aurora that is drawn into it (SpaceNightAir). */
+	UMaterialInstanceDynamic* Stars() const { return StarLook; }
 
 private:
 	UPROPERTY()

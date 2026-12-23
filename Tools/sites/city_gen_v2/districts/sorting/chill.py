@@ -175,9 +175,9 @@ def manifold(q, p):
         f.box(4.231, 0.276, 18.613, 0.284, 1.768, 0.082, p.casing, cut=0.057)
 
 
-def build(m):
+def build(m, *, omit_corners=(), openings=()):
     p = paints(m, "chill")
-    wall.build(m, p)
+    wall.build(m, p, omit_corners=omit_corners, openings=openings)
     apron.build(m, p)
     for s in (-1.0, 1.0):
         q = m.moved(s * OFFSET, side=s)

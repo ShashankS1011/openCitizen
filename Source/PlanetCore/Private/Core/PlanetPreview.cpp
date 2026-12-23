@@ -48,7 +48,7 @@ Vec3d previewSurfaceColor(const TerrainModel& terrain, const Vec3d& unitDir, dou
 }
 
 static GroundMix groundMix(const TerrainModel& terrain, const Vec3d& unitDir,
-                           const TerrainSample& sample, double slopeDeg, bool detailOnly) {
+                           const TerrainSample& sample, double slopeDeg, bool detailOnly, double shade = 0.0, double fineM = 0.0) {
     GroundMix mix;
     const EPlanetTerrainKind kind = terrain.params().terrainKind;
     if (!terrain.params().living) {
@@ -167,7 +167,8 @@ static GroundMix groundMix(const TerrainModel& terrain, const Vec3d& unitDir,
         mix.forest = forestCoverAt(terrain, unitDir, sample, slopeDeg, climate, biome);
     }
 
-    const double snow = snowCoverAt(terrain, unitDir, heightM, slopeDeg, climate);
+    double snow = snowCoverAt(terrain, unitDir, heightM, slopeDeg, climate);
+    if (const double wild = terrain.wildAt(unitDir); wild > 0.0) { snow = lerpd(snow, wildSnow(terrain, unitDir, sample, slopeDeg, climate, shade, fineM), wild); }
     // Bare rock on steep ground, mountain escarpments, and sheer coastal headlands.
     // On Ocean worlds, keep lush green tropical slopes inland and reserve bare rock for slopes > 28 deg.
     // On Earthlike/Alpine massifs, shed soil sharply (18..32 deg) to expose dramatic rocky crags.
@@ -241,8 +242,8 @@ GroundMix groundMixAt(const TerrainModel& terrain, const Vec3d& unitDir, const T
 }
 
 GroundDetail groundDetailAt(const TerrainModel& terrain, const Vec3d& unitDir,
-                            const TerrainSample& sample, double slopeDeg) {
-    const auto mix = groundMix(terrain, unitDir, sample, slopeDeg, true);
+                            const TerrainSample& sample, double slopeDeg, double shade, double fineM) {
+    const auto mix = groundMix(terrain, unitDir, sample, slopeDeg, true, shade, fineM);
     return {mix.rock, mix.snow, mix.dryness};
 }
 

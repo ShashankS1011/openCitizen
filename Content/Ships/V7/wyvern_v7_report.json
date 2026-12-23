@@ -244,13 +244,13 @@
   "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Floor u=0, ground u=-gear_m.",
   "gear_m": 1.45,
   "belly_m": 0.54,
-  "length": 25.45,
+  "length": 22.15,
   "width": 21.96,
   "height": 6.08,
   "bounds": {
     "f": [
       -11.406,
-      14.04
+      10.743
     ],
     "r": [
       -10.98,
@@ -263,12 +263,12 @@
   },
   "hull_box": {
     "middle": [
-      1.317,
+      -0.332,
       0.0,
       1.472
     ],
     "half": [
-      12.725,
+      11.075,
       10.98,
       3.04
     ]
@@ -733,9 +733,9 @@
       "name": "nose_sensor",
       "kind": "utility",
       "point": [
-        11.45,
-        -0.0,
-        0.64
+        9.9,
+        0.0,
+        0.3
       ],
       "stand": [
         3.78,
@@ -743,7 +743,7 @@
         0.0
       ],
       "size": [
-        2.8,
+        1.1,
         1.55,
         0.24
       ]
@@ -840,9 +840,9 @@
     {
       "name": "chin_port",
       "point": [
-        11.75,
-        -0.92,
-        -0.05
+        9.84,
+        -1.27,
+        -0.105
       ],
       "direction": [
         1.0,
@@ -853,9 +853,9 @@
     {
       "name": "chin_stbd",
       "point": [
-        11.75,
-        0.92,
-        -0.05
+        9.84,
+        1.27,
+        -0.105
       ],
       "direction": [
         1.0,
@@ -866,9 +866,9 @@
     {
       "name": "wing_port",
       "point": [
-        3.05,
-        -4.86,
-        1.22
+        2.86,
+        -5.3,
+        1.363
       ],
       "direction": [
         1.0,
@@ -879,9 +879,9 @@
     {
       "name": "wing_stbd",
       "point": [
-        3.05,
-        4.86,
-        1.22
+        2.86,
+        5.3,
+        1.363
       ],
       "direction": [
         1.0,
@@ -1739,5 +1739,10 @@
       "zero_translucent_on_static_hull": true,
       "triangle_conservation_pass": true
     }
-  }
+  },
+  "forward_beam_m": [
+    10.66,
+    0.0,
+    -0.18
+  ]
 }

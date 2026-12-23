@@ -8,8 +8,8 @@
 namespace planet {
 
 void scatterRushes(const TerrainModel& terrain, const NodeId& node, std::vector<BankPlant>& out) {
-    const auto& hydro = terrain.hydrology();
-    if (!hydro.isBuilt() || terrain.params().terrainKind != EPlanetTerrainKind::Earthlike) return;
+    const auto& hydro = terrain;
+    if (!hydro.hasWaterways(nodeCenterDirection(node)) || terrain.params().terrainKind != EPlanetTerrainKind::Earthlike) return;
     const double r = terrain.radiusM();
     const double side = nodeEdgeLengthM(node, r);
     const Vec3d centre = nodeCenterDirection(node);

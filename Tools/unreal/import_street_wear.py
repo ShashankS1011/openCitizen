@@ -1,0 +1,128 @@
+"""Import the people seen at a distance (Tools/blender/build_street_wear.py): one section, painted, on the mannequin's skeleton.
+
+SPACEGAME_STREET_ROLES can restrict the import to a comma separated list.
+"""
+import json
+import os
+from pathlib import Path
+import sys
+
+import unreal
+
+HERE = Path(__file__).resolve()
+ROOT = HERE.parents[2]
+sys.path[:0] = [str(HERE.parent), str(ROOT/"Tools")]
+from import_skeletal_source import import_skeletal_source
+from orbital_fabrics import CIVILIAN, DYE_DEPTH, PROFILES, linear, palette
+
+SRC = ROOT/"SourceAssets/generated/street_wear"
+TARGET = "/Game/Characters/People/StreetWear"
+SKELETON = "/Game/Characters/Mannequins/Meshes/SK_Mannequin"
+
+
+def material():
+    from build_content import material_asset, expr, custom_node, connect_property, finish
+    mat, path = material_asset(TARGET, "M_StreetPeople")
+    unreal.MaterialEditingLibrary.set_base_material_usage(mat, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, True)
+    # Hems and collars are single sheets here.
+    mat.set_editor_property("two_sided", True)
+    paint = expr(mat, unreal.MaterialExpressionVertexColor, -720, -320)
+    params = []
+    # What a point is comes in the alpha: 0 cloth, a half hair, 1 skin. Skin and hair are painted as shading only (SKIN and
+    # HAIR in build_street_wear.py are the brightest values), the colours are those of the person.
+    for k, (name, usual) in enumerate((("Dye", (1., 1., 1.)), ("SkinTone", (.236, .105, .068)), ("HairTone", (.022, .013, .009)),
+                                      ("OwnDrill", (1., 1., 1.)), ("OwnSecond", (1., 1., 1.)), ("OwnAccent", (1., 1., 1.)),
+                                      ("BaseDrill", (0., 0., 0.)), ("BaseSecond", (0., 0., 0.)), ("BaseAccent", (0., 0., 0.)))):
+        p = expr(mat, unreal.MaterialExpressionVectorParameter, -720, -40+190*k)
+        p.set_editor_property("parameter_name", name)
+        p.set_editor_property("default_value", unreal.LinearColor(*usual, 1.))
+        params.append((name, p, ""))
+    depth = expr(mat, unreal.MaterialExpressionScalarParameter, -720, -480)
+    depth.set_editor_property("parameter_name", "DyeDepth")
+    depth.set_editor_property("default_value", DYE_DEPTH)
+    cuts = expr(mat, unreal.MaterialExpressionTextureCoordinate, -720, 560)
+    # What a cloth is dyed with stands where the hair has its cuts: DYED in build_street_wear.py. The importer turns V over.
+    base = custom_node(mat, """float hair = saturate(What * 2.), skin = saturate(What * 2. - 1.);
+float second = 1. - Which.y;
+float3 one = float3(1., 1., 1.);
+float3 own = lerp(one, OwnDrill.rgb, saturate(-Which.x)) * lerp(one, OwnSecond.rgb, saturate(second)) * lerp(one, OwnAccent.rgb, saturate(-second));
+own = lerp(own, one, saturate(What * 8.));
+return saturate(pow(saturate(Paint.rgb), 2.2 * lerp(Depth, 1., hair)) * own * lerp(lerp(Dye.rgb, HairTone.rgb / .70, hair), SkinTone.rgb / .80, skin));""",
+                       unreal.CustomMaterialOutputType.CMOT_FLOAT3,
+                       [("Paint", paint, ""), ("What", paint, "A"), ("Depth", depth, ""), ("Which", cuts, ""), *params], -300, -300)
+    rough = custom_node(mat, "return What < .75 ? lerp(.80, .56, saturate(What * 2.)) : .52;", unreal.CustomMaterialOutputType.CMOT_FLOAT1,
+                        [("What", paint, "A")], -300, 60)
+    # All haircuts are on the head. The ones this person does not wear shrink to one point and are never drawn.
+    worn = expr(mat, unreal.MaterialExpressionScalarParameter, -720, 660)
+    worn.set_editor_property("parameter_name", "Cut")
+    worn.set_editor_property("default_value", 1.)
+    place = expr(mat, unreal.MaterialExpressionWorldPosition, -720, 760)
+    middle = expr(mat, unreal.MaterialExpressionObjectPositionWS, -720, 860)
+    away = expr(mat, unreal.MaterialExpressionSubtract, -500, 800)
+    unreal.MaterialEditingLibrary.connect_material_expressions(middle, "", away, "A")
+    unreal.MaterialEditingLibrary.connect_material_expressions(place, "", away, "B")
+    # A difference of two world positions is still a large-world number, which custom code cannot take.
+    near = expr(mat, unreal.MaterialExpressionTruncateLWC, -400, 800)
+    unreal.MaterialEditingLibrary.connect_material_expressions(away, "", near, "")
+    fold = custom_node(mat, "float2 of = round(float2(Cuts.x, 1. - Cuts.y)); return (of.x > .5 && abs(of.x - Worn) > .5 && abs(of.y - Worn) > .5) ? Away : float3(0., 0., 0.);",
+                       unreal.CustomMaterialOutputType.CMOT_FLOAT3, [("Cuts", cuts, ""), ("Worn", worn, ""), ("Away", near, "")], -300, 640)
+    prop = unreal.MaterialProperty
+    connect_property(base, "", prop.MP_BASE_COLOR)
+    connect_property(rough, "", prop.MP_ROUGHNESS)
+    connect_property(fold, "", prop.MP_WORLD_POSITION_OFFSET)
+    # Hair at a tenth: with the sheen of cloth the sky lay on every dark head as grey.
+    shine = custom_node(mat, "return What < .75 ? lerp(.24, .10, saturate(What * 2.)) : .24;", unreal.CustomMaterialOutputType.CMOT_FLOAT1,
+                        [("What", paint, "A")], -300, 210)
+    connect_property(shine, "", prop.MP_SPECULAR)
+    return finish(mat, path)
+
+
+def dressed(look, role):
+    """The material with the dyes of this outfit, which SpaceMetaHuman.cpp needs to work out what a person's own dye does to them.
+    Sealed suits and uniforms keep their livery close up, so they get none here."""
+    name = f"MI_StreetWear_{role}"
+    path = f"{TARGET}/{name}"
+    assets = unreal.EditorAssetLibrary
+    mi = assets.load_asset(path) if assets.does_asset_exist(path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        name, TARGET, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    edit = unreal.MaterialEditingLibrary
+    edit.set_material_instance_parent(mi, look)
+    colours = palette(role) if PROFILES[role][0] in CIVILIAN else {}
+    for cloth in ("Drill", "Second", "Accent") if colours else ():
+        edit.set_material_instance_vector_parameter_value(mi, f"Base{cloth}", unreal.LinearColor(*linear(colours[cloth][0]), 1.))
+    if not assets.save_loaded_asset(mi, only_if_is_dirty=False):
+        raise RuntimeError(f"Could not save {name}")
+    return mi
+
+
+def main():
+    assets = unreal.EditorAssetLibrary
+    asked = [r for r in os.environ.get("SPACEGAME_STREET_ROLES", "").split(",") if r]
+    roles = asked or sorted(p.stem for p in SRC.glob("*.json"))
+    if not roles:
+        raise RuntimeError(f"Nothing in {SRC}")
+    for role in roles:
+        spec = json.loads((SRC/f"{role}.json").read_text(encoding="utf8"))
+        if spec["bones"] != 79 or spec["sections"] != 1 or not 9000 < spec["triangles"] < 24000 or not 140. < spec["height_cm"] < 205.:
+            raise ValueError(f"Check the figure for {role}: {spec}")
+    assets.make_directory(TARGET)
+    skeleton = assets.load_asset(SKELETON)
+    if not isinstance(skeleton, unreal.Skeleton):
+        raise RuntimeError("The mannequin's skeleton is missing")
+    look = material()
+    for role in roles:
+        name = f"SK_StreetWear_{role}"
+        body = import_skeletal_source(name, SRC/f"{name}.fbx", TARGET, skeleton=skeleton, paint=True)
+        if body.get_editor_property("skeleton") != skeleton:
+            raise RuntimeError(f"{name} came in on another skeleton")
+        slots = list(body.get_editor_property("materials"))
+        if len(slots) != 1:
+            raise ValueError(f"{name} has {len(slots)} materials")
+        slots[0].set_editor_property("material_interface", dressed(look, role))
+        body.set_editor_property("materials", slots)
+        if not assets.save_loaded_asset(body, only_if_is_dirty=False):
+            raise RuntimeError(f"Could not save {name}")
+    unreal.log(f"[StreetWear] {len(roles)} people for the distance")
+
+
+main()

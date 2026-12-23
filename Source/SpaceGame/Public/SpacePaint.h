@@ -12,7 +12,7 @@ class UTexture;
  */
 struct SPACEGAME_API FSpacePaint
 {
-	enum EStyle { Regular, Bold, Light, Mono };
+	enum EStyle { Regular, Bold, Light, Mono, Medium, Narrow }; // (Narrow: bold and condensed, for small labels)
 	enum EAlign { Left, Centre, Right };
 
 	UCanvas* Canvas = nullptr;

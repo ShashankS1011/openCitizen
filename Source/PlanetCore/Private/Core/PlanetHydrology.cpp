@@ -80,6 +80,83 @@ void Hydrology::configure(const HydrologyParams& params) {
     CellSizeM = Params.radiusM * (kPi / 2.0) / static_cast<double>(Params.cellsPerFace);
 }
 
+void Hydrology::binSegments(const std::vector<int>& segmentCell) {
+    const int count = cellCount();
+    // For every cell, the segments that pass close enough to shape any point in it.
+    // "Close enough" allows for the cell's own size and for how far riverAt() bends a point
+    // before it looks, since it decides from the unbent point whether to look at all.
+    const double reachM = kMaxCorridorM + CellSizeM * 1.6 + 850.0;
+    std::vector<std::pair<uint32_t, uint32_t>> pairs; // (cell, segment)
+    // Re-centre the bin stencil on the displaced head, then include the
+    // possible extra cell of length at either end of a meandering segment.
+    const bool natural = Params.naturalCellM > 0.;
+    const int spread = natural ? static_cast<int>(std::ceil(1300.0 / CellSizeM)) + 1
+                               : static_cast<int>(std::ceil(reachM / CellSizeM)) + (Params.meanders ? 3 : 2);
+    for (size_t s = 0; s < Segments.size(); ++s) {
+        const Segment& segment = Segments[s];
+        const int home = Params.meanders ? cellIndex(segment.a * (1. / Params.radiusM)) : segmentCell[s];
+        // Most of these cells are too far off, and a flat reckoning of where they lie says so at a fraction of the cost.
+        const int n = Params.cellsPerFace, i = home % n, j = home / n % n;
+        const bool inside = natural && i >= spread && j >= spread && i < n - spread && j < n - spread;
+        Vec3d mid, right, above;
+        if (inside) {
+            mid = cellCenter(home) * Params.radiusM;
+            right = (cellCenter(home + 1) - cellCenter(home - 1)) * (0.5 * Params.radiusM);
+            above = (cellCenter(home + n) - cellCenter(home - n)) * (0.5 * Params.radiusM);
+        }
+        const double flatError = 3.0 * spread * spread * CellSizeM * CellSizeM / Params.radiusM + 1.0;
+        for (int dj = -spread; dj <= spread; ++dj) {
+            for (int di = -spread; di <= spread; ++di) {
+                double t = 0.0;
+                if (inside) {
+                    const double most = CellSizeM * 0.78 + std::min(1300.0, 22.0 * std::max(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB)) + 140.0);
+                    if (distanceToSegmentM(mid + right * di + above * dj, segment.a, segment.b, t) > most + flatError) { continue; }
+                }
+                const int cell = neighbor(home, di, dj);
+                // Baked rivers are looked up by the bent point itself, so only their own banks count.
+                const double near = natural ? CellSizeM * 0.78 + std::min(1300.0, 22.0 * std::max(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB)) + 140.0) : reachM;
+                if (distanceToSegmentM(cellCenter(cell) * Params.radiusM, segment.a, segment.b, t) <= near) {
+                    pairs.emplace_back(static_cast<uint32_t>(cell), static_cast<uint32_t>(s));
+                }
+            }
+        }
+    }
+    // The pairs come in the order of their segments, so laying them out by cell needs no sorting; near a corner of the cube one may come twice.
+    std::vector<uint32_t> from(static_cast<size_t>(count) + 1, 0u);
+    for (const auto& pair : pairs) { ++from[static_cast<size_t>(pair.first) + 1]; }
+    for (size_t c = 0; c < static_cast<size_t>(count); ++c) { from[c + 1] += from[c]; }
+    std::vector<uint32_t> laid(pairs.size()), next(from.begin(), from.end() - 1);
+    for (const auto& pair : pairs) { laid[next[pair.first]++] = pair.second; }
+    CellFirst.assign(static_cast<size_t>(count) + 1, 0u);
+    CellSegments.clear();
+    CellSegments.reserve(laid.size());
+    for (size_t c = 0; c < static_cast<size_t>(count); ++c) {
+        for (uint32_t k = from[c]; k < from[c + 1]; ++k) {
+            if (k == from[c] || laid[k] != laid[k - 1]) { CellSegments.push_back(laid[k]); }
+        }
+        CellFirst[c + 1] = static_cast<uint32_t>(CellSegments.size());
+    }
+}
+
+void Hydrology::restore(const std::vector<RiverReach>& reaches) {
+    Segments.clear();
+    Segments.reserve(reaches.size());
+    std::vector<int> home;
+    home.reserve(reaches.size());
+    for (const RiverReach& reach : reaches) {
+        Segment s;
+        s.a = normalized(Vec3d(static_cast<double>(reach.a[0]), static_cast<double>(reach.a[1]), static_cast<double>(reach.a[2]))) * Params.radiusM;
+        s.b = normalized(Vec3d(static_cast<double>(reach.b[0]), static_cast<double>(reach.b[1]), static_cast<double>(reach.b[2]))) * Params.radiusM;
+        s.waterA = reach.waterA;
+        s.waterB = reach.waterB;
+        s.halfWidthA = reach.halfWidthA;
+        s.halfWidthB = reach.halfWidthB;
+        home.push_back(cellIndex(s.a * (1.0 / Params.radiusM)));
+        Segments.push_back(s);
+    }
+    binSegments(home);
+}
+
 void Hydrology::build(const std::vector<float>& heightsM, const std::vector<float>& rain) {
     const int n = Params.cellsPerFace;
     const int count = cellCount();
@@ -299,39 +376,8 @@ void Hydrology::build(const std::vector<float>& heightsM, const std::vector<floa
         }
     }
 
-    // For every cell, the segments that pass close enough to shape any point in it.
-    // "Close enough" allows for the cell's own size and for how far riverAt() bends a point
-    // before it looks, since it decides from the unbent point whether to look at all.
-    const double reachM = kMaxCorridorM + CellSizeM * 1.6 + 850.0;
-    std::vector<std::pair<uint32_t, uint32_t>> pairs; // (cell, segment)
-    // Re-centre the bin stencil on the displaced head, then include the
-    // possible extra cell of length at either end of a meandering segment.
-    const int spread = static_cast<int>(std::ceil(reachM / CellSizeM)) + (Params.meanders ? 3 : 2);
-    for (size_t s = 0; s < Segments.size(); ++s) {
-        const Segment& segment = Segments[s];
-        const int home = Params.meanders ? cellIndex(segment.a * (1. / Params.radiusM)) : segmentCell[s];
-        for (int dj = -spread; dj <= spread; ++dj) {
-            for (int di = -spread; di <= spread; ++di) {
-                const int cell = neighbor(home, di, dj);
-                double t = 0.0;
-                if (distanceToSegmentM(cellCenter(cell) * Params.radiusM, segment.a, segment.b, t) <= reachM) {
-                    pairs.emplace_back(static_cast<uint32_t>(cell), static_cast<uint32_t>(s));
-                }
-            }
-        }
-    }
-    std::sort(pairs.begin(), pairs.end());
-    pairs.erase(std::unique(pairs.begin(), pairs.end()), pairs.end());
-    CellFirst.assign(static_cast<size_t>(count) + 1, 0u);
-    CellSegments.clear();
-    CellSegments.reserve(pairs.size());
-    for (const std::pair<uint32_t, uint32_t>& pair : pairs) {
-        ++CellFirst[static_cast<size_t>(pair.first) + 1];
-        CellSegments.push_back(pair.second);
-    }
-    for (size_t c = 0; c < static_cast<size_t>(count); ++c) {
-        CellFirst[c + 1] += CellFirst[c];
-    }
+    binSegments(segmentCell);
+    std::vector<std::pair<uint32_t, uint32_t>> pairs;
 
     // 4. Identify genuine inland freshwater lakes & alpine tarns in deep enclosed depressions
     // (raised >= 4.5 m, above sea level, outside active river corridors, with real catchment).
@@ -593,7 +639,22 @@ void Hydrology::build(const std::vector<float>& heightsM, const std::vector<floa
 
 }
 
+Vec3d natureBend(const Vec3d& unitDir, double radiusM, double cellM, uint32_t seed, double minWavelengthM) {
+    Vec3d offset;
+    const struct { double cells, reach; } bends[] = {{7.3, 1.05}, {2.7, 0.42}, {0.95, 0.13}, {0.31, 0.035}};
+    seed += 25000u;
+    for (const auto& bend : bends) {
+        const double wavelength = cellM * bend.cells;
+        if (wavelength < 0.8 * minWavelengthM) { break; }
+        const Vec3d p = unitDir * (radiusM / wavelength);
+        offset = offset + Vec3d(gradientNoise3(p, seed), gradientNoise3(p, seed + 1u), gradientNoise3(p, seed + 2u)) * (bend.reach * cellM);
+        seed += 10u;
+    }
+    return normalized(unitDir * radiusM + (offset - unitDir * dot(offset, unitDir)));
+}
+
 Vec3d Hydrology::bendForRivers(const Vec3d& unitDir) const {
+    if (Params.naturalCellM > 0.) { return natureBend(unitDir, Params.radiusM, Params.naturalCellM, Params.seed); }
     // Four sizes of wander: broad swings a few cells long, loops, bends and wiggles.
     const double r = Params.radiusM;
     const struct {
@@ -613,24 +674,31 @@ Vec3d Hydrology::bendForRivers(const Vec3d& unitDir) const {
 }
 
 RiverSample Hydrology::riverAt(const Vec3d& unitDir, Vec3d* driftMps, Vec3d* surfaceNormal) const {
+    if (Params.naturalCellM > 0.) { return riverAtBent(unitDir, bendForRivers(unitDir), driftMps, surfaceNormal); }
+    // Skip the bending for the great majority of points, which have no river in their cell at all.
+    const size_t home = Segments.empty() ? 0 : static_cast<size_t>(cellIndex(unitDir));
+    if (Segments.empty() || CellFirst[home] == CellFirst[home + 1]) {
+        if (surfaceNormal) *surfaceNormal = unitDir;
+        if (driftMps) *driftMps = Vec3d();
+        return RiverSample();
+    }
+    return riverAtBent(unitDir, bendForRivers(unitDir), driftMps, surfaceNormal);
+}
+
+RiverSample Hydrology::riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3d* driftMps, Vec3d* surfaceNormal, const GorgeSite* gorges) const {
     if (surfaceNormal) *surfaceNormal = unitDir;
     if (driftMps) *driftMps = Vec3d();
     RiverSample result;
     if (Segments.empty()) {
         return result;
     }
-    // Skip the bending for the great majority of points, which have no river in their cell at all.
-    const size_t home = static_cast<size_t>(cellIndex(unitDir));
-    if (CellFirst[home] == CellFirst[home + 1]) {
-        return result;
-    }
-    const Vec3d bent = bendForRivers(unitDir);
     const size_t cell = static_cast<size_t>(cellIndex(bent));
     const Vec3d p = bent * Params.radiusM;
 
     double alongReach = 0.;
     const Segment* reach = nullptr;
-    double best = 1.0e30;
+    double best = 1.0e30, floor = -1.0e9, clear = 1.0;
+    RiverSample shape;
     for (uint32_t k = CellFirst[cell]; k < CellFirst[cell + 1]; ++k) {
         const Segment& segment = Segments[CellSegments[k]];
         double t = 0.0;
@@ -638,6 +706,31 @@ RiverSample Hydrology::riverAt(const Vec3d& unitDir, Vec3d* driftMps, Vec3d* sur
         const double halfWidth = lerpd(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB), t);
         // Nearest bank, not nearest centre line, so a broad river wins over a brook beside it.
         const double score = distance - halfWidth;
+        if (Params.naturalCellM > 0.0) { // (the highest of all of them, so that it has no step where one river's ground meets another's)
+            const double plain = std::min(1300.0, 2.2 * halfWidth + 70.0);
+            // (Where it has become the sea it builds no banks.)
+            const double level = lerpd(static_cast<double>(segment.waterA), static_cast<double>(segment.waterB), t);
+            floor = std::max(floor, level - 9.0 * (1.0 - smoothstep(0.05, 1.2, level)) + 0.12 + 0.022 * clampd(score, 0.0, plain) - 0.25 * std::max(0.0, score - plain));
+            const double reachM = std::min(1300.0, 22.0 * halfWidth + 140.0);
+            if (halfWidth > 3.0) {
+                shape.benchShare = std::max(shape.benchShare, smoothstep(3.0, 14.0, halfWidth) * (1.0 - smoothstep(0.5 * reachM, 0.92 * reachM, distance)));
+                shape.benchAt = std::min(shape.benchAt, distance / (2.4 * halfWidth + 60.0));
+            }
+            clear = std::min(clear, smoothstep(1.3 * halfWidth + 6.0, 2.6 * halfWidth + 30.0, distance));
+            if (gorges && gorges->cut > 0.0) {
+                const double cut = gorges->cut * smoothstep(6.0, 40.0, level);
+                const double deep = cut * std::min(95.0, 26.0 + 1.5 * halfWidth + gorges->liftM);
+                const double x = distance - 1.45 * halfWidth - gorges->swayM;
+                const double face = x - gorges->jointsM * (1.0 - smoothstep(0.16 * deep + 6.0, 0.16 * deep + 16.0, x));
+                shape.slot = std::min(shape.slot, 0.72 * smoothstep(0.0, 0.16 * deep + 2.0, face) + 0.28 * smoothstep(0.12 * deep, 0.95 * deep + 6.0, x)); // a cliff, then a shoulder
+                if (deep > 0.5) {
+                    // (Easing out over most of its reach: where the land beyond lies lower, the old floor must not end as a dam.)
+                    const double ease = 1.0 - smoothstep(std::min(0.35 * reachM, 1.45 * halfWidth + 0.4 * deep + 12.0), 0.97 * reachM, distance);
+                    shape.rimM = std::max(shape.rimM, gorges->groundM + ease * std::max(0.0, level + deep + 0.02 * std::max(0.0, x) - gorges->groundM));
+                    shape.gorge = std::max(shape.gorge, cut * (1.0 - smoothstep(0.55 * reachM, 0.95 * reachM, distance)));
+                }
+            }
+        }
         if (score < best) {
             best = score;
             reach = &segment;
@@ -650,9 +743,18 @@ RiverSample Hydrology::riverAt(const Vec3d& unitDir, Vec3d* driftMps, Vec3d* sur
     if (best > 1.0e29) {
         return result;
     }
-    result.corridorM = clampd(8.0 * result.halfWidthM + 300.0, 300.0, kMaxCorridorM);
+    result.floorM = floor;
+    result.benchAt = shape.benchAt;
+    result.benchShare = shape.benchShare * clear;
+    result.rimM = shape.rimM;
+    result.slot = shape.slot;
+    result.gorge = shape.gorge;
+    result.corridorM = Params.naturalCellM > 0. ? std::min(1300.0, 22.0 * result.halfWidthM + 140.0) : clampd(8.0 * result.halfWidthM + 300.0, 300.0, kMaxCorridorM);
     if (result.distanceM >= result.corridorM || result.halfWidthM <= 0.05) {
-        return RiverSample();
+        RiverSample none = shape;
+        none.benchShare = result.benchShare;
+        none.floorM = floor;
+        return none;
     }
     result.depthM = 0.5 + 0.22 * std::pow(2.0 * result.halfWidthM, 0.75);
     result.found = true;

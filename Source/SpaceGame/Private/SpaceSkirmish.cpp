@@ -10,6 +10,7 @@
 // is over, what was taken in is let go to go about its business, the beaten running.
 
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 
 #include "Engine/World.h"
 #include "PlanetActor.h"
@@ -239,7 +240,7 @@ void ASpaceGameMode::StartObservedFight(ASpaceRaider* A, ASpaceRaider* B)
 		Haulers.ValueSort([](const int32 A, const int32 B) { return A > B; });
 		MaydayFaction = Haulers.begin()->Key;
 		const FString Whose = MaydayFaction < ESpaceFaction::Count ? FString(FSpaceFactions::Info(MaydayFaction).Short) : FString(TEXT("Independent"));
-		Announce(FString::Printf(TEXT("MAYDAY: %s HAULERS UNDER ATTACK BY RAIDERS CALL FOR HELP"), *Whose.ToUpper()));
+		SpaceLog::Alarm(*this, FString::Printf(TEXT("MAYDAY: %s HAULERS UNDER ATTACK BY RAIDERS CALL FOR HELP"), *Whose.ToUpper()));
 		UE_LOG(LogTemp, Display, TEXT("[skirmish] %d %s haulers set on by raiders call for help (on the %s' side)"), MaydayCraft.Num(), *Whose, *War.Sides[MaydaySide].Name);
 	}
 	// Word gets out to both sides' fleets in the system.

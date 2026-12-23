@@ -29,6 +29,9 @@ class Site:
     free:object
     blocked:dict
     climate:wards.Quarter
+    raised:object=None
+    public_exits:tuple|None=None
+    station_links:tuple=()
 
     def space(self, height):
         """Safe, load-bearing shape after reservations for a given height."""
@@ -58,13 +61,17 @@ class Site:
 
 
 def measure(t,climate):
+    from .formation import LIFT
+    from .station_exits import register
     site={k:getattr(t,k) for k in (
         'surface','plot','axis','landings','entries','doors','z','walk','flat_walk',
         'ground','bid','district')}
     heights={h:t.free(.055,h,inset=.35,clear=.09) for h in (1.35,3.95,7.,11.4,17.,35.)}
-    return Site(**site,climate=climate,blocked=heights,
+    result=Site(**site,climate=climate,blocked=heights,
                 masks=t.masks(.07,3.8,clear=.12),
+                raised=t.paving_at(LIFT-.012),
                 free=t.free(.08,4.2,inset=.45,clear=.12))
+    return register(t,result)
 
 
 def observe(renewed,ids,*,added=None):

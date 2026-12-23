@@ -67,6 +67,10 @@ TSharedPtr<FSpaceQuarterLights> FSpaceQuarterLights::Read(const TSharedPtr<FJson
 	float Gain = 3.4f;
 	FParse::Value(FCommandLine::Get(), TEXT("QuarterLumens="), Gain);
 	Gain = FMath::IsFinite(Gain) ? FMath::Clamp(Gain, 0.f, 20.f) : 3.4f;
+	// -QuarterLampReach=<m>: ceiling lamps carry at least this far. They hang about 3 m over the walks, and most end within 1 m of the floor.
+	float LampReach = 0.f;
+	FParse::Value(FCommandLine::Get(), TEXT("QuarterLampReach="), LampReach);
+	LampReach = FMath::IsFinite(LampReach) ? FMath::Clamp(LampReach, 0.f, 7.5f) : 0.f;
 	for (int32 I = 0; I < Count; ++I)
 	{
 		const auto& Row = (*Instances)[I]->AsArray();
@@ -87,6 +91,7 @@ TSharedPtr<FSpaceQuarterLights> FSpaceQuarterLights::Read(const TSharedPtr<FJson
 			Light.Height = FMath::Clamp(100. * L[12]->AsNumber(), 3., 240.);
 			Light.Lumens = FMath::Clamp(Gain * L[13]->AsNumber(), 0., 36000.);
 			Light.Reach = FMath::Clamp(100. * L[14]->AsNumber(), 90., 750.);
+			if (LampReach > 0.f && FMath::Abs(Light.Rotation.Vector().Z) > .6) { Light.Reach = FMath::Max<double>(Light.Reach, 100. * LampReach); }
 			Light.Colour = FLinearColor(V(15));
 			Light.Priority = FMath::Clamp(L[1]->AsNumber(), 1., 4.);
 			if (Ward)

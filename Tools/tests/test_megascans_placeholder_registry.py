@@ -232,7 +232,8 @@ class TestMegascansPlaceholderRegistry(unittest.TestCase):
                 self.assertNotIn(hid, linked_map, f"Duplicate linked_held_prop_id {hid}")
                 linked_map[hid] = entry
 
-        missing_from_registry = set(cpp_civilian_props.keys()) - set(linked_map.keys())
+        # (The same thing held in the other hand is no thing of its own.)
+        missing_from_registry = {p.removesuffix("_left") for p in cpp_civilian_props} - set(linked_map.keys())
         self.assertEqual(
             missing_from_registry,
             set(),
@@ -263,7 +264,7 @@ class TestMegascansPlaceholderRegistry(unittest.TestCase):
 
         # Verify each handheld's max dimension matches SpaceMetaHuman.cpp PhysicalMaxDimM within 10%
         for prop_id, cpp_max_dim in cpp_civilian_props.items():
-            entry = linked_map[prop_id]
+            entry = linked_map[prop_id.removesuffix("_left")]
             reg_max_dim = max(entry["dimensions_m"])
             rel_err = abs(reg_max_dim - cpp_max_dim) / max(cpp_max_dim, 1e-4)
             self.assertLessEqual(

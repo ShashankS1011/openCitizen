@@ -95,6 +95,11 @@ namespace SpaceShoulders
 				Mesh = Asset->GetFName();
 				const FString Name = Mesh.ToString();
 				Cut = Profile(TCHAR_TO_UTF8(*Name));
+				if (Name.StartsWith(TEXT("SK_StreetWear_")))
+				{
+					// (The same garment, reduced.)
+					Cut = Profile(TCHAR_TO_UTF8(*(TEXT("SKM_Orbital_")+Name.Mid(14))));
+				}
 				if (!MetaHuman && Cut.Chest<=0. && Name.StartsWith(TEXT("SK_")))
 				{
 					// The full-section street asset shares the single-draw

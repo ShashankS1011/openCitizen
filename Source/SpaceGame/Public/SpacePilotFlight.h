@@ -29,6 +29,9 @@ namespace spaceflight::pilot
 		bool Joining = false;
 		Vec3d MatchMps;
 		Vec3d SharedDeltaMps; // leader's change in velocity over this frame
+		double RollRadSec = 0.;  // a roll flown on purpose, on top of the bank a turn takes
+		double Drift = 0.;       // 1: hold DriftMps whatever the nose does
+		Vec3d DriftMps;
 	};
 
 	struct WingTarget
@@ -63,6 +66,7 @@ namespace spaceflight::pilot
 		Vec3d TurnRadSec;
 		double BankRad = 0.;
 		double Climb = 0.;
+		double RollRadSec = 0.;
 	};
 
 	// Integrate heading, bank and slip in substeps. Return displacement.

@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from heapq import heapify, heappop, heappush
 from dataclasses import dataclass
 import json
-from math import atan2, cos, pi, sin, sqrt, tau
+from math import atan2, cos, hypot, pi, sin, sqrt, tau
+import os
 from pathlib import Path
 import sys
 
@@ -196,8 +198,13 @@ class Atelier:
         self.width = clamp(self.j["upperarm_l"].x / 17.5, self.s * .82, self.s * 1.16)
         self.fabric = {}
         self.hands = {}
+        self.pack = range(0)
+        self.cloth = 0
         self.heavy = form_name(self.role).lower().startswith("heavyset")
         self.civic = self.line in CIVILIAN
+        self.thread = set()
+        self.seams = []
+        self.waist_top = None
 
     def vert(self, p, skin):
         w = weight_at(skin, p)
@@ -238,7 +245,12 @@ class Atelier:
             u = unit(u - axis * axis.dot(u))
             v = axis.cross(u)
             rings.append([p + (u * cos(j * tau/count) + v * sin(j * tau/count)) * r for j in range(count)])
+        first = len(self.f)
         self.loft(rings, skin, surface, caps=capped)
+        if r < .3*self.s:
+            self.thread.update(range(first, len(self.f)))
+            if surface in ("Piping", "Accent", "Web", "Shell") and sum((b-a).length for a, b in zip(path, path[1:])) > 11.*self.s:
+                self.seams.append(range(first, len(self.f)))
 
     def drum(self, point, axis, length, ru, rv, mat, skin, tangent=X, n=32, chamfer=.17):
         axis = unit(axis)
@@ -271,7 +283,9 @@ class Atelier:
 
     def base(self):
         pants = {"street":"Jeans", "wrap":"JeansSlim", "court":"JeansSlim"}.get(self.line, "Cargopants")
-        shirt = "TshirtLngSlv" if self.line in ("court", "wrap") else "Sweater"
+        if self.role.startswith(("drifter_", "broker_")):
+            pants = "Jeans"
+        shirt = "TshirtLngSlv" if self.line in ("court", "wrap", "frontier") else "Sweater"
         for area, file in (("chest", "MH_Top_"+shirt), ("legs", "MH_Bottom_"+pants), ("boots", "MH_Shoes_Boots")):
             source = Form.load(MANNEQUIN / f"{file}.fbx")
             fitted = fit_to_figure(source, self.body)
@@ -305,6 +319,17 @@ class Atelier:
             if self.role == "flight_pilot" and area in ("chest", "legs"):
                 from flight_tailoring import ease
                 fitted, source.faces, source.skin = ease(self, area, fitted, source.faces, source.skin)
+            elif self.civic and area in ("chest", "legs") and not self.heavy:
+                from cloth_drape import Bridge, drape
+                if area == "chest" and "flat" not in os.environ.get("WEAR", ""):
+                    fitted = [V(p) for p in Bridge(self.body, self.s, cloth=fitted).over(np.array([tuple(p) for p in fitted]))]
+                hung = drape(f"{form_name(self.role)}_{file}", area, fitted, source.faces, source.skin, self.body, self.s)
+                if area == "chest" and not self.role.startswith(("hand_", "broker_", "aid_")):
+                    # A vest, a wrap or a jacket presses the shirt flat. Its sleeves are free.
+                    out = 15. if self.line == "frontier" else 18.
+                    for i, (p, q) in enumerate(zip(fitted, hung)):
+                        hung[i] = p.lerp(q, .12+.88*ramp(abs(p.x), out*self.s, (out+7.)*self.s))
+                fitted = hung
             offset = len(self.p)
             for p, w in zip(fitted, source.skin):
                 self.vert(p, w)
@@ -326,7 +351,11 @@ class Atelier:
                     surface = "Drill" if c.z > self.s * 27. else "Knit"
                     if self.civic:
                         surface = "Knit" if self.line in ("court", "carrier", "street") else "Web"
+                    if self.line == "frontier":
+                        surface = "Trouser"
                 self.face((i + offset for i in face), surface)
+            if area == "chest":
+                self.shirt_faces = len(self.f)
             self.fabric[area] = Surface(fitted, source.faces, source.skin)
 
         if self.role.startswith(("host_", "exchange_", "quay_", "shop_", "folio_")):
@@ -359,6 +388,13 @@ class Atelier:
                     p = self.body.points[poly[0]] - wrist
                     mat = "Leather" if p.dot(axis) > .2*s else "Knit"
                     self.face([ids[i] for i in poly], mat)
+            # The sleeve ends inside the cuff. Past it, it cut through the back of the hand.
+            for i in range(self.cloth):
+                d = self.p[i]-wrist
+                along = d.dot(axis)
+                if d.length < 14.*s and along > -4.2*s:
+                    radial = d-axis*along
+                    self.p[i] = wrist+axis*min(along, -2.*s)+radial*(1.-.30*ramp(along, -4.2*s, -1.5*s))
             cuff = self.fabric["chest"].skin(wrist - axis * 4.*s)
             self.drum(wrist - axis*2.4*s, axis, 6.7*s, 5.25*s, 4.72*s, "Seal", cuff, u)
             for t, radius, surface in ((-5., 5.58, "Web"), (-4., 5.6, "Web"), (-2., 5.47, "Accent"), (.20, 5.03, "Insert")):
@@ -410,6 +446,19 @@ class Atelier:
                          for v in grid]
                 self.loft((b, a) if i == -1 else (a, b), skin, mat, closed=False)
 
+    def girth(self, center, d, floor):
+        """Outermost cloth along d. Shirt and trousers overlap at the waist of a fuller figure.
+
+        Start inside the hanging hands, which reach hip height in the bind pose.
+        """
+        far = 31.*self.s
+        reach = floor
+        for part in ("chest", "legs"):
+            _, _, _, left = self.fabric[part].bvh.ray_cast(center+d*far, -d, far)
+            if left is not None:
+                reach = max(reach, far-left)
+        return reach
+
     def thorax(self):
         s = self.s
         chest = self.fabric["chest"]
@@ -426,7 +475,12 @@ class Atelier:
             deep = (15.65 if cos(angle)>0 else 12.)*depth*(1.-.45*zt)
             r = 1. / sqrt((d.x/w)**2 + (d.y/deep)**2)
             _, _, _, measured = chest.bvh.ray_cast(o, d, 30.*s)
-            if measured and z > .105:
+            if self.heavy:
+                # Follow the drape over the stomach, ease off beneath the arms.
+                r = clamp(measured or r, r*.83, r*(1.12+.55*max(abs(cos(angle)),1.-ramp(z,.42,.62))))
+                if z < .42:
+                    r += (self.girth(o, d, r)-r)*(1.-ramp(z,.30,.42))
+            elif measured and z > .105:
                 r = clamp(measured, r*.83, r*1.06)
             return o + d*(r+offset*s)
         self.contour = contour
@@ -527,7 +581,7 @@ class Atelier:
         head = Form.load(SHAPES / f"{form_name(self.role)}_Face.fbx")
         body = self.fabric["chest"]
         # Only the neck and clavicles. Exclude jaw, ears and the rest of the face.
-        target = [f for f in head.faces if max(head.points[i].z for i in f) < neck.z + 1.2*s]
+        target = [f for f in head.faces if max(head.points[i].z for i in f) < neck.z + (5.5 if self.heavy and min(head.points[i].y for i in f) > neck.y else 1.2)*s]
         neck_mesh = BVHTree.FromPolygons(head.points, target)
         depth = (.52*w+.48*s)
         def radius(t, angle):
@@ -537,11 +591,38 @@ class Atelier:
             dx = (width*(1.-t)+8.45*t*depth)*sin(angle)
             dy = -(back*(1.-t)+8.25*t*depth)*cos(angle)
             return V((dx, dy, 0.))
+        def under(t, a):
+            """Height of whatever the flap lies on, or nothing beyond its edge."""
+            xy = neck + radius(t, a) + V((0.,0.,1.1*s))
+            tops = [tree.ray_cast(xy + Z*(7.*s), -Z, 25.*s)[0] for tree in (body.bvh, neck_mesh)]
+            return max((q.z for q in tops if q), default=None)
+        # Every layer of the flap rides on one surface over a fuller figure:
+        # the highest point nearby, smoothed. Sampled one by one they would
+        # each find another fold and come up through the layer above.
+        ROWS, COLS = 25, 72
+        ease = None
+        if self.heavy:
+            ease = np.array([[(lambda q: neck.z-30.*s if q is None else q)(under(i/(ROWS-1), j*tau/COLS))
+                              for j in range(COLS)] for i in range(ROWS)])
+            def near(grid, op):
+                rows = np.pad(grid, ((1,1),(0,0)), mode="edge")
+                rows = op([rows[:-2], rows[1:-1], rows[2:]])
+                return op([np.roll(rows,1,1), rows, np.roll(rows,-1,1)])
+            ease = near(ease, lambda g: np.max(g,axis=0))
+            for _ in range(3):
+                ease = near(ease, lambda g: .25*g[0]+.5*g[1]+.25*g[2])
+        def eased(t, a):
+            y, x = clamp(t)*(ROWS-1), (a % tau)/tau*COLS
+            i, j = min(int(y), ROWS-2), int(x) % COLS
+            y, x, k = y-i, x-int(x), (j+1) % COLS
+            return ((ease[i,j]*(1.-x)+ease[i,k]*x)*(1.-y) + (ease[i+1,j]*(1.-x)+ease[i+1,k]*x)*y)
         def cut(t, a, thick):
             xy = neck + radius(t, a)
             drape = (1.-t)**2.10 * (13.74 - 3.4*sin(a)**2)*s
             z = neck.z + 1.1*s - drape
-            for tree in (body.bvh, neck_mesh):
+            if ease is not None:
+                z = max(z, float(eased(t, a))+(.9+1.8*ramp(-cos(a),.2,.8))*s)
+            for tree in () if self.heavy else (body.bvh, neck_mesh):
                 p, _, _, _ = tree.ray_cast(xy + Z * (5.*s), -Z, 23.*s)
                 if p:
                     z = max(z, min(p.z+1.06*s, neck.z+1.25*s))
@@ -558,22 +639,40 @@ class Atelier:
             return blend(({"spine_05":1.}, (1.-sleeve)*collar),
                          ({clavicle:1.}, sleeve*collar),
                          (body.skin(p),1.-collar))
-        self.segment(cut, .023, 1., .0, "Knit", bind, thick=2.1, cols=72, rows=9)
-        self.segment(cut, .114, .645, .44, "Second" if front else "Web", bind, thick=.9, cols=72, rows=6)
+        # The layers follow the shoulders of a fuller figure closely. Cut
+        # with few rows, one would come up through the other between them.
+        fine, gap = (3, .35) if self.heavy else (1, 0.)
+        self.segment(cut, .023, 1., .0, "Knit", bind, thick=2.1, cols=72, rows=9*fine)
+        self.segment(cut, .114, .645, .44+gap, "Second" if front else "Web", bind, thick=.9, cols=72, rows=6*fine)
         for side in (1.,-1.):
             a,b = sorted((side*.668, side*1.24))
-            self.segment(cut, .015, .728, .86, "Web", bind, thick=1.4, u0=a,u1=b,cols=9,rows=6,
+            self.segment(cut, .015, .728, .86+gap, "Web", bind, thick=1.4, u0=a,u1=b,cols=9,rows=6*fine,
                          bias=lambda t,a,u,v:(t, a + side*(.41*v-.18)))
             for i in range(3):
-                self.segment(cut,.31+.092*i,.354+.092*i,1.03,"Accent" if i==0 else "Piping", bind,
+                self.segment(cut,.31+.092*i,.354+.092*i,1.03+gap,"Accent" if i==0 else "Piping", bind,
                              thick=.5,u0=a+.09,u1=b-.09,cols=6,rows=1,
                              bias=lambda t,a,u,v:(t,a+side*(.56*t-.18)))
-        self.segment(cut,.655,.829,.49,"Insert" if front else "Web",bind,thick=1.1,cols=60,rows=2)
-        self.segment(cut,.73,.782,.68,"Accent",bind,thick=.52,cols=60,rows=1)
+        self.segment(cut,.655,.829,.49+gap,"Insert" if front else "Web",bind,thick=1.1,cols=60,rows=2*fine)
+        self.segment(cut,.73,.782,.68+gap,"Accent",bind,thick=.52,cols=60,rows=fine)
         # The latching ring occupies the small ledge above the deck of the yoke.
         pad = .5*(s+w)
+        throat = BVHTree.FromPolygons(head.points, head.faces)
+        around = [0.]*72
+        if self.heavy:
+            for i in range(72):
+                d = V((sin(i*tau/72), -cos(i*tau/72), 0.))
+                for h in (4.6, 5.6):
+                    _, _, _, there = throat.ray_cast(neck+Z*h*s, d, 20.*s)
+                    around[i] = max(around[i], (there or 0.)/pad + .85 - 8.7)
+            for _ in range(6):
+                around = [max(around[i], .25*around[i-1]+.5*around[i]+.25*around[(i+1)%72]) for i in range(72)]
         def lip(t, a, offset):
-            return neck + V((sin(a)*(8.72+offset)*pad, -cos(a)*(8.68+offset)*pad, s*t - .42*max(0.,cos(a))))
+            at = (a % tau)/tau*72
+            i, f = int(at) % 72, at-int(at)
+            offset += around[i]*(1.-f) + around[(i+1)%72]*f
+            # The ring stands on the flap, which climbs the neck behind.
+            stand = 0. if ease is None else clamp(float(eased(.80,a))+.4*s-neck.z, 0., 2.2*s)
+            return neck + V((sin(a)*(8.72+offset)*pad, -cos(a)*(8.68+offset)*pad, s*t - .42*max(0.,cos(a)) + stand))
         collar_skin = {"spine_05":.86,"neck_01":.14}
         self.segment(lip, .90, 3.23, .45, "Seal", collar_skin, thick=1.74, cols=48, rows=2)
         self.segment(lip, 1.06, 1.61, .92, "Metal", collar_skin, thick=.90, cols=48, rows=1)
@@ -620,7 +719,11 @@ class Atelier:
             center = at.lerp(self.neck,t)
             rx = 18.52*(.60*s+.40*w) + padding*s
             ry = (15.02 if cos(a)>0 else 12.51)*(.58*s+.42*w) + padding*s
-            return center + V((rx*sin(a),-ry*cos(a),.62*s*sin(a)**2))
+            d = V((rx*sin(a),-ry*cos(a),0.))
+            if self.heavy:
+                n = unit(d)
+                d = n*self.girth(center, n, d.length-padding*s) + n*padding*s
+            return center + d + Z*(.62*s*sin(a)**2)
         skin = {"pelvis":.36,"spine_01":.64}
         self.segment(band,.065,.203,.40,"Web",skin,thick=2.3,cols=60,rows=4)
         for t in (.076,.185):
@@ -762,6 +865,50 @@ class Atelier:
                 for t in (.07,.36,.66,.94):
                     self.drum(path[3].lerp(path[4],t),Y,.31*s,.94*s,.94*s,"Metal",rig,n=12)
 
+    def harness(self):
+        """The back of the deck suit: braces from yoke to belt and a slim spine plate.
+
+        Everything lies within 3.5 cm of the cloth, so that a wearer can sit
+        back in a flight seat or lie in a berth without it entering the padding.
+        """
+        s = self.s
+        skin = self.torso_skin
+        for side in (-1.,1.):
+            a,b = sorted((side*(pi-.60),side*(pi-.38)))
+            def brace(t, q, u, v):
+                return t, q + side*(.17*(1.-v) - .03)
+            self.segment(self.contour,.185,.775,1.98,"Web",skin,thick=1.2,u0=a,u1=b,cols=5,rows=20,bias=brace)
+            for edge in (.12,.88):
+                pts = [self.contour(*brace(.20+i*.0195, a+(b-a)*edge, .5, i/29), 2.08) for i in range(30)]
+                self.duct(pts,.085*s,"Piping",skin,5)
+            for v, w, h in ((.18,3.9,2.5),(.82,3.9,2.1)):
+                p = self.contour(*brace(.185+.59*v,(a+b)/2,.5,v),2.15)
+                n = unit(p-self.contour(*brace(.185+.59*v,(a+b)/2,.5,v),0.))
+                across = unit(Z.cross(n))
+                self.plate(p,w*s,h*s,.9*s,"Metal",skin,n,across,.42)
+                self.plate(p+n*.42*s,(w-.9)*s,(h-.8)*s,.4*s,"Insert",skin,n,across,.3)
+        def spine(z, lift):
+            p = self.contour(z,pi,0.)
+            n = unit(p-self.contour(z,pi,-1.))
+            return p+n*lift*s, n
+        for z, w, h, mat in ((.618,11.2,6.9,"Shell"),(.476,8.9,4.7,"Second"),(.366,7.9,4.1,"Second")):
+            p, n = spine(z,1.35)
+            across = unit(Z.cross(n))
+            up = n.cross(across)
+            self.plate(p,(w+1.1)*s,(h+1.)*s,1.5*s,"Seal",skin,n,across,1.1,3)
+            self.plate(p+n*.62*s,w*s,h*s,.95*s,mat,skin,n,across,.95,3)
+            if mat == "Shell":
+                self.plate(p+n*1.05*s,8.9*s,4.7*s,.4*s,"Insert",skin,n,across,.6)
+                for k in (-1.,1.):
+                    for drop, long, key in ((.55,3.7,"Accent"),(-.75,2.5,"Label")):
+                        # Swept wings, open at the middle like the ship's own mark.
+                        self.plate(p+n*1.32*s+across*(k*(.42*long))*s+up*(drop)*s,long*s,.62*s,.2*s,key,skin,
+                                   n,unit(across+up*.52*k),.12)
+            else:
+                for k in range(3):
+                    self.plate(p+n*1.1*s+up*(k-1)*1.05*s,(w-3.6)*s,.34*s,.2*s,"Insert",skin,n,across,.12,1)
+                self.plate(p+n*1.1*s+across*(w*.5-1.1)*s,.5*s,1.6*s,.24*s,"Signal" if z > .4 else "Accent",skin,n,across,.14,1)
+
     def legs(self):
         s = self.s
         technical = self.line in ("pressure", "watch","service")
@@ -854,13 +1001,27 @@ class Atelier:
 
     def build(self):
         self.base()
+        self.cloth = len(self.p)
+        self.cloth_faces = len(self.f)
         if self.civic:
             from citizen_tailoring import sew
             sew(self, Form.load(SHAPES / f"{form_name(self.role)}_Face.fbx"))
+            if self.line != "frontier":
+                self.match_seams()
+            self.lose_waist()
+            if self.role.startswith(("rigger_", "drifter_", "broker_", "aid_")):
+                self.lose_lining()      # (the older coats have open seams with the shirt behind them)
             return self
         self.thorax()
         self.mantle()
-        self.loadout()
+        first = len(self.f)
+        if self.line == "deck":
+            self.harness()
+        else:
+            self.loadout()
+        # The back unit has a slot of its own: it stays on the chair while someone sits.
+        # (A deck harness is worn, sitting or standing, so it is part of the suit.)
+        self.pack = range(0) if self.line == "deck" else range(first, len(self.f))
         self.legs()
         self.waist()
         self.shoulder()
@@ -870,15 +1031,198 @@ class Atelier:
             finish(self)
         return self
 
+    def match_seams(self):
+        """Dye long seams like the cloth they are sewn into. Pale and dark piping on every edge looked drawn, not made."""
+        solid = [i for i in range(len(self.f)) if i not in self.thread]
+        tree = BVHTree.FromPolygons(self.p, [self.f[i] for i in solid])
+        for run in self.seams:
+            for i in run:
+                near = tree.find_nearest(sum((self.p[k] for k in self.f[i]), V())/len(self.f[i]))[2]
+                if near is not None:
+                    self.mat[i] = self.mat[solid[near]]
+
+    def lose_lining(self):
+        """Leave out the shirt where a coat or vest lies over it.
+
+        The two are skinned alike but not identically, and folds move them by more
+        than the gap between them: in a crouch the shirt came through the back of the
+        coat, and with the hips to one side the top of the trousers came through its front. A margin stays at every opening, so nobody can look into an empty coat.
+        """
+        reach, margin = 4.5*self.s, 2.6*self.s
+        tree = BVHTree.FromPolygons(self.p, self.f)
+        waist = [i for i in range(self.shirt_faces, self.cloth_faces) if self.mat[i] == SWATCH_INDEX["Trouser"]
+                 and min(self.p[v].z for v in self.f[i]) > self.org.z]
+        shirt = [*range(self.shirt_faces), *waist]
+        normal, around = {}, {}
+        for i in shirt:
+            face = self.f[i]
+            n = (self.p[face[1]]-self.p[face[0]]).cross(self.p[face[2]]-self.p[face[0]])
+            for a, b in zip(face, face[1:]+face[:1]):
+                normal[a] = normal.get(a, V())+n
+                around.setdefault(a, set()).add(b)
+                around.setdefault(b, set()).add(a)
+        open_at, through = {}, set()
+        for i, n in normal.items():
+            n = unit(n)
+            at, under = self.p[i]+n*.05*self.s, False
+            left = reach
+            # A crease of the shirt may even stand out through the coat. It is covered all the same.
+            hit, m, k, d = tree.ray_cast(self.p[i]-n*.02*self.s, -n, 2.*self.s)
+            # (Not at an armhole, where the sleeve comes out over its edge.)
+            if hit is not None and k >= self.cloth_faces and k not in self.hands and k not in self.thread and m.dot(n) > .5 \
+                    and sum(f for b, f in self.w[i].items() if b.startswith("upperarm")) < .02:
+                under, left = True, 0.
+                through.add(i)
+            while left > 0.:
+                hit, _, k, d = tree.ray_cast(at, n, left)
+                if hit is None:
+                    break
+                if k >= self.cloth_faces and k not in self.hands:
+                    # (An arm that hangs beside the body covers nothing once it is raised.)
+                    cover = Counter()
+                    for j in self.f[k]:
+                        for bone, weight in self.w[j].items():
+                            cover[bone] += weight/len(self.f[k])
+                    # Over the shoulders and round the waist the two follow different bones of the same trunk, and
+                    # that is just where the shirt comes through: there it is enough that neither is on an arm.
+                    limb = ("upperarm", "lowerarm", "hand", "thigh", "calf")
+                    loose = max(sum(f for b, f in w.items() if b.startswith(limb)) for w in (self.w[i], cover))
+                    under = loose < .45 or sum(min(f, cover[b]) for b, f in self.w[i].items()) > .5
+                    break
+                at, left = hit+n*.05*self.s, left-d-.05*self.s
+            if not under:
+                # (An armhole opens wide when the arm goes forward, so more of the shirt stays behind its edge.)
+                sleeve = sum(f for b, f in self.w[i].items() if b.startswith("upperarm")) > .04
+                open_at[i] = -5.5*self.s if sleeve else 0.
+        # A single bare point in the middle of a back is a crease that fooled the rays, not an opening.
+        seen = set()
+        for i in list(open_at):
+            if i in seen:
+                continue
+            patch, stack = [], [i]
+            seen.add(i)
+            while stack:
+                k = stack.pop()
+                patch.append(k)
+                for j in around[k]:
+                    if j in open_at and j not in seen:
+                        seen.add(j)
+                        stack.append(j)
+            if len(patch) < 90:
+                for k in patch:
+                    del open_at[k]
+        # How far each covered point is from the nearest bare one, along the cloth.
+        queue = [(d, i) for i, d in open_at.items()]
+        heapify(queue)
+        while queue:
+            d, i = heappop(queue)
+            if d > open_at[i] or d > margin:
+                continue
+            for j in around[i]:
+                e = d+(self.p[i]-self.p[j]).length
+                if e < open_at.get(j, 1.e9):
+                    open_at[j] = e
+                    heappush(queue, (e, j))
+        gone = {i for i in shirt if all(open_at.get(j, 1.e9) > (.8*self.s if j in through else margin) for j in self.f[i])}
+        # What the arm carries stays, or a raised arm opens a black hole in the armhole. So does the rim at the neck: a vest
+        # ends below it, and bare skin showed in the gap.
+        def stays(i):
+            if max(sum(f for b, f in self.w[v].items() if b.startswith("upperarm")) for v in self.f[i]) > .12:
+                return True
+            return max(self.p[v].z for v in self.f[i]) > self.neck.z-3.4*self.s and max(abs(self.p[v].x) for v in self.f[i]) < 11.*self.s
+        gone = {i for i in gone if not stays(i)}
+        self.leave_out(gone)
+        self.follow()
+        print(f"[Atelier] {self.role}: {len(gone)} of {len(shirt)} shirt and trouser faces lie under a coat", flush=True)
+
+    def follow(self):
+        """What is left of the shirt beside and under a vest goes with the vest. In a deep bend its rim at the neck stood out over it."""
+        if "nofollow" in os.environ.get("WEAR", ""):
+            return
+        from citizen_tailoring import smooth
+        s = self.s
+        over = [i for i in range(self.cloth_faces, len(self.f)) if i not in self.hands and i not in self.thread
+                and max(sum(f for b, f in self.w[v].items() if b.startswith(("lowerarm", "hand"))) for v in self.f[i]) < .1]
+        tree = BVHTree.FromPolygons(self.p, [self.f[i] for i in over])
+        for v in {v for f in self.f[:self.shirt_faces] for v in f}:
+            arm = sum(f for b, f in self.w[v].items() if b.startswith(("upperarm", "lowerarm", "hand")))
+            hit, _, k, d = tree.find_nearest(self.p[v], 4.5*s) if arm < .45 else (None,)*4
+            if hit is None:
+                continue
+            part = (1.-smooth(d/s, 2.2, 4.5))*(1.-smooth(arm, .15, .45))
+            face, mixed = self.f[over[k]], {b: f*(1.-part) for b, f in self.w[v].items()}
+            for j in face:
+                for b, f in self.w[j].items():
+                    mixed[b] = mixed.get(b, 0.)+part*f/len(face)
+            self.w[v] = mixed
+
+    def showing(self, arm):
+        """cm2 of the shirt outside the vest that covers it at rest, in the pose of this moment."""
+        move = {b.name: arm.matrix_world @ b.matrix @ b.bone.matrix_local.inverted() @ arm.matrix_world.inverted() for b in arm.pose.bones}
+        now = [sum((f*(move[b] @ p) for b, f in w.items()), V()) for p, w in zip(self.p, self.w)]
+        over = [f for i, f in enumerate(self.f) if i >= self.cloth_faces and i not in self.hands and i not in self.thread]
+        rest, bent = BVHTree.FromPolygons(self.p, over), BVHTree.FromPolygons(now, over)
+        area = 0.
+        for f in self.f[:self.shirt_faces]:
+            if max(sum(k for b, k in self.w[v].items() if b.startswith("upperarm")) for v in f) > .12:
+                continue
+            def side(p):
+                n = (p[f[1]]-p[f[0]]).cross(p[f[2]]-p[f[0]])
+                return sum((p[v] for v in f), V())/len(f), unit(n), .5*n.length
+            c, n, _ = side(self.p)
+            if rest.ray_cast(c+n*.02, n, 5.*self.s)[0] is None:
+                continue
+            c, n, a = side(now)
+            if bent.ray_cast(c+n*.02, n, 6.*self.s)[0] is None:
+                area += a*(len(f)-2)
+        return area
+
+    def lose_waist(self):
+        """A high waistband is laid over the garment's own. The top of the old one stood out above it in shreds."""
+        if self.waist_top is not None:
+            self.leave_out({i for i in range(self.shirt_faces, self.cloth_faces)
+                            if self.mat[i] == SWATCH_INDEX["Trouser"] and min(self.p[v].z for v in self.f[i]) > self.waist_top})
+
+    def leave_out(self, gone):
+        if not gone:
+            return
+        faces = [i for i in range(len(self.f)) if i not in gone]
+        at = {j: i for i, j in enumerate(faces)}
+        verts = sorted({v for i in faces for v in self.f[i]})
+        to = {j: i for i, j in enumerate(verts)}
+        self.cloth = sum(v < self.cloth for v in verts)
+        self.cloth_faces -= sum(i < self.cloth_faces for i in gone)
+        self.shirt_faces -= sum(i < self.shirt_faces for i in gone)
+        self.p, self.w = [self.p[i] for i in verts], [self.w[i] for i in verts]
+        self.f = [tuple(to[v] for v in self.f[i]) for i in faces]
+        self.mat, self.smooth = [self.mat[i] for i in faces], [self.smooth[i] for i in faces]
+        self.hands = {at[i]: uv for i, uv in self.hands.items()}
+        self.thread = {at[i] for i in self.thread if i in at}
+        if hasattr(self, "fine"):
+            self.fine = {at[i] for i in self.fine if i in at}
+
     def cavities(self, mesh):
         """Short-range, cosine-weighted self occlusion in the neutral pose.
 
         Restrict to centimetre scales to avoid baking bent knees, arms near
         hips, or a pack casting light onto clothing that will move separately.
+        For the same reason a neighbour only counts as far as it is skinned to
+        the same bones: the shadow under a shoulder plate must not be left
+        behind on the back of the jacket when the arm comes up.
         """
         distance = 4.5*self.s
-        tree = BVHTree.FromPolygons(self.p, self.f)
+        # Threads and piping are finer than the cloth's own vertices: their shadow came out as a row of smudges along
+        # every seam. They cast none.
+        solid = [i for i in range(len(self.f)) if i not in self.thread]
+        tree = BVHTree.FromPolygons(self.p, [self.f[i] for i in solid])
         samples = 20
+        carried = []
+        for face in (self.f[i] for i in solid):
+            shared = Counter()
+            for i in face:
+                for bone, weight in self.w[i].items():
+                    shared[bone] += weight/len(face)
+            carried.append(shared)
         disc = []
         for i in range(samples):
             u = (i + .5) / samples
@@ -895,10 +1239,24 @@ class Atelier:
             point = vert.co + normal*(.052 * self.s)
             total = 0.
             for u, v, w in disc:
-                _, _, _, d = tree.ray_cast(point, tangent*u + side*v + normal*w, distance)
+                _, _, hit, d = tree.ray_cast(point, tangent*u + side*v + normal*w, distance)
                 if d is not None:
-                    total += (1.-d / distance)**1.5
+                    with_it = sum(min(f, carried[hit][b]) for b, f in self.w[vert.index].items())
+                    total += (1.-d / distance)**1.5 * with_it
             result.append(min(total/samples, 1.))
+        # Two passes along the weave take out the steps from thread to thread.
+        # Hard parts do not share vertices with it and keep their crisp lines.
+        around = [[] for _ in result]
+        for edge in mesh.edges:
+            a, b = edge.vertices
+            around[a].append(b)
+            around[b].append(a)
+        cloth = range(self.cloth)
+        for _ in range(2):
+            last = list(result)
+            for i in cloth:
+                if around[i]:
+                    result[i] = .5*last[i] + .5*sum(last[k] for k in around[i])/len(around[i])
         print(f"[Atelier] {self.role} cavity median/max {np.median(result):.3f}/{max(result):.3f}", flush=True)
         return result
 
@@ -936,6 +1294,9 @@ class Atelier:
             index = len(data.materials)
             skin = material("CivilianHands", (.35,.31,.28), .65) if preview else bpy.data.materials.new("CivilianHands")
             data.materials.append(skin)
+        pack = len(data.materials)
+        if self.pack and not preview:
+            data.materials.append(bpy.data.materials.new("OrbitalPack"))
         cavities = None if preview else self.cavities(data)
         burnish = None if preview else self.edge_rub(data)
         layer = data.uv_layers.new(name="Grain")
@@ -955,7 +1316,7 @@ class Atelier:
                 for i, uv in zip(poly.loop_indices, self.hands[poly.index]):
                     layer.data[i].uv = uv
                 continue
-            poly.material_index = slot if preview else 0
+            poly.material_index = slot if preview else pack if poly.index in self.pack else 0
             # Planar projection at a consistent physical scale. The shader
             # filters the weave using screen derivatives to avoid moire.
             n = poly.normal
@@ -1023,7 +1384,79 @@ def pose_rig(arm, seated):
     bpy.context.view_layer.update()
 
 
-def preview(sc, role, views, samples, scale, arm):
+def pose_walk(arm):
+    """In the middle of a stride, arms swinging against the legs: what a skirt or a panel has to follow most often."""
+    pose_rig(arm, False)
+    for name, child, way in (("thigh_l", "calf_l", (.05, -.46, -1.)), ("calf_l", "foot_l", (.02, -.22, -1.)), ("thigh_r", "calf_r", (-.05, .26, -1.)), ("calf_r", "foot_r", (-.02, .72, -1.)),
+                             ("upperarm_l", "lowerarm_l", (.20, .42, -1.)), ("lowerarm_l", "hand_l", (.04, .10, -1.)), ("upperarm_r", "lowerarm_r", (-.20, -.26, -1.)), ("lowerarm_r", "hand_r", (.02, -.70, -1.))):
+        bpy.context.view_layer.update()
+        joint = arm.pose.bones[name]
+        delta = arm.matrix_world.to_3x3() @ (arm.pose.bones[child].head-joint.head)
+        basis = arm.matrix_world @ joint.matrix
+        rot = delta.rotation_difference(unit(V(way))).to_matrix().to_4x4() @ basis
+        rot.translation = basis.translation
+        joint.matrix = arm.matrix_world.inverted() @ rot
+    bpy.context.view_layer.update()
+
+
+def pose_kneel(arm):
+    """Down on one knee: the left leg stands, the right one is folded under."""
+    pose_rig(arm, True)
+    for name, child, way in (("thigh_l", "calf_l", (.20, -1., -.05)), ("calf_l", "foot_l", (0., .18, -1.)),
+                             ("thigh_r", "calf_r", (-.12, -.35, -1.)), ("calf_r", "foot_r", (0., 1., -.12))):
+        bpy.context.view_layer.update()
+        joint = arm.pose.bones[name]
+        delta = arm.matrix_world.to_3x3() @ (arm.pose.bones[child].head-joint.head)
+        basis = arm.matrix_world @ joint.matrix
+        rot = delta.rotation_difference(unit(V(way))).to_matrix().to_4x4() @ basis
+        rot.translation = basis.translation
+        joint.matrix = arm.matrix_world.inverted() @ rot
+    bpy.context.view_layer.update()
+
+
+def pose_stoop(arm):
+    """Bent over a rifle behind low cover: what pulls the layers of a coat apart most."""
+    for name, turn in (("spine_01", 14.), ("spine_02", 13.), ("spine_03", 11.), ("spine_04", 9.), ("spine_05", 7.)):
+        bpy.context.view_layer.update()
+        joint = arm.pose.bones[name]
+        basis = arm.matrix_world @ joint.matrix
+        rot = Matrix.Rotation(turn*pi/180., 4, "X") @ basis
+        rot.translation = basis.translation
+        joint.matrix = arm.matrix_world.inverted() @ rot
+    pose_rig(arm, True)
+
+
+def pose_work(arm):
+    """Bent forward with both arms at work: what drags a shirt over the shoulder of a vest."""
+    pose_stoop(arm)
+    def turn(name, child, way):
+        bpy.context.view_layer.update()
+        joint = arm.pose.bones[name]
+        delta = arm.matrix_world.to_3x3() @ (arm.pose.bones[child].head-joint.head)
+        basis = arm.matrix_world @ joint.matrix
+        rot = delta.rotation_difference(unit(V(way(delta.normalized())))).to_matrix().to_4x4() @ basis
+        rot.translation = basis.translation
+        joint.matrix = arm.matrix_world.inverted() @ rot
+    for sign, side in ((1, "l"), (-1, "r")):
+        turn("clavicle_"+side, "upperarm_"+side, lambda d: (d.x, d.y-.34, d.z+.12))
+        turn("upperarm_"+side, "lowerarm_"+side, lambda d: (.16*sign, -1., -.55 if side == "l" else -.10))
+        turn("lowerarm_"+side, "hand_"+side, lambda d: (-.30*sign, -1., .10))
+    bpy.context.view_layer.update()
+
+
+def pose_taped(arm, name):
+    """A pose recorded in the game (taped_poses.json), turns only."""
+    turns = json.loads((Path(__file__).resolve().parent/"taped_poses.json").read_text())[name]
+    world = arm.matrix_world.to_3x3().normalized()
+    for joint in [b for b in arm.pose.bones if b.name in turns]:      # (parents come first)
+        bpy.context.view_layer.update()
+        rot = (world.inverted() @ Matrix(turns[joint.name]) @ world @ joint.bone.matrix_local.to_3x3()).to_4x4()
+        rot.translation = joint.matrix.translation
+        joint.matrix = rot
+    bpy.context.view_layer.update()
+
+
+def preview(sc, role, views, samples, scale, arm, work=None):
     head = Form.load(SHAPES / f"{form_name(role)}_Face.fbx")
     # Neutral clay bust for fitting only. The final game supplies hair, expression and eyes.
     data = bpy.data.meshes.new("Fitting bust")
@@ -1067,13 +1500,35 @@ def preview(sc, role, views, samples, scale, arm):
             b.matrix_basis = Matrix.Identity(4)
         if angle in ("idle","seat","lap","visor","suit","reach"):
             pose_rig(arm,angle!="idle")
+        elif angle in ("stoop", "back"):
+            pose_stoop(arm)
+        elif angle in ("walk", "stride"):
+            pose_walk(arm)
+        elif angle == "kneel":
+            pose_kneel(arm)
+        elif angle in ("work", "blades"):
+            pose_work(arm)
+        elif angle in ("knelt", "crept"):
+            pose_taped(arm, angle)
+        obj.hide_render = angle in ("knelt", "crept")       # (the bust does not bend)
+        if work is not None and angle in ("knelt", "crept", "blades"):
+            print(f"[Atelier] {role} {angle}: {work.showing(arm):.0f} cm2 of the shirt outside its vest", flush=True)
         yaw, pitch, focus, coverage, width, size = {
+            "knelt": (2.6, .75, .76, .46, 900, 900),
+            "crept": (2.3, .55, .76, .46, 900, 900),
             "lap": (.23, .17, .584, .446, 920, 710),
             "seat": (.86, .29, .66, .79, 880, 928),
             "idle": (.31, .045, .5, 1.06, 820, 1180),
             "front": (0., .00, .50, 1.06, 800, 1120),
+            "stoop": (.80, .20, .62, .62, 900, 900),
+            "kneel": (.75, .12, .36, .60, 900, 900),
+            "work": (1.0, .42, .72, .44, 900, 900),
+            "blades": (2.30, .55, .72, .44, 900, 900),
+            "back": (2.30, .25, .62, .62, 900, 900),
             "rear": (2.75, .035, .50, 1.06, 800, 1120),
             "side": (1.55, .02, .50, 1.06, 800, 1120),
+            "walk": (.95, .06, .50, 1.06, 900, 1120),
+            "stride": (2.40, .06, .50, 1.06, 900, 1120),
             "bust": (.48, .095, .745, .524, 1000, 850),
             "pack": (-2.76, .16, .73, .53, 1000, 850),
             "visor": (.21, .32, .79, .29, 1060, 820),
@@ -1145,16 +1600,21 @@ def main(argv):
         tris = sum(len(f)-2 for f in work.f)
         print(f"[Atelier] {role} {len(work.p)} vertices, {tris} triangles.", flush=True)
         if args.preview:
-            preview(sc, role, args.views.split(","), args.samples, args.scale, arm)
+            preview(sc, role, args.views.split(","), args.samples, args.scale, arm, work)
         else:
-            export(mesh, arm, OUT / f"SKM_Orbital_{role}.fbx")
+            # An import may be reading the folder: only a finished, checked file takes the old one's place.
+            fresh = OUT / "fresh"
+            fresh.mkdir(exist_ok=True)
+            made = fresh / f"SKM_Orbital_{role}.fbx"
+            export(mesh, arm, made)
             stats = dict(role=role, vertices=len(work.p), triangles=tris, bones=len(arm.data.bones),
                          profile=work.line, hand_triangles=len(work.hands), surfaces=sorted(set(work.mat)))
             if local_wear(role):
                 stats["uv_sets"] = len(mesh.data.uv_layers)
             if hasattr(work, "shoulder_samples"):
                 stats["shoulder_samples"] = work.shoulder_samples
-            check_export(OUT / f"SKM_Orbital_{role}.fbx", work)
+            check_export(made, work)
+            made.replace(OUT / made.name)
             (OUT / f"{role}.json").write_text(json.dumps(stats, indent=2) + "\n")
 
 

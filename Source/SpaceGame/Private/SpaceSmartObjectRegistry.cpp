@@ -1,4 +1,5 @@
 #include "SpaceSmartObjectRegistry.h"
+#include "SpacePieceFronts.h"
 
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -479,6 +480,7 @@ bool FSpaceSmartObjectRegistry::LoadFromJsonObject(const TSharedPtr<FJsonObject>
 			}
 		}
 
+		SpacePieceFronts::Settle(Def);
 		const int32 DefIdx = PropDefs.Add(MoveTemp(Def));
 		const FSpacePropInteractionDef& StoredDef = PropDefs[DefIdx];
 
@@ -1066,6 +1068,7 @@ int32 FSpaceSmartObjectRegistry::RegisterSlotsForPropDef(
 		LiveSlot.bOccupied = true;
 		LiveSlot.bIsCoverSlot = bIsCoverDef;
 		LiveSlot.bPlayerOnly = bPlayerOnly;
+		LiveSlot.bNpcOnly = false;
 		LiveSlot.PropDefIndex = DefIdx;
 		LiveSlot.SlotDefIndex = LocalSlotIdx;
 		LiveSlot.SiteKey = SiteKey;
@@ -1219,6 +1222,29 @@ int32 FSpaceSmartObjectRegistry::RegisterSitePropSlot(const FName SiteKey, int32
 	return RegisterSlotsForPropDef(SiteKey, BuildingId, Def, false, InstanceWorldCm, bModularYMirror, OnlySlot);
 }
 
+int32 FSpaceSmartObjectRegistry::RegisterFittedSlot(const FName SiteKey, const FString& Part, const FString& SlotName, const FFitted& Fit)
+{
+	if (Fit.EntryCm.ContainsNaN() || Fit.HipCm.ContainsNaN() || Fit.FacingWorld.ContainsNaN()
+		|| RegisterSitePropSlot(SiteKey, INDEX_NONE, Part, SlotName, FTransform(Fit.EntryCm), false) != 1) { return INDEX_NONE; }
+	const int32 Id = BuildingToSlots.FindChecked(FBuildingKey{SiteKey, INDEX_NONE}).Last();
+	FLiveSlot& Slot = LiveSlots[Id];
+	if (TArray<int32>* Bucket = SpatialGrid.Find(Slot.GridCell))
+	{
+		Bucket->RemoveSingleSwap(Id);
+		if (Bucket->IsEmpty()) { SpatialGrid.Remove(Slot.GridCell); }
+	}
+	Slot.EntryStandWorldCm = Fit.EntryCm;
+	Slot.SeatHipWorldCm = Fit.bSeat ? Fit.HipCm : FVector::ZeroVector;
+	Slot.bHasSeatHip = Fit.bSeat;
+	Slot.FacingWorld = Fit.FacingWorld.GetSafeNormal(UE_SMALL_NUMBER, Slot.FacingWorld);
+	Slot.bNpcOnly = !Fit.bSeat; // the shops have their own way of serving the player
+	Slot.bHasHandIK = false;
+	Slot.HandIKTargetWorldCm = FVector::ZeroVector;
+	Slot.GridCell = WorldToGridCell(Slot.EntryStandWorldCm);
+	SpatialGrid.FindOrAdd(Slot.GridCell).Add(Id);
+	return Id;
+}
+
 int32 FSpaceSmartObjectRegistry::RegisterSitePropInstance(
 	const FName SiteKey,
 	const int32 BuildingId,
@@ -1282,6 +1308,7 @@ void FSpaceSmartObjectRegistry::RemoveSlotInternal(const int32 SlotIndex)
 
 	TargetSlot.bOccupied = false;
 	TargetSlot.bIsCoverSlot = false;
+	TargetSlot.Room = ERoom::NotAsked;
 	TargetSlot.PropDefIndex = INDEX_NONE;
 	TargetSlot.SlotDefIndex = INDEX_NONE;
 	TargetSlot.SiteKey = NAME_None;
@@ -1513,7 +1540,7 @@ void FSpaceSmartObjectRegistry::VisitOpenSlots(const FVector& NpcWorldCm, const 
 					continue;
 				}
 				const FLiveSlot& Candidate = LiveSlots[CandidateSlotId];
-				if (!Candidate.bOccupied || Candidate.ClaimantId != INDEX_NONE)
+				if (!Candidate.bOccupied || Candidate.ClaimantId != INDEX_NONE || (!bForPlayer && Candidate.Room == ERoom::Blocked))
 				{
 					continue;
 				}
@@ -1528,7 +1555,7 @@ void FSpaceSmartObjectRegistry::VisitOpenSlots(const FVector& NpcWorldCm, const 
 					continue;
 				}
 				const FSpaceSmartObjectSlotDef& CandidateDef = CandidatePropDef->Slots[Candidate.SlotDefIndex];
-				if (bForPlayer ? !CandidateDef.bAllowPlayer : (Candidate.bPlayerOnly || !CandidateDef.bAllowNpc))
+				if (bForPlayer ? (Candidate.bNpcOnly || !CandidateDef.bAllowPlayer) : (Candidate.bPlayerOnly || !CandidateDef.bAllowNpc))
 				{
 					continue;
 				}
@@ -1539,6 +1566,8 @@ void FSpaceSmartObjectRegistry::VisitOpenSlots(const FVector& NpcWorldCm, const 
 					continue;
 				}
 
+				// Nobody walks through the shut side of a parked tram to a seat: only who is put there sits there.
+				if (!bForPlayer && Room && CandidatePropDef->Family == TEXT("transit_vehicle")) { continue; }
 				Visit(CandidateSlotId, DistSq);
 			}
 		}
@@ -1595,7 +1624,43 @@ bool FSpaceSmartObjectRegistry::ClaimNearestSlot(
 		return false;
 	}
 
-	return ClaimSlotById(ChosenSlotId, ClaimantId, OutClaim, bForPlayer);
+	if (ClaimSlotById(ChosenSlotId, ClaimantId, OutClaim, bForPlayer)) { return true; }
+	// (Found to be blocked just now, it is out of the next search: the nearest one with room is what is wanted.)
+	return LiveSlots[ChosenSlotId].Room == ERoom::Blocked && !bForPlayer && ClaimNearestSlot(NpcWorldCm, MaxRadiusM, KindMask, ClaimantId, OutClaim, bForPlayer, bPreferPairedFree);
+}
+
+bool FSpaceSmartObjectRegistry::HasRoom(const int32 SlotId)
+{
+	if (!LiveSlots.IsValidIndex(SlotId) || !LiveSlots[SlotId].bOccupied) { return false; }
+	FLiveSlot& Slot = LiveSlots[SlotId];
+	if (Slot.Room == ERoom::NotAsked && Room && !Slot.bIsCoverSlot)
+	{
+		FSpaceSmartObjectClaim Place;
+		PopulateClaimPayload(SlotId, Place);
+		const FVector Was = Place.EntryStandWorldCm;
+		const TOptional<bool> Says = Room(Place, [&](const FVector& At)
+		{
+			// Somebody else's place, given out or not.
+			bool bTaken = false;
+			const FIntPoint Low = WorldToGridCell(At-FVector(65., 65., 0.)), High = WorldToGridCell(At+FVector(65., 65., 0.));
+			for (int32 X = Low.X; X <= High.X; ++X) { for (int32 Y = Low.Y; Y <= High.Y; ++Y)
+			{
+				const TArray<int32>* Near = SpatialGrid.Find(FIntPoint(X, Y));
+				bTaken |= Near && Near->ContainsByPredicate([&](const int32 Id) { return Id != SlotId && !LiveSlots[Id].bIsCoverSlot && LiveSlots[Id].Room != ERoom::Blocked && FVector::DistSquared(LiveSlots[Id].EntryStandWorldCm, At) < 65.*65.; });
+			} }
+			return bTaken;
+		});
+		if (!Says.IsSet()) { return true; }
+		Slot.Room = Says.GetValue() ? ERoom::Free : ERoom::Blocked;
+		if (Says.GetValue() && !Place.EntryStandWorldCm.Equals(Was, .1))
+		{
+			if (TArray<int32>* Bucket = SpatialGrid.Find(Slot.GridCell)) { Bucket->RemoveSingleSwap(SlotId); if (Bucket->IsEmpty()) { SpatialGrid.Remove(Slot.GridCell); } }
+			Slot.EntryStandWorldCm = Place.EntryStandWorldCm; Slot.HandIKTargetWorldCm = Place.HandIKTargetWorldCm;
+			Slot.GridCell = WorldToGridCell(Slot.EntryStandWorldCm);
+			SpatialGrid.FindOrAdd(Slot.GridCell).Add(SlotId);
+		}
+	}
+	return Slot.Room != ERoom::Blocked;
 }
 
 bool FSpaceSmartObjectRegistry::ClaimSlotById(
@@ -1622,10 +1687,12 @@ bool FSpaceSmartObjectRegistry::ClaimSlotById(
 		return false;
 	}
 	const FSpaceSmartObjectSlotDef& SlotDef = TargetPropDef->Slots[TargetSlot.SlotDefIndex];
-	if (bForPlayer ? !SlotDef.bAllowPlayer : (TargetSlot.bPlayerOnly || !SlotDef.bAllowNpc))
+	if (bForPlayer ? (TargetSlot.bNpcOnly || !SlotDef.bAllowPlayer) : (TargetSlot.bPlayerOnly || !SlotDef.bAllowNpc))
 	{
 		return false;
 	}
+
+	if (!bForPlayer && !HasRoom(SlotId)) { return false; }
 
 	const int32 NewHandle = NextClaimHandle++;
 	if (NextClaimHandle <= 0)
@@ -1704,7 +1771,7 @@ bool FSpaceSmartObjectRegistry::ClaimBestTacticalCover(
 					continue;
 				}
 				const FSpaceSmartObjectSlotDef& CandidateDef = CandidatePropDef->Slots[Candidate.SlotDefIndex];
-				if (bForPlayer ? !CandidateDef.bAllowPlayer : (Candidate.bPlayerOnly || !CandidateDef.bAllowNpc))
+				if (bForPlayer ? (Candidate.bNpcOnly || !CandidateDef.bAllowPlayer) : (Candidate.bPlayerOnly || !CandidateDef.bAllowNpc))
 				{
 					continue;
 				}

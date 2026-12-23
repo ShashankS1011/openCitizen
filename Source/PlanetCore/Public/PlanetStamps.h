@@ -135,13 +135,15 @@ public:
     // Evaluates the nearest 4 overlapping staggered spherical stamp cells around unitDir with
     // C2 quintic radial falloff, smooth rank-4/5 cutoff (zero pop seams), and continuous
     // biome-affinity weighting. Thread-safe once loaded.
+    // broadHeightM: the relief alone at a second, coarser wavelength, for hardly more than the price of one.
     StampSample evaluateAt(
         const Vec3d& unitDir,
         double planetRadiusM,
         uint32_t seed,
         double minWavelengthM,
         const StampEvalContext& ctx,
-        const StampPlacementParams& placement = StampPlacementParams()) const;
+        const StampPlacementParams& placement = StampPlacementParams(),
+        double broadWavelengthM = 0.0, double* broadHeightM = nullptr) const;
 
 private:
     std::vector<StampAsset> Stamps;
@@ -154,6 +156,7 @@ private:
     std::vector<uint32_t> MesaPool;
     double MaxPosDeltaM = 0.0;
     double MaxNegDeltaM = 0.0;
+    uint64_t Serial = 0; // another number after every change, for what the threads remember of it
 };
 
 // Global thread-safe runtime A/B toggle for Lidar stamps (driven by -NoLidarStamps / r.SpaceGame.LidarStamps).

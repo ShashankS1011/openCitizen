@@ -32,6 +32,8 @@ public:
 
 	/** A shot in flight: where it is, the way it is going as the eye sees it (its speed less the watcher's), its size (1 a ship's gun, 0.1 a rifle's), its colour. */
 	void Bolt(const FVector& AtCm, const FVector& WayCm, double Scale, const FLinearColor& Colour);
+	/** A shot from a weapon somebody holds, FlownCm from its muzzle: a thin streak, as long as it flies while a shutter is open. */
+	void Round(const FVector& AtCm, const FVector& VelocityCm, double FlownCm, const FLinearColor& Colour);
 	/** An engine's flame: from the nozzle, back along Back, RadiusCm at the mouth; Level 0 (out) to 1 (full burn). */
 	void Plume(const FVector& NozzleCm, const FVector& Back, double RadiusCm, double Level, const FLinearColor& Colour);
 	/** A beam between two places (a mining laser). */
@@ -44,6 +46,8 @@ public:
 	/** A blast. Size 1 is a shot landing, 2 to 3 a shot into bare hull, 8 to 14 a fighter going up, 20 and over a warship. Drift is how fast what it came from was going. */
 	void Burst(const FVector& AtCm, double Size, const FVector& DriftCm = FVector::ZeroVector);
 	/** A flash: a gun's mouth, the first instant of a blast. */
+	/** What leaves the mouth of a hand weapon with the shot: a tongue ahead, a few to the sides, never the same twice, and a little light about them. */
+	void Muzzle(const FVector& AtCm, const FVector& WayCm, const FLinearColor& Colour, const FVector& DriftCm = FVector::ZeroVector);
 	void Flash(const FVector& AtCm, double SizeCm, const FLinearColor& Colour, double Seconds = 0.07, const FVector& DriftCm = FVector::ZeroVector);
 	/** Sparks thrown from a place, about a direction (zero: every way). */
 	void Sparks(const FVector& AtCm, const FVector& Way, int32 Count, double SpeedCm, const FVector& DriftCm, double Scale = 1.0);

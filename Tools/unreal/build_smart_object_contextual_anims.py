@@ -28,6 +28,7 @@ import argparse
 import json
 import math
 import os
+import struct
 import sys
 from pathlib import Path
 from typing import Any
@@ -77,6 +78,8 @@ EXPECTED_FACIAL_MOOD_ASSETS: dict[str, str] = {
 
 # Walk-in hollow vehicle/cab enclosures naturally place passenger entry stands inside their
 # interior aisle rather than outside the outer vehicle hull.
+# Faults of the model: the lift's panel looks at the doors with 35 cm between them, and its user would stand in it. The game gives such places to nobody.
+KNOWN_WITHOUT_ROOM: frozenset[str] = frozenset({"mktr_panoramic_turbolift_car_4m.lift_control_panel"})
 WALK_IN_ENCLOSURE_FAMILIES: frozenset[str] = frozenset({"elevator_cab", "transit_vehicle"})
 
 REQUIRED_SYNC_POINTS: tuple[str, ...] = (
@@ -313,6 +316,91 @@ def _hand_ik_split_from_mode(
     return left_spec, right_spec
 
 
+def _model_triangles(glb: Path) -> list[tuple[tuple[float, float, float], ...]]:
+    """Triangles of a .glb in the registry's axes (x, y across, z up)."""
+    raw = glb.read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    doc, body = json.loads(raw[20 : 20 + size]), 28 + size
+
+    def read(index: int) -> list[tuple[float, ...]]:
+        acc = doc["accessors"][index]
+        view = doc["bufferViews"][acc["bufferView"]]
+        kind = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[acc["componentType"]]
+        per = {"SCALAR": 1, "VEC3": 3}[acc["type"]]
+        form = struct.Struct("<" + kind * per)
+        step = view.get("byteStride") or form.size
+        start = body + view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        return [form.unpack_from(raw, start + k * step) for k in range(acc["count"])]
+
+    out: list[tuple[tuple[float, float, float], ...]] = []
+
+    def walk(index: int, above: Any) -> None:
+        node = doc["nodes"][index]
+        m = node.get("matrix")
+        if m:
+            own = lambda p: tuple(m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r] for r in range(3))
+        else:
+            t, s, q = node.get("translation", (0, 0, 0)), node.get("scale", (1, 1, 1)), node.get("rotation", (0, 0, 0, 1))
+
+            def own(p: Any) -> tuple[float, ...]:
+                v = [p[k] * s[k] for k in range(3)]
+                c = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+                a = [2.0 * e for e in c(q, v)]
+                b = c(q, a)
+                return tuple(v[k] + q[3] * a[k] + b[k] + t[k] for k in range(3))
+
+        full = lambda p: above(own(p))
+        if "mesh" in node:
+            for prim in doc["meshes"][node["mesh"]]["primitives"]:
+                pts = [full(p) for p in read(prim["attributes"]["POSITION"])]
+                pts = [(p[0], -p[2], p[1]) for p in pts]
+                idx = [i[0] for i in read(prim["indices"])] if "indices" in prim else list(range(len(pts)))
+                out.extend((pts[idx[k]], pts[idx[k + 1]], pts[idx[k + 2]]) for k in range(0, len(idx) - 2, 3))
+        for child in node.get("children", ()):
+            walk(child, full)
+
+    for root in doc["scenes"][doc.get("scene", 0)]["nodes"]:
+        walk(root, lambda p: p)
+    return out
+
+
+def _stands_in_model(triangles: Any, x: float, y: float, floor: float, radius: float = 0.15) -> bool:
+    """Is any of the model where a person's body is, from over the knee to over the eyes? A roof over them or a foot under a shelf is no fault."""
+    low, high = floor + 0.55, floor + 1.75
+    for tri in triangles:
+        zs = [p[2] for p in tri]
+        if max(zs) < low or min(zs) > high:
+            continue
+        if min(p[0] for p in tri) > x + radius or max(p[0] for p in tri) < x - radius or min(p[1] for p in tri) > y + radius or max(p[1] for p in tri) < y - radius:
+            continue
+        shape = [(p[0] - x, p[1] - y, p[2]) for p in tri]
+        for side, limit in ((1.0, low), (-1.0, high)):
+            kept = []
+            for a, b in zip(shape, shape[1:] + shape[:1]):
+                da, db = side * (a[2] - limit), side * (b[2] - limit)
+                if da >= 0:
+                    kept.append(a)
+                if da * db < 0:
+                    f = da / (da - db)
+                    kept.append(tuple(a[k] + (b[k] - a[k]) * f for k in range(3)))
+            shape = kept
+            if not shape:
+                break
+        if not shape:
+            continue
+        turns = []
+        for a, b in zip(shape, shape[1:] + shape[:1]):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            along = ex * ex + ey * ey
+            f = max(0.0, min(1.0, -(a[0] * ex + a[1] * ey) / along)) if along > 1e-12 else 0.0
+            if math.hypot(a[0] + ex * f, a[1] + ey * f) < radius:
+                return True
+            turns.append(a[0] * b[1] - a[1] * b[0])
+        if len(turns) > 2 and (all(t > 1e-12 for t in turns) or all(t < -1e-12 for t in turns)):
+            return True
+    return False
+
+
 def build_contextual_anim_specs(
     registry_path: Path = REGISTRY_PATH,
     manifest_path: Path = MANIFEST_PATH,
@@ -453,8 +541,8 @@ def validate_contextual_anim_specs(
 ) -> dict[str, Any]:
     """Audits 18/18 ContextualAnim recipes AND all 49 registry props for:
       - Required 5 MotionWarping sync points present per recipe
-      - Entry stand strictly outside prop AABB hull (for all solid furniture props; clean aisle for walk-in cabs/trams)
-      - Zero knee/table/torso clip on all seated slots (`0.14 <= hip_z <= 0.85`, `table_top_z - knee_z >= 0.08 m`)
+      - Entry stand clear of the model itself wherever it lies inside the box around it (under a shelter's roof or a stall's awning is no fault)
+      - Zero knee/table/torso clip on all seated slots (`0.14 <= hip height over the floor they step from <= 0.85`, `table_top_z - knee_z >= 0.08 m`)
       - Paired-booth / opposite-table facing dot product `< -0.7` across opposite pairs
       - Valid active-posture Hand-IK reach `<= 0.85 m` from shoulder across all 18 recipes & 49 props
     """
@@ -510,6 +598,8 @@ def validate_contextual_anim_specs(
         bmax = prop["mesh_bounds_local_m"]["max"]
         is_walk_in = fam in WALK_IN_ENCLOSURE_FAMILIES
         slots_by_name = {s["slot_name"]: s for s in prop["slots"]}
+        glb = REPO_ROOT / str(prop.get("source_glb") or "-")
+        model: Any = None
 
         for slot in prop["slots"]:
             checked_slots += 1
@@ -523,13 +613,17 @@ def validate_contextual_anim_specs(
             # Entry outside solid prop hull
             dx = max(bmin[0] - ent[0], 0.0, ent[0] - bmax[0])
             dy = max(bmin[1] - ent[1], 0.0, ent[1] - bmax[1])
-            if not is_walk_in and math.hypot(dx, dy) < 0.15:
-                errors.append(f"{pid}.{sname} entry_stand inside/too close to prop AABB")
+            if math.hypot(dx, dy) < 0.15 and (glb.is_file() or not is_walk_in):
+                if model is None:
+                    model = _model_triangles(glb) if glb.is_file() else []
+                inside = not model or _stands_in_model(model, float(ent[0]), float(ent[1]), float(ent[2]))
+                if inside != (f"{pid}.{sname}" in KNOWN_WITHOUT_ROOM):
+                    errors.append(f"{pid}.{sname} entry_stand is inside the model" if inside else f"{pid}.{sname} has room now: take it off KNOWN_WITHOUT_ROOM")
 
             # Seated knee/table/hip clearance
             if hip is not None and sk != "lie_bunk_sleep":
                 checked_seated += 1
-                if not (0.14 <= float(hip[2]) <= 0.85):
+                if not (0.14 <= float(hip[2]) - float(ent[2]) <= 0.85):
                     errors.append(f"{pid}.{sname} seat_hip Z out of ergonomic bounds ({hip[2]})")
                 if math.hypot(ent[0] - hip[0], ent[1] - hip[1]) < 0.15:
                     errors.append(f"{pid}.{sname} entry_stand overlaps seat_hip XY")

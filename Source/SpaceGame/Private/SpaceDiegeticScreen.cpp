@@ -1018,6 +1018,102 @@ void USpaceDiegeticScreenComponent::DestroyDisplayVisual()
 	}
 	ScreenQuadMesh = nullptr;
 	ScreenMaterial = nullptr;
+	if (IsValid(StandMesh) && !StandMesh->IsBeingDestroyed()) { StandMesh->DestroyComponent(); }
+	StandMesh = nullptr;
+}
+
+namespace
+{
+	/** Straight prisms with flat faces: enough for a bent metal case and its post. */
+	struct FStandPart
+	{
+		TArray<FVector> Points, Normals;
+		TArray<int32> Corners;
+
+		void Face(const TArray<FVector>& Loop, const FVector& Out)
+		{
+			const int32 Base = Points.Num();
+			for (const FVector& Point : Loop) { Points.Add(Point); Normals.Add(Out); }
+			for (int32 I = 1; I+1 < Loop.Num(); ++I)
+			{
+				// (Seen from its front a face runs the way the display's own quad does.)
+				const bool bTurn = (((Loop[I]-Loop[0])^(Loop[I+1]-Loop[0]))|Out) > 0.;
+				Corners.Append({Base, Base+(bTurn ? I+1 : I), Base+(bTurn ? I : I+1)});
+			}
+		}
+		/** A box with its four long edges cut, from A to B along Axis. */
+		void Bar(const FVector& A, const FVector& B, const FVector& Side, const double Wide, const double Deep, const double Cut)
+		{
+			const FVector Axis = (B-A).GetSafeNormal(), Across = (Side-Axis*(Side|Axis)).GetSafeNormal(), Third = Axis^Across;
+			const double X = .5*Wide, Y = .5*Deep;
+			const FVector2D Ring[8] = {{X-Cut,-Y},{X,-Y+Cut},{X,Y-Cut},{X-Cut,Y},{-X+Cut,Y},{-X,Y-Cut},{-X,-Y+Cut},{-X+Cut,-Y}};
+			TArray<FVector> Near, Far;
+			for (const FVector2D& P : Ring) { Near.Add(A+Across*P.X+Third*P.Y); Far.Add(B+Across*P.X+Third*P.Y); }
+			Face(Near, -Axis);
+			Face(Far, Axis);
+			for (int32 I = 0; I < 8; ++I)
+			{
+				const int32 J = (I+1)%8;
+				const FVector2D Mid = Ring[I]+Ring[J];
+				const FVector2D Edge = Ring[J]-Ring[I];
+				FVector2D Out(Edge.Y, -Edge.X);
+				if ((Out|Mid) < 0.) { Out *= -1.; }
+				Face({Near[I], Near[J], Far[J], Far[I]}, (Across*Out.X+Third*Out.Y).GetSafeNormal());
+			}
+		}
+	};
+}
+
+void USpaceDiegeticScreenComponent::AddStand(const double DropCm)
+{
+	if (StandMesh || !GetOwner() || !GetWorld()) { return; }
+	StandMesh = NewObject<UProceduralMeshComponent>(GetOwner());
+	if (!StandMesh) { return; }
+	StandMesh->SetupAttachment(this);
+	StandMesh->SetMobility(EComponentMobility::Movable);
+	StandMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	StandMesh->SetCanEverAffectNavigation(false);
+	StandMesh->bUseAsyncCooking = false;
+	StandMesh->SetCullDistance(16000.f);
+	StandMesh->RegisterComponent();
+
+	// The glass is at X 0 and looks along +X. Everything else keeps clear of its picture.
+	const double W = SizeCm.X*.5, H = SizeCm.Y*.5;
+	const FVector X = FVector::XAxisVector, Y = FVector::YAxisVector, Z = FVector::ZAxisVector;
+	FStandPart Case, Dark, Mark;
+	Case.Bar(-X*9.5, -X*.6, Y, SizeCm.X+13., SizeCm.Y+13., 5.);
+	// A raised lip all round.
+	for (const double S : {-1., 1.})
+	{
+		Dark.Bar(FVector(.5, S*(W+2.4), -H-4.6), FVector(.5, S*(W+2.4), H+4.6), Y, 4.2, 3.6, .9);
+		Dark.Bar(FVector(.5, -W-.4, S*(H+2.4)), FVector(.5, W+.4, S*(H+2.4)), Z, 4.2, 3.6, .9);
+	}
+	// The hood keeps the sun off the glass, open at the back for rain.
+	Case.Bar(FVector(4.6, -W-7., H+9.4), FVector(4.6, W+7., H+9.4), FVector(1., 0., -.16), 25., 2.4, .8);
+	for (const double S : {-1., 1.}) { Dark.Bar(FVector(-6.5, S*(W+4.6), H+4.), FVector(-1.5, S*(W+4.6), H+9.), Y, 2.6, 3.4, .6); }
+	// Post, collar, foot and its four bolts.
+	Dark.Bar(FVector(-10.5, 0., -DropCm+3.), FVector(-10.5, 0., H*.45), Y, 17., 9.5, 2.4);
+	Case.Bar(FVector(-10.5, 0., -DropCm+3.), FVector(-10.5, 0., -DropCm+17.), Y, 25., 17., 3.);
+	Dark.Bar(FVector(-10.5, 0., -DropCm-4.), FVector(-10.5, 0., -DropCm+4.), Y, 54., 40., 6.);
+	for (const double A : {-1., 1.}) for (const double B : {-1., 1.})
+	{
+		const FVector At(-10.5+B*14., A*21., -DropCm+4.);
+		Case.Bar(At, At+Z*1.6, Y, 4., 4., 1.2);
+	}
+	// Cable down the back, and a coloured band to find it by.
+	Dark.Bar(FVector(-17., 5., -DropCm+10.), FVector(-17., 5., -H*.35), Y, 2.4, 2.4, .7);
+	Mark.Bar(FVector(-10.5, 0., -DropCm+30.), FVector(-10.5, 0., -DropCm+36.), Y, 17.8, 10.3, 2.5);
+
+	const TCHAR* const Coat[] = {TEXT("MI_PBR_SCInt_WallSlate"), TEXT("MI_PBR_SCInt_StructuralRib"), TEXT("MI_PBR_HazardYellow")};
+	const FStandPart* const Parts[] = {&Case, &Dark, &Mark};
+	for (int32 I = 0; I < 3; ++I)
+	{
+		StandMesh->CreateMeshSection_LinearColor(I, Parts[I]->Points, Parts[I]->Corners, Parts[I]->Normals, TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false, false);
+		if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Materials/PBR/Instances/%s.%s"), Coat[I], Coat[I])))
+		{
+			StandMesh->SetMaterial(I, Paint);
+		}
+	}
 }
 
 void USpaceDiegeticScreenComponent::EnsureDisplayVisual()

@@ -9,8 +9,10 @@ import math
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 
 X, Y, Z = np.eye(3)
@@ -284,7 +286,7 @@ def dress(mark, crest):
     crest(m,advance+(-.355,0.,1.32),Y,Z,.072,"Ceramic","Copper")
     c = advance-.489*X+.903*Z
     m.plate(ring(c,-Y,Z,.114,.182,.016),-X,.067,"Keel",.004)
-    mark(m,"07",c-.001*X+.031*Z,-Y,Z,.043,"Ceramic")
+    pw.latch(m,c-.001*X+.034*Z,-Y,Z,.074)
     for i in range(5):
         m.beam(c-.004*X+Y*((i-2)*.017)-Z*.017,c-.004*X+Y*((i-2)*.017)-Z*.063,
                .009, .007, "Copper" if i%3 else "Slate",-X)
@@ -351,7 +353,9 @@ def cockpit_sides(m, mark):
                 m.pipe(c-X*.012,c+X*.012,.037,"Steel",12)
         plate(5.562,1.347,1.201,.779,.178,.143,"Keel",.015)
         plate(5.562,1.341,1.201,.624,.109,.01,"Seal")
-        mark(m,"AIR RETURN" if s<0 else "NAVIGATION",at(5.562,1.34,1.201),right,Z,.055,"Ceramic")
+        pw.sign(m,"air" if s<0 else "compass",at(5.562,1.34,1.201)-right*.235,right,Z,.066,"Ceramic")
+        for i in range(11):
+            m.beam(at(5.562,1.34,1.171)+right*(-.13+i*.038),at(5.562,1.34,1.231)+right*(-.122+i*.038),.020,.010,"Slate",inside,.004)
         if s>0:
             continue
         # Removable cassette, two pilot air valves and marked supply hose.
@@ -378,7 +382,7 @@ def cockpit_sides(m, mark):
             m.pipe(c,c+.021*inside,.037,"Bronze",14)
             m.pipe(c+.02*inside,c+.053*inside,.031,"Slate",12)
             m.beam(c+.054*inside,c+.054*inside+.024*Z,.006,.004,"Copper",inside)
-        mark(m,"O2  RESERVE",at(5.46,1.198,.71),right,Z,.048,"Ceramic")
+        mark(m,"O2  RESERVE",at(5.46,1.198,.71),right,Z,.031,"Ceramic")
         for x in (5.124,5.902):
             for z in (.125,.724):
                 m.keeper(at(x,1.194,z),inside,.014,"Steel",8)
@@ -410,7 +414,7 @@ def cockpit_sides(m, mark):
             m.pipe(c+.011*inside,c+.025*inside,.063,"Steel",12)
             m.beam(c-.096*X+.043*inside,c+.096*X+.043*inside,.035,.053,"Copper",inside,.006)
             m.keeper(c+.072*inside,inside,.016,"Bronze",8)
-            mark(m,"A" if i==0 else "B",at(x0,1.208,.151),right,Z,.047,"Ceramic")
+            pw.ticks(m,at(x0,1.208,.151),right,Z,i+1,.040,"Ceramic")
         for h, radius, paint in ((.924, .035, "Carbon"),(.828,.043,"Slate")):
             points = [at(x,y,z) for x,y,z in ((6.55,1.253,h),(6.81,1.157,h-.067),
                      (7.035,1.073,h-.071),(7.178,.985,h-.111),(7.23,.794,h-.124))]

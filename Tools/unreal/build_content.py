@@ -5830,7 +5830,7 @@ return ((Depth < 21.0 && below < 17.5) || (aside < 15.0 && below > 0.0 && below 
 """
 
 
-def surface_material(folder, name, color, metallic, roughness, glow, paint, uv_scale=1.0, worn_by_player=False, skeletal=False, archetype=None):
+def surface_material(folder, name, color, metallic, roughness, glow, paint, uv_scale=1.0, worn_by_player=False, skeletal=False, archetype=None, code=None):
     """One painted, metal, cloth or glowing surface with real 1K PBR Albedo/Normal/ARM maps."""
     material, path = material_asset(folder, name, fresh=True)
     if glow is not None:
@@ -5863,7 +5863,7 @@ def surface_material(folder, name, color, metallic, roughness, glow, paint, uv_s
         wp = expr(material, unreal.MaterialExpressionWorldPosition, -700, 300)
         inst_rand = expr(material, unreal.MaterialExpressionPerInstanceRandom, -700, 380)
         surface = custom_node(
-            material, SHIP_CODE, unreal.CustomMaterialOutputType.CMOT_FLOAT3,
+            material, code or SHIP_CODE, unreal.CustomMaterialOutputType.CMOT_FLOAT3,
             [("UV", uv, ""), ("Wear", wear, ""), ("Base", color_node(material, color, 460), ""),
              ("MetalRough", color_node(material, (metallic, roughness, 0.0), 580), ""),
              ("Paint", constant(material, paint, 700), ""),
@@ -6523,8 +6523,34 @@ def build_places():
 
 # The firearms: built by Tools/blender/make_weapons.py, with +X toward the muzzle and the origin at
 # the grip. Their surfaces and colours are listed in the report that script writes.
-WEAPON_VERSION = "3"  # bump to force the weapons to be imported again
+WEAPON_VERSION = "4"  # bump to force the weapons to be imported again
 WEAPON_WEAR_SCALE = 2.0  # their UVs are already ten to the metre; this makes the wear finer still
+
+
+# A gun is held a hand's breadth from the eye. The ship's paint chips to bright steel along the whole of
+# every edge, which at this size drew a white outline round each part, and its plate scan drew a grid on the
+# sides. Here the coating is a fine even grain; edges are rubbed smooth, and only bare in short broken runs.
+WEAPON_LOOK = (
+    ("float chipped = saturate((worn * (0.45 + 0.85 * fine) + texA.b * 0.22 - 0.56) * 5.0) * Paint;",
+     "float patchy = Surface.Cloud(UV * 1.7 + 11.3);\n"
+     "float chipped = smoothstep(0.60, 0.74, worn * (0.26 + 0.42 * fine + 0.44 * patchy)) * Paint;\n"
+     "float rubbed = saturate(worn * (0.35 + 0.65 * patchy)) * (1.0 - chipped);"),
+    ("float3 texMod = lerp(float3(1.0, 1.0, 1.0), texD * 1.42, 0.78);", "float3 texMod = lerp(float3(1.0, 1.0, 1.0), texD * 1.42, 0.16);"),
+    ("colour = lerp(colour, float3(0.52, 0.53, 0.56), chipped);", "colour *= 1.0 + 0.30 * rubbed;\ncolour = lerp(colour, float3(0.235, 0.238, 0.245), chipped);"),
+    ("float2 finalNxy = nxy + float2(microDx, microDy) * 0.12;", "float2 finalNxy = nxy * 0.14 + float2(microDx, microDy) * 0.10 * (1.0 - rubbed);"),
+    ("Metallic = saturate(lerp(MetalRough.x + texA.b * 0.12, 1.0, chipped));", "Metallic = saturate(lerp(MetalRough.x, 0.9, chipped));"),
+    ("Roughness = saturate(MetalRough.y + (texA.g - 0.5) * 0.36 + (fine - 0.5) * 0.16 + grime * 0.24 - chipped * 0.14);",
+     "Roughness = saturate(MetalRough.y + (texA.g - 0.5) * 0.12 + (fine - 0.5) * 0.14 + grime * 0.20 - rubbed * 0.09 - chipped * 0.10);"),
+)
+
+
+def weapon_code():
+    code = SHIP_CODE
+    for old, new in WEAPON_LOOK:
+        if code.count(old) != 1:
+            raise RuntimeError(f"The ship's paint shader changed; the weapons' version of it needs a look: {old[:60]}")
+        code = code.replace(old, new)
+    return code
 
 
 def build_weapons():
@@ -6539,8 +6565,10 @@ def build_weapons():
     # In the game's daylight the pale grey shell the models were drawn with comes out near white;
     # it is taken down to the grey of the armour's plates.
     surfaces["gun_body"]["color"] = [0.105, 0.115, 0.128]
+    surfaces["gun_body"].update(metallic=0.12, roughness=0.54)
+    surfaces["gun_dark"].update(metallic=0.30, roughness=0.56)
     finals = [f"{folder}/SM_{name}" for name in report["weapons"]]
-    digest = hashlib.md5((repr(surfaces) + SHIP_CODE + f"{WEAPON_VERSION} {WEAPON_WEAR_SCALE}").encode())
+    digest = hashlib.md5((repr(surfaces) + weapon_code() + f"{WEAPON_VERSION} {WEAPON_WEAR_SCALE}").encode())
     for name in report["weapons"]:
         with open(os.path.join(source_dir, f"{name}.glb"), "rb") as handle:
             digest.update(handle.read())
@@ -6568,7 +6596,7 @@ def build_weapons():
             looks[slot] = finish(glass, path)
         else:
             looks[slot] = surface_material(folder, f"M_{slot}", look["color"], look["metallic"], look["roughness"], look["glow"],
-                                           look["paint"], uv_scale=WEAPON_WEAR_SCALE)
+                                           look["paint"], uv_scale=WEAPON_WEAR_SCALE, code=weapon_code())
 
     for name, final in zip(report["weapons"], finals):
         mesh = import_mesh(os.path.join(source_dir, f"{name}.glb"), f"{folder}/Parts")

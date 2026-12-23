@@ -28,6 +28,12 @@ void FitBenchLeg(FCompactPose& Pose,FName Thigh,FName Shin,FName Foot,FName Toe,
 	const FVector Bend = FVector::VectorPlaneProject(Knee-Hip,Axis);
 	if (Sole && ToeIndex.IsValid() && Pose.GetParentBoneIndex(ToeIndex)==BootIndex)
 	{
+		if (Sole->Yaw!=0.)
+		{
+			// Turning on a stool: the boot stays as it was set down, and the knee follows half way.
+			Rotation=FQuat(FVector::UpVector,FMath::DegreesToRadians(Sole->Yaw))*Rotation;
+			Pole=FQuat(FVector::UpVector,FMath::DegreesToRadians(Sole->Yaw*.55)).RotateVector(Pole);
+		}
 		const FVector ToBall=Pose[ToeIndex].GetLocation();
 		const double Length=ToBall.Size();
 		const FVector Flat=Rotation.RotateVector(ToBall);

@@ -249,7 +249,7 @@ class TestS7MaterialsAndZeroClearcoat(unittest.TestCase):
         self.assertTrue(
             imk.resolve_material_instance_path(
                 "va_nj6_va_nightjar_registry", culture="nightjar_v6", default_mi=imk.UNMAPPED_SENTINEL
-            ).endswith("/MI_PBR_SignagePlate")
+            ).endswith("/MI_PBR_SCGreeble_Trim")  # plain trim: the plate is a building's sign, "HANGAR BAY 01", and hulls wear no lettering
         )
 
     def test_foundry_all_materials_map_cleanly_with_zero_orange_zero_olive(self) -> None:
@@ -282,7 +282,7 @@ class TestS7MaterialsAndZeroClearcoat(unittest.TestCase):
         self.assertTrue(
             imk.resolve_material_instance_path(
                 "aw_fnd6_aw_foundry_registry", culture="foundry_v6", default_mi=imk.UNMAPPED_SENTINEL
-            ).endswith("/MI_PBR_SignagePlate")
+            ).endswith("/MI_PBR_SCGreeble_Trim")  # plain trim: the plate is a building's sign, "HANGAR BAY 01", and hulls wear no lettering
         )
 
     def test_zero_clearcoat_and_matte_roughness_law_enforced_in_both_builders(self) -> None:

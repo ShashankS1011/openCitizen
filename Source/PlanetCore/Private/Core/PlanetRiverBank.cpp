@@ -8,8 +8,8 @@
 namespace planet {
 
 bool findFlowingBank(const TerrainModel& terrain, const Vec3d& from, RiverBank& out, double maxTravelM) {
-    const auto& hydro = terrain.hydrology();
-    if (!hydro.isBuilt() || maxTravelM <= 0.) return false;
+    const auto& hydro = terrain; // the nearest land's rivers
+    if (!hydro.hasWaterways(from) || maxTravelM <= 0.) return false;
     const double radius = terrain.radiusM();
     const Vec3d pole = std::abs(from.z) < .98 ? Vec3d(0.,0.,1.) : Vec3d(1.,0.,0.);
     const Vec3d east = normalized(cross(pole,from));

@@ -4,7 +4,6 @@ from __future__ import annotations
 from math import ceil,floor,pi,cos,sin
 
 from ..urban_blocks.fabrication import at,GRATE,CONCRETE
-from .casings import planes
 
 
 def riser(p,w,h,metal,accent):
@@ -160,6 +159,6 @@ def face(m,q,mood):
                 hook.box(0,-.056,0.,.069,.047,.092,p.orange)
 
 
-def build(m,key,mood):
-    for q in planes(key):face(m,q,mood)
+def build(m,walls,mood):
+    for q in walls:face(m,q,mood)
 

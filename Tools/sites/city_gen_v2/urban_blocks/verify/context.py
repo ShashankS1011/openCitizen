@@ -13,6 +13,27 @@ from .geometry import Triangles, matrix
 from .layout import numbers
 
 
+def fit_spans(active, changes):
+    """Move the surveyed stock in the private replay tape, retaining its row indices."""
+    bridges = {"mkvm_open_mezzanine_catwalk_6m", "mkvm_enclosed_glass_skybridge_8m", "mc3_armored_skybridge_16m"}
+    if not isinstance(changes,(tuple,list)) or not changes:
+        raise ValueError("Empty skybridge changes")
+    previous = -1
+    for change in changes:
+        if not isinstance(change,(tuple,list)) or len(change)!=4:
+            raise ValueError("Malformed skybridge change")
+        i,key,before,after = change
+        if (type(i) is not int or not previous < i < len(active) or not isinstance(key,str) or key not in bridges
+                or not numbers(before,4) or len(before)!=4 or not numbers(after,4) or len(after)!=4
+                or before[3]!=after[3] or not 0. < math.dist(before,after) <= 14.):
+            raise ValueError(f"Invalid skybridge change {change}")
+        host, pose = active[i]
+        if host!=key or list(pose[2:])!=list(before):
+            raise ValueError(f"Stale skybridge at address {i}")
+        active[i] = key,[*pose[:2],*after]
+        previous = i
+
+
 def active_city(data, assets=None):
     """Reproduce the highest active Quarters tier without rewriting host IDs."""
     city = assets.city() if assets is not None else survey.load()
@@ -23,6 +44,12 @@ def active_city(data, assets=None):
         plan = renewal.load().read(data["renewal"])
         for i in plan.checked(city, active):
             active[i] = (active[i][0], [])
+    if "fixture_refits" in data:
+        from ...districts.fixture_refits import corrections
+        for i, replacement in corrections(active, data["fixture_refits"]).items():
+            active[i] = replacement
+    if "span_refits" in data:
+        fit_spans(active,data["span_refits"])
     if "concourse_floors" in data:
         changes = data["concourse_floors"]
         if not changes:

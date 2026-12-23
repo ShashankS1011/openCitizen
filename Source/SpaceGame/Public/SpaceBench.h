@@ -19,6 +19,8 @@ namespace SpaceBench
 	{
 		// Local to the standing rig, in cm before mesh scale.
 		double Fwd = 0., Side = 0., Height = 0.;
+		// Degrees the boot points away from the body, positive to the right.
+		double Yaw = 0.;
 	};
 
 	struct FFeet
@@ -38,6 +40,8 @@ namespace SpaceBench
 		double Lean = 0.;
 		double EyeYaw = 0.;
 		double KeepPitch = 0.;
+		// How far round a stool the body still is from the seat's own facing.
+		double Swing = 0.;
 		bool Active = false;
 		bool Rising = false;
 		EEntry Entry = EEntry::Centre;
@@ -59,7 +63,7 @@ namespace SpaceBench
 
 	struct FState
 	{
-		enum class EMode : unsigned char { None, Enter, Sit, Leave, Done };
+		enum class EMode : unsigned char { None, Enter, TurnIn, Sit, TurnOut, Leave, Done };
 		static constexpr double LastSitFrame = 123.;
 		static constexpr double RiseFirst = 15.;
 		static constexpr double RiseEnd = 80.;
@@ -97,6 +101,38 @@ namespace SpaceBench
 		double First = 0., Clock = 0.;
 		double Scale = 1.;
 		bool Queued = false;
+		// A stool at a table is sat down on from the aisle, then turned on.
+		// Everything but the turn runs in a frame rotated by this angle.
+		double Turned = 0., Swivel = 0.;
+
+		static FMark Rotate(FMark P,double Degrees)
+		{
+			const double C = std::cos(Degrees*.017453292519943295), T = std::sin(Degrees*.017453292519943295);
+			return {C*P.Fwd-T*P.Side,T*P.Fwd+C*P.Side,P.Up,P.Yaw+Degrees};
+		}
+		bool Swivelling() const { return Mode==EMode::TurnIn || Mode==EMode::TurnOut; }
+		double SwivelSeconds() const { return .45+1.25*std::abs(Turned)/90.; }
+		double Swing() const
+		{
+			if (Mode==EMode::Sit) { return 0.; }
+			if (Mode==EMode::TurnIn) { return Turned*(1.-Ease(.10,.93,Swivel)); }
+			if (Mode==EMode::TurnOut) { return Turned*Ease(.10,.93,Swivel); }
+			return Turned;
+		}
+
+		// Somebody who was sitting there already, for the way they get up.
+		bool Settle(FMark Stand,double BodyScale,double Degrees)
+		{
+			*this = {};
+			if (!(BodyScale>.78 && BodyScale<1.22 && Stand.Fwd>45. && Stand.Fwd<146. && std::abs(Stand.Side)<23. && std::abs(Stand.Up)<13.)) { return false; }
+			Mode = EMode::Sit;
+			Clock = LastSitFrame;
+			Scale = BodyScale;
+			Exit = Stand;
+			Initial = {Stand.Fwd,Stand.Side,Stand.Up,180.};
+			Turned = Degrees;
+			return true;
+		}
 
 		bool Active() const { return Mode!=EMode::None; }
 		bool Seated() const { return Mode==EMode::Sit; }
@@ -190,6 +226,11 @@ namespace SpaceBench
 				P.EyeYaw = std::clamp(Viewer-P.Root.Yaw,-78.,78.);
 				P.KeepPitch = 1.-Ease(First,79.,F);
 			}
+			if (Turned!=0.)
+			{
+				P.Swing = Swing();
+				P.Root = Rotate(P.Root,P.Swing);
+			}
 			return P;
 		}
 
@@ -207,12 +248,23 @@ namespace SpaceBench
 				const double Limit = 110.*(83.-First)/std::abs(Initial.Yaw);
 				const double Rate = std::min(SitRate,Limit);
 				Clock = std::min(LastSitFrame,Clock+Step*(Rate+(SitRate-Rate)*Ease(73.,88.,Clock)));
-				if (Clock>=LastSitFrame) { Mode=EMode::Sit; }
+				if (Clock>=LastSitFrame) { Mode=Turned!=0. ? EMode::TurnIn : EMode::Sit; Swivel=0.; }
+			}
+			else if (Swivelling())
+			{
+				Swivel=std::min(1.,Swivel+Step/SwivelSeconds());
+				if (Swivel>=1.)
+				{
+					const bool Inward = Mode==EMode::TurnIn;
+					Mode=Inward ? EMode::Sit : EMode::Leave;
+					Clock=Inward ? LastSitFrame : RiseFirst;
+				}
 			}
 			if (Seated() && Queued)
 			{
-				Mode=EMode::Leave;
-				Clock=RiseFirst;
+				Mode=Turned!=0. ? EMode::TurnOut : EMode::Leave;
+				Swivel=0.;
+				Clock=Turned!=0. ? LastSitFrame : RiseFirst;
 			}
 			else if (Mode==EMode::Leave)
 			{

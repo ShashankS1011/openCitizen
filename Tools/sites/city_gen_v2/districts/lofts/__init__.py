@@ -20,15 +20,17 @@ BOUNDS = {
 }
 
 
-def draw(m, *, style):
+def draw(m, *, style, omit_flanks=(), omit_roof=()):
     s = finishes(m, style)
     front = m.elevation(0, -12)
     rear = m.moved(y=12, yaw=180, side=-1).elevation()
-    roof.pitches(m, s)
+    roof.pitches(m, s, bays=(i for i in range(4) if i not in omit_roof))
     for q in (front, rear):
         for i in range(4):
             walls.gable(q.moved(-16 + i * 8, 13.2), s, i)
     for d in (-1, 1):
+        if d in omit_flanks:
+            continue
         walls.flank(m.moved(x=16 * d, yaw=d * 90).elevation(), s)
     walls.loading(front, s)
     yard.plant(rear, s)

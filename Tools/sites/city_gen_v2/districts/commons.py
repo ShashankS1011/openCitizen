@@ -36,10 +36,10 @@ TYPES={
     'park':  Pattern(16.,4.2,3.6,.18,0,.71),
     'plaza': Pattern(14.,5.3,4.4,.27,0,.94),
     'yard':  Pattern(12.,6.4,3.9,.37,0,.51),
-    'court': Pattern(9.,4.6,3.5,.435,1,.88),
-    'row':   Pattern(7.2,4.1,3.3,.511,1,.85),
-    'arcade':Pattern(6.,3.85,3.2,.572,1,1.),
-    'stack': Pattern(5.4,3.75,2.9,.616,2,1.),
+    'court': Pattern(9.,4.6,3.02,.435,1,.88),
+    'row':   Pattern(7.2,3.82,2.91,.511,1,.85),
+    'arcade':Pattern(6.,3.34,2.81,.572,1,1.),
+    'stack': Pattern(5.4,3.14,2.74,.616,2,1.),
 }
 
 
@@ -212,6 +212,8 @@ def arrange(parcel,brief):
         nearest=min(mainland+list(gates),key=lambda q:g.distance(key,q))
         add(key,nearest,2.52,'sill')
     street=Street(t.main,goals,links,gates,thresholds_)
+    from .skyport import frontage
+    street=frontage.arrange(t,street)
     street.verify([])
     return District(parcel,brief,street,address,hub,span,tuple(pair),
                     tuple((k,s.LineString(v)) for k,v in door_paths(t)))

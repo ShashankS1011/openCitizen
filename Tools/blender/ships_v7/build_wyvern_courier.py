@@ -12,10 +12,12 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_cabin import _panel, _serial
     from .build_wyvern_refit import PALETTE, YARD, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, ring
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_cabin import _panel, _serial
     from build_wyvern_refit import PALETTE, YARD, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, ring
@@ -102,7 +104,7 @@ def _latches(m):
             _panel(m,a+n*.001,.041,.056,.011,"Seal",.005,.002,u)
             m.pipe(a-u*.022+n*.009,a+u*.022+n*.009,.006,"Bronze")
         _panel(m,front-Z*.124,.188,.043,.008,"Keel",.005,.002,u)
-        mark(m,"25 KG",front+n*.001-Z*.124,u,Z,.025,"Ceramic",.125)
+        pw.sign(m,"weight",front+n*.001-Z*.124,u,Z,.034,"Ceramic",.08)
 
 def kit():
     m = Mesh()
@@ -143,8 +145,7 @@ def kit():
         for i in range(3):
             q = X*(t*(.114+i*.014))+Z*.186
             m.box(q,(.008,.135,.009),"Keel",.002,.002)
-    mark(m,"TY-25",(.048,.0,.1895),-Y,X,.039,"Ceramic",.125)
-    crest(m,np.array((-.034,.0,.190)),-Y,X,.164,"Ceramic","Copper")
+    crest(m,np.array((.0,.0,.190)),-Y,X,.150,"Ceramic","Copper")
     m.box((.0,.0,-.181),(.287,.318,.018),"Seal",.024)
     for j in range(7):
         m.box((.0,(j-3)*.036,-.19),(.258,.016,.004),"Keel",.004)
@@ -170,7 +171,7 @@ def runners():
             a=q+Y*((i-7)*.029)
             m.pipe(a-X*.019,a+X*.019,.007,"Slate" if i%4 else "Copper",10)
     m.box((.0,.0,.016),(.147,.455,.007),"Wave",.009,.002)
-    mark(m,"RAIL 07",(.0,.16,.020),X,Y,.018,"Ceramic",.121)
+    pw.arrows(m,(.0,.16,.020),Y,-X,.030,2,"Ceramic")
     for j in range(6):
         a=Y*(-.16+.039*j)+Z*.020
         for s in SIDES:
@@ -199,8 +200,8 @@ def carriage():
             m.box((s*.139,(i-4)*.037,.0235),(.091,.016,.001),"Keel",.004)
     a = Z*.023
     m.box(a-Z*.001,(.143,.397,.002),"Wave",.008)
-    mark(m,"25 KG",a-Y*.122+Z*.001,X,Y,.019,"Ceramic",.124)
-    mark(m,"CASE",a+Y*.139+Z*.001,X,Y,.021,"Ceramic",.123)
+    pw.sign(m,"weight",a-Y*.122+Z*.001,X,Y,.036,"Ceramic")
+    pw.arrows(m,a+Y*.139+Z*.001,Y,-X,.034,2,"Ceramic")
     crest(m,a+Z*.0015,X,Y,.098,"Ceramic","Copper")
     # Tall front edge, toe label and recessed signal strip for the latch.
     m.box((0.,-.246,.015),(.531,.056,.021),"Keel",.008,.002)
@@ -208,8 +209,8 @@ def carriage():
     _panel(m,a,.584,.088,.03,"Keel",.011,.003)
     _panel(m,a-Y*.003,.548,.073,.011,"Slate",.009,.003)
     _panel(m,a-Y*.006,.504,.057,.011,"Seal",.005,.001)
-    mark(m,"LOCK",a-Y*.007+X*.117,X,Z,.022,"Ceramic",.126)
-    mark(m,"CASE",a-Y*.007-X*.116,X,Z,.022,"Ceramic",.126)
+    pw.sign(m,"lock",a-Y*.007+X*.117,X,Z,.034,"Ceramic",.08)
+    pw.sign(m,"case",a-Y*.007-X*.116,X,Z,.036,"Ceramic",.08)
     _panel(m,a-Y*.008,.111,.034,.006,"Steel",.006,.002)
     _panel(m,a-Y*.009,.103,.028,.004,"Seal",.005,.002)
     _panel(m,a-Y*.010,.085,.011,.003,"Lock",.003,.001)

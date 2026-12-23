@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 from time import monotonic
 
@@ -29,7 +30,19 @@ MANIFEST='meridian_works.json'
 CENTER=Axis(136,70.,0.)
 
 
-def export(m,name,folder,study=False):
+def validate_fixture(name,point,aim,axis):
+    """Match FSpaceQuarterLights::Read both on export and when combining saved kits."""
+    x,y,z = point
+    a,b,c = aim
+    u,v,w = axis
+    if (not all(map(math.isfinite, (*point,*aim,*axis))) or
+            (b*w-c*v)**2+(c*u-a*w)**2+(a*v-b*u)**2 < .2 or x*x+y*y+z*z > 20000):
+        raise ValueError(f'Local fixture outside the engine envelope {name} at {(x,y,z)}')
+
+
+def export(m,name,folder,study=False, *, window_bays=()):
+    for light in m.lights:
+        validate_fixture(name,light['point'],light['aim'],light['axis'])
     groups=m.mesh.triangles()
     document=_GLB(name)
     visible=[]
@@ -38,7 +51,9 @@ def export(m,name,folder,study=False):
     for slot in sorted({k for k,_ in groups if k>=0}):
         faces=np.concatenate([t for (k,_),t in groups.items() if k==slot])
         if (name in ('ub49_stair','ub49_extractor','ub49_interchanger','ub49_support') or
-                name.startswith(('ub49_loft_', 'ub49_sorting_', 'ub49_verge_')) or
+                name.startswith(('ub49_loft_', 'ub49_sorting_', 'ub49_verge_', 'ub49_quay_',
+                                 'ub49_streetgoods_', 'ub49_streetlife_', 'ub49_drydock_',
+                                 'ub49_apron_hall_', 'ub49_station_')) or
                 name == soundhall.KEY or name in boarding.KEYS or name.removeprefix('ub49_') in mounted.SPACE):
             from ..tenants50.publish import center
             document.primitive(faces,m.mesh.materials[slot],smooth_cos=.745)
@@ -48,6 +63,12 @@ def export(m,name,folder,study=False):
         visible.append(faces)
     if not study:
         finish(document)
+    if window_bays:
+        # The dedicated room charts must not receive metre projections or wear masks.
+        from ..windward import panes
+        panes.glazing(document,window_bays)
+        frames=np.asarray([v for v,_,_ in window_bays], dtype="<f4")
+        visible.append(frames[:, [0,1,2,0,2,3]].reshape(-1,3,3))
     record=write_visual(document,folder)
     lower,upper=limits(np.concatenate(visible))
     record.update(path=f'{FOLDER}/SM_{name}.SM_{name}',bounds_min=lower,bounds_max=upper,

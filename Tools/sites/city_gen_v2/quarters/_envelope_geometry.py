@@ -26,13 +26,13 @@ class Chunks:
     permits arbitrary queries across the streets between adjacent terraces.
     """
 
-    def __init__(self, hosts, packet=48):
+    def __init__(self, hosts, packet=48, *, overrides=None):
         origins = {key: np.asarray(row[2:5], float) for key, row in hosts}
         if len(origins) != len(hosts):
             raise ValueError("Duplicate collision host")
         self.parts = []
         boxes = []
-        for key, xyz in terrain.hosts(hosts):
+        for key, xyz in terrain.hosts(hosts, overrides=overrides):
             if not len(xyz):
                 continue
             # Sort by horizontal cells so packets seldom span a whole tile.

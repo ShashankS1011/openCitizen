@@ -6,6 +6,7 @@
 // hear of it). Running from them (out of hailing range, or away by jump) or long silence is a refusal.
 
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 
 #include "SpaceBattle.h"
 #include "SpaceEconomy.h"
@@ -83,7 +84,7 @@ void ASpaceGameMode::AnswerInspection(const EInspectionAnswer Answer)
 		}
 		Inspection.Result = TEXT("refused");
 		Economy.CrewConscience(-3.0, 1.0, -1.0); // (guns on the law: the upright hands like it least)
-		Announce(FString::Printf(TEXT("YOU REFUSE: THE %s PATROL OPENS FIRE"), *Whose));
+		SpaceLog::Alarm(*this, FString::Printf(TEXT("YOU REFUSE: THE %s PATROL OPENS FIRE"), *Whose));
 		UE_LOG(LogTemp, Display, TEXT("[inspection] she refuses the %s patrol"), *Whose);
 	}
 	for (const TWeakObjectPtr<ASpaceRaider>& Each : Inspection.Patrol)
@@ -222,7 +223,7 @@ void ASpaceGameMode::TickInspection(const float DeltaSeconds)
 	const FString Whose = FString(FSpaceFactions::Info(By).Name);
 	const int32 Price = InspectionBribe();
 	const double Taken = BribeTaken();
-	Announce(FString::Printf(TEXT("THE %s PATROL ORDERS YOU TO HEAVE TO"), *FString(FSpaceFactions::Info(By).Short).ToUpper()));
+	SpaceLog::Alarm(*this, FString::Printf(TEXT("THE %s PATROL ORDERS YOU TO HEAVE TO"), *FString(FSpaceFactions::Info(By).Short).ToUpper()));
 	UE_LOG(LogTemp, Display, TEXT("[inspection] a %s patrol of %d stops her (%.0f%%)"), *Whose, Patrol.Num(), Odds * 100.0);
 	MenuOpenedFrame = GFrameCounter;
 	MenuStack.Open([this, Whose, Price, Taken](FSpaceMenuPage& Page)

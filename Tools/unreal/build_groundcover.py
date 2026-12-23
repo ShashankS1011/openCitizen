@@ -144,7 +144,8 @@ float occlusion = lerp(.30,1.,root) * (1.-.33*shade) * lerp(.72,1.,Packed.r);
 float3 living = Albedo * Chlorophyll;
 float pigment = dot(living,float3(.26,.64,.10));
 float3 sap = lerp(float3(.85,.975,1.09),float3(1.26,.96,.67),dry);
-float3 leaf = lerp(living*sap,pigment*float3(1.4,.955,.486),browning*.76);
+// Straw is much paler than the green leaf it was: with its water and its green gone nothing in it takes up light.
+float3 leaf = lerp(living*sap,pigment*lerp(float3(1.4,.955,.486),float3(3.05,2.42,1.22),smoothstep(.35,.85,dry)),browning*.80);
 leaf = lerp(leaf,leaf*float3(.78,.93,.82),film)*occlusion;
 // The tips catch frost first. Keep veins and the darker underside visible.
 float ice = saturate(SurfaceWater.y) * smoothstep(.37,.89,h) * (.48+.45*Packed.r);

@@ -2,7 +2,7 @@
 
 from math import cos, sin, pi
 from ..nightlane.metal import cubic, louvres
-from .shop import arc, line, halo, needle, lower, curve
+from .shop import arc, line, halo, needle, lower, curve, compact
 
 
 def crest(q):
@@ -270,7 +270,9 @@ def fit(r):
     p.box(0.0, 0.0, -0.091, r.span, 0.14, 0.217, m.graphite, cut=0.013)
     p.box(0.0, -0.067, -0.057, r.span - 0.036, 0.034, 0.11, m.arc)
     dock(m.elevation(1.312, 4.855, 1.767))
-    reels(m.elevation(-0.789, 4.863, 1.734))
+    # Overhead retractors beside the pressure door. Keep the return into
+    # the staff well clear below the rack, including the hanging leads.
+    reels(compact(m.elevation(-0.789, 4.879, 2.82), 0.52))
     q = lower(m, 3.239, 4.128, 0.893, 1.164, 0.801, m.cobalt, m.hull, m.steel)
     for i in range(4):
         tank(q.moved(0.189 * (i % 2 * 2 - 1), 0.196 * ((i // 2) * 2 - 1)), m.hull if i % 2 else m.orange)

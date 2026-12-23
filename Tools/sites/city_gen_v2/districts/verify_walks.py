@@ -24,6 +24,7 @@ from ..urban_blocks.verify.geometry import matrix, rounded
 from ..urban_blocks.verify.replay import RADIUS, measure
 from ..urban_blocks.verify.scene import Frame
 from ._walk_scene import District
+from . import vendors
 
 SITE = Frame(SimpleNamespace(basis=Axis(0.0, 0.0, 0.0), ground=0.0))
 
@@ -160,11 +161,44 @@ def _block(district, bid, rows, walks, labels):
     return result
 
 
-def verify(blocks, *, folders=(), base=True):
+def _concourse(district, rows, bids):
+    """Check station walks in the final street scene without renumbering local routes."""
+    from .crossings_grade import floor_gaps
+
+    reports = []
+    for i, row in enumerate(rows):
+        if row[0] not in bids or row[1] != 13:
+            continue
+        walk = layout.Walk(i, row[1], np.asarray(row[2:], float).reshape(-1, 3), None)
+        scene = district.scene([walk])
+        audit = measure(scene, [walk])
+        gaps = [[j, float(s), float(t)] for j, s, t in floor_gaps(scene, walk.points)]
+        reports.append(dict(bid=row[0], walk=i, gaps=gaps, ok=not audit["failures"] and not gaps,
+                            **audit))
+    return reports
+
+
+def verify(blocks, *, folders=(), base=True, inspect=None, shared_walks=()):
     """Test a mapping, list, or {"blocks":[...]} as one simultaneously installed batch."""
     jobs, additions, removed, floors = _read(blocks)
-    district = District(folders, additions, removed, floors, base)
+    refits = blocks.get("span_refits",()) if isinstance(blocks,dict) else ()
+    fixtures = blocks.get("fixture_refits", ()) if isinstance(blocks, dict) else ()
+    district = District(folders, additions, removed, floors, base, refits=refits, fixtures=fixtures)
     reports = [_block(district, bid, *job) for bid, job in jobs.items()]
+    local = blocks.get("blocks", [blocks]) if isinstance(blocks,dict) else blocks
+    for job, report in zip(local, reports, strict=True):
+        places = job.get("activity", ())
+        for place in places:
+            i = place["walk"]
+            if (place["block"] != job["bid"] or type(i) is not int or i<0 or i>=len(job["walks"]) or
+                    job["walks"][i][1] not in (14,15) or i not in report["usable_walks"]):
+                raise ValueError(f"Invalid public walk for {place['id']}")
+        issues = vendors.validate(district, places)
+        report.update(activity_places=len(places), activity_slots=sum(len(p["slots"]) for p in places),
+                      activity_failures=issues, ok=report["ok"] and not issues)
+    stations = _concourse(district, shared_walks, jobs)
+    if inspect is not None:
+        inspect(district)
     changed = list(district.assets.changed())
     if changed:
         raise ValueError(f"Sources changed during verification: {changed[:3]}")
@@ -174,6 +208,8 @@ def verify(blocks, *, folders=(), base=True):
             "route_count",
             "sweeps",
             "sweeps_blocked",
+            "activity_places",
+            "activity_slots",
             "floor_samples",
             "steps_lost",
             "zero_steps",
@@ -190,7 +226,8 @@ def verify(blocks, *, folders=(), base=True):
     totals["unreachable"] = sum(r["counters"]["missed"] for r in reports)
     totals["usable_walks"] = sum(len(r["usable_walks"]) for r in reports)
     return dict(
-        ok=all(r["ok"] for r in reports),
+        ok=all(r["ok"] for r in reports) and all(r["ok"] for r in stations),
+        stations=stations,
         base=base,
         blocks=reports,
         **totals,
@@ -227,6 +264,8 @@ def installed(indices):
         placements=extra,
         removed=[r[0] for r in doc.get("renewal", {}).get("rows", ())],
         concourse_floors=doc.get("concourse_floors", ()),
+        span_refits=doc.get("span_refits", ()),
+        fixture_refits=doc.get("fixture_refits", ()),
     )
 
 

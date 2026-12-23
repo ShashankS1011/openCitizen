@@ -183,10 +183,13 @@ class TestLiveTrafficAndNpcSafety(unittest.TestCase):
                 f"Station pad {pad['name']} visitor top ({top_at_over:.2f} m) clips clear_height_m ({clear_m:.2f} m)",
             )
 
-        # Pad-fit check: Outpost pad_apron (22 m) fits shrike_v7 (18.96 m), whereas wyvern_v7 (25.45 m) exceeds 22*1.05=23.1 m
+        # Pad-fit check: an outpost's pad (22 m) takes a hull up to 22*1.05=23.1 m (SpaceTraffic.cpp).
+        # The Wyvern was 25.45 m until her refit gave her a short nose; at 22.15 m she lands there too. The Halcyon does not.
         wyv_span = max(wyv["hull_box"]["half"][0], wyv["hull_box"]["half"][1]) * 2.0
         shk_span = max(shk["hull_box"]["half"][0], shk["hull_box"]["half"][1]) * 2.0
-        self.assertGreater(wyv_span, 22.0 * 1.05)
+        hal = json.loads((SHIPS_V7_REPORTS / "halcyon_v7_report.json").read_text(encoding="utf-8"))
+        self.assertGreater(max(hal["hull_box"]["half"][:2]) * 2.0, 22.0 * 1.05)
+        self.assertLessEqual(wyv_span, 22.0 * 1.05)
         self.assertLessEqual(shk_span, 22.0 * 1.05)
 
     def test_03_meridian_v11_and_mos_karran_v4_two_stage_skyline_clearance_and_timings(self) -> None:
@@ -317,7 +320,8 @@ class TestLiveTrafficAndNpcSafety(unittest.TestCase):
         self.assertIn("SpanVert > 40.0", npc_src)
         self.assertIn("FloorUnder(Candidate, Grounded)", npc_src)
         # Standing NPC grounding on lifted roads/sloped streets while strictly excluding seated benches and Smart-Object anchors
-        self.assertIn("if (bThere && !bSeat && !bSitSpot && !bHasSmartClaim && NearCm < 25000.0)", npc_src)
+        # (Also for whoever has got up from a seat and not left it yet; by the distance to the player or the lens, whichever is nearer.)
+        self.assertIn("if (((bThere && !bSitSpot && !bHasSmartClaim) || bRisen) && !bSeat && FSpaceDailyLife::SeenCm(*this) < 25000.0)", npc_src)
         self.assertIn("FloorUnder(FloorAt, StandFloor)", npc_src)
         # Gate return grounding
         self.assertIn("FloorUnder(FloorAt, GateFloor)", npc_src)

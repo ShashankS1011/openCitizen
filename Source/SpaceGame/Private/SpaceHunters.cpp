@@ -5,6 +5,7 @@
 // as she is wanted.
 
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 
 #include "SpaceBattle.h"
 #include "SpaceEconomy.h"
@@ -45,7 +46,7 @@ bool ASpaceGameMode::SendHunters(const ESpaceFaction By)
 		Each->Command.LeashCm = 0.0;
 		Hunt.Marshals.Add(Each);
 	}
-	Announce(FString::Printf(TEXT("%d %s MARSHALS ON THE SCOPE, COMING FOR YOU"), Made.Num(), *FString(FSpaceFactions::Info(By).Short).ToUpper()));
+	SpaceLog::Alarm(*this, FString::Printf(TEXT("%d %s MARSHALS ON THE SCOPE, COMING FOR YOU"), Made.Num(), *FString(FSpaceFactions::Info(By).Short).ToUpper()));
 	UE_LOG(LogTemp, Display, TEXT("[hunters] %d %s marshals sent after her (suspicion %.0f)"), Made.Num(), FSpaceFactions::Info(By).Short, Sim.SuspicionOf(By));
 	return true;
 }
@@ -76,7 +77,7 @@ void ASpaceGameMode::AnswerHunters(const EHuntedAnswer Answer)
 	else
 	{
 		Hunt.Result = TEXT("refused");
-		Announce(FString::Printf(TEXT("THE %s MARSHALS COME TO TAKE YOU THE HARD WAY"), *Whose));
+		SpaceLog::Alarm(*this, FString::Printf(TEXT("THE %s MARSHALS COME TO TAKE YOU THE HARD WAY"), *Whose));
 		UE_LOG(LogTemp, Display, TEXT("[hunters] she will not come quietly"));
 	}
 	for (const TWeakObjectPtr<ASpaceRaider>& Each : Hunt.Marshals)

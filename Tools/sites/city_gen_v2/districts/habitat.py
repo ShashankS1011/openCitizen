@@ -18,12 +18,34 @@ from ..quarters import envelopes, renewal, reserve, survey, wards
 FIXED = {113: (), 701: (177,)}
 
 
-def city_data(selection=None, *, precise=True, **kw):
+def measured_catalogue(folders=(), *, files=None):
+    """Resolve staged exports in collision replay order and keep the surveyed digests."""
     catalogue = json.loads(renewal.CATALOGUE.read_bytes())
+    roots = tuple(Path(p).resolve() for p in folders)
+    for root in roots:
+        if not root.is_dir():
+            raise FileNotFoundError(root)
+    if roots:
+        if files is None:
+            files = survey.files(*roots)
+        for key, path in files.items():
+            if key in catalogue and any(path.is_relative_to(root) for root in roots):
+                # Assets._profile still requires checked(meta). A changed
+                # render source can never shrink its surveyed envelope.
+                catalogue[key]["path"] = str(path)
+    return catalogue
+
+
+def city_data(selection=None, *, precise=True, folders=(), **kw):
+    # Match Sources(folders) in collision replay, including the installed
+    # Quarters overlay and the last explicit export of each host.
+    roots = tuple(Path(p).resolve() for p in folders)
+    files = survey.files(*roots)
+    catalogue = measured_catalogue(roots, files=files)
     registry = renewal.load()
     active = {k: v for k, v in (selection or {}).items() if v}
     plan = registry.retire(active) if active else None
-    site = reserve.Site(catalogue, renewal=plan)
+    site = reserve.Site(catalogue, renewal=plan, ground_files=files)
     return envelopes.Atlas(site, catalogue=catalogue, precise=precise, **kw)
 
 

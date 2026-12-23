@@ -14,7 +14,7 @@ class UStaticMeshComponent;
 // and the pointers driven by their linkages. The ship owns the components.
 struct FSpaceWyvernAero
 {
-	static TSharedPtr<FSpaceWyvernAero> Build(UStaticMeshComponent& Hull, TFunctionRef<UStaticMesh*(const TCHAR*)> Load,
+	static TSharedPtr<FSpaceWyvernAero> Build(UStaticMeshComponent& Hull, USceneComponent& Console, TFunctionRef<UStaticMesh*(const TCHAR*)> Load,
 		bool bWithInstruments);
 	void Remove();
 	void Tick(const ASpaceShip& Ship, const spaceflight::vane::Command& Pilot, double Dt);

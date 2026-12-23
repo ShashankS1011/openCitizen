@@ -21,6 +21,13 @@ namespace
 	// How wide, at the least, anything thin is drawn for how far off it is: about a picture element and a half.
 	// (Thinner, a shot a kilometre away is a broken line of dots; it is drawn this wide and that much fainter instead.)
 	constexpr double LeastWidthPerCm = 0.0015;
+
+	bool PriorRounds() { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorRounds")); return bPrior; }
+
+	/** How near a streak comes to the eye, and how much of it is left there: what flies past the face is over before it is seen, and was drawn
+	 * as a flat glowing oval as thick as a leg. */
+	double NearOf(const FVector& Mid, const FVector& Way, const double Long, const FVector& Eye) { return FMath::PointDistToSegment(Eye, Mid-Way*Long*.5, Mid+Way*Long*.5); }
+	double LeftNear(const double Near, const double From, const double To) { return FMath::SmoothStep(From, To, Near); }
 }
 
 ASpaceEffects::ASpaceEffects()
@@ -128,6 +135,22 @@ void ASpaceEffects::Bolt(const FVector& AtCm, const FVector& WayCm, const double
 	FrameGlows.Add({AtCm, Turn, FVector(Long * 1.3, Wide * 3.4, Wide * 3.4), Colour * (0.11f * Thin), 1.4f});
 }
 
+void ASpaceEffects::Round(const FVector& AtCm, const FVector& VelocityCm, const double FlownCm, const FLinearColor& Colour)
+{
+	const FVector Way = VelocityCm.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	// Half of a sixtieth of a second, and never back through the weapon it came from.
+	const double Long = FMath::Clamp(FMath::Min(VelocityCm.Size()/120., FlownCm), 12., 460.);
+	const FVector Mid = AtCm-Way*(Long*.5);
+	const double Near = NearOf(Mid, Way, Long, EyeCm), Left = LeftNear(Near, 150., 340.);
+	if (Left <= .01) { return; }
+	const double True = 1.3, Wide = FMath::Max(FMath::Min(True, Near*.0045), Near*LeastWidthPerCm);
+	const float Thin = static_cast<float>(FMath::Clamp(True/FMath::Max(Wide, True), .16, 1.)*Left), Top = FMath::Max3(Colour.R, Colour.G, Colour.B);
+	const FQuat Turn = FRotationMatrix::MakeFromX(Way).ToQuat();
+	// The hot thread, and a glow about it that stays under what white paper gives in the sun: brighter, it was seen to its very edge as a solid thing.
+	FrameGlows.Add({Mid, Turn, FVector(Long, Wide, Wide), FMath::Lerp(Colour, FLinearColor(Top, Top, Top), .55f)*Thin, 2.2f});
+	FrameGlows.Add({Mid, Turn, FVector(Long*1.06, Wide*7., Wide*7.), Colour*(.011f*Thin), 2.6f});
+}
+
 void ASpaceEffects::Plume(const FVector& NozzleCm, const FVector& Back, const double RadiusCm, const double Level, const FLinearColor& Colour)
 {
 	if (Level <= 0.01)
@@ -183,6 +206,49 @@ void ASpaceEffects::Flash(const FVector& AtCm, const double SizeCm, const FLinea
 	Glows.Add(Out);
 }
 
+void ASpaceEffects::Muzzle(const FVector& AtCm, const FVector& WayCm, const FLinearColor& Colour, const FVector& DriftCm)
+{
+	const FVector Way = WayCm.GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	const FVector Side = (Way^(FMath::Abs(Way.Z) < .9 ? FVector::UpVector : FVector::ForwardVector)).GetSafeNormal();
+	const float Top = FMath::Max3(Colour.R, Colour.G, Colour.B);
+	const FLinearColor Hot = FMath::Lerp(Colour, FLinearColor(Top, Top, Top), .5f);
+	const auto Tongue = [&](const FVector& Dir, const double Long, const double Wide, const float Bright)
+	{
+		FGlow Out;
+		Out.AtCm = AtCm+Dir*(Long*.5);
+		Out.VelocityCm = DriftCm;
+		Out.Life = .045;
+		Out.SizeFrom = Wide;
+		Out.SizeTo = Wide*.6;
+		Out.Stretch = Long;
+		Out.Streak = Dir;
+		Out.Colour = Hot*Bright;
+		Out.Power = 2.4f;
+		Out.FadePower = 1.2f;
+		Glows.Add(Out);
+	};
+	Tongue(Way, 17.+13.*Unit(), 4.2, .55f);
+	const int32 Count = 3+static_cast<int32>(Unit()*2.99);
+	const double Roll = Unit()*UE_TWO_PI;
+	for (int32 I = 0; I < Count; ++I)
+	{
+		const double About = Roll+UE_TWO_PI*(I+.5*Unit())/Count, Off = .85+.45*Unit();
+		const FVector Out = Side*FMath::Cos(About)+(Way^Side)*FMath::Sin(About);
+		Tongue((Way*FMath::Cos(Off)+Out*FMath::Sin(Off)).GetSafeNormal(), 6.+8.*Unit(), 1.8, .30f);
+	}
+	// (The light about it stays faint: any brighter and it was seen to its edge, a pale balloon on the end of the barrel.)
+	FGlow Haze;
+	Haze.AtCm = AtCm+Way*5.;
+	Haze.VelocityCm = DriftCm;
+	Haze.Life = .05;
+	Haze.SizeFrom = 15.;
+	Haze.SizeTo = 24.;
+	Haze.Colour = Colour*.010f;
+	Haze.Power = 3.f;
+	Haze.FadePower = 1.2f;
+	Glows.Add(Haze);
+}
+
 void ASpaceEffects::Sparks(const FVector& AtCm, const FVector& Way, const int32 Count, const double SpeedCm, const FVector& DriftCm, const double Scale)
 {
 	const bool bEveryWay = Way.IsNearlyZero();
@@ -235,7 +301,7 @@ void ASpaceEffects::Burst(const FVector& AtCm, const double Size, const FVector&
 		Fires.Add(Out);
 	}
 	// Sparks and hot fragments, thrown every way.
-	Sparks(AtCm, FVector::ZeroVector, FMath::Clamp(FMath::RoundToInt32(3.0 + 2.2 * S), 4, 70), 900.0 + 520.0 * FMath::Sqrt(S), DriftCm, FMath::Clamp(0.5 + 0.12 * S, 0.5, 3.2));
+	Sparks(AtCm, FVector::ZeroVector, FMath::Clamp(FMath::RoundToInt32(3.0 + 2.2 * S), 4, 70), 900.0 + 520.0 * FMath::Sqrt(S), DriftCm, S < .2 && !PriorRounds() ? .2 : FMath::Clamp(0.5 + 0.12 * S, 0.5, 3.2));
 	// A great blast throws a ring of its own light across the sky.
 	if (S >= 8.0)
 	{
@@ -355,8 +421,9 @@ void ASpaceEffects::Tick(const float DeltaSeconds)
 		const double T = Each.Age / Each.Life;
 		const double Far = FVector::Dist(Each.AtCm, Eye);
 		const double True = FMath::Lerp(Each.SizeFrom, Each.SizeTo, T);
-		const double Wide = Each.Stretch > 0.0 ? FMath::Max(True, Far * LeastWidthPerCm) : True;
-		const float Fade = FMath::Pow(static_cast<float>(1.0 - T), Each.FadePower) * static_cast<float>(FMath::Clamp(True / Wide, 0.12, 1.0));
+		const double Near = Each.Stretch > 0.0 && !PriorRounds() ? NearOf(Each.AtCm, Each.Streak, Each.Stretch, Eye) : 1.e6;
+		const double Wide = Each.Stretch > 0.0 ? FMath::Max(FMath::Min(True, Near * .008), Far * LeastWidthPerCm) : True;
+		const float Fade = FMath::Pow(static_cast<float>(1.0 - T), Each.FadePower) * static_cast<float>(FMath::Clamp(True / Wide, 0.12, 1.0) * LeftNear(Near, 60., 190.));
 		if (Each.Stretch > 0.0)
 		{
 			Places.Add(FTransform(FRotationMatrix::MakeFromX(Each.Streak).ToQuat(), Each.AtCm - Eye, FVector(FMath::Max(Each.Stretch, Wide * 2.0), Wide, Wide) / ShapeCm));
@@ -465,7 +532,7 @@ void ASpaceEffects::Tick(const float DeltaSeconds)
 		Each.Turn = (FQuat(Each.SpinAxis, Each.SpinRate * Dt) * Each.Turn).GetNormalized();
 		const double T = Each.Age / Each.Life;
 		// (It cools in its first seconds, and at the last dwindles to nothing: gone into the dark, not switched off.)
-		Places.Add(FTransform(Each.Turn, Each.AtCm - Eye, Each.SizeCm * FMath::SmoothStep(1.0, 0.8, T) / ShapeCm));
+		Places.Add(FTransform(Each.Turn, Each.AtCm - Eye, Each.SizeCm * (1.0 - FMath::SmoothStep(0.8, 1.0, T)) / ShapeCm));
 		Numbers.Append({static_cast<float>(FMath::Pow(FMath::Max(1.0 - T * 2.2, 0.0), 2.0)), 0.f, 0.f, 0.f});
 	}
 	Draw(ChunkShapes, Places, Numbers, 4);

@@ -17,7 +17,8 @@ namespace SpaceQuarterSurvey
 		double PathMetres = 0.;
 	};
 
-	inline bool IsShot(int32 Id) { return (Id >= 496 && Id <= 499) || (Id >= 504 && Id <= 563); }
+	inline bool IsDistrictShot(int32 Id) { return Id >= 564 && Id <= 579; }
+	inline bool IsShot(int32 Id) { return (Id >= 496 && Id <= 499) || (Id >= 504 && Id <= 563) || IsDistrictShot(Id); }
 	bool Moving();
 	FView View(int32 Id, double Seconds);
 	bool Verify(const ASpaceSite& Site, int32 Id, double Seconds, const FVector& Eye,

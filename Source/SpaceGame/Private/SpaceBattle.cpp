@@ -1,4 +1,6 @@
 #include "SpaceBattle.h"
+
+#include "SpaceFightCharge.h"
 #include "SpaceGameMode.h"
 #include "SpaceShipSystems.h"
 #include "Misc/PackageName.h"
@@ -12,6 +14,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "SpaceEffects.h"
 #include "SpaceShip.h"
+#include "SpaceSite.h"
 #include "SpaceWyvernLift.h"
 #include "PlanetActor.h"
 
@@ -534,7 +537,7 @@ void ASpaceRaider::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 		}
 	}
 	// Under fire: once it has taken enough to notice, it throws itself about to spoil the other's aim.
-	LastAttacker = By;
+	if (Role != ESpaceCraftRole::Escort || !Battle || By != Battle->Player()) { LastAttacker = By; } // (a stray shot of her own is no quarrel)
 	HitsLately += Damage;
 	if (Role != ESpaceCraftRole::Hauler && Skill >= 1 && (Mode == EMode::Attack || Mode == EMode::Break) && HitsLately > 34.0 - 3.0 * Skill + 8.0 * Unit(Dice))
 	{
@@ -542,6 +545,11 @@ void ASpaceRaider::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 		ModeClock = 0.8 + Unit(Dice) * 0.6 + 0.25 * Skill;
 		EvadeTurn = Unit(Dice) < 0.5 ? 1.0 : -1.0;
 		HitsLately = 0.0;
+		if (!OldDodge())
+		{
+			StartDodge(By);
+			ModeClock = Dodge.Duration;
+		}
 	}
 	if (HullPoints <= 0.0)
 	{
@@ -707,6 +715,22 @@ void ASpaceRaider::Tick(const float DeltaSeconds)
 		return;
 	}
 	ScanRoute(Dt);
+	const bool bWasDodging = bDodging;
+	bDodging = false;
+	DodgeRest -= Dt;
+	// Those who know their business do not wait to be hit: a nose held on them is enough.
+	if (!OldDodge() && Role != ESpaceCraftRole::Hauler && !IsCapital() && (Mode == EMode::Attack || Mode == EMode::Break) && LaunchPath.Num() <= 1 && !bRecalled)
+	{
+		const AActor* Shooter = Menace();
+		LinedUpFor = LinedUp(Shooter) ? LinedUpFor + Dt : 0.0;
+		if (LinedUpFor > 0.95 - 0.18 * Skill && DodgeRest <= 0.0 && !bWasDodging)
+		{
+			LinedUpFor = 0.0;
+			Mode = EMode::Evade;
+			StartDodge(Shooter);
+			ModeClock = Dodge.Duration;
+		}
+	}
 	const FQuat Attitude = GetActorQuat();
 	FVector Want = Attitude.GetForwardVector();
 	double Speed = 12000.0;
@@ -784,14 +808,34 @@ void ASpaceRaider::Tick(const float DeltaSeconds)
 	else if (Mode == EMode::Retire || Mode == EMode::Evade)
 	{
 		ModeClock -= Dt;
-		const AActor* Threat = LastAttacker.IsValid() ? LastAttacker.Get() : Prey.Get();
+		const AActor* Threat = Mode == EMode::Evade && !OldDodge() ? (DodgeFrom.IsValid() ? DodgeFrom.Get() : Menace())
+			: LastAttacker.IsValid() ? LastAttacker.Get() : Prey.Get();
 		const FVector From = Threat ? (Here - Threat->GetActorLocation()).GetSafeNormal(UE_SMALL_NUMBER, Want) : Want;
 		if (Mode == EMode::Evade)
 		{
-			// A corkscrew across the line of fire, at full power.
-			Want = (GetActorForwardVector() * 0.7 + GetActorRightVector() * 0.6 * EvadeTurn * FMath::Sin(Life * 2.4) + GetActorUpVector() * 0.5 * FMath::Cos(Life * 2.0)).GetSafeNormal();
-			Speed = 46000.0;
-			if (ModeClock <= 0.0)
+			if (OldDodge())
+			{
+				// A corkscrew across the line of fire, at full power.
+				Want = (GetActorForwardVector() * 0.7 + GetActorRightVector() * 0.6 * EvadeTurn * FMath::Sin(Life * 2.4) + GetActorUpVector() * 0.5 * FMath::Cos(Life * 2.0)).GetSafeNormal();
+				Speed = 46000.0;
+			}
+			else
+			{
+				Want = DodgeWay(Dt, Threat, Speed);
+				// Tail first and still falling away, the guns are on whoever is behind.
+				ShotClock -= Dt;
+				if (DodgeAsk.Guns && MayShoot(Threat) && ShotClock <= 0.0 && Battle && Muzzles.Num() > 0 && FVector::Dist(Threat->GetActorLocation(), Here) < 150000.0)
+				{
+					ShotClock = 0.2;
+					NextMuzzle = NextMuzzle % Muzzles.Num();
+					const FVector Muzzle = GetActorTransform().TransformPositionNoScale(Muzzles[NextMuzzle] * 100.0);
+					NextMuzzle = (NextMuzzle + 1) % Muzzles.Num();
+					Battle->Fire(this, Muzzle, VelocityCm + (Want + AnyWay(Dice) * 0.017).GetSafeNormal() * BoltSpeedCm, 4.0);
+					++ShotsFired;
+				}
+			}
+			// (A dive that turns into a climb is longer than the dive was going to be.)
+			if (OldDodge() ? ModeClock <= 0.0 : !Dodge.Active())
 			{
 				Mode = EMode::Attack;
 				// The better pilots come round on whoever was shooting at them.
@@ -848,10 +892,22 @@ void ASpaceRaider::Tick(const float DeltaSeconds)
 		const ASpaceRaider* Duellist = Cast<ASpaceRaider>(Target);
 		if (Duellist && Duellist->Prey.Get() == this && Duellist->Mode != EMode::Retire && Edge < Duellist->Edge && Far < 200000.0)
 		{
-			const FVector From = (-To).GetSafeNormal(UE_SMALL_NUMBER, Want);
-			Want = (From + GetActorRightVector() * 0.55 * FMath::Sin(Life * 1.9 + Slot) + GetActorUpVector() * 0.45 * FMath::Cos(Life * 1.5)).GetSafeNormal();
-			Speed = 40000.0;
+			if (OldDodge() || IsCapital() || Far > 120000.0)
+			{
+				const FVector From = (-To).GetSafeNormal(UE_SMALL_NUMBER, Want);
+				Want = (From + GetActorRightVector() * 0.55 * FMath::Sin(Life * 1.9 + Slot) + GetActorUpVector() * 0.45 * FMath::Cos(Life * 1.5)).GetSafeNormal();
+				Speed = 40000.0;
+			}
+			else
+			{
+				if (!bWasDodging || !Dodge.Active()) { StartDodge(Target); }
+				Want = DodgeWay(Dt, Target, Speed);
+			}
 			Mode = EMode::Attack;
+		}
+		else if (Mode == EMode::Attack && bWaiting && Battle && Target == Battle->Player() && Far < 500000.0)
+		{
+			Want = PerchWay(*Target, Speed);
 		}
 		else if (Mode == EMode::Attack)
 		{
@@ -1118,7 +1174,9 @@ void ASpaceBattle::Fire(AActor* By, const FVector& FromCm, const FVector& Veloci
 	if (ASpaceEffects* Show = Effects())
 	{
 		// The flash at the gun's mouth.
-		Show->Flash(FromCm, 150.0 * Scale, Bolt.Colour * 0.7f, 0.05, By ? By->GetVelocity() : FVector::ZeroVector);
+		static const bool bPriorMuzzle = FParse::Param(FCommandLine::Get(), TEXT("PriorMuzzle"));
+		if (Scale < .2 && !bPriorMuzzle) { Show->Muzzle(FromCm, VelocityCm, Bolt.Colour, By ? By->GetVelocity() : FVector::ZeroVector); }
+		else { Show->Flash(FromCm, 150.0 * Scale, Bolt.Colour * 0.7f, 0.05, By ? By->GetVelocity() : FVector::ZeroVector); }
 	}
 }
 
@@ -1252,6 +1310,7 @@ void ASpaceBattle::Died(ASpaceRaider* Raider)
 	Kill.Pilot = Raider->Pilot();
 	Kill.Fleet = Raider->FleetId;
 	Kills.Add(Kill);
+	Felled += Raider->IsHostile();
 }
 
 TArray<FSpaceKill> ASpaceBattle::TakeKills()
@@ -1270,6 +1329,8 @@ void ASpaceBattle::Tick(const float DeltaSeconds)
 	}
 	Wing.RemoveAll([](const TObjectPtr<ASpaceRaider>& Each) { return !IsValid(Each); });
 	const double Dt = DeltaSeconds;
+	SpaceFightCharge::Step(*GetWorld(), Dt);
+	ASpaceRaider::TakeTurns(Wing, PlayerShip, Dt);
 	// Shots: each goes straight until it meets something solid, or fades.
 	for (int32 Index = Bolts.Num() - 1; Index >= 0; --Index)
 	{
@@ -1280,6 +1341,7 @@ void ASpaceBattle::Tick(const float DeltaSeconds)
 		FCollisionQueryParams Query(FName(TEXT("BattleBolt")), true, Bolt.By.Get());
 		FHitResult Hit;
 		const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Bolt.AtCm, Onward, ECC_Visibility, Query);
+		if (Bolt.Scale < .2) { ASpaceNpc::Whistle(GetWorld(), Bolt.AtCm, bHit ? FVector(Hit.ImpactPoint) : Onward, Bolt.By.Get()); }
 		if (bHit)
 		{
 			if (ISpaceDamageable* Struck = Cast<ISpaceDamageable>(Hit.GetActor()))
@@ -1311,7 +1373,9 @@ void ASpaceBattle::Tick(const float DeltaSeconds)
 	{
 		for (const FBolt& Bolt : Bolts)
 		{
-			Show->Bolt(Bolt.AtCm, Bolt.VelocityCm - Drift, Bolt.Scale, Bolt.Colour);
+			static const bool bPriorRounds = FParse::Param(FCommandLine::Get(), TEXT("PriorRounds"));
+			if (Bolt.Scale < .2 && !bPriorRounds) { Show->Round(Bolt.AtCm, Bolt.VelocityCm - Drift, Bolt.VelocityCm.Size() * Bolt.Age, Bolt.Colour); }
+			else { Show->Bolt(Bolt.AtCm, Bolt.VelocityCm - Drift, Bolt.Scale, Bolt.Colour); }
 		}
 	}
 }

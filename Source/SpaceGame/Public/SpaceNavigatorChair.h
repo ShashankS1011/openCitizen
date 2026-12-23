@@ -10,6 +10,8 @@ namespace wyvern::navigator
 	constexpr double SeatX = 5.55, SeatY = -.76, Travel = .109;
 	constexpr double Swing = 73.;
 	constexpr double Stand = .839;
+	// The passenger's seat has no recline. Hips stay where its take puts them.
+	constexpr double Forward = chair::BenchForward - chair::SeatedForward;
 	constexpr double Degree = .017453292519943295;
 	constexpr double Stow = 90., Deployed = 8.;
 	constexpr double SwingSec = 1.14, PanelSec = .71;
@@ -41,6 +43,7 @@ namespace wyvern::navigator
 		P.Riser = Current==Phase::Leaving || Current==Phase::Clear;
 		// Move the monitor out of the footwell before turning, then
 		// translate on the last tenth to clear the outer pressure liner.
+		Q.BodyForward+=Forward*Q.Sitting;
 		double Clock = 0.;
 		double Panel = 0.;
 		if (Current==Phase::Seated) { Panel=1.; }
@@ -52,6 +55,7 @@ namespace wyvern::navigator
 			Panel=Ease(SeatSec+SwingSec,BoardSec,Seconds);
 			const double Cut=Seconds<Approach ? SitStart*Seconds/Approach : Seconds-Approach+SitStart;
 			Q=chair::Sample(Cut,false);
+			Q.BodyForward+=Forward*Q.Sitting;
 			const double Align=Ease(0.,Approach,Seconds);
 			Q.BodyYaw=(Swing+Q.BodyYaw-Q.Yaw)*Align;
 			Q.BodyForward=Stand+(Q.BodyForward-Stand)*Ease(0.,Approach+.076,Seconds);
@@ -65,6 +69,7 @@ namespace wyvern::navigator
 			Clock=(Seconds-PanelSec)/SwingSec;
 			const double Rise=std::max(0.,Seconds-PanelSec-SwingSec);
 			Q=chair::Sample(1.74+Rise,true);
+			Q.BodyForward+=Forward*Q.Sitting;
 			Q.BodyYaw=Swing+108.*Ease(.69*RiseSec,RiseSec,Rise);
 			Q.EyeYaw=Q.BodyYaw;
 		}

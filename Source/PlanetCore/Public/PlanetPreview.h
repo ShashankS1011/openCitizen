@@ -38,7 +38,7 @@ struct GroundDetail {
     double dryness;
 };
 PLANET_API GroundDetail groundDetailAt(const TerrainModel& terrain, const Vec3d& unitDir,
-                                        const TerrainSample& sample, double slopeDeg);
+                                        const TerrainSample& sample, double slopeDeg, double shade = 0.0, double fineM = 0.0); // (see wildSnow)
 
 // A good place to start: temperate lowland with woods and open ground mixed, a river a short
 // walk away and hills about, away from the poles. Falls back to +X if none is found.

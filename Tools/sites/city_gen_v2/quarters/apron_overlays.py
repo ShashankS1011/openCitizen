@@ -45,7 +45,7 @@ def contact_free(local, flight):
     handrails crossing a wing and pavement crossfall breaking the landing.
     """
     width = flight.width * 0.5
-    for (x, z), (u, h) in zip(flight.section, flight.section[1:]):
+    for (x, z), (u, h) in zip(flight.bearing, flight.bearing[1:]):
         projected = local.copy()
         projected[:, :, 2] -= z + (local[:, :, 0] - x) * ((h - z) / (u - x))
         cut = terrain.section(projected, -0.006, terrain.HEAD)
@@ -60,7 +60,7 @@ def contact_free(local, flight):
 
 
 def footprint(f):
-    return f.axis.box(f.cut - f.extension, -f.width * 0.5, f.length, f.width * 0.5)
+    return f.axis.box(f.bearing[0][0], -f.width * 0.5, f.length, f.width * 0.5)
 
 
 def held(atlas, flight):
@@ -93,7 +93,7 @@ def held(atlas, flight):
             if g.is_empty:
                 continue
             x, _, u, _ = g.bounds
-            left, right = np.interp([x, u], *np.asarray(flight.section).T)
+            left, right = np.interp([x, u], *np.asarray(flight.bearing).T)
             if source.high[i] >= flight.z + left - 0.445 and source.low[i] <= flight.z + right + 0.1:
                 return label
     for kind in sorted(atlas.routes.masks(shape, low, high)):
@@ -117,7 +117,7 @@ def held(atlas, flight):
 def pavement_index(site):
     from ..street_surface import StreetNetwork
 
-    network = StreetNetwork(site.world["chunks"])
+    network = StreetNetwork(site.world["chunks"], district_bridges=True)
     paths = []
     for v in network.edges.values():
         g = s.Polygon([p[:2] for p in (v.start[0], v.end[0], v.end[1], v.start[1])])

@@ -8,6 +8,9 @@
 // her hold, her machinery): it stacks up at doors and goes through together, does what it came to do, and breaks
 // when it has lost too many, some giving up and the rest making for the way they came in.
 
+#include "SpaceCrewRoutine.h"
+#include "SpaceCrewTake.h"
+#include "SpaceDownedPose.h"
 #include "SpaceSite.h"
 
 #include "Components/CapsuleComponent.h"
@@ -23,6 +26,7 @@
 #include "SpaceBattle.h"
 #include "SpaceCharacter.h"
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 #include "SpaceMenu.h"
 #include "SpaceMetaHuman.h"
 #include "SpaceShip.h"
@@ -175,6 +179,8 @@ namespace SpaceCrewOps
 			FTransform LastOpsRegisterXf = FTransform::Identity;
 			EShipOperationalAlert LastAlert = EShipOperationalAlert::Docked;
 			bool bHasAlertSample = false;
+			double DamageCalledAt = -1.e9; // world seconds
+			int32 DamageCalls = 0;
 			TMap<int32, FCrewStationAssignment> ActiveClaims;
 			TMap<int32, TWeakObjectPtr<ASpaceNpc>> ClaimedNpcById;
 		};
@@ -1031,7 +1037,7 @@ namespace SpaceCrewOps
 				double OutDeckZ = 0.0;
 				const FVector SafeStandM = ClampPointToWalkableDeck(Kind, RawStandM, Try.PreferredRoomIdx, OutRoomIdx, OutDeckZ);
 
-				const bool bIsSeated = Claimed.bHasSeatHip
+				bool bIsSeated = Claimed.bHasSeatHip
 					&& (Claimed.SlotKindMask & (ESpaceSmartSlotKind::SitPilotHelm | ESpaceSmartSlotKind::SitEngineeringChair | ESpaceSmartSlotKind::SitTurretGunner)) != 0u;
 				FVector SafeSeatM = SafeStandM;
 				if (bIsSeated)
@@ -1041,6 +1047,13 @@ namespace SpaceCrewOps
 					double SeatDeckZ = OutDeckZ;
 					SafeSeatM = ClampPointToWalkableDeck(Kind, FVector(RawSeatHipM.X, RawSeatHipM.Y, RawSeatHipM.Z - 0.48), OutRoomIdx, SeatRoomIdx, SeatDeckZ);
 					SafeSeatM.Z = FMath::Clamp(RawSeatHipM.Z - 0.48, SeatDeckZ, SeatDeckZ + 0.65);
+				}
+
+				// Every post is on the books as a chair. Where she has none, they stand to it.
+				if (bIsSeated && !FSpaceCrewWatch::RealSeat(Kind, SafeSeatM))
+				{
+					bIsSeated = false;
+					SafeSeatM = SafeStandM;
 				}
 
 				FCrewStationAssignment Assign;
@@ -1482,39 +1495,23 @@ void ASpaceNpc::TickDuty(const double Dt, const double Speed)
 	ShotClock -= Dt;
 	bHoldingCover = false;
 	double CrouchTo = 0.0;
-	// Urgent shipboard movement (WalkBrisk / JogSprint) during RedAlert, DamageControl, or active combat scramble:
-	// safely adds bounded extra stride along the current Route waypoint without skipping stairs or piercing bulkheads.
-	if (!bBoarder && !Route.IsEmpty() && Berth)
+	// How fast their business takes them: brisk or at a run for an alarm, a fire or a fight. One pace for the whole
+	// body, so the legs keep time with the deck (WalkAboard goes at it). Nobody hurries about a quiet watch.
+	HasteMps = 0.0;
+	const bool bAtLeisure = Doing_.Kind == EDuty::Chore || Doing_.Kind == EDuty::Mess || Doing_.Kind == EDuty::Galley || Doing_.Kind == EDuty::Rest;
+	if (!bBoarder && !bAtLeisure)
 	{
-		double DesiredSpeedMps = SpaceCrewOps::WalkRelaxedSpeedMps;
 		const int32 Cid = SpaceCrewOps::MakeCrewClaimantId(Called, PersonId);
 		if (const SpaceCrewOps::Internal::FShipRuntimeOpsLedger* Ledger = SpaceCrewOps::Internal::GetShipOpsLedgers().Find(Berth))
 		{
 			if (const SpaceCrewOps::FCrewStationAssignment* Assign = Ledger->ActiveClaims.Find(Cid))
 			{
-				DesiredSpeedMps = SpaceCrewOps::MovementSpeedMpsForUrgency(Assign->Urgency);
+				HasteMps = SpaceCrewOps::MovementSpeedMpsForUrgency(Assign->Urgency);
 			}
 		}
 		if (Doing_.Kind == EDuty::Firefight || Doing_.Kind == EDuty::Patch || Doing_.Kind == EDuty::Hold || Doing_.Kind == EDuty::Hunt || Doing_.Kind == EDuty::Tend)
 		{
-			DesiredSpeedMps = FMath::Max(DesiredSpeedMps, SpaceCrewOps::JogSprintSpeedMps);
-		}
-		const double ExtraSpeedMps = FMath::Max(0.0, DesiredSpeedMps - 1.4);
-		if (ExtraSpeedMps > 0.05)
-		{
-			FVector DeltaTo = Route[0] - AtM;
-			DeltaTo.Z = 0.0;
-			const double HorizDist = DeltaTo.Size();
-			if (HorizDist > 0.12)
-			{
-				const double ExtraStep = FMath::Min(HorizDist - 0.08, ExtraSpeedMps * Dt);
-				if (ExtraStep > 0.0)
-				{
-					AtM += (DeltaTo / HorizDist) * ExtraStep;
-					AtM.Z = FMath::Lerp(AtM.Z, Route[0].Z, FMath::Clamp(ExtraStep / HorizDist, 0.0, 1.0));
-					FaceM = DeltaTo / HorizDist;
-				}
-			}
+			HasteMps = FMath::Max(HasteMps, SpaceCrewOps::JogSprintSpeedMps);
 		}
 	}
 	// Every few seconds: no nearer where they are going, though on their way? Someone is in it who will not give way.
@@ -1697,11 +1694,19 @@ void ASpaceNpc::TickDuty(const double Dt, const double Speed)
 	case EDuty::Mess:
 	case EDuty::Galley:
 	case EDuty::Rest:
+	case EDuty::Chore:
 	{
 		// Off watch: to the stool, the counter or the berth, and settled there.
 		if (FVector::Dist2D(AtM, Doing_.AtM) > 0.4)
 		{
 			HeadFor(Doing_.AtM, 0.3);
+			if (bWayBlocked && Route.IsEmpty())
+			{
+				// Somebody is standing just there: they wait beside them, turned to it, and try again before long.
+				FaceM = (Doing_.Kind == EDuty::Chore && !Doing_.HandM.IsZero() ? Doing_.HandM - AtM : Doing_.AtM - AtM).GetSafeNormal2D(UE_SMALL_NUMBER, FaceM);
+				BlockedFor += Dt;
+				if (BlockedFor > 5.0) { BlockedFor = 0.0; bWayBlocked = false; }
+			}
 		}
 		else
 		{
@@ -1777,24 +1782,206 @@ void ASpaceNpc::TickDuty(const double Dt, const double Speed)
 	CrouchAboard = FMath::FInterpConstantTo(CrouchAboard, Route.IsEmpty() ? CrouchTo : 0.0, Dt, 3.0);
 }
 
+void ASpaceNpc::WearLaidPose(USpaceAnimInstance& Pose, const SpaceBerth::FPose& Way, const FVector& From, const FVector& AlongX, const FVector& AlongY, const FVector& AlongZ)
+{
+	const FTransform Hips = Body->GetSocketTransform(TEXT("pelvis"), RTS_Component);
+	const double Size = GetActorScale3D().Z;
+	const auto Along = [&](const SpaceBerth::FPoint& P) { return AlongX*P.X + AlongY*P.Y + AlongZ*P.Z; };
+	const FVector Ahead = Along(Way.Ahead).GetSafeNormal(), Crown = Along(Way.Up).GetSafeNormal();
+	const FVector Left = FVector::CrossProduct(Ahead, Crown);
+	const FQuat Turn = FRotationMatrix::MakeFromXZ(Ahead, Crown).ToQuat();
+	const FVector Carried = GetActorQuat().UnrotateVector(Body->GetSocketLocation(TEXT("pelvis")) - GetActorLocation());
+	SetActorLocationAndRotation(From + Along(Way.Pelvis)*100. - Turn.RotateVector(Carried), Turn);
+	FSpaceRidePose Laid;
+	Laid.bOn = true;
+	Laid.HipsCm = From + Along(Way.Pelvis)*100.;
+	Laid.HipsFrom = Hips.GetLocation();
+	// The mesh stands with its left along X and faces along Y.
+	const auto InBody = [&](const FVector& FromPelvis)
+	{
+		return Hips.GetLocation() + FVector(FVector::DotProduct(FromPelvis, Left), FVector::DotProduct(FromPelvis, Ahead), FVector::DotProduct(FromPelvis, Crown))/Size;
+	};
+	for (int32 Limb = 0; Limb < 2; ++Limb)
+	{
+		Laid.Knee[Limb] = InBody(Along(Way.Knee[Limb] - Way.Pelvis)*100.);
+		Laid.Ankle[Limb] = InBody(Along(Way.Ankle[Limb] - Way.Pelvis)*100.);
+		Laid.Elbow[Limb] = Hips.GetLocation() + FVector(Way.Elbow[Limb].X, Way.Elbow[Limb].Y, Way.Elbow[Limb].Z)*100./Size;
+		Laid.Wrist[Limb] = Hips.GetLocation() + FVector(Way.Wrist[Limb].X, Way.Wrist[Limb].Y, Way.Wrist[Limb].Z)*100./Size;
+	}
+	Pose.ClearWork();
+	Pose.GroundVelocity = FVector2D::ZeroVector;
+	Pose.bInAir = false;
+	Pose.Stance = ESpaceStance::Unarmed;
+	Pose.Ride = Laid;
+	Pose.Panel.Touch = SpacePanelTouch::FSample();
+	Pose.SetShipErgonomicPose(FSpaceShipErgonomicPoseTarget());
+	Pose.Bridge.bMetaHumanPipelineActive = true;
+	Pose.Bridge.PlanetUpWorld = Up;
+	Pose.Bridge.bInSmartObjectSlot = false;
+	Pose.Bridge.ActiveSlotKind = NAME_None;
+	Pose.Bridge.bHasSeatHipTarget = false;
+	Pose.Bridge.bHasLookAtTarget = false;
+	Pose.Bridge.HandIKAlpha = 0.f;
+	Pose.Bridge.HeldPropId = NAME_None;
+	ShowGun(bKeepLaidGun && GunBite > 0.0);
+	if (const APlayerController* Viewer = GetWorld()->GetFirstPlayerController(); Viewer && Viewer->PlayerCameraManager)
+	{
+		Pose.Bridge.ViewerDistanceCm = static_cast<float>(FVector::Dist(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()));
+	}
+	SpaceMetaHuman::UpdateFaceLodAndRigLogic(this, Pose.Bridge, FMath::Max(ActiveNearFaceSlotIndex, 0));
+}
+
+bool ASpaceNpc::LayDown(const double Seconds, const bool bAlive, const double Rising)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFall"));
+	USpaceAnimInstance* Pose = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	if (bPrior || !Berth || !bIsMetaHumanBody || !Pose || !Body->GetSkeletalMeshAsset()) { return false; }
+	if (!bLaidDown)
+	{
+		// As tall as they stand, measured before anything of it is worn.
+		bLaidDown = true;
+		LaidScale = FMath::Clamp(Body->GetSocketTransform(TEXT("pelvis"), RTS_Component).GetLocation().Z * GetActorScale3D().Z / 95., .9, 1.12);
+	}
+	Pose->bIsDead = false; // (nothing of the clip, which stops bent double with the hips still up)
+	Up = Berth->GetActorUpVector();
+	FloorAt = Berth->FromShipM(AtM);
+	Facing = Berth->GetActorQuat().RotateVector(FallFaceM);
+	Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
+	const double T = FMath::Clamp(Seconds / SpaceDowned::FallSec, 0., 1.);
+	// The shot turns them as the knees go, to where there is deck to lie on.
+	const double Turned = Rising >= 0. ? 1. : FMath::SmoothStep(0., .5, T);
+	const FVector Ahead = FQuat(Up, FallTurn * Turned).RotateVector(Facing);
+	const SpaceBerth::FPose Way = Rising >= 0. ? SpaceDowned::Rise(FMath::Clamp(Rising, 0., 1.), LaidScale)
+		: SpaceDowned::Fall(T, LaidScale, bAlive ? Seconds : 0.);
+	WearLaidPose(*Pose, Way, FloorAt, FVector::CrossProduct(Ahead, Up), Ahead, Up);
+	Facing = Ahead;
+	return true;
+}
+
 void ASpaceNpc::LieAboard(const double Dt)
 {
 	DownedFor += Dt;
+	if (LayDown(DownedFor, true)) { return; }
 	if (Berth)
 	{
 		Up = Berth->GetActorUpVector();
 		FloorAt = Berth->FromShipM(AtM);
 		Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
 	}
-	const double Fall = FMath::Min(DownedFor / 0.5, 1.0);
-	const FVector Side = FVector::CrossProduct(Up, Facing).GetSafeNormal();
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFall"));
 	const FQuat Stood = FRotationMatrix::MakeFromZX(Up, Facing).ToQuat();
-	SetActorLocationAndRotation(FloorAt + Up * FMath::Lerp(91.0, 22.0, Fall), FQuat(Side, -UE_HALF_PI * Fall) * Stood);
-	if (USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Body->GetAnimInstance()))
+	USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Body->GetAnimInstance());
+	if (Pose)
 	{
 		Pose->GroundVelocity = FVector2D::ZeroVector;
 		Pose->Ride.bOn = false;
+		if (!bPrior && Pose->HasDeathMocapClip())
+		{
+			// They go down as anyone shot does, and stay down: nothing of it is the body tipped over whole.
+			Pose->bIsDead = true;
+			Pose->DeathElapsedSec = static_cast<float>(DownedFor);
+			SetActorLocationAndRotation(FloorAt + Up * (91.0 * GetActorScale3D().Z), Stood);
+			return;
+		}
 	}
+	const double Fall = FMath::Min(DownedFor / 0.5, 1.0);
+	const FVector Side = FVector::CrossProduct(Up, Facing).GetSafeNormal();
+	SetActorLocationAndRotation(FloorAt + Up * FMath::Lerp(91.0, 22.0, Fall), FQuat(Side, -UE_HALF_PI * Fall) * Stood);
+}
+
+void ASpaceNpc::PickFall(const FVector& FromCm)
+{
+	USpaceAnimInstance* Pose = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	if (!Pose) { return; }
+	const FVector Right = FVector::CrossProduct(Up, Facing).GetSafeNormal();
+	const FVector Local = GetActorQuat().UnrotateVector(FromCm - GetActorLocation()).GetSafeNormal2D();
+	// Away from the shot if there is deck to fall on that way, and otherwise whichever way there is.
+	const FVector Ways[] = {FVector(1., 0., 0.), FVector(-1., 0., 0.), FVector(0., 1., 0.), FVector(0., -1., 0.)};
+	double Best = -1.e9;
+	for (const FVector& Way : Ways)
+	{
+		const FVector Lands = FloorAt - (Facing * Way.X + Right * Way.Y) * 125. + Up * 60.;
+		const double Score = Way.Dot(Local) + (!Berth || Berth->IsInCabin(Lands) ? 3. : 0.);
+		if (Score > Best) { Best = Score; Pose->DeathDirLocal = Way; }
+	}
+	Pose->DeathSeed = PersonId >= 0 ? PersonId : static_cast<int32>(GetUniqueID());
+	if (!Berth)
+	{
+		// Out on the ground: away from the shot, onto something level with nothing in the way.
+		FallFaceM = Facing;
+		bLaidDown = false;
+		const FVector From = FVector::VectorPlaneProject(FromCm - FloorAt, Up).GetSafeNormal();
+		FCollisionQueryParams Query(TEXT("FallWay"), true, this);
+		Best = -1.e9;
+		for (const double Turn : {0., .8, -.8, 1.57, -1.57, 2.4, -2.4, UE_DOUBLE_PI})
+		{
+			const FVector Ahead = FQuat(Up, Turn).RotateVector(Facing);
+			double Score = .9*Ahead.Dot(From) - .12*FMath::Abs(Turn);
+			for (const double Far : {60., 115.})
+			{
+				FVector Floor;
+				Score += FloorUnder(FloorAt - Ahead*Far, Floor) && FMath::Abs((Floor - FloorAt) | Up) < .3*Far ? .7 : 0.;
+			}
+			for (const double High : {22., 60.})
+			{
+				FHitResult Met;
+				Score += 1.4*(GetWorld()->LineTraceSingleByChannel(Met, FloorAt + Up*High, FloorAt + Up*High - Ahead*150., ECC_Visibility, Query) ? Met.Distance/150. : 1.);
+			}
+			if (Score > Best) { Best = Score; FallTurn = Turn; }
+		}
+		return;
+	}
+	// The same for a body laid down aboard: which way round leaves a clear length of deck behind them.
+	FallFaceM = Berth->GetActorQuat().UnrotateVector(Facing);
+	bLaidDown = false;
+	const FVector From = FVector::VectorPlaneProject(FromCm - FloorAt, Up).GetSafeNormal();
+	FCollisionQueryParams Query(TEXT("FallWay"), true, this);
+	Best = -1.e9;
+	for (const double Turn : {0., .8, -.8, 1.57, -1.57, 2.4, -2.4, UE_DOUBLE_PI})
+	{
+		const FVector Ahead = FQuat(Up, Turn).RotateVector(Facing);
+		double Score = .5*Ahead.Dot(From) - .12*FMath::Abs(Turn);
+		for (const double Far : {60., 105., 145.}) { Score += Berth->IsInCabin(FloorAt - Ahead*Far + Up*60.) ? .6 : 0.; }
+		for (const double High : {22., 60.})
+		{
+			FHitResult Met;
+			const bool bMet = GetWorld()->LineTraceSingleByChannel(Met, FloorAt + Up*High, FloorAt + Up*High - Ahead*150., ECC_Visibility, Query);
+			Score += 1.4*(bMet ? Met.Distance/150. : 1.);
+		}
+		if (Score > Best) { Best = Score; FallTurn = Turn; }
+	}
+}
+
+bool ASpaceNpc::TickRise(const double Dt)
+{
+	USpaceAnimInstance* Pose = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	if (RiseFor <= 0. || !Pose) { return false; }
+	if (RiseFromGround(Dt)) { return true; }
+	RiseFor -= Dt;
+	if (bLaidDown && LayDown(DownedFor, true, 1. - FMath::Max(RiseFor, 0.) / SpaceDowned::RiseSec))
+	{
+		if (RiseFor <= 0.)
+		{
+			bLaidDown = false;
+			Pose->Ride.bOn = false;
+			FaceM = Berth->GetActorQuat().UnrotateVector(Facing);
+			SetActorLocationAndRotation(FloorAt + Up * (91.0 * GetActorScale3D().Z), FRotationMatrix::MakeFromZX(Up, Facing).ToQuat());
+		}
+		return true;
+	}
+	if (Berth)
+	{
+		Up = Berth->GetActorUpVector();
+		FloorAt = Berth->FromShipM(AtM);
+		Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
+	}
+	// Up again the way they went down, but a hurt body takes its time over it, most of all to begin with.
+	const double Left = FMath::Clamp(RiseFor / 2.6, 0., 1.);
+	Pose->bIsDead = RiseFor > 0.;
+	Pose->GroundVelocity = FVector2D::ZeroVector;
+	Pose->DeathElapsedSec = static_cast<float>(Pose->DeathClipSec() * FMath::Lerp(Left, FMath::SmoothStep(0., 1., Left), .8));
+	SetActorLocationAndRotation(FloorAt + Up * (91.0 * GetActorScale3D().Z), FRotationMatrix::MakeFromZX(Up, Facing).ToQuat());
+	return true;
 }
 
 void ASpaceNpc::TickDowned(const double Dt)
@@ -1807,21 +1994,24 @@ void ASpaceNpc::TickDowned(const double Dt)
 			// Bled out: dead, by the hand of whoever put them down.
 			bDowned = false;
 			Health = 0.5;
-			DeadFor = 0.6;
+			DeadFor = 30.0; // (they are on the deck already: no falling down a second time)
 			TakeHit(1000.0, GetActorLocation(), DownedBy.Get());
 			return;
 		}
 	}
-	LieAboard(Dt);
+	if (Berth) { LieAboard(Dt); }
+	else { TickDownedGround(Dt); }
 }
 
 void ASpaceNpc::GoDown(AActor* By)
 {
-	if (Health <= 0.0 || bDowned || !Berth)
+	// (On the ground it is FallsWounded that says who does, and their health may have gone below nothing already.)
+	if (bDowned || (Berth && Health <= 0.0))
 	{
 		return;
 	}
-	if (!bBoarder)
+	LetGoPortSeat();
+	if (Berth && !bBoarder)
 	{
 		SpaceCrewOps::ReleaseCrewClaimOnShip(Berth, SpaceCrewOps::MakeCrewClaimantId(Called, PersonId));
 		bHasSmartClaim = false;
@@ -1839,7 +2029,20 @@ void ASpaceNpc::GoDown(AActor* By)
 	Route.Reset();
 	Doing_ = FDuty();
 	Capsule->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-	ShowGun(false);
+	// (On the ground it falls out of their hands as they go down: TickDownedGround. It was gone at the very shot.)
+	static const bool bPriorDropGun = FParse::Param(FCommandLine::Get(), TEXT("PriorBuckle"));
+	if (Berth || bPriorDropGun || !bGunShown || GunBite <= 0. || !bIsMetaHumanBody) { ShowGun(false); }
+	RiseFor = 0.0;
+	PickFall(By ? By->GetActorLocation() : GetActorLocation() + Facing * 100.0);
+	if (!Berth)
+	{
+		LeaveCover();
+		LetGoOfMate();
+		StandWhereSeen();
+		ReleaseActiveSmartClaim();
+		Way.Reset();
+		bLaidDown = false;
+	}
 	Say(TEXT("Agh! I'm hit, I'm down!"), 3000.0);
 }
 
@@ -1856,6 +2059,7 @@ void ASpaceNpc::Revive(const double Share)
 	}
 	bDowned = false;
 	Health = FMath::Max(1.0, MaxHealth * Share);
+	if (const USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Body->GetAnimInstance()); Pose && (Pose->bIsDead || bLaidDown)) { RiseFor = bLaidDown ? SpaceDowned::RiseSec : 2.6; }
 	DownedFor = 0.0;
 	BleedLeft = 0.0;
 	Route.Reset();
@@ -1885,12 +2089,22 @@ void ASpaceNpc::Surrender()
 	Say(Words[PersonId >= 0 ? PersonId % 3 : 0], 4000.0);
 }
 
+void ASpaceNpc::KeepFooting(USpaceAnimInstance& Pose, const double Dt)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorSeaLegs"));
+	if (bPrior || !Berth) { Pose.Sea = {}; return; }
+	const FVector Push = GetActorQuat().UnrotateVector(Berth->GetActorQuat().RotateVector(Berth->DeckFelt()));
+	Pose.Sea = SeaLegs.Step(Dt, -Push.Y, Push.X, Skill / 3.0, FMath::Frac(GetUniqueID() * 0.6180339));
+}
+
 void ASpaceNpc::PresentAboard(const double Dt, const double Speed)
 {
 	// Their place on her floor, lower for a crouch or on their knees; their gun out if they have one and a fight is on.
 	const bool bFight = bBoarder || (Doing_.Kind != EDuty::Post && Doing_.Kind != EDuty::Shelter && Doing_.Kind != EDuty::Tend);
 	KneelFor = FMath::FInterpConstantTo(KneelFor, bSurrendered ? 1.0 : 0.0, Dt, 2.5);
-	const double Low = FMath::Max(KneelDropCm * FMath::SmoothStep(0.0, 1.0, KneelFor), CrouchDropCm * FMath::SmoothStep(0.0, 1.0, CrouchAboard));
+	// (Only the old bodies are let down whole. The others bend their legs, with their feet left where they are.)
+	static const bool bPriorLow = FParse::Param(FCommandLine::Get(), TEXT("PriorCrouchAboard"));
+	const double Low = bIsMetaHumanBody && !bPriorLow ? 0.0 : FMath::Max(KneelDropCm * FMath::SmoothStep(0.0, 1.0, KneelFor), CrouchDropCm * FMath::SmoothStep(0.0, 1.0, CrouchAboard));
 	FloorAt = Berth->FromShipM(AtM);
 	Facing = Berth->GetActorQuat().RotateVector(FaceM).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
 	Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Berth->GetActorForwardVector());
@@ -1931,7 +2145,9 @@ void ASpaceNpc::PresentAboard(const double Dt, const double Speed)
 		if (bIsMetaHumanBody)
 		{
 			Pose->Bridge.bMetaHumanPipelineActive = true;
-			if (KneelFor > 0.3 || CrouchAboard > 0.3)
+			Pose->bYielding = bSurrendered && !bPriorLow;
+			KeepFooting(*Pose, Dt);
+			if ((KneelFor > 0.3 && bPriorLow) || CrouchAboard > 0.3)
 			{
 				Pose->Bridge.LayerSpec = FSpaceNpcDailySchedule::GetLocomotionLayerSpec(ESpaceLocomotionOverlay::CombatCoverLow);
 			}
@@ -2161,7 +2377,7 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 		for (const TPair<FString, TObjectPtr<ASpaceNpc>>& Pair : CrewAboard)
 		{
 			ASpaceNpc* Hand = Pair.Value.Get();
-			if (!IsValid(Hand) || Hand->IsOutOfIt() || !Hand->IsAboard(Ship))
+			if (!IsValid(Hand) || Hand->IsOutOfIt() || !Hand->IsAboard(Ship) || Hand->Duty().Kind == EDuty::Chore || Hand->TakesPortSeat())
 			{
 				continue;
 			}
@@ -2199,8 +2415,10 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 						AnimInst->Bridge.DesiredGroundVelLocalCm = FVector2D::ZeroVector;
 						AnimInst->Bridge.LayerSpec = FSpaceNpcDailySchedule::GetLocomotionLayerSpec(ESpaceLocomotionOverlay::OperateWallPanel);
 						AnimInst->Bridge.bInSmartObjectSlot = true;
-						AnimInst->Bridge.ActiveSlotKind = SpaceCrewOps::Internal::SlotKindNameFromMask(Assign->SmartClaim.SlotKindMask);
-						AnimInst->Bridge.ContextualAnimAssetPath = Assign->SmartClaim.ContextualAnimPath;
+						const bool bChairOnly = (Assign->SmartClaim.SlotKindMask & (ESpaceSmartSlotKind::SitEngineeringChair | ESpaceSmartSlotKind::SitTurretGunner)) != 0u;
+						AnimInst->Bridge.ActiveSlotKind = bChairOnly ? SpaceNpcSlotIds::StandConsoleOperate()
+							: SpaceCrewOps::Internal::SlotKindNameFromMask(Assign->SmartClaim.SlotKindMask);
+						AnimInst->Bridge.ContextualAnimAssetPath = bChairOnly ? FString() : Assign->SmartClaim.ContextualAnimPath;
 						AnimInst->Bridge.bHasSeatHipTarget = false;
 						if (Assign->SmartClaim.bHasHandIK)
 						{
@@ -2787,7 +3005,7 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 	}
 	if (!bAllHands && LiveAlert != SpaceCrewOps::EShipOperationalAlert::DamageControl
 		&& LiveAlert != SpaceCrewOps::EShipOperationalAlert::RedAlert
-		&& !Ship->IsLanded()
+		&& (!Ship->IsLanded() || FSpaceCrewTake::WantsRest())
 		&& (Kind.Bunks.Num() > 0 || Kind.Mess.Num() > 0))
 	{
 		TArray<ASpaceNpc*> Order = Standing;
@@ -2819,12 +3037,21 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 			{
 				// One watch for all: each takes a meal break of a minute and a bit, in turn.
 				const double Break = FMath::Fmod(Into + Index * (WatchSeconds / FMath::Max(Order.Num(), 1)), WatchSeconds);
-				if (bTwoWatches || bEngineer || Break > 75.0 || Kind.Mess.IsEmpty())
+				// (No mess in a small ship: they turn in for a while instead, one at a time, and the rest keep her.)
+				if (!bTwoWatches && Order.Num() >= 2 && Kind.Mess.IsEmpty() && Kind.Bunks.Num() > 0 && Break < 110.0 && !(bEngineer && bFaults))
+				{
+					Duty.Kind = EDuty::Rest;
+				}
+				else if (!bTwoWatches && FSpaceCrewTake::WantsRest() && Each->CrewTradeOf() == static_cast<int32>(FSpaceCrew::ERole::Quartermaster) && Kind.Bunks.Num() > 0)
+				{
+					Duty.Kind = EDuty::Rest; // (for the test stage that watches somebody turn in)
+				}
+				else if (bTwoWatches || bEngineer || Break > 75.0 || Kind.Mess.IsEmpty())
 				{
 					// Leave on-watch crew free for live Smart-Object operational station assignment below.
 					continue;
 				}
-				Duty.Kind = Break < 15.0 && !Kind.GalleyM.IsZero() ? EDuty::Galley : EDuty::Mess;
+				else { Duty.Kind = Break < 15.0 && !Kind.GalleyM.IsZero() ? EDuty::Galley : EDuty::Mess; }
 			}
 			else
 			{
@@ -2853,10 +3080,11 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 			}
 			else if (Duty.Kind == EDuty::Rest)
 			{
-				const FSpaceBunkSpec& Berth = Kind.Bunks[Bunk++ % Kind.Bunks.Num()];
+				if (Bunk >= Kind.Bunks.Num()) { continue; } // every berth taken: up and about until one is free
+				const FSpaceBunkSpec& Berth = Kind.Bunks[Bunk++];
 				Duty.AtM = Berth.StandM;
 				Duty.SeatM = Berth.BedM;
-				Duty.FaceM = FVector::CrossProduct(FVector::UpVector, Berth.Faces).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+				Duty.FaceM = Berth.Faces.GetSafeNormal2D(UE_SMALL_NUMBER, FVector::RightVector); // (their back to it, ready to sit)
 				Duty.Words = TEXT("off watch, asleep");
 			}
 			else
@@ -2947,7 +3175,15 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 				OpsRoster.Num());
 			if (Ledger.bHasAlertSample && LiveAlert == SpaceCrewOps::EShipOperationalAlert::DamageControl && Foes.IsEmpty())
 			{
-				CrewCalls(Caller, TEXT("Damage control stations! Engineering to repair consoles!"), 2.0);
+				// In a fight the alert goes to and fro as the shields give and come back. It is called once per hit
+				// that matters, not each time, and never in the same words twice running.
+				static const TCHAR* const Calls[] = {TEXT("We're taking damage. Engineering, get on it."), TEXT("Damage control, stations."),
+					TEXT("Something's burning back there. Repair crew, go."), TEXT("She's hurt. Patch what you can.")};
+				if (const double Now = Ship->GetWorld()->GetTimeSeconds(); Now-Ledger.DamageCalledAt > 75.)
+				{
+					Ledger.DamageCalledAt = Now;
+					CrewCalls(Caller, Calls[Ledger.DamageCalls++ % UE_ARRAY_COUNT(Calls)], 2.0);
+				}
 			}
 			Ledger.LastAlert = LiveAlert;
 			Ledger.bHasAlertSample = true;
@@ -2992,6 +3228,10 @@ void ASpaceGameMode::TickCompany(const float DeltaSeconds)
 			Given.Add(Each, Duty);
 		}
 	}
+
+	if (!CrewWatch) { CrewWatch = MakeShared<FSpaceCrewWatch>(); }
+	CrewWatch->Plan(*Ship, Standing, Helmsman.Get(), Given, !bAllHands && !bActionStations && (LiveAlert == SpaceCrewOps::EShipOperationalAlert::Cruise
+		|| LiveAlert == SpaceCrewOps::EShipOperationalAlert::Docked));
 
 	for (ASpaceNpc* Each : Crew)
 	{
@@ -3227,7 +3467,7 @@ void ASpaceGameMode::TickParty(const float DeltaSeconds)
 			if (Ship->HasPilot() && Party.HeldBridgeFor > 3.0)
 			{
 				Ship->UnseatPilot();
-				Announce(TEXT("BOARDERS ON THE BRIDGE: THEY HAVE DRAGGED YOU FROM THE SEAT"));
+				SpaceLog::Alarm(*this, TEXT("BOARDERS ON THE BRIDGE: THEY HAVE DRAGGED YOU FROM THE SEAT"));
 			}
 			if (!Party.bHaveBridge && Party.HeldBridgeFor > 25.0)
 			{
@@ -3249,7 +3489,7 @@ void ASpaceGameMode::TickParty(const float DeltaSeconds)
 						Party.Tonnes += Took;
 					}
 				}
-				Announce(FString::Printf(TEXT("THE BOARDERS HAVE THE BRIDGE: THEY HAVE TAKEN %d cr AND %d t, AND ARE MAKING OFF"), Purse, Party.Tonnes));
+				SpaceLog::Alarm(*this, FString::Printf(TEXT("THE BOARDERS HAVE THE BRIDGE: THEY HAVE TAKEN %d cr AND %d t, AND ARE MAKING OFF"), Purse, Party.Tonnes));
 				bDone = true;
 			}
 		}
@@ -4007,7 +4247,7 @@ void ASpaceGameMode::SetAlight(const int32 Room, const double Fire)
 	{
 		CallClock = 0.0;
 		CrewCalls(TEXT("Ship"), FString::Printf(TEXT("Fire! Fire in %s!"), *RoomWords(Kind, Room)));
-		Announce(FString::Printf(TEXT("FIRE IN %s"), *RoomWords(Kind, Room).ToUpper()));
+		SpaceLog::Alarm(*this, FString::Printf(TEXT("FIRE IN %s"), *RoomWords(Kind, Room).ToUpper()));
 	}
 	Fires[Room] = FMath::Clamp(FMath::Max(Fires[Room], Fire), 0.0, 1.0);
 }
@@ -4033,7 +4273,7 @@ void ASpaceGameMode::Breach(const int32 Room, const FVector& AtM)
 	BreachPoints[Room] = At;
 	CallClock = 0.0;
 	CrewCalls(TEXT("Ship"), FString::Printf(TEXT("Hull breach in %s! She's venting!"), *RoomWords(Kind, Room)));
-	Announce(FString::Printf(TEXT("HULL BREACH IN %s"), *RoomWords(Kind, Room).ToUpper()));
+	SpaceLog::Alarm(*this, FString::Printf(TEXT("HULL BREACH IN %s"), *RoomWords(Kind, Room).ToUpper()));
 }
 
 void ASpaceGameMode::HullHit(const FVector& AtCm, const double Through)

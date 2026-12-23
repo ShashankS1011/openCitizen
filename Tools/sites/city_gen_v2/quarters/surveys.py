@@ -106,6 +106,15 @@ def views(city):
         if not group:
             zone = city.site.blocks[city.site.by_id[bid]]['district']
             group = [p for p in city.plots if p.kind=='garden' and p.zone==zone]
+        if not group:
+            # A district can hand all of its old pocket gardens over to
+            # the new street builder. Sample the closest remaining garden
+            # in the original layer, never the site of a removed one.
+            at = city.site.poly[city.site.by_id[bid]].centroid
+            group = sorted((p for p in city.plots if p.kind=='garden'),
+                           key=lambda p: (math.hypot(p.axis.x-at.x, p.axis.y-at.y), p.address))
+        if not group:
+            continue
         p = group[idx % len(group)]
         face = p.axis.subframe(0,0,90*(j%2))
         d = [p.width,p.depth][j%2]
@@ -115,7 +124,10 @@ def views(city):
     options = [p for p in [*city.plots,*city.extra] if p.kind in ('court','workshop','booth','wing')]
     for j, (bid, key) in enumerate(((729,'cc41_cove_22'),(680,'nl41_broth'),
                                       (113,'cc41_forge_14'), (223,'nl41_garden'))):
-        p = min([q for q in options if q.key==key],key=lambda q: (abs(q.block-bid),q.kind=='booth'))
+        p = min((q for q in options if q.key==key),
+                key=lambda q: (abs(q.block-bid),q.kind=='booth'), default=None)
+        if p is None:
+            continue
         info = (city.lib.nl if key in city.lib.nl else city.lib.arts)[key]
         choices = [r for r in info['routes'] if r['role'] not in ('arcade','passage')]
         r = (choices or info['routes'])[-1]['points']
@@ -131,6 +143,7 @@ def views(city):
     if stairs:
         for j,(kind, level) in enumerate((('works','mouth'),('works','bridge'),('bath','stair'),('bath','room'))):
             hosts = [q for q in stairs if q.key=='sc42_'+kind]
+            if not hosts:continue
             p = min(hosts,key=lambda q: abs(q.block-689) if kind=='bath' else abs(q.block-113))
             h = city.lib.arts[p.key]['bridge_z_m']
             sign = -1 if kind=='works' else 1

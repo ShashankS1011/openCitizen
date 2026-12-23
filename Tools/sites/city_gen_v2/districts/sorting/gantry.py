@@ -263,9 +263,9 @@ def service(q, p):
         q.box(0.0, y, 18.527, 1.847, 0.247, 0.718, p.wall, cut=0.091)
 
 
-def build(m):
+def build(m, *, omit_corners=(), openings=()):
     p = paints(m, "gantry")
-    wall.build(m, p)
+    wall.build(m, p, omit_corners=omit_corners, openings=openings)
     apron.build(m, p)
     for s in (-1.0, 1.0):
         track(m.moved(s * RUNWAY, side=s), p)

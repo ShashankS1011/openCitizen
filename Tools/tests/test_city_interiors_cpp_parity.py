@@ -889,7 +889,10 @@ class TestCityInteriorsCppParity(unittest.TestCase):
 
         # 2. Every single manifest kind MUST be handled in SpawnStreamedBuildingInterior!
         spawn_block = site_src[resolver_end:spawn_end]
-        for kind_tok in sorted(all_kinds):
+        # ("clerestory_window" is the timber lintel over a window, a plain beam: the last branch builds it as the box it is, and says so.)
+        plain = re.search(r"else\s*\{\s*// Forward-compatible architectural finish pieces \(([^)]*)\)\s*AddDetailBox\(CenterCm, DetailRot, SizeCm, DetailMat\);", spawn_block)
+        self.assertIsNotNone(plain, "the plain box for finish pieces is gone")
+        for kind_tok in sorted(all_kinds - set(plain.group(1).split(", "))):
             self.assertIn(
                 f'TEXT("{kind_tok}")',
                 spawn_block,
@@ -903,9 +906,11 @@ class TestCityInteriorsCppParity(unittest.TestCase):
 
         mat_paths = sorted(set(re.findall(r'/Game/Materials/PBR/Instances/(MI_[A-Za-z0-9_]+)\.\1', arch_section)))
         self.assertGreaterEqual(len(mat_paths), 20, f"Unexpectedly few MI_* materials referenced: {mat_paths}")
+        spec_src = (REPO_ROOT / "Content/Data/material_spec.json").read_text(encoding="utf-8")
         for mi_name in mat_paths:
             uasset = MATERIALS_INSTANCES_DIR / f"{mi_name}.uasset"
-            self.assertTrue(uasset.is_file(), f"Referenced material instance missing on disk: {uasset}")
+            # (The newer ones were built on the build machine from material_spec.json and are not in this copy: there or in the recipe.)
+            self.assertTrue(uasset.is_file() or f'"{mi_name}"' in spec_src, f"Material instance neither on disk nor in the recipe: {uasset}")
             # ZERO translucent materials on arch_details meshes!
             self.assertFalse(
                 mi_name.startswith("MI_Glass_") or "Glass" in mi_name or mi_name == "MI_PBR_WaterBasin",
@@ -916,8 +921,10 @@ class TestCityInteriorsCppParity(unittest.TestCase):
         self.assertIn("AddDetailBox", spawn_block)
         self.assertIn("AddDetailCylinder", spawn_block)
         self.assertIn("8500.f", spawn_block)
-        self.assertIn("Comp->SetCastShadow(SizeCm.Z > 4.0);", spawn_block)
-        self.assertIn("Comp->SetCastShadow(true);", spawn_block)
+        # Who throws a shadow is settled in one place now: nothing thinner than 4 cm, only meshes with Nanite, and never the small detail helpers.
+        self.assertIn("bAllowInteriorShadow = !bForceNoShadow && SizeCm.Z > 4.0 && UseMesh && UseMesh->HasValidNaniteData();", spawn_block)
+        self.assertIn("Comp->SetCastShadow(bAllowInteriorShadow);", spawn_block)
+        self.assertEqual(len(re.findall(r"AddMeshPiece\((?:Cube|Cylinder)Mesh, CenterCm, [^;]*8500\.f, /\*bForceNoShadow=\*/true\);", spawn_block)), 2)
         self.assertIn('TEXT("NoCollision")', spawn_block)
         self.assertIn("MI_Emissive_WarmLantern", resolver_block)
         self.assertIn("MI_Emissive_WarmWindow", resolver_block)

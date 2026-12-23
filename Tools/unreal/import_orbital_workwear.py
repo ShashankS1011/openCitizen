@@ -18,7 +18,7 @@ from orbital_fabrics import CIVILIAN, PROFILES, SWATCHES, form_name, linear, pal
 SRC = ROOT / "SourceAssets/generated/orbital_workwear"
 TARGET = "/Game/MetaHumans/CustomOutfits/Orbital"
 FABRIC = "/Game/Materials/Megascans/Cloth/UniformFabrics/Textures/"
-PARAMETERS = ("Drill", "Second", "Shell", "Accent", "Signal")
+PARAMETERS = ("Drill", "Second", "Shell", "Accent", "Signal", "Trouser", "Hide", "Piping")
 
 
 def colour_name(name):
@@ -65,6 +65,11 @@ float edge = saturate((frac(Key.x * 16.) - .5) / .36);
 float hide = 1. - step(.45, abs(SurfaceID - 11.));
 float3 detail = lerp(TwillNormal, LeatherNormal, hide);
 float3 mask = lerp(TwillMask.rgb, LeatherMask.rgb, hide);
+// Plates, bottles, buckles and cuffs are moulded, not woven. They keep a
+// faint orange peel and none of the thread, its shadow or its gloss.
+float hard = 1. - smoothstep(.24, .48, grain + hide);
+detail = lerp(detail, float3(LeatherNormal.xy*.075, 1.), hard);
+mask = lerp(mask, float3(1., .52, 0.), hard);
 // The same texel supplies thread or pore height and its finish. Mip-filter
 // the height with the colour so the grain fades together at a distance.
 float fibreRelief = lerp(TwillHeight,LeatherHeight,hide);
@@ -72,27 +77,30 @@ float reliefVisible = 1.-smoothstep(.003,.022,max(length(ddx(CutUV)),length(ddy(
 float raised = clamp((fibreRelief-.5)*1.75,-.58,.58) * reliefVisible * saturate(grain+hide);
 // The weave projects onto bind-space panels at 18 cm per repeat. A
 // raised diagonal warp and flatter filling fade before the Nyquist limit.
-float2 threadRate = float2(40., 57.) * lerp(.64, 1., step(Response.z, 1.1));
+// (18 cm by 84 is a 2 mm rib, as on real twill. At 5 to 7 mm a collar showed a grid from across a table.)
+float2 threadRate = float2(84., 112.) * lerp(.8, 1., step(Response.z, 1.1));
 float2 cycle = float2(dot(CutUV,float2(1.,.167)),dot(CutUV,float2(-.29,1.))) * threadRate;
 float2 freqWidth = fwidth(cycle);
 float2 visible = 1. - smoothstep(.155, .48, freqWidth);
 float2 sine = sin(6.283185 * cycle) * visible;
 float2 ridge = cos(6.283185 * cycle) * visible;
 float rib = (.53 + .47 * sine.y) * sine.x;
-float2 bump = detail.xy * lerp(.27, 1.53, saturate(Response.z + .61 * hide));
-bump += grain * float2(.15*ridge.x*(.63+.37*sine.y), .091*ridge.y*sine.x);
+float2 bump = detail.xy * lerp(lerp(.27, 1.53, saturate(Response.z + .61 * hide)), 1., hard);
+bump += grain * (1.-hard) * float2(.15*ridge.x*(.63+.37*sine.y), .091*ridge.y*sine.x);
 NormalTS = normalize(float3(bump, 1.));
 float lift = dot(TwillColour.rgb, float3(.25, .65, .10));
 // Preserve mid-frequency dye variation in direct sun. At distance the
 // fabric normal and dye maps fall back to their filtered averages.
-float fibre = clamp((lift - .19)*2.68 + .067*rib, -.39, .43);
+float fibre = clamp((lift - .19)*2.68 + .067*rib, -.39, .43) * (1.-hard);
 float variation = .95 + fibre + .31*detail.y + .13*(mask.g-.6);
 float3 surfaceTint = Pigment * lerp(1., variation, grain) * (1.+.205*raised);
 surfaceTint *= lerp(1., .87 + .21*detail.y, hide);
 float recession = saturate(cavity + (1.-mask.r)*.55 + .17*max(0.,-raised));
-surfaceTint *= (1. - .58 * recession);
+// (The renderer shades the hollows of cloth itself. All of it here again drew every hem and seam in ink.)
+surfaceTint *= (1. - lerp(.27,.58,hard) * recession);
 float sheen = saturate(mask.g - .22*raised);
-float scuff = smoothstep(.09, .43, fibre + .37 * detail.x);
+float scuff = lerp(smoothstep(.09, .43, fibre + .37 * detail.x),
+    smoothstep(.40, .74, LeatherMask.g + .55*abs(LeatherNormal.x)), hard);
 float rub = saturate((.32 + Wear) * edge * (.22+.78*scuff));
 float dust = saturate(Wear * (.46*recession + .19*scuff + .19*abs(detail.y)));
 float metal = saturate(Response.y);
@@ -101,7 +109,7 @@ float emissive = saturate(Response.w);
 Metal = saturate(metal + .22 * hardware * rub);
 Rough = clamp(Response.x + (sheen - .52)*(.31 + grain*.29)
     + grain * (.11*fibre + .064*rib) - .18 * rub + dust*.16, .14, .96);
-Occlusion = saturate((.35 + .65*mask.r) * (1. - .89*cavity) * (1.+.32*min(0.,raised)));
+Occlusion = saturate((.35 + .65*mask.r) * (1. - lerp(.52,.89,hard)*cavity) * (1.+.32*min(0.,raised)));
 Lamps = Pigment * Response.w;
 float3 abraded = lerp(surfaceTint * 1.34 + .028, float3(.33,.301,.261), hardware);
 float3 albedo = lerp(surfaceTint, abraded, (1.-emissive)*.82 * rub);
@@ -120,6 +128,8 @@ float2 cycleGrid = stitch*6.283185;
 float2 stopYarn = pow(saturate(cos(cycleGrid)),float2(7.,7.))*fadeGrid;
 float shell = 1.-step(.5,min(abs(SurfaceID-3.),abs(SurfaceID-4.)));
 float synthetic = 1.-step(.5,min(abs(SurfaceID-0.),abs(SurfaceID-13.)));
+// (Ripstop is for the flight suit. Loom.x of 3 is the drill of civilian clothes.)
+synthetic *= saturate(abs(Loom.x-3.));
 float contrast = dot(stopYarn,float2(.053,.035))*synthetic;
 albedo *= 1.-contrast;
 bump += synthetic*sin(cycleGrid)*stopYarn*.23;
@@ -140,7 +150,7 @@ float polish = exposed * Wear * (.46 + .37*dents);
 Metal = saturate(Metal*(1.-.46*grit)+chip*.89);
 Rough = clamp(Rough + .22*grit + .06*contrast + .08*inlay*(speck-.54)
               - .11*polish - .095*chip,.14,.97);
-float scuffed = inlay*(.19 + patina*.31);
+float scuffed = inlay*(.05 + patina*.12);
 NormalTS = normalize(float3(bump + scuffed*LeatherNormal.xy,1.));
 """)
     shader.append("""
@@ -162,12 +172,21 @@ float2 tileRate = fwidth(tile);
 float2 resolved = 1.-smoothstep(.11,.43,tileRate);
 float2 crossbar = cos(tile*6.283185);
 float ribbing = (crossbar.x*.76+cos(12.56637*tile.x)*.24*resolved.x)*resolved.x;
-float warp = (tile.y+abs(frac(tile.x*.64)-.5)*1.63)*6.283185;
-float yarnRate = tileRate.y + 1.0432*tileRate.x;
+// Only the dress cloth reverses its diagonal. Everything else is a plain twill, whose rib is a third as wide:
+// with the same chevrons on work trousers and a white coat every garment looked cut from one tweed.
+float yarnScale = lerp(2.7, 1., dress);
+float warp = (tile.y+lerp(tile.x*.64, abs(frac(tile.x*.64)-.5)*1.63, dress))*yarnScale*6.283185;
+float yarnRate = (tileRate.y + 1.0432*tileRate.x)*yarnScale;
 float yarnFade = 1.-smoothstep(.155,.525,yarnRate);
 float wool = cos(warp);
 float arrow = (pow(saturate(.5+.5*wool),4.)-.2734375)*(1.-smoothstep(.052,.243,yarnRate));
-float shot = (crossbar.y*resolved.y + .36*crossbar.x*resolved.x);
+// A drill's cross threads are 1.4 mm apart. On the 8 mm rows of the dress cloth a white coat showed ruled lines from
+// across a room. What is left at a distance is the slub: long thick places in the yarn, at no fixed spacing.
+float2 thread = CutUV*float2(131.,127.);
+float2 threadSeen = 1.-smoothstep(.11,.43,fwidth(thread));
+float2 threads = cos(thread*6.283185)*threadSeen;
+float slub = sin(CutUV.y*61.+2.7*sin(CutUV.x*7.3))*sin(CutUV.y*37.7-3.1*sin(CutUV.x*4.1+1.3));
+float shot = threads.y + .36*threads.x + .22*slub*(1.-smoothstep(.11,.43,fwidth(CutUV.y)*9.7));
 float selvedge = sin(6.283185*CutUV.y*1.65);
 float binding = (1.-smoothstep(.024,.074,abs(frac(CutUV.y*1.65)-.5)))*
     (1.-smoothstep(.006,.042,fwidth(CutUV.y*1.65)));
@@ -180,7 +199,14 @@ float nap = .76*mottled + structure;
 float crease = saturate(1.64*recession);
 float wearThrough = saturate(edge*edge*(Wear+Loom.z)*(.6+.8*scuff));
 float3 saturatedDye = pow(max(albedo,.0007),Loom.y*(1.045+.018*knit));
-float3 textiles = saturatedDye*(.87 + .21*wearThrough + nap)*(1.-.23*crease);
+float3 textiles = saturatedDye*(.87 + .21*wearThrough + nap)*(1.-.10*crease);
+// Sun and washing: soft patches a hand to half a metre wide, no two pattern pieces alike. Without them a coat back was one flat tone.
+float2 cut = CutUV + float2(.37*sin(CutUV.y*.83), .41*sin(CutUV.x*.71+1.3));
+float patches = .64*sin(cut.x*2.1+1.7*sin(cut.y*1.3+.6))*sin(cut.y*1.7-1.4*sin(cut.x*.9))
+    + .36*sin(cut.x*5.3-1.1*sin(cut.y*3.1))*sin(cut.y*4.7+1.9*sin(cut.x*2.3+.8));
+float aged = saturate((Loom.y-1.1)*20.)*(.45+saturate(Wear))*(1.-.6*knit);
+textiles *= 1.+.15*aged*patches;
+textiles = lerp(textiles, dot(textiles,float3(.2126,.7152,.0722))*float3(1.08,1.,.88), .20*aged*saturate(patches));
 textiles += (.075*wearThrough+.035*binding*sash*facing)*float3(.76,.61,.46);
 albedo = lerp(albedo,max(.0006,textiles),woven);
 float2 napNormal = float2((.22*knit+.21*webbing+.045*dress)*sin(tile.x*6.283185)*resolved.x,
@@ -275,7 +301,7 @@ def instance(parent, role):
     for key in PARAMETERS:
         EDIT.set_material_instance_vector_parameter_value(mi, colour_name(key), unreal.LinearColor(*linear(colours[key][0]), 1.))
     EDIT.set_material_instance_vector_parameter_value(mi, "YarnFinish", unreal.LinearColor(*finish_profile(role), 1.))
-    EDIT.set_material_instance_scalar_parameter_value(mi, "WearAmount", .68 if role.startswith("shop_") else .61 if role in ("mechanic","engineer") else .43 if role == "flight_pilot" else .24)
+    EDIT.set_material_instance_scalar_parameter_value(mi, "WearAmount", .68 if role.startswith("shop_") else .61 if role in ("mechanic","engineer") else .43 if role == "flight_pilot" else .52 if PROFILES[role][0] == "frontier" else .24)
     EDIT.update_material_instance(mi)
     if not ASSETS.save_loaded_asset(mi, only_if_is_dirty=False):
         raise RuntimeError(asset_path)
@@ -310,7 +336,7 @@ def main():
             raise RuntimeError(f"{name} did not import as a skeletal mesh")
         slots = list(mesh.get_editor_property("materials"))
         civil = PROFILES[role][0] in CIVILIAN
-        if len(slots) != (2 if civil else 1):
+        if len(slots) != (1 if PROFILES[role][0] == "deck" else 2):
             raise ValueError(f"Unexpected surface count in {name}, got {len(slots)} materials")
         # Use a valid skin by default. Runtime copies the assembled person's
         # actual material onto the hands, including their own complexion.
@@ -322,6 +348,10 @@ def main():
             if not skin or not str(slots[1].get_editor_property("material_slot_name")).startswith("CivilianHands"):
                 raise RuntimeError(f"Missing skin or invalid slot order in {name}")
             slots[1].set_editor_property("material_interface", skin)
+        elif len(slots) == 2:
+            if not str(slots[1].get_editor_property("material_slot_name")).startswith("OrbitalPack"):
+                raise RuntimeError(f"Missing pack or invalid slot order in {name}")
+            slots[1].set_editor_property("material_interface", mi)
         slots[0].set_editor_property("material_interface", mi)
         mesh.set_editor_property("materials", slots)
         if hasattr(mesh, "get_bounds"):

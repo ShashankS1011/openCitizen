@@ -1988,6 +1988,20 @@ int32 FSpaceNpcLivingDirector::NotifyGunfireEvent(
 	const float ClampedSeverity = FMath::Clamp(InSeverity01, 0.1f, 1.0f);
 	int32 AlertedCount = 0;
 
+	// One hiding place, one person. (The places are seats and counters: everybody about ran to the same one, crouched in one another and in whoever sat there.)
+	static const bool bPriorShare = FParse::Param(FCommandLine::Get(), TEXT("PriorHideShare"));
+	const auto IsFree = [this](const FSpaceCoverRefugeAnchor& Cover, const int32 NpcId)
+	{
+		for (const TPair<int32, FNpcRecord>& Other : NpcRecords)
+		{
+			if (Other.Key == NpcId) { continue; }
+			const FSpaceCivilianAlertRecord& Alarm = Other.Value.AlertRecord;
+			if ((Alarm.State != ESpaceCivilianAlertState::Calm && Alarm.AssignedCoverAnchorId == Cover.AnchorId)
+				|| FVector::DistSquared(Other.Value.Pose.WorldLocationCm, Cover.WorldLocationCm) < FMath::Square(95.0)) { return false; }
+		}
+		return true;
+	};
+
 	for (TPair<int32, FNpcRecord>& Entry : NpcRecords)
 	{
 		FNpcRecord& Rec = Entry.Value;
@@ -2015,7 +2029,9 @@ int32 FSpaceNpcLivingDirector::NotifyGunfireEvent(
 			TowardThreatDir);
 		Alert.HeadLookTargetWorldCm = InThreatWorldCm + SafeUp * (SpaceErgonomicStandards::StandingEyeZM * MetersToCm * 0.75f);
 
-		if (const FSpaceCoverRefugeAnchor* Cover = FindBestCoverForNpc(Rec.Pose.WorldLocationCm, InThreatWorldCm))
+		// (With the next shot they keep to the place they were going to.)
+		if (!bPriorShare && Alert.State != ESpaceCivilianAlertState::Calm) {}
+		else if (const FSpaceCoverRefugeAnchor* Cover = FindBestCoverForNpc(Rec.Pose.WorldLocationCm, InThreatWorldCm); Cover && (bPriorShare || IsFree(*Cover, Entry.Key)))
 		{
 			Alert.AssignedCoverAnchorId = Cover->AnchorId;
 			Alert.AssignedCoverWorldCm = Cover->WorldLocationCm;
@@ -2042,6 +2058,10 @@ int32 FSpaceNpcLivingDirector::NotifyGunfireEvent(
 		{
 			Alert.State = ESpaceCivilianAlertState::Startled;
 			Alert.StateElapsedSec = 0.0f;
+			// (Each in their own time: a street went down and got up again as one.)
+			const uint32 Own = (static_cast<uint32>(Entry.Key)*2654435761u) ^ 0x5bd1e995u;
+			Alert.StartledDurationSec = .35f+.6f*((Own >> 8) & 255u)/255.f;
+			Alert.DuckDurationSec = 2.3f+3.6f*((Own >> 16) & 255u)/255.f;
 			Alert.bCrouching = false;
 			Alert.AlertOverlay = ESpaceLocomotionOverlay::RelaxedWalk;
 			Alert.AlertTargetSpeedCmPerSec = 0.0f;

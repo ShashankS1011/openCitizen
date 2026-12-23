@@ -233,10 +233,12 @@ class Foundry(unittest.TestCase):
         code = (PRIVATE / "SpaceKharisType.h").read_text()
         self.assertIn('Name != TEXT("mos_karran_v2")', code)
         self.assertIn('TEXT("KharisType")', code)
+        quiet = json.loads((KIT.with_name("kharis_quiet") / "kharis_quiet_manifest.json").read_text())["parts"]
+        quiet = {p["id"].removeprefix("ky01_"): len(p["slots"]) for p in quiet}
         for i, (key, folder, pid, mode, count, _) in enumerate(installer.HOSTS):
             if pid:
                 solid = "false" if mode == "decor" else "true"
-                self.assertIn(f'TEXT("{folder}"), TEXT("{pid}"), TEXT("{key}"), {count}, {solid}', code)
+                self.assertIn(f'TEXT("{folder}"), TEXT("{pid}"), TEXT("{key}"), {count}, {quiet[key]}, {solid}', code)
             else:
                 self.assertIn(f'Resolve(TEXT("{i - 1}"), TEXT("{key}"), {count}, false)', code)
         for qa in ("SpaceTypeSurvey.h",):

@@ -54,11 +54,13 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets"))
 
 import bpy                                                      # noqa: E402
 import bmesh                                                    # noqa: E402
 from mathutils import Vector                                    # noqa: E402
 
+import strip_block_letters                                       # noqa: E402
 import carrier_kit as kit                                       # noqa: E402
 from carrier_kit import to_blender                              # noqa: E402
 from carrier_plan import *                                      # noqa: E402,F403
@@ -364,6 +366,8 @@ def main():
                                       export_apply=True, export_image_format="NONE", export_yup=True, export_normals=True,
                                       export_texcoords=True, export_materials="EXPORT", export_vertex_color="ACTIVE" if obj is ship else "NONE",
                                       export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
+            if obj is ship:
+                strip_block_letters.finish(os.path.join(out_dir, name))
         if report:
             with open(os.path.join(out_dir, "report.json"), "w") as handle:
                 json.dump(report, handle, indent=2)

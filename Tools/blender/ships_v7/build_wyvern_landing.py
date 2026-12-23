@@ -15,9 +15,11 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import PALETTE, YARD, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import PALETTE, YARD, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 
@@ -85,7 +87,7 @@ def shoe():
         for i in range(5):
             c=p+q*.004+d*((i-2)*.038-.19)
             m.face([c-d*.012-Z*.012,c-Z*.012,c+d*.021+Z*.012,c+d*.009+Z*.012],"Ceramic",q)
-        mark(m,"JACK",p+q*.006+d*.187,d,Z,.021,"Ceramic",.183)
+        pw.sign(m,"lift",p+q*.006+d*.187,d,Z,.026,"Ceramic",.09)
         # Rising cheeks and a dark elastomer shock ring under each bearing.
         a=q*.116+Z*ANKLE_Z
         cheek=[a+X*x+Z*z for x,z in [(-.174,-.071),(-.078,.036),(-.047,.062),
@@ -203,7 +205,7 @@ def yoke():
         m.plate(shape,q,.047,"Wave",.007)
         m.plate(ring(c+q*.007+Z*.036,d,Z,.169,.148,.021),q,.014,"Keel",.004)
         m.plate(ring(c+q*.012+Z*.045,d,Z,.132,.089,.012),q,.016,"Slate",.003)
-        mark(m,"T04",c+q*.014+Z*.047,d,Z,.043,"Ceramic",.145)
+        pw.latch(m,c+q*.012+Z*.045,d,Z,.092)
         m.plate(ring(c+q*.004-Z*.086,d,Z,.159,.055,.012),q,.016,"Copper",.002)
         for a in (-1,1):
             m.keeper(c+q*.005-Z*.086+X*(a*.06),q,.011,"Steel",6)
@@ -268,8 +270,8 @@ def door():
             m.keeper(w-Z*.015+X*(s*.499)+Y*(t*.139),-Z,.013,"Steel",6)
     m.plate(ring(w-Z*.024+X*.228,X,Y,.325,.152,.019),-Z,.019,"Seal",.003)
     m.plate(ring(w-Z*.027+X*.228,X,Y,.298,.13,.016),-Z,.012,"Slate",.003)
-    mark(m,"LIFT",w-Z*.029+X*.228,-X,Y,.068,"Ceramic",.125)
-    mark(m,"T04",w-Z*.018-X*.145,-X,Y,.041,"Ceramic",.128)
+    pw.latch(m,w-Z*.029+X*.228,-X,Y,.128)
+    pw.port(m,w-Z*.016-X*.145,-X,Y,.030)
     # Directional chevrons straddle the lighter removable hatch.
     for u in range(3):
         p=w-Z*.011-X*(.456-u*.051)

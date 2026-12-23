@@ -1,5 +1,6 @@
 #include "SpaceWyvernAero.h"
 
+#include "SpaceWyvernConsole.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -60,7 +61,7 @@ namespace
 	}
 }
 
-TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull, TFunctionRef<UStaticMesh*(const TCHAR*)> Load,
+TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull, USceneComponent& Console, TFunctionRef<UStaticMesh*(const TCHAR*)> Load,
 	bool bWithInstruments)
 {
 	static const bool bSimple = FParse::Param(FCommandLine::Get(),TEXT("NoWyvernAero"));
@@ -74,10 +75,10 @@ TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull,
 	const auto Rig = MakeShared<FSpaceWyvernAero>();
 	Rig->bMeasure = FParse::Param(FCommandLine::Get(),TEXT("CheckAero")) ||
 		FParse::Param(FCommandLine::Get(),TEXT("CheckDrive"));
-	const auto Mount = [&Hull](UStaticMesh* Mesh, bool bOutside)
+	const auto Mount = [&Hull,&Console](UStaticMesh* Mesh, bool bOutside, bool bPanel=false)
 	{
 		auto* Part = NewObject<UStaticMeshComponent>(Hull.GetOwner());
-		Part->SetupAttachment(&Hull);
+		Part->SetupAttachment(bPanel ? &Console : static_cast<USceneComponent*>(&Hull));
 		Part->SetMobility(EComponentMobility::Movable);
 		Part->SetStaticMesh(Mesh);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -124,15 +125,15 @@ TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull,
 			Rig->MoveCooling({});
 		}
 	}
-	if (Trim) { Rig->Bridge = Mount(Trim,false); }
+	if (Trim) { Rig->Bridge = Mount(Trim,false,true); }
 	for (int32 I=0; I<2; ++I)
 	{
 		if (Needle)
 		{
-			Rig->Pointers[I] = Mount(Needle,false);
+			Rig->Pointers[I] = Mount(Needle,false,true);
 			// Sill strips wash the return side of both pockets and edge of
 			// the pressure jamb. The central instrument lamps stop at y=.95.
-			Rig->Pocket[I].Build(Hull,FVector(746.,I ? 83. : -83.,112.),10.5f,91.f,19.f);
+			Rig->Pocket[I].Build(Hull,wyvern::console::Placement().TransformPosition(FVector(746.,I ? 83. : -83.,112.)),8.2f,71.f,19.f);
 		}
 		const auto Axis = (VanePivotCm(I,0)+VanePivotCm(I,1))*.5;
 		Rig->Spill[I].Build(Hull,Axis-FVector(110.,0.,0.),27.f,138.f);

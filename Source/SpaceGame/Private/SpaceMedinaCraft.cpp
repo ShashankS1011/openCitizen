@@ -10,6 +10,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "SpaceCityInteriors.h"
 #include "SpaceFacadeKit.h"
+#include "SpaceKharisSigns.h"
 #include "SpacePlaceLayer.h"
 
 namespace MedinaCraft
@@ -169,6 +170,31 @@ namespace MedinaCraft
 		}
 		return true;
 	}
+	// Seven fittings carry words. With the quiet signs the rooms take their twins without words, where those are installed.
+	static void Quieten(FSpaceMedinaCraft& Layer)
+	{
+		TMap<FString, FString> Twins;
+		for (const TCHAR* Name : {TEXT("oasis"), TEXT("refuge"), TEXT("brass"), TEXT("notes"), TEXT("shifts"), TEXT("receiver"), TEXT("survey")})
+		{
+			const FString Twin = FString(TEXT("kh01_quiet_")) + Name;
+			if (FPackageName::DoesPackageExist(TEXT("/Game/Art/Modular/KharisCraft/SM_") + Twin))
+			{
+				Twins.Add(FString(TEXT("kh01_")) + Name, Twin);
+			}
+		}
+		int32 Changed = 0;
+		const auto Swap = [&Twins, &Changed](FString& Part)
+		{
+			if (const FString* Twin = Twins.Find(Part)) { Part = *Twin; ++Changed; }
+		};
+		for (auto& Pair : Layer.Rooms)
+		{
+			for (auto& It : Pair.Value.Fixed) { Swap(It.Part); }
+			for (auto& It : Pair.Value.Mounts) { Swap(It.Part); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[medina-craft] %d of 7 fittings without words, used %d times"), Twins.Num(), Changed);
+	}
+
 	// The placement row stays in the usual six-value layer format. Reuse
 	// the measured anchor's uniform scale only after Resolve has verified
 	// and remapped every package. Reject the whole addition on any mismatch.
@@ -220,7 +246,7 @@ namespace MedinaCraft
 		const FRows& Packages = Plan->GetArrayField(TEXT("required"));
 		const FRows& Rows = Plan->GetArrayField(TEXT("instances"));
 		const FRows* Mounts = nullptr;
-		if (Anchors.Num() != SpaceFacadeKit::Hosts || Extra.Num() != SpaceFacadeKit::Count
+		if (Anchors.Num() != SpaceFacadeKit::Hosts || !SpaceFacadeKit::Whole(Extra.Num())
 			|| !Plan->TryGetArrayField(TEXT("mounts"), Mounts) || Mounts->Num() != Extra.Num())
 		{
 			return false;
@@ -305,7 +331,7 @@ namespace MedinaCraft
 			|| !CheckAnchors(Report, Plan) || !Resolve(Report, Plan, SpaceFacadeKit::Models, Blocks, Ids, Extra)
 			|| !FitFacades(Plan, Parts, Extra))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[kharis-facades] Incompatible elevation survey or missing mesh. Keeping original storefronts"));
+			UE_LOG(LogTemp, Error, TEXT("[kharis-facades] REFUSED: incompatible elevation survey or missing mesh. Keeping original storefronts"));
 			return;
 		}
 		Report->SetArrayField(TEXT("blocks"), MoveTemp(Blocks));
@@ -383,7 +409,7 @@ namespace MedinaCraft
 			|| !CheckAnchors(Report, Plan) || !Resolve(Report, Plan, Count, Blocks, Ids, Extra)
 			|| !FitWindworks(Plan, Extra))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[kharis-windworks] Skipped incomplete kit or stale survey. Keeping the Medina craft layer"));
+			UE_LOG(LogTemp, Error, TEXT("[kharis-windworks] REFUSED: incomplete kit or stale survey. Keeping the Medina craft layer"));
 			return;
 		}
 		Report->SetArrayField(TEXT("blocks"), MoveTemp(Blocks));
@@ -528,7 +554,7 @@ namespace MedinaCraft
 			|| !CheckAnchors(Report, Plan) || !Resolve(Report, Plan, Count, Blocks, Ids, Extra)
 			|| !FitStreet(Plan, Parts, Extra))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[kharis-street] Incomplete kit or stale survey. Keeping existing street"));
+			UE_LOG(LogTemp, Error, TEXT("[kharis-street] REFUSED: incomplete kit or stale survey. Keeping existing street"));
 			return;
 		}
 		Report->SetArrayField(TEXT("blocks"), MoveTemp(Blocks));
@@ -612,7 +638,7 @@ namespace MedinaCraft
 			|| !CheckAnchors(Report, Plan) || !Resolve(Report, Plan, Count, Blocks, Ids, Extra)
 			|| !FitsSkyline(Plan, Parts))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[kharis-skyline] Skipped incomplete kit or stale survey"));
+			UE_LOG(LogTemp, Error, TEXT("[kharis-skyline] REFUSED: incomplete kit or stale survey"));
 			return false;
 		}
 		Report->SetArrayField(TEXT("blocks"), MoveTemp(Blocks));
@@ -845,7 +871,7 @@ namespace MedinaCraft
 			|| !CheckAnchors(Report, Plan) || !Resolve(Report, Plan, Count, Blocks, Ids, Extra)
 			|| !FitsFringe(Report, Plan))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[kharis-fringe] Stale survey or missing kit. Keeping the original approaches"));
+			UE_LOG(LogTemp, Error, TEXT("[kharis-fringe] REFUSED: stale survey or missing kit. Keeping the original approaches"));
 			return false;
 		}
 		// Shallow-copy one row of shared values. Change only verified samples.
@@ -885,9 +911,10 @@ TSharedPtr<FSpaceMedinaCraft> FSpaceMedinaCraft::Apply(const FString& Name, cons
 		|| !MedinaCraft::CheckKit(Report, Plan, Parts) || !MedinaCraft::CheckAnchors(Report, Plan)
 		|| !MedinaCraft::Furniture(Plan, Parts, *Layer) || !Resolve(Report, Plan, MedinaCraft::Pieces, Blocks, Ids, Extra))
 	{
-		UE_LOG(LogTemp, Display, TEXT("[medina-craft] Incomplete or stale craft layer. Keeping the existing architecture"));
+		UE_LOG(LogTemp, Error, TEXT("[medina-craft] REFUSED: incomplete or stale craft layer. Keeping the existing architecture"));
 		return nullptr;
 	}
+	if (SpaceKharisSigns::Quiet()) { MedinaCraft::Quieten(*Layer); }
 	Report->SetArrayField(TEXT("blocks"), MoveTemp(Blocks));
 	Report->SetArrayField(TEXT("block_part_ids"), MoveTemp(Ids));
 	Append(Report, TEXT("instances"), Extra);
@@ -908,15 +935,15 @@ TSharedPtr<FSpaceMedinaCraft> FSpaceMedinaCraft::Apply(const FString& Name, cons
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("KharisWindows")) && !MedinaCraft::ApplyWindows(Name, Manifest, Report))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[kharis-windows] Incompatible window plan or kit. Keeping old walls"));
+		UE_LOG(LogTemp, Error, TEXT("[kharis-windows] REFUSED: incompatible window plan or kit. Keeping old walls"));
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("KharisRoofs")) && !MedinaCraft::ApplyRoofs(Name, Manifest, Report))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[kharis-roofs] Incompatible roof plan or mesh pair. Keeping the original domes"));
+		UE_LOG(LogTemp, Error, TEXT("[kharis-roofs] REFUSED: incompatible roof plan or mesh pair. Keeping the original domes"));
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("KharisEaves")) && !MedinaCraft::ApplyEaves(Name, Manifest, Report))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[kharis-eaves] Stale opening survey or missing supports. Keeping original slabs"));
+		UE_LOG(LogTemp, Error, TEXT("[kharis-eaves] REFUSED: stale opening survey or missing supports. Keeping original slabs"));
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("KharisFringe")))
 	{

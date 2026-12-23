@@ -2,6 +2,7 @@
 
 #include "Engine/World.h"
 #include "SpaceCharacter.h"
+#include "SpaceFootHud.h"
 #include "SpaceGameMode.h"
 #include "SpaceItems.h"
 #include "SpaceMenu.h"
@@ -122,6 +123,12 @@ void FSpaceArcades::DrawSlip(const ASpaceGameMode& Game,const ASpaceCharacter& B
 	const bool bGuide=Hint.IsEmpty() && Hall->Bookmark.Plot && Hall->PressHint(*Site,By,Title,Hint,Degrees);
 	if (Hint.IsEmpty()) { return; }
 	const FLinearColor Ink(.981f,.921f,.749f),Gold(.837f,.586f,.244f),Sky(.462f,.846f,.973f);
+	if (!SpaceFootHud::Prior())
+	{
+		SpaceFootHud::Errand(Paint,By,Title.Replace(TEXT("    /    "),TEXT(", ")).Replace(TEXT("    "),TEXT("   ")),Hint,bReady,Meter.Active() && !Meter.Returning && Hall->Current(*Site,By),
+			[&](float MX,float MY) { ArcadeSlip::Dial(Paint,MX,MY,Degrees,bReady,bGuide); });
+		return;
+	}
 	const float Width=FMath::Max(327.f,92.f+FMath::Max(Paint.Measure(Hint,18.f),Paint.Measure(Title,20.f)));
 	constexpr float X=36.f,Y=916.f;
 	Paint.Rect(X,Y,Width,72.f,FLinearColor(.014f,.036f,.059f,.918f));

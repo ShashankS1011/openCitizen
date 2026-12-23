@@ -135,7 +135,13 @@ void ASpaceRaider::FlyRoute(const double Dt, const FVector& Direction, const dou
 	Goal.SpeedMps = SpeedCm * .01;
 	Goal.Skill = Skill;
 	Goal.Hauling = Role == ESpaceCraftRole::Hauler;
-	Goal.Evasive = Mode == EMode::Evade;
+	Goal.Evasive = Mode == EMode::Evade || bDodging;
+	if (bDodging)
+	{
+		Goal.RollRadSec = DodgeAsk.RollRadSec;
+		Goal.Drift = DodgeAsk.Drift;
+		Goal.DriftMps = DodgeAsk.DriftMps;
+	}
 	Goal.Separation = Separation;
 	Goal.Joining = MatchCm.IsSet();
 	if (Goal.Joining)
@@ -246,7 +252,8 @@ const TCHAR* ASpaceRaider::FlightCue() const
 	}
 	if (FlightStick.Climb > .46) { return TEXT("PULLING UP"); }
 	if (Mode == EMode::Retire) { return TEXT("WITHDRAWING"); }
-	if (Mode == EMode::Evade) { return TEXT("EVADING"); }
+	if (Mode == EMode::Evade || bDodging) { return DodgeCue(); }
+	if (bWaiting && Mode == EMode::Attack) { return TEXT("HANGING BACK"); }
 	if (Mode == EMode::Break) { return TEXT("BREAKING AWAY"); }
 	if (FlightStick.BankRad > .43) { return TEXT("RIGHT BANK"); }
 	if (FlightStick.BankRad < -.43) { return TEXT("LEFT BANK"); }

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import cos, sin, pi, hypot
+from math import acos, atan, cos, sin, pi, hypot
 import random
 
 from ..harbour.metal import bend
@@ -193,69 +193,135 @@ def planter(m, p, i):
         m.darkport,
     )
     keel(m, [(0.245, 0.88, 0.236, -0.298), (0.66, 1.018, 0.349, -0.344)], -1, 10, 0.68, True)
-    rng = random.Random(p.seed * 9151 + i * 1589 + 229)
-    # Taller young shoots stand inside the fan. Older blades spread over the
-    # narrow back lip, turning from a vertical rib to a drooping tip.
+    # A repeated shelter seed can occur on several banks. Distinguish
+    # those planters without touching the structural or lamp random streams.
+    a, b = p.rail.origin
+    seed = p.seed * 9151 + i * 1589 + 229 + round(a * 100) * 617 + round(b * 100) * 397
+    rng = random.Random(seed)
+    heads = {rng.randrange(3), rng.randrange(3, 6)}
+    young = min(heads) if seed % 2 else max(heads)
+    if p.detail == "hero":
+        heads.update((1, 4))
     for j, x in enumerate((-0.756, -0.507, -0.246, 0.237, 0.518, 0.752)):
         y = -0.395 + (-1) ** (j + i) * 0.072
-        size = rng.uniform(0.80, 1.12) * {"sail": 1.0, "prism": 0.74, "reed": 1.26}[p.family]
-        fan(m, p, rng, x, y, size)
+        scale = rng.uniform(0.80, 1.12) * {"sail": 1.0, "prism": 0.74, "reed": 1.26}[p.family]
+        fan(m, p, rng, x, y, scale)
+        if j in heads:
+            spray(m, p, rng, x, y, scale, j == young)
+        else:
+            # Low shoots around the unflowered fans spill toward the
+            # outer lip. A separate seed keeps the tall swords unchanged.
+            bud = random.Random(seed + 163 * (j + 1))
+            angle = bud.uniform(-2.86, -0.27)
+            blade(
+                m,
+                (x, y),
+                angle,
+                scale * bud.uniform(0.087, 0.144),
+                bud.uniform(0.136, 0.232),
+                bud.uniform(0.019, 0.037),
+                bud.uniform(-0.83, 0.83),
+                5 if p.detail == "hero" else 3,
+            )
+
+
+def blade(m, root, angle, height, reach, width, twist, spans):
+    """A swept, closed section with a shallow keel on the inside of the arc."""
+    x, y = root
+    dx, dy = cos(angle), sin(angle)
+    # Leave room for the full rotating section, including on the return
+    # behind the mast. The root is 17 mm down in the dark bedding.
+    if abs(dx) > 1.0e-6:
+        reach = min(reach, ((1.066 if dx > 0 else -1.066) - x) / dx)
+    if dy < 0:
+        reach = min(reach, (0.709 + y) / -dy)
+    elif dy > 0:
+        near = min(abs(x), abs(x + dx * reach)) < 0.266 or x * (x + dx * reach) < 0
+        reach = min(reach, ((-0.283 if near else -0.13) - y) / dy)
+
+    # Fit an arc to this blade's actual available depth. Cutting short a
+    # long blade beside the mast must also reduce its terminal bend, or
+    # the last two facets will be pulled into a sharp horizontal elbow.
+    ratio = reach / height
+    arch = 2.0 * atan(ratio) if ratio < 1.0 else acos(max(-0.936, 1.0 - ratio))
+    radius = reach / (1.0 - cos(arch))
+
+    def section(t):
+        # Travel equal angles around the crest, rolling the lamina
+        # about its own tangent.
+        dr, dz = sin(arch * t), cos(arch * t)
+        r = radius * (1.0 - dz)
+        c, s = cos(twist * t), sin(twist * t)
+        half = width * (0.46 * (1.0 - t) + 0.78 * sin(pi * t) ** 0.74)
+
+        def point(u, v):
+            side = half * (u * c - v * s)
+            fold = half * (u * s + v * c)
+            along = r - fold * dz
+            return (x + along * dx - side * dy, y + along * dy + side * dx, 0.646 + (radius + fold) * dr)
+
+        return [point(-1.0, 0.0), point(1.0, 0.0), point(0.0, 0.295)]
+
+    rings = [section(j / spans) for j in range(spans)]
+    tip = (x + reach * dx, y + reach * dy, 0.646 + radius * sin(arch))
+    m.face(rings[0][::-1], m.leaf)
+    m.loft(rings, m.leaf, caps=False)
+    rim = rings[-1]
+    for i, edge in enumerate(rim):
+        m.face((rim[i - 1], edge, tip), m.leaf)
 
 
 def fan(m, p, rng, x, y, scale):
-    number = count(p, 5, 8, 14)
+    # Upright new swords are shorter in plan. Outer leaves lean and roll
+    # farther before their tips curl back down over the lip.
+    # Spend the extra spans on the largest changes in angle. Keep
+    # the planted, one-bay standard shelter below 10,000 triangles.
+    steps = count(p, (3, 3, 4, 5, 5), (3, 4, 4, 5, 6), (6, 7, 7, 8, 9, 10, 10, 11))
     spin = rng.uniform(0.0, 2.0 * pi)
-    for j in range(number):
-        age = j / (number - 1)
-        a = spin + j * 2.4
-        dx, dy = cos(a), sin(a)
-        u = x + dx * 0.038
-        v = y + dy * 0.043
-        height = scale * rng.uniform(0.37, 0.71) * (1.0 - 0.65 * age)
-        reach = rng.uniform(0.21, 0.33) * (0.61 + 0.88 * age)
-        reach = min(reach, (1.121 - abs(u)) / max(abs(dx), 0.001))
-        reach = min(reach, (0.736 + v) / max(-dy, 0.001))
-        reach = min(reach, (-0.088 - v) / max(dy, 0.001))
-        if u * dx < 0.0 and v + dy * reach > -0.297:
-            reach = min(reach, (abs(u) - 0.088) / abs(dx))
-        arc = 1.883 + 1.227 * age
-        breadth = rng.uniform(0.039, 0.068) * (1.0 + 0.22 * age)
+    for j, spans in enumerate(steps):
+        age = j / (len(steps) - 1)
+        a = spin + j * 2.39996 + rng.uniform(-0.27, 0.27)
+        if abs(x) < 0.3 and x * cos(a) < 0.0 and sin(a) > 0.0:
+            a = -a
+        root = (x + 0.024 * cos(a), y + 0.022 * sin(a))
+        height = scale * rng.uniform(0.47, 0.67) * (1.0 - 0.755 * age)
+        reach = rng.uniform(0.216, 0.337) * (0.63 + age)
+        width = rng.uniform(0.022, 0.039) * (1.0 + 0.22 * age)
+        blade(m, root, a, height, reach, width, rng.uniform(-1.25, 1.25), spans)
 
-        def section(t):
-            r = reach * t**1.47
-            z = 0.646 + height * sin(arc * t)
-            w = breadth * (0.052 + 0.729 * sin(pi * t) + 0.33 * (1.0 - t))
-            # Tangent-normal folds give a green face and a shaded return
-            # even on a distant silhouette. No camera-facing planes.
-            dz = height * arc * cos(arc * t)
-            dr = reach * 1.47 * t**0.47
-            depth = 0.36 * w / hypot(dz, dr)
-            return [
-                (u + r * dx + w * dy, v + r * dy - w * dx, z),
-                (u + r * dx - w * dy, v + r * dy + w * dx, z),
-                (u + (r - depth * dz) * dx, v + (r - depth * dz) * dy, z + depth * dr),
-            ]
 
-        steps = count(p, 2, 3, 5)
-        rows = [section(k / steps) for k in range(steps)]
-        tip = (u + reach * dx, v + reach * dy, 0.646 + height * sin(arc))
-        coat = m.leaf
-        m.face(rows[0][::-1], coat)
-        m.loft(rows, coat, caps=False)
-        for k in range(3):
-            m.face((rows[-1][k - 1], rows[-1][k], tip), coat)
-    if p.detail == "hero":
-        # Small seed clusters above the green edge.
-        for j in range(2):
-            dx, dy = rng.uniform(-0.134, 0.134), rng.uniform(-0.087, 0.087)
-            z = 0.67 + scale * rng.uniform(0.22, 0.48)
-            m.cable(
-                [(x, y, 0.65), (x + dx * 0.4, y + dy * 0.4, z - 0.10), (x + dx, y + dy, z)],
-                0.014,
-                m.leaf,
-                n=4,
-            )
-            m.drum(x + dx, y + dy, z, 0.022, 0.022, 0.052, m.brass, n=5)
+def spray(m, p, rng, x, y, scale, young):
+    """An arching culm, alternating short branchlets and warm ripe seed heads."""
+    height = rng.uniform(0.48, 0.634) * scale
+    lean = rng.uniform(0.042, 0.162) * (1.0 if x > 0.0 else -1.0)
+    drift = rng.uniform(-0.109, 0.034)
+    stems = [
+        (x + lean * r, y + drift * r, 0.646 + height * h)
+        for r, h in ((0.0, 0.0), (0.34, 0.61), (0.64, 0.839), (1.0, 1.0))
+    ]
+    hero = p.detail == "hero"
+    m.cable(stems, lambda t: 0.011 - 0.005 * t, m.leaf, n=6 if hero else 4)
+    for j, (u, v, z) in enumerate(stems[1:]):
+        side = (1 if j == 0 else -1) * (1 if x > 0.0 else -1)
+        dx = side * rng.uniform(0.037, 0.088) if j < 2 else 0.0
+        dy = rng.uniform(-0.066, 0.021) if j < 2 else 0.0
+        end = (u + dx, v + dy, z + rng.uniform(0.044, 0.111) * scale) if j < 2 else (u, v, z)
+        # The young stem lacks its lowest branch. Draw the same random
+        # offsets first so that a change of age does not disturb the fan.
+        if young and j == 0:
+            continue
+        if j < 2:
+            m.cable([(u, v, z), end], lambda t: 0.0072 - 0.0026 * t, m.leaf, n=5 if hero else 3)
+        tip = (end[0] + 0.38 * dx + 0.087 * lean, end[1] + 0.42 * dy, end[2] + rng.uniform(0.037, 0.079))
+        # Keep the lower shoulder inside the supporting twig. The tip
+        # narrows after the swollen middle of the grain.
+        sections = [(-0.06, 0.0036), (0.24, 0.0105), (0.61, 0.009), (1.0, 0.0026)]
+        if hero:
+            sections = [(-0.06, 0.004), (0.19, 0.009), (0.42, 0.011), (0.74, 0.009), (1.0, 0.0028)]
+        length = hypot(*(b - a for a, b in zip(end, tip)))
+        m.along(end, tip).lathe(
+            [(h * length, r) for h, r in sections], m.brass if hero else m.timber, n=6 if hero else 4
+        )
 
 
 def foundation(m, p, i):

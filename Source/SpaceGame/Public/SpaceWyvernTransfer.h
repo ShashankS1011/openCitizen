@@ -89,7 +89,7 @@ namespace wyvern::transfer
 	struct View
 	{
 		double Yaw = 0.;
-		double Pitch = -4.5;
+		double Pitch = chair::RestPitch;
 		double Roll = 0.;
 		double Widen = 0.;
 		double ForwardM = .14;
@@ -115,10 +115,10 @@ namespace wyvern::transfer
 		constexpr Knot InYaw[] = {{0.,0.},{.24,17.},{.68,83.},{.95,102.},{1.39,109.},
 			{1.61,100.},{1.95,58.},{2.25,4.},{2.53,-38.},{2.78,-56.},{3.21,-51.},{3.51,-47.},{3.83,-14.},{SitS,0.}};
 		constexpr Knot InPitch[] = {{0.,0.},{.25,-13.},{.69,-47.},{1.21,-74.},{1.63,-79.},
-			{1.87,-77.},{2.41,-79.},{2.87,-79.},{3.36,-75.},{3.55,-65.},{3.87,-15.},{SitS,-4.5}};
+			{1.87,-77.},{2.41,-79.},{2.87,-79.},{3.36,-75.},{3.55,-65.},{3.87,-16.8},{SitS,chair::RestPitch}};
 		constexpr Knot OutYaw[] = {{0.,0.},{.24,15.},{.54,47.},{.98,61.},
 			{1.59,64.},{1.91,98.},{2.22,151.},{2.58,189.},{2.83,199.},{3.30,194.},{RiseS,195.}};
-		constexpr Knot OutPitch[] = {{0.,-4.5},{.28,-36.},{.56,-65.},{1.05,-78.},{1.54,-77.},
+		constexpr Knot OutPitch[] = {{0.,chair::RestPitch},{.28,-36.},{.56,-65.},{1.05,-78.},{1.54,-77.},
 			{2.,-75.},{2.59,-44.},{2.94,-18.},{3.27,-12.},{RiseS,0.}};
 		View Eye;
 		Eye.Yaw=Rising ? Track(OutYaw,T) : Track(InYaw,T);
@@ -127,7 +127,7 @@ namespace wyvern::transfer
 		const double Seated=Rising ? 1.-Ease(2.75,3.73,T) : Ease(.42,1.61,T);
 		Eye.Roll=(Rising ? -1. : 1.)*1.12*Down;
 		Eye.Widen=5.8*Down;
-		Eye.ForwardM=.09+.05*Seated-.088*Down;
+		Eye.ForwardM=.09+(chair::EyeAhead-.09)*Seated-.088*Down;
 		Eye.RightM=(Rising ? 1. : -1.)*.027*Down;
 		Eye.DipM=.028*Down+.026*(Rising ? chair::Pulse(2.89,3.72,T) : chair::Pulse(.6,1.41,T));
 		return Eye;
@@ -196,7 +196,7 @@ namespace wyvern::transfer
 			Meet=Out ? .74 : 1.075;
 			const auto Goal=Look(Meet,Out);
 			const double Length=std::hypot(Yaw-Goal.Yaw,Pitch-Goal.Pitch);
-			const double Offset=std::hypot(Yaw,Pitch-(Out ? -4.5 : 0.));
+			const double Offset=std::hypot(Yaw,Pitch-(Out ? chair::RestPitch : 0.));
 			Blend=Ease(0.,35.,Offset);
 			Extra=std::max(0.,Length/131.-Meet)*Blend;
 		}
@@ -234,7 +234,7 @@ namespace wyvern::transfer
 			};
 			auto& Gaze=F.Look;
 			Gaze.Yaw=Join(Yaw,0.,Gaze.Yaw,Goal.Yaw,After.Yaw);
-			Gaze.Pitch=Join(Pitch,Rising ? -4.5 : 0.,Gaze.Pitch,Goal.Pitch,After.Pitch);
+			Gaze.Pitch=Join(Pitch,Rising ? chair::RestPitch : 0.,Gaze.Pitch,Goal.Pitch,After.Pitch);
 			Gaze.Roll+=Roll*Fade;
 			F.Seat.EyePitch=Gaze.Pitch;
 			F.Seat.EyeYaw=Gaze.Yaw;
@@ -345,12 +345,15 @@ namespace wyvern::transfer
 	// fold and reclines through P01's padded bolsters after the dip.
 	// Limit the shoulder line in the pilot's own vertical plane. The
 	// three spine joints turn about 6 cm above the pelvis on average.
-	inline double SpineCorrection(double ForwardCm,double UpCm)
+	// Once seated the back rests on the pad, which leans 14 degrees aft.
+	inline double SpineCorrection(double ForwardCm,double UpCm,double Seated=0.)
 	{
 		if (UpCm<14.) { return 0.; }
 		const double Angle=std::atan2(ForwardCm,UpCm)/Rad;
 		const double Braced=6.+5.*std::tanh((Angle-8.)/11.);
-		return std::clamp(1.145*(Angle-Braced),-26.,52.)*Rad;
+		const double Rested=-14.+2.*std::tanh(Angle/11.);
+		const double On=std::clamp(Seated,0.,1.);
+		return std::clamp(1.145*(Angle-(Braced+(Rested-Braced)*On)),-26.,52.+22.*On)*Rad;
 	}
 
 	struct Start
@@ -406,8 +409,9 @@ namespace wyvern::transfer
 		// The take begins 1.021 m behind the seated root. Warp that
 		// trajectory between the operator's actual position and cushion
 		// without shunting sideways to an imaginary starting point.
-		const double Step=std::clamp((P.BodyForward-.14)/1.021,0.,1.);
-		const Vec3d End=Vec3d(P.X,P.Y,HeightM)+Horizontal(P.Yaw)*.14;
+		const double Recline=(chair::SeatedForward-chair::BenchForward)*P.Sitting;
+		const double Step=std::clamp((P.BodyForward-Recline-chair::BenchForward)/1.021,0.,1.);
+		const Vec3d End=Vec3d(P.X,P.Y,HeightM)+Horizontal(P.Yaw)*(chair::BenchForward+Recline);
 		const Vec3d Root=End+(From.PivotM-End)*Step;
 		const double Correction=(10.9+From.Facing)*std::clamp((169.-P.BodyYaw)/179.9,0.,1.);
 		// A diagonal approach from port needs a longer turn than the

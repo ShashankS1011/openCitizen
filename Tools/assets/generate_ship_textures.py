@@ -293,12 +293,9 @@ def gen_ship_hull_composite(size, seed=201):
     height[sub_m] -= 0.018
     panel_lum[sub_m] -= 0.022
 
-    # Recessed micro-latch bar inside hatch (bare machined titanium)
-    latch_m = (u > 0.64) & (u < 0.69) & (v > 0.58) & (v < 0.64)
-    height[latch_m] -= 0.11
-    ao[latch_m] *= 0.56
-    metal[latch_m] = 0.88
-    bare_mask[latch_m] = 1.0
+    # Flush pull inside the hatch: painted like the rest, read by its shallow edge alone. Bare metal here had nothing
+    # to reflect in a dark cabin and showed as a black square on every wall.
+    draw_chamfer_rect_seam(u, v, height, ao, 0.648, 0.682, 0.596, 0.624, 0.007, sw * 0.55, 0.16)
 
     # Countersunk flush aerospace fasteners cleanly placed near panel corners
     rf = 0.0036

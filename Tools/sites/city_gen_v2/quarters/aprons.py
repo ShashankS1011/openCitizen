@@ -1,8 +1,9 @@
 """Measured stair profiles and optional additive repairs of terrace approaches.
 
 A scheduled landing is a correction to an installed flight. Never infer that
-a correction exists from a steep pitch alone. New surfaces stay inside the
-original width and run, with local +X from the low toe to the high landing.
+a correction exists from a steep pitch alone. The sleeve keeps the original
+width, with local +X from the low toe to the high landing. The low end can
+lip onto the pavement inside a separately clearance-checked nosing.
 """
 
 from __future__ import annotations
@@ -145,11 +146,29 @@ class Flight:
             prev = end
         yield self.run, self.length, self.top
 
+    @property
+    def bearing(self):
+        """Actual solid. Keep the walking datums independent of triangle joints.
+
+        At the top, a short asymmetric bevel joins the slope to the landing
+        so its centre and its diagonal both miss the grade break. Limit the
+        depth to 9 mm inside the 18 mm cover over old treads. A whole,
+        unextended uphill stair also laps the adjoining sidewalk. Never
+        project the lip into a retained first step or another toe ramp.
+        """
+        grade = (self.top - self.foot) / (self.run - self.cut)
+        lead = min(0.023, 0.009 / grade)
+        path = list(self.section)
+        if self.uphill and not self.cut and not self.extension:
+            path[0] = (-lead, self.foot - grade * lead)
+        path[-2:-1] = [(self.run - lead, self.top - grade * lead), (self.run + 0.055, self.top)]
+        return tuple(path)
+
     def contact(self):
         """Top triangles in the local frame used for collision and validation."""
         r = self.width * 0.5
         out = []
-        for (x, z), (u, h) in zip(self.section, self.section[1:]):
+        for (x, z), (u, h) in zip(self.bearing, self.bearing[1:]):
             a, b, c, d = (x, -r, z), (u, -r, h), (u, r, h), (x, r, z)
             out.extend(((a, b, c), (a, c, d)))
         return np.asarray(out)
@@ -165,11 +184,11 @@ class Flight:
 
         for face in self.contact():
             triangles.extend((face, face[::-1] - [0.0, 0.0, depth]))
-        for (x, z), (u, h) in zip(self.section, self.section[1:]):
+        for (x, z), (u, h) in zip(self.bearing, self.bearing[1:]):
             for side in (-1, 1):
                 y = side * r
                 quad([(x, y, z - depth), (u, y, h - depth), (u, y, h), (x, y, z)][::(-side)])
-        for side, (x, z) in ((-1, self.section[0]), (1, self.section[-1])):
+        for side, (x, z) in ((-1, self.bearing[0]), (1, self.bearing[-1])):
             quad([(x, -r, z - depth), (x, r, z - depth), (x, r, z), (x, -r, z)][::side])
         return np.asarray(triangles)
 
@@ -196,6 +215,9 @@ class Flight:
         def panel(x, u, y, v, z, slot):
             m.face([(x, y, z), (u, y, z), (u, v, z), (x, v, z)], slot)
 
+        if not self.extension and self.bearing[0][0] < 0.0:
+            x, z = self.bearing[0]
+            m.face([(x, -r, z), (0.0, -r, self.foot), (0.0, r, self.foot), (x, r, z)], m.steel)
         if self.extension:
             x = -self.extension
             a, b = self.start, self.foot

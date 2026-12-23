@@ -23,6 +23,19 @@ auto firstParent(NodeId node, const Collection& keys) {
 
 } // namespace
 
+bool fillsTerrainHole(const PatchExchange& change) {
+    if (change.reveal.empty()) return false;
+    if (change.retire.empty()) return true;
+    if (change.reveal.size() != 1) return false;
+    // Exact area in cells of the deepest supported quadtree level.
+    const auto area = [](uint64_t key) {
+        return uint64_t{1} << (2 * (kMaxQuadtreeLevel - unpackNodeId(key).level));
+    };
+    uint64_t covered = 0;
+    for (uint64_t key : change.retire) covered += area(key);
+    return covered < area(change.reveal.front());
+}
+
 std::vector<PatchExchange> planPatchExchanges(const std::vector<uint64_t>& visible,
                                               const std::vector<NodeId>& desired) {
     std::vector<PatchExchange> exchanges;
@@ -58,177 +71,240 @@ std::vector<PatchExchange> planPatchExchanges(const std::vector<uint64_t>& visib
     return exchanges;
 }
 
-static std::vector<NodeId> stageBranches(std::vector<PatchExchange>& exchanges,
-                                         const std::vector<uint64_t>& visible, int level, bool horizon) {
-    // Restrict this to jumps with a substantial area over empty space.
-    // During normal walking the frontier advances by at most a few cells.
-    constexpr size_t maxGroups = 12;
-    if (exchanges.size() < 48 || level < 1 || level >= kMaxQuadtreeLevel) return {};
-    const auto root = [level](NodeId n) {
-        if (n.level > level) {
-            const auto depth = n.level - level;
-            n = {n.face, static_cast<uint8_t>(level), n.x >> depth, n.y >> depth};
+namespace {
+NodeId ancestor(NodeId n, int level) {
+    const int depth = n.level - level;
+    return {n.face, static_cast<uint8_t>(level), n.x >> depth, n.y >> depth};
+}
+
+// Rank by the closest final patch that an exchange unlocks. Equal rank
+// retains dependency order (an intermediate parent before its children).
+struct RankedExchange {
+    size_t rank;
+    PatchExchange exchange;
+};
+using Ranks = std::unordered_map<uint64_t, size_t>;
+
+// A single old orbital tile can contain hundreds of final leaves. Follow
+// at most two levels toward the nearest one per exchange, leaving siblings
+// as full-material terrain. This bounds the first swap to seven children
+// even at a face corner. Distant work can refine in the background.
+void refine(PatchExchange change, const Ranks& ranks, size_t nearCount, std::vector<RankedExchange>& out) {
+    const size_t rank = ranks.at(change.reveal.front());
+    if (rank >= nearCount || change.retire.size() != 1 || change.reveal.size() <= 8) {
+        out.push_back({rank, std::move(change)});
+        return;
+    }
+    const int firstLevel = unpackNodeId(change.retire.front()).level + 1;
+    const NodeId focus = ancestor(unpackNodeId(change.reveal.front()), firstLevel);
+    std::vector<PatchExchange> children;
+    for (const uint64_t key : change.reveal) {
+        const NodeId leaf = unpackNodeId(key);
+        NodeId branch = ancestor(leaf, firstLevel);
+        if (branch == focus && leaf.level > firstLevel) branch = ancestor(leaf, firstLevel + 1);
+        const auto id = packNodeId(branch);
+        auto group = std::find_if(children.begin(), children.end(), [id](const PatchExchange& c) {
+            return c.retire.front() == id;
+        });
+        if (group == children.end()) {
+            children.push_back({{key}, {id}});
+        } else {
+            group->reveal.push_back(key);
         }
-        return packNodeId(n);
-    };
+    }
+    change.reveal.clear();
+    for (const auto& child : children) {
+        change.reveal.push_back(child.reveal.size()==1 ? child.reveal.front() : child.retire.front());
+    }
+    out.push_back({rank, std::move(change)});
+    for (auto& child : children) {
+        if (child.reveal.size() > 1) refine(std::move(child), ranks, nearCount, out);
+    }
+}
+} // namespace
+
+void orderTerrainLeaves(std::vector<NodeId>& desired, const Vec3d& cameraDir, int maxLevel,
+                        const ArrivalView* arrival) {
+    const NodeId eye = nodeContaining(cameraDir, maxLevel);
+    const Vec3d destination = arrival ? normalized(arrival->positionM) : cameraDir;
+    const NodeId next = arrival ? nodeContaining(destination, maxLevel) : eye;
+    struct Entry { double distance; NodeId leaf; };
+    std::vector<Entry> ordered;
+    ordered.reserve(desired.size());
+    for (const NodeId leaf : desired) {
+        const Vec3d center = nodeCenterDirection(leaf);
+        const Vec3d delta = center - cameraDir;
+        double rank = dot(delta, delta);
+        if (leaf.level <= maxLevel && ancestor(eye, leaf.level) == leaf) {
+            rank = -2.;
+        } else if (arrival) {
+            const Vec3d other = center - destination;
+            rank = leaf.level <= maxLevel && ancestor(next, leaf.level) == leaf
+                ? -1. : std::min(rank, dot(other, other));
+        }
+        ordered.push_back({rank, leaf});
+    }
+    std::sort(ordered.begin(),ordered.end(),[](const Entry& a,const Entry& b) {
+        if (a.distance != b.distance) return a.distance < b.distance;
+        return packNodeId(a.leaf) < packNodeId(b.leaf);
+    });
+    for (size_t i=0; i<ordered.size(); ++i) desired[i] = ordered[i].leaf;
+}
+
+TerrainPlan planTerrainStream(const std::vector<uint64_t>& visible,
+                              const std::vector<NodeId>& nearestFirst, int horizonLevel,
+                              size_t nearCount, int standsFor) {
+    auto changes = planPatchExchanges(visible, nearestFirst);
+    if (horizonLevel < 0 || changes.empty()) return {std::move(changes), 0};
+
+    // Where coarser ground is already on screen every step in between costs a patch more: there only the very nearest take them.
+    const size_t splitCount = std::min<size_t>(nearCount, 9);
+    Ranks ranks;
+    ranks.reserve(nearestFirst.size());
+    for (size_t i=0; i<nearestFirst.size(); ++i) ranks.emplace(packNodeId(nearestFirst[i]),i);
+
+    // Never put a stand-in over the eye. On a cold arrival these nine
+    // leaves can be drawn independently, starting with the exact ground
+    // underneath the camera. Cover their *disjoint* surroundings with
+    // coarse terrain. A visible patch anywhere inside a proposed stand-in
+    // also forbids it, including during a turn halfway through loading.
+    const auto additions = std::count_if(changes.begin(), changes.end(),
+        [](const PatchExchange& c) { return c.retire.empty(); });
+    const bool fill = additions >= 32;
     std::unordered_set<uint64_t> occupied;
-    for (const auto key : visible) occupied.insert(root(unpackNodeId(key)));
-    // A branch with a coarser visible parent already has dependencies
-    // in the exchange plan. A visible descendant (even one outside the
-    // new horizon) would overlap a stand-in, so exclude that branch too.
-    std::unordered_map<uint64_t, size_t> branches;
-    std::vector<std::vector<size_t>> groups;
-    std::vector<NodeId> ungrouped;
-    for (size_t i = 0; i < exchanges.size(); ++i) {
-        const auto& swap = exchanges[i];
-        if (!swap.retire.empty() || swap.reveal.size() != 1) continue;
-        const NodeId n = unpackNodeId(swap.reveal.front());
-        const uint64_t prefix = root(n);
-        if (n.level <= level || occupied.count(prefix)) {
-            if (horizon) ungrouped.push_back(n);
-            continue;
-        }
-        if (!horizon && branches.size() >= maxGroups && !branches.count(prefix)) continue;
-        const auto entry = branches.emplace(prefix, groups.size());
-        if (entry.second) groups.emplace_back();
-        groups[entry.first->second].push_back(i);
+    if (fill) {
+        const auto protect = [&](NodeId n) {
+            for (int level=n.level; level>=horizonLevel; --level)
+                occupied.insert(packNodeId(ancestor(n, level)));
+        };
+        for (auto key : visible) protect(unpackNodeId(key));
+        for (size_t i=0; i<std::min(nearCount,nearestFirst.size()); ++i) protect(nearestFirst[i]);
     }
-    // A normal crossing at the edge of a moving horizon has very
-    // few independent additions. Avoid introducing extra parents then.
-    if (horizon) {
-        size_t uncovered = ungrouped.size();
-        for (const auto& group : groups) uncovered += group.size();
-        if (uncovered < 32) return {};
-    }
-    std::vector<NodeId> first;
-    std::vector<PatchExchange> seeds;
-    for (const auto& group : groups) {
-        if (group.size() < (horizon ? 2u : 4u)) {
-            if (horizon) ungrouped.push_back(unpackNodeId(exchanges[group.front()].reveal.front()));
-            continue;
-        }
-        auto& refine = exchanges[group.front()];
-        const uint64_t prefix = root(unpackNodeId(refine.reveal.front()));
-        refine.retire.push_back(prefix);
-        for (size_t j = 1; j < group.size(); ++j) {
-            auto& child = exchanges[group[j]];
-            refine.reveal.push_back(child.reveal.front());
-            child.reveal.clear();
-        }
-        seeds.push_back({{prefix}, {}});
-        first.push_back(unpackNodeId(prefix));
-    }
-    if (!seeds.empty()) {
-        exchanges.erase(std::remove_if(exchanges.begin(), exchanges.end(),
-            [](const auto& swap) { return swap.reveal.empty(); }), exchanges.end());
-        exchanges.insert(exchanges.begin(), seeds.begin(), seeds.end());
-    }
-    if (horizon) first.insert(first.end(), ungrouped.begin(), ungrouped.end());
-    return first;
-}
 
-std::vector<NodeId> stageLandingTiles(std::vector<PatchExchange>& exchanges,
-                                      const std::vector<uint64_t>& visible, int level) {
-    return stageBranches(exchanges, visible, level, false);
-}
-
-std::vector<NodeId> stageHorizon(std::vector<PatchExchange>& exchanges,
-                                 const std::vector<uint64_t>& visible, int level) {
-    return stageBranches(exchanges, visible, level, true);
-}
-
-std::vector<NodeId> stageNearGround(std::vector<PatchExchange>& exchanges,
-                                    const std::vector<NodeId>& nearestFirst) {
-    constexpr size_t exactCount = 9;
-    // Near a cube corner, up to four small horizon groups can all
-    // delay one landing. Compact these too when the saving is >= 1/3.
-    constexpr size_t minimumFanOut = 16;
-    std::vector<NodeId> urgent;
-    std::vector<PatchExchange> follow;
-    for (auto& change : exchanges) {
-        if (change.reveal.size() < minimumFanOut || change.retire.size() != 1) continue;
-        const auto root = change.retire.front();
-        const auto level = unpackNodeId(root).level;
-        // Expand only the paths needed for the closest leaves. A path
-        // contributes at most three temporary siblings at each level.
-        std::unordered_set<uint64_t> expanded;
-        for (size_t i=0; i<std::min(nearestFirst.size(), exactCount); ++i) {
-            NodeId n = nearestFirst[i];
-            if (n.level <= level) continue;
-            const auto delta = n.level - level;
-            if (packNodeId({n.face, level, n.x>>delta, n.y>>delta}) != root) continue;
-            do {
-                --n.level;
-                n.x >>= 1;
-                n.y >>= 1;
-                if (!expanded.insert(packNodeId(n)).second) break;
-            } while (n.level > level);
+    // The stand-in of each far patch: the coarsest ancestor over free ground, at most standsFor levels up, for one
+    // that stands for hundreds of patches stays on screen until the last of them is made.
+    const auto standIn = [&](uint64_t key) {
+        auto root = key;
+        const auto leaf = unpackNodeId(key);
+        for (int level=int(leaf.level)-1; level>=std::max(horizonLevel,int(leaf.level)-standsFor); --level) {
+            const auto candidate = packNodeId(ancestor(leaf,level));
+            if (occupied.count(candidate)) break;
+            root = candidate;
         }
-        if (expanded.empty()) continue;
-        std::unordered_map<uint64_t, size_t> pending;
-        std::vector<PatchExchange> refinements;
-        std::vector<uint64_t> frontier;
-        for (const auto key : change.reveal) {
-            auto tile = unpackNodeId(key);
-            while (tile.level > level + 1) {
-                const NodeId parent{tile.face, static_cast<uint8_t>(tile.level-1), tile.x>>1u, tile.y>>1u};
-                if (expanded.count(packNodeId(parent))) break;
-                tile = parent;
-            }
-            const auto interim = packNodeId(tile);
-            if (interim == key) {
-                frontier.push_back(key);
-                continue;
-            }
-            const auto entry = pending.emplace(interim, refinements.size());
-            if (entry.second) {
-                frontier.push_back(interim);
-                refinements.push_back({{}, {interim}});
-            }
-            refinements[entry.first->second].reveal.push_back(key);
-        }
-        if (frontier.size()*3 >= change.reveal.size()*2) continue;
-        change.reveal.swap(frontier);
-        for (const auto key : change.reveal) urgent.push_back(unpackNodeId(key));
-        for (auto& next : refinements) follow.push_back(std::move(next));
-    }
-    for (auto& next : follow) exchanges.push_back(std::move(next));
-    return urgent;
-}
-
-std::vector<NodeId> landingAccess(const std::vector<PatchExchange>& exchanges,
-                                  const std::vector<NodeId>& nearestFirst) {
-    // An exchange can reveal only after its parent is visible and all
-    // siblings are ready. stageHorizon may have placed several landing
-    // tiles beneath a newly introduced horizon ancestor. Walk back up
-    // that chain, requesting the complete sibling sets in dependency
-    // order; the order that asynchronous jobs actually finish is free.
-    if (nearestFirst.empty()) return {};
-    std::unordered_map<uint64_t,size_t> source;
-    for (size_t i=0;i<exchanges.size();++i) {
-        for (auto k:exchanges[i].reveal) source.emplace(k,i);
-    }
-    std::vector<NodeId> access;
-    std::vector<bool> marked(exchanges.size());
-    const auto include = [&](auto&& visit,uint64_t key) -> void {
-        const auto it = source.find(key);
-        if (it==source.end() || marked[it->second]) return;
-        const auto& change = exchanges[it->second];
-        marked[it->second]=true;
-        for (auto k:change.retire) visit(visit,k);
-        for (auto k:change.reveal) access.push_back(unpackNodeId(k));
+        return root;
     };
-    for (size_t i=0;i<std::min<size_t>(9,nearestFirst.size());++i) {
-        include(include,packNodeId(nearestFirst[i]));
+    // A coarser neighbour's may reach over a finer one's: then both take the larger, so no two overlap.
+    std::unordered_set<uint64_t> chosen;
+    if (fill) {
+        for (const auto& change : changes) {
+            const auto key = change.reveal.front();
+            if (change.retire.empty() && ranks.at(key) >= nearCount) chosen.insert(standIn(key));
+        }
     }
-    return access;
+
+    std::vector<RankedExchange> replacements, cover;
+    Ranks groups;
+    for (auto& change : changes) {
+        const auto key = change.reveal.front();
+        const auto rank = ranks.at(key);
+        if (!change.retire.empty()) {
+            if (fillsTerrainHole(change)) cover.push_back({rank, std::move(change)});
+            else refine(std::move(change), ranks, splitCount, replacements);
+            continue;
+        }
+        auto root = key;
+        if (fill && rank >= nearCount) {
+            const auto leaf = unpackNodeId(key);
+            for (int level=int(leaf.level)-1; level>=horizonLevel; --level) {
+                const auto candidate = packNodeId(ancestor(leaf,level));
+                if (chosen.count(candidate)) root = candidate;
+            }
+        }
+        if (root == key) {
+            cover.push_back({rank,std::move(change)});
+        } else {
+            const auto entry = groups.emplace(root,cover.size());
+            if (entry.second) cover.push_back({rank,{{},{root}}});
+            cover[entry.first->second].exchange.reveal.push_back(key);
+        }
+    }
+    // Singleton groups need no seed. For larger groups, the seed fills
+    // a hole and the dependent split can wait until the skyline is whole.
+    for (const auto& [seed,index] : groups) {
+        auto& group = cover[index];
+        auto& change = group.exchange;
+        if (change.reveal.size()==1) {
+            change.retire.clear();
+        } else {
+            replacements.push_back({group.rank, std::move(change)});
+            change = {{seed},{}};
+        }
+    }
+
+    std::stable_sort(replacements.begin(),replacements.end(),[](const auto& a,const auto& b) {
+        return a.rank < b.rank;
+    });
+    TerrainPlan result;
+    result.exchanges.reserve(cover.size()+replacements.size());
+    auto fillIt = cover.begin();
+    auto splitIt = replacements.begin();
+    // Prioritise the same locality for job launch and for publication.
+    // A horizon seed consuming even one slot used to delay a ready large
+    // exchange until every unrelated seed had finished.
+    for (size_t i=0; i<nearCount; ++i) {
+        while (fillIt != cover.end() && fillIt->rank==i)
+            result.exchanges.push_back(std::move((fillIt++)->exchange));
+        while (splitIt != replacements.end() && splitIt->rank==i)
+            result.exchanges.push_back(std::move((splitIt++)->exchange));
+    }
+    for (; fillIt!=cover.end(); ++fillIt) result.exchanges.push_back(std::move(fillIt->exchange));
+    if (!cover.empty()) result.coverEnd = result.exchanges.size();
+    for (; splitIt!=replacements.end(); ++splitIt) result.exchanges.push_back(std::move(splitIt->exchange));
+    return result;
 }
 
-bool shouldRetargetTerrain(const Vec3d& selectedCameraM, const Vec3d& cameraM, double radiusM) {
-    const double lowAltitude = std::min(length(cameraM), length(selectedCameraM)) - radiusM;
-    // At high altitude a large translation can remain in the same coarse
-    // patch. On the surface, abandon obsolete jobs after a district jump.
-    return length(cameraM - selectedCameraM) > std::max(850.0, 0.42 * lowAltitude);
+bool shouldRetargetTerrain(const Vec3d& selectedCameraM, const Vec3d& cameraM,
+                           double groundRadiusM, double finestEdgeM, bool focusVisible) {
+    const double altitudeM = length(cameraM) - groundRadiusM;
+    const double travelM = length(cameraM - selectedCameraM);
+    return travelM > (focusVisible ? 1. : 2.) * std::max(finestEdgeM, .18*altitudeM);
+}
+
+Vec3d projectTerrainEye(const Vec3d& cameraM, const Vec3d& velocityMps,
+                        double groundRadiusM, double finestEdgeM) {
+    const double speed = length(velocityMps);
+    const double clearance = length(cameraM) - groundRadiusM;
+    if (speed < 8. || clearance < 0.) return cameraM;
+    // Includes worker time, an upload and the time to the next selection.
+    // A fast dive must never schedule a horizon from inside the planet.
+    const double limitM = std::max(2.*finestEdgeM, .85*clearance);
+    const auto projected = cameraM + velocityMps * std::min(.70, limitM/speed);
+    const double radius = length(projected);
+    const double floor = groundRadiusM + clearance*.5;
+    return radius < floor && radius > 0. ? projected * (floor/radius) : projected;
+}
+
+bool foreseenLanding(const Vec3d& cameraM, const Vec3d& velocityMps, double clearanceM, double radiusM,
+                     const std::function<double(const Vec3d&)>& height, ArrivalView& out) {
+    const Vec3d up = normalized(cameraM);
+    const double fall = -dot(velocityMps, up), speed = length(velocityMps);
+    if (clearanceM < 25.0 || fall < 3.0 || fall < 0.10 * speed) { return false; }
+    const Vec3d level = velocityMps + up * fall;
+    double seconds = clearanceM / fall, ground = 0.0;
+    if (seconds > 40.0) { return false; }
+    Vec3d spot = up;
+    for (int k = 0; k < 3; ++k) { // (the ground there is not the ground here)
+        spot = normalized(cameraM + level * seconds);
+        ground = height(spot);
+        const double meets = (length(cameraM) - radiusM - ground) / fall;
+        seconds = meets > 0.0 ? 0.5 * (seconds + std::min(meets, 40.0)) : 0.5 * seconds; // (into a hillside before it: nearer)
+    }
+    spot = normalized(cameraM + level * seconds);
+    ground = height(spot);
+    const double togo = length(spot * (radiusM + ground) - cameraM);
+    out.positionM = spot * (radiusM + ground + std::max(2.0, 0.10 * togo));
+    out.groundHeightM = ground;
+    return true;
 }
 
 } // namespace planet

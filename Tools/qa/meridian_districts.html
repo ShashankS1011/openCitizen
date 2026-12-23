@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Meridian · District atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a4bac3;--sea:#9ae9d2;--ink:#0b1217;--edge:#283943;--sun:#ffc476}
+body{background:var(--ink);color:#f1f2ed;font:15px/1.42 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:auto;padding:0 clamp(14px,3vw,60px) 60px;max-width:1920px}
+h1,h2,p,figure{margin:0}a{text-decoration:none;color:var(--sea)}a:hover{text-decoration:underline}
+nav,header,.row,.controls,.stats,.tools,.key,.item,#adjacent,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav,header,.row,.stats,figcaption{justify-content:space-between}
+nav{padding:16px 0;border-bottom:1px solid var(--edge);font-size:14px}
+header{margin:23px 0 19px;align-items:flex-end}
+#brow{font-weight:560;color:var(--muted);text-transform:uppercase;letter-spacing:.16em;font-size:12px}
+h1{font-size:clamp(33px,4vw,65px);line-height:1.13;letter-spacing:-.05em;font-weight:490}
+h2{font-size:clamp(22px,2.2vw,32px);letter-spacing:-.034em;font-weight:520;line-height:1.2}
+p,small,summary{color:var(--muted)}p{max-width:98ch}small{font-size:13px}
+.stats{gap:clamp(18px,3vw,60px);padding-bottom:3px}.stats b{font-size:24px;font-weight:500;display:block}
+.stats small{display:block}
+button,select{background:#132129;color:#e0e9eb;font:inherit;font-size:14px;border-radius:6px;cursor:pointer;border:1px solid #354752;padding:7px 12px;min-height:37px}
+button[aria-pressed=true]{background:var(--sea);color:#0f2823;border-color:var(--sea);font-weight:560}
+button:hover,select:hover{border-color:var(--sea)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.controls,.tools,#adjacent{gap:6px}
+#areas{color:var(--sea);border-color:#456b68}
+#layerToggle{display:flex;gap:5px;align-items:center;cursor:pointer;color:#dbe8ea;font-size:13px}
+input[type=checkbox]{margin:0;accent-color:var(--sea);width:16px;height:16px}
+#composition{margin-top:14px;padding-top:10px;border-top:1px solid var(--edge)}
+#composition summary{color:var(--sea);font-size:14px}
+table{border-collapse:collapse;width:100%;max-width:670px;font-size:14px;margin:14px 0}
+th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}th{font-weight:550;color:#d9e5e9}
+td:last-child{width:29%;background:linear-gradient(to right,#253e44 var(--share),transparent var(--share))}
+#frame{border:1px solid #334851;background:#1a2931;position:relative;border-radius:10px;overflow:hidden;margin:11px 0}
+canvas{width:100%;height:clamp(380px,36vw,720px);display:block;touch-action:none;cursor:grab;outline-offset:-3px!important}
+#scale,#zoom,#tip{position:absolute;box-shadow:0 2px 8px #03090e60}
+#scale,#tip{background:#0b171ff5;pointer-events:none}
+#scale{white-space:nowrap;color:#e1eeee;right:14px;bottom:12px;font-size:11px;text-align:center;border:1px solid #b8cfd5;border-top:0}
+#zoom{display:flex;left:12px;bottom:12px;border-radius:7px}
+#zoom button{border-radius:0;min-width:40px;background:#0b171fee;font-weight:580;font-size:17px;padding:6px}
+#zoom button:first-child{border-radius:6px 0 0 6px}
+#zoom button:last-child{border-radius:0 6px 6px 0;font-size:14px;min-width:48px}
+#tip{padding:8px 12px;border:1px solid #64878c;border-radius:7px;font-size:14px}
+#tip small{display:block;color:#b5d2d5;margin-top:2px}
+#info{margin:17px 0 7px;display:grid;grid-template-columns:minmax(380px,.85fr) 1.25fr;gap:16px}
+#info h2{margin-bottom:4px}#adjacent:not(:empty){margin-top:9px}
+#adjacent button{color:var(--sea);padding:5px 10px;font-size:13px;min-height:31px}
+.key{column-gap:18px;row-gap:5px;color:var(--muted);font-size:13px}.item{gap:7px}.item i{width:13px;height:10px;display:block;border-radius:2px}
+section{border-top:1px solid var(--edge);margin-top:24px;padding-top:19px}
+[hidden]{display:none!important}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#chapters{margin:16px 0 4px}
+#chapters button[aria-pressed=true]{background:var(--sea);color:#0c2722;border-color:var(--sea)}
+#grid button{padding:4px 9px;min-height:28px;font-size:13px}
+#grid figcaption a:first-child{margin-right:auto}
+#grid .time{display:flex;flex-wrap:wrap;font-size:13px;margin-top:6px;color:var(--muted);gap:3px 0}
+#grid .time b{font-weight:520;color:#e4efec}
+#grid .time span{white-space:nowrap}
+#grid .time span+span:before{content:'·';padding:0 .44em;color:#65828d}
+#grid h3{grid-column:1/-1;margin:12px 0 -14px;font-weight:540;font-size:19px}
+#grid figure{scroll-margin-top:8px;min-width:0}
+#split{margin:auto;padding:12px;border:1px solid var(--edge);border-radius:12px;background:#0c151c;color:inherit;max-width:99vw;max-height:98dvh}
+#split::backdrop{background:#010506e8}
+#split .row{gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#split strong{font-size:15px;font-weight:560}
+#split .row:last-child{font-size:13px;color:var(--muted)}
+#split button{min-height:32px;padding:4px 12px}
+#slideBox{position:relative;width:min(94vw,calc(100vw - 32px),calc((100dvh - 148px)*16/9),1920px);aspect-ratio:16/9;margin:10px 0;isolation:isolate;--at:50%}
+#slideBox img{position:absolute;width:100%;height:100%;max-height:100%;inset:0;user-select:none;pointer-events:none}
+#earlier{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#slideBox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:none}
+#slideBox:focus-within{outline:1px solid var(--sea);outline-offset:2px}
+#slideBox i{position:absolute;left:var(--at);top:0;height:100%;width:2px;background:#eafff6;box-shadow:0 0 5px #09232e;pointer-events:none}
+#slideBox i::before{content:"↔";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);width:30px;height:30px;border:1px solid #acddd3;color:#fff;background:#001616b9;text-align:center;line-height:27px;border-radius:50%;font-style:normal}
+figure{margin-top:15px}figure img,video{width:100%;object-fit:contain;aspect-ratio:16/9;display:block;background:#132129;border-radius:7px;margin-bottom:7px}
+figcaption,.controls a{font-size:14px}summary{cursor:pointer;margin-bottom:6px}#caption,details p+p{margin-top:9px}
+@media(max-width:915px){
+ #info{grid-template-columns:1fr;gap:8px}.stats{width:100%;gap:8px}.stats b{font-size:20px}.stats small{font-size:12px}
+ #grid{grid-template-columns:1fr}#brow{font-size:11px}header{align-items:start;margin:15px 0;gap:14px}
+ canvas{height:clamp(350px,57svh,670px)}.tools button,button,select{padding:6px 9px}nav span{display:none}
+ #modes,.tools{width:100%;display:grid;grid-auto-flow:column}
+ #modes button,select{padding:5px;min-width:0;min-height:40px}
+ .tools{grid-template-columns:1.22fr 1fr}
+ #areas{grid-row:1;grid-column:1 / 3;width:100%}#address,#crossing{grid-row:2}
+ .tools:has(#areas[hidden]) select{grid-row:1}
+}
+@media(max-width:580px){
+ nav{padding:12px 0}nav,nav a,.controls a{font-size:12px}nav .controls{gap:3px}
+ #modes{grid-template-columns:1fr 1fr .85fr 1.2fr}
+ #modes button{font-size:13px;line-height:1.1;padding:5px 4px}
+ .key{column-gap:12px;font-size:12px}.row{gap:7px}#frame{margin:8px 0}
+ #zoom{left:7px;bottom:7px}#scale{right:7px;bottom:7px}
+ #info{margin-top:13px}#adjacent button{min-height:38px}
+ #grid .time span:first-child{flex-basis:100%;color:#c1d2da}
+ #grid .time span:nth-child(2):before{display:none}
+}
+#routeOpen{background:#1c3b3b;border-color:#4a786f;color:var(--sea);font-weight:550}
+#routeOpen svg{margin-right:6px;vertical-align:-3px}
+body.planning :is(#browse,#mapKey,#hours,#info,#composition){display:none}
+.routeFields{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) auto;gap:9px;align-items:center}
+.routeFields>div{display:grid;grid-template-columns:auto minmax(0,.84fr) minmax(0,1fr);gap:6px;align-items:center}
+.routeFields select{width:100%;min-width:0}
+.routeFields b{display:inline-grid;place-content:center;font-size:13px;border-radius:50%;width:23px;height:23px;color:#0d2026;background:var(--sea)}
+.routeFields div:last-of-type b{background:var(--sun)}
+#swap{font-size:20px;line-height:1;min-height:37px;padding:0;color:var(--sea)}
+#trip{margin-top:10px}
+#walkLength{font-size:20px;font-weight:540;color:#ffda97}
+#walkGrade{white-space:pre-wrap}
+#visitor button:disabled{opacity:.5;cursor:default}
+#trip button,#legs button{font-size:13px;min-height:32px;padding:5px 10px}
+#legs{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#legs button{color:var(--sea)}
+#legs button+button{margin-left:13px;position:relative}
+#legs button+button:before{content:"›";position:absolute;left:-14px;color:var(--muted);pointer-events:none}
+#walkDetails .key{margin-bottom:9px}
+#walkDetails i{border-radius:50%;width:9px;height:9px}
+#walkDetails p{font-size:13px;max-width:none;margin-top:8px}
+@media(max-width:915px){
+ .tools:has(#routeOpen:not([hidden])) #areas{grid-column:1}
+ #routeOpen{grid-row:1;grid-column:2}
+ .tools:has(#areas[hidden]) #routeOpen{grid-column:1 / 3}
+ .tools:has(#routeOpen:not([hidden])) :is(#address,#crossing){grid-row:2}
+ .routeFields{grid-template-columns:minmax(0,1fr) 44px;gap:6px}
+ #swap{grid-row:1;grid-column:2;min-height:40px}
+ #stopPlan{grid-row:2;grid-column:2;font-size:13px;padding:0;min-height:40px}
+ #trip{margin-top:8px}
+ #trip .controls{gap:5px}
+ #trip button{min-height:36px;padding:5px 8px}
+ #walkGrade{font-size:12px}
+}
+@media(max-width:580px){
+ body.planning canvas{height:clamp(340px,48svh,550px)}
+ .routeFields>div{gap:4px}
+ #trip button,.routeFields select{font-size:13px}
+ #modes{grid-template-columns:1fr 1fr .8fr 1.24fr .94fr}
+ #modes:not(:has(button:nth-child(5))){grid-template-columns:1fr 1fr .8fr 1.24fr}
+ #modes button{overflow-wrap:anywhere}
+ #trip #fromPad{padding-inline:5px}
+ #trip #fromPad:not([hidden]){font-size:12px}
+ .routeFields b{width:19px;height:19px}
+ #walkLength{font-size:18px}
+}
+</style>
+<nav><a href="index.html">← Review library</a><span>Port Meridian &nbsp; / &nbsp; NEXT</span>
+<div class="controls"><a href="meridian-plan.html">City plan ↗</a> &nbsp; <a href="#gallery" id="jump" hidden>In-game views ↓</a></div></nav>
+<header><div><div id="brow">Port Meridian &nbsp; / &nbsp; Procedural streets</div><h1 id="title"></h1></div><div class="stats" id="stats"></div></header>
+<div class="row" id="browse">
+ <div class="controls" id="modes" role="group" aria-label="Map layers"></div>
+ <div class="tools"><select id="areas" aria-label="Select neighborhood" hidden></select><select id="address" aria-label="Select block"></select><select id="crossing" aria-label="Select street link"></select><button id="routeOpen" aria-controls="visitor" aria-expanded="false" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 13h6a2.5 2.5 0 0 0 0-5H6a2.5 2.5 0 0 1 0-5h6"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="13.5" cy="3" r="1.5"/></svg>Plan a walk</button></div>
+</div>
+<div id="visitor" hidden>
+ <div class="routeFields">
+  <div><b>A</b><select id="fromBlock" aria-label="Starting block"></select><select id="fromStop" aria-label="Starting point"></select></div>
+  <button id="swap" aria-label="Reverse walk" title="Reverse walk">⇄</button>
+  <div><b>B</b><select id="toBlock" aria-label="Destination block"></select><select id="toStop" aria-label="Destination"></select></div>
+  <button id="stopPlan" aria-label="Close walk planner">Close</button>
+ </div>
+ <div class="row" id="trip">
+  <div class="controls" aria-live="polite"><strong id="walkLength"></strong><small id="walkGrade"></small></div>
+  <div class="controls">
+   <button id="startHere" hidden>Start nearby</button><button id="fromPad">From Crown Quay</button><button id="showWalk">Whole walk</button><button id="showStop">Arrival</button>
+  </div>
+ </div>
+</div>
+<div id="frame">
+ <canvas id="map" tabindex="0" aria-label="Block plans and measured street crossings" aria-describedby="help"></canvas>
+ <div id="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset" title="Fit all blocks">Fit</button></div>
+ <div id="scale"></div><div id="tip" hidden><b></b><small></small></div>
+</div>
+<div id="walkDetails" hidden>
+ <div class="key">
+  <span class="item"><i style="background:#fff5ce"></i>Counter</span>
+  <span class="item" id="rampKey" hidden><i style="background:#92e5ff"></i>Ramp</span>
+  <span class="item"><i style="background:#ffac76"></i>Places &amp; seating</span>
+  <span class="item"><i style="background:#c6b4ff"></i>Upstairs</span>
+  <span class="item"><i style="background:#a6c9dc"></i>Street connection</span>
+  <span class="item" id="lobbyKey" hidden><i style="background:#69f1d7"></i>Tower entrance</span>
+  <span class="item" id="roomKey" hidden><i style="background:#e8a6cc"></i>Room or passage</span>
+  <span class="item" id="lookoutKey" hidden><i style="background:#f2bfff"></i>Gallery terrace</span>
+ </div>
+ <div class="row">
+  <div><h2 id="walkStop"></h2><small id="walkPlace"></small></div>
+  <div id="legs" aria-label="Blocks on the walk"></div>
+ </div>
+ <p>Pick a block or zoom in to choose a stop. Distance includes changes in height. The crossing count covers marked links between blocks. Purple segments show stair flights. Other paths may include steps. No lifts are mapped. If the surveyed paths do not meet, choose Start nearby to walk from a local entrance.</p>
+</div>
+<div class="row" id="mapKey"><div class="key" id="legend"></div><label id="layerToggle" hidden><input type="checkbox" id="terraces" checked><span></span></label><small id="hint"></small></div>
+<div id="hours" class="controls" hidden>
+ <button aria-pressed="true" id="day">Day</button><button aria-pressed="false" id="night">Night</button>
+ <small>Markers show usable positions. Size reflects expected demand. Zoom in to see which way each person faces.</small>
+</div>
+<div id="info" aria-live="polite">
+ <div><h2 id="heading"></h2><small id="sub"></small></div><div><p id="copy"></p><div id="adjacent"></div></div>
+</div>
+<details id="composition">
+ <summary>Measured areas</summary>
+ <table><thead><tr><th>Layer</th><th>Area (m²)</th><th>Share of plot</th></tr></thead><tbody id="breakdown"></tbody></table>
+ <p id="scope" hidden></p>
+ <p>Each layer is measured separately. Some overlap, including shade above a path. The designed total counts overlapping ground uses once. Upper plates and earlier footprints are shown for comparison.</p>
+</details>
+<section id="measured" hidden>
+<div class="row"><h2>On foot</h2><small id="build"></small></div>
+<p id="walk"></p></section>
+<section id="gallery" hidden><div class="row"><h2>In the streets</h2><small>Unreal · Linux Vulkan · Tesla T4 · 1920 × 1080</small></div>
+<p id="caption"><!-- NIGHT -->Open a still at full size or select its title to find the block on the plan. Compare switches between matched views. Split view lets you drag across them. Frame times come from the game. Films keep their original capture timing.</p>
+<div id="chapters" class="controls" aria-label="Choose a set of views"></div><div id="grid"></div></section>
+<dialog id="split" aria-labelledby="slideTitle">
+ <div class="row"><strong id="slideTitle"></strong><button id="dismiss" type="button">Close</button></div>
+ <div id="slideBox">
+  <img id="later" alt="New district"><img id="earlier" alt="Earlier streets">
+  <i aria-hidden="true"></i>
+  <input id="reveal" type="range" min="0" max="1000" value="500" aria-label="Show more of the earlier view">
+ </div>
+ <div class="row"><span id="oldLabel"></span><span id="newLabel"></span></div>
+</dialog>
+<section><details><summary>How to read these plans</summary>
+<p id="help">Select a block or a mint street link to zoom in. Drag to pan and pinch or scroll to zoom. With the map focused, use the arrow keys to pan, + and − to zoom and Escape to fit all blocks.</p>
+<p>The map uses the building and street geometry from Meridian NEXT. The surrounding blue-gray footprints show the original city at a height of 1.75 m. A named landmark marks its plot only. Pale stripes mark dropped curbs. Mint links follow the checked routes between blocks. Each distance includes both approaches to the crossing.</p>
+<p id="method"></p><p id="extensions" hidden></p><p>Bare paving is excluded from designed area. Where present, terraces mark supported ground-level floors outside the retained walls. The earlier view shows the original building envelopes on the same plots. Each small white dot in Walks represents a usable doorway. The amber lines follow the walking network on all accessible levels. Zoom in and pick a white dot in Walks to plan a route to its public stop.</p>
+</details></section>
+<script>
+const data=@@PLAN@@
+const get=id=>document.getElementById(id),canvas=get('map'),ctx=canvas.getContext('2d'),tip=get('tip')
+const fmt=n=>n.toLocaleString('en-US')
+if(data.proof){
+ const p=data.proof
+ get('measured').hidden=false
+ get('build').textContent='Packaged Linux build · '+p.build.slice(0,9)
+ const entries = fmt(p.doors)+' ground-level'+(p.upper?' and '+fmt(p.upper)+' upper-level':'')
+ const arrival = p.arrival?' From the landing pad, the street network reaches '+fmt(p.arrival.reachable)+' ground-floor shops. Unreal walked '+fmt(p.arrival.distance)+' m to the shop closest by straight-line distance. The planner favors the shortest walk.':''
+ get('walk').textContent='Unreal checked '+fmt(p.routes)+' routes across '+p.lots+' ordinary blocks. The player capsule met no obstructions and found support at all '+fmt(p.contacts)+' floor samples and reached '+fmt(p.hands)+' counters. Across the city, '+entries+' destinations connect through '+fmt(p.gates)+' street entrances. Residents have '+fmt(p.visits)+' local walks.'+arrival
+}
+let blocks,links,context,all,area
+const colors={outer:'#2e5157',walls:'#a6dacf',banks:'#bd946d',plot:'#31464f',previous:'#8ca4b1',retained:'#8da8bc',buildings:'#ece6d4',upper:'#f0b169',street:'#a47e51',
+ gardens:'#548e73',water:'#548eb3',service:'#bc7755',furniture:'#ffc18e',shade:'#c893ae',links:'#68ffe2',walks:'#ffd589',doors:'#fafffc',sidewalks:'#475e69',roads:'#101c24',
+ terraces:'#8c7570',drainage:'#5fb4d5'}
+const labels={outer:'Outer lots',walls:'Tower walls',banks:'Arcade shops',previous:'Earlier footprints',retained:'Retained buildings',buildings:'New wings',upper:'Upper plates',street:'Public paths',
+ gardens:data.blocks.some(b=>'water' in b.areas)?'Planting':'Beds & basins',water:'Basins',service:'Equipment bays',furniture:'Fixtures',shade:'Shade',links:'Street links',walks:'Path centerlines',doors:'Doorways',sidewalks:'Sidewalks',roads:'Roads',
+ terraces:'Terraces',drainage:'Rain collectors'}
+const modes=[['Ground level','retained buildings street gardens furniture'],['Upper level','retained buildings upper shade'],['Walks','walks doors'],['Earlier buildings','previous']]
+if(data.blocks.some(b=>'service' in b.areas))modes[0][1]+=' water service'
+if(data.blocks.some(b=>b.places?.length)){
+ Object.assign(colors,{seat:'#75ffdf',customer:'#ffb574',staff:'#f194f2',queue:'#ffe8ac',stand:'#9bc6ff'})
+ Object.assign(labels,{seat:'Seat',customer:'At counter',staff:'Staff',queue:'Waiting',stand:'Standing'})
+ modes.push(['Street life','seat customer staff queue stand'])
+}
+let hour='day'
+let mode=0,selected=null,leg=null,hover=null,width,height,scale,fit,center,portrait,ratio,frame
+function bounds(boxes){
+ const points=boxes.flat(),xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+ const l=Math.min(...xs),t=Math.min(...ys),r=Math.max(...xs),b=Math.max(...ys)
+ return {mid:[(l+r)/2,(t+b)/2],w:r-l,h:b-t}
+}
+function paths(obj){return Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,new Path2D(v)]))}
+const byId=new Map(data.blocks.map(b=>[b.bid,b]))
+const find=bid=>byId.get(Number(bid))
+if(data.additional){
+ const a=data.additional
+ get('scope').hidden=get('extensions').hidden=false
+ get('scope').textContent='The area totals cover the district plans and use their outer building envelopes. The walking map also shows the ground floor under each refitted tower and the surrounding lots.'
+ get('extensions').textContent='A further '+fmt(a.routes)+' public walks serve '+fmt(a.venues)+' places across '+a.towers+' tower lots and '+(a.lots-a.towers)+' connecting court'+(a.lots-a.towers===1?'':'s')+'. The pale green sections show tower walls at standing height. The openings in each arcade shop match its installed doorway. Thresholds include the tower entrances and both ends of the through passages.'
+}
+for(const kind of ['room','lobby','lookout'])get(kind+'Key').hidden=!data.visitor?.stops.some(row=>row[3]===kind)
+// Match the numbered in-game camera districts, largest first.
+data.areas.sort((a,b)=>b.ids.length-a.ids.length||a.ids[0]-b.ids[0])
+for(const b of data.blocks){
+ b.rect=bounds([b.box]);b.shapes=paths(b.shapes);b.paths=new Path2D(b.paths)
+ b.links=data.links.filter(l=>l.a===b.bid||l.b===b.bid)
+ b.area=data.areas.find(a=>a.ids.includes(b.bid))
+}
+for(const l of data.links){
+ l.route=new Path2D(l.route);l.zebra=new Path2D(l.zebra)
+ l.lots=[find(l.a),find(l.b)];l.rect=bounds([...l.lots.map(b=>b.box),l.extent]);l.area=l.lots[0].area
+}
+const legLength=l=>l.distance+' m walk · '+(l.centres.length>1?l.centres.length+' marked crossings':l.width+' m curb to curb')
+document.title=get('title').textContent=data.title
+document.title+=' · Port Meridian'
+function setArea(a){
+ area=a;context=area.paths??=paths(a.context)
+ for(const place of a.landmarks)place.outline??=new Path2D(place.plot)
+ blocks=a.ids.map(find);links=data.links.filter(l=>l.area===area)
+ all=bounds(blocks.map(b=>b.box))
+ get('areas').value=String(data.areas.indexOf(a))
+ get('stats').replaceChildren()
+ const doors=blocks.reduce((n,b)=>n+b.doors.length,0),counters=blocks.reduce((n,b)=>n+b.counters,0)
+ const linked=blocks.filter(b=>b.annex).length
+ const count=linked?[blocks.length-linked+' + '+linked,'Blocks + outer lots']:[blocks.length,'Blocks']
+ for(const [n,label] of [count,[links.length,'Street links'],[doors,linked?'Thresholds':'Doorways'],[counters,'Counters']]){
+  const box=document.createElement('div');box.innerHTML='<b>'+fmt(n)+'</b><small>'+label+'</small>';get('stats').append(box)
+ }
+ get('address').replaceChildren(new Option('All blocks',''))
+ for(const b of blocks.filter(b=>!b.annex))get('address').add(new Option(b.bid+' · '+b.name,b.bid))
+ if(linked){
+  const group=document.createElement('optgroup');group.label='Tower streets & courts'
+  for(const b of blocks.filter(b=>b.annex))group.append(new Option(b.bid+' · '+b.name,b.bid))
+  get('address').append(group)
+ }
+ get('crossing').replaceChildren(new Option('Street links',''))
+ links.forEach((l,i)=>get('crossing').add(new Option(l.a+' → '+l.b+' · '+l.distance+' m',i)))
+ get('crossing').disabled=!links.length
+}
+get('method').textContent='Offline collision checks used a 34 cm radius and 1.76 m height. In the district plans, '+fmt(data.route_count)+' routes include '+fmt(data.sweeps)+' capsule sweeps and '+fmt(data.floor_samples)+' floor samples.'
+function point(p){const x=(p[0]-center[0])*scale,y=(p[1]-center[1])*scale;return portrait?[width/2-y,height/2+x]:[width/2+x,height/2+y]}
+function locate(x,y){const u=(x-width/2)/scale,v=(y-height/2)/scale;return portrait?[center[0]+v,center[1]-u]:[center[0]+u,center[1]+v]}
+function inFrame(rect){
+ const a=portrait?height:width,b=portrait?width:height
+ return (2*Math.abs(center[0]-rect.mid[0])-rect.w)*scale<a+48&&
+        (2*Math.abs(center[1]-rect.mid[1])-rect.h)*scale<b+48
+}
+function stroke(path,color,px){ctx.strokeStyle=color;ctx.lineWidth=px/scale;ctx.stroke(path)}
+function paint(path,color,edge,px=.8){ctx.fillStyle=color;ctx.fill(path,'evenodd');if(edge)stroke(path,edge,px)}
+function dots(points,r,color){
+ ctx.beginPath()
+ for(const [x,y] of points){ctx.moveTo(x+r/scale,y);ctx.arc(x,y,r/scale,0,Math.PI*2)}
+ ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#0c2c31';ctx.lineWidth=1.25/scale;ctx.stroke()
+}
+const active=b=>selected===b||leg?.lots.includes(b)
+function drawLot(b){
+ const a=active(b),s=b.shapes
+ ctx.globalAlpha=guide.active ? .62 : (selected||leg)&&!a ? .53 : 1
+ paint(s.plot,b.annex?colors.outer:colors.plot,b.annex?'#78aaa9':'#57717c')
+ if(mode===3)paint(s.previous,colors.previous,'#1a2e39')
+ else{
+  if(b.annex){
+   paint(s.retained,mode===4?'#435464':colors.retained,'#16252e')
+  }else{
+   if(mode===0&&get('terraces').checked&&s.terraces)paint(s.terraces,colors.terraces)
+   paint(s.street,mode===2?'#695845':colors.street)
+   paint(s.gardens,mode===2?'#3d6657':colors.gardens)
+   if(s.water)paint(s.water,colors.water)
+   if(s.service)paint(s.service,colors.service)
+   if(mode===0&&get('terraces').checked&&s.drainage)paint(s.drainage,colors.drainage)
+   if(mode===0)paint(s.furniture,colors.furniture)
+   paint(s.buildings,mode===4?'#253746':mode===2?'#51646e':colors.buildings,'#16252e')
+   if(mode!==2)paint(s.retained,mode===4?'#435464':colors.retained,'#16252e')
+   if(mode===1){paint(s.shade,colors.shade);paint(s.upper,colors.upper,'#513b24',1)}
+  }
+  if(s.walls){
+   paint(s.base,'#213f48','#658f91',.9)
+   paint(s.walls,mode===4?'#729c9b':colors.walls,'#203e43')
+   paint(s.banks,mode===4?'#614f43':mode===2?'#674f45':colors.banks,'#10252e',Math.max(.9,.19*scale))
+   if(scale>2)stroke(s.banks,'#efcea2',Math.max(.6,.082*scale))
+  }
+  if(mode===4){
+   if(!b.annex)paint(s.furniture,'#8b6d50')
+   for(const place of b.places){
+    const r=Math.min(6.5,Math.max(a?4.8:2.35,scale*.78))*(.61+.60*place[hour])
+    for(const [x,y,key,dx,dy] of place.slots){
+     if(scale>6){
+      const n=1.25+r/scale
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+n*dx,y+n*dy)
+      ctx.strokeStyle=colors[key];ctx.lineWidth=1.55/scale;ctx.stroke()
+     }
+     dots([[x,y]],r,colors[key])
+    }
+   }
+  }
+  if(mode===2&&!guide.ink)stroke(b.paths,colors.walks,Math.min(3,Math.max(1.6,scale*.42)))
+ }
+ if(a||hover===b){stroke(s.plot,'#0b1719',4.5);stroke(s.plot,a?'#9dffe9':'#ffffff',2.3)}
+ ctx.globalAlpha=1
+}
+function drawLink(l){
+ const chosen=l===leg||l===hover,near=selected?.links.includes(l)
+ ctx.globalAlpha=guide.active ? .25 : (selected||leg)&&!chosen&&!near ? .29 : 1
+ const stripe=Math.max(4,2.8*scale),thickness=chosen?3.4:near?2.8:2
+ stroke(l.zebra,'#165950',stripe)
+ ctx.setLineDash([.49,.51]);stroke(l.zebra,colors.links,stripe);ctx.setLineDash([])
+ stroke(l.route,'#0a302d',thickness+2);stroke(l.route,chosen?'#f0fff5':colors.links,thickness)
+ if(scale<2.3||chosen||near)dots(l.centres,chosen?5:near?4:2.8,chosen?'white':colors.links)
+ ctx.globalAlpha=1
+}
+function badge(b,taken){
+ const a=active(b),[x,y]=point(b.rect.mid)
+ const boxHeight=(portrait?b.rect.w:b.rect.h)*scale
+ const h=y-boxHeight/2+Math.min(14,boxHeight*.23)
+ if(x<0||x>width||h<0||h>height)return
+ const size=Math.min(13,Math.max(10,scale*14)),w=size*3.05
+ if(taken.some(([u,v])=>Math.abs(x-u)<w+3&&Math.abs(h-v)<size*1.56+3))return
+ taken.push([x,h])
+ ctx.font='650 '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.beginPath();ctx.roundRect(x-w/2,h-size*.78,w,size*1.56,4)
+ ctx.fillStyle=a?'#a2f9df':'#0b1923f5';ctx.fill()
+ ctx.strokeStyle=a?'#103a36':'#5b7583';ctx.lineWidth=1;ctx.stroke()
+ ctx.fillStyle=a?'#102b29':'#fff';ctx.fillText(b.bid,x,h+.5)
+}
+function draw(){
+ frame=0
+ ctx.setTransform(ratio,0,0,ratio,0,0)
+ ctx.clearRect(0,0,width,height);ctx.save()
+ ctx.translate(width/2,height/2);if(portrait)ctx.rotate(Math.PI/2)
+ ctx.scale(scale,scale);ctx.translate(-center[0],-center[1]);ctx.lineJoin='round'
+ if(guide.active&&area.dock)guide.coast(area.dock)
+ paint(context.shells,'#2d414c','#354e59')
+ paint(context.sidewalks,colors.sidewalks)
+ paint(context.roads,colors.roads)
+ stroke(context.channels,'#334650',Math.max(.65,.46*scale))
+ ctx.setLineDash([.49,.51]);stroke(context.zebras,'#768f9c',2.8*scale);ctx.setLineDash([])
+ if(mode!==3)for(const place of area.landmarks)paint(place.outline,'#233742','#526c76')
+ const visible=blocks.filter(b=>inFrame(b.rect))
+ for(const b of visible)drawLot(b)
+ if(mode===2||guide.active)guide.ink?.()
+ if(mode===2)for(const b of visible)dots(b.doors,Math.max(1.75,Math.min(4.5,scale*.56)),colors.doors)
+ if(mode!==3){
+  for(const l of links)if(l!==leg&&l!==hover&&inFrame(l.rect))drawLink(l)
+  if(leg)drawLink(leg)
+  if(hover?.route&&hover!==leg)drawLink(hover)
+ }
+ ctx.restore()
+ const wide=zones.overview()||(guide.active&&scale<.65),taken=[]
+ if(!wide)for(const b of visible)badge(b,taken)
+ if(!wide&&mode!==3)for(const landmark of area.landmarks){
+  const [x,y]=point(landmark.pos)
+  ctx.font='600 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillStyle='#101c24';ctx.fillRect(x-33,y-10,66,20)
+  ctx.fillStyle='#c2d9df';ctx.fillText(landmark.name,x,y)
+ }
+ if(guide.active)guide.draw()
+ const bar=[1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(n=>scale*n<104).pop()||1
+ get('scale').style.width=bar*scale+'px';get('scale').textContent=bar+' m'
+ // Hit testing uses untransformed metres even on high-DPI screens.
+ ctx.resetTransform()
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+function button(target,label,action){
+ const control=document.createElement('button')
+ control.textContent=label;control.onclick=action;get(target).append(control)
+}
+function info(){
+ const b=selected,district=zones.current(),list=leg?.lots||(b?[b]:district?.lots||blocks)
+ const plans=list.filter(b=>!b.annex)
+ get('composition').hidden=!plans.length
+ const total=k=>plans.reduce((r,v)=>r+(v.areas[k]||0),0)
+ const percent=k=>(100*total(k)/total('plot')).toFixed(1)+'%'
+ get('heading').textContent=b?'Block '+b.bid+' · '+b.name:data.areas.length>1?area.name:blocks.length>20?'Across Port Meridian':'Across the neighborhood'
+ get('sub').textContent=!plans.length?'Original city · '+zone(list[0]):(mode===3?percent('previous')+' earlier footprint':percent('occupied')+' designed · '+percent('buildings')+' building footprint')+' · '+fmt(Math.round(total('plot')))+' m²'
+ if(plans.length&&plans.length<list.length)get('sub').textContent=plans.length+' district plan'+(plans.length===1?'':'s')+' · '+get('sub').textContent
+ get('adjacent').replaceChildren()
+ let copy=[
+  'New wings frame public paths and courtyards around the retained buildings.'+(links.length?' Follow a mint line to see how a walk connects two blocks across a street.':''),
+  'The raised plates and shades sit above the ground plan. Select a block to compare its upper structures with the paths and buildings below.',
+  'Amber lines follow the walking network.'+(data.doorLinks?' Zoom in and choose a white doorway to walk from a nearby entrance.':'')+(links.length?' Select a mint line to follow a checked route between blocks.':''),
+  'This view shows the original building envelopes. Switch back to ground level to compare the same plots after the generator added wings and refitted outdoor spaces.'
+ ][mode]
+ if(b){
+  if(b.annex){
+   get('sub').textContent=zone(b)+' · '+fmt(Math.round(b.areas.plot))+' m² plot'
+   copy=mode===3?'The earlier outline shows the building envelopes before the ground-level refit.':
+    fmt(b.walks)+' public walks · '+b.gates+' pavement approaches · '+b.lobbies+' tower entrances · '+b.rooms+' retained rooms · '+b.counters+' counters.'
+   if(mode===1)copy+=' The tower section remains at ground level.'
+   if(mode!==3)button('adjacent','Walk here',()=>guide.open(b.bid,b.bid))
+  }else if(mode===3)copy='Earlier buildings covered '+fmt(Math.round(total('previous')))+' m². The new plan retains '+fmt(Math.round(total('retained')))+' m² and brings the total building footprint to '+percent('buildings')+'.'
+  else{
+   copy=(mode===1?fmt(Math.round(total('upper')))+' m² of upper plates. ':'')+
+     b.gates+' street entrances, '+b.doors.length+' usable doorways and '+b.counters+' counters. '+fmt(b.walks)+' routes checked from this block.'
+  }
+  if(mode!==3)for(const l of b.links)button('adjacent','Walk to '+(l.a===b.bid?l.b:l.a)+' · '+l.distance+' m',()=>inspect(l))
+ }
+ if(district&&!b&&!leg){
+  get('heading').textContent=district.name+' · '+list.length+' blocks'
+  if(mode===0)copy=zones.describe(district)||copy
+ }
+ get('hours').hidden=mode!==4
+ if(mode===4&&!leg){
+  const places=list.flatMap(lot=>lot.places),slots=places.flatMap(p=>p.slots)
+  const count=k=>slots.filter(s=>s[2]===k).length
+  const avg=k=>Math.round(places.reduce((n,p)=>n+p[k],0)*100/Math.max(1,places.length))
+  copy=fmt(places.length)+' locations · '+fmt(count('seat'))+' seats · '+fmt(count('customer'))+' counters & stalls · '+fmt(count('staff'))+' staff positions'
+  if(places.length){
+   const id=b?places[0].trade.toUpperCase()+' · ':''
+   get('sub').textContent=id+'Wealth '+avg('wealth')+'/100 · Seediness '+avg('seediness')+'/100'
+   copy+=' · '+(hour==='night'?'Night':'Day')+' demand '+avg(hour)+'/100'
+  }
+ }
+ if(leg){
+  get('heading').textContent='Street link · '+leg.a+' → '+leg.b
+  get('sub').textContent=legLength(leg)
+  copy=leg.centres.length>1?'The route follows the footway between the striped crossings and continues inside both blocks.':'The highlighted route includes the approaches on both sides of the street. The striped band marks the pedestrian crossing.'
+  for(const lot of leg.lots)button('adjacent','Block '+lot.bid+' · '+lot.name,()=>inspect(lot))
+ }
+ get('copy').textContent=copy
+ get('hint').textContent=mode===2&&data.doorLinks?'Zoom in and pick a white dot to walk there.':mode===3||!links.length?'Pick a block to zoom in.':'Pick a block or a mint link. Drag to pan.'
+ const extra=['terraces','drainage'].filter(k=>blocks.some(b=>b.areas[k]>0))
+ get('layerToggle').hidden=mode!==0||!extra.length
+ get('layerToggle').lastElementChild.textContent='Show '+extra.map(k=>labels[k].toLowerCase()).join(' & ')
+ get('legend').replaceChildren()
+ const keys=modes[mode][1].split(' ')
+ if(data.additional&&mode!==3)keys.push('outer','walls','banks')
+ if(mode===0&&get('terraces').checked)keys.push(...extra)
+ keys.push('sidewalks','roads')
+ if(mode!==3&&links.length)keys.push('links')
+ for(const k of keys){
+  const item=document.createElement('div');item.className='item'
+  item.innerHTML='<i style="background:'+colors[k]+'"></i>'+labels[k];get('legend').append(item)
+ }
+ Array.from(get('modes').children).forEach((button,i)=>button.setAttribute('aria-pressed',i===mode))
+ get('address').value=b?String(b.bid):''
+ get('crossing').value=leg?String(links.indexOf(leg)):''
+ const table=get('breakdown')
+ table.replaceChildren()
+ if(!plans.length)return
+ get('composition').firstElementChild.textContent='Measured areas · '+(leg?(plans.length===2?'both blocks':'block '+plans[0].bid):b?'block '+b.bid:district?.name||area.name)
+ const layers={plot:'Total plot',occupied:'Designed area',buildings:'Building footprint',retained:'Retained buildings',new:'New footprint',
+  street:labels.street,gardens:labels.gardens,water:labels.water,service:labels.service,furniture:'Outdoor fixtures',terraces:labels.terraces,drainage:labels.drainage,
+  shade:labels.shade,upper:labels.upper,previous:labels.previous}
+ for(const [key,label] of Object.entries(layers)){
+  if(key!=='new'&&!plans.some(b=>key in b.areas))continue
+  const n=key==='new'?total('buildings')-total('retained'):total(key)
+  const share=(100*n/total('plot')).toFixed(2)+'%'
+  const row=table.insertRow()
+  row.insertCell().textContent=label
+  row.insertCell().textContent=n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+  const cell=row.insertCell();cell.textContent=share;cell.style.setProperty('--share',share)
+ }
+}
+function framing(box,pad){return Math.min((width-pad)/(portrait?box.h:box.w),(height-pad)/(portrait?box.w:box.h))}
+function position(){
+ if(!selected&&!leg)zones.orient()
+ fit=framing(all,portrait?54:94)
+ const box=selected?.rect||leg?.rect||zones.current()?.rect||all
+ scale=box===all?fit:framing(box,76)
+ center=box.mid.slice()
+}
+function clearTip(){
+ tip.hidden=true;canvas.style.cursor='grab'
+ if(hover){hover=null;schedule()}
+}
+function inspect(item){
+ if(guide.active)guide.close(false)
+ if(item?.xy){guide.openDoor(item);return}
+ zones.reset()
+ if(item&&item.area!==area)setArea(item.area)
+ clearTip();selected=item?.bid?item:null;leg=item?.route?item:null
+ if(leg&&mode===3)mode=2
+ position();info();schedule()
+}
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=window.devicePixelRatio||1
+ if(w===width&&h===height&&d===ratio)return
+ const keep=center&&width===w
+ width=w;height=h;ratio=d;portrait=width<height
+ canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio)
+ if(keep)fit=framing(all,portrait?54:94);else position()
+ clearTip();if(guide.active)guide.resize();draw()
+}
+function pan(anchor,x,y,factor=1){
+ scale=Math.max(fit*.9,Math.min(32,scale*factor))
+ const p=locate(x,y)
+ for(let i=0;i<2;i++){
+  const limit=(i?all.h:all.w)/2
+  center[i]=Math.max(all.mid[i]-limit,Math.min(all.mid[i]+limit,center[i]+anchor[i]-p[i]))
+ }
+ schedule()
+}
+function zoom(factor,x=width/2,y=height/2){clearTip();pan(locate(x,y),x,y,factor)}
+function hit(x,y){
+ const district=zones.hit(x,y)
+ if(district)return district
+ const [u,v]=locate(x,y)
+ if(guide.active)return guide.pick(u,v)
+ if(mode===2){
+  const stop=guide.threshold?.(u,v)
+  if(stop)return stop
+ }
+ // Overlapping routes share a sidewalk. Prefer the actual crossing at a junction.
+ if(mode!==3){
+  const distance=l=>Math.min(...l.centres.map(p=>Math.hypot(p[0]-u,p[1]-v)))
+  const order=links.slice().sort((a,b)=>distance(a)-distance(b))
+  ctx.lineWidth=Math.max(13/scale,2.8)
+  const link=order.find(l=>ctx.isPointInStroke(l.zebra,u,v))||order.find(l=>ctx.isPointInStroke(l.route,u,v))
+  if(link)return link
+ }
+ return blocks.find(b=>ctx.isPointInPath(b.shapes.plot,u,v,'evenodd'))
+}
+function showTip(x,y){
+ const target=hit(x,y)
+ if(!target){clearTip();return}
+ if(target!==hover){
+  hover=target;canvas.style.cursor='pointer';schedule()
+  const title=tip.firstElementChild,detail=tip.lastElementChild
+  if(target.cluster){
+   title.textContent=target.name;detail.textContent='Zoom to '+target.lots.length+' blocks'
+  }else if(target.xy){
+   title.textContent=guide.caption(target);detail.textContent=guide.active?'Choose destination':'Walk here from a nearby entrance'
+  }else if(target.route){
+   title.textContent='Street link · '+target.a+' → '+target.b
+   detail.textContent=legLength(target)
+  }else{
+   title.textContent='Block '+target.bid+' · '+target.name
+   const a=target.areas
+   detail.textContent=mode===3?(100*a.previous/a.plot).toFixed(1)+'% earlier footprint':
+    target.annex?target.walks+' public walks · '+target.places.length+' places':
+    (100*a.buildings/a.plot).toFixed(1)+'% footprint · '+target.doors.length+' doorways'
+  }
+  tip.hidden=false
+ }
+ tip.style.left=Math.max(5,Math.min(width-tip.offsetWidth-5,x+15))+'px'
+ tip.style.top=(y+tip.offsetHeight+16<height?y+14:y-tip.offsetHeight-12)+'px'
+}
+get('areas').hidden=data.areas.length===1
+data.areas.forEach((a,i)=>get('areas').add(new Option(a.name+' · '+a.ids.length+(a.ids.length===1?' block':' blocks'),i)))
+get('areas').onchange=e=>{setArea(data.areas[e.target.value]);inspect(null)}
+get('terraces').onchange=()=>{info();schedule()}
+for(const time of ['day','night'])get(time).onclick=()=>{
+ hour=time
+ for(const btn of ['day','night'])get(btn).setAttribute('aria-pressed',String(btn===hour))
+ info();schedule()
+}
+get('address').onchange=e=>inspect(find(e.target.value))
+get('crossing').onchange=e=>inspect(links[e.target.value])
+modes.forEach(([label],i)=>button('modes',label,()=>{
+ clearTip();mode=i
+ if(mode===3)leg=null
+ info();schedule()
+}))
+get('plus').onclick=()=>zoom(1.5);get('minus').onclick=()=>zoom(1/1.5);get('reset').onclick=()=>{
+ if(guide.active){clearTip();zones.reset();position();schedule()}else inspect(null)
+}
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault()
+ const dy=e.deltaY*(e.deltaMode?20:1)
+ zoom(Math.exp(Math.max(-.4,Math.min(.4,-dy*.003))),e.offsetX,e.offsetY)
+},{passive:false})
+canvas.onkeydown=e=>{
+ const delta={ArrowLeft:[65,0],ArrowRight:[-65,0],ArrowUp:[0,65],ArrowDown:[0,-65]}[e.key]
+ if(delta)pan(center.slice(),width/2+delta[0],height/2+delta[1])
+ else if(e.key==='+'||e.key==='=')zoom(1.5)
+ else if(e.key==='-')zoom(1/1.5)
+ else if(e.key==='Escape')guide.active?guide.close():inspect(null)
+ else return
+ clearTip();e.preventDefault()
+}
+const pointers=new Map()
+let drag=false
+function gesture(){
+ const [a,b]=pointers.values()
+ if(!b)return [...a,1]
+ return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))]
+}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||pointers.size>=2)return
+ clearTip();canvas.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,[e.offsetX,e.offsetY]);drag=pointers.size>1;canvas.style.cursor='grabbing'
+}
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId)){
+  if(!pointers.size&&e.pointerType!=='touch')showTip(e.offsetX,e.offsetY)
+  return
+ }
+ const [x,y,d]=gesture()
+ if(!drag&&Math.hypot(e.offsetX-x,e.offsetY-y)<4)return
+ drag=true;pointers.set(e.pointerId,[e.offsetX,e.offsetY])
+ const [px,py,pd]=gesture()
+ pan(locate(x,y),px,py,pd/d)
+}
+canvas.onpointerup=e=>{
+ if(!pointers.delete(e.pointerId))return
+ if(!pointers.size){
+  canvas.style.cursor='grab'
+  if(!drag){const item=hit(e.offsetX,e.offsetY);if(item)item.cluster?zones.visit(item):guide.active?guide.select(item):inspect(item)}
+ }
+}
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ if(pointers.delete(e.pointerId)){drag=true;clearTip()}
+}
+canvas.onpointerleave=()=>{if(!pointers.size)clearTip()}
+const chapters=new Map()
+const revealRange=get('reveal'),split=get('split')
+function scrub(){
+ get('slideBox').style.setProperty('--at',revealRange.value/10+'%')
+ revealRange.setAttribute('aria-valuetext',Math.round(revealRange.value/10)+'% '+get('earlier').alt.toLowerCase())
+}
+revealRange.oninput=scrub
+get('dismiss').onclick=()=>split.close()
+split.addEventListener('close',()=>{for(const id of ['earlier','later'])get(id).removeAttribute('src')})
+function enlarge(shot){
+ for(const film of document.querySelectorAll('#grid video'))film.pause()
+ get('slideTitle').textContent=shot.title+(shot.area_view?' · Near block ':' · Block ')+shot.bid
+ get('earlier').src=shot.before;get('later').src=shot.image
+ get('earlier').alt=shot.control||'Earlier streets'
+ get('later').alt=shot.change||'Generated blocks'
+ get('oldLabel').textContent=get('earlier').alt+(shot.earlierFps?' · '+shot.earlierFps.toFixed(1)+' FPS':'')
+ get('newLabel').textContent=(shot.change||'Generated')+(shot.fps?' · '+shot.fps.toFixed(1)+' FPS':'')
+ revealRange.value=500;scrub();split.showModal();revealRange.focus({preventScroll:true})
+}
+const take=new URLSearchParams(location.search).get('take')
+let chosenChapter=null
+for(const shot of data.photos){
+ const label=shot.chapter||'District views'
+ if(take && shot.image.split('/').slice(-2,-1)[0]===take)chosenChapter=label
+ if(!chapters.has(label)){
+  const h=document.createElement('h3');h.textContent=label;get('grid').append(h)
+  chapters.set(label,[h])
+ }
+ const figure=document.createElement('figure'),el=document.createElement('a');el.href=shot.image
+ chapters.get(label).push(figure)
+ if(shot.film){
+  const v=document.createElement('video');v.controls=true;v.preload='none';v.playsInline=true;v.src=shot.film
+  v.poster=shot.image;v.setAttribute('aria-label',shot.title);figure.append(v)
+ }else{
+  const i=new Image();i.loading='lazy';i.alt=shot.title;i.src=shot.image;el.append(i);figure.append(el)
+ }
+ const cap=document.createElement('figcaption'),a=document.createElement('a')
+ a.href='#modes';a.textContent=shot.title+(shot.area_view?' · Near ':' · ')+shot.bid
+ a.onclick=()=>{
+  if(mode===3)mode=0
+  const lot=find(shot.bid)
+  if(!lot){
+   const nearby=data.areas.find(a=>a.landmarks.some(l=>l.bid===Number(shot.bid)))
+   if(nearby)setArea(nearby)
+  }
+  inspect(lot)
+ }
+ cap.append(a)
+ const time=document.createElement('p');time.className='time'
+ const performanceLine=before=>{
+  const items=[before?(shot.control||'Earlier streets'):(shot.change||'Generated blocks')]
+  const fps=before?shot.earlierFps:shot.fps
+  if(fps!=null)items.push(fps.toFixed(1)+' FPS')
+  if(shot.study)items.push('Lighting study · captured during import')
+  if(before&&shot.controlBuild)items.push('Layout '+shot.controlBuild.slice(0,7))
+  if(!before){
+   if(shot.p95>0)items.push('P95 '+shot.p95.toFixed(1)+' ms')
+   if(shot.gpu>0)items.push('GPU '+shot.gpu.toFixed(1)+' ms')
+   if(shot.draws>0)items.push(fmt(shot.draws)+' draws')
+   if(shot.visitors45>0)items.push(shot.walking45+' of '+shot.visitors45+' visitors moving within 45 m')
+   if(shot.build)items.push('Layout '+shot.build.slice(0,7))
+  }
+  time.replaceChildren()
+  for(const item of items){
+   const note=document.createElement('span');note.textContent=item;time.append(note)
+  }
+ }
+ performanceLine(false)
+ if(shot.before&&!shot.film){
+  const compare=document.createElement('button')
+  compare.textContent='Compare';compare.setAttribute('aria-pressed','false')
+  compare.onclick=()=>{
+   const before=compare.getAttribute('aria-pressed')==='false'
+   compare.setAttribute('aria-pressed',String(before))
+   el.href=before?shot.before:shot.image;el.firstChild.src=el.href
+   compare.textContent=before?'Show '+(shot.change||'new blocks').toLowerCase():'Compare';performanceLine(before)
+  }
+  const slide=document.createElement('button')
+  slide.textContent='Split view';slide.onclick=()=>enlarge(shot)
+  cap.append(compare,slide)
+ }
+ if(shot.film){el.textContent='Full still ↗';cap.append(el)}
+ figure.append(cap,time);get('grid').append(figure)
+}
+if(chapters.size>1){
+ for(const label of [null,...chapters.keys()]){
+  const btn=document.createElement('button');btn.textContent=label||'All views'
+  btn.setAttribute('aria-pressed',String(!label))
+  btn.onclick=()=>{
+   for(const other of get('chapters').children)other.setAttribute('aria-pressed',String(other===btn))
+   for(const [name,items] of chapters)for(const item of items){
+    item.hidden=!!label&&label!==name
+    if(item.hidden)item.querySelector('video')?.pause()
+   }
+  }
+  get('chapters').append(btn)
+  if(label&&label===chosenChapter)btn.click()
+ }
+}
+if(data.photos.length)get('gallery').hidden=get('jump').hidden=false
+/* VISITOR */
+const zones=cityIndex(),guide=visitorMap(data.visitor)
+const params=new URLSearchParams(location.search)
+const focusLot=params.has('block')&&find(params.get('block'))
+const crossing=data.links.find(l=>params.get('street')===l.a+'-'+l.b)
+const focusArea=data.areas[Number(params.get('district'))-1]
+if(modes.length>4&&(params.get('mode')==='life'||data.life))mode=4
+if(params.get('mode')==='walks')mode=2
+setArea(crossing?.area||focusLot?.area||focusArea||data.areas[0])
+window.addEventListener('resize',resize);info();resize()
+if(crossing||focusLot)inspect(crossing||focusLot)
+if(params.has('walk'))guide.open?.(params.get('walk'),params.get('to'),params.get('start'),params.get('stop'))
+</script>
+</html>

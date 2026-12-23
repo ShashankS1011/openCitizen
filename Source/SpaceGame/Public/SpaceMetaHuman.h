@@ -225,6 +225,16 @@ namespace SpaceMetaHuman
 	SPACEGAME_API TSharedPtr<FStreamableHandle> StreamAppearance(const FString& Role, int32 Seed, const FString& RegionHint = FString());
 
 	/** Poll package loading and deferred card data without blocking on either. */
+	/** The light mesh of the same person in the same clothes, for a distance. Empty where none was built. */
+	SPACEGAME_API FString StreetFigure(const FString& Role, int32 Seed, const FString& RegionHint);
+	/** Which head this person has (the path of its face mesh). */
+	SPACEGAME_API FString HeadOf(const FString& Role, int32 Seed);
+	/** How much larger or smaller than their body was made somebody stands: all grown up, whoever carries a weapon a little taller. */
+	SPACEGAME_API double BodyScale(const FString& Role, int32 Seed);
+	/** Skin, hair colour and haircut of the same person, for the material of that mesh. */
+	SPACEGAME_API void PaintStreetFigure(class UMaterialInstanceDynamic* Paint, const FString& Role, int32 Seed, const FString& RegionHint);
+	/** The hat, cap or wrap of the same person, on the figure in the distance. Nothing for most people. */
+	SPACEGAME_API class USceneComponent* PutOnHeadwear(class USkeletalMeshComponent* Body, class AActor* Owner, const FString& Role, int32 Seed, const FString& RegionHint);
 	SPACEGAME_API bool IsAppearanceReady(const TSharedPtr<FStreamableHandle>& Request);
 
 	/**
@@ -250,6 +260,9 @@ namespace SpaceMetaHuman
 	struct FSeatHair;
 	SPACEGAME_API void SetSeatHair(const TArray<TObjectPtr<USceneComponent>>& Parts, bool bSeated, TSharedPtr<FSeatHair>& State);
 
+	/** The suit's back unit docks with a reclined ship seat. Hides or restores that part of the uniform. */
+	SPACEGAME_API void SetBackUnitDocked(const TArray<TObjectPtr<USceneComponent>>& Parts, bool bDocked);
+
 	/** Returns HandGrip_R if present on BodyMesh, otherwise falls back to the standard hand_r bone. */
 	SPACEGAME_API FName HandGripSocket(const USkeletalMeshComponent* BodyMesh);
 
@@ -266,6 +279,8 @@ namespace SpaceMetaHuman
 	 *   RelativeLocation = (+7.521, -2.529, 0.0) cm, RelativeRotation = FRotator(0, +90, 180).
 	 */
 	SPACEGAME_API FTransform CanonicalHandGripInHandL();
+	/** How a tablet lies on the left hand, in hand_l. */
+	SPACEGAME_API FTransform TabletInHandL();
 
 	/** Returns the read-only catalog of all calibrated weapon and handheld prop mount specs. */
 	SPACEGAME_API TArrayView<const FSpaceHeldPropMountSpec> HeldPropMountCatalog();

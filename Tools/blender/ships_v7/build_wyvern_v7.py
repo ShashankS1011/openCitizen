@@ -626,7 +626,7 @@ def build_wyvern_v7_report_dict(
             {"name": "weapons_capacitor","kind": "weapons_capacitor", "point": pt_s(-3.85, -1.52, 0.94),"stand": pt_s(-3.85, -0.76, 0.0),"size": [1.12, 0.68, 1.88]},
             {"name": "fuel_tank",        "kind": "fuel_tank",         "point": pt_s(-0.96, -1.52, 0.94),"stand": pt_s(-0.96, -0.76, 0.0),"size": [0.72, 0.56, 1.88]},
             {"name": "cargo_racks",      "kind": "cargo_rack",        "point": pt_s(-2.80, 0.0, 0.15),  "stand": pt_s(-2.80, +0.65, 0.0),"size": [4.00, 2.00, 0.20]},
-            {"name": "nose_sensor",      "kind": "utility",           "point": pt_s(11.45, 0.0, 0.64),  "stand": pt_s(3.78, +0.76, 0.0), "size": [2.80, 1.55, 0.24]},
+            {"name": "nose_sensor",      "kind": "utility",           "point": pt_s(9.90, 0.0, 0.30),  "stand": pt_s(3.78, +0.76, 0.0), "size": [1.10, 1.55, 0.24]},
         ],
         "conduits": [
             {"from": "power_plant", "to": "port_engine",      "kind": "power",   "junction": {"point": pt_s(1.66, -1.18, 1.24), "stand": pt_s(1.66, -0.52, 0.0)}},
@@ -636,8 +636,8 @@ def build_wyvern_v7_report_dict(
             {"from": "power_plant", "to": "jump_drive",       "kind": "power",   "junction": {"point": pt_s(-1.26, +1.18, 1.22),"stand": pt_s(-1.26, +0.52, 0.0)}},
         ],
         "guns": [
-            {"name": "chin_port", "point": pt_s(11.75, +0.92, -0.05), "direction": [1.0, 0.0, 0.0]},
-            {"name": "chin_stbd", "point": pt_s(11.75, -0.92, -0.05), "direction": [1.0, 0.0, 0.0]},
+            {"name": "chin_port", "point": pt_s(10.76, +1.02, -0.105), "direction": [1.0, 0.0, 0.0]},
+            {"name": "chin_stbd", "point": pt_s(10.76, -1.02, -0.105), "direction": [1.0, 0.0, 0.0]},
             {"name": "wing_port", "point": pt_s(3.05,  +4.86, +1.22), "direction": [1.0, 0.0, 0.0]},
             {"name": "wing_stbd", "point": pt_s(3.05,  -4.86, +1.22), "direction": [1.0, 0.0, 0.0]},
         ],
@@ -1797,7 +1797,8 @@ if _HAS_BLENDER:
             glb_info=glb_info,
             col_glb_info=col_glb_info,
             bmin=(bmin[0], bmin[1], bmin[2]),
-            bmax=(bmax[0], bmax[1], bmax[2]),
+            # The refit cuts this nose off at the windscreen and builds a shorter one (wyvern_prow.py).
+            bmax=(min(bmax[0], 10.743), bmax[1], bmax[2]),
             articulation_export=articulation_export,
         )
 

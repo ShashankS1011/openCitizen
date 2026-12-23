@@ -28,6 +28,25 @@ namespace SpaceBench
 		return FVector::VectorPlaneProject(Slot.FacingWorld,Up).GetSafeNormal();
 	}
 
+	/** The way off a seat: straight ahead, or for a stool at a table round to the aisle (degrees, positive to the sitter's right). */
+	static double WayOff(const FSpaceSmartObjectClaim& Slot,const FVector& Up)
+	{
+		const FVector Face=Outward(Slot,Up), Out=FVector::VectorPlaneProject(Slot.EntryStandWorldCm-Slot.SeatHipWorldCm,Up);
+		const double Degrees=FMath::RadiansToDegrees(FMath::Atan2(Out.Dot(Up^Face),Out.Dot(Face)));
+		return FMath::Abs(Degrees)>45. ? Degrees : 0.;
+	}
+
+	bool Settle(FState& Motion,const FSpaceSmartObjectClaim& Slot,const FVector& Up,double Scale)
+	{
+		Motion = {};
+		if (!Enabled() || !Slot.IsValid() || !Slot.bHasSeatHip || Slot.MovingSeatIndex!=INDEX_NONE
+			|| Slot.SlotKindMask!=ESpaceSmartSlotKind::SitPlazaBench) { return false; }
+		const double SeatHeight = (Slot.SeatHipWorldCm-Slot.EntryStandWorldCm).Dot(Up)/Scale, Off=WayOff(Slot,Up);
+		if (!(SeatHeight>34. && SeatHeight<58. && FMath::Abs(Off)<125.)) { return false; }
+		const FVector Face=FQuat(Up,FMath::DegreesToRadians(Off)).RotateVector(Outward(Slot,Up)), Exit=Slot.EntryStandWorldCm-FloorAt(Slot,Up,{});
+		return Motion.Settle({Exit.Dot(Face),Exit.Dot(Up^Face),0.,0.},Scale,Off);
+	}
+
 	FVector FloorAt(const FSpaceSmartObjectClaim& Slot,const FVector& Up,const FMark& Mark)
 	{
 		const FVector Face = Outward(Slot,Up);
@@ -47,8 +66,9 @@ namespace SpaceBench
 		if (!Enabled() || !Slot.IsValid() || !Slot.bHasSeatHip || Slot.MovingSeatIndex!=INDEX_NONE
 			|| Slot.SlotKindMask!=ESpaceSmartSlotKind::SitPlazaBench || !Walker.GetWorld()) { return false; }
 		const double SeatHeight = (Slot.SeatHipWorldCm-Slot.EntryStandWorldCm).Dot(Up)/Scale;
-		const FVector Face = Outward(Slot,Up);
-		if (!(SeatHeight>34. && SeatHeight<58. && Face.SizeSquared()>.98)) { return false; }
+		const double Off = WayOff(Slot,Up);
+		const FVector Face = FQuat(Up,FMath::DegreesToRadians(Off)).RotateVector(Outward(Slot,Up));
+		if (!(SeatHeight>34. && SeatHeight<58. && Face.SizeSquared()>.98 && FMath::Abs(Off)<125.)) { return false; }
 		const FVector Floor = FloorAt(Slot,Up,{});
 		const FVector Side = Up^Face;
 		const FVector Actor = Walker.GetActorLocation()-Up*HalfHeight;
@@ -58,6 +78,7 @@ namespace SpaceBench
 		const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Eye.Dot(Side),Eye.Dot(Face)));
 		if (!Motion.Enter({Start.Dot(Face),Start.Dot(Side),Start.Dot(Up),Yaw},
 			{Exit.Dot(Face),Exit.Dot(Side),ExitAboveEntry,0.},Scale,SideTakes)) { return false; }
+		Motion.Turned = Off;
 
 		// Only use a turning approach if it fits between this pedestrian
 		// and the reserved entry. Existing claims own the actual cushion.

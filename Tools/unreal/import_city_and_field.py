@@ -5,7 +5,7 @@ architectural meshes and universal materials remain installed. Source files
 must be present before launching -ExecutePythonScript in the project.
 Set SPACEGAME_CITY_PACK=streets to install the separate street revision.
 Set SPACEGAME_CITY_PACK=quarters for fitted streets, civic and field revisions.
-Set SPACEGAME_CITY_PACK=works for the Foundry and its citywide shop library.
+Set SPACEGAME_CITY_PACK=works for Meridian's signed districts, tower bases and shops.
 Set SPACEGAME_CITY_PACK=windward for bays, galleries, facades, margins and inlays.
 """
 from pathlib import Path
@@ -79,8 +79,14 @@ WORKS = (
     "import_meridian_frontage",
     "import_meridian_corners",
     "import_meridian_tenants",
+    "import_meridian_trades",
     "import_meridian_merchants",
     "import_meridian_foundry",
+    "import_meridian_ground",
+    "import_meridian_nursery",
+    "import_meridian_topiary",
+    "install_meridian_basin",
+    "import_meridian_podia",
     "import_meridian_works",
     "import_meridian_paving",
 )

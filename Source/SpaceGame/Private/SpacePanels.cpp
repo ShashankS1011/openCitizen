@@ -7,6 +7,7 @@
 
 #include "SpaceProps.h"
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 #include "EngineUtils.h"
 #include "SpaceOptions.h"
 
@@ -14,10 +15,28 @@
 #include "SpacePaint.h"
 #include "SpaceShip.h"
 #include "SpaceSite.h"
+#include "SpaceHudArt.h"
 #include "SpaceUi.h"
 
 namespace
 {
+	/** A ship's name without the number of its model: nobody sells three makes of one ship side by side. */
+	FString Marque(const FSpaceShipClass& Kind)
+	{
+		FString Name = Kind.Name;
+		if (!Name.RemoveFromEnd(TEXT(" V7"))) { Name.RemoveFromEnd(TEXT(" V6")); }
+		return Name;
+	}
+
+	/** An older make of a ship whose newest is also built. */
+	bool Superseded(const FSpaceShipClass& Kind)
+	{
+		FString Base = Kind.Id;
+		if (Base.EndsWith(TEXT("_v7"))) { return false; }
+		Base.RemoveFromEnd(TEXT("_v6"));
+		return SpaceShips::Has(*(Base + TEXT("_v7")));
+	}
+
 	using namespace SpaceUi;
 	const FLinearColor& Dim = GlassDim;
 
@@ -87,6 +106,19 @@ namespace
 	 * lines that join them, and each coloured by the state it is in. One bay or line can be
 	 * picked out. Under the plan, what is picked out in full.
 	 */
+	/** How good someone is at their work, 1 to 3, in a word. */
+	FString Grade(const int32 Skill) { return Skill > 2 ? TEXT("Expert") : Skill == 2 ? TEXT("Skilled") : TEXT("New to it"); }
+
+	/** Where one stands, from -100 to 100: a fine bar from ill will to good, neutral in the middle, and a mark on it. */
+	void StandingBar(const FSpacePaint& Paint, const float X, const float Y, const float W, const int32 Standing)
+	{
+		SpaceHudArt::Round(Paint, X, Y, W, 5.f, 2.5f, Fade(Ink, .14f));
+		const float Zero = X+W*.5f, At = X+W*FMath::Clamp((Standing+100)/200.f, 0.f, 1.f);
+		if (FMath::Abs(At-Zero) > 3.f) { SpaceHudArt::Round(Paint, FMath::Min(Zero, At), Y, FMath::Abs(At-Zero), 5.f, 2.5f, Standing < 0 ? Red : Green); }
+		Paint.Rect(Zero-.5f, Y-5.f, 1.f, 15.f, Fade(Ink, .4f));
+		SpaceHudArt::Round(Paint, At-7.f, Y-4.5f, 14.f, 14.f, 7.f, Ink);
+	}
+
 	void DrawPlan(const FSpacePaint& Paint, const ASpaceShip& Ship, const float X, const float Y, const float W, const float H, const int32 FocusBay, const int32 FocusLine)
 	{
 		const FSpaceShipSystems& Machinery = Ship.Machinery();
@@ -109,7 +141,7 @@ namespace
 			Reach += FVector2D(-Point.Y, -Point.X);
 		}
 		const FVector2D Size(FMath::Max(Reach.GetSize().X, 4.0), FMath::Max(Reach.GetSize().Y, 4.0));
-		const float Scale = FMath::Min((W - 70.f) / static_cast<float>(Size.X), (PlanH - 90.f) / static_cast<float>(Size.Y));
+		const float Scale = FMath::Min((W - 36.f) / static_cast<float>(Size.X), (PlanH - 76.f) / static_cast<float>(Size.Y));
 		const FVector2D Middle = Reach.GetCenter();
 		const auto Place = [&](const double Forward, const double Right)
 		{
@@ -119,9 +151,31 @@ namespace
 		TArray<FVector2D> Spots;
 		for (const FSpaceBay& Bay : Bays)
 		{
-			Spots.Add(Place(Bay.AtM.X, Bay.AtM.Y));
+			// An engine is shown at her engine's mouth on its own side, not at the hatch it is served from.
+			if (Bay.Kind == ESpaceBay::Engine && !Ship.Class().NozzlesM.IsEmpty())
+			{
+				const double Side = Bay.Name.Contains(TEXT("port")) ? -1.0 : Bay.Name.Contains(TEXT("starboard")) || Bay.Name.Contains(TEXT("stbd")) ? 1.0 : 0.0;
+				const FVector4* Best = nullptr;
+				for (const FVector4& Mouth : Ship.Class().NozzlesM)
+				{
+					if ((Side == 0.0 || Mouth.Y * Side > 0.0) && (!Best || Mouth.W > Best->W + .02)) { Best = &Mouth; }
+				}
+				if (Best) { Spots.Add(Place(FMath::Max(Best->X + 40.f / Scale, -Reach.Max.Y + 20.f / Scale), Best->Y)); continue; }
+			}
+			// What lies inside is spread to the sides, as far as the hull is wide there: a plan to read, not to measure.
+			double Wide = 0.0;
+			for (int32 Index = 0; Index + 1 < Outline.Num(); ++Index)
+			{
+				const FVector2D& P = Outline[Index];
+				const FVector2D& Q = Outline[Index + 1];
+				if ((P.X - Bay.AtM.X) * (Q.X - Bay.AtM.X) <= 0.0) { Wide = FMath::Max(Wide, FMath::Abs(P.X - Q.X) < .001 ? FMath::Max(P.Y, Q.Y) : FMath::Lerp(P.Y, Q.Y, (Bay.AtM.X - P.X) / (Q.X - P.X))); }
+			}
+			const double Room = FMath::Max(Wide - 24.f / Scale, FMath::Abs(Bay.AtM.Y));
+			const bool bInside = Bay.Kind != ESpaceBay::Gun && Bay.Kind != ESpaceBay::Turret && Bay.Kind != ESpaceBay::Utility;
+			Spots.Add(Place(Bay.AtM.X, bInside ? FMath::Clamp(Bay.AtM.Y * 2.6, -Room, Room) : Bay.AtM.Y));
 		}
-		for (int32 Round = 0; Round < 40; ++Round)
+		constexpr double Apart = 47.0;
+		for (int32 Round = 0; Round < 90; ++Round)
 		{
 			for (int32 A = 0; A < Spots.Num(); ++A)
 			{
@@ -129,34 +183,49 @@ namespace
 				{
 					FVector2D Gap = Spots[B] - Spots[A];
 					const double Far = Gap.Size();
-					if (Far < 46.0)
+					if (Far < Apart)
 					{
 						Gap = Far < 0.01 ? FVector2D(1.0, 0.3 * (B - A)) : Gap / Far;
-						Spots[A] -= Gap * (46.0 - Far) * 0.5;
-						Spots[B] += Gap * (46.0 - Far) * 0.5;
+						Spots[A] -= Gap * (Apart - Far) * 0.5;
+						Spots[B] += Gap * (Apart - Far) * 0.5;
 					}
 				}
 			}
 		}
 		const auto Spot = [&](const int32 Bay) { return Spots[Bay]; };
-		// The hull, faintly: one half and its mirror.
+		// Her body as a soft shape, strip by strip, so that the plan reads as a ship before it reads as a diagram.
+		for (float Down = Y + 40.f; Down < Y + 40.f + PlanH; Down += 3.f)
+		{
+			const double Forward = -((Down + 1.5 - (Y + 40.f + PlanH * 0.5f)) / Scale + Middle.Y);
+			TArray<double, TInlineAllocator<8>> Cuts;
+			for (int32 Index = 0; Index + 1 < Outline.Num(); ++Index)
+			{
+				const FVector2D& P = Outline[Index];
+				const FVector2D& Q = Outline[Index + 1];
+				if ((P.X > Forward) != (Q.X > Forward)) { Cuts.Add(FMath::Lerp(P.Y, Q.Y, (Forward - P.X) / (Q.X - P.X))); }
+			}
+			if (Cuts.Num() % 2) { Cuts.Add(0.0); }
+			Cuts.Sort();
+			for (int32 Index = 0; Index + 1 < Cuts.Num(); Index += 2)
+			{
+				const float Wide = static_cast<float>((Cuts[Index + 1] - Cuts[Index]) * Scale);
+				if (Cuts[Index] < .01) { Paint.Rect(static_cast<float>(Place(Forward, -Cuts[Index + 1]).X), Down, Wide * 2.f, 3.f, Fade(Ink, .055f)); continue; }
+				Paint.Rect(static_cast<float>(Place(Forward, Cuts[Index]).X), Down, Wide, 3.f, Fade(Ink, .055f));
+				Paint.Rect(static_cast<float>(Place(Forward, -Cuts[Index + 1]).X), Down, Wide, 3.f, Fade(Ink, .055f));
+			}
+		}
+		// The hull's edge, faintly: one half and its mirror.
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
 			for (int32 Index = 0; Index + 1 < Outline.Num(); ++Index)
 			{
-				Paint.Line(Place(Outline[Index].X, Outline[Index].Y * Side), Place(Outline[Index + 1].X, Outline[Index + 1].Y * Side), Fade(Glass, 0.34f), 1.4f);
+				Paint.Line(Place(Outline[Index].X, Outline[Index].Y * Side), Place(Outline[Index + 1].X, Outline[Index + 1].Y * Side), Fade(Ink, .42f), 1.5f);
 			}
 		}
-		// A faint grid, and the ship's name.
-		for (int32 Line = 0; Line <= 8; ++Line)
-		{
-			Paint.Rect(X + W * Line / 8.f, Y + 34.f, 1.f, PlanH - 8.f, Fade(Glass, 0.05f));
-			Paint.Rect(X, Y + 34.f + (PlanH - 8.f) * Line / 8.f, W, 1.f, Fade(Glass, 0.05f));
-		}
-		Label(Paint, FString::Printf(TEXT("%s  ·  %s"), *Ship.Class().Name, *Ship.Class().Role), X + 6.f, Y + 4.f, 16.f, Ink);
-		Paint.Text(FString::Printf(TEXT("PLANT %.0f%% OF DEMAND"), Machinery.PowerShare() * 100.0), X + W - 6.f, Y + 3.f, 17.f, Machinery.PowerShare() < 0.98 ? Amber : GlassDim, FSpacePaint::Right,
-			FSpacePaint::Mono);
-		Label(Paint, TEXT("fore"), X + W * 0.5f, Y + 40.f, 12.f, Fade(Glass, 0.4f), FSpacePaint::Centre);
+		Paint.Text(FString::Printf(TEXT("Hull %.0f%%     Shields %.0f of %.0f"), Ship.HullLevel() * 100.0, Ship.Shield() * Ship.ShieldPoints(), Ship.ShieldPoints()), X + 6.f, Y + 3.f, 17.f,
+			Ship.HullLevel() < 0.6 ? Amber : InkDim, FSpacePaint::Left, FSpacePaint::Medium);
+		Paint.Text(FString::Printf(TEXT("Plant gives %.0f%% of demand"), Machinery.PowerShare() * 100.0), X + W - 6.f, Y + 3.f, 17.f, Machinery.PowerShare() < 0.98 ? Amber : InkDim, FSpacePaint::Right,
+			FSpacePaint::Medium);
 		// The lines first, under the bays.
 		static const FLinearColor KindColours[] = {Amber, Glass, Ink, Green};
 		for (int32 Index = 0; Index < Machinery.Conduits().Num(); ++Index)
@@ -170,18 +239,22 @@ namespace
 			const FVector2D B = Spot(Line.To);
 			const bool bOn = Index == FocusLine || Line.From == FocusBay || Line.To == FocusBay;
 			const FLinearColor Colour = Line.IsBroken() ? Red : KindColours[static_cast<int32>(Line.Kind)];
-			const float Alpha = Line.IsBroken() ? 0.95f : bOn ? 0.85f : 0.2f + 0.15f * Line.Health;
-			if (Line.IsBroken())
+			const float Alpha = Line.IsBroken() ? 0.95f : bOn ? 0.85f : 0.10f + 0.06f * Line.Health;
+			// Drawn as on a wiring plan: along the hull, then across it, with the corner cut.
+			const float Cut = FMath::Min3(9.f, static_cast<float>(FMath::Abs(B.X - A.X)) * .5f, static_cast<float>(FMath::Abs(B.Y - A.Y)) * .5f);
+			const FVector2D Corner(A.X, B.Y);
+			const FVector2D Way[] = {A, Corner - FVector2D(0., FMath::Sign(B.Y - A.Y) * Cut), Corner + FVector2D(FMath::Sign(B.X - A.X) * Cut, 0.), B};
+			for (int32 Leg = 0; Leg < 3; ++Leg)
 			{
+				const FVector2D& P = Way[Leg];
+				const FVector2D& Q = Way[Leg + 1];
+				if (!Line.IsBroken()) { Paint.Line(P, Q, Fade(Colour, Alpha), bOn ? 2.2f : 1.2f); continue; }
 				// A parted line is drawn in pieces.
-				for (int32 Piece = 0; Piece < 8; Piece += 2)
+				const int32 Pieces = FMath::Max(1, FMath::RoundToInt(FVector2D::Distance(P, Q) / 7.0));
+				for (int32 Piece = 0; Piece < Pieces; Piece += 2)
 				{
-					Paint.Line(FMath::Lerp(A, B, Piece / 8.f), FMath::Lerp(A, B, (Piece + 1) / 8.f), Fade(Colour, Alpha), 2.f);
+					Paint.Line(FMath::Lerp(P, Q, Piece / static_cast<double>(Pieces)), FMath::Lerp(P, Q, FMath::Min(1.0, (Piece + 1) / static_cast<double>(Pieces))), Fade(Colour, Alpha), 2.f);
 				}
-			}
-			else
-			{
-				Paint.Line(A, B, Fade(Colour, Alpha), bOn ? 2.2f : 1.2f);
 			}
 		}
 		// The bays.
@@ -190,56 +263,52 @@ namespace
 			const FSpaceBay& Bay = Bays[Index];
 			const FVector2D At = Spot(Index);
 			const bool bOn = Index == FocusBay;
-			const float Half = bOn ? 23.f : 17.f;
+			const float Half = bOn ? 19.f : 13.f;
 			const FLinearColor Colour = !Bay.IsFitted() ? Fade(Glass, 0.35f) : !Bay.bOn ? InkDim : Bay.IsFailed() ? Red : Health(Bay.Health);
-			Paint.Rect(At.X - Half, At.Y - Half, Half * 2.f, Half * 2.f, Fade(ScreenBg, 0.94f));
-			Paint.Rect(At.X - Half, At.Y - Half, Half * 2.f, Half * 2.f, Fade(Colour, bOn ? 0.22f : 0.1f));
-			Paint.Frame(At.X - Half, At.Y - Half, Half * 2.f, Half * 2.f, Fade(Colour, bOn ? 1.f : 0.7f), bOn ? 2.2f : 1.3f);
+			// (The one picked out is lit: dark on its own colour.)
+			SpaceHudArt::Round(Paint, At.X - Half, At.Y - Half, Half * 2.f, Half * 2.f, 8.f, Deeper);
+			SpaceHudArt::Round(Paint, At.X - Half, At.Y - Half, Half * 2.f, Half * 2.f, 8.f, bOn ? Active : Fade(Colour, .17f));
 			if (Bay.IsFitted())
 			{
-				Glyph(Paint, SpaceItems::Type(Bay.Item).Glyph, At.X - Half + 6.f, At.Y - Half + 6.f, Half * 2.f - 12.f, Colour);
+				Glyph(Paint, SpaceItems::Type(Bay.Item).Glyph, At.X - Half + 4.f, At.Y - Half + 4.f, Half * 2.f - 8.f, bOn ? Deeper : Colour);
 				// How sound it is, as a strip under it.
-				Meter(Paint, At.X - Half, At.Y + Half + 3.f, Half * 2.f, 3.f, Bay.Health, Colour);
-			}
-			if (bOn)
-			{
-				Paint.Frame(At.X - Half - 5.f, At.Y - Half - 5.f, Half * 2.f + 10.f, Half * 2.f + 10.f, Fade(Ink, 0.5f), 1.f);
+				if (Bay.Health < .97f || bOn) { Meter(Paint, At.X - Half, At.Y + Half + 3.f, Half * 2.f, 2.5f, Bay.Health, Colour); }
 			}
 		}
 		// What is picked out, in full, under the plan.
 		const float InfoY = Y + PlanH + 40.f;
-		Paint.Rect(X, InfoY - 10.f, W, 1.f, Fade(Glass, 0.25f));
+		Paint.Rect(X, InfoY - 10.f, W, 1.f, Fade(Ink, 0.12f));
 		if (Bays.IsValidIndex(FocusBay))
 		{
 			const FSpaceBay& Bay = Bays[FocusBay];
-			Label(Paint, SpaceItems::BayName(Bay.Kind), X + 6.f, InfoY, 14.f, GlassDim);
-			Paint.Text(Bay.Name, X + 6.f, InfoY + 20.f, 27.f, Ink, FSpacePaint::Left, FSpacePaint::Bold);
-			Paint.Text(Bay.IsFitted() ? SpaceItems::Type(Bay.Item).Name : FString(TEXT("nothing fitted")), X + W - 6.f, InfoY + 24.f, 21.f, Bay.IsFitted() ? Amber : InkDim, FSpacePaint::Right,
-				FSpacePaint::Mono);
+			Label(Paint, SpaceItems::BayName(Bay.Kind), X + 6.f, InfoY, 14.f, InkDim);
+			Paint.Text(Bay.Name, X + 6.f, InfoY + 20.f, 27.f, Ink, FSpacePaint::Left, FSpacePaint::Medium);
+			Paint.Text(Bay.IsFitted() ? SpaceItems::Type(Bay.Item).Name : FString(TEXT("nothing fitted")), X + W - 6.f, InfoY + 24.f, 21.f, Bay.IsFitted() ? Ink : InkDim, FSpacePaint::Right,
+				FSpacePaint::Medium);
 			if (Bay.IsFitted())
 			{
 				const auto Row = [&](const int32 Nth, const TCHAR* Name, const double Share, const FLinearColor& Colour, const FString& Words)
 				{
 					const float RowY = InfoY + 64.f + Nth * 30.f;
 					Label(Paint, Name, X + 6.f, RowY, 14.f, InkDim);
-					Meter(Paint, X + 120.f, RowY + 5.f, W - 230.f, 7.f, Share, Colour, 30);
-					Paint.Text(Words, X + W - 6.f, RowY - 4.f, 19.f, Colour, FSpacePaint::Right, FSpacePaint::Mono);
+					Meter(Paint, X + 120.f, RowY + 5.f, W - 230.f, 4.f, Share, Colour);
+					Paint.Text(Words, X + W - 6.f, RowY - 4.f, 19.f, Colour, FSpacePaint::Right, FSpacePaint::Medium);
 				};
-				Row(0, TEXT("health"), Bay.Health, Health(Bay.Health), Bay.IsFailed() ? FString(TEXT("FAILED")) : Percent(Bay.Health));
+				Row(0, TEXT("health"), Bay.Health, Health(Bay.Health), Bay.IsFailed() ? FString(TEXT("Failed")) : Percent(Bay.Health));
 				Row(1, TEXT("wear"), Bay.Wear, Health(1.0 - Bay.Wear), Percent(Bay.Wear));
 				Row(2, TEXT("heat"), Bay.Heat, Health(1.0 - Bay.Heat), Percent(Bay.Heat));
-				Row(3, TEXT("power"), Bay.Fed, Bay.bOn ? Health(Bay.Fed) : InkDim, !Bay.bOn ? FString(TEXT("OFF")) : Percent(Bay.Fed));
+				Row(3, TEXT("power"), Bay.Fed, Bay.bOn ? Health(Bay.Fed) : InkDim, !Bay.bOn ? FString(TEXT("Off")) : Percent(Bay.Fed));
 			}
 		}
 		else if (Machinery.Conduits().IsValidIndex(FocusLine))
 		{
 			const FSpaceConduit& Line = Machinery.Conduits()[FocusLine];
 			static const TCHAR* KindNames[] = {TEXT("power line"), TEXT("coolant line"), TEXT("control line"), TEXT("fuel line")};
-			Label(Paint, KindNames[static_cast<int32>(Line.Kind)], X + 6.f, InfoY, 14.f, GlassDim);
-			Paint.Text(Line.Name, X + 6.f, InfoY + 20.f, 27.f, Ink, FSpacePaint::Left, FSpacePaint::Bold);
+			Label(Paint, KindNames[static_cast<int32>(Line.Kind)], X + 6.f, InfoY, 14.f, InkDim);
+			Paint.Text(Line.Name, X + 6.f, InfoY + 20.f, 27.f, Ink, FSpacePaint::Left, FSpacePaint::Medium);
 			Label(Paint, TEXT("health"), X + 6.f, InfoY + 64.f, 14.f, InkDim);
-			Meter(Paint, X + 120.f, InfoY + 69.f, W - 230.f, 7.f, Line.Health, Health(Line.Health), 30);
-			Paint.Text(Line.IsBroken() ? FString(TEXT("PARTED")) : Percent(Line.Health), X + W - 6.f, InfoY + 60.f, 19.f, Health(Line.Health), FSpacePaint::Right, FSpacePaint::Mono);
+			Meter(Paint, X + 120.f, InfoY + 69.f, W - 230.f, 4.f, Line.Health, Health(Line.Health));
+			Paint.Text(Line.IsBroken() ? FString(TEXT("Parted")) : Percent(Line.Health), X + W - 6.f, InfoY + 60.f, 19.f, Health(Line.Health), FSpacePaint::Right, FSpacePaint::Medium);
 		}
 		else
 		{
@@ -254,23 +323,15 @@ namespace
 		const FSpaceFactionInfo& Info = FSpaceFactions::Info(Which);
 		const FLinearColor Colour = Info.Colour;
 		Glyph(Paint, Info.Emblem, X + W * 0.5f - 75.f, Y + 10.f, 150.f, Colour, 4.f);
-		Paint.Text(FString(Info.Name).ToUpper(), X + W * 0.5f, Y + 178.f, 30.f, Ink, FSpacePaint::Centre, FSpacePaint::Bold, 80);
+		Paint.Text(Info.Name, X + W * 0.5f, Y + 178.f, 30.f, Ink, FSpacePaint::Centre, FSpacePaint::Medium);
 		Wrapped(Paint, Info.What, X + 20.f, Y + 224.f, W - 40.f, 19.f, InkDim, 1.36f);
 		// Standing, from -100 to 100, with the steps marked.
 		const float BarY = Y + 318.f;
 		const int32 Standing = Factions.Standing(Which);
 		Label(Paint, TEXT("they hold you"), X + 20.f, BarY - 26.f, 14.f, InkDim);
-		Paint.Text(FString::Printf(TEXT("%s  %+d"), FSpaceFactions::StandingName(Factions.Tier(Which)), Standing), X + W - 20.f, BarY - 32.f, 22.f, Colour, FSpacePaint::Right, FSpacePaint::Mono);
+		Paint.Text(FString::Printf(TEXT("%s  %+d"), FSpaceFactions::StandingName(Factions.Tier(Which)), Standing), X + W - 20.f, BarY - 32.f, 22.f, Colour, FSpacePaint::Right, FSpacePaint::Medium);
 		const float BarW = W - 40.f;
-		Gradient(Paint, X + 20.f, BarY, BarW, 10.f, Fade(Red, 0.5f), Fade(Green, 0.5f), true);
-		static const int32 Steps[] = {-60, -30, -10, 15, 40, 70};
-		for (const int32 Step : Steps)
-		{
-			Paint.Rect(X + 20.f + BarW * (Step + 100) / 200.f, BarY - 3.f, 1.5f, 16.f, Fade(Ink, 0.5f));
-		}
-		const float MarkX = X + 20.f + BarW * (Standing + 100) / 200.f;
-		Paint.Triangle(FVector2D(MarkX, BarY + 12.f), FVector2D(MarkX - 8.f, BarY + 26.f), FVector2D(MarkX + 8.f, BarY + 26.f), Ink);
-		Paint.Rect(MarkX - 1.5f, BarY - 6.f, 3.f, 20.f, Ink);
+		StandingBar(Paint, X + 20.f, BarY, BarW, Standing);
 		// The others.
 		float Down = BarY + 54.f;
 		Label(Paint, TEXT("how they stand with the others"), X + 20.f, Down, 14.f, InkDim);
@@ -286,7 +347,7 @@ namespace
 			const int32 Tie = Factions.Between(Which, Other);
 			Glyph(Paint, Theirs.Emblem, X + 20.f, Down, 26.f, Theirs.Colour);
 			Paint.Text(Theirs.Name, X + 58.f, Down + 1.f, 21.f, Ink);
-			Paint.Text(TieName(Tie), X + W - 20.f, Down + 2.f, 19.f, Tie <= -30 ? Red : Tie >= 20 ? Green : InkDim, FSpacePaint::Right, FSpacePaint::Mono);
+			Paint.Text(TieName(Tie), X + W - 20.f, Down + 2.f, 19.f, Tie <= -30 ? Red : Tie >= 20 ? Green : InkDim, FSpacePaint::Right, FSpacePaint::Medium);
 			Down += 36.f;
 		}
 	}
@@ -377,7 +438,7 @@ void ASpaceGameMode::MarketPage(FSpaceMenuPage& Page, const int32 Place)
 {
 	const ESpaceFaction Owner = Factions.Owner(Place);
 	Page.Glyph = TEXT("market");
-	Page.Subtitle = FString::Printf(TEXT("Prices move with what the place holds. Your terms here: pay x%.2f, paid x%.2f."), Factions.BuyFactor(Owner), Factions.SellFactor(Owner));
+	Page.Subtitle = FString::Printf(TEXT("Prices move with what the place holds. Your terms here: pay x%.2f, paid x%.2f."), Economy.Rates(Place).X, Economy.Rates(Place).Y);
 	Page.SideKeys = TEXT("sell / buy a tonne");
 	Page.Heading(TEXT("good"), TEXT("in stock      aboard"), TEXT("buy       sell"));
 	for (int32 Index = 0; Index < static_cast<int32>(ESpaceGood::Count); ++Index)
@@ -583,7 +644,7 @@ void ASpaceGameMode::YardPage(FSpaceMenuPage& Page, const int32 Place)
 			}
 		};
 	}
-	FSpaceMenuRow& Yard = Page.Add(TEXT("Ships"), FString::Printf(TEXT("%d kinds built; %d of yours laid up"), SpaceShips::Classes().Num(), LaidUp.Num()));
+	FSpaceMenuRow& Yard = Page.Add(TEXT("Ships"), FString::Printf(TEXT("%d kinds built; %d of yours laid up"), SpaceShips::Classes().FilterByPredicate([](const FSpaceShipClass& Kind) { return !Superseded(Kind); }).Num(), LaidUp.Num()));
 	Yard.Glyph = TEXT("ship");
 	Yard.Hint = TEXT("ships for sale, and your own that are laid up: Enter to look");
 	Yard.Act = [this, Place]() { MenuStack.Push([this, Place](FSpaceMenuPage& Next) { ShipsPage(Next, Place); }); };
@@ -702,14 +763,14 @@ void ASpaceGameMode::BayPage(FSpaceMenuPage& Page, const int32 Place, const int3
 
 void ASpaceGameMode::ShipsPage(FSpaceMenuPage& Page, const int32 Place)
 {
-	Page.Title = System.Place(Place).Name + TEXT("  SHIPS");
+	Page.Title = TEXT("Ships at ") + SpaceUi::Proper(System.Place(Place).Name);
 	Page.Glyph = TEXT("ship");
 	Page.Subtitle = Ship ? FString::Printf(TEXT("You are flying the %s. A ship bought here stands on the pad in her place, and she is laid up here with all aboard her."), *Ship->Class().Name) : FString();
 	Page.Status = BooksStatus();
 	const auto Card = [](FSpaceMenuRow& Row, const FSpaceShipClass& Kind)
 	{
 		Row.Glyph = TEXT("ship");
-		Row.Detail.Title = Kind.Name;
+		Row.Detail.Title = Marque(Kind);
 		Row.Detail.Kind = FString::Printf(TEXT("%s  ·  %s"), *Kind.Role, *Kind.Maker);
 		Row.Detail.Glyph = TEXT("ship");
 		Row.Detail.Body = Kind.What;
@@ -734,7 +795,8 @@ void ASpaceGameMode::ShipsPage(FSpaceMenuPage& Page, const int32 Place)
 		const FString Id = Kind.Id;
 		const FString Why = CannotBuyShip(Place, Id);
 		const bool bMine = Ship && Ship->Class().Id == Id;
-		FSpaceMenuRow& Row = Page.Add(Kind.Name, Kind.Role, bMine ? FString(TEXT("FLYING")) : Cr(ShipPrice(Place, Id)));
+		if (!bMine && Superseded(Kind)) { continue; }
+		FSpaceMenuRow& Row = Page.Add(bMine && Superseded(Kind) ? Marque(Kind) + TEXT(", older make") : Marque(Kind), Kind.Role, bMine ? FString(TEXT("FLYING")) : Cr(ShipPrice(Place, Id)));
 		Card(Row, Kind);
 		Row.Colour = bMine ? Amber : Why.IsEmpty() ? Glass : Dim;
 		Row.Hint = bMine ? FString(TEXT("the ship you are flying")) : Why.IsEmpty() ? FString(TEXT("Enter buys her")) : Why;
@@ -869,15 +931,14 @@ void ASpaceGameMode::CrewPage(FSpaceMenuPage& Page, const int32 Place)
 {
 	Page.Glyph = TEXT("person");
 	Page.Subtitle = FString::Printf(TEXT("%d berths aboard, %d taken. Wages fall due at the turn of each day, and nobody works unpaid."), Economy.BerthCount(), Economy.Crew().Num());
-	const auto Stars = [](const int32 Skill) { return FString::ChrN(Skill, TEXT('★')) + FString::ChrN(3 - Skill, TEXT('☆')); };
-	const auto Card = [&Stars](FSpaceMenuRow& Row, const FSpaceCrew& Each)
+	const auto Card = [](FSpaceMenuRow& Row, const FSpaceCrew& Each)
 	{
 		Row.Glyph = TEXT("person");
 		Row.Detail.Title = Each.Name;
 		Row.Detail.Kind = FSpaceEconomy::RoleName(Each.Role);
 		Row.Detail.Glyph = TEXT("person");
 		Row.Detail.Body = FString::Printf(TEXT("%s."), *FString(FSpaceEconomy::RoleWhat(Each.Role)).Left(1).ToUpper().Append(FString(FSpaceEconomy::RoleWhat(Each.Role)).Mid(1)));
-		Row.Detail.Stat(TEXT("Skill"), Stars(Each.Skill), Each.Skill / 3.0);
+		Row.Detail.Stat(TEXT("Skill"), Grade(Each.Skill), Each.Skill / 3.0);
 		Row.Detail.Stat(TEXT("To sign on"), Cr(Each.Fee)).Colour = Amber;
 		Row.Detail.Stat(TEXT("Wage a day"), Cr(Each.Wage)).Colour = Amber;
 	};
@@ -885,7 +946,7 @@ void ASpaceGameMode::CrewPage(FSpaceMenuPage& Page, const int32 Place)
 	for (const FSpaceCrew* Each : Economy.ForHire(Place))
 	{
 		const FString Name = Each->Name;
-		FSpaceMenuRow& Row = Page.Add(FString::Printf(TEXT("%s   %s %s"), *Each->Name, FSpaceEconomy::RoleName(Each->Role), *Stars(Each->Skill)), Cr(Each->Fee), Cr(Each->Wage));
+		FSpaceMenuRow& Row = Page.Add(FString::Printf(TEXT("%s   %s, %s"), *Each->Name, FSpaceEconomy::RoleName(Each->Role), *Grade(Each->Skill).ToLower()), Cr(Each->Fee), Cr(Each->Wage));
 		Card(Row, *Each);
 		const bool bBerth = Economy.Crew().Num() < Economy.BerthCount();
 		Row.Hint = !bBerth ? TEXT("no berth free") : Each->Fee > Economy.Credits() ? TEXT("more than you have") : TEXT("Enter signs them on");
@@ -912,7 +973,7 @@ void ASpaceGameMode::CrewPage(FSpaceMenuPage& Page, const int32 Place)
 		for (const FSpaceCrew& Each : Economy.Crew())
 		{
 			const FString Name = Each.Name;
-			FSpaceMenuRow& Row = Page.Add(FString::Printf(TEXT("%s   %s %s"), *Each.Name, FSpaceEconomy::RoleName(Each.Role), *Stars(Each.Skill)),
+			FSpaceMenuRow& Row = Page.Add(FString::Printf(TEXT("%s   %s %s"), *Each.Name, FSpaceEconomy::RoleName(Each.Role), *Grade(Each.Skill).ToLower()),
 				Each.Morale > 60.0 ? FString(TEXT("content")) : Each.Morale > 30.0 ? FString(TEXT("grumbling")) : FString(TEXT("sour: works worse")), Cr(Each.Wage));
 			Card(Row, Each);
 			Row.Colour = Each.Morale < 30.0 ? Fault : Amber;
@@ -1217,6 +1278,30 @@ void ASpaceGameMode::OpenPause()
 	MenuStack.Open([this](FSpaceMenuPage& Page) { PausePage(Page); });
 }
 
+/** Whose work is in the game under a licence that asks to be named (CREDITS.md has the whole list, with the free ones). */
+static void CreditsPage(FSpaceMenuPage& Page)
+{
+	Page.Title = TEXT("Credits");
+	Page.Subtitle = TEXT("Work by others in this game, with our thanks.");
+	Page.Glyph = TEXT("part");
+	const auto Thank = [&Page](const TCHAR* What, const TCHAR* Who, const TCHAR* Terms, const TCHAR* Body)
+	{
+		FSpaceMenuRow& Row = Page.Add(What, FString(), Who);
+		Row.Detail.Title = What;
+		Row.Detail.Kind = Terms;
+		Row.Detail.Glyph = TEXT("part");
+		Row.Detail.Body = Body;
+	};
+	Thank(TEXT("Ways of walking"), TEXT("Ian Mason"), TEXT("CC BY 4.0"),
+		TEXT("The 100STYLE Dataset - Ian Mason. By Ian Mason, Sebastian Starke and Taku Komura, zenodo.org/records/8127870. Changed: fitted to our people and cut to loops. creativecommons.org/licenses/by/4.0"));
+	Thank(TEXT("Getting up off the ground"), TEXT("Carnegie Mellon University"), TEXT("Free to use"),
+		TEXT("Some of the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."));
+	Thank(TEXT("The stars"), TEXT("NASA, ESA"), TEXT("Public domain"),
+		TEXT("NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC."));
+	Thank(TEXT("Sun and planet pictures"), TEXT("Solar System Scope"), TEXT("CC BY 4.0"),
+		TEXT("Textures by Solar System Scope, solarsystemscope.com/textures. Some are recoloured for worlds of our own. creativecommons.org/licenses/by/4.0"));
+}
+
 void ASpaceGameMode::PausePage(FSpaceMenuPage& Page)
 {
 	FSpaceOptions& Options = FSpaceOptions::Get();
@@ -1279,13 +1364,14 @@ void ASpaceGameMode::PausePage(FSpaceMenuPage& Page)
 	}
 	Page.Add(TEXT("The keys"), FString(), TEXT(">")).Act = [this]() { MenuStack.Push([this](FSpaceMenuPage& Next) { KeysPage(Next); }); };
 
-	Page.Heading(TEXT("GAME"));
+	Page.Heading(TEXT("game"));
 	{
 		const int32 Kept = SavedPlace;
 		FSpaceMenuRow& Row = Page.Add(TEXT("Kept"), FString(), Kept >= 0 ? FString::Printf(TEXT("at %s"), *Spoken(Kept)) : FString(TEXT("not yet")));
 		Row.Colour = InkDim;
 		Row.Hint = TEXT("The game is kept each time you come into a port.");
 	}
+	Page.Add(TEXT("Credits"), FString(), TEXT(">")).Act = [this]() { MenuStack.Push([](FSpaceMenuPage& Next) { CreditsPage(Next); }); };
 	{
 		FSpaceMenuRow& Row = Page.Add(TEXT("Leave the game"));
 		Row.Colour = Fault;
@@ -1349,7 +1435,7 @@ void ASpaceGameMode::KeysPage(FSpaceMenuPage& Page)
 
 void ASpaceGameMode::BooksPage(FSpaceMenuPage& Page)
 {
-	Page.Tabs = {TEXT("Ship"), TEXT("Pack"), TEXT("Hold"), TEXT("Jobs"), TEXT("Crew"), TEXT("Skills"), TEXT("Standing"), TEXT("World"), TEXT("Contacts")};
+	Page.Tabs = {TEXT("Ship"), TEXT("Pack"), TEXT("Hold"), TEXT("Jobs"), TEXT("Crew"), TEXT("Skills"), TEXT("Standing"), TEXT("World"), TEXT("Contacts"), TEXT("Log")};
 	BooksTab = FMath::Clamp(BooksTab, 0, Page.Tabs.Num() - 1);
 	switch (BooksTab)
 	{
@@ -1361,9 +1447,10 @@ void ASpaceGameMode::BooksPage(FSpaceMenuPage& Page)
 	case 5: SkillsPage(Page); break;
 	case 6: StandingPage(Page); break;
 	case 7: WorldPage(Page); break;
-	default: ContactsPage(Page); break;
+	case 8: ContactsPage(Page); break;
+	default: SpaceLog::Page(Page, *this); break;
 	}
-	Page.Title = BooksTab == 0 && Ship ? Ship->Class().Name : FString(TEXT("Ship and books"));
+	Page.Title = BooksTab == 0 && Ship ? Ship->Class().Name : Page.Tabs[BooksTab];
 	Page.Status = BooksStatus();
 	Page.Tab = BooksTab;
 	Page.OnTab = [this](const int32 Tab) { BooksTab = Tab; };
@@ -1383,8 +1470,10 @@ void ASpaceGameMode::SystemsPage(FSpaceMenuPage& Page)
 		return;
 	}
 	FSpaceShipSystems& Machinery = Ship->Machinery();
-	Page.Subtitle = FString::Printf(TEXT("%s  ·  hull %.0f%%  ·  shields %.0f of %.0f  ·  day %d"), *Ship->Class().What, Ship->HullLevel() * 100.0, Ship->Shield() * Ship->ShieldPoints(), Ship->ShieldPoints(),
-		Economy.Day());
+	// (One sentence of what she is; her figures stand on the plan beside.)
+	FString Rest;
+	if (!Ship->Class().What.Split(TEXT(". "), &Page.Subtitle, &Rest)) { Page.Subtitle = Ship->Class().What; }
+	else { Page.Subtitle += TEXT("."); }
 	TArray<int32> BayOfRow;
 	TArray<int32> LineOfRow;
 	const auto Pad = [&]() { BayOfRow.SetNum(Page.Rows.Num()); LineOfRow.SetNum(Page.Rows.Num()); BayOfRow.Last() = -1; LineOfRow.Last() = -1; };
@@ -1608,7 +1697,7 @@ void ASpaceGameMode::AboardPage(FSpaceMenuPage& Page)
 	Page.Heading(TEXT("crew"), TEXT("post"), TEXT("a day"));
 	for (const FSpaceCrew& Each : Economy.Crew())
 	{
-		FSpaceMenuRow& Row = Page.Add(Each.Name, FString::Printf(TEXT("%s %s"), FSpaceEconomy::RoleName(Each.Role), *(FString::ChrN(Each.Skill, TEXT('★')) + FString::ChrN(3 - Each.Skill, TEXT('☆')))), Cr(Each.Wage));
+		FSpaceMenuRow& Row = Page.Add(Each.Name, FString::Printf(TEXT("%s, %s"), FSpaceEconomy::RoleName(Each.Role), *Grade(Each.Skill).ToLower()), Cr(Each.Wage));
 		Row.Glyph = TEXT("person");
 		Row.Colour = Amber;
 		Row.Hint = FSpaceEconomy::RoleWhat(Each.Role);
@@ -1992,7 +2081,7 @@ void ASpaceGameMode::TalkPage(FSpaceMenuPage& Page, const int32 PersonId)
 	{
 		const FSpaceFactionInfo& Of = FSpaceFactions::Info(Theirs);
 		Glyph(Paint, TEXT("person"), X + W * 0.5f - 70.f, Y + 10.f, 140.f, Of.Colour, 4.f);
-		Paint.Text(Name.ToUpper(), X + W * 0.5f, Y + 166.f, 30.f, Ink, FSpacePaint::Centre, FSpacePaint::Bold, 60);
+		Paint.Text(Name, X + W * 0.5f, Y + 166.f, 30.f, Ink, FSpacePaint::Centre, FSpacePaint::Medium);
 		Paint.Text(RankName, X + W * 0.5f, Y + 206.f, 21.f, Of.Colour, FSpacePaint::Centre);
 		if (Theirs < ESpaceFaction::Count)
 		{
@@ -2001,9 +2090,7 @@ void ASpaceGameMode::TalkPage(FSpaceMenuPage& Page, const int32 PersonId)
 		}
 		const float BarY = Y + 360.f;
 		Label(Paint, TEXT("thinks of you"), X + 20.f, BarY - 26.f, 14.f, InkDim);
-		Paint.Text(FString::Printf(TEXT("%s  %+d"), FSpaceFactions::StandingName(Feels), Attitude), X + W - 20.f, BarY - 32.f, 22.f, Health((Attitude + 100) / 200.0), FSpacePaint::Right, FSpacePaint::Mono);
-		Gradient(Paint, X + 20.f, BarY, W - 40.f, 10.f, Fade(Red, 0.5f), Fade(Green, 0.5f), true);
-		const float MarkX = X + 20.f + (W - 40.f) * (Attitude + 100) / 200.f;
-		Paint.Rect(MarkX - 1.5f, BarY - 6.f, 3.f, 22.f, Ink);
+		Paint.Text(FString::Printf(TEXT("%s  %+d"), FSpaceFactions::StandingName(Feels), Attitude), X + W - 20.f, BarY - 32.f, 22.f, Health((Attitude + 100) / 200.0), FSpacePaint::Right, FSpacePaint::Medium);
+		StandingBar(Paint, X + 20.f, BarY, W - 40.f, Attitude);
 	};
 }

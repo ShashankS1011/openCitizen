@@ -116,7 +116,7 @@ def aisle(m,a,length,width,floor):
               (.17,.56,1.)if floor else (1.,.486,.164))
 
 
-def core(m,town,j):
+def core(m,town,j,*,entries=None,wall=None):
     spine=town.footings[j]
     if spine is not None and not isinstance(spine,list) and not spine.is_empty:
         plate(m,spine,-.271,CLEAR,m.slate,CONCRETE,m.tire,True)
@@ -127,10 +127,13 @@ def core(m,town,j):
                 arcade(p,f.length,n)
     # Dress only walls that actually face open streets.
     for k,pose,w in faces(town,j):
-        facework(at(m,pose),w,k,j)
+        if wall is None:
+            facework(at(m,pose),w,k,j)
+        else:
+            wall(m,pose,w,k,j)
         if w>.4:
             at(m,pose).solid(0,-.096,1.87,w-.022,.245,3.776)
-    for level,axis,span,gap,name in town.entries:
+    for level,axis,span,gap,name in (town.entries if entries is None else entries):
         if j==level:
             aisle(m,axis,span,gap,level)
 

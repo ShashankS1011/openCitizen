@@ -456,6 +456,48 @@ plant. No pointy noses on anything.
       three-storey atrium with a reception, the Combine Exchange counter, lounges and a gallery
       up a stair, peopled like the rest. Still to do: more of the towers, lifts.
 
+## People, clothes, cockpit, nose and UI (added 2026-12-22)
+
+Given by the owner after seeing the first people, animation and Wyvern rounds. It extends the list, it does not
+replace it: start it once the tasks already in hand are finished.
+
+*Status, 2026-12-22 (a box is ticked once the result has been looked at in the game and holds up):* clothes, body builds and the
+casual rifle hold up in the game. New nose, smaller console and wider view seen and still being polished. Everyday actions written, not
+yet run. Cover combat runs, but guns and knees still dip into walls. On-foot UI holds up in the game.
+
+- [x] **One range of body builds.** No heavy builds any more: they make clothes hard to fit and do not suit the game.
+- [x] **Everyday clothes.** The spacesuits are fine, but most people should wear lived-in, "Star Wars style" civilian
+      clothes: for working on a ship, for the cities, for outposts. Pilots often still wear a suit.
+- [ ] **The pilot's view, against Star Citizen.** Smaller displays, less of the view blocked by the cockpit, and a view
+      that feels less zoomed in. Study examples, then iterate.
+      *Measured on a Freelancer pilot's view: instruments fill about the lower third of the picture. Ours start at 53% of
+      the height, so nearly half is console. Aim: nothing above 68%, displays about 60% of their present size.*
+- [ ] **The Wyvern's nose, again.** Shorter, and at the angle of the cockpit. Study Star Citizen ships. It is not at that level yet.
+      *Seen on the Cutlass Black and C1 Spirit: the canopy glass runs down almost to the front of the ship, with only a short
+      blunt chin below it. Ours has a long flat beak ahead of the glass. Aim: the hull carries on at the slope of the
+      glass and ends within about a metre of it.*
+- [ ] **Far more things for people to do.** The present direction is right: kneeling to work, bar work.
+      Wanted, each in several versions:
+  - [x] a rifle carried casually, strolling, not at any ready stance
+  - [ ] sitting and drinking, eating, talking at a bar, a table or a stool, drinking while talking
+  - [ ] bartenders, shop staff and servers, such as bringing food to a table
+  - [ ] a wide range of working actions
+  - [ ] different strolls, browsing shops, stopping to talk to people in the street
+- [ ] **Cover in combat.** Behind tall barricades and walls, leaning out; low behind small cover, popping up. Part of how
+      they decide and behave, not separate clips.
+- [x] **The on-foot UI.** Interaction prompts and everything else sleek and modern. Remove the
+      pop-up information messages altogether.
+
+### Given 2026-12-22, evening
+
+- [ ] Automated clipping check: how much of an arm, hand, prop or garment is inside a body, per action, in numbers; then none of it.
+- [ ] Bodies with weight: follow-through, relaxed arms, breathing, balance, feet that plant.
+- [ ] Natural world animations for effectively everything, carrying boxes among them; all fight animations driven by the NPC combat system.
+- [ ] No block lettering on assets; natural panelling instead.
+- [ ] Menu and navigation map in the sleek style of the on-foot display.
+- [ ] Planets as beautiful as Star Citizen's Nyx I, from walking to orbit: clouds, atmosphere, weather, ground, water. Arden and Kharis first,
+      on one procedural system; then Vesper, Cinder and Pelagos. Nature only, no human places.
+
 ## Down the line
 
 - [x] **More planets that can be landed on (2026-12-03 Multi-Planet Procedural Realism Milestone — Passes 1–5 Complete across all 7 landable worlds).**

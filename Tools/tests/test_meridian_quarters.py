@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 import hashlib
+from itertools import combinations
 import json
 from math import dist, hypot, isfinite
 from pathlib import Path
@@ -18,6 +19,7 @@ BASE = PLACES / 'meridian_next_v2.json'
 LAYOUT = PLACES / 'meridian_next_quarters_v1.json'
 STAMP = ROOT / 'Source/SpaceGame/Private/SpaceQuarterStamp.h'
 KIT = ROOT / 'SourceAssets/generated/loc_kit'
+PAVING = KIT/'meridian_paving'
 
 
 class PublishedQuarters(unittest.TestCase):
@@ -47,13 +49,46 @@ class PublishedQuarters(unittest.TestCase):
                 poses[pose] = level
         categories = Counter(k[0] for k in poses)
         self.assertEqual(set(categories),set(data['block_part_ids']))
-        self.assertEqual(categories['urb_back_alley_16m'], categories['mkvm_open_mezzanine_catwalk_6m'])
-        self.assertGreater(categories['urb_back_alley_16m'], 0)
+        # Streets now run between occupied walls. An old free-standing
+        # alley or its companion catwalk would double up the street.
+        self.assertNotIn('urb_back_alley_16m', categories)
+        self.assertNotIn('mkvm_open_mezzanine_catwalk_6m', categories)
+        self.assertEqual(data['sections'], [row['block'] for row in data['architecture']])
+        self.assertEqual(len(data['sections']), len(set(data['sections'])))
+        self.assertTrue({113, 701} <= set(data['sections']))
+        bases = {key: (xyz, tier) for (key, *xyz), tier in poses.items()
+                 if key.startswith('ub49_lot') and key.endswith('_base')}
+        ordinary = set(data['sections']) - {113, 701}
+        self.assertEqual(set(bases), {f'ub49_lot{bid}_base' for bid in ordinary})
+        for key, (xyz, tier) in bases.items():
+            finish = key.removesuffix('_base') + '_grade'
+            self.assertEqual((categories[key], categories[finish]), (1, 1))
+            self.assertEqual(tier, 2)  # Installed with the renewed buildings
+            self.assertEqual(poses[(finish, *xyz)], tier)
         nl = json.loads((KIT/'meridian_night_lane/inventory.json').read_bytes())
         companions = {k['id']: k.get('companions', []) for k in nl['parts']}
         for (key,*xyz), level in poses.items():
             for companion in companions.get(key, []):
                 self.assertEqual(poses[(companion,*xyz)],level)
+
+    def test_works_recipe_installs_every_signed_city_layer(self):
+        from ..unreal import import_city_and_field
+
+        program = import_city_and_field.WORKS
+        required = {"import_meridian_works", "import_meridian_paving"}
+        if self.data.get("tower_refits"):
+            required.add("import_meridian_podia")
+        if self.data.get("ground_refits"):
+            required.add("import_meridian_ground")
+        if any("/MeridianTrades/" in k for k in self.data["required"]):
+            required.add("import_meridian_trades")
+        for item in required | {"import_meridian_nursery", "import_meridian_topiary"}:
+            self.assertEqual(program.count(item), 1, item)
+            self.assertTrue((ROOT / "Tools/unreal" / (item + ".py")).is_file(), item)
+        self.assertLess(program.index("import_meridian_nursery"),
+                        program.index("import_meridian_topiary"))
+        self.assertLess(program.index("import_meridian_tenants"),
+                        program.index("import_meridian_trades"))
 
     def test_runtime_packages(self):
         data = self.data
@@ -68,11 +103,34 @@ class PublishedQuarters(unittest.TestCase):
             self.assertIn(package,required)
             if key.startswith(('cc41_','sc42_','pc42_','mp42_','mb43_','mr45_')):
                 self.assertIn(package+'_c',required)
+        if 'ground_refits' in data:
+            from ..unreal import import_meridian_ground as ground
+            rows = ground.validate()
+            from ..sites.city_gen_v2.publish_quarter_ground import TILES
+            expected = {"th01_pier"} | {f"meridian_next_chunk_{n}" for n in TILES}
+            self.assertCountEqual([row["id"] for row in rows], expected)
+            for row in rows:
+                name = f"{ground.FOLDER}/SM_{row['id']}"
+                self.assertTrue({name, name+'_c'} <= required)
+                paths.add(name)
+        if 'tower_refits' in data:
+            from ..unreal import import_meridian_podia as podium
+            rows = podium.validate()
+            self.assertEqual({row['id'] for row in rows},set(podium.SOURCES))
+            for row in rows:
+                self.assertIn(row['id'],data['tower_refits']['parts'])
+                name = podium.package(row['id'])
+                self.assertTrue({name, name+'_c'} <= required)
+                paths.add(name)
         self.assertTrue(all(p in paths or (p.endswith('_c') and p[:-2] in paths) for p in required))
 
     def test_traversal(self):
         counts = Counter()
-        doglegs = galleries = 0
+        routes = defaultdict(set)
+        entries = {row['block']: row['entries'] for row in self.data['architecture']}
+        approaches = defaultdict(list)
+        connections = defaultdict(set)
+        bends, galleries = set(), set()
         for block, group,*coords in self.data['walks']:
             self.assertGreaterEqual(block,0)
             self.assertGreaterEqual(len(coords),6)
@@ -83,26 +141,52 @@ class PublishedQuarters(unittest.TestCase):
                 self.assertGreater(dist(a,b), .001)
                 self.assertLessEqual(abs(a[2]-b[2]), .74*dist(a[:2], b[:2])+.001)
             counts[group]+=1
-            if group == 1 and len(path)>2:
-                # Width of the pedestrian lane is 3.8 m. Its centreline
-                # shift should break the direct view from one end to the other.
-                a,b,c,d = path
-                self.assertGreater(dist(b,c),3.8)
-                self.assertAlmostEqual(sum((a[j]-b[j])*(b[j]-c[j]) for j in (0,1)),0.,delta=.007)
-                self.assertAlmostEqual(sum((d[j]-c[j])*(b[j]-c[j]) for j in (0,1)),0.,delta=.007)
-                doglegs+=1
-            if group == 6 and max(p[2] for p in path) > 3.7+min(p[2] for p in path):
-                galleries+=1
-        self.assertGreater(doglegs,0)
-        self.assertGreater(galleries,0)
-        self.assertEqual(counts[1],self.data['passages'])
-        self.assertTrue(all(counts[i] > 0 for i in range(1,7)))
+            routes[block].add(group)
+            if group == 15:
+                approaches[block].append(tuple(path[-1]))
+            if group == 14:
+                connections[block].add(frozenset((tuple(path[0]), tuple(path[-1]))))
+            # The navigation mesh yields routes of arbitrary length. Check
+            # the lateral offset from the direct line between destinations,
+            # independent of rotation or the number of turns in a path.
+            if group in (10, 14):
+                a, b = path[0], path[-1]
+                dx, dy = b[0]-a[0], b[1]-a[1]
+                span = hypot(dx, dy)
+                if span>3.8 and any(abs(dx*(p[1]-a[1])-dy*(p[0]-a[0])) > 3.8*span
+                                    for p in path[1:-1]):
+                    bends.add(block)
+                if max(coords[2::3])-min(coords[2::3]) > 3.7:
+                    galleries.add(block)
+        self.assertEqual((counts[1], self.data['passages']), (0, 0))
+        self.assertTrue(all(counts[i] > 0 for i in (2, 3, 4, 8, 10, 12, 13)))
+        for bid in self.data['sections']:
+            if bid in (113, 701):
+                self.assertIn(10, routes[bid])
+                self.assertIn(bid, bends)
+                self.assertIn(bid, galleries)
+            else:
+                # journeys.entries emits all street approaches before
+                # retained doors and links. Prove every pair is connected by
+                # a real walk from the exact landing, including its height.
+                gates = approaches[bid][:entries[bid]]
+                self.assertGreater(entries[bid], 0)
+                self.assertEqual(len(set(gates)), entries[bid])
+                for pair in combinations(gates, 2):
+                    self.assertIn(frozenset(pair), connections[bid], f"Missing walk on {bid}")
+                if f'ub49_lot{bid}_walk' in self.data['block_part_ids']:
+                    self.assertIn(14, routes[bid])
+                    self.assertIn(bid, galleries)
 
     def test_market_stops(self):
         walks=self.data['walks']
         stops=dict(self.data['counters'])
         self.assertEqual(len(stops),len(self.data['counters']))
         self.assertTrue(stops)
+        sections = set(self.data['sections'])
+        for index, (block, group, *_) in enumerate(walks):
+            if block in sections and group == 4:
+                self.assertIn(index, stops)
         for index,key in stops.items():
             _,group,*path=walks[index]
             self.assertIn(group,(4,5))
@@ -112,11 +196,16 @@ class PublishedQuarters(unittest.TestCase):
 
     def test_public_floor(self):
         from ..unreal.import_meridian_paving import validate
-        parts=validate()
+        parts=validate(PAVING,LAYOUT)
         sectors={item['id'] for item in parts}
         self.assertEqual(sectors,{k for k in self.data['block_part_ids'] if k.startswith('mp45_')})
+        # Every reserved block casts its own surface. The older, grouped
+        # paving must survive everywhere else and only there.
+        wards = {row[0] for row in self.data['wards']}
+        paved = {block for p in parts for block in p['blocks']}
+        self.assertEqual(paved, wards-set(self.data['sections']))
         self.assertTrue(all(item['triangles']>0 for item in parts))
-        totals=json.loads((KIT/'meridian_paving/meridian_paving.json').read_bytes())['sections']
+        totals=json.loads((PAVING/'meridian_paving.json').read_bytes())['sections']
         self.assertTrue(0. < totals['buildings'] < totals['designed'] <= 1.)
         self.assertAlmostEqual(1.-totals['clear']/totals['area'], totals['designed'],places=4)
         self.assertAlmostEqual((totals['structures']+totals['additions'])/totals['area'],

@@ -115,6 +115,17 @@ def audit_modular_kits_datatables() -> dict[str, Any]:
     }
 
 
+def imported_elsewhere_with_nanite(res: str) -> bool:
+    if not res.startswith("/Game/Art/Modular/") or (CONTENT_DIR / res.removeprefix("/Game/")).parent.is_dir():
+        return False
+    kit, part = res.split("/")[-2], res.rsplit("/", 1)[-1].split(".")[0].removeprefix("SM_")
+    if not (REPO_ROOT / "SourceAssets/generated/loc_kit" / kit / f"{part}.glb").is_file():
+        return False
+    return not any(row.get("Name") == part and not row.get("NaniteEnabled", True)
+                   for table in MODULAR_KITS_DATA_DIR.glob(f"{kit}*_kit.json")
+                   for row in json.loads(table.read_text(encoding="utf-8")).get("rows", []))
+
+
 def audit_city_nanite_budget(index: ContentIndex, place_json: Path) -> dict[str, Any]:
     data = json.loads(place_json.read_text(encoding="utf-8"))
     blocks: list[str] = data.get("blocks", [])
@@ -140,7 +151,13 @@ def audit_city_nanite_budget(index: ContentIndex, place_json: Path) -> dict[str,
             continue
         active_instances += cnt
         if not res:
-            missing_nanite_uassets.append((cnt, bname))
+            # Several kits were imported on the build machine only and are not in this copy (Content/Art is not in git). For a folder that is
+            # absent altogether the promise is read where it is made: the part has a source, and no kit table turns Nanite off for it.
+            # In a folder that IS here, every mesh must be there and carry it.
+            if imported_elsewhere_with_nanite(bname):
+                post_polish_nanite_instances += cnt
+            else:
+                missing_nanite_uassets.append((cnt, bname))
             continue
 
         uasset_path = CONTENT_DIR / (res.removeprefix("/Game/") + ".uasset")

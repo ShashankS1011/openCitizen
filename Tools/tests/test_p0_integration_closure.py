@@ -103,7 +103,7 @@ class TestP0IntegrationClosure(unittest.TestCase):
         for slot in range(6):
             self.assertIn(f"Hism->SetCustomDataValue(InstIdx, {slot},", site_cpp)
             self.assertIn(f"Comp->SetCustomPrimitiveDataFloat({slot},", site_cpp)
-        self.assertIn("ApplyHismInstanceWeathering(Shapes, AddedInstIdx, InstWeather, InstWeatherSeed);", site_cpp)
+        self.assertIn("ApplyHismInstanceWeathering(Shapes, AddedInstIdx, InstWeather, InstWeatherSeed", site_cpp)
         self.assertIn("ApplyStaticMeshWeatheringCustomPrimitiveData(", site_cpp)
         self.assertIn("KindPair.Value->MarkRenderStateDirty();", site_cpp)
 
@@ -126,7 +126,8 @@ class TestP0IntegrationClosure(unittest.TestCase):
         # ASpaceGameMode::SetUpCamp prefers SM_wyvern_v7_hull_static with native PBR materials
         camp_start = gm_cpp.index("void ASpaceGameMode::SetUpCamp()")
         camp_body = gm_cpp[camp_start:camp_start + 3200]
-        self.assertIn("/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_hull_static", camp_body)
+        self.assertIn("Body->SetStaticMesh(RaiderV7Mesh);", camp_body)
+        self.assertIn('SpaceShips::Class(TEXT("wyvern_v7"))', camp_body)
         self.assertIn("Body->EmptyOverrideMaterials();", camp_body)
         self.assertIn("/Game/Ships/Wyvern/SM_ship_wyvern.SM_ship_wyvern", camp_body)
 
@@ -172,8 +173,8 @@ class TestP0IntegrationClosure(unittest.TestCase):
         self.assertIn('ASpaceSite::Exists(TEXT("cloudspire_garrison"))', gm_cpp)
         self.assertTrue((REPO_ROOT / "Content/Places/cloudspire_garrison.json").is_file())
 
-        # Paused arden_town_* secondary towns remain disabled (no TEXT("arden_town_...") references)
-        self.assertNotIn('TEXT("arden_town_', gm_cpp)
+        # Of the paused arden_town_* towns only Valehaven is in the game again, as the first outpost; the others stay out.
+        self.assertEqual(set(re.findall(r'TEXT\("(arden_town_\w+)"\)', gm_cpp)), {"arden_town_valehaven"})
 
     def test_05_dead_asset_paths_pruned_and_case_fixed(self) -> None:
         mh_cpp = (SRC_PRIVATE / "SpaceMetaHuman.cpp").read_text(encoding="utf-8")

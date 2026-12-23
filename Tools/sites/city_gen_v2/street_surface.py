@@ -75,12 +75,25 @@ def _miter(left: HalfRoad, right: HalfRoad, outer: bool) -> XYZ:
     return left.a[0] + x, left.a[1] + y, left.a[2] + z
 
 
+# Survey endpoints in original city metres. These are the four short streets
+# carrying the high east loop between three blocks, across tiles 21, 25 and 26.
+REFITTED_STREETS = (
+    ((1784.63, 874.34, 33.33), (1780.83, 885.80, 34.15)),
+    ((1907.11, 888.11, 34.44), (1904.62, 899.85, 35.29)),
+    ((1903.16, 845.26, 32.59), (1918.90, 842.49, 32.49)),
+    ((1904.62, 899.85, 35.29), (1902.12, 911.59, 36.18)),
+)
+
+
 class StreetNetwork:
-    def __init__(self, chunks):
+    def __init__(self, chunks, *, district_bridges=False):
         self.edges = {}
+        self.bridges = []
         arms = defaultdict(list)
         for chunk in chunks:
             for road in chunk["streets"]:
+                if district_bridges and road.get("is_bridge"):
+                    self.bridges.append(road)
                 a, b = tuple(road["p0"]), tuple(road["p1"])
                 for p, q in ((a, b), (b, a)):
                     arm = HalfRoad(p, q, road["width_m"] * .5, road["sidewalk_m"])
@@ -93,6 +106,53 @@ class StreetNetwork:
                 outgoing.junction = len(ring) >= 3
                 joint = (_miter(outgoing, incoming, False), _miter(outgoing, incoming, True))
                 outgoing.start = self.edges[incoming.b, incoming.a].end = joint
+
+        # A short bridge neck can have two junctions wider than the link.
+        # The resulting reversed kerb used to fold the end triangles back
+        # over one another, at grades up to 60 cm apart. Replace its two
+        # miters with one shared tip, including both adjoining approaches.
+        joins = {}
+        for bridge in self.bridges:
+            for arm in self.halves(bridge):
+                if arm.chainage(arm.end[0]) <= arm.chainage(arm.start[0]):
+                    tip = tuple(lerp(a, b, .5) for a, b in zip(arm.start, arm.end))
+                    joins[arm.start] = joins[arm.end] = tip
+        if joins:
+            for arm in self.edges.values():
+                arm.start = joins.get(arm.start, arm.start)
+                arm.end = joins.get(arm.end, arm.end)
+
+        if district_bridges:
+            self._join_short_pavements()
+
+    def _join_short_pavements(self):
+        """Keep the two outer mitres of a short sidewalk in street order.
+
+        The inner kerb and both elevations are already right. If the two
+        back edges cross, the pavement folds into an extra step. Pull the
+        back corners in to leave two thirds of the kerb length between
+        them. Both adjacent arms share the same new corner. Limit repairs
+        to surveyed links with replacement ground and collision in the kit.
+        """
+        joins = {}
+        for a, b in REFITTED_STREETS:
+            for pair in ((a, b), (b, a)):
+                arm = self.edges.get(pair)
+                if arm is None:
+                    continue
+                first, last = (arm.chainage(end[0]) for end in (arm.start, arm.end))
+                gap = last - first
+                if gap < .75 or arm.chainage(arm.end[1]) >= arm.chainage(arm.start[1]):
+                    continue
+                for end, at, side in ((arm.start, first, 1.), (arm.end, last, -1.)):
+                    inner, outer = end
+                    x, y, z = outer
+                    delta = at + side * .17 * gap - arm.chainage(outer)
+                    joins[end] = (inner, (x + arm.dx * delta, y + arm.dy * delta, z))
+        if joins:
+            for arm in self.edges.values():
+                arm.start = joins.get(arm.start, arm.start)
+                arm.end = joins.get(arm.end, arm.end)
 
     def halves(self, road):
         a, b = tuple(road["p0"]), tuple(road["p1"])
@@ -123,6 +183,9 @@ class StreetNetwork:
         start, end = arm.start[0], arm.end[0]
         s0, s1 = arm.chainage(start), arm.chainage(end)
         length = arm.length
+        if arm.start is arm.end:
+            mesh.face((arm.a, arm.b, start), lane)
+            return
         if s1 - s0 < .2:
             # Miter tips can cross at tiny highway islands. Fan inwards to
             # seal just the clipped wedge, never cap the whole junction.

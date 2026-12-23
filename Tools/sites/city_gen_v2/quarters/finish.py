@@ -100,6 +100,9 @@ def fit(city, catalog, work, directory, sectors, reserved=()):
         item['reference']=max(group,key=lambda p:p.land.area).block
         parts.append(item)
         print(key,len(group),item['triangles'],flush=True)
+    from . import street_courses
+    parts.extend(street_courses.build(city.site, city.wards, directory,
+                                      first=max(100, len(parts)), active=reserved))
     return report['summary'],parts
 
 

@@ -3,6 +3,7 @@
 #include "PlanetCubeSphere.h"
 #include "PlanetForest.h"
 #include "PlanetNoise.h"
+#include "PlanetSurface.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,6 +14,7 @@ namespace {
 
 constexpr int kMaxScatterCellsPerSide = 256;
 constexpr double kForestSlopeLimitDeg = 22.0;
+constexpr double kWildForestSlopeLimitDeg = 37.0; // in the open country woods climb a mountain's flanks
 
 // Never spawn trees or ground-cover inside an excavated open-pit quarry (e.g., Deepvein Gorge -144 m pit).
 bool isInsideExcavatedPit(const TerrainModel& terrain, const Vec3d& unitDir) {
@@ -67,6 +69,63 @@ double heightAboveWaterM(const TerrainSample& sample) {
     return sample.waterHeightM > kNoWaterM * 0.5 ? sample.heightM - sample.waterHeightM : sample.heightM;
 }
 
+static double builtForestCover(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
+                               double slopeDeg, double woodlandSlopeDeg, const Climate* knownClimate, const BiomeSample* knownBiome);
+
+// Woods of the open country. A wood stands where the water balance lets it: rain, the damp of valleys, the
+// shade of slopes turned from the sun, less for steep, thin or cold ground. Chance (fire, wind, grazing)
+// only moves the edge, by the same share at every size, so edges are ragged rather than round.
+// Seen coarsely (fineM), patches too small to show give the share they cover instead of a speckle.
+double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSample& sample, double slopeDeg, const Climate& climate, double fineM) {
+    const double r = terrain.radiusM();
+    const uint32_t seed = terrain.params().seed + 7300u;
+    const NatureSample land = terrain.natureAt(dir, 400.0);
+    const double cold = climate.temperatureC;
+    const double hardship = 1.0 - smoothstep(-1.5, 5.0, cold), heat = smoothstep(24.0, 34.0, cold);
+    const double steep = std::tan(std::min(slopeDeg, 60.0) * kPi / 180.0);
+    const Vec3d pole(0.0, 0.0, dir.z >= 0.0 ? 1.0 : -1.0);
+    const double shade = clampd(-3.0 * dot(land.uphill, pole), -1.0, 1.0); // (uphill away from the pole: the face looks at it)
+    double site = 2.6 * (climate.moisture - 0.47) + 0.75 * (land.flow - 0.30) + 0.34 * shade + 0.25 * smoothstep(0.02, 0.12, land.rugged)
+                - 1.5 * hardship * hardship - 1.1 * hardship - 0.5 * heat * (1.0 - climate.moisture) - 0.55 * smoothstep(0.42, 0.72, steep)
+                + 0.35 * (1.0 - smoothstep(10.0, 155.0, sample.bankM()));
+    if (site < -0.75) { return 0.0; }
+    const Landform form = terrain.landformAt(dir, std::max(fineM, 30.0)); // (young lava has no soil for a tree)
+    site -= 1.6 * form.lava * (0.35 + 0.65 * form.fresh) + (terrain.nature()->mosaic > 0.0 ? 0.25 * form.cone + 1.2 * form.cinders : 1.2 * form.cone);
+    if (terrain.nature()->mosaic > 0.0) {
+        // A wet valley floor is meadow and reed: trees keep to the dry banks between the old beds, and to the swells of a plain.
+        const double floor = smoothstep(0.45, 0.80, land.alluvium) * (1.0 - smoothstep(0.03, 0.10, steep));
+        const double beds = valleyBeds(terrain, dir, sample, steep, fineM);
+        site -= 0.40 * floor * smoothstep(0.35, 0.65, land.flow);
+        // However good the ground, some of it is always open: wind, fire and age see to that.
+        if (site > 0.02) { site = 0.02 + 0.19 * (1.0 - std::exp(-(site - 0.02) / 0.19)); }
+        // The wet floor has more meadow still, and salt wind keeps low open coasts bare but for the dips.
+        site -= 0.16 * floor + 0.22 * (1.0 - smoothstep(8.0, 45.0, land.heightM)) * (1.0 - smoothstep(6.0, 30.0, sample.heightM)) * smoothstep(-0.5, 0.3, form.rise + 0.4);
+        site += 0.16 * form.rise + (0.16 + 0.10 * floor) * beds;
+    }
+    // Bend the ground a little before asking chance, larger patches bending the smaller ones.
+    const auto seen = [fineM](double wide) { return smoothstep(1.0, 2.5, wide / std::max(fineM, 0.01)); };
+    const double s1 = seen(4100.0), s2 = seen(1300.0);
+    const double w1 = s1 > 0.0 ? s1 * gradientNoise3(dir * (r / 4100.0), seed) : 0.0, w2 = s2 > 0.0 ? s2 * gradientNoise3(dir * (r / 1300.0), seed + 1u) : 0.0;
+    double hidden = 0.62 * 0.62 * (1.0 - s1) + 0.52 * 0.52 * (1.0 - s2);
+    const Vec3d bent = dir + Vec3d(w1 + 0.5 * w2, w2 - 0.6 * w1, 0.7 * w1 - w2) * (280.0 / r);
+    double chance = 0.62 * w1 + 0.52 * w2, much = 0.46;
+    double wide = 560.0;
+    for (uint32_t i = 2; i < 7u; ++i) {
+        const double s = seen(wide);
+        if (s > 0.0) { chance += s * much * gradientNoise3(bent * (r / wide), seed + i); }
+        hidden += much * much * (1.0 - s);
+        much *= 0.80;
+        wide *= 0.42;
+    }
+    const double blur = 0.42 * std::sqrt(hidden);
+    double cover = smoothstep(-0.10 - blur, 0.16 + blur, site + 0.95 * chance);
+    // Rubble that still moves carries no trees, nor do raw crests.
+    cover *= 1.0 - 0.85 * smoothstep(0.35, 0.75, static_cast<double>(sample.talusMask)) * smoothstep(0.30, 0.55, steep);
+    cover *= 1.0 - 0.7 * smoothstep(0.62, 0.90, static_cast<double>(sample.wearMask)) * smoothstep(0.25, 0.55, steep);
+    cover *= 1.0 - smoothstep(29.0, kWildForestSlopeLimitDeg, slopeDeg);
+    return cover * smoothstep(1.4, 4.0, sample.heightM) * smoothstep(0.35, 1.3, heightAboveWaterM(sample));
+}
+
 static double forestCover(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
                           double slopeDeg, double woodlandSlopeDeg, const Climate* knownClimate = nullptr,
                           const BiomeSample* knownBiome = nullptr) {
@@ -74,9 +133,23 @@ static double forestCover(const TerrainModel& terrain, const Vec3d& unitDir, con
         return 0.0;
     }
     const double above = heightAboveWaterM(sample);
-    if (sample.heightM < 1.2 || above < 0.3 || slopeDeg >= kForestSlopeLimitDeg) {
+    if (sample.heightM < 1.2 || above < 0.3 || slopeDeg >= kWildForestSlopeLimitDeg) {
         return 0.0;
     }
+    const double wild = terrain.nature() ? terrain.wildAt(unitDir) : 0.0;
+    if (wild > 0.0) {
+        const Climate here = knownClimate ? *knownClimate : terrain.climateAt(unitDir, sample.heightM);
+        const double woods = wildWoods(terrain, unitDir, sample, slopeDeg, here, 0.0);
+        if (wild >= 1.0) { return woods; }
+        return lerpd(builtForestCover(terrain, unitDir, sample, slopeDeg, woodlandSlopeDeg, &here, knownBiome), woods, wild);
+    }
+    return builtForestCover(terrain, unitDir, sample, slopeDeg, woodlandSlopeDeg, knownClimate, knownBiome);
+}
+
+static double builtForestCover(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
+                               double slopeDeg, double woodlandSlopeDeg, const Climate* knownClimate, const BiomeSample* knownBiome) {
+    const double above = heightAboveWaterM(sample);
+    if (slopeDeg >= kForestSlopeLimitDeg) { return 0.0; }
     // Foliage and native regional trees continue organically up to and through built locations;
     // individual physical buildings, landing pads, and walkways clear their tight footprints via
     // APlanetActor::AddClearing() rather than stripping a huge bald disc around the whole site.
@@ -167,7 +240,7 @@ static double scatterSlopeDeg(const TerrainModel& terrain, const Vec3d& dir, dou
     const Vec3d t1 = normalized(cross(helper, dir));
     const double angle = stepM / terrain.radiusM();
     const double dx = (terrain.heightAt(normalized(dir + t1 * angle)) - heightM) / stepM;
-    if (fastForest && std::fabs(dx) > std::tan(kForestSlopeLimitDeg * kPi / 180.) + 1.e-9) {
+    if (fastForest && std::fabs(dx) > std::tan((terrain.nature() ? kWildForestSlopeLimitDeg : kForestSlopeLimitDeg) * kPi / 180.) + 1.e-9) {
         return 90.;
     }
     const Vec3d t2 = cross(dir, t1);
@@ -195,6 +268,28 @@ double snowCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, double hei
         snowCover = (coldSnow > elevSnow ? coldSnow : elevSnow) * snowSlope;
     }
     return snowCover;
+}
+
+double wildSnow(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg,
+                const Climate& climate, double shade, double fineM) {
+    if (terrain.params().terrainKind == EPlanetTerrainKind::Desert || climate.temperatureC > 5.0) { return 0.0; }
+    const double r = terrain.radiusM();
+    // Patches from some kilometres down to a few steps. What is too fine to be drawn widens the edge instead.
+    double fold = 0.0, lost = 0.0, much = 0.34, wide = 4200.0;
+    for (int i = 0; i < 6; ++i) {
+        const double seen = smoothstep(1.0, 2.5, wide / std::max(fineM, 1.0e-6));
+        if (seen > 0.0) { fold += much * seen * gradientNoise3(unitDir * (r / wide), terrain.params().seed + 5200u + static_cast<uint32_t>(i)); }
+        lost += much * (1.0 - seen);
+        much *= 0.86;
+        wide *= 0.32;
+    }
+    const double hollow = smoothstep(0.30, 0.70, static_cast<double>(sample.flowMask)), rib = static_cast<double>(sample.wearMask);
+    double t = climate.temperatureC + 3.0 * (1.0 - smoothstep(0.12, 0.42, climate.moisture)); // (dry cold lands hold little of it)
+    t += 5.5 * fold - 5.0 * shade - 3.0 * hollow + 2.4 * rib;
+    const double lies = 1.0 - smoothstep(-3.4 - 2.2 * lost, -1.8 + 2.2 * lost, t);
+    // It slides off what is steep, and the wind keeps the sharpest ribs bare even in the deep cold.
+    const double steep = slopeDeg + 16.0 * fold + 9.0 * rib - 6.0 * hollow;
+    return lies * (1.0 - smoothstep(37.0 - 5.0 * lost, 48.0 + 6.0 * lost, steep));
 }
 
 double scatterDensityAt(const TerrainModel& terrain, const ScatterLayer& layer, const Vec3d& unitDir,
@@ -236,7 +331,8 @@ double scatterDensityAt(const TerrainModel& terrain, const ScatterLayer& layer, 
     if (density > 0.0 && layer.snowSensitive) {
         // The same accumulation set by the terrain details map. Fade low
         // foliage through the thaw instead of ending at an instance ring.
-        const double snow = snowCoverAt(terrain, unitDir, heightM, slopeDeg, climate);
+        double snow = snowCoverAt(terrain, unitDir, heightM, slopeDeg, climate);
+        if (const double wild = terrain.wildAt(unitDir); wild > 0.0) { snow = lerpd(snow, wildSnow(terrain, unitDir, sample, slopeDeg, climate, 0.0, 0.0), wild); }
         density *= 1.0 - smoothstep(0.09, 0.77, snow);
     }
     return saturate(density);

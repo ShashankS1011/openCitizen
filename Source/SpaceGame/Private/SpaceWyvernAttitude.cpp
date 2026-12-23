@@ -51,10 +51,10 @@ void FSpaceWyvernAttitude::ConfigureInstrumentRaster(UStaticMeshComponent& Part)
 	UE_LOG(LogTemp,Display,TEXT("[WyvernRaster] %s fallback=%d triangles=%d"),*Model->GetName(),int32(bFallback),Triangles);
 }
 
-TSharedPtr<FSpaceWyvernAttitude> FSpaceWyvernAttitude::Build(UStaticMeshComponent& Hull, TFunctionRef<UStaticMesh*(const TCHAR*)> Load)
+TSharedPtr<FSpaceWyvernAttitude> FSpaceWyvernAttitude::Build(USceneComponent& Console, TFunctionRef<UStaticMesh*(const TCHAR*)> Load)
 {
 	static const bool bOmit = FParse::Param(FCommandLine::Get(),TEXT("NoWyvernAttitude"));
-	if (bOmit || !Hull.GetOwner()) { return {}; }
+	if (bOmit || !Console.GetOwner()) { return {}; }
 	const TCHAR* Suffix[] = {TEXT("horizon"), TEXT("index"), TEXT("drift"), TEXT("attitude"), TEXT("brow")};
 	static_assert(UE_ARRAY_COUNT(Suffix) == Parts);
 	UStaticMesh* Models[Parts];
@@ -67,8 +67,8 @@ TSharedPtr<FSpaceWyvernAttitude> FSpaceWyvernAttitude::Build(UStaticMeshComponen
 	const auto Rig = MakeShared<FSpaceWyvernAttitude>();
 	for (int32 I=0; I<Parts; ++I)
 	{
-		auto* Part = NewObject<UStaticMeshComponent>(Hull.GetOwner());
-		Part->SetupAttachment(&Hull);
+		auto* Part = NewObject<UStaticMeshComponent>(Console.GetOwner());
+		Part->SetupAttachment(&Console);
 		Part->SetMobility(EComponentMobility::Movable);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->SetGenerateOverlapEvents(false);
@@ -98,8 +98,8 @@ TSharedPtr<FSpaceWyvernAttitude> FSpaceWyvernAttitude::Build(UStaticMeshComponen
 	}
 	for (int32 Side=0; Side<2; ++Side)
 	{
-		auto* Lamp = NewObject<UPointLightComponent>(Hull.GetOwner());
-		Lamp->SetupAttachment(&Hull);
+		auto* Lamp = NewObject<UPointLightComponent>(Console.GetOwner());
+		Lamp->SetupAttachment(&Console);
 		Lamp->SetMobility(EComponentMobility::Movable);
 		Lamp->SetRelativeLocationAndRotation(FVector(714.,Side ? 23. : -23.,106.), FRotator(0.,90.,0.));
 		Lamp->SetIntensityUnits(ELightUnits::Lumens);
@@ -205,7 +205,7 @@ void FSpaceWyvernAttitude::Illuminate(const ASpaceShip& Ship)
 		Emit(Incandescent,bRed ? FLinearColor(1.f,.484f,.176f) : FLinearColor(.715f,.945f,1.f),bOn ? 1810.f : 0.f);
 	}
 	const float Gain = FMath::Clamp(WyvernDashBounce.GetValueOnGameThread(),0.f,2.f);
-	const float Lumens = bOn ? Gain*(bRed ? 1020.f : LightsMode == 0 ? 1340.f : 3260.f) : 0.f;
+	const float Lumens = bOn ? Gain*(bRed ? 640.f : LightsMode == 0 ? 840.f : 2040.f) : 0.f;
 	if (bChange || Lumens != BounceLumens)
 	{
 		BounceLumens = Lumens;

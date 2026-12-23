@@ -18,6 +18,20 @@ from scipy.sparse.csgraph import dijkstra
 from ..urban_blocks.routes import branch,reduce_path
 
 
+def offset(g, distance, segments=3):
+    """Round a path on the parcel grid without leaving self-intersections."""
+    try:
+        buffered = g.buffer(distance, quad_segs=segments)
+        if buffered.is_valid:
+            return buffered
+    except s.errors.GEOSException:
+        # Touching arcs can cross by less than a grid cell, including the
+        # elbows of the pedestrian right of way. Retry before snapping.
+        pass
+    arcs = s.set_precision(g, 0.).buffer(distance, quad_segs=segments)
+    return s.set_precision(arcs, s.get_precision(g))
+
+
 def parts(polys):
     return [a for a in s.get_parts(polys) if a.geom_type=='Polygon' and not a.is_empty]
 
@@ -166,10 +180,19 @@ def door_paths(site):
     recorded exit still leads to the correct side of the property. Projecting
     onto the nearest wall can exit a different building entirely.
     """
+    measured=getattr(site,'public_exits',None)
+    if measured is not None:
+        yield from measured
+        return
     inner=site.main.buffer(-.04,quad_segs=3)
     for d in site.doors:
-        line=[(d.x,d.y),*[tuple(r[:2]) for r in d.route]]
-        if len(line)<2:line.append((d.x+3.25*d.u,d.y+3.25*d.v))
+        # next_routes.door records the actual clear aisle at route[0].
+        # The architectural midpoint can be on a jamb or a column between
+        # two openings. Start one stride inside, then cross the surveyed
+        # plane normally instead of sliding sideways through the column.
+        x,y=d.route[0][:2] if d.route else (d.x,d.y)
+        line=[(x-.82*d.u,y-.82*d.v),(x,y),*(tuple(r[:2]) for r in d.route[1:])]
+        if len(line)<3:line.append((x+3.25*d.u,y+3.25*d.v))
         line=s.remove_repeated_points(s.LineString(line),tolerance=.002)
         geom=s.intersection(line,inner)
         spans=[q for q in s.get_parts(geom) if q.length>.10]
@@ -180,6 +203,23 @@ def door_paths(site):
         from shapely.ops import substring
         if distance>.03:
             yield 'door'+str(d.building),tuple(substring(line,0.,distance).coords)
+
+
+def public_exits(block,site):
+    """Keep the surveyed doorway and the public street at the other end.
+
+    A later market or terrace may obstruct the long exterior leg between
+    them. Reroute just that leg if a measured passage supports both ends.
+    """
+    for key,path in door_paths(site):
+        if len(path)>=4 and not site.main.covers(s.Point(path[-2])):
+            a,b=path[-2:]
+            room=block.covered_walk(a)
+            if (room is not None and room.covers(s.Point(b))
+                    and not room.covers(s.LineString((a,b)))):
+                run=Pathways(room,{'step':a,'street':b}).route('step','street')
+                path=(*path[:-2],*run)
+        yield key,path
 
 
 def thresholds(site):

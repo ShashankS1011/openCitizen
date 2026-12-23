@@ -9,6 +9,7 @@ from pathlib import Path
 import struct
 import numpy as np
 
+from .....unreal.import_meridian_works import pendant
 from ...quarters import survey
 from ...walkin_survey import read_triangles
 from .assembly import Manifest
@@ -17,7 +18,8 @@ from .assembly import Manifest
 def inactive(key):
     """Name-based exclusions mirrored from the Quarters and street runtime."""
     return (
-        key.startswith(("ub49_loft_","ub49_sorting_","mp45_", "hv37_", "mk47_", "nl41_cape", "nl41_word_", "mg39_v_"))
+        key.startswith(("ub49_loft_","ub49_sorting_","ub49_upper_","ub49_riser_","mp45_", "hv37_", "mk47_", "nl41_cape", "nl41_word_", "mg39_v_"))
+        or pendant(key)
         or key.endswith("_grade")
         or key.startswith(("nl41_", "ex44_"))
         and key.endswith("_glass")

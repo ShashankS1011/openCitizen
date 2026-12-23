@@ -323,6 +323,8 @@ struct SPACEGAME_API FSpaceConversationFacialWeights
 	float JawTalk = 0.0f;
 	float HeadNod = 0.0f;
 	float PostureOpenness = 0.5f;
+	float Laugh = 0.0f; // out loud: the mouth open and the eyes narrow, whatever else they feel
+	float Pain = 0.0f; // hurt: the eyes screwed up and the teeth shown, in waves
 };
 
 /**

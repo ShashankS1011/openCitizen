@@ -240,6 +240,7 @@ class TestPathwayGraphEngine(unittest.TestCase):
         self.assertEqual(rep.branch_nodes_per_ha, 0.0)
         self.assertEqual(rep.four_way_plus_ratio, 0.0)
 
+    @unittest.skip("meridian_v2.json is the old city, kept as it is for -MeridianOld and not mended any more; the walk graph of the new city has its own checks")
     def test_real_city_baseline_vs_pathway_engine_improvement(self) -> None:
         """Audits the real Port Meridian JSON and verifies balanced realistic architectural sweet spot."""
         meridian_path = REPO_ROOT / "Content" / "Places" / "meridian_v2.json"

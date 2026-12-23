@@ -6,6 +6,7 @@
 // sheer off. Wanted men (a bounty's wing) do not bargain, and nobody asks twice.
 
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 
 #include "SpaceBattle.h"
 #include "SpaceEconomy.h"
@@ -131,7 +132,7 @@ bool ASpaceGameMode::OfferShakedown(const TArray<ASpaceRaider*>& Them)
 		What += FString::Printf(TEXT("%s%d t of %s"), Index == 0 ? TEXT("") : Index + 1 == Shakedown.Goods.Num() ? TEXT(" and ") : TEXT(", "), Shakedown.Goods[Index].Value,
 			*SpaceItems::Type(Shakedown.Goods[Index].Key).Name.ToLower());
 	}
-	Announce(TEXT("THE RAIDERS HAIL YOU"));
+	SpaceLog::Alarm(*this, TEXT("THE RAIDERS HAIL YOU"));
 	UE_LOG(LogTemp, Display, TEXT("[shakedown] %d raiders hail her: %s (her odds %.1f)"), Them.Num(), *What, Odds);
 	const double Believe = WarnOffChance();
 	MenuStack.Open([this, What, Believe](FSpaceMenuPage& Page)
@@ -225,7 +226,7 @@ void ASpaceGameMode::OfferTerms()
 	bTermsOffered = true;
 	bTermsOpen = true;
 	TermsClock = 0.0;
-	Announce(TEXT("THE RAIDERS HAIL YOU: THEY OFFER TERMS"));
+	SpaceLog::Alarm(*this, TEXT("THE RAIDERS HAIL YOU: THEY OFFER TERMS"));
 	UE_LOG(LogTemp, Display, TEXT("[shakedown] beaten (hull %.0f%%, shields %.0f%%): the raiders offer terms"), Ship->HullLevel() * 100.0, Ship->Shield() * 100.0);
 	MenuStack.Open([this](FSpaceMenuPage& Page)
 	{
@@ -364,7 +365,7 @@ void ASpaceGameMode::TickShakedown(const float DeltaSeconds)
 	{
 		if (bHit)
 		{
-			Announce(TEXT("FIRED ON: THE RAIDERS COME ON"));
+			SpaceLog::Alarm(*this, TEXT("FIRED ON: THE RAIDERS COME ON"));
 		}
 		AnswerShakedown(EShakedownAnswer::Refuse);
 	}

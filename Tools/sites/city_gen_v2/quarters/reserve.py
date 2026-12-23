@@ -124,10 +124,12 @@ class Layer:
 
 class Site:
     """All geometry is represented in the same local XY frame as the cooked chunks."""
-    def __init__(self, catalogue, *, renewal=None):
+    def __init__(self, catalogue, *, renewal=None, ground_files=None):
         self.renewal = renewal
         self.city, self.world, self.shells, self.other, self.hosts = build_site(
             catalogue, include_ground=True, renewal=renewal)
+        from .terrain import paired
+        self.ground_proxies = paired(self.hosts, ground_files or {})
         self.blocks, self.poly = terraces(self.world)
         self.rows = self.shells + self.other
         ext = {k: b['extent'] for k, b in catalogue.items()}
@@ -157,7 +159,7 @@ class Site:
     @cached_property
     def terrain(self):
         from .terrain import Ground, hosts
-        return Ground(self.poly, self.blocks, hosts(self.hosts))
+        return Ground(self.poly, self.blocks, hosts(self.hosts, overrides=self.ground_proxies))
 
     def obstacles(self, i, headroom=180., margin=4, min_z=-.76):
         block, z = self.poly[i], self.blocks[i]['z']

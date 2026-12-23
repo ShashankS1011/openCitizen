@@ -48,6 +48,9 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets"))
+import strip_block_letters                                      # noqa: E402
+
 NAME = "bike_kite"
 
 # Where the rider goes. Everything else about the pose follows from these.
@@ -1702,6 +1705,7 @@ def main():
                                   export_apply=True, export_image_format="NONE", export_yup=True, export_normals=True,
                                   export_texcoords=True, export_materials="EXPORT", export_vertex_color="ACTIVE",
                                   export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
+        strip_block_letters.finish(os.path.join(out_dir, "bike.glb"))
         mirror = lambda p: Vector((p[0], -p[1], p[2]))
         HEADLIGHT = next(light for light in LIGHTS if light["kind"] == "headlight")
         report = {

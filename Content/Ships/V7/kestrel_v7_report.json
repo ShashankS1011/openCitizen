@@ -249,33 +249,33 @@
   "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Cabin floor u=0, ground u=-gear_m.",
   "gear_m": 1.65,
   "belly_m": 0.56,
-  "length": 33.85,
-  "width": 30.02,
-  "height": 7.36,
+  "length": 31.12,
+  "width": 28.92,
+  "height": 7.27,
   "bounds": {
     "f": [
-      -15.191,
-      18.66
+      -15.18,
+      15.94
     ],
     "r": [
-      -11.809,
-      18.21
+      -10.79,
+      18.128
     ],
     "u": [
       -1.65,
-      5.71
+      5.616
     ]
   },
   "hull_box": {
     "middle": [
-      1.734,
-      3.201,
-      2.03
+      0.38,
+      3.669,
+      1.983
     ],
     "half": [
-      16.925,
-      15.01,
-      3.68
+      15.56,
+      14.459,
+      3.633
     ]
   },
   "decks": {
@@ -877,7 +877,7 @@
         0.0,
         0.0
       ],
-      "radius": 0.66
+      "radius": 0.6
     },
     {
       "name": "nozzle_stbd_2d",
@@ -891,7 +891,7 @@
         0.0,
         0.0
       ],
-      "radius": 0.66
+      "radius": 0.6
     }
   ],
   "lights": [
@@ -941,6 +941,38 @@
         5.8,
         4.8,
         -0.6
+      ]
+    },
+    {
+      "kind": "footwell",
+      "point": [
+        11.13,
+        -3.8,
+        0.9
+      ]
+    },
+    {
+      "kind": "footwell",
+      "point": [
+        8.23,
+        -3.8,
+        1.14
+      ]
+    },
+    {
+      "kind": "footwell",
+      "point": [
+        10.88,
+        -3.8,
+        1.02
+      ]
+    },
+    {
+      "kind": "footwell",
+      "point": [
+        7.98,
+        -3.8,
+        1.26
       ]
     }
   ],

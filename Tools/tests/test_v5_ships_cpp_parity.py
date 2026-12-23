@@ -533,26 +533,32 @@ class TestMasterRegistrySync(unittest.TestCase):
     def test_master_registry_counts_and_gates(self) -> None:
         reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
         s = reg["summary"]
-        self.assertEqual(s["flagship_kit_count"], 43)
-        self.assertEqual(s["flagship_total_parts"], 914)
-        self.assertEqual(s["ship_modular_kit_count"], 3)
-        self.assertEqual(s["ship_modular_kit_parts"], 112)
-        self.assertEqual(s["hero_ship_count"], 4)
+        # (Fixed numbers went stale with every new kit and make. The summary has to agree with its own lists, and nothing may vanish.)
+        self.assertEqual(s["flagship_kit_count"], len(reg["modular_kits"]))
+        self.assertEqual(s["flagship_kit_count"], s["tier1_micro_kit_count"] + s["tier2_3_culture_kit_count"] + s["ship_modular_kit_count"])
+        self.assertEqual(s["flagship_total_parts"], s["tier1_micro_kit_parts"] + s["tier2_3_culture_parts"] + s["ship_modular_kit_parts"])
+        self.assertGreaterEqual(s["flagship_kit_count"], 51)
+        self.assertGreaterEqual(s["flagship_total_parts"], 1055)
         self.assertTrue(s["all_flagship_glbs_valid"])
         self.assertTrue(s["all_zero_helicopter_h_passed"])
         self.assertTrue(s["all_pbr_and_decals_ready"])
 
         approved_ids = [sh["ship_id"] for sh in reg["hero_ships"] if sh.get("import_approved")]
-        self.assertEqual(approved_ids, list(V5_SHIPS))
+        # The fifth series is archived: only the sixth and seventh may be imported.
+        self.assertEqual(s["hero_ship_count"], len(approved_ids))
+        self.assertTrue({"wyvern_v7", "shrike_v7", "halcyon_v7", "bastion_v7", "kestrel_v7", "sovereign_v7", "nightjar_v7", "foundry_v7"} <= set(approved_ids))
+        self.assertEqual([ship for ship in approved_ids if not ship.endswith(("_v6", "_v7"))], [])
 
     def test_importer_dry_run_zero_errors_zero_unmapped(self) -> None:
         res = imk.import_all(dry_run=True)
         self.assertTrue(res["ok"], f"Dry-run failed: errors={res['errors']}, unmapped={res['unmapped_slots']}")
         self.assertEqual(res["errors"], [])
         self.assertEqual(res["unmapped_slot_count"], 0)
-        self.assertEqual(res["kits_checked"], 43)
-        self.assertEqual(res["total_modular_parts"], 914)
-        self.assertEqual(res["ships_checked"], 4)
+        # Every kit and ship of the registry is checked; the importer knows a few kits more that are not listed there.
+        summary = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))["summary"]
+        self.assertGreaterEqual(res["kits_checked"], summary["flagship_kit_count"])
+        self.assertGreaterEqual(res["total_modular_parts"], summary["flagship_total_parts"])
+        self.assertEqual(res["ships_checked"], summary["hero_ship_count"])
 
 
 if __name__ == "__main__":

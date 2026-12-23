@@ -154,7 +154,7 @@ void ASpaceShip::StepPilotChair()
 		const double StandingZ = Height + .684;
 		const double EyeZ = FMath::Lerp(StandingZ, CockpitEyeLocalM().Z, P.Sitting)-P.EyeDip;
 		const FVector EyeM = FVector(Pivot.X, Pivot.Y, EyeZ)
-			+ FRotator(0.,P.EyeYaw,0.).Vector()*FMath::Lerp(.09,.14,P.Sitting);
+			+ FRotator(0.,P.EyeYaw,0.).Vector()*FMath::Lerp(.09,wyvern::chair::EyeAhead,P.Sitting);
 		Eye->SetRelativeLocationAndRotation(FMath::Lerp(SeatStartEyeM,EyeM,Settle)*100.,
 			FQuat::Slerp(SeatStartQuat,Look,Settle).GetNormalized());
 	}

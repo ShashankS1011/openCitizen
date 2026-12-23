@@ -1,0 +1,172 @@
+// The natural country of a planet: continents' ranges, valleys, basins, sand and rain worked out
+// once by an erosion simulation (Tools/planet_lab/bake.cpp) and read here as a map.
+//
+// A formula evaluated at one point cannot know where water has run, so ranges made of noise never
+// have valleys that lead anywhere. The bake raises land along the seams between plates, lets rain
+// cut it down for a long time and stores what is left: height, how much water passes, loose sand
+// and gravel, rain, and kind of rock. At run time the map is read smoothly and everything finer
+// than its cells (gullies, ledges, dunes) is added by functions that follow it.
+//
+// One set of numbers (NatureParams) describes a world, for the bake and for the run time alike.
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "PlanetHydrology.h"
+#include "PlanetSizes.h"
+#include "PlanetTypes.h"
+
+namespace planet {
+
+struct NatureParams {
+    uint32_t seed = 1;
+    double radiusM = kArdenRadiusM;
+    int cells = 2048;       // along one edge of a cube face
+    bool sea = true;        // height 0 is a sea; otherwise water ends in dry basins
+
+    // What raises the land.
+    int plates = 14;
+    double beltM = 3400.0;       // summits along the seams where plates meet
+    double beltWidthM = 62000.0; // from the seam to the foothills
+    double riftM = 0.0;          // depth of the troughs where they part
+    double swellM = 420.0;       // broad uplands between
+    double swellWavelengthM = 420000.0;
+    double coastM = 0.0;         // how far the sea's great bays and capes stray from the continents' plain outline
+    double baseM = 0.0;          // height of the lowlands of a world with no sea
+
+    // What wears it down.
+    double wear = 1.0;           // how old the country looks: 0.5 young and sharp .. 2 worn
+    double steepest = 0.62;      // rise over run a slope holds before it slides (at map scale)
+    double deposit = 0.55;       // how readily rivers drop what they carry (fans, flat valley floors)
+
+    // Flat-lying rock in layers, which weathers into mesas, benches and canyons.
+    double strata = 0.0;         // 0 none .. 1 all of the lowland rock
+    double strataStepM = 130.0;
+    double strataBroken = 0.0;    // how much single beds run out along a slope, 0 (canyon country) .. 1
+    double strataFinest = 2.5;    // steps nearer together than this many of the finest wavelengths of a grid are gone from it (0: drawn all the same, as torn dashes)
+    double strataLowOnly = 0.0;   // 1: folded mountains keep no level beds, only the lower country does
+
+    // Wind and rain.
+    double rainfall = 1.0;
+    double iceAgeC = 0.0;        // how much colder it was when glaciers last filled the valleys (0: never)
+    double lakes = 0.0;          // 0 none .. 1 every other main valley holds one
+    double riverKm2 = 80.0;      // well-watered land it takes to feed a river that never runs dry
+    double brookKm2 = 12.0;      // and to feed the brooks it gathers from the valleys above
+    double windTurns = 1.0;      // how strongly winds stray from their latitude's course
+
+    // Sand seas.
+    double sand = 0.0;           // 0 none .. 1 every basin full
+    double draaWavelengthM = 1700.0; // the great dunes
+    double draaM = 95.0;
+    double duneWavelengthM = 190.0;  // those that ride on them
+    double duneM = 13.0;
+    bool tiledDunes = false;         // simulated dune fields (PlanetDunes.h) instead of the two waves above, if their file is there
+
+    // Ground finer than the map.
+    double gullyDepth = 0.16;    // of the wavelength, on steep ground
+    double gullyWavelengthM = 980.0;
+    double crestM = 0.0;         // how far to either side of a mountain's ridge its rounded top is made an edge
+    double outcropM = 1.0;       // strength of the surveyed rock relief laid over the slopes
+    double rollM = 26.0;         // rolling ground in the lowlands
+    double washes = 0.0;         // how deep, in metres, storm water has cut its tracks into open plains
+    double mosaic = 0.0;         // 1: woods with glades, reeds and tussocks by the old river beds, scrub on cones and mounds; 0: the plainer rule before it
+    double greatDunes = 0.0;     // 1: dunes with sharp crests and slip faces (Dunes/crests.pdune), in the basins only: mountainsides keep their rock; 0: the softer ones before them
+    double rockWalls = 0.0;      // 1: steep ground is drawn as rock with beds, ledges, blocks and scree of its own (PlanetCliff.h); 0: as the height function has it, with rocks set into it
+    double stoneHerds = 0.0;     // 1: desert stones lie together, gravel round stones round boulders, with bare lanes between; 0: each size by itself
+    double hummocks = 0.0;       // swells and mounds of a stride to a hundred metres on the same plains, 1 as in a stony desert
+
+    // What tells one region from another (PlanetLandforms.inl): the share of the world that shows each, 0 none .. 1 all.
+    double regionM = 130000.0;
+    double craters = 0.0, craterM = 9000.0; // the widest
+    double lava = 0.0, cones = 0.0;         // lava fields; how thickly cinder cones stand in them
+    double yardangs = 0.0;       // keels cut by the wind
+    double tors = 0.0;           // rock piles on worn hilltops
+    double strand = 0.0;         // creeks, bars and beach ridges where a low coast meets the sea
+    double shores = 0.0;         // 1: an open low coast has one clean waterline with a beach, a berm, dunes and a bar of sand before it (shoreForm); 0: fine relief and all, as it falls
+    double stacks = 0.0;         // pillars off the headlands (not a share of the world but of the cliffs)
+    double gorges = 0.0;         // stretches where a river has sawn a slot into its valley's floor
+    double canyons = 0.0, canyonM = 640.0; // great dry canyons through the tablelands, and how deep they are
+    double terraces = 0.0;       // old river levels stepping up from the plain's channel
+};
+
+PLANET_API NatureParams ardenNature();
+PLANET_API NatureParams kharisNature();
+// By name, for loaders and tools; false for a world that has none.
+// The file its baked map is kept in, beside its stamps: a world of another size has another map.
+inline std::string natureFile(const std::string& world) { return world + (SPACE_FULL_SIZE_WORLDS ? "_full.pnat" : ".pnat"); }
+PLANET_API bool natureOf(const std::string& world, NatureParams& out);
+
+// A cell of the map with standing water in it or on its shore, and the level of that water.
+struct LakeCell {
+    uint32_t cell;
+    float levelM;
+};
+
+struct NatureSample {
+    double heightM = 0.0;    // of the ground, sand not included
+    Vec3d uphill;            // rise over run, along the ground
+    double flow = 0.0;       // 0 crest .. 1 great river; logarithm of the land drained
+    double sandM = 0.0;      // loose sand lying on it
+    double alluvium = 0.0;   // 0 bare .. 1 deep gravel and silt: valley floors, fans, plains
+    double rain = 0.5;       // 0 desert .. 1 rain forest
+    double rock = 0.5;       // which kind of rock, 0..1 in broad provinces
+    double hard = 0.0;       // 0..1 layered cap rock
+    double rugged = 0.0;     // how steep the ground is on the average, seen however coarsely
+};
+
+// The stored map. Read-only once loaded, so any thread may ask.
+class PLANET_API NatureMap {
+public:
+    bool load(const std::string& path);
+    static bool save(const std::string& path, const NatureParams& params, const std::vector<float>& heightM,
+                     const std::vector<uint8_t>& marks, int marksPerFace, const std::vector<RiverReach>& reaches,
+                     const std::vector<LakeCell>& lakes = {});
+
+    bool isLoaded() const { return !Height.empty(); }
+    double radiusM() const { return RadiusM; }
+    // It holds directions and heights, so half a percent of the radius makes no difference to it.
+    bool fits(double groundRadiusM) const { return isLoaded() && RadiusM > 0.995 * groundRadiusM && RadiusM < 1.005 * groundRadiusM; }
+    double cellM() const { return CellM; }
+    double lowestM() const { return LowM; }
+    double highestM() const { return HighM; }
+    size_t memoryBytes() const;
+    const std::vector<RiverReach>& reaches() const { return Reaches; }
+
+    // minWavelengthM as for the terrain: a coarse mesh reads a coarser copy of the map.
+    NatureSample at(const Vec3d& unitDir, double minWavelengthM) const;
+
+    // Level of the lake that lies here or close by, or kNoWaterM. Its shore is where the ground comes up to it.
+    // What turns the map's rounded ridges into edges, for its own cells cannot hold one: how much higher the ground is there than
+    // the map says, how much steeper (uphill, turning round at the edge), how far away the edge is, and how surely it is a ridge.
+    // reachM: how far to either side the round top is replaced.
+    struct Crest { double liftM = 0.0, offM = 1.0e9, sure = 0.0; Vec3d uphill; };
+    Crest crestAt(const Vec3d& unitDir, double reachM, double roundM = 0.0) const;
+    double lakeAt(const Vec3d& unitDir) const;
+    const std::vector<LakeCell>& lakes() const { return Lakes; }
+    const std::string& path() const { return Path; } // of the file it was read from
+
+    // Cube grid with cells of nearly even size: a in [-1, 1] across a face is an angle.
+    static Vec3d cellDirection(int n, int face, double i, double j);
+    static void locate(const Vec3d& unitDir, int& face, double& a, double& b);
+
+private:
+    struct Level { // with a border of two cells taken from the faces around
+        int n = 0;
+        std::vector<uint16_t> height;
+        std::vector<uint8_t> marks; // four to a cell; empty where only the height is this fine
+    };
+    void finish(Level& level) const;
+    std::vector<Level> Height; // finest first; marks begin at the level where their size matches
+    std::vector<RiverReach> Reaches;
+    std::vector<LakeCell> Lakes;     // sorted by cell
+    std::string Path;
+    std::vector<uint64_t> LakeBlocks; // a bit for every 8 by 8 cells: nearly all of the world has none
+    int FirstMarks = 0;
+    double RadiusM = 0.0, CellM = 0.0, LowM = 0.0, HighM = 0.0;
+    uint32_t Seed = 0;
+};
+
+} // namespace planet

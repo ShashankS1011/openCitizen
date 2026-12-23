@@ -1,4 +1,6 @@
 #include "PlanetWeather.h"
+#include "PlanetStorm.h"
+#include "PlanetCloudMap.h"
 
 #include <algorithm>
 
@@ -158,6 +160,23 @@ Weather weatherAt(const WeatherClimate& climate, const Vec3d& positionM, double 
     out.lift = saturate(.55*pressure.g + .45*out.cloud);
     const Vec3d flow = advection(frame, up);
     const double cells = octave(flow * (climate.radiusM / 26400.) + frame.shift, 4u, 0x7c61b5u);
+    CloudTexel mapped;
+    double updraft = 0.;
+    if (climate.field) {
+        if (climate.pattern != WeatherPattern::Clear) { mapped = climate.field->sample(flow); }
+        const Vec3d great = climate.pattern == WeatherPattern::Clear ? Vec3d(0., 0., 0.) : storm::greatStormAt(flow, climate.greatStorm, climate.radiusM);
+        mapped.cover = static_cast<float>(lerpd(mapped.cover * (1. - .5 * great.y), .95, great.x));
+        mapped.height = static_cast<float>(lerpd(mapped.height, .97, great.x));
+        mapped.rain = static_cast<float>(std::max(mapped.rain * (1. - great.y) * (1. - great.x), great.z));
+        out.cloud = mapped.cover;
+        out.lift = mapped.height;
+        // A tower is air going up, strongest half way; rain drags the air under it down until the ground turns it aside.
+        if (climate.outflow && climate.waterCycle) {
+            const double base = climate.cloudFloorM;
+            updraft = 21. * great.x * (1. - .8*great.z) * smoothstep(base*.5, base + 2600., altitude) * (1. - smoothstep(base + 6000., base + 10500., altitude))
+                - 11. * great.z * smoothstep(60., 700., altitude) * (1. - smoothstep(base, base + 2200., altitude));
+        }
+    }
     Vec3d circulation;
     if (wet && dot(climate.lowCentre,climate.lowCentre) > .5) {
         const Vec3d eye = climate.lowCentre;
@@ -187,8 +206,10 @@ Weather weatherAt(const WeatherClimate& climate, const Vec3d& positionM, double 
             const double wall = 1.-smoothstep(.137,.46,radius);
             const double shield = .24+.65*arc+.73*wall+.39*(cells-.5)-.19*outer*shear;
             const double spiral = smoothstep(.044,.096,r) * saturate(shield);
-            out.cloud = lerpd(out.cloud,spiral,fraction);
-            out.lift = lerpd(out.lift,saturate(.86*spiral+.24*cells),fraction);
+            if (!climate.field) {
+                out.cloud = lerpd(out.cloud,spiral,fraction);
+                out.lift = lerpd(out.lift,saturate(.86*spiral+.24*cells),fraction);
+            }
             const double ratio = r/.134;
             const double wind = 34.*fraction*2.*ratio/(1.+ratio*ratio);
             const double c = std::cos(frame.turn), s = std::sin(frame.turn);
@@ -197,24 +218,50 @@ Weather weatherAt(const WeatherClimate& climate, const Vec3d& positionM, double 
             circulation = (tangent + normalized(centre-up*dot(centre,up))*.215)*wind;
         }
     }
-    const double local = smoothstep(.58, .95, out.cloud) * smoothstep(.42, .81, .64*out.lift + .36*cells);
+    const double local = climate.field ? smoothstep(.10, .62, mapped.rain) : smoothstep(.58, .95, out.cloud) * smoothstep(.42, .81, .64*out.lift + .36*cells);
     const double convection = lerpd(local,.93,front);
+    // Thick wide cloud lets some fine rain go, now and then, long before it is a storm; and the breeze is not the same all day.
+    double drizzle = 0., breeze = 1.;
+    if (climate.field && climate.outflow && climate.waterCycle && climate.pattern != WeatherPattern::Clear) {
+        const double spell = octave(flow * (climate.radiusM / 21000.) + frame.shift, 4u, 0x3b9d17u);
+        drizzle = .36 * smoothstep(.36, .70, mapped.cover) * smoothstep(.08, .26, mapped.height) * smoothstep(.44, .60, spell);
+        breeze = lerpd(.35, 2.1, smoothstep(.30, .72, octave(flow * (climate.radiusM / 64000.) + frame.shift, 4u, 0x58c2e3u)));
+    }
     out.cloud = lerpd(out.cloud,1.,front);
     out.column = 1. - smoothstep(climate.atmosphereTopM*.18, climate.atmosphereTopM, altitude);
     // Precipitation builds within a cell, below its cloud top. Crossing
     // the upper deck in a ship should leave winds but no falling water.
     const double top = climate.cloudFloorM + 1250. + 2850.*out.lift;
     const double falling = 1. - smoothstep(climate.cloudFloorM, top, altitude);
-    out.shower = climate.waterCycle ? convection * out.column * falling : 0.;
+    out.shower = climate.waterCycle ? std::max(convection, drizzle) * out.column * falling : 0.;
     out.turbulence = out.column * (.1 + .18*std::abs(pressure.b - pressure.a) + .68*convection);
     const Vec3d east = cross(Vec3d(0., 0., 1.), up);
     const Vec3d north = cross(up, east);
     const Vec3d gustPoint = flow * (climate.radiusM / 890.) + frame.shift;
     const double gust = (value(gustPoint, 4u, 0x1fcd9u) - .5)*1.95;
-    const double speed = climate.speedMps * out.column * lerpd(.42, 1.1, smoothstep(0., 2600., altitude));
+    const double speed = climate.speedMps * breeze * out.column * lerpd(.42, 1.1, smoothstep(0., 2600., altitude));
     const double shear = 1. + .42*(pressure.b-.5) + .72*convection + gust*out.turbulence;
     out.windMps = (east * shear + north * ((pressure.a-.5)*.95 + .54*gust*out.turbulence)) * speed
                   + circulation * (out.column * (1.-front));
+    out.windMps = out.windMps + up * (updraft * (1. + .6*gust) * out.column);
+    out.gust = saturate(.5 + gust*(.35 + out.turbulence));
+    if (climate.field && climate.dusty) { out.dust = local * out.column * (1. - smoothstep(climate.cloudFloorM*.6, climate.cloudFloorM*1.3, altitude)); }
+    const double low = 1. - smoothstep(700., 2100., altitude);
+    if (climate.field && climate.outflow && low > 0. && climate.pattern != WeatherPattern::Clear) {
+        double around[6];
+        for (int i = 0; i < 6; ++i) {
+            const double turn = i * kPi / 3.;
+            const Vec3d there = normalized(up + (normalized(east) * std::cos(turn) + north * (std::sin(turn) / std::max(length(north), 1.e-9))) * (9000. / climate.radiusM));
+            const Vec3d map = advection(frame, there), great = storm::greatStormAt(map, climate.greatStorm, climate.radiusM);
+            around[i] = smoothstep(.10, .62, std::max(climate.field->sample(map).rain * (1. - great.y) * (1. - great.x), great.z));
+        }
+        const Vec3d burst = storm::outflow(local, around) * low;
+        // It comes in pushes, not as a steady wind.
+        const double push = .55 + .45*out.gust;
+        out.windMps = out.windMps + (normalized(east) * burst.x + normalized(north) * burst.y) * (push * out.column);
+        out.turbulence = std::max(out.turbulence, out.column * .75 * burst.z);
+        out.gust = saturate(out.gust + .35*burst.z*(out.gust - .3));
+    }
     return out;
 }
 

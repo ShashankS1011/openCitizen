@@ -6,6 +6,8 @@
 
 namespace planet {
 
+class CloudField;
+
 enum class WeatherPattern : uint8_t { Natural, Clear, Rain, Snow };
 
 struct WeatherClimate {
@@ -20,6 +22,10 @@ struct WeatherClimate {
     WeatherPattern pattern = WeatherPattern::Natural;
     Vec3d showerCentre = {}; // Optional unit vector for a local rain or snow override
     Vec3d lowCentre = {};    // Centre of a rotating low in the advected air mass
+    bool outflow = false; // cold air runs out from under the storms of the map, ahead of their rain
+    bool dusty = false;   // the storms of the map carry dust, not water
+    Vec3d greatStorm = {};  // the great thunderstorm in play, in the axes of the map; its length is its strength, 0..1
+    const CloudField* field = nullptr; // The planet's weather map, once worked out: cloud and rain are read from it (see PlanetCloudMap.h)
 };
 
 // The broad tropical basin to the west of Arden's northern island chain.
@@ -41,6 +47,8 @@ struct Weather {
     double turbulence = 0.;
     double column = 0.;      // remaining local atmosphere (0 in vacuum)
     double snowFraction = 0.; // part of the shower falling as snow
+    double dust = 0.;        // blown dust or sand in the air, 1 in the thick of a storm
+    double gust = 0.;        // how far the wind stands above or below its mean just now, 0..1, a half when it is steady
 };
 
 struct WeatherVoxel {

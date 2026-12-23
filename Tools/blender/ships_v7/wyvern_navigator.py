@@ -10,8 +10,10 @@ import math
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .wyvern_refit_mesh import Glb, Mesh, norm, ring
 else:
+    import wyvern_panelwork as pw
     from wyvern_refit_mesh import Glb, Mesh, norm, ring
 
 X, Y, Z = np.eye(3)
@@ -127,7 +129,7 @@ def _map_light(m,mark):
     q=c+.049*up
     _plate(m,q,.204,.045,.005,"Slate",.009,.001,Y,-n)
     _plate(m,q+.0016*up,.181,.032,.004,"Seal",.005,.001,Y,-n)
-    mark(m,"P02",q+.0023*up-.048*Y,Y,-n,.022,"Ceramic",.155,.18)
+    pw.sign(m,"compass",q+.0023*up-.062*Y,Y,-n,.026,"Ceramic",.08)
     for i in range(8):
         e=q+(.002+.0107*i)*Y+.0032*up
         _plate(m,e,.008,.008,.003,"Lamp",.001,.0007,Y,-n)
@@ -242,7 +244,7 @@ def base(mark):
     q=np.array((6.314,.492,.789))
     _plate(m,q,.339,.156,.021,"Keel",.017,.003,X)
     _plate(m,q-.002*Y,.298,.121,.01,"Carbon",.011,.003,X)
-    mark(m,"NAV / P02",q-.003*Y+Z*.022,X,Z,.029,"Ceramic")
+    pw.sign(m,"compass",q-.003*Y+Z*.022,X,Z,.050,"Ceramic")
     for i in range(6):
         u=q+X*((i-2.5)*.041)-Z*.027
         m.box(u-Y*.004,(.027,.013,.023),"Slate",.003,.001)
@@ -282,7 +284,7 @@ def screen(mark, crest):
             if s>0.:
                 m.face(ring(q-X*.0027,-Y,Z,.013,.015,.003),"Cool" if i==2 else "Steel",-X)
             else:
-                mark(m,str(i+1),q-X*.0028,-Y,Z,.017,"Ceramic",.167)
+                pw.ticks(m,q-X*.0028,-Y,Z,i+1,.013,"Ceramic")
         m.box(p+X*.014,(.031,.039,.056),"Slate",.004,.001)
         a=Y*.187*s
         m.pipe(a-Y*.052,a+Y*.052,.025,"Keel",20)
@@ -292,8 +294,6 @@ def screen(mark, crest):
         for t in (-1.,1.):
             q=Y*(.168*s)+Z*(.301 if t>0. else .035)
             _plate(m,q-.019*X,.065,.007,.005,"Copper" if t>0. else "Cool",.002,.001)
-    p=c+Z*.133+.001*X
-    mark(m,"NAVIGATOR",p,-Y,Z,.013,"Ceramic",.124)
     _plate(m,c+.053*X,.352,.204,.011,"Keel",.021,.002,Y)
     def patch(y,z,x,w,h,paint,cut=0.):
         m.face(ring(c+Y*y+Z*z+X*x,Y,Z,w,h,cut),paint,X)
@@ -324,7 +324,6 @@ def screen(mark, crest):
     _plate(m,c+.0539*X-.064*Z,.171,.049,.0021,"Seal",.006,.0007,Y)
     _plate(m,c+.0548*X-.063*Z,.164,.043,.002,"Bronze",.005,.0006,Y)
     patch(-.024,-.063,.0553,.106,.035,"Keel",.002)
-    mark(m,"TY / 07",c+X*.0565-Z*.063-.024*Y,Y,Z,.016,"Ceramic",.143,.15)
     for i,w in enumerate((1,3,2,1,3,1,1,2,3,1)):
         patch(.037+i*.004,-.063,.0554,w*.0009,.021,"Seal")
     for s in (-1.,1.):
@@ -334,7 +333,7 @@ def screen(mark, crest):
     t=c+X*.053+Z*.122
     _plate(m,t,.305,.036,.011,"Keel",.009,.003,Y)
     _plate(m,t+.003*X,.233,.024,.006,"Seal",.006,.001,Y)
-    mark(m,"P02",t+.004*X-.072*Y,Y,Z,.016,"Ceramic")
+    pw.ticks(m,t+.004*X-.072*Y,Y,Z,2,.014,"Ceramic")
     _plate(m,t+.005*X+.037*Y,.122,.009,.004,"Lock",.002,.001,Y)
     for s in (-1.,1.):
         edge=s*Y

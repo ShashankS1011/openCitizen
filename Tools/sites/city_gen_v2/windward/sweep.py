@@ -20,7 +20,7 @@ def elbow(p, x, z, side, depth=1.1):
     q.drum(0,0,.161*side,.108,.108,.026,p.brass,16)
 
 
-def wing(p):
+def wing(p,*,street=True):
     """A twenty-sided swept plinth and a nine-level gallery in the outer blinds."""
     datum=p.moved(y=60.)
     for inside in (False,True):
@@ -29,7 +29,7 @@ def wing(p):
         # narrows by half a degree, so fit the bays to its middle course.
         r=(43.+1.5*22.5/28.) if inside else (79.-1.5*22.5/28.)
         degrees=(38.-.5*22.5/28.)*.1
-        for j in range(20):
+        for j in range(20 if street else 0):
             q,w=chord(datum,r,degrees,(j-9.5)*degrees,inside)
             q=battered(q, .023,1.5/28.,4.5)
             seed=j+(13 if inside else 0)
@@ -70,6 +70,8 @@ def wing(p):
                     q.beam((x,-.342,z-3.061),(x,-2.213,z+3.169),.077,p.brass,.134)
                     if j%3==0:
                         q.box(x,-1.191,z+.26,.143,.212,1.03,p.warm)
+    if not street:
+        return
     # The two-piece awning follows the old port, above the actual pedestrian
     # profile. A bronze brake and a narrow light source cap the nose.
     q=p.moved(y=-17.94)

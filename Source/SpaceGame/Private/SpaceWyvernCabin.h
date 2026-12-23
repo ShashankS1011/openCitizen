@@ -12,6 +12,8 @@ class UBoxComponent;
 class UMaterialInstanceDynamic;
 class UPointLightComponent;
 class USpotLightComponent;
+class URectLightComponent;
+class UDirectionalLightComponent;
 class USceneComponent;
 class USpaceDiegeticScreenComponent;
 class UStaticMesh;
@@ -49,6 +51,10 @@ struct FSpaceWyvernCabin final : public TSharedFromThis<FSpaceWyvernCabin>
 	double DrawerFraction() const { return LockerTravel.Fraction; }
 	int32 MovingDrawer() const { return ActiveDrawer; }
 	double DeskFraction() const { return Desk.Fraction; }
+	/** Where one of the crew stands to the worktop, in the ship's metres: clear of it as it comes down, then up to it. */
+	FVector BenchStandM() const;
+	/** The middle of the worktop, where the work is. */
+	static FVector BenchWorkM();
 	double ShadeFraction() const { return Shade.Fraction; }
 	int32 CasesLoaded() const;
 	double FreightKg() const { return Cargo.Total(); }
@@ -57,6 +63,8 @@ struct FSpaceWyvernCabin final : public TSharedFromThis<FSpaceWyvernCabin>
 	UPointLightComponent* MountFixture(int32 Index, float& Lumens, FLinearColor& Color);
 	bool HasBerthShadows() const { return bKeyOn; }
 	bool RampIsLit() const;
+	/** How far the day is up outside: 0 at night, 1 with the sun well above the horizon. */
+	double Daylight() const;
 	bool PanelIsLit() const;
 
 private:
@@ -87,6 +95,24 @@ private:
 	TWeakObjectPtr<USpotLightComponent> RegistryLamp;
 	TWeakObjectPtr<USpotLightComponent> HelmLamp;
 	TWeakObjectPtr<USpotLightComponent> BerthKey;
+	/** Under the lip of the dash, either side of the console (wyvern_dash.py, _kick). */
+	TWeakObjectPtr<UPointLightComponent> KneeLamps[2];
+	TWeakObjectPtr<URectLightComponent> Canopy;
+	TWeakObjectPtr<UPointLightComponent> Bounce;
+	/** Daylight through the open ramp, and what the hold sends back of it. */
+	TWeakObjectPtr<URectLightComponent> Doorway;
+	TWeakObjectPtr<UPointLightComponent> HoldBounce;
+	/** Light from the sunlit pad on the underside of the parked ship. */
+	TWeakObjectPtr<URectLightComponent> BellyBounce;
+	TWeakObjectPtr<URectLightComponent> PodBounce[2]; // the same under each engine pod, which lie beyond its reach
+	TWeakObjectPtr<UPointLightComponent> RampLamps[2];
+	double BellyWas = 0.;
+	void UpdateBelly(const FVector& EyeCm);
+	void UpdateRampLamps();
+	TWeakObjectPtr<UDirectionalLightComponent> Sun;
+	double CanopyWas = 0., CanopySaid = 0.;
+	double DoorwayWas = 0., DoorwaySaid = 0.;
+	double CanopySec = 0.;
 	TWeakObjectPtr<USpaceDiegeticScreenComponent> Readers[3];
 	wyvern::cabin::Motion Desk;
 	wyvern::cabin::Motion Shade{true, 1.};
@@ -106,6 +132,8 @@ private:
 	int32 Lighting = INDEX_NONE;
 	int32 ActiveDrawer = INDEX_NONE;
 	bool bAwaitingDrawer = false;
+	bool bCrewLowered = false; // one of the crew let the worktop down, and will put it up again
+	double BenchLookIn = 0.;
 	bool bReadingLight = true;
 	bool bWorkLight = true;
 	bool bPools = false;
@@ -117,9 +145,12 @@ private:
 	void RefreshFreight(const ASpaceGameMode& Mode);
 	void MoveBerth();
 	void MoveDesk();
+	void KeepBench(double Dt);
 	void MoveDrawer(double Dt, bool bPresent);
 	void DrawBedside(const FSpacePaint* Paint, const FString& Hover, TArray<FSpaceScreenButton>& Buttons);
 	void UpdateLighting(bool bPowered, bool bNear);
+	void UpdateCanopy(double Dt, const FVector& EyeCm);
+	void UpdateDoorway(const FVector& EyeCm);
 	void Select(int32 Bay);
 	void Perform(EAction Action, int32 Index = 0);
 	void Draw(bool bEngineering, const FSpacePaint* Paint, const FString& Hover, TArray<FSpaceScreenButton>& Buttons);

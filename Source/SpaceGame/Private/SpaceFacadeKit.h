@@ -24,7 +24,9 @@ namespace SpaceFacadeKit
 	inline constexpr int32 Models = static_cast<int32>(UE_ARRAY_COUNT(Names));
 	inline constexpr int32 SolidModels = 25;
 	inline constexpr int32 Hosts = 140;
-	inline constexpr int32 Count = 4059;
+	inline constexpr int32 Count = 4063;
+	inline constexpr int32 Before = 4059; // the list for the rooms before 64 machines were turned round
+	inline constexpr bool Whole(const int32 Pieces) { return Pieces == Count || Pieces == Before; }
 	inline constexpr int32 SolidCount = 1292;
 
 	inline bool HasBody(const FString& MeshName)

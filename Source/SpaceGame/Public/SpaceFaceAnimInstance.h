@@ -89,6 +89,9 @@ public:
 	FSpaceConversationFacialWeights FacialWeights;
 	SpaceRespiration::FPose Breath;
 
+	/** Eyes closed in sleep, 0 to 1: someone laid flat on their back has them shut. */
+	float Drowse = 0.f;
+
 	/** Per-character deterministic seed desynchronizing blink & micro-saccade cadences across crowds. */
 	uint32 PersonalitySeed = 0u;
 

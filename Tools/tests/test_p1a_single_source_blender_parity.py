@@ -400,7 +400,12 @@ class TestP1HeroOrmBakerCatalogAndContract(unittest.TestCase):
         self.assertTrue(dry["luminaire_exporter_exists"])
         self.assertEqual(dry["missing_non_luminaire_sources"], [])
         self.assertEqual(dry["by_category"]["interior_luminaire"], 2)
-        self.assertEqual(dry["by_category"]["arch_interior_furniture"], 29)
+        # The 29 pieces of furniture, and the two sliding doors of export_tier3_interior_doors.py that lie in the same folder since.
+        furniture = {a["part_id"] for a in dry["assets"] if a.get("category") == "arch_interior_furniture"}
+        doors = {"arch_door_kharis_cantina_sliding", "arch_door_meridian_scifi_sliding"}
+        self.assertLessEqual(doors, furniture)
+        self.assertEqual(len(furniture - doors), 29)
+        self.assertEqual(dry["by_category"]["arch_interior_furniture"], len(furniture))
 
         eye_level_total = sum(
             v for k, v in dry["by_category"].items()

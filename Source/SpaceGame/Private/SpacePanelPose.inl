@@ -61,7 +61,11 @@ void ApplyPanelPress(FCompactPose& Pose, const USpaceAnimInstance::FPanelAnimati
 	const auto Approach = Cue.Approach(Layout);
 	const FVector Touch = Glass.TransformPositionNoScale(FVector(Approach.X-Plan.Skin,Approach.Y,Approach.Z));
 	const FVector Target = Touch - Turn.RotateVector(Pad-Base.GetLocation());
-	SolveTwoBoneLimbIK(Pose,Upper,Lower,Wrist,Target,FVector(-.59*S,-.19,-1.),Weight);
+	// The nearer the key, the sharper the elbow bends, and it bends down past the ribs. Out to the side it came up
+	// level with the shoulder. Only a long reach swings it outward.
+	const double Stretch = FMath::Clamp(FVector::Distance(Target,Point(Arm))/FMath::Max(Layout.Length,1.),0.,1.);
+	const double Out = FMath::Lerp(.26,.59,FMath::SmoothStep(.62,.95,Stretch));
+	SolveTwoBoneLimbIK(Pose,Upper,Lower,Wrist,Target,FVector(-Out*S,-.19,-1.),Weight);
 	const FQuat Now = GetBoneCompTransform(Pose,Hand).GetRotation();
 	const FQuat Final = (Turn*Base.GetRotation()).GetNormalized();
 	SetBoneCompRotation(Pose,Hand,FQuat::Slerp(Now,Final,Weight).GetNormalized());

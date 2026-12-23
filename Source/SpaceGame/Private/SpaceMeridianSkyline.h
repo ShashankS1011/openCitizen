@@ -29,7 +29,7 @@ namespace SpaceMeridianSkyline
 		{TEXT("solarium"), TEXT("crescent"), 558.11, 442.58, 7., 0.},
 	};
 
-	inline bool Apply(const FDoc& Report)
+	inline bool Apply(const FDoc& Report, const TMap<int32,FVector2D>& OriginalSites)
 	{
 		const FRows *Blocks = nullptr, *Ids = nullptr, *Rows = nullptr;
 		if (!Report || !Report->TryGetArrayField(TEXT("blocks"), Blocks)
@@ -71,16 +71,22 @@ namespace SpaceMeridianSkyline
 		{
 			const FRows* Row = nullptr;
 			int32 Source = INDEX_NONE;
-			if (!(*Rows)[I] || !(*Rows)[I]->TryGetArray(Row) || Row->Num() != 6
+			// The survey identifies the original socket. Swap only its mesh
+			// and preserve the independently validated street transform.
+			const FVector2D* Original = OriginalSites.Find(I);
+			const int32 Arity = Original ? 9 : 6;
+			if (!(*Rows)[I] || !(*Rows)[I]->TryGetArray(Row) || Row->Num() != Arity
 				|| !(*Row)[0] || !(*Row)[0]->TryGetNumber(Source)) { continue; }
 			const TArray<int32>* Candidates = ByHost.Find(Source);
 			if (!Candidates) { continue; }
-			if (!Numbers(Row, 6) || (*Row)[0]->AsNumber() != Source) { return false; }
+			if (!Numbers(Row, Arity) || (*Row)[0]->AsNumber() != Source) { return false; }
+			const double X = Original ? Original->X : (*Row)[2]->AsNumber();
+			const double Y = Original ? Original->Y : (*Row)[3]->AsNumber();
 			for (int32 Index : *Candidates)
 			{
 				const FParcel& P = Survey[Index];
-				if (FMath::Abs((*Row)[2]->AsNumber() - P.X) > .0001
-					|| FMath::Abs((*Row)[3]->AsNumber() - P.Y) > .0001) { continue; }
+				if (FMath::Abs(X - P.X) > .0001
+					|| FMath::Abs(Y - P.Y) > .0001) { continue; }
 				if (Found[Index] != INDEX_NONE || FMath::Abs((*Row)[4]->AsNumber() - P.Base) > .0001
 					|| FMath::Abs((*Row)[5]->AsNumber() - P.Yaw) > .0001) { return false; }
 				Found[Index] = I;

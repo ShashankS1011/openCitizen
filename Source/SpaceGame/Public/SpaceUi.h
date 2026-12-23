@@ -50,6 +50,23 @@ namespace SpaceUi
 	/** A key cap with its legend, and the words beside it. Returns the width used. */
 	SPACEGAME_API float Key(const FSpacePaint& Paint, const FString& Legend, const FString& Words, float X, float Y, float Alpha = 1.f);
 
+	/**
+	 * While one of these is alive the shapes below are drawn as the menus have them: words as they are written instead of
+	 * spaced capitals, key caps of the view on foot, smooth bars. For the drawings that pages bring along (a ship's plan, a
+	 * faction's ties), which the cockpit's displays share and keep in their own look.
+	 */
+	struct SPACEGAME_API FMenuLook
+	{
+		FMenuLook();
+		~FMenuLook();
+		FMenuLook(const FMenuLook&) = delete;
+		FMenuLook& operator=(const FMenuLook&) = delete;
+	};
+	/** Words written all in capitals as a sentence has them; short ones (NAV, HUD) and mixed ones stay. */
+	SPACEGAME_API FString Sentence(const FString& Words);
+	/** Names written all in capitals ("PORT MERIDIAN") as names are written; mixed ones and short codes stay. */
+	SPACEGAME_API FString Proper(const FString& Name);
+
 	/** A meter: a track of small segments, filled from the left. */
 	SPACEGAME_API void Meter(const FSpacePaint& Paint, float X, float Y, float W, float H, double Share, const FLinearColor& Colour, int32 Segments = 0);
 

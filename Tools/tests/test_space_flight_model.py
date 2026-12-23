@@ -19,7 +19,7 @@ class TestSpaceFlightModel(unittest.TestCase):
             subprocess.run([
                 compiler, "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wshadow",
                 "-Wfloat-conversion", "-Werror", "-fno-exceptions", "-fno-rtti",
-                "-ISource/PlanetCore/Public", "-ISource/SpaceGame/Public",
+                "-ISource/PlanetCore/Public", "-ISource/SpaceGame/Public", "-ISource/SpaceGame/Private",
                 "Source/SpaceGame/Private/SpaceFlightModel.cpp",
                 *sources, "Tests/Flight/" + test_source, "-o", str(exe),
             ], cwd=root, check=True)
@@ -33,6 +33,25 @@ class TestSpaceFlightModel(unittest.TestCase):
 
     def test_pilot_flight(self):
         self._build("PilotFlight.cpp", "Source/SpaceGame/Private/SpacePilotFlight.cpp")
+
+    def test_pilot_head(self):
+        self._build("PilotHead.cpp")
+
+    def test_sea_legs(self):
+        self._build("sea_legs_test.cpp")
+
+    def test_seated_life(self):
+        self._build("SeatedLife.cpp")
+
+    def test_downed_pose(self):
+        self._build("DownedPose.cpp")
+
+    def test_crew_calls(self):
+        self._build("CrewCalls.cpp")
+
+    def test_dogfight(self):
+        self._build("Dogfight.cpp", "Source/SpaceGame/Private/SpacePilotFlight.cpp",
+                    "Source/SpaceGame/Private/SpaceDogfight.cpp")
 
     def test_flight_course(self):
         self._build("FlightCourse.cpp", "Source/SpaceGame/Private/SpacePilotFlight.cpp",
@@ -60,6 +79,9 @@ class TestSpaceFlightModel(unittest.TestCase):
 
     def test_ground_profile(self):
         self._build("TerrainAwareness.cpp")
+
+    def test_canopy_light(self):
+        self._build("CanopyLight.cpp")
 
     def test_atmospheric_entry(self):
         self._build("AtmosphericEntry.cpp")

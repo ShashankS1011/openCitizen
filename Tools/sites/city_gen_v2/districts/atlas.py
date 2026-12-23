@@ -39,10 +39,64 @@ def strip(points):
     return [round(float(x),1) for p in points for x in p[:2]]
 
 
-def render(items, destination):
+def footprint(shape):
+    def rings(geom):
+        if geom.is_empty:
+            return
+        if geom.geom_type == 'Polygon':
+            yield geom.exterior
+            yield from geom.interiors
+        elif hasattr(geom, 'geoms'):
+            for part in geom.geoms:
+                yield from rings(part)
+    def draw(ring):
+        pts = [(round(10*x), round(10*y)) for x,y in ring.coords[:-1]]
+        if len(set(pts)) < 3:
+            return ''
+        return 'M'+' '.join(f'{x},{y}' for x,y in pts)+'Z'
+    return ''.join(draw(r) for r in rings(shape.simplify(.145)))
+
+
+def diagram(axis, shapes):
+    """Plan geometry in local decimetres. The survey remains full precision."""
+    return dict(at=[axis.x,axis.y,axis.angle],
+                layers={k:footprint(shapes[k]) for k in ('terraces','street','buildings',
+                         'retained','gardens','water','service','furniture','drainage','shade','upper') if k in shapes})
+
+
+def render(items, destination, census=None, districts=None):
     plan,views=compose(items)
+    measurements={}
+    if census:
+        report=json.loads(census.read_bytes())
+        if report['status']!='complete' or report['totals']['fail']:
+            raise ValueError("A passing census is required for the generated plan")
+        for row in report['blocks']:
+            bid=row['bid']
+            if not row['ok'] or bid in measurements or row['form']!=plan[bid]['form']:
+                raise ValueError(f"Plan changed for lot {bid}")
+            areas=row['areas']
+            measurements[bid]=dict(**row['diagram'],cover=areas['buildings']/areas['plot'],
+                used=areas['occupied']/areas['plot'],stairs=row['stairs'],wings=row['wings'],
+                paths=row['routes'],gates=row['gates'],counters=row['counters'])
+    tested=[]
+    if districts:
+        report=json.loads((districts/'routes.json').read_bytes())
+        if not report['ok']:
+            raise ValueError("Cannot link to a district that failed its collision audit")
+        tested=[r['bid'] for r in report['blocks']]
     catalog=json.loads(renewal.CATALOGUE.read_bytes())
     site=reserve.Site(catalog)
+    if measurements:
+        from . import facilities, habitat
+        from ..quarters.plan import Axis
+        selection = {bid: rows for bid, rows in habitat.candidates().items() if rows}
+        present = reserve.Site(catalog, renewal=renewal.load().retire(selection))
+        occupied = facilities.Context(present, catalog)
+        for bid, data in measurements.items():
+            layers = occupied.layers(bid, Axis(*data['at']))
+            data['layers'].update({key: footprint(shape) for key, shape in layers.items()})
+            data['context'] = {key: round(shape.area) for key, shape in layers.items()}
     district={}
     lots=[]
     for b in items:
@@ -66,6 +120,7 @@ def render(items, destination):
     extent={k:[round(float(x),1) for x in s.total_bounds(v)] for k,v in district.items()}
     extent['all']=[round(float(x),1) for x in s.total_bounds(site.poly)]
     obj=dict(forms={k:asdict(v) for k,v in FORMS.items()},lots=lots,zones=DISTRICTS,
+             measured=measurements, tested=tested,
              extent=extent,notes=NOTES,old=old,
              routes=[[v.a,v.start,v.b,v.end] for v in views],
              streets=[[*strip((q['p0'],q['p1'])),q['width_m'],int(q['is_bridge'])]
@@ -81,5 +136,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('observations',type=Path)
     p.add_argument('html',type=Path)
+    p.add_argument('--census',type=Path,help='Completed census with --footprints')
+    p.add_argument('--districts',type=Path,help='Verified in-game district plan directory')
     args=p.parse_args()
-    render(json.loads(args.observations.read_bytes()),args.html)
+    render(json.loads(args.observations.read_bytes()),args.html,args.census,args.districts)

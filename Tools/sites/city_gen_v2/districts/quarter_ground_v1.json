@@ -1,0 +1,483 @@
+{
+  "schema": "meridian_quarter_ground_v1",
+  "geometry": "b78e375029ba960c7ddb9808591e0fa328a5afe9b710be0f12ca7b9b423b20f7",
+  "bearings": [
+    [
+      14,
+      198,
+      20282,
+      0.401
+    ],
+    [
+      14,
+      507,
+      26967,
+      0.319
+    ],
+    [
+      19,
+      88,
+      21734,
+      0.343
+    ],
+    [
+      19,
+      313,
+      30470,
+      0.196
+    ],
+    [
+      21,
+      274,
+      36403,
+      0.195
+    ],
+    [
+      21,
+      277,
+      36408,
+      0.263
+    ],
+    [
+      21,
+      366,
+      36852,
+      0.267
+    ],
+    [
+      22,
+      15,
+      13837,
+      0.195
+    ],
+    [
+      23,
+      64,
+      14187,
+      0.269
+    ],
+    [
+      27,
+      8,
+      14092,
+      0.353
+    ]
+  ],
+  "manifests": {
+    "meridian_next_chunks_kit": {
+      "name": "meridian_next_chunks_kit_manifest.json",
+      "base": "402c55575ad989f73dde12f3dcca55b8f2b0f0c3eb7e4193c073c6d9abb993c1",
+      "sha256": "2885fa75dd94547cc9c773fdb6f93fece3ae8b322f39251944cab9883e80e6ed"
+    },
+    "tern_house": {
+      "name": "tern_house.json",
+      "base": "8a3983bc156e843c12b8af0f0af62574db85485324e158cecb28bb4f78367916",
+      "sha256": "e3729e9d02d53cc191a2ca06381cafe44f9beb7e0731f0055066ffdf4451aaec"
+    }
+  },
+  "parts": [
+    {
+      "id": "meridian_next_chunk_14",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 276734,
+        "collision_triangles": 88578
+      },
+      "base": {
+        "visual": "7bb1762933d2542cf8eec1b411aa0bd028cefe106dd37749a1a669082826c917",
+        "collision": "193f539f15e77da0f89a7c47be9388c336a0fdbde60ecca8b2eb04235e18f8e8"
+      },
+      "triangles": 276714,
+      "collision_triangles": 88558,
+      "visual": "d7db55bf92c0bcce5efe4b8b442a312338f247d467eb98c59035be028aa6d4e4",
+      "collision": "c9d4a44d3eac6ddc448ae487de38827a3fa4b577028bdd7c4278fc7ebcf366b5",
+      "signature": "a1be866dea631d827e72094398ae328641a5158fe7fb8289576c4bdb563bc957",
+      "materials": [
+        "mn_street_road",
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_seam_dark",
+        "mer_maritime_timber",
+        "accent_teal",
+        "office_window_lit_warm",
+        "emi_beacon_red",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "sky_solar_cell",
+        "crane_amber",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_17",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 460346,
+        "collision_triangles": 108420
+      },
+      "base": {
+        "visual": "2e14b6fc2e0d0f43ca49f98917280586e7bf3d53b427fde0dd437ad748ccd235",
+        "collision": "27aa7e824e8a6b34954f91729103f72c867f4a3d560be79c6cf7a0be3ccba6f4"
+      },
+      "triangles": 460380,
+      "collision_triangles": 108448,
+      "visual": "c6229136bc5d01af881b8e18e87b560f8f0e4242650b2d250b8ebbbc0f346fa7",
+      "collision": "700d4b7338fbe5e3ee8ebf619322e920c3c8e6a0ed2287d6e1b82bdf5b41c380",
+      "signature": "802fdbf50cc2e3db0409e31ed3f33587e3c4a5c5d59bdc3ae72a03c23f3ad45c",
+      "materials": [
+        "mn_street_road",
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_seam_dark",
+        "mer_maritime_timber",
+        "mer_park_soil",
+        "accent_teal",
+        "accent_red",
+        "office_window_lit_warm",
+        "emi_beacon_red",
+        "mer_grate_steel",
+        "olive_trim",
+        "door_titanium_frame",
+        "sky_solar_cell",
+        "crane_amber",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "th01_pier",
+      "kit": "tern_house",
+      "before": {
+        "triangles": 448470,
+        "collision_triangles": 106084
+      },
+      "base": {
+        "visual": "ede867f753e724468276f7de80e0251c0b6a2e388dd052ab9509799abeaf6c73",
+        "collision": "73d8a74197a8ac889c39a1213b3522add86d366ffe2733f5f01d1b40bc815a00"
+      },
+      "triangles": 448504,
+      "collision_triangles": 106112,
+      "visual": "40ced52232b076d095dac1585651c29f28e7dbf5bd9469e41d92a20cf387b04c",
+      "collision": "e8119f447c68e1376178581916a486c4ae4f69e51d18aa710abe9d261559e4c4",
+      "signature": "e50e9037c54ab32d35e8dbeb853f714bc21cf38b6009057c437208dccbb12786",
+      "materials": [
+        "MI_PBR_AsphaltPad",
+        "MI_PBR_LimestoneClad",
+        "MI_PBR_WarmSandstone",
+        "MI_BrutalistConcrete_Temperate_Pristine",
+        "MI_BrutalistConcrete_Temperate_Frontier",
+        "MI_PBR_FoliageGreen",
+        "MI_PBR_BrushedTitanium",
+        "MI_PBR_ForgedGunmetal",
+        "MI_Emissive_Cyan",
+        "MI_Emissive_WarmLantern",
+        "MI_PBR_HazardYellow",
+        "MI_PBR_CopperBrass",
+        "MI_PBR_TravertineMarble",
+        "MI_PBR_DarkRecess",
+        "MI_PBR_WeatheredWood",
+        "MI_PBR_DesertDirt",
+        "MI_PBR_AccentTeal",
+        "MI_PBR_AccentRed",
+        "MI_Emissive_WarmWindow",
+        "MI_Emissive_RedAlert",
+        "MI_PBR_RustyGrate",
+        "MI_PBR_OliveArmor",
+        "MI_PBR_DarkSlateMetal",
+        "MI_PBR_SolarCell",
+        "MI_PBR_IndustrialAmber",
+        "MI_PBR_SealedConcrete",
+        "MI_PBR_ConcreteBrutalist"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_19",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 133672,
+        "collision_triangles": 38326
+      },
+      "base": {
+        "visual": "3eaca0b13a92df6c6c813507bf96ed4e6304fcb6f0db5f0ff849da09386de0be",
+        "collision": "71f69815fbeb102c0aaf292add50e9c44e4f35d27743247d5336ab9256331d61"
+      },
+      "triangles": 133652,
+      "collision_triangles": 38306,
+      "visual": "2ec2dd4f0123a524ed5b486387c9f4c3faa74b9e7e5bf714b3c860bae713217c",
+      "collision": "b51332b6022a95a3c48ebaeb2bfb45858a0295eb4a6c0a0a6e744ff171ac3be0",
+      "signature": "610f348d32d258cb1c6f202d731d535fdcf03f496be5836d36c3fd3bb6ad0b6f",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_21",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 175583,
+        "collision_triangles": 52712
+      },
+      "base": {
+        "visual": "7f88390ded6a235918799e3c6eb66295e34e9b7d4c5fea4aca32b69557147648",
+        "collision": "8d76be147b6bbe0774e2f4268e8663fb05226bf70fc944ef061571b03b32688c"
+      },
+      "triangles": 175177,
+      "collision_triangles": 52290,
+      "visual": "9d0cfaa8c19270e234bfce887892ed5b1225f00f9668a6488c6c014efff6ed23",
+      "collision": "b534fcce4917a16bada3a92c677fda5ab51e425a13b400de089f8c71548af62b",
+      "signature": "3f1f8fe51f214ee7ac46175d2184d2db4f689faccf9c231c561942bee62ee87d",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_22",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 208731,
+        "collision_triangles": 69570
+      },
+      "base": {
+        "visual": "5587938f9a3607a2866cb0ce87ce2db86b4ab39996e4f06527fd150ce4eb939f",
+        "collision": "4c784ec2b6bde34ebc2cd349b62027b7395c4cd32b6ddcec846dfccf97e4d16a"
+      },
+      "triangles": 208719,
+      "collision_triangles": 69596,
+      "visual": "b46d0eee1e31fb380a62d4a36089a9a7db77527075c5ddaff3d9952bf5560550",
+      "collision": "2971dd260276b0236bd9e546e8f0c7e9003fc1445c697a7332de613f2d3fb08d",
+      "signature": "06cca40c807e8bbc6bc1b9a29f6fe10f52ccf72f9fb64bde3aacef3811644254",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_23",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 185964,
+        "collision_triangles": 54910
+      },
+      "base": {
+        "visual": "084a2116910217c4203e76353a602dd57c36390767c3ca2299bfd3c1fecebe05",
+        "collision": "27e072718a570541a85b0d0c82d8ae70e0cdb69cf0d01c722c0a2e627fc25b5e"
+      },
+      "triangles": 185960,
+      "collision_triangles": 54904,
+      "visual": "1c751ea9f1792ae5278af0a94f91602131372efa31968c74a09806a2a2a3bedd",
+      "collision": "589a14d126d6883f168585bc87f635d0087fce6e3981ce469bda42a0b18b683b",
+      "signature": "beb7366e1a3af6d6410ae06d3845aed11f3307d3e446032fba859462131613fb",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_25",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 238176,
+        "collision_triangles": 69823
+      },
+      "base": {
+        "visual": "05120f138068e0347cec6c5f4d7b5baf615480948205298669eb91df76c4c5b3",
+        "collision": "cc5f09e34182608b51a7e1ae6e8424c2bf865164808e8500266578e7cbb4923a"
+      },
+      "triangles": 238148,
+      "collision_triangles": 69823,
+      "visual": "ae7b385969b8dba8091d703ff251421d1a8e16b5afcc0f006939fb6ca2446ad2",
+      "collision": "c915c4bc58981443036f114d9f0f4eb737cf2722fa5ac8664dab21dda9451ea3",
+      "signature": "a2031276a43dc19a7a82a5489ca5af54e339df176399d4561e2518f9aab096fe",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_26",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 203017,
+        "collision_triangles": 59124
+      },
+      "base": {
+        "visual": "f751e323845605c8b479a5adea681853fbb7b4a128741855ed8059e604ef8285",
+        "collision": "b4c34d957bb81f3a30cc53d2a89e54eee61b0bd3ad397eef7104e64c0ad0a302"
+      },
+      "triangles": 203001,
+      "collision_triangles": 59124,
+      "visual": "56c74b268de9aef8a11510bd9ed0e443b4d7a30c94a650b885e8127eb76eec7d",
+      "collision": "4309b79cd78fa80ef68c7d4461c8467ec528fcfa673bed5881b5344dbcb9c46e",
+      "signature": "aec4155a591e5379a80851c9eefe02176fce1280cca406edacd45dbc897102f9",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_rail_deck",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    },
+    {
+      "id": "meridian_next_chunk_27",
+      "kit": "meridian_next_chunks_kit",
+      "before": {
+        "triangles": 134676,
+        "collision_triangles": 39256
+      },
+      "base": {
+        "visual": "026d047d28f7bb59da7563a4e597d86545820e9181643eb47ec4674fef6e1f65",
+        "collision": "fc1148989f9cfb79d03b1fe0e47927151cf2a1d5458720929bd23ef15d940f8a"
+      },
+      "triangles": 134562,
+      "collision_triangles": 39249,
+      "visual": "467bc30db91f69e44f25b7bdea6d8d4cb83f3b35c1bcad88f5a1d67cc7406e1a",
+      "collision": "9b59bd00fe6a7f0816815d77d6174559bd00d8ba7a1071af8f74a0d2a22a9eea",
+      "signature": "0ebdc71b1979fa095dcc31a5eadb590e5b168d0bd3f9edbaa7d9c1d2e2caf07b",
+      "materials": [
+        "mn_sidewalk_curb",
+        "mn_alley_pave",
+        "mn_alley_courtyard",
+        "mn_plaza_terrace",
+        "mn_retaining_wall",
+        "mn_park_turf",
+        "mn_stair_stone",
+        "mn_drain_grate",
+        "sub_titanium_frame",
+        "sub_emi_cyan",
+        "sub_emi_warm",
+        "tactile_yellow",
+        "mer_gold_trim",
+        "mer_plaza_travertine",
+        "mer_grate_steel",
+        "door_titanium_frame",
+        "mer_plaza_granite",
+        "mer_industrial_deck"
+      ]
+    }
+  ]
+}

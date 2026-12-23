@@ -20,7 +20,7 @@ from .viaduct import GUIDE_M
 from ..baked_furniture import stand_points
 
 
-def activities(city, doors, active):
+def activities(city, doors, active, *, live=False):
     """Yield (use, route, body radius, below, above, full approach radius)."""
     for layer in (None, *survey.LAYERS):
         doc = survey.load(layer) if layer else city
@@ -88,6 +88,11 @@ def activities(city, doors, active):
     # Keep both the active and dormant street layouts. Empty slots in
     # street overlays have two fields and are intentionally not re-indexed.
     def instances():
+        if live:
+            # A completed level has already selected each overlay. Do not
+            # reserve another occupied seat where a bench used to be.
+            yield from ((k, row) for k, row in active if len(row) >= 6)
+            return
         for i, row in enumerate(city["instances"]):
             key = city["block_part_ids"][row[0]]
             yield key, row

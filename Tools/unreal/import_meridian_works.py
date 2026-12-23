@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -21,12 +22,18 @@ FOLDER = '/Game/Art/Modular/MeridianWorks'
 MANIFEST = 'meridian_works.json'
 SCHEMA = 'meridian_works_v1'
 OVERLAY = {'ub49_grade', 'ub49_intake', 'ub49_diffuser'}
-HALLS = ('ub49_loft_', 'ub49_sorting_')
+HALLS = ('ub49_loft_', 'ub49_sorting_', 'ub49_upper_', 'ub49_riser_')
 SHELL = {'ub49_' + key for key in (
     'manifold', 'stair', 'support', 'extractor', 'interchanger',
     'landing1', 'landing2', 'landing3', 'structure1', 'structure2',
     'structure3', 'structure4',
 )}
+
+
+def pendant(key):
+    # Only distant emitters need their own pivot. The nearer fixtures
+    # are rendered in the structure and have the same clearance.
+    return re.fullmatch(r'ub49_lot[0-9]+_cord[0-9]+', key) is not None
 
 
 def validate(source=SOURCE, inventory=None, layout=None):
@@ -46,13 +53,19 @@ def validate(source=SOURCE, inventory=None, layout=None):
         expected=[p for a in rows for p in a['placements']]
         if expected!=data['placements'][:len(expected)]:
             raise ValueError('Incorrect assembly placement order')
+        spans=[r for r in data['placements'] if r[0].startswith('ub49_span_')]
+        if spans and (len(spans)!=len({r[0] for r in spans}) or spans!=data['placements'][-len(spans):]
+                      or any(r[0].startswith('ub49_span_') for r in expected)):
+            raise ValueError('Shared skybridge bearings must occupy the end of the city manifest once')
         if placed.intersection({p['id'] for p in parts}) != {k for k in placed if k.startswith('ub49_')}:
             raise ValueError('Missing building asset')
     for part in parts:
         key = part['id']
         if (part['path'] != f'{FOLDER}/SM_{key}.SM_{key}' or key not in placed
                 or part['moving'] or part['glass']
-                or bool(part.get('collision_triangles')) == (key in OVERLAY or key.endswith('_grade') or key.startswith(HALLS))):
+                or (pendant(key) and part['bounds_min'][2]<2.18)
+                or bool(part.get('collision_triangles')) ==
+                (key in OVERLAY or key.endswith('_grade') or key.startswith(HALLS) or pendant(key))):
             raise ValueError('Incorrect structural or collision assignment ' + key)
     if layout is not None:
         plan = json.loads(layout.read_bytes())
@@ -76,7 +89,8 @@ def structure(ue, mk, mesh):
 def finish(ue, mk, mesh):
     # Existing opaque halls provide collision for these fitted exterior panels.
     # Keep their Nanite geometry, distance fields and shadows on the streets below.
-    if not mesh.get_name().startswith(tuple('SM_' + key for key in HALLS)):
+    key=mesh.get_name().removeprefix('SM_')
+    if not (key.startswith(HALLS) or pendant(key)):
         return configure(ue, mk, mesh)
     tools = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     tools.remove_collisions(mesh)

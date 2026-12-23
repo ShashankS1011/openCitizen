@@ -9,6 +9,12 @@
 namespace wyvern::chair
 {
 	constexpr double ForwardX = 6.720;
+	// Hips against the lumbar pad, eyes over them, looking a little down at the panel.
+	// The takes were captured on a flat bench, whose sitter ends up further forward.
+	constexpr double SeatedForward = .08;
+	constexpr double BenchForward = .14;
+	constexpr double EyeAhead = -.07;
+	constexpr double RestPitch = -3.;
 	constexpr double TravelX = .533;
 	constexpr double TravelY = .424;
 	constexpr double OpenYaw = 169.;
@@ -20,10 +26,10 @@ namespace wyvern::chair
 		double X = ForwardX;
 		double Y = 0.;
 		double Yaw = 0.;
-		double BodyForward = .14;
+		double BodyForward = SeatedForward;
 		double BodyYaw = 0.;
 		double BodyAlign = 1.;   // take up short differences in the walk-up
-		double EyePitch = -4.5;
+		double EyePitch = RestPitch;
 		double EyeYaw = 0.;
 		double EyeDip = 0.;
 		double ClipSeconds = 0.;
@@ -62,6 +68,7 @@ namespace wyvern::chair
 		// The chair comes straight off the pedals, shifts to starboard on
 		// the curved portion of the track, then pivots in the free space.
 		const double T = Rising ? Elapsed : SitSeconds - Elapsed;
+		P.BodyForward = BenchForward;
 		P.X -= TravelX*Ease(.09, .64, T);
 		P.Y += TravelY*Ease(.475, .875, T);
 		P.Yaw = OpenYaw*Ease(.875, 1.935, T);
@@ -90,7 +97,7 @@ namespace wyvern::chair
 			P.BodyYaw += 26.*Ease(.62,.982,U);
 			P.EyeYaw = OpenYaw*Ease(.79,1.89,T)+26.*Ease(.36,.954,U);
 			P.EyePitch -= 14.*Pulse(.01,1.89,T) + 7.*Pulse(.05,.71,U);
-			P.EyePitch += 4.5*Ease(.57,1.,U);
+			P.EyePitch -= RestPitch*Ease(.57,1.,U);
 			P.EyeDip = .048*Pulse(.09,.61,U);
 		}
 		else
@@ -114,6 +121,7 @@ namespace wyvern::chair
 			P.EyePitch -= 21.*Pulse(.17,2.21,Elapsed) + 11.*Pulse(2.19,SitSeconds,Elapsed);
 			P.EyeDip = .024*Pulse(.77,1.52,Elapsed);
 		}
+		P.BodyForward += (SeatedForward-BenchForward)*P.Sitting;
 		return P;
 	}
 }

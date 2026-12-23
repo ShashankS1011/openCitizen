@@ -15,12 +15,15 @@ import numpy as np
 import shapely as s
 
 from ..urban_blocks.plans import clean,contour,edges,union,PITCH,Axis
-from .promenade import join,parts,Lane,containing
+from .promenade import join,parts,Lane,containing,offset
 from .pavements import street_layout
 
 
-def offset(g,d):
-    return g.buffer(d,quad_segs=3)
+
+def canopy_access(p):
+    # The signed aisle reaches both open ends of the canopy. Reserve a
+    # turning circle there as well, so a raised edge cannot cap the walk.
+    return p.walk.buffer(1., quad_segs=4)
 
 
 def shape(area,depth):
@@ -141,7 +144,29 @@ class Outside:
     banks:list=field(default_factory=list)
     shelters:list=field(default_factory=list)
     seats:list=field(default_factory=list)
-    features:list=field(default_factory=list)
+    margins:list=field(default_factory=list)
+    equipment:list=field(default_factory=list)
+    stands:list=field(default_factory=list)
+    spans:list=field(default_factory=list)
+    perch:object=None
+    details:list=field(default_factory=list)
+    yards:list=field(default_factory=list)
+
+    @property
+    def service_lanes(self):
+        return [q for yard in self.yards for q in yard.lanes]
+
+    @property
+    def cafes(self):
+        return [q for yard in self.yards for q in yard.cafes]
+
+    @property
+    def machines(self):
+        return [p for yard in self.yards for p in yard.items]
+
+    @property
+    def works(self):
+        return union(yard.bank.base for yard in self.yards)
 
     @property
     def parcel(self):return self.ground.d.parcel
@@ -161,7 +186,10 @@ class Outside:
 
     @cached_property
     def walks(self):
-        return join((self.ground.work,self.loops))
+        paths = [self.ground.work,self.loops,*(q.branch.pavement for q in self.details if q.branch)]
+        paths.extend(q.pavement for q in self.service_lanes)
+        if self.perch:paths.extend((self.perch.lane.pavement,self.perch.apron))
+        return join(paths)
 
     @cached_property
     def network(self):
@@ -169,17 +197,36 @@ class Outside:
 
     @cached_property
     def routes(self):
-        return [*(l.line for l in self.ground.street.links),
-                *(c.return_way for c in self.courts if c.return_way is not None)]
+        lines = [*(l.line for l in self.ground.street.links),
+                 *(c.return_way for c in self.courts if c.return_way is not None)]
+        lines.extend(p.branch.line for p in self.details if p.branch)
+        lines.extend(q.line for q in self.service_lanes)
+        if self.perch:lines.append(self.perch.lane.line)
+        return lines
 
     @property
-    def planters(self):return union(b.base for b in self.banks)
+    def planters(self):
+        return union([*(b.base for b in self.banks), *(b.base for b in self.margins if b.garden)])
 
     @property
-    def spaces(self):return union(g for name,axis,g in self.seats)
+    def collectors(self):return union(b.base for b in self.margins if not b.garden)
 
     @property
-    def shade(self):return union(p.reserve for p in self.shelters)
+    def spaces(self):
+        items = [*(g for name,axis,g in self.seats),*(q.base for q in self.stands)]
+        items.extend(p.base for p in self.details)
+        items.extend(p.base for p in self.machines)
+        items.extend(p.base for p in self.cafes)
+        if self.perch:items.append(self.perch.base)
+        return union(items)
+
+    @property
+    def bays(self):return union(q.space for q in self.details)
+
+    @property
+    def shade(self):
+        return union([*(p.reserve for p in self.shelters),*(q.canopy for q in self.cafes),
+                      *(q.canopy for q in self.stands if q.key.endswith(('_tea','_produce')))])
 
 
 def classify(ground,index,r):

@@ -836,7 +836,9 @@ def build_shrike_v7_articulation_plan(
             glb_relpath=_glb("ladder"),
             collision_mode="none",
             window=(0.0, 1.0),
-            slide=pt_ship(0.0, -0.55, 0.85),
+            # Telescopes up into the hull's side under the sill. (Slid up and inward it stood beside the pilot's head in flight.)
+            turns=[{"pivot": [1.78, -0.93, 0.62], "axis": [0.0, 1.0, 0.0], "deg": 0.0}],
+            stow_scale=[0.55, 0.1, 0.08],
         ),
         # Hinged +52 deg External S1 Service Hatch + Twin Telescopic Pistons (bAim)
         V7PartSpec(

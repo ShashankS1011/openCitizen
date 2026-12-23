@@ -44,10 +44,13 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets"))
+
 import bmesh                                                    # noqa: E402
 import bpy                                                      # noqa: E402
 from mathutils import Vector                                    # noqa: E402
 
+import strip_block_letters                                      # noqa: E402
 import tycho_kit as kit                                         # noqa: E402
 import tycho_plan as plan                                       # noqa: E402
 from tycho_kit import TOP, to_blender                           # noqa: E402
@@ -429,6 +432,7 @@ def main():
                                           export_apply=True, export_image_format="NONE", export_yup=True, export_normals=True,
                                           export_texcoords=True, export_materials="EXPORT", export_vertex_color="ACTIVE",
                                           export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
+            strip_block_letters.finish_place(os.path.join(out_dir, "tycho.glb"))
             collision.data.shade_flat()
             with open(os.path.join(out_dir, "report.json"), "w") as handle:
                 json.dump(report, handle, indent=2)

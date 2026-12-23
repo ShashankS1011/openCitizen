@@ -180,13 +180,19 @@ class TestV01PackagingManifest(unittest.TestCase):
         self.assertEqual((pkg.get_ini_scalar(self.de, pkg.RENDERER_SECTION, "r.SkinCache.CompileShaders") or "").lower(), "true")
 
         # LinuxEngine.ini high-end NVIDIA L4 / Vulkan SM6 settings & zero M1 Mac nerfs
-        self.assertEqual(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.Lumen.TraceMeshSDFs"), "1")
-        self.assertEqual(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.Lumen.Reflections.DownsampleFactor"), "1")
-        self.assertEqual(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.VolumetricFog"), "1")
-        self.assertEqual(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.MaxAnisotropy"), "16")
-        self.assertEqual(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.MipMapLODBias"), "0")
-        pool = int(pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, "r.Streaming.PoolSize") or "0")
-        self.assertGreaterEqual(pool, 6144)
+        # Light, reflections and fog are the engine's own quality groups now: a line here would beat the player's choice, so there is none.
+        for key in ("r.Lumen.TraceMeshSDFs", "r.Lumen.Reflections.DownsampleFactor", "r.VolumetricFog"):
+            for ini in (self.de, self.le):
+                self.assertIsNone(pkg.get_ini_scalar(ini, pkg.SYSTEM_SETTINGS_SECTION, key), key)
+
+        # Linux reads DefaultEngine.ini too and LinuxEngine.ini on top of it: what counts is what is left after both.
+        def on_linux(key: str) -> str | None:
+            own = pkg.get_ini_scalar(self.le, pkg.SYSTEM_SETTINGS_SECTION, key)
+            return own if own is not None else pkg.get_ini_scalar(self.de, pkg.SYSTEM_SETTINGS_SECTION, key)
+
+        self.assertEqual(on_linux("r.MaxAnisotropy"), "16")
+        self.assertEqual(on_linux("r.MipMapLODBias"), "0")
+        self.assertGreaterEqual(int(on_linux("r.Streaming.PoolSize") or "0"), 6144)
 
         for ini_name, parsed in (("DefaultEngine.ini", self.de), ("LinuxEngine.ini", self.le)):
             for sec in (pkg.RENDERER_SECTION, pkg.SYSTEM_SETTINGS_SECTION):

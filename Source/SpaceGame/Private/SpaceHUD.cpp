@@ -1,4 +1,5 @@
 #include "SpaceHUD.h"
+#include "SpaceFootHud.h"
 
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -18,6 +19,8 @@
 #include "SpaceArcades.h"
 #include "SpaceStreetLife.h"
 #include "SpaceUi.h"
+#include "SpaceHudArt.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/TextureRenderTarget2D.h"
 
 void ASpaceHUD::DrawHUD()
@@ -40,7 +43,9 @@ void ASpaceHUD::DrawHUD()
 	const bool bHideWallet = Flown && (Flown->IsMapOpen() || !Flown->ShowsFlightHints() ||
 		(Flown->HasWyvernFaceplate() && !Flown->IsThirdPersonCamera()) ||
 		Flown->IsInspectingDash() || Flown->IsLookingAft() || Flown->LookingAtCanopy());
-	if (!bHideWallet && !Game->Menu().IsOpen())
+	const bool bPrior = SpaceFootHud::Prior();
+	if (!bPrior && !Game->Menu().IsOpen() && !(Flown && Flown->IsMapOpen())) { SpaceFootHud::DrawPurse(Paint, W, *Game); }
+	if (bPrior && !bHideWallet && !Game->Menu().IsOpen())
 	{
 		// Money and the hold, each in a small box of its own, top right.
 		TArray<FString> Chips;
@@ -59,8 +64,8 @@ void ASpaceHUD::DrawHUD()
 	}
 	if (!(Flown && Flown->IsMapOpen()) && !Game->Menu().IsOpen())
 	{
-		// Something happening aboard: a red line at the top, while it lasts.
-		const FString Aboard = Game->AboardStatus();
+		// Something happening aboard. (The crew say so out loud, the ship's own screens show it, and nothing is written over the view.)
+		const FString Aboard = bPrior ? Game->AboardStatus() : FString();
 		if (!Aboard.IsEmpty())
 		{
 			const float Wide = Paint.Measure(Aboard, 17.f, FSpacePaint::Bold) + 40.f;
@@ -85,14 +90,52 @@ void ASpaceHUD::DrawHUD()
 		Paint.Text(Game->Banner(), W * 0.5f, 125.f, 25.f, Fade(Amber, Fresh), FSpacePaint::Centre, FSpacePaint::Bold, 40);
 	}
 	if (Flown && !Game->Menu().IsOpen()) { Game->DrawFlightCamera(Paint, W); }
+	if (Flown && !Flown->IsMapOpen()) { Game->DrawHeardAtHelm(Paint, W); }
+	Game->SoftenBehindMenu();
 	Game->Menu().Draw(Paint, W, 1080.f);
+}
+
+void ASpaceGameMode::SoftenBehindMenu() const
+{
+	if (!ExposureVolume) { return; }
+	FPostProcessSettings& Look = ExposureVolume->Settings;
+	// (A conversation has a lens of its own.)
+	const bool bWanted = (MenuStack.IsOpen() && MenuStack.Page().SpokenLine.IsEmpty()) || (Ship && Ship->IsMapOpen());
+	static double Since = 0.0;
+	if (!bWanted)
+	{
+		if (Since > 0.0)
+		{
+			Since = 0.0;
+			Look.bOverride_DepthOfFieldEnabled = Look.bOverride_DepthOfFieldFocalDistance = Look.bOverride_DepthOfFieldSensorWidth =
+				Look.bOverride_DepthOfFieldFstop = Look.bOverride_DepthOfFieldMinFstop = false;
+		}
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (Since <= 0.0) { Since = Now; }
+	// A lens wide open and focused a hand's breadth away: everything there is to see lies behind that.
+	const float In = FMath::SmoothStep(0.f, 1.f, static_cast<float>((Now-Since)/.22));
+	Look.bOverride_DepthOfFieldEnabled = true;
+	Look.DepthOfFieldEnabled = true;
+	Look.bOverride_DepthOfFieldFocalDistance = true;
+	Look.DepthOfFieldFocalDistance = 24.f;
+	Look.bOverride_DepthOfFieldSensorWidth = true;
+	Look.DepthOfFieldSensorWidth = 36.f;
+	Look.bOverride_DepthOfFieldFstop = true;
+	Look.DepthOfFieldFstop = FMath::Exp(FMath::Lerp(FMath::Loge(28.f), FMath::Loge(1.4f), In));
+	Look.bOverride_DepthOfFieldMinFstop = true;
+	Look.DepthOfFieldMinFstop = 1.2f;
 }
 
 void ASpaceHUD::DrawPawn()
 {
 	if (const ASpaceShip* Ship = Cast<ASpaceShip>(GetOwningPawn()))
 	{
-		if (Canvas)
+		// Under a page of the menu the flight readings would only show through the words. (A call keeps them: one flies on.)
+		const ASpaceGameMode* Over = GetWorld()->GetAuthGameMode<ASpaceGameMode>();
+		const bool bPage = Over && Over->Menu().IsOpen() && Over->Menu().Page().SpokenLine.IsEmpty();
+		if (Canvas && !bPage)
 		{
 			DrawShip(*Ship);
 		}
@@ -101,7 +144,12 @@ void ASpaceHUD::DrawPawn()
 	using namespace SpaceUi;
 	if (const ASpaceBike* Bike = Cast<ASpaceBike>(GetOwningPawn()))
 	{
-		if (Canvas)
+		if (Canvas && !SpaceFootHud::Prior())
+		{
+			const float Unit = Canvas->ClipY / 1080.f;
+			SpaceFootHud::DrawBike(FSpacePaint(Canvas, Unit), Canvas->ClipX / Unit, *Bike);
+		}
+		else if (Canvas)
 		{
 			// The bike has one instrument: its speed.
 			const float Unit = Canvas->ClipY / 1080.f;
@@ -139,14 +187,40 @@ void ASpaceHUD::DrawPawn()
 		FSpaceArcades::DrawSlip(*Game,*Character,Paint);
 		FSpaceStreetLife::Draw(*Game,*Character,Paint);
 	}
+	if (Game && PlayerOwner && !SpaceFootHud::Prior())
+	{
+		SpaceFootHud::Draw(Paint, W, *PlayerOwner, *Character, *Game);
+		return;
+	}
 
 	// Where shots go. In third person the body is in the way of the exact centre, so it is the same dot.
 	if (!Character->IsCarrying())
 	{
 		const bool bArmed = Character->Held() != ESpaceItem::Hands;
-		Paint.Disc(Mid, 540.f, 3.4f, FLinearColor(0.f, 0.f, 0.f, 0.45f));
-		Paint.Disc(Mid, 540.f, 2.1f, Ink);
-		if (bArmed)
+		// Behind the rifle's own sight the mark is the sight's: a ring and a dot in its window, level with the barrel.
+		static float Sighted = 0.f;
+		const bool bThroughSight = Character->Held() == ESpaceItem::Rifle && Character->IsAiming() && !Character->IsReloading()
+			&& Character->ViewBlendAlpha() < .1f;
+		Sighted = FMath::FInterpTo(Sighted, bThroughSight ? 1.f : 0.f, GetWorld()->GetDeltaSeconds(), bThroughSight ? 14.f : 22.f);
+		if (Sighted > .5f)
+		{
+			const FLinearColor Lit(1.f, .30f, .06f, FMath::Clamp(2.f*Sighted-1.f, 0.f, 1.f));
+			Paint.Arc(Mid, 540.f, 17.f, Fade(Lit, .16f*Lit.A), 5.5f);
+			Paint.Arc(Mid, 540.f, 17.f, Fade(Lit, .92f*Lit.A), 1.7f);
+			Paint.Disc(Mid, 540.f, 4.6f, Fade(Lit, .20f*Lit.A));
+			Paint.Disc(Mid, 540.f, 1.9f, Lit);
+			for (int32 Side = 0; Side < 4; ++Side)
+			{
+				const FVector2D Way(FMath::Cos(UE_HALF_PI*Side), FMath::Sin(UE_HALF_PI*Side));
+				Paint.Line(FVector2D(Mid, 540.f)+Way*17.f, FVector2D(Mid, 540.f)+Way*(Side == 1 ? 26.f : 21.f), Fade(Lit, .92f*Lit.A), 1.7f);
+			}
+		}
+		else
+		{
+			Paint.Disc(Mid, 540.f, 3.4f, FLinearColor(0.f, 0.f, 0.f, 0.45f));
+			Paint.Disc(Mid, 540.f, 2.1f, Ink);
+		}
+		if (bArmed && Sighted <= .5f)
 		{
 			for (int32 Side = 0; Side < 4; ++Side)
 			{
@@ -240,13 +314,13 @@ void ASpaceHUD::DrawPawn()
 
 	// The keys, top left, and what is in hand, bottom right: the one held is lit, with the shots left in it.
 	float KeyX = 36.f;
-	KeyX += Key(Paint, TEXT("F"), TEXT("use, talk"), KeyX, 24.f, 0.6f) + 22.f;
-	KeyX += Key(Paint, TEXT("I"), TEXT("ship, pack, standing"), KeyX, 24.f, 0.6f) + 22.f;
-	KeyX += Key(Paint, TEXT("V"), TEXT("view"), KeyX, 24.f, 0.6f) + 22.f;
+	KeyX += Key(Paint, TEXT("F"), TEXT("use, talk"), KeyX, 24.f, .85f) + 22.f;
+	KeyX += Key(Paint, TEXT("I"), TEXT("ship, pack, standing"), KeyX, 24.f, .85f) + 22.f;
+	KeyX += Key(Paint, TEXT("V"), TEXT("view"), KeyX, 24.f, .85f) + 22.f;
 	if (Game && Game->Pack().Count(TEXT("scanner")) > 0)
 	{
 		const bool bReading = Character->IsSurveying();
-		KeyX += Key(Paint, TEXT("5"), bReading ? TEXT("stow") : TEXT("scanner"),KeyX,24.f,.60f) + 22.f;
+		KeyX += Key(Paint, TEXT("5"), bReading ? TEXT("stow") : TEXT("scanner"),KeyX,24.f,.85f) + 22.f;
 		if (bReading)
 		{
 			KeyX += Key(Paint, TEXT("LMB"), TEXT("hold to read"), KeyX,24.f,.60f) + 22.f;
@@ -361,9 +435,14 @@ void ASpaceHUD::DrawShip(const ASpaceShip& Ship)
 			}
 		}
 		const FSpaceShipClass& Kind = Ship.Class();
-		const FString Name = Kind.Turrets.IsValidIndex(Ship.GunnerTurret()) ? Kind.Turrets[Ship.GunnerTurret()].Name.Replace(TEXT("_"), TEXT(" ")).ToUpper() : FString(TEXT("TURRET"));
-		Paint.Text(FString::Printf(TEXT("%s TURRET"), *Name), CX, 900.f, 22.f, Glass, FSpacePaint::Centre, FSpacePaint::Bold);
-		Paint.Text(TEXT("mouse: lay the guns   ·   left button: fire   ·   F: leave the turret   ·   Y: the ship's company"), CX, 932.f, 16.f, GlassDim, FSpacePaint::Centre);
+		const FString Name = Kind.Turrets.IsValidIndex(Ship.GunnerTurret()) ? Kind.Turrets[Ship.GunnerTurret()].Name.Replace(TEXT("_"), TEXT(" ")) : FString();
+		SpaceHudArt::Words(Paint, Sentence(FString::Printf(TEXT("%s turret"), *Name).TrimStart()), CX, 968.f, 22.f, Ink, FSpacePaint::Centre, FSpacePaint::Medium);
+		// What the hands need, once, small: the mouse lays and fires as it does everywhere.
+		const FMenuLook Look;
+		const float Wide = Paint.Measure(TEXT("Leave the turret"), 18.f, FSpacePaint::Medium) + Paint.Measure(TEXT("Crew"), 18.f, FSpacePaint::Medium) + 108.f;
+		float KeyX = CX - Wide * .5f;
+		KeyX += Key(Paint, TEXT("F"), TEXT("leave the turret"), KeyX, 1008.f, .85f) + 26.f;
+		Key(Paint, TEXT("Y"), TEXT("crew"), KeyX, 1008.f, .85f);
 		return;
 	}
 	if (Ship.IsMapOpen())
@@ -387,13 +466,18 @@ void ASpaceHUD::DrawShip(const ASpaceShip& Ship)
 			{
 				continue;
 			}
-			SpaceUi::Gradient(Paint, 28.f, RowY - 4.f, 300.f, 36.f, SpaceUi::Fade(SpaceUi::Deep, 0.5f), SpaceUi::Fade(SpaceUi::Deep, 0.f), true);
-			Paint.Rect(28.f, RowY - 4.f, 3.f, 36.f, SpaceUi::Glass);
-			Paint.Text(Each->Pilot().IsEmpty() ? FString(TEXT("Fighter")) : Each->Pilot(), 40.f, RowY - 2.f, 16.f, SpaceUi::Ink, FSpacePaint::Left, FSpacePaint::Bold, 40);
-			SpaceUi::Label(Paint, Each->IsRecalled() ? TEXT("COMING HOME") : TEXT("ON YOUR WING"), 40.f, RowY + 17.f, 10.f, SpaceUi::InkDim);
-			SpaceUi::Meter(Paint, 222.f, RowY + 2.f, 96.f, 7.f, Each->ShieldShare(), SpaceUi::Glass, 8);
-			SpaceUi::Meter(Paint, 222.f, RowY + 15.f, 96.f, 7.f, Each->HullShare(), SpaceUi::Health(Each->HullShare()), 8);
-			RowY += 42.f;
+			const FString Who = Each->Pilot().IsEmpty() ? FString(TEXT("Fighter")) : Each->Pilot();
+			SpaceHudArt::Shade(Paint, 34.f, RowY, 190.f, 32.f, .30f);
+			SpaceHudArt::Words(Paint, Who, 34.f, RowY - 4.f, 19.f, SpaceUi::Ink);
+			SpaceHudArt::Words(Paint, Each->IsRecalled() ? TEXT("Coming home") : TEXT("On your wing"), 34.f, RowY + 17.f, 15.f, SpaceUi::InkDim);
+			const auto Bar = [&Paint](const float Y, const double Share, const FLinearColor& Colour)
+			{
+				SpaceHudArt::Round(Paint, 172.f, Y, 72.f, 3.f, 1.5f, FLinearColor(1.f, 1.f, 1.f, .16f));
+				if (Share > .02) { SpaceHudArt::Round(Paint, 172.f, Y, 72.f*static_cast<float>(FMath::Min(Share, 1.)), 3.f, 1.5f, Colour); }
+			};
+			Bar(RowY + 20.f, Each->ShieldShare(), SpaceUi::Glass);
+			Bar(RowY + 27.f, Each->HullShare(), SpaceUi::Health(Each->HullShare()));
+			RowY += 46.f;
 		}
 	}
 	// (-ShowDisplays: the three dash displays along the bottom of the view, to look at them without the cockpit.)

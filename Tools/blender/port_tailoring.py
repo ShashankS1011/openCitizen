@@ -54,9 +54,9 @@ class Department:
                        lambda t,a,u,v:rear(t,a,u,.043*v),17,2)
             self.seam(.066,.571,2.36*sign,1.4,.089,"Second")
             self.seam(.074,.571,2.42*sign,1.4,.065,"Web")
-            a,b = sorted((1.10*sign, 1.64*sign))
-            self.strip(.062,.72,a,b,1.46,"Second",
-                       lambda t,a,u,v:(t,a+.129*sign*sin(pi*v)),8,20)
+            # (a side panel of the other cloth sank into the folds in places: sewn seams instead)
+            for a in (1.22, 1.58):
+                self.seam(.066,.70,lambda t:sign*(a+.11*sin(pi*(t-.066)/.634)),1.38,.07,"Web")
         if self.shop:
             self.work_front()
         else:

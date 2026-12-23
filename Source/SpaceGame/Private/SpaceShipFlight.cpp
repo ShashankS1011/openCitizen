@@ -21,6 +21,7 @@ namespace
 void ASpaceShip::ResetHelm()
 {
 	VelocityCm = LastVelocityCm = TurnRate = HeadShift = FVector::ZeroVector;
+	PilotHead = {};
 	Throttle = ThrustNow = 0.0;
 	bCruise = false;
 	ResetClearance();

@@ -17,12 +17,15 @@
 #pragma once
 
 #include "PlanetHydrology.h"
+#include "PlanetDunes.h"
+#include "PlanetNature.h"
 #include "PlanetYards.h"
 #include "PlanetStamps.h"
 #include <functional>
 #include <memory>
 #include <vector>
 
+#include "PlanetSizes.h"
 #include "PlanetTypes.h"
 
 namespace planet {
@@ -40,7 +43,7 @@ enum class EPlanetTerrainKind : uint8_t {
 
 struct TerrainParams {
     uint32_t seed = 1;
-    double radiusM = 640000.0;
+    double radiusM = kArdenRadiusM;
     EPlanetTerrainKind terrainKind = EPlanetTerrainKind::Earthlike;
 
     // Continents and oceans.
@@ -101,6 +104,8 @@ struct TerrainParams {
     // Rivers. Off gives the bare land, which is also much quicker to set up.
     bool rivers = true;
     double riverCellM = 2000.0; // size of the cells the drainage is worked out on
+    // Only round the settlements of a world that has grown (TerrainModel::carried): the baked country brings its own.
+    bool riversOnlyWhereBuilt = false;
 
     // Climate. The rotation axis is +Z.
     double equatorTempC = 30.0;
@@ -135,7 +140,7 @@ constexpr Vec3d kArdenValley(0.878127888489217, 0.07035735322302682, -0.47322431
 constexpr double kCatchmentRadiusM = 11500.;
 constexpr double kCatchmentBlendM = 13100.;
 inline bool isArdenSurvey(const TerrainParams& p) {
-    return p.terrainKind == EPlanetTerrainKind::Earthlike && p.seed == 42 && p.radiusM == 640000.;
+    return p.terrainKind == EPlanetTerrainKind::Earthlike && p.seed == 42 && (p.radiusM == 640000. || p.radiusM == kArdenRadiusM);
 }
 
 // Sensible defaults for a green, Earth-like planet of the given radius.
@@ -166,6 +171,11 @@ PLANET_API TerrainParams makeOceanParams(double radiusM, uint32_t seed);
 // A hostile sulfur/toxic world: cratered sulfur basins, terraced acid flats, and stark jagged spires.
 PLANET_API TerrainParams makeToxicParams(double radiusM, uint32_t seed);
 
+// The radius a world had when its places were built, and the world as it was then. One that has not grown is
+// as it was.
+PLANET_API double builtRadiusM(const TerrainParams& p);
+PLANET_API TerrainParams asBuilt(const TerrainParams& now);
+
 struct TerrainSample {
     double heightM = 0.0;
     double landness = 0.0; // 0 open ocean .. 1 well inland
@@ -176,6 +186,10 @@ struct TerrainSample {
     // across the channel.
     double waterHeightM = kNoWaterM;
     double riverDistanceM = 1.0e9; // to the nearest river's bank; 0 in the river
+    // Open country only: the nearest river's middle and half width, also where it is too narrow to be shaped.
+    double riverMiddleM = 1.0e9, riverHalfM = 0.0;
+    // How far the nearest bank is, also where the river's own ground has ended (riverDistanceM stops there at once).
+    double bankM() const { return riverHalfM > 0.0 && riverMiddleM - riverHalfM < riverDistanceM ? (riverMiddleM > riverHalfM ? riverMiddleM - riverHalfM : 0.0) : riverDistanceM; }
 
     // Real-Lidar geomorphological erosion masks [0..1] (all 0 when no stamp bank is active).
     float flowMask = 0.0f;    // hydraulic flow accumulation / moist creek & gully beds
@@ -226,6 +240,20 @@ enum class ESiteGradeMode : uint8_t {
     TerracedCityField = 2,
 };
 
+// What single landforms make a place of (PlanetLandforms.inl), each 0..1.
+struct Landform {
+    double lava = 0.0, fresh = 0.0; // a lava sheet, and how young it (or the cone) is
+    double cone = 0.0;
+    double crater = 0.0;            // ground thrown out by a young crater
+    double yardang = 0.0, tor = 0.0;
+    double cinders = 0.0;           // of the cone's share, what is still loose and bare: scrub climbs old cones from the foot
+    double wash = 0.0;              // the bed of a dry storm track across a plain
+    double mound = 0.0;             // small heaps of blown sand and soil that dry scrub has caught about its feet
+    double rise = 0.0;              // on a plain: -1 a hollow between its swells .. 1 on top of one
+    double canyon = 0.0, floor = 0.0; // within a great canyon's rim, and on its flat floor
+    double aside = 0.0;             // how much of the sand that belongs here is kept off by lava and cones: it thins out toward them
+};
+
 class PLANET_API TerrainModel {
 public:
     using ESiteGradeMode = planet::ESiteGradeMode;
@@ -238,7 +266,33 @@ public:
 
     const TerrainParams& params() const { return Params; }
     double radiusM() const { return Params.radiusM; }
+    double shelterAt(const Vec3d& dir) const; // how far a shore is closed in by land, 0 to 1
     const Hydrology& hydrology() const { return Water; }
+
+    // Where a place found on the world before it grew stands now: as many metres from the middle of its group of
+    // settlements, whose ground came along with it. The same direction where the world has not grown.
+    Vec3d carried(const Vec3d& builtDir) const;
+    // Those groups: the older ground is whole within nearM of the middle and gone beyond farM.
+    struct ChartArea { Vec3d dir; double nearM, farM; };
+    std::vector<ChartArea> chartAreas() const;
+    // What runs or lies here, whichever land it belongs to.
+    RiverSample riverAt(const Vec3d& unitDir, Vec3d* driftMps = nullptr, Vec3d* surfaceNormal = nullptr) const;
+    LakeSample lakeAt(const Vec3d& unitDir) const;
+    bool hasWaterways(const Vec3d& unitDir) const;
+
+    // Lays the baked country (PlanetNature.h) over the planet, everywhere but round the sites added
+    // so far, whose ground stays exactly as it is. Like adding a site: before others start asking.
+    void setNature(std::shared_ptr<const NatureMap> map, const NatureParams& params);
+    // How far a point belongs to that country: 0 near sites and without a map .. 1.
+    double wildAt(const Vec3d& unitDir) const;
+    NatureMap::Crest crestAt(const Vec3d& unitDir) const; // the edge of the ridge at a place (measuring only)
+    NatureSample natureAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
+    bool lacksDunes() const; // its country asks for the simulated dunes, and their file was not there
+    DuneLie dunesLieAt(const Vec3d& unitDir, double sandM, double minWavelengthM) const; // (nothing where dunes are not of the simulated kind)
+    Landform landformAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
+    // The river here, whichever land it belongs to, with its current (m/s) and the slope of its surface.
+    RiverSample currentAt(const Vec3d& unitDir, Vec3d& driftMps, Vec3d& surfaceNormal) const;
+    const NatureParams* nature() const;
 
     TerrainSample sampleAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
     double heightAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
@@ -254,6 +308,7 @@ public:
     double slopeDegAt(const Vec3d& unitDir, double stepM = 2.0) const;
 
     Climate climateAt(const Vec3d& unitDir, double heightM) const;
+    double temperatureAt(const Vec3d& unitDir, double heightM) const; // its first half alone
 
     // Coherent multi-scale regional biome & geological province query (fast, consistent across
     // ground shading, foliage scatter, and detail textures even when sample.mountain is omitted).
@@ -358,12 +413,35 @@ private:
         double mountain = 0.0;
         double range = 0.0; // 0 outside mountain belts .. 1 deep inside one; smooth, unlike mountain
         double roughness = 0.0;
+        double strand = 0.0; // ground that the tide has smoothed
         float flowMask = 0.0f;
         float talusMask = 0.0f;
         float wearMask = 0.0f;
         float strataMask = 0.0f;
         float stampWeight = 0.0f;
     };
+
+    struct Wild;
+    std::shared_ptr<const Wild> Nature;
+    Land wildLandAt(const Vec3d& unitDir, double minWavelengthM, NatureSample& map, Vec3d& bent) const;
+    TerrainSample sampleWild(const Vec3d& unitDir, double minWavelengthM) const;
+    // Low ground at the open sea, given a beach; `slope` is the broad ground's rise over run there, `quiet` what is left of the fine relief.
+    double shoreForm(const Vec3d& unitDir, double heightM, double slope, double open, double minWavelengthM, double& quiet) const;
+    double canyonRegion(const Vec3d& dir, const NatureSample& m) const;
+    double landformsAt(const Vec3d& unitDir, const NatureSample& map, double minWavelengthM, Landform& what) const;
+    // groundM: the same point in metres, as the land it stands on reads its noise.
+    void gradeSites(const Vec3d& unitDir, const Vec3d& groundM, double& heightM, double& siteKeep, bool& inPit) const;
+    TerrainSample sampleBuilt(const Vec3d& unitDir, double minWavelengthM) const;
+    // The land of this globe before any country was baked, with the sites of `graded` levelled into it at `gradeDir`.
+    TerrainSample sampleOlder(const Vec3d& unitDir, double minWavelengthM, const TerrainModel& graded, const Vec3d& gradeDir) const;
+    static TerrainSample passOver(const TerrainSample& from, TerrainSample to, double share, bool sea);
+
+    struct Charts;
+    std::shared_ptr<const Charts> Built;
+    void drawCharts(SurveyBatches survey);
+    // How far a point belongs to the older globe (0 .. 1), and which point of that one it is.
+    double chartAt(const Vec3d& unitDir, Vec3d& then) const;
+    double chartNoise(const Vec3d& unitDir, const Vec3d& then, double share, double wavelengthM, uint32_t seed) const;
 
     // The land before rivers and fine detail.
     Land landAt(const Vec3d& unitDir, double minWavelengthM) const;

@@ -198,6 +198,8 @@ public:
 	void ReleasePlayerSmartObjectClaim(bool bStepToEntryStand = true);
 
 	/** Phase B VS2 contextual tactical cover ([C]) & CQC melee state & lifecycle. */
+	/** Running out at the end of a sprint: cm until they stand; below 0 otherwise. */
+	double RunOutToGoCm() const { return RunOutA > 0. ? FMath::Square(FVector::VectorPlaneProject(GetVelocity(), GetActorUpVector()).Size())/(2.*RunOutA) : -1.; }
 	bool IsInTacticalCover() const { return bPlayerCoverClaimActive && ActivePlayerCoverClaim.IsValid(); }
 	bool IsInLowCover() const { return IsInTacticalCover() && ((ActivePlayerCoverClaim.SlotKindMask & ESpaceSmartSlotKind::CombatCoverLow) != 0u); }
 	uint8 ActiveCoverPeekMode() const { return PlayerCoverPeekMode; }
@@ -231,7 +233,7 @@ public:
 	double LookPitchRad() const { return PitchRad; }
 
 	/** Someone has spoken to the character: who, and what they said. Shown for a few seconds. */
-	void Hear(const FString& Who, const FString& Words);
+	void Hear(const FString& Who, const FString& Words, double HoldSec = 2.5);
 	const FString& HeardFrom() const { return Speaker; }
 	const FString& HeardWords() const { return Speech; }
 	/** 1 while the words are fresh, falling to 0 as they go. */
@@ -250,11 +252,16 @@ public:
 	bool IsManualCrouching() const { return bManualCrouch; }
 	void SetManualCrouch(bool bInCrouch);
 	bool IsReloading() const { return ReloadTimerSec > 0.0; }
+	/** How far the change of magazine has got, 0 to 1; and what a full one holds. */
+	double ReloadShare() const { return ReloadTimerSec > 0.0 ? FMath::Clamp(1.0 - ReloadTimerSec / ReloadDurationSec, 0.0, 1.0) : 0.0; }
+	int32 MagazineSize() const { return MaxMagazineRounds(); }
 	bool StartReload();
 	void Equip(ESpaceItem NewItem) { Hold(NewItem); }
 	bool IsUnequipping() const { return UnequipTimerSec > 0.0; }
 	bool IsEquipping() const { return EquipTimerSec > 0.0 || UnequipTimerSec > 0.0; }
 	float ViewBlendAlpha() const { return ThirdPersonBlend01; }
+	/** Aiming through the sight with their own eyes: how far into it they are, where the gun is then (as the body sees it) and how it lies in the hand. */
+	float SightedGun(FTransform& InBody, FTransform& InHand) const;
 	float ShoulderSideSign() const { return TargetShoulderSign; }
 	double CurrentCameraBoomCm() const { return CurrentBoomCm; }
 	double SeatedFreelookYawRadians() const { return SeatedFreelookYawRad; }
@@ -275,7 +282,7 @@ public:
 	static constexpr double CarriedCrateForwardCm = 52.0;
 	static constexpr double CarriedCrateDownFromHeadCm = 15.0;
 	static constexpr double MaxArmReachEnvelopeCm = 92.0;
-	static constexpr double ReloadDurationSec = 1.8;
+	static constexpr double ReloadDurationSec = 2.2;
 	static constexpr double EquipTransitionDurationSec = 0.45;
 	static constexpr double UnequipTransitionDurationSec = 0.22;
 	static constexpr double EquipDrawDurationSec = 0.28;
@@ -419,6 +426,9 @@ private:
 	uint8 PlayerCoverPeekMode = 0; // 0=Hidden, 1=PopUp, 2=LeanLeft, 3=LeanRight
 	bool bPlayerAiming = false;
 	bool bPlayerSprinting = false;
+	bool RunOutClear(double Way) const; // ground all the way, and nothing and nobody on it
+	bool bRunOutSpent = false;
+	double RunOutA = 0.; // how hard they brake at the end of a sprint, cm/s2; 0: it is none
 	double AimHoldSeconds = 0.0;
 	float AimOffsetYawDegCached = 0.0f;
 	float AimOffsetPitchDegCached = 0.0f;
@@ -542,6 +552,8 @@ private:
 	FTransform CachedRifleHandRelXf = FTransform::Identity;
 	FTransform CachedPistolHandRelXf = FTransform::Identity;
 	bool bAdsTransformApplied = false;
+	FTransform AdsInBody = FTransform::Identity;
+	FTransform AdsInView = FTransform::Identity; // where the gun is to be, as the camera sees it
 
 	planet::Vec3d BodyHeading{1.0, 0.0, 0.0};
 	bool bBodyHeadingInitialized = false;

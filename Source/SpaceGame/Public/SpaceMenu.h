@@ -186,6 +186,8 @@ private:
 	double OpenedAt = 0.0;
 	double PageAt = 0.0;
 	mutable float Scroll[2] = {0.f, 0.f};
+	mutable float Mark[2] = {-1.f, -1.f};   // where the light behind the chosen row is: it glides to the next one
+	mutable double DrawnAt = 0.0;
 	mutable TArray<TPair<FBox2D, int32>> RowBoxes;
 	mutable TArray<TPair<FBox2D, int32>> TabBoxes;
 };

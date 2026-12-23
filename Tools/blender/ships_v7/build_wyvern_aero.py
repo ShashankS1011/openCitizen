@@ -14,10 +14,12 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from . import wyvern_bridge as deck
     from .build_wyvern_refit import PALETTE, X, Y, Z, _latch, _wing, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     import wyvern_bridge as deck
     from build_wyvern_refit import PALETTE, X, Y, Z, _latch, _wing, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
@@ -203,8 +205,8 @@ def _winglet(m, s, upper):
         p,n,q=at(.422,.665)
         up=norm(np.cross(q,n)*s)
         p+=n*.017
-        mark(m,"P-07" if s>0 else "S-07",p,-q*s,up,.079,"Ceramic",.143,.31)
-        crest(m,p+.604*q*-1.,-q*s,up,.344,"Ceramic","Copper")
+        pw.port(m,p-n*.004,-q*s,up,.052)
+        pw.port(m,p-.31*q-n*.004,-q*s,up,.036)
     else:
         for i in range(4):
             p,n,q=at(.762+.047*i,.542+i*.035)
@@ -482,10 +484,13 @@ def _lower(m,s):
                 (a+.076,u+.082),(a+.133,u-.061),(b-.195,u-.061),(b-.079,u+.078),
                 (b-.151,u+.141),(a+.231,u+.141))])
             m.plate(outer,top,.066,"Keel",.011)
-            # A single stencil viewed by a technician standing below.
+            # Something to turn for the technician standing below.
             p=skin((a+b)*.5,u+.023,.041)
             frame=axes((a+b)*.5,u+.023)
-            mark(m,("F-4","29","W7")[index//2],p,frame[0]*s,frame[1]*s,.148,"Slate",.106)
+            if index==2:
+                pw.port(m,p-top*.012,frame[0]*s,frame[1]*s,.072,"Slate")
+            else:
+                pw.latch(m,p-top*.008,frame[0]*s,frame[1]*s,.19)
     # The lower edge of the original moving spoiler has its own flap
     # hinge. Keep the links under the hinge axis at maximum deployment.
     for y in (5.63,7.667,9.418):

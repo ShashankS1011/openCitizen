@@ -11,6 +11,10 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/AutomationTest.h"
 #include "SpaceSmartObjectRegistry.h"
+#include "../SpacePieceFronts.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSpaceSmartObjectTest, "SpaceGame.NPC.SmartObjects",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -73,6 +77,55 @@ bool FSpaceSmartObjectTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(TEXT("mku_noodle_bar_counter_4m has 4 slots"), BarDef->Slots.Num(), 4);
 	}
+
+	// Whoever uses a piece has its front before them: by the models, not by the registry's own word.
+	int32 Judged = 0;
+	for (const FSpacePropInteractionDef& Def : Registry.GetPropDefs())
+	{
+		for (const FSpaceSmartObjectSlotDef& Slot : Def.Slots)
+		{
+			const TOptional<bool> Holds = SpacePieceFronts::Holds(Def, Slot);
+			if (Holds.IsSet()) { ++Judged; TestTrue(FString::Printf(TEXT("%s.%s is at the right side of the piece"), *Def.PartId, *Slot.SlotName), Holds.GetValue()); }
+		}
+	}
+	TestTrue(FString::Printf(TEXT("Places judged by the front of their piece (%d)"), Judged), Judged >= 34);
+
+	// The first registry and the present one give the same places, and none is moved twice.
+	for (const SpacePieceFronts::FMoved& Each : SpacePieceFronts::Moved)
+	{
+		for (const bool bFirst : {true, false})
+		{
+			if (!bFirst && Each.Faces == 0.) { continue; }
+			const FVector At = bFirst ? FVector(.3, Each.WasY, 0.) : Each.Entry;
+			const double Looks = bFirst ? (Each.WasY > 0. ? -1. : 1.) : Each.Faces;
+			const FString Json = FString::Printf(TEXT("{\"props\":[{\"part_id\":\"%s\",\"family\":\"test\",\"slots\":[{\"slot_name\":\"%s\",\"slot_kind\":\"%s\",\"entry_stand_local_m\":[%f,%f,0],\"facing_local\":[0,%f,0],\"hand_ik_target_local_m\":[%f,%f,%f]}]}]}"),
+				Each.Part, Each.Slot, FCString::Strcmp(Each.Slot, TEXT("vendor_post")) == 0 || FCString::Strcmp(Each.Slot, TEXT("bartender_station")) == 0 ? TEXT("stand_vendor_counter") : TEXT("stand_kiosk_browse"), At.X, At.Y, Looks, Each.Hand.X, bFirst ? -Each.Hand.Y : Each.Hand.Y, Each.Hand.Z);
+			TSharedPtr<FJsonObject> Root;
+			FSpaceSmartObjectRegistry Small;
+			const FString Called = FString::Printf(TEXT("%s.%s from the %s registry"), Each.Part, Each.Slot, bFirst ? TEXT("first") : TEXT("present"));
+			TestTrue(Called+TEXT(" loads"), FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) && Small.LoadFromJsonObject(Root));
+			const FSpacePropInteractionDef* Def = Small.FindPropDef(Each.Part);
+			if (!Def) { AddError(Called+TEXT(" is missing")); continue; }
+			if (Each.Faces == 0.) { TestEqual(Called+TEXT(" is left out"), Def->Slots.Num(), 0); continue; }
+			if (Def->Slots.Num() != 1) { AddError(Called+TEXT(" has not its one place")); continue; }
+			TestTrue(Called+TEXT(" stands right"), Def->Slots[0].EntryStandLocalM.Equals(Each.Entry, .001) && Def->Slots[0].HandIKTargetLocalM.Equals(Each.Hand, .001) && FMath::IsNearlyEqual(Def->Slots[0].FacingLocal.Y, Each.Faces, .001));
+			TestTrue(Called+TEXT(" has the front where it belongs"), SpacePieceFronts::Holds(*Def, Def->Slots[0]).Get(false));
+		}
+	}
+
+	// Tram and coach: on the cabin floor, on its real seats, nobody in the joint between the cars, nobody seated where there is no seat.
+	if (const FSpacePropInteractionDef* Tram = Registry.FindPropDef(TEXT("mktr_street_tram_articulated_car_12m")))
+	{
+		TestEqual(TEXT("Tram places"), Tram->Slots.Num(), 4);
+		for (const FSpaceSmartObjectSlotDef& Slot : Tram->Slots) { TestTrue(Slot.SlotName+TEXT(" is on a seat of the tram"), Slot.bHasSeatHip && FMath::Abs(FMath::Abs(Slot.SeatHipLocalM.X)-4.) < .5 && FMath::IsNearlyEqual(Slot.EntryStandLocalM.Z, .86, .02) && FMath::IsNearlyEqual(Slot.SeatHipLocalM.Z, 1.26, .05)); }
+	}
+	else { AddError(TEXT("no tram in the registry")); }
+	if (const FSpacePropInteractionDef* Coach = Registry.FindPropDef(TEXT("mktr_maglev_passenger_coach_14m")))
+	{
+		TestEqual(TEXT("Coach places"), Coach->Slots.Num(), 8);
+		for (const FSpaceSmartObjectSlotDef& Slot : Coach->Slots) { TestTrue(Slot.SlotName+TEXT(" stands on the floor of the coach"), !Slot.bHasSeatHip && Slot.SlotKindMask == ESpaceSmartSlotKind::StandElevatorRide && FMath::IsNearlyEqual(Slot.EntryStandLocalM.Z, 1.56, .02)); }
+	}
+	else { AddError(TEXT("no coach in the registry")); }
 
 	const FSpacePropInteractionDef* ChairByPath = Registry.FindPropDef(
 		TEXT("/Game/Art/Modular/MicroKit/SM_mk_int_ergo_chair.SM_mk_int_ergo_chair"));

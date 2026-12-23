@@ -46,6 +46,7 @@ def export(p, directory):
     from ..chunk_mesh import _GLB
     from ..civic.finish import dressed
     from ..windward.panes import glazing
+    from ..urban_blocks.finish import finish
 
     item = p.mesh.lot.entry()
     name = item["id"]
@@ -57,6 +58,7 @@ def export(p, directory):
     for i, t in groups.items():
         dressed(doc, t, p.mesh.materials[i])
     glazing(doc, bays)
+    finish(doc)
     count = 2 * len(bays) + sum(len(t) for t in groups.values())
     mat = [m["name"] for m in doc.doc["materials"]]
     if len(mat) != len(set(mat)):

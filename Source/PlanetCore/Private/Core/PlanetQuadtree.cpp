@@ -24,37 +24,44 @@ double nodeAngularRadius(int level) {
     return r < kPi ? r : kPi;
 }
 
-void selectLeavesRecursive(const NodeId& node, const LodSelectContext& ctx) {
+bool shouldSplit(const NodeId& node, const Vec3d& centerDir, const Vec3d& effectiveCamera, const LodParams& params) {
+    if (node.level < params.minLevel) return true;
+    if (node.level >= params.maxLevel) return false;
+    const double edge = nodeEdgeLengthM(node, params.radiusM);
+    const double toCenter = length(effectiveCamera - centerDir * params.radiusM);
+    return toCenter - edge * 0.75 < params.splitDistanceFactor * edge; // roughly half the diagonal
+}
+
+bool inView(const NodeId& node, const Vec3d& centerDir, const LodSelectContext& ctx) {
+    if (!ctx.cull) return true;
+    const double angle = std::acos(clampd(dot(ctx.cameraDir, centerDir), -1.0, 1.0));
+    return angle - nodeAngularRadius(node.level) <= ctx.horizonAngle;
+}
+
+void selectLeavesRecursive(const NodeId& node, const LodSelectContext& ctx,
+                           const LodSelectContext* arrival, bool keepWhole) {
     const LodParams& params = *ctx.params;
     const Vec3d centerDir = nodeCenterDirection(node);
+    const bool here = inView(node, centerDir, ctx);
+    const bool there = arrival && inView(node, centerDir, *arrival);
+    if (!here && !there && !keepWhole) return;
 
-    if (ctx.cull) {
-        const double angle = std::acos(clampd(dot(ctx.cameraDir, centerDir), -1.0, 1.0));
-        if (angle - nodeAngularRadius(node.level) > ctx.horizonAngle) {
-            return;
-        }
-    }
-
-    const double edge = nodeEdgeLengthM(node, params.radiusM);
-    bool split = node.level < params.minLevel;
-    if (!split && node.level < params.maxLevel) {
-        const double toCenter = length(ctx.effectiveCamera - centerDir * params.radiusM);
-        const double distance = toCenter - edge * 0.75; // 0.75 edge ~ half the patch diagonal
-        split = distance < params.splitDistanceFactor * edge;
-    }
-
-    if (!split) {
+    const bool splitHere = here && shouldSplit(node, centerDir, ctx.effectiveCamera, params);
+    const bool splitThere = there && shouldSplit(node, centerDir, arrival->effectiveCamera, params);
+    if (!splitHere && !splitThere) {
         ctx.out->push_back(node);
         return;
     }
-
+    // If one eye accepted the entire parent, the other eye may refine
+    // part of it but must not horizon-cull its remaining children.
+    keepWhole = keepWhole || (here && !splitHere) || (there && !splitThere);
     for (uint32_t child = 0; child < 4; ++child) {
         NodeId c;
         c.face = node.face;
         c.level = static_cast<uint8_t>(node.level + 1);
         c.x = node.x * 2u + (child & 1u);
         c.y = node.y * 2u + (child >> 1u);
-        selectLeavesRecursive(c, ctx);
+        selectLeavesRecursive(c, ctx, arrival, keepWhole);
     }
 }
 
@@ -209,10 +216,19 @@ void nodesWithinRange(const Vec3d& unitDir, double radiusM, int level, double ra
     }
 }
 
-void selectLeaves(const Vec3d& cameraPos, double cameraGroundHeightM, const LodParams& params,
-                  std::vector<NodeId>& outLeaves) {
-    outLeaves.clear();
+NodeId eyeLeaf(const Vec3d& cameraDir, double altitudeM, const LodParams& params) {
+    const auto deepest = nodeContaining(cameraDir, params.maxLevel);
+    const auto effective = cameraDir * (params.radiusM + altitudeM);
+    for (int level = params.minLevel; level < params.maxLevel; ++level) {
+        const int shift = params.maxLevel - level;
+        const NodeId node{deepest.face, static_cast<uint8_t>(level), deepest.x >> shift, deepest.y >> shift};
+        if (!shouldSplit(node,nodeCenterDirection(node),effective,params)) return node;
+    }
+    return deepest;
+}
 
+static LodSelectContext viewContext(const Vec3d& cameraPos, double cameraGroundHeightM,
+                                    const LodParams& params, std::vector<NodeId>& outLeaves) {
     LodSelectContext ctx;
     ctx.params = &params;
     ctx.out = &outLeaves;
@@ -229,10 +245,19 @@ void selectLeaves(const Vec3d& cameraPos, double cameraGroundHeightM, const LodP
         ctx.horizonAngle = std::acos(rMin / ctx.cameraDistance) + std::acos(clampd(rMin / rMax, -1.0, 1.0));
     }
 
+    return ctx;
+}
+
+void selectLeaves(const Vec3d& cameraPos, double cameraGroundHeightM, const LodParams& params,
+                  std::vector<NodeId>& outLeaves, const ArrivalView* arrival) {
+    outLeaves.clear();
+    const auto ctx = viewContext(cameraPos, cameraGroundHeightM, params, outLeaves);
+    LodSelectContext other;
+    if (arrival) other = viewContext(arrival->positionM, arrival->groundHeightM, params, outLeaves);
     for (int face = 0; face < kFaceCount; ++face) {
         NodeId root;
         root.face = static_cast<uint8_t>(face);
-        selectLeavesRecursive(root, ctx);
+        selectLeavesRecursive(root, ctx, arrival ? &other : nullptr, false);
     }
 }
 

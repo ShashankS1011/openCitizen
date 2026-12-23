@@ -132,7 +132,7 @@ namespace
 			const auto& Q=P.Seat;
 			Check(P.Rider,"body engaged");
 			Check(Q.Pedals==0. && Q.Grasp[0]==0. && Q.Grasp[1]==0.,"hands off helm");
-			Check(Q.BodyForward>=.14 && Q.BodyForward<=nav::Stand+.00001,"aisle limit");
+			Check(Q.BodyForward>=.14-1.e-9 && Q.BodyForward<=nav::Stand+.00001,"aisle limit");
 			Check(P.Panel<=90. && P.Panel>=8.,"visor travel");
 			Check(P.Panel>=89.999 || P.Aisle==0.,"visor guards turn");
 			Check(P.Aisle>=.999 || Q.Sitting==1.,"occupant seated before swivel");

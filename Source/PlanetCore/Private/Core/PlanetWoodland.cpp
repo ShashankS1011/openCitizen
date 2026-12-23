@@ -1,4 +1,7 @@
 #include "PlanetWoodland.h"
+
+#include "PlanetStands.h"
+#include "PlanetSurface.h"
 #include "PlanetChunkMesh.h"
 #include "PlanetBiomes.h"
 #include "PlanetCubeSphere.h"
@@ -132,8 +135,8 @@ double meadowSiteCorrection(const Vec3d& unitDir, double radius, double height) 
     const double m=std::max({x,y,z});
     const double angular=2.*m*std::sqrt(m)/((m+x)*(m+y)*(m+z));
     const double radial=radius/(radius+height);
-    static const double nominal = gridCorrection(640000.);
-    return angular * radial * radial * (radius == 640000. ? nominal : gridCorrection(radius));
+    static const double nominal = gridCorrection(kArdenRadiusM);
+    return angular * radial * radial * (radius == kArdenRadiusM ? nominal : gridCorrection(radius));
 }
 
 ScatterLayer meadowLayer(uint32_t layerId) {
@@ -166,6 +169,15 @@ MeadowSite meadowSiteAt(const TerrainModel& terrain, const BiomeRegistry* biomes
                              + c*scatterDensityAt(terrain,high,unitDir,sample,slopeDeg)) / (a+b+c);
     }
     double tall = 0.;
+    // The open country has its own plants (PlanetSurface.h); the table of biomes is for the older, built one.
+    const double wild = terrain.nature() && terrain.params().living ? terrain.wildAt(unitDir) : 0.;
+    double wildGrass = 0., wildTall = 0.;
+    if (wild > 0.) {
+        const Flora f = wildFlora(terrain, unitDir, sample, slopeDeg, terrain.climateAt(unitDir, sample.heightM), terrain.natureAt(unitDir, 0.).flow, 0.);
+        wildGrass = f.grass() * (1. - smoothstep(.55, .95, std::tan(std::min(slopeDeg, 60.) * kPi / 180.)));
+        wildTall = f.grass() > 0. ? saturate(f.tall() / f.grass()) : 0.;
+        if (wild >= 1.) { return {suitable*wildGrass*meadowSiteCorrection(unitDir,terrain.radiusM(),sample.heightM),wildTall}; }
+    }
     if (biomes) {
         const ResolvedBiome biome = biomes->resolveAt(terrain,unitDir,sample,slopeDeg);
         double enabled = 0.;
@@ -178,9 +190,9 @@ MeadowSite meadowSiteAt(const TerrainModel& terrain, const BiomeRegistry* biomes
         };
         contribute(biome.primary,biome.primaryWeight);
         contribute(biome.secondary,1.-biome.primaryWeight);
-        if (enabled <= 0.) return {};
-        suitable *= enabled;
-        tall /= enabled;
+        if (enabled <= 0. && wild <= 0.) return {};
+        suitable *= lerpd(enabled, wildGrass, wild);
+        tall = lerpd(enabled > 0. ? tall / enabled : wildTall, wildTall, wild);
     }
     return {suitable*meadowSiteCorrection(unitDir,terrain.radiusM(),sample.heightM),tall};
 }
@@ -225,10 +237,39 @@ void shelterForestFloor(GroundGrowth& growth, const Vec3d& surfaceM, uint32_t se
     growth.grassSpread *= 1. - .444*bed;
 }
 
+namespace {
+// The crowns over a node and close by, and what they drop.
+struct Crown { Vec3d at; double reachM; bool needles; };
+
+std::vector<Crown> crownsOver(const TerrainModel& terrain, const NodeId& node) {
+    std::vector<Crown> all;
+    std::vector<NodeId> asked;
+    std::vector<StandTree> trees;
+    const NodeBounds box = nodeBounds(node);
+    for (int j = -1; j <= 1; ++j) { for (int i = -1; i <= 1; ++i) {
+        // (By direction, so that it holds across the edges of the cube's faces too.)
+        const NodeId next = nodeContaining(faceUvToDirection(node.face, box.u0 + (0.5 + i) * box.size, box.v0 + (0.5 + j) * box.size), node.level);
+        if (std::any_of(asked.begin(), asked.end(), [&](const NodeId& k) { return packNodeId(k) == packNodeId(next); })) { continue; }
+        asked.push_back(next);
+        trees.clear();
+        scatterStands(terrain, next, trees);
+        for (const StandTree& t : trees) {
+            // Leaves drift further than needles; a dead tree has dropped its own long ago, and bark and twigs lie in their place.
+            const bool needles = t.wood == Wood::Spruce || t.wood == Wood::Juniper;
+            all.push_back({t.at.position, std::max(0.6, habitOf(t.wood).crownShare * t.heightM) * (needles ? 1.25 : 1.7), needles});
+        }
+    } }
+    return all;
+}
+} // namespace
+
 void scatterForestFloor(const TerrainModel& terrain, const NodeId& node, bool conifers,
-                        std::vector<ForestFloorItem>& out) {
+                        std::vector<ForestFloorItem>& out, bool stands) {
     if (terrain.params().terrainKind != EPlanetTerrainKind::Earthlike) return;
     const double r = terrain.radiusM();
+    const bool fallen = stands && terrain.wildAt(nodeCenterDirection(node)) >= 1.0;
+    const std::vector<Crown> crowns = fallen ? crownsOver(terrain,node) : std::vector<Crown>{};
+    if (fallen && crowns.empty()) return;
     const uint32_t seed = terrain.params().seed;
     const uint64_t root = mix64(packNodeId(node) ^ mix64(seed ^ 0x178ab642u));
     WoodlandTile tile(terrain,node);
@@ -239,7 +280,7 @@ void scatterForestFloor(const TerrainModel& terrain, const NodeId& node, bool co
             const Vec3d up = tile.direction(i+.5*group,j+.5*group);
             const auto at = terrain.sampleAt(up,tile.minWave);
             if (heightAboveWaterM(at)<.5 || at.heightM<2. || terrain.siteAt(up)>.3) continue;
-            const double cover = forestCoverAt(terrain,up,at,0.);
+            const double cover = fallen ? 1. : forestCoverAt(terrain,up,at,0.);
             if (cover < .145) continue;
             const auto climate = terrain.climateAt(up,at.heightM);
             const auto growth = groundGrowthAt(up*r,seed,cover,at.flowMask);
@@ -248,12 +289,22 @@ void scatterForestFloor(const TerrainModel& terrain, const NodeId& node, bool co
             const double colony = colonyAt(up*r,seed);
             const double pocket = pocketAt(colony,growth.shade);
             const double chance = canopy*(.18+.39*growth.litter+.29*pocket+.14*growth.fronds);
+            double needled = 0., leaved = 0.;
+            if (fallen) {
+                for (const Crown& c : crowns) {
+                    const Vec3d d = c.at-up*(r+at.heightM);
+                    const double near = 1.-smoothstep(.45,1.,std::sqrt(dot(d,d))/c.reachM);
+                    (c.needles ? needled : leaved) += near;
+                }
+                if (needled+leaved < .02) continue;
+            }
+            const double lying = fallen ? saturate(needled+leaved)*(.55+.45*pocket) : chance;
             // Sweep dry leaves together into drifts, with a few strays in the gaps.
             const double prevailing = 7.*gradientNoise3(up*(r/25.),seed+7152u);
             for (int y=j;y<j+group;++y) {
                 for (int x=i;x<i+group;++x) {
                     ForestDraw dice{mix64(root+static_cast<uint64_t>(x+y*side))};
-                    if (dice.get() >= chance) continue;
+                    if (dice.get() >= lying) continue;
                     const double u = .09+.82*dice.get();
                     const double v = .09+.82*dice.get();
                     const bool lower = u>=v;
@@ -265,7 +316,7 @@ void scatterForestFloor(const TerrainModel& terrain, const NodeId& node, bool co
                     const double level = dot(normal,up);
                     if (level < .934 || length(p)-r < at.waterHeightM+.12 || level < .989-.055*dice.get()) continue;
                     const double draw = dice.get();
-                    const bool needle = dice.get() < (conifers ? .81 : .16);
+                    const bool needle = dice.get() < (fallen ? needled/(needled+leaved) : conifers ? .81 : .16);
                     FloorSpecies species;
                     if (draw < (.042+.34*growth.fronds)*moist) species = Sorrel;
                     else if (needle) species = dice.get() < .114 ? FallenCone : Needles;

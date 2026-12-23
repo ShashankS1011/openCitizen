@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import catalogue as cat
 from . import kit
+from ..quarters import surface_masks
 
 
 def spec():
@@ -38,7 +39,10 @@ def export_one(placement, output):
         record["family"] = "glazing" if record["glass"] else placement["family"]
         record["moving"] = False
         record["lights"] = [] if record["glass"] else source.lights
-        signature = sha256((output / (pid + ".glb")).read_bytes())
+        visual = output / (pid + ".glb")
+        if surface_masks.host(pid):
+            surface_masks.coat(visual)
+        signature = sha256(visual.read_bytes())
         if record.get("collision_triangles"):
             signature.update((output / (pid + "_c.glb")).read_bytes())
         record["signature"] = signature.hexdigest()

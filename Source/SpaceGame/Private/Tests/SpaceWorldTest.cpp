@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Dom/JsonObject.h"
+#include "PlanetSizes.h"
 #include "Misc/AutomationTest.h"
 #include "SpaceEconomy.h"
 #include "SpaceFactions.h"
@@ -23,7 +24,7 @@ namespace
 		void Build(const uint32 Seed)
 		{
 			const planet::Vec3d ToSun = planet::normalized(planet::Vec3d(1.0, 0.25, 0.1));
-			System.Build(ToSun * ASpaceSky::SunDistanceM, planet::normalized(planet::Vec3d(0.2, 0.3, 0.93)), 640000.0);
+			System.Build(ToSun * ASpaceSky::SunDistanceM, planet::normalized(planet::Vec3d(0.2, 0.3, 0.93)), planet::kArdenRadiusM);
 			System.SetOutpost(planet::normalized(planet::Vec3d(0.2, 0.3, 0.93)), 300.0);
 			System.SetCity(planet::normalized(planet::Vec3d(0.25, 0.28, 0.92)), 120.0);
 			System.SetCamp(planet::normalized(planet::Vec3d(0.1, 0.4, 0.91)), 600.0);

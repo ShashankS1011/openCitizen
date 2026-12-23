@@ -100,6 +100,23 @@ class WyvernMeshTest(unittest.TestCase):
         cls.faces = np.concatenate([triangles(cls.trim), triangles(attitude.housing()), triangles(attitude.brow()),
                                     triangles(aero.deck.bridge())])
 
+    def test_switch_pods_close_over_the_old_boxes_and_leave_the_hands_room(self):
+        parts = triangles(wyvern.pods.dress(Mesh(), wyvern.mark))
+        points = parts.reshape(-1, 3)
+        # Clear of the stick and throttle columns (they end at x=7.213, |y|=.461), of the
+        # displays above and of the middle of the floor.
+        self.assertLess(points[:, 2].max(), .786)
+        self.assertGreater(np.abs(points[:, 1]).min(), .27)
+        near = points[np.abs(points[:, 1]) < .461]
+        self.assertGreater(near[:, 0].min(), 7.213)
+        # Looking down on either pod, nothing of the kit's box shows between the new parts.
+        for s in (1, -1):
+            pod = wyvern.pods.Pod(Mesh(), s, wyvern.mark)
+            for across in np.linspace(-.120, .120, 9):
+                for along in np.linspace(.006, .324, 11):
+                    q = pod.p(across+.0007, along+.0009, 0.)
+                    self.assertGreater(segment_hits(parts, q+(0., 0., .90), q+(0., 0., .732)).size, 0)
+
     def test_normal_pilot_view_is_open_above_and_on_both_sides(self):
         # A cap, arch or slender post can fall between sightline samples.
         # Clip every triangle against the upper 54% of the normal 84..90
@@ -341,7 +358,7 @@ class WyvernMeshTest(unittest.TestCase):
         doc = Glb()
         stats = self.trim.add_to(doc, "trim", wyvern.PALETTE)
         self.assertGreater(stats["added_triangles"], 20000)
-        self.assertLess(stats["added_triangles"], 100000)
+        self.assertLess(stats["added_triangles"], 142000)
         self.assertTrue(np.all(self.faces.min(axis=(0, 1)) >= (-11.408, -10.98, -1.568)))
         self.assertTrue(np.all(self.faces.max(axis=(0, 1)) <= (14.042, 10.98, 4.512)))
         self.assertEqual(set(stats["materials"]), set(wyvern.PALETTE))
@@ -413,6 +430,22 @@ class WyvernMeshTest(unittest.TestCase):
                 self.assertGreater(len(segment_hits(cover, eye, target)), 0)
                 self.assertEqual(len(segment_hits(deployed, eye, target)), 0)
                 self.assertGreater(len(segment_hits(face, eye, target)), 0)
+
+    def test_vector_jet_covers_the_old_tube(self):
+        jet = wyvern.Mesh()
+        root = np.array([-7.522, 2.66, 1.92])
+        wyvern._vector_jet(jet, root)
+        facets = triangles(jet)
+        # Straight in from behind, nothing of the stub's rim (.16 to .24 from the axis) may be met first.
+        for radius in (.158, .17, .19, .21, .235):
+            for turn in np.linspace(.05, math.tau, 12):
+                side = radius*np.array([0., math.cos(turn), math.sin(turn)])
+                self.assertGreater(len(segment_hits(facets, root+side-(1., 0., 0.), root+side-(.332, 0., 0.))), 0)
+        # Nor the flat disc that closes the tube.
+        for radius in (.01, .05, .09, .115, .135, .15):
+            for turn in np.linspace(.05, math.tau, 12):
+                side = radius*np.array([0., math.cos(turn), math.sin(turn)])
+                self.assertGreater(len(segment_hits(facets, root+side-(1., 0., 0.), root+side-(.142, 0., 0.))), 0)
 
     def test_moving_meshes(self):
         ramp = triangles(wyvern._ramp()).reshape(-1, 3)

@@ -663,7 +663,7 @@
     },
     "stand_elevator_ride": {
       "slot_kind": "stand_elevator_ride",
-      "prop_families": ["elevator_cab"],
+      "prop_families": ["elevator_cab", "transit_vehicle"],
       "contextual_anim_assets": [
         "/Game/Animation/Contextual/CA_Stand_ElevatorWait"
       ],
@@ -773,7 +773,7 @@
     "door_intercom": ["stand_button_press"],
     "cargo_crate": ["stand_crate_pickup_drop"],
     "floor_cushions": ["sit_floor_cushion"],
-    "transit_vehicle": ["sit_transit_bench"],
+    "transit_vehicle": ["sit_transit_bench", "stand_elevator_ride"],
     "elevator_cab": ["stand_elevator_ride", "stand_button_press"],
     "crew_bunk": ["lie_bunk_sleep"],
     "medbay_bed": ["lie_bunk_sleep"],

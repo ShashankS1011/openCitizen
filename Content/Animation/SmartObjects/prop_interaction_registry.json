@@ -1,6 +1,6 @@
 {
   "schema": "spacegame_prop_smart_objects_v1",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Define-Once Prop-Defined Smart Object Interaction Registry for SpaceGame UE 5.8 MetaHumans. Every slot coordinate is mathematically derived from exact 3D binary .glb vertex bounds (or interior_floorplan_grammar.PROP_CATALOG for arch_* ensembles) and automatically scales to every HISM exterior instance, streamed Tier-2 interior prop, outpost, and V7 ship worldwide.",
   "coordinate_convention": {
     "units": "metres",
@@ -13,55 +13,55 @@
     "arch_ensemble_definitions": 10,
     "distinct_families": 24,
     "distinct_slot_kinds": 15,
-    "total_world_prop_instances_covered": 16506,
-    "total_live_prop_slots_worldwide": 42622,
+    "total_world_prop_instances_covered": 19157,
+    "total_live_prop_slots_worldwide": 42532,
     "total_v7_ship_interactive_slots": 75,
-    "grand_total_live_slots_galaxy": 42697,
+    "grand_total_live_slots_galaxy": 42607,
     "instances_by_world": {
-      "meridian_ext": 4671,
-      "meridian_int": 7653,
-      "mos_karran_ext": 1122,
-      "mos_karran_int": 2498,
+      "meridian_ext": 6468,
+      "meridian_int": 8277,
+      "mos_karran_ext": 1778,
+      "mos_karran_int": 2072,
       "arden_outposts": 294,
       "kharis_outposts": 268
     },
     "live_slots_by_world": {
-      "meridian_ext": 10012,
-      "meridian_int": 11602,
-      "mos_karran_ext": 2332,
-      "mos_karran_int": 8789,
+      "meridian_ext": 17465,
+      "meridian_int": 12879,
+      "mos_karran_ext": 3662,
+      "mos_karran_int": 7355,
       "arden_outposts": 494,
       "kharis_outposts": 677
     },
     "live_slots_by_tier": {
-      "tier_1": 33549,
-      "tier_2": 357
+      "tier_1": 41892,
+      "tier_2": 640
     },
     "live_slots_by_family": {
-      "floor_cushions": 5472,
-      "plaza_bench": 4286,
-      "diner_booth": 3712,
-      "dining_table": 2882,
-      "holo_kiosk": 2504,
-      "market_stall": 2292,
-      "cargo_crate": 2124,
-      "workbench": 2120,
-      "office_chair": 1654,
-      "lounge_seating": 1512,
-      "workstation_desk": 1060,
-      "bar_counter": 864,
-      "console_panel": 822,
-      "vending_kiosk": 665,
-      "comm_booth": 335,
-      "crew_bunk": 305,
+      "plaza_bench": 11590,
+      "floor_cushions": 5144,
+      "dining_table": 3800,
+      "diner_booth": 3196,
+      "market_stall": 3081,
+      "cargo_crate": 2206,
+      "office_chair": 1880,
+      "transit_bench": 1756,
+      "holo_kiosk": 1622,
+      "workbench": 1517,
+      "lounge_seating": 1328,
+      "bar_counter": 1024,
+      "workstation_desk": 937,
+      "console_panel": 781,
+      "vending_kiosk": 709,
+      "crew_bunk": 547,
       "conference_table": 264,
+      "ticket_kiosk": 217,
       "kitchen_counter": 217,
-      "ticket_kiosk": 212,
-      "door_intercom": 210,
-      "transit_vehicle": 154,
-      "transit_bench": 128,
-      "elevator_cab": 60,
-      "medbay_bed": 52
+      "comm_booth": 211,
+      "door_intercom": 208,
+      "transit_vehicle": 132,
+      "medbay_bed": 93,
+      "elevator_cab": 72
     }
   },
   "ship_station_bindings": {
@@ -207,13 +207,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 1561,
+        "meridian_int": 1787,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 67,
         "kharis_outposts": 26,
-        "total_instances": 1654,
-        "total_live_slots": 1654
+        "total_instances": 1880,
+        "total_live_slots": 1880
       },
       "slots": [
         {
@@ -287,14 +287,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 2258,
+        "meridian_ext": 2548,
         "meridian_int": 0,
-        "mos_karran_ext": 0,
+        "mos_karran_ext": 125,
         "mos_karran_int": 0,
         "arden_outposts": 29,
         "kharis_outposts": 0,
-        "total_instances": 1190,
-        "total_live_slots": 6861
+        "total_instances": 2702,
+        "total_live_slots": 8106
       },
       "slots": [
         {
@@ -466,14 +466,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 16,
-        "meridian_int": 66,
+        "meridian_ext": 95,
+        "meridian_int": 63,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 82,
-        "total_live_slots": 492
+        "total_instances": 158,
+        "total_live_slots": 948
       },
       "slots": [
         {
@@ -781,14 +781,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 631,
+        "meridian_ext": 623,
         "meridian_int": 0,
-        "mos_karran_ext": 0,
+        "mos_karran_ext": 11,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 56,
-        "total_live_slots": 2524
+        "total_instances": 634,
+        "total_live_slots": 2536
       },
       "slots": [
         {
@@ -1008,14 +1008,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 421,
+        "meridian_ext": 439,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 32,
-        "total_live_slots": 1684
+        "total_instances": 439,
+        "total_live_slots": 1756
       },
       "slots": [
         {
@@ -1235,14 +1235,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 32,
-        "meridian_int": 193,
+        "meridian_ext": 30,
+        "meridian_int": 208,
         "mos_karran_ext": 61,
-        "mos_karran_int": 472,
+        "mos_karran_int": 327,
         "arden_outposts": 8,
         "kharis_outposts": 0,
-        "total_instances": 757,
-        "total_live_slots": 3064
+        "total_instances": 634,
+        "total_live_slots": 2536
       },
       "slots": [
         {
@@ -1471,11 +1471,11 @@
         "meridian_ext": 0,
         "meridian_int": 0,
         "mos_karran_ext": 47,
-        "mos_karran_int": 45,
+        "mos_karran_int": 39,
         "arden_outposts": 0,
         "kharis_outposts": 79,
-        "total_instances": 171,
-        "total_live_slots": 684
+        "total_instances": 165,
+        "total_live_slots": 660
       },
       "slots": [
         {
@@ -1701,14 +1701,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 37,
-        "meridian_int": 404,
+        "meridian_ext": 34,
+        "meridian_int": 403,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 441,
-        "total_live_slots": 441
+        "total_instances": 437,
+        "total_live_slots": 437
       },
       "slots": [
         {
@@ -1783,13 +1783,13 @@
       },
       "world_instances": {
         "meridian_ext": 12,
-        "meridian_int": 199,
+        "meridian_int": 202,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 211,
-        "total_live_slots": 633
+        "total_instances": 214,
+        "total_live_slots": 642
       },
       "slots": [
         {
@@ -1961,14 +1961,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 86,
+        "meridian_ext": 23,
         "meridian_int": 60,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 146,
-        "total_live_slots": 438
+        "total_instances": 83,
+        "total_live_slots": 249
       },
       "slots": [
         {
@@ -2435,14 +2435,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 116,
-        "meridian_int": 4,
+        "meridian_ext": 133,
+        "meridian_int": 18,
         "mos_karran_ext": 9,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 129,
-        "total_live_slots": 516
+        "total_instances": 160,
+        "total_live_slots": 640
       },
       "slots": [
         {
@@ -2667,11 +2667,11 @@
         "meridian_ext": 0,
         "meridian_int": 0,
         "mos_karran_ext": 47,
-        "mos_karran_int": 29,
+        "mos_karran_int": 38,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 76,
-        "total_live_slots": 304
+        "total_instances": 85,
+        "total_live_slots": 340
       },
       "slots": [
         {
@@ -2914,7 +2914,7 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Bar_TendCounter",
           "entry_stand_local_m": [
             0.0,
-            0.35,
+            0.18,
             0.0
           ],
           "seat_hip_local_m": null,
@@ -3122,14 +3122,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 369,
+        "meridian_ext": 260,
         "meridian_int": 7,
-        "mos_karran_ext": 16,
+        "mos_karran_ext": 28,
         "mos_karran_int": 0,
         "arden_outposts": 15,
         "kharis_outposts": 0,
-        "total_instances": 259,
-        "total_live_slots": 1221
+        "total_instances": 310,
+        "total_live_slots": 930
       },
       "slots": [
         {
@@ -3143,18 +3143,18 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
           "entry_stand_local_m": [
             0.0,
-            -1.684,
+            1.153,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
             0.0,
-            -1.104,
+            0.573,
             0.96
           ],
           "partner_slots": [
@@ -3182,19 +3182,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            -0.994,
-            1.15,
+            0.994,
+            -1.681,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            -0.994,
-            0.57,
+            0.994,
+            -1.101,
             0.96
           ],
           "partner_slots": [
@@ -3222,19 +3222,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            0.994,
-            1.15,
+            -0.994,
+            -1.681,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            0.994,
-            0.57,
+            -0.994,
+            -1.101,
             0.96
           ],
           "partner_slots": [
@@ -3281,12 +3281,12 @@
       "world_instances": {
         "meridian_ext": 0,
         "meridian_int": 0,
-        "mos_karran_ext": 306,
+        "mos_karran_ext": 307,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 27,
-        "total_instances": 310,
-        "total_live_slots": 999
+        "total_instances": 334,
+        "total_live_slots": 1002
       },
       "slots": [
         {
@@ -3299,19 +3299,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
           "entry_stand_local_m": [
-            0.0,
-            1.08,
+            -0.35,
+            -0.68,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            0.0,
-            0.56,
+            -0.35,
+            -0.18,
             0.96
           ],
           "partner_slots": [
@@ -3339,19 +3339,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            -0.8,
-            -0.72,
+            0.15,
+            1.1,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            -0.8,
-            -0.2,
+            0.15,
+            0.58,
             0.96
           ],
           "partner_slots": [
@@ -3379,19 +3379,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            0.8,
-            -0.72,
+            -0.95,
+            1.1,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            0.8,
-            -0.2,
+            -0.95,
+            0.58,
             0.96
           ],
           "partner_slots": [
@@ -3436,14 +3436,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 126,
+        "meridian_ext": 133,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 4,
-        "total_instances": 78,
-        "total_live_slots": 390
+        "total_instances": 137,
+        "total_live_slots": 411
       },
       "slots": [
         {
@@ -3497,7 +3497,7 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
             -0.85,
-            -0.98,
+            -1.34,
             0.0
           ],
           "seat_hip_local_m": null,
@@ -3508,7 +3508,7 @@
           ],
           "hand_ik_target_local_m": [
             -0.85,
-            -0.5,
+            -0.8,
             0.96
           ],
           "partner_slots": [
@@ -3537,7 +3537,7 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
             0.85,
-            -0.98,
+            -1.34,
             0.0
           ],
           "seat_hip_local_m": null,
@@ -3548,7 +3548,7 @@
           ],
           "hand_ik_target_local_m": [
             0.85,
-            -0.5,
+            -0.8,
             0.96
           ],
           "partner_slots": [
@@ -3595,12 +3595,12 @@
       "world_instances": {
         "meridian_ext": 0,
         "meridian_int": 0,
-        "mos_karran_ext": 163,
+        "mos_karran_ext": 175,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 11,
-        "total_instances": 49,
-        "total_live_slots": 522
+        "total_instances": 186,
+        "total_live_slots": 558
       },
       "slots": [
         {
@@ -3613,19 +3613,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Vendor_HawkWares",
           "entry_stand_local_m": [
-            0.0,
-            1.12,
+            -0.35,
+            -0.64,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            0.0,
-            0.62,
+            -0.35,
+            -0.16,
             0.96
           ],
           "partner_slots": [
@@ -3653,19 +3653,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            -0.8,
-            -0.36,
+            0.8,
+            1.21,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            -0.8,
-            0.14,
+            0.8,
+            0.66,
             0.96
           ],
           "partner_slots": [
@@ -3693,19 +3693,19 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
-            0.8,
-            -0.36,
+            -0.8,
+            1.21,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
-            0.8,
-            0.14,
+            -0.8,
+            0.66,
             0.96
           ],
           "partner_slots": [
@@ -3750,14 +3750,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 35,
-        "meridian_int": 611,
+        "meridian_ext": 38,
+        "meridian_int": 526,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 4,
         "kharis_outposts": 0,
-        "total_instances": 650,
-        "total_live_slots": 650
+        "total_instances": 568,
+        "total_live_slots": 568
       },
       "slots": [
         {
@@ -3833,11 +3833,11 @@
         "meridian_ext": 0,
         "meridian_int": 0,
         "mos_karran_ext": 47,
-        "mos_karran_int": 526,
+        "mos_karran_int": 157,
         "arden_outposts": 0,
         "kharis_outposts": 84,
-        "total_instances": 657,
-        "total_live_slots": 1314
+        "total_instances": 288,
+        "total_live_slots": 576
       },
       "slots": [
         {
@@ -3943,14 +3943,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 31,
-        "meridian_int": 223,
+        "meridian_ext": 28,
+        "meridian_int": 261,
         "mos_karran_ext": 42,
-        "mos_karran_int": 23,
+        "mos_karran_int": 56,
         "arden_outposts": 29,
         "kharis_outposts": 0,
-        "total_instances": 348,
-        "total_live_slots": 696
+        "total_instances": 416,
+        "total_live_slots": 832
       },
       "slots": [
         {
@@ -4167,14 +4167,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 23,
+        "meridian_ext": 13,
         "meridian_int": 88,
         "mos_karran_ext": 8,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 110,
-        "total_live_slots": 119
+        "total_instances": 109,
+        "total_live_slots": 109
       },
       "slots": [
         {
@@ -4242,14 +4242,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 888,
+        "meridian_ext": 474,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 888,
-        "total_live_slots": 1776
+        "total_instances": 474,
+        "total_live_slots": 948
       },
       "slots": [
         {
@@ -4353,14 +4353,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 102,
-        "meridian_int": 199,
+        "meridian_ext": 110,
+        "meridian_int": 164,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 59,
         "kharis_outposts": 4,
-        "total_instances": 364,
-        "total_live_slots": 728
+        "total_instances": 337,
+        "total_live_slots": 674
       },
       "slots": [
         {
@@ -4464,14 +4464,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 335,
+        "meridian_ext": 211,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 335,
-        "total_live_slots": 335
+        "total_instances": 211,
+        "total_live_slots": 211
       },
       "slots": [
         {
@@ -4538,14 +4538,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 156,
+        "meridian_ext": 175,
         "meridian_int": 219,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 13,
         "kharis_outposts": 0,
-        "total_instances": 388,
-        "total_live_slots": 388
+        "total_instances": 407,
+        "total_live_slots": 407
       },
       "slots": [
         {
@@ -4558,18 +4558,18 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
             0.0,
-            1.139,
+            -1.144,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
             0.0,
-            0.42,
+            -0.425,
             1.24
           ],
           "partner_slots": [],
@@ -4612,14 +4612,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 165,
-        "meridian_int": 27,
+        "meridian_ext": 180,
+        "meridian_int": 37,
         "mos_karran_ext": 85,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 277,
-        "total_live_slots": 277
+        "total_instances": 302,
+        "total_live_slots": 302
       },
       "slots": [
         {
@@ -4632,18 +4632,18 @@
           "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
           "entry_stand_local_m": [
             0.0,
-            1.164,
+            -1.216,
             0.0
           ],
           "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
           "hand_ik_target_local_m": [
             0.0,
-            0.43,
+            -0.482,
             1.22
           ],
           "partner_slots": [],
@@ -4686,14 +4686,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 237,
+        "meridian_ext": 217,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 106,
-        "total_live_slots": 474
+        "total_instances": 217,
+        "total_live_slots": 217
       },
       "slots": [
         {
@@ -4718,43 +4718,6 @@
           "hand_ik_target_local_m": [
             0.0,
             -0.45,
-            1.32
-          ],
-          "partner_slots": [],
-          "held_prop_pool": [
-            "prop_datapad"
-          ],
-          "supported_moods": [
-            "Neutral",
-            "Cheerful",
-            "Defensive"
-          ],
-          "allow_player": true,
-          "allow_npc": true,
-          "vertical_slice_tier": 1
-        },
-        {
-          "slot_name": "kiosk_back",
-          "slot_kind": "stand_kiosk_browse",
-          "activity_tags": [
-            "Interact.UseKiosk",
-            "Interact.OperatePanel"
-          ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_KioskTouch",
-          "entry_stand_local_m": [
-            0.0,
-            1.214,
-            0.0
-          ],
-          "seat_hip_local_m": null,
-          "facing_local": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "hand_ik_target_local_m": [
-            0.0,
-            0.48,
             1.32
           ],
           "partner_slots": [],
@@ -4797,14 +4760,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 105,
+        "meridian_ext": 104,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 105,
-        "total_live_slots": 210
+        "total_instances": 104,
+        "total_live_slots": 208
       },
       "slots": [
         {
@@ -4902,14 +4865,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 459,
-        "meridian_int": 617,
-        "mos_karran_ext": 149,
+        "meridian_ext": 289,
+        "meridian_int": 669,
+        "mos_karran_ext": 262,
         "mos_karran_int": 0,
         "arden_outposts": 43,
         "kharis_outposts": 7,
-        "total_instances": 1179,
-        "total_live_slots": 1275
+        "total_instances": 1270,
+        "total_live_slots": 1270
       },
       "slots": [
         {
@@ -4979,12 +4942,12 @@
       "world_instances": {
         "meridian_ext": 0,
         "meridian_int": 0,
-        "mos_karran_ext": 494,
+        "mos_karran_ext": 509,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 24,
-        "total_instances": 413,
-        "total_live_slots": 518
+        "total_instances": 533,
+        "total_live_slots": 533
       },
       "slots": [
         {
@@ -5052,14 +5015,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 333,
+        "meridian_ext": 204,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 333,
-        "total_live_slots": 333
+        "total_instances": 204,
+        "total_live_slots": 204
       },
       "slots": [
         {
@@ -5127,14 +5090,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 44,
-        "meridian_int": 138,
+        "meridian_ext": 26,
+        "meridian_int": 139,
         "mos_karran_ext": 15,
         "mos_karran_int": 0,
         "arden_outposts": 17,
         "kharis_outposts": 2,
         "total_instances": 199,
-        "total_live_slots": 216
+        "total_live_slots": 199
       },
       "slots": [
         {
@@ -5202,14 +5165,14 @@
         ]
       },
       "world_instances": {
-        "meridian_ext": 30,
+        "meridian_ext": 36,
         "meridian_int": 0,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 30,
-        "total_live_slots": 60
+        "total_instances": 36,
+        "total_live_slots": 72
       },
       "slots": [
         {
@@ -5309,7 +5272,7 @@
         "arden_outposts": 0,
         "kharis_outposts": 0,
         "total_instances": 11,
-        "total_live_slots": 66
+        "total_live_slots": 44
       },
       "slots": [
         {
@@ -5322,14 +5285,14 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
           "entry_stand_local_m": [
-            -3.633,
+            -4.0,
             -0.35,
-            0.26
+            0.86
           ],
           "seat_hip_local_m": [
-            -3.633,
-            -1.016,
-            0.72
+            -4.0,
+            -0.97,
+            1.26
           ],
           "facing_local": [
             0.0,
@@ -5337,9 +5300,9 @@
             0.0
           ],
           "hand_ik_target_local_m": [
-            -3.633,
-            -0.786,
-            0.94
+            -4.0,
+            -0.74,
+            1.48
           ],
           "partner_slots": [
             "transit_seat_north_0"
@@ -5367,14 +5330,14 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
           "entry_stand_local_m": [
-            -3.633,
+            -4.0,
             0.35,
-            0.26
+            0.86
           ],
           "seat_hip_local_m": [
-            -3.633,
-            1.016,
-            0.72
+            -4.0,
+            0.97,
+            1.26
           ],
           "facing_local": [
             0.0,
@@ -5382,102 +5345,12 @@
             0.0
           ],
           "hand_ik_target_local_m": [
-            -3.633,
-            0.786,
-            0.94
+            -4.0,
+            0.74,
+            1.48
           ],
           "partner_slots": [
             "transit_seat_south_0"
-          ],
-          "held_prop_pool": [
-            "prop_datapad"
-          ],
-          "supported_moods": [
-            "Neutral",
-            "Cheerful",
-            "Defensive",
-            "Angry"
-          ],
-          "allow_player": true,
-          "allow_npc": true,
-          "vertical_slice_tier": 1
-        },
-        {
-          "slot_name": "transit_seat_south_1",
-          "slot_kind": "sit_transit_bench",
-          "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
-          ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
-          "entry_stand_local_m": [
-            0.0,
-            -0.35,
-            0.26
-          ],
-          "seat_hip_local_m": [
-            0.0,
-            -1.016,
-            0.72
-          ],
-          "facing_local": [
-            0.0,
-            1.0,
-            0.0
-          ],
-          "hand_ik_target_local_m": [
-            0.0,
-            -0.786,
-            0.94
-          ],
-          "partner_slots": [
-            "transit_seat_north_1"
-          ],
-          "held_prop_pool": [
-            "prop_datapad"
-          ],
-          "supported_moods": [
-            "Neutral",
-            "Cheerful",
-            "Defensive",
-            "Angry"
-          ],
-          "allow_player": true,
-          "allow_npc": true,
-          "vertical_slice_tier": 1
-        },
-        {
-          "slot_name": "transit_seat_north_1",
-          "slot_kind": "sit_transit_bench",
-          "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
-          ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
-          "entry_stand_local_m": [
-            0.0,
-            0.35,
-            0.26
-          ],
-          "seat_hip_local_m": [
-            0.0,
-            1.016,
-            0.72
-          ],
-          "facing_local": [
-            0.0,
-            -1.0,
-            0.0
-          ],
-          "hand_ik_target_local_m": [
-            0.0,
-            0.786,
-            0.94
-          ],
-          "partner_slots": [
-            "transit_seat_south_1"
           ],
           "held_prop_pool": [
             "prop_datapad"
@@ -5502,14 +5375,14 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
           "entry_stand_local_m": [
-            3.633,
+            4.0,
             -0.35,
-            0.26
+            0.86
           ],
           "seat_hip_local_m": [
-            3.633,
-            -1.016,
-            0.72
+            4.0,
+            -0.97,
+            1.26
           ],
           "facing_local": [
             0.0,
@@ -5517,9 +5390,9 @@
             0.0
           ],
           "hand_ik_target_local_m": [
-            3.633,
-            -0.786,
-            0.94
+            4.0,
+            -0.74,
+            1.48
           ],
           "partner_slots": [
             "transit_seat_north_2"
@@ -5547,14 +5420,14 @@
           ],
           "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
           "entry_stand_local_m": [
-            3.633,
+            4.0,
             0.35,
-            0.26
+            0.86
           ],
           "seat_hip_local_m": [
-            3.633,
-            1.016,
-            0.72
+            4.0,
+            0.97,
+            1.26
           ],
           "facing_local": [
             0.0,
@@ -5562,9 +5435,9 @@
             0.0
           ],
           "hand_ik_target_local_m": [
-            3.633,
-            0.786,
-            0.94
+            4.0,
+            0.74,
+            1.48
           ],
           "partner_slots": [
             "transit_seat_south_2"
@@ -5621,33 +5494,23 @@
       "slots": [
         {
           "slot_name": "transit_seat_south_0",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
             -4.098,
-            -0.35,
-            0.36
+            -0.42,
+            1.56
           ],
-          "seat_hip_local_m": [
-            -4.098,
-            -1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
             1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            -4.098,
-            -0.986,
-            1.04
-          ],
+          "hand_ik_target_local_m": null,
           "partner_slots": [
             "transit_seat_north_0"
           ],
@@ -5666,33 +5529,23 @@
         },
         {
           "slot_name": "transit_seat_north_0",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
             -4.098,
-            0.35,
-            0.36
+            0.42,
+            1.56
           ],
-          "seat_hip_local_m": [
-            -4.098,
-            1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
             -1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            -4.098,
-            0.986,
-            1.04
-          ],
+          "hand_ik_target_local_m": null,
           "partner_slots": [
             "transit_seat_south_0"
           ],
@@ -5711,36 +5564,24 @@
         },
         {
           "slot_name": "transit_seat_south_1",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
-            -1.366,
-            -0.35,
-            0.36
+            -1.666,
+            -0.8,
+            1.56
           ],
-          "seat_hip_local_m": [
-            -1.366,
-            -1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            -1.366,
-            -0.986,
-            1.04
-          ],
-          "partner_slots": [
-            "transit_seat_north_1"
-          ],
+          "hand_ik_target_local_m": null,
+          "partner_slots": [],
           "held_prop_pool": [
             "prop_datapad"
           ],
@@ -5756,36 +5597,24 @@
         },
         {
           "slot_name": "transit_seat_north_1",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
-            -1.366,
-            0.35,
-            0.36
+            -1.066,
+            0.8,
+            1.56
           ],
-          "seat_hip_local_m": [
-            -1.366,
-            1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            -1.366,
-            0.986,
-            1.04
-          ],
-          "partner_slots": [
-            "transit_seat_south_1"
-          ],
+          "hand_ik_target_local_m": null,
+          "partner_slots": [],
           "held_prop_pool": [
             "prop_datapad"
           ],
@@ -5801,33 +5630,23 @@
         },
         {
           "slot_name": "transit_seat_south_2",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
             1.366,
-            -0.35,
-            0.36
+            -0.42,
+            1.56
           ],
-          "seat_hip_local_m": [
-            1.366,
-            -1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
             1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            1.366,
-            -0.986,
-            1.04
-          ],
+          "hand_ik_target_local_m": null,
           "partner_slots": [
             "transit_seat_north_2"
           ],
@@ -5846,33 +5665,23 @@
         },
         {
           "slot_name": "transit_seat_north_2",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
             1.366,
-            0.35,
-            0.36
+            0.42,
+            1.56
           ],
-          "seat_hip_local_m": [
-            1.366,
-            1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
             -1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            1.366,
-            0.986,
-            1.04
-          ],
+          "hand_ik_target_local_m": null,
           "partner_slots": [
             "transit_seat_south_2"
           ],
@@ -5891,36 +5700,24 @@
         },
         {
           "slot_name": "transit_seat_south_3",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
-            4.098,
-            -0.35,
-            0.36
+            3.798,
+            -0.8,
+            1.56
           ],
-          "seat_hip_local_m": [
-            4.098,
-            -1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            1.0,
+            -1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            4.098,
-            -0.986,
-            1.04
-          ],
-          "partner_slots": [
-            "transit_seat_north_3"
-          ],
+          "hand_ik_target_local_m": null,
+          "partner_slots": [],
           "held_prop_pool": [
             "prop_datapad"
           ],
@@ -5936,36 +5733,24 @@
         },
         {
           "slot_name": "transit_seat_north_3",
-          "slot_kind": "sit_transit_bench",
+          "slot_kind": "stand_elevator_ride",
           "activity_tags": [
-            "Interact.Sit.Transit",
-            "Interact.Commute",
-            "Interact.TalkSeated"
+            "Interact.Commute"
           ],
-          "contextual_anim": "/Game/Animation/Contextual/CA_Sit_TransitBench",
+          "contextual_anim": "/Game/Animation/Contextual/CA_Stand_ElevatorWait",
           "entry_stand_local_m": [
-            4.098,
-            0.35,
-            0.36
+            4.398,
+            0.8,
+            1.56
           ],
-          "seat_hip_local_m": [
-            4.098,
-            1.216,
-            0.82
-          ],
+          "seat_hip_local_m": null,
           "facing_local": [
             0.0,
-            -1.0,
+            1.0,
             0.0
           ],
-          "hand_ik_target_local_m": [
-            4.098,
-            0.986,
-            1.04
-          ],
-          "partner_slots": [
-            "transit_seat_south_3"
-          ],
+          "hand_ik_target_local_m": null,
+          "partner_slots": [],
           "held_prop_pool": [
             "prop_datapad"
           ],
@@ -6009,11 +5794,11 @@
         "meridian_ext": 0,
         "meridian_int": 77,
         "mos_karran_ext": 0,
-        "mos_karran_int": 35,
+        "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 112,
-        "total_live_slots": 112
+        "total_instances": 77,
+        "total_live_slots": 77
       },
       "slots": [
         {
@@ -6082,13 +5867,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 42,
+        "meridian_int": 61,
         "mos_karran_ext": 0,
-        "mos_karran_int": 0,
+        "mos_karran_int": 22,
         "arden_outposts": 10,
         "kharis_outposts": 0,
-        "total_instances": 52,
-        "total_live_slots": 52
+        "total_instances": 93,
+        "total_live_slots": 93
       },
       "slots": [
         {
@@ -6159,11 +5944,11 @@
         "meridian_ext": 0,
         "meridian_int": 0,
         "mos_karran_ext": 0,
-        "mos_karran_int": 1368,
+        "mos_karran_int": 1286,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 1368,
-        "total_live_slots": 5472
+        "total_instances": 1286,
+        "total_live_slots": 5144
       },
       "slots": [
         {
@@ -6390,13 +6175,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 1129,
+        "meridian_int": 1330,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 1129,
-        "total_live_slots": 2258
+        "total_instances": 1330,
+        "total_live_slots": 2660
       },
       "slots": [
         {
@@ -6521,13 +6306,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 156,
+        "meridian_int": 285,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 156,
-        "total_live_slots": 624
+        "total_instances": 285,
+        "total_live_slots": 1140
       },
       "slots": [
         {
@@ -6750,13 +6535,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 580,
+        "meridian_int": 539,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 580,
-        "total_live_slots": 580
+        "total_instances": 539,
+        "total_live_slots": 539
       },
       "slots": [
         {
@@ -6824,13 +6609,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 218,
+        "meridian_int": 191,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 218,
-        "total_live_slots": 218
+        "total_instances": 191,
+        "total_live_slots": 191
       },
       "slots": [
         {
@@ -6904,13 +6689,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 192,
+        "meridian_int": 178,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 192,
-        "total_live_slots": 192
+        "total_instances": 178,
+        "total_live_slots": 178
       },
       "slots": [
         {
@@ -6984,13 +6769,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 68,
+        "meridian_int": 60,
         "mos_karran_ext": 0,
         "mos_karran_int": 0,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 68,
-        "total_live_slots": 204
+        "total_instances": 60,
+        "total_live_slots": 180
       },
       "slots": [
         {
@@ -7290,13 +7075,13 @@
       },
       "world_instances": {
         "meridian_ext": 0,
-        "meridian_int": 71,
+        "meridian_int": 201,
         "mos_karran_ext": 0,
-        "mos_karran_int": 0,
+        "mos_karran_int": 147,
         "arden_outposts": 0,
         "kharis_outposts": 0,
-        "total_instances": 71,
-        "total_live_slots": 71
+        "total_instances": 348,
+        "total_live_slots": 348
       },
       "slots": [
         {

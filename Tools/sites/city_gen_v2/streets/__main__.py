@@ -11,7 +11,7 @@ import json
 import hashlib
 from pathlib import Path
 
-from . import kit,layout,plan as p
+from . import curbs,kit,layout,plan as p
 from ..arcades.plan import BASE
 
 
@@ -32,12 +32,18 @@ def main():
     parts=validate(args.kit)
     data=layout.generate(json.loads(BASE.read_text()),args.kit)
     encoded=encode(data)
+    # Keep custom projections isolated from the installed source tree.
+    target=(p.ROOT/"Source/SpaceGame/Private" if args.output.resolve()==p.OUT.resolve()
+            else args.output.parent)/"SpaceStreetFits.h"
     if args.check:
+        if target.read_text()!=curbs.header():
+            raise ValueError(f"{target} is stale")
         if args.output.read_text()!=encoded:
             raise ValueError(f"{args.output} is stale")
     else:
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(encoded)
+        target.write_text(curbs.header())
     print("Meridian streets",len(parts),"modules,",
           len(data["required"]),"packages,",
           len(data["instances"]),"placements,",

@@ -337,12 +337,17 @@ def build(palette, masks):
     bind(node,"Roughness",p.MP_ROUGHNESS)
     bind(node,"Metallic",p.MP_METALLIC)
     bind(node,"Ambient",p.MP_AMBIENT_OCCLUSION)
+    bind(tm._scalar_param(material,"CoatSpecular",.36,-270,560),"",p.MP_SPECULAR)
     bind(world,"",p.MP_NORMAL)
     tm._finish_material(material,path)
 
     for key, rgb in kit.PAINT.items():
         _, rough, metal = palette[key]
         trim = key in {"Carbon","Seal","Steel","Bronze"}
+        if not trim:
+            # Armour is painted, not anodised: with the palette's gloss the sun bleached every
+            # colour on an upper face to the same pale grey. Bare metal shows where paint is gone.
+            rough, metal = max(.60,rough+.15), .3*metal
         settings = {"PanelM":.84 if trim else 4., "MetalBase":metal, "RoughBase":rough,
                     "trimWeight":float(trim), "Rubber":float(key in {"Seal","Carbon"})}
         name = PREFIX+key

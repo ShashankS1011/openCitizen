@@ -216,6 +216,7 @@ struct FSpaceShipClass
 	FVector HullMiddleM = FVector::ZeroVector;      // the box round all of her that solid things stop
 	FVector HullHalfM = FVector(10.0, 7.0, 3.5);
 	TArray<FVector> Muzzles;             // of her fixed forward guns
+	TArray<FString> MuzzleNames; // as her plans call them ("chin_port"); empty for ships without plans
 	TArray<FVector> LampsM;              // cabin lamps
 	FVector TurnRate = FVector(1.9, 1.15, 0.85);    // the fastest she turns: roll, pitch, yaw, radians a second
 	TArray<FSpacePostSpec> Posts;        // where her crew sit and stand

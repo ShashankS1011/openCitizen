@@ -91,9 +91,11 @@ def header(q, p):
     flood(q.moved(y=3.624, z=0.248), p)
 
 
-def build(m, p):
+def build(m, p, *, omit_corners=()):
     for end in (-1.0, 1.0):
         for side in (-1.0, 1.0):
+            if (end, side) in omit_corners:
+                continue
             q = m.moved(yaw=180.0 if end < 0.0 else 0.0, side=end * side)
             quoin(q, p, end > 0.0)
     header(m.moved(y=-23.0).elevation(), p)

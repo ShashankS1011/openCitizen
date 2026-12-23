@@ -1,0 +1,3038 @@
+{
+ "news": "In-game captures from the packaged Linux build, newest round first. Use the round menu on a card to see the same moment in earlier builds. Each card says what is right and what is still wrong.",
+ "sections": [
+  {
+   "title": "Sky and clouds, Arden and Kharis",
+   "text": "The new cloud and air system, first round in the game.",
+   "stages": {
+    "860": [
+     "Arden, high cloud",
+     "Ribs of thin cloud over the sea.",
+     "work",
+     "The high cloud is right; the row at the horizon looks cut out."
+    ],
+    "861": [
+     "Arden, over the clouds",
+     "A deck of cloud with the sun low.",
+     "good",
+     "First round. Real thickness and light, and the ground seen through the gaps."
+    ],
+    "862": [
+     "Arden from space",
+     "The day edge from orbit.",
+     "work",
+     "The day side is too bright, and the clouds form thin lines instead of weather fronts."
+    ],
+    "863": [
+     "Kharis from space",
+     "The desert world from orbit.",
+     "work",
+     "Too bright on the day side."
+    ],
+    "870": [
+     "Arden, climbing to space",
+     "The coast from high up.",
+     "work",
+     "The clouds look like torn paper from here: they need softer edges and shadows on the sea."
+    ],
+    "871": [
+     "Kharis, climbing to space",
+     "The desert from high up.",
+     "work",
+     "Close to white: far too bright."
+    ],
+    "872": [
+     "Arden, beside a cloud bank",
+     "Flying along a bank of cloud.",
+     "work",
+     "The near side is too smooth, like cotton wool."
+    ],
+    "873": [
+     "A thunderstorm comes in from the sea",
+     "Arden on foot, fifty times faster than life: towers, the dark shelf overhead, then the rain.",
+     "work",
+     "The approach is good. In the rain the right half of the sky is still too bright, one sees too far, and the ground hardly answers. All three are changed for the next build."
+    ],
+    "876": [
+     "A dust storm rolls over the desert",
+     "Kharis on foot, forty times faster than life: the wall of dust grows on the horizon, stands over you and swallows the view.",
+     "work",
+     "The wall is good. Once inside, the ground glows orange under a dark sky and the dust is one flat brown. Both are changed for the next build."
+    ],
+    "864": [
+     "A downpour over open grassland",
+     "Arden on foot, in the middle of a thunderstorm.",
+     "good",
+     "Sheets of rain at several depths, and far things fade into them. The sky still lets a cream shaft of light through on the right; closed for the next build."
+    ],
+    "877": [
+     "The downpour reaches the beach",
+     "Arden on foot at the shore, the same storm.",
+     "work",
+     "Sea and rain now belong together. The puddle still mirrors a brighter sky than there is, and water does not run off yet; both are changed for the next build."
+    ],
+    "878": [
+     "Snowstorm",
+     "Arden's far north, wind of eleven metres a second.",
+     "work",
+     "First snowfall that takes the view away. The flakes are too alike and the horizon is still a line; both are changed for the next build."
+    ],
+    "879": [
+     "Snow falling in the highlands of Arden",
+     "Soft round flakes drift and tumble past, large and out of focus close to the eye, small further off, until the land fades into white. Snow lies on the tops of the stones.",
+     "good",
+     "Still weak: the light is a little flat, a pale brown streak in the sky looks out of place, and snowdrifts behind the rocks do not show yet."
+    ],
+    "869": [
+     "Flying over Arden's night side",
+     "From 300 km up: curtains of aurora hang round the pole, and the thin blue line of the coming day runs along the edge of the world.",
+     "good",
+     "Still weak: the curtains fold in corners instead of curls. The grey light on the snow at the left is a fault, a lamp meant for ships; it is taken out for the next round. Not switched on in the game yet."
+    ]
+   }
+  },
+  {
+   "title": "Crew aboard the Wyvern",
+   "text": "What the crew do with nobody telling them to, filmed in flight.",
+   "stages": {
+    "747": [
+     "Wounded and helped up",
+     "Someone goes down in the hold, a crewmate comes to them, and they get up through one knee.",
+     "good",
+     "Until this round the wounded stood bent double. The helper's hair still turns pale under the lamps."
+    ],
+    "743": [
+     "Into the bunk",
+     "They sit on the edge, swing round and lie down.",
+     "good",
+     "The one-frame jump into the bunk is gone."
+    ],
+    "746": [
+     "A word on the flight deck",
+     "The pilot turns to the navigator for a word.",
+     "work",
+     "The camera is out of the wall now. The cabin is too dark and the pointing elbow is too high."
+    ],
+    "740": [
+     "The living deck",
+     "A long look at everyday life between the bunks and the workbench.",
+     "good",
+     ""
+    ],
+    "742": [
+     "At the workbench",
+     "Picking up tools and working on a part.",
+     "work",
+     "Dark hair no longer turns white under the lamps. The new setting is in the next build."
+    ],
+    "744": [
+     "Counting the hold",
+     "Checking cargo against a tablet.",
+     "good",
+     ""
+    ],
+    "745": [
+     "Flight deck in flight",
+     "Both seats taken, seen from behind.",
+     "work",
+     "Too dark behind the pilot. I am comparing cabin light levels."
+    ],
+    "741": [
+     "The navigator",
+     "Watching the instruments, shifting in the seat, reaching for the panel.",
+     "good",
+     "The reach is natural now: elbow down, finger on the panel. The cabin light is raised so the bulkhead behind the seat can be read."
+    ],
+    "748": [
+     "The ship is hit",
+     "Red alert: how the crew brace and react.",
+     "good",
+     ""
+    ]
+   }
+  },
+  {
+   "title": "Menus and maps",
+   "text": "The pages behind the menu key, and the navigation map.",
+   "stages": {
+    "722": [
+     "Map of the system",
+     "Every world, with the place pointed at and the destination.",
+     "good",
+     "New look: no boxes, the world behind out of focus, names that keep clear of each other."
+    ],
+    "723": [
+     "Map of the space round Arden",
+     "Stations, moon and fields.",
+     "good",
+     "Crowded near the planet. Names still touch their marks in places; fixed for the next round."
+    ],
+    "724": [
+     "Map of Arden's surface",
+     "Ports, camps and outposts.",
+     "good",
+     "The line at the bottom now says when a place is near enough to fly to."
+    ],
+    "725": [
+     "Map of the stars",
+     "Lanes to other stars.",
+     "work",
+     "New look. Empty in this test, which starts with no other stars charted."
+    ],
+    "726": [
+     "Your ship",
+     "Every bay, what is fitted in it and how sound it is, with the plan beside it.",
+     "good",
+     "The plan has the ship's own outline and its icons are spaced out."
+    ],
+    "727": [
+     "Ships for sale",
+     "Every ship the yard sells, each once.",
+     "good",
+     "The older make of a ship is listed only while you fly one."
+    ],
+    "728": [
+     "Market",
+     "Goods, stock and prices, with the picked one in full on the right.",
+     "work",
+     "A pilot this well liked could sell dearer than they bought. Corrected, not in this picture."
+    ],
+    "729": [
+     "Stores",
+     "Weapons, tools, armour and supplies.",
+     "good",
+     "New look."
+    ],
+    "730": [
+     "Crew for hire",
+     "Who is looking for a berth, and what they ask.",
+     "good",
+     "New look. Skills are plain words now."
+    ],
+    "731": [
+     "A faction's page",
+     "How they deal with you, the work they have and who is who.",
+     "good",
+     "Two people here had the same name. Corrected, not in this picture."
+    ],
+    "732": [
+     "Your pack",
+     "What you carry, with weight and worth.",
+     "good",
+     "New look, with its own title."
+    ],
+    "733": [
+     "Standing",
+     "How every faction holds you, and how they stand with each other.",
+     "good",
+     "New look."
+    ],
+    "734": [
+     "Talking to someone",
+     "What you can ask, and what they think of you.",
+     "good",
+     "New look."
+    ],
+    "735": [
+     "Paused",
+     "Lighting, picture size, handling and keys.",
+     "good",
+     "New look."
+    ]
+   }
+  },
+  {
+   "title": "On-foot display",
+   "text": "What the player sees on foot. Message pop-ups, boxed key hints and weapon tiles are gone.",
+   "stages": {
+    "785": [
+     "In the street",
+     "Someone speaks; then the rifle sight.",
+     "good",
+     "In one picture something blue stands at the left edge after a hit. Being looked into."
+    ],
+    "787": [
+     "In the hold",
+     "One small prompt beside the thing itself.",
+     "good",
+     ""
+    ],
+    "788": [
+     "In the field",
+     "Third person, rifle in hand.",
+     "good",
+     ""
+    ],
+    "797": [
+     "Log",
+     "What used to pop up is written here, latest first.",
+     "good",
+     ""
+    ],
+    "786": [
+     "Aboard, dim side",
+     "The same display in the dark. The count of rounds is on the gun itself.",
+     "good",
+     ""
+    ]
+   }
+  },
+  {
+   "title": "Fighting from cover",
+   "text": "People at an attack find a wall, hide behind it, lean or rise to fire and move on. The plain grey walls are test pieces.",
+   "stages": {
+    "789": [
+     "Behind a tall wall",
+     "Shoulder to it, out past the edge to fire, and back in.",
+     "good",
+     ""
+    ],
+    "790": [
+     "Behind a low wall",
+     "Kneeling close behind it, up to fire over the top, and down again.",
+     "good",
+     ""
+    ],
+    "791": [
+     "At the corner of a generator",
+     "Out past the corner to fire, and back in behind it.",
+     "work",
+     "They hold the corner too long and fire too little."
+    ],
+    "792": [
+     "From one wall to the next",
+     "Out round the end of a tall wall, then a run to the next.",
+     "work",
+     "The body dips as they lean out, and a foot slides once."
+    ],
+    "793": [
+     "Several against several",
+     "Two sides move between walls and fire from them.",
+     "work",
+     "Heads show over the low wall for too long while they wait."
+    ],
+    "794": [
+     "Pinned down",
+     "Under fire they stay low and shoot blind over the top.",
+     "work",
+     "The elbow touches the wall as they shoot blind."
+    ],
+    "795": [
+     "Hurt, behind cover",
+     "Hit, they stay behind the wall and fire less often.",
+     "good",
+     ""
+    ],
+    "796": [
+     "A fight in the town",
+     "Trees, planters and kerbs for cover.",
+     "work",
+     "One slide starts with a jerk."
+    ]
+   }
+  },
+  {
+   "title": "The Wyvern",
+   "text": "The ship from outside, the way aboard, and the flight deck.",
+   "stages": {
+    "56": [
+     "Nose, from port",
+     "Parked on the pad.",
+     "good",
+     "Teal, cream and orange plates, and the short blunt nose follows the glass. The sides in shadow are still dark."
+    ],
+    "57": [
+     "Tail, from starboard",
+     "Engines, fins and wing.",
+     "good",
+     "Engines and fins read well in daylight. The number on the wing and the lettering on the pad are being removed."
+    ],
+    "58": [
+     "The way aboard",
+     "Ramp down, looking into the hold.",
+     "good",
+     "The ramp and hold are lit and clean. The pods beside it are still dark underneath, and the pad's big lettering is being replaced by plain markings."
+    ],
+    "59": [
+     "Flight deck",
+     "From the pilot seat, on the pad.",
+     "good",
+     "Slim displays, an open view, switch panels at both sides."
+    ],
+    "60": [
+     "Power display",
+     "Power moved to the engines.",
+     "good",
+     "New switch panel at the pilot's knee, with labelled toggles, guards, a dial and lamps. The big ship name on the seat side is going."
+    ],
+    "61": [
+     "Lift-off",
+     "First person, climbing away.",
+     "good",
+     "Flight marks without boxes. Both displays are whole and the view is open from edge to edge."
+    ],
+    "64": [
+     "Back on the pad",
+     "Chase view after landing.",
+     "good",
+     ""
+    ],
+    "65": [
+     "Touchdown from the seat",
+     "First person.",
+     "good",
+     ""
+    ],
+    "66": [
+     "Service hatch open",
+     "Avionics and cooler bays under the wing root.",
+     "good",
+     "The bay behind the hatch is new: seven avionics slides, a cooler with its bottle and valve, and a work lamp. What surrounds the bay is still very dark."
+    ],
+    "67": [
+     "Pilot through the glass",
+     "From outside the canopy.",
+     "good",
+     ""
+    ]
+   }
+  },
+  {
+   "title": "The cockpit",
+   "text": "The pilot's own view, and the pilot in the seat.",
+   "stages": {
+    "720": [
+     "The pilot's view",
+     "What the pilot sees, seated.",
+     "good",
+     "Nothing covers the displays or the view."
+    ],
+    "721": [
+     "The pilot at work",
+     "Seated, from the side.",
+     "good",
+     "Hands on the stick and throttle."
+    ]
+   }
+  },
+  {
+   "title": "Clothes",
+   "text": "Everyday clothes for people who work on ships, live in the ports and trade in the cities. Pilots, guards and officers keep their suits.",
+   "stages": {
+    "755": [
+     "People at the port",
+     "Eight people as the game dresses them.",
+     "work",
+     "Four of the eight wear the same cut of long coat. More shapes are needed: a short jacket, a poncho, an overall."
+    ],
+    "756": [
+     "Working hands in the new cloth",
+     "The same for people who load, repair and cook: rolled sleeves, braces, belts with tools, knee pads.",
+     "work",
+     "Some shirts still lie on chest and belly like paint. They are being cut looser."
+    ],
+    "900": [
+     "The Wyvern without block letters",
+     "Hatches with fasteners, louvres, thin stripes and small signs instead of names and numbers.",
+     "good",
+     "A dark mark on the nose is still there; its repair comes with the next set."
+    ],
+    "901": [
+     "Inside the Wyvern without block letters",
+     "Wall words became small picture signs, rows of lamps and vents. The last three printed tags are gone too. Cockpit switches keep their small labels.",
+     "good",
+     "One sign plate over the hold door is still an empty grey field."
+    ],
+    "902": [
+     "Landing pad paint",
+     "Corner brackets, a centre line, stop bars and chevrons, like a real apron. No words.",
+     "good",
+     "Nothing found."
+    ],
+    "903": [
+     "The same person near and far",
+     "Four pairs. On the left the light figure the game draws beyond about 20 m, on the right the full person. The clothes, their colours and the skin now match. The spread arms are only the test's stand: in the street the distant figure moves like everybody else.",
+     "work",
+     "Curls and bobs look cropped on the distant figure. Fuller hair is being built."
+    ],
+    "904": [
+     "Vests, wraps and shirts",
+     "Cloth now hangs from the chest and spans the hollows below it, so the body no longer shows through like paint.",
+     "work",
+     "The pale shirt under the long coats still shows a little of the body, and it is the same colour on too many people."
+    ],
+    "906": [
+     "Skin under the lamps of a cabin",
+     "Four complexions in the light of the Wyvern's hold. Fair skin no longer burns out to white.",
+     "good",
+     "The two on the left stand under a warm lamp and look orange."
+    ],
+    "907": [
+     "The new Shrike in the game",
+     "Rebuilt hull, short blunt nose, new cockpit with both displays set into the dashboard, and a ladder that folds out of the pilot's view.",
+     "work",
+     "The engine mouths are still square boxes and the front of the nose is a plain dark cap. Both come next."
+    ]
+   }
+  },
+  {
+   "title": "Dogfights",
+   "text": "Raider pilots against the Wyvern, 40 seconds each. The Shrike's needle nose is being rebuilt blunt.",
+   "stages": {
+    "750": [
+     "Tail chase in air",
+     "One good pilot trying to shake you.",
+     "good",
+     "They bank, roll, scissor and break. The graphics fault of the round before did not come back."
+    ],
+    "751": [
+     "Tail chase in vacuum",
+     "The same without air to turn against.",
+     "good",
+     "The raider's dark side is now lit by the planet, so its panels show. It is still too dark at a glance; a stronger version is in the next round."
+    ],
+    "752": [
+     "Four against you",
+     "At most two press at once while the others wait their turn.",
+     "work",
+     "The new display holds up in a fight. Seen from behind, the Wyvern is too dark against bright cloud; a fix is in the next round."
+    ]
+   }
+  },
+  {
+   "title": "Falls and surrender",
+   "text": "Someone is shot, and the body falls by physics from the way it was moving.",
+   "stages": {
+    "760": [
+     "Shot from in front",
+     "The rifle drops, the knees go, they fall back.",
+     "good",
+     "The rifle drops, the knees go, and they end flat on the ground. Seen from higher up, so the end of it shows."
+    ],
+    "761": [
+     "Shot from behind",
+     "They fold and go down on their face.",
+     "good",
+     "Shot while kneeling at work, they now slump from where they are. Before, they jumped upright for one frame first."
+    ],
+    "762": [
+     "Shot at a counter",
+     "A fall with furniture in the way.",
+     "good",
+     "The folded shape is gone: they go straight down and settle on their side."
+    ],
+    "763": [
+     "Giving up",
+     "Hands behind the head, down behind the counter.",
+     "work",
+     "The pose is right but the counter still hides most of it."
+    ]
+   }
+  },
+  {
+   "title": "Weapons in hand",
+   "text": "Player and guards with the new rifle and pistol. The support hand sits on the grip to within a millimetre when aiming.",
+   "stages": {
+    "700": [
+     "Rifle, ready",
+     "Waiting with the rifle low.",
+     "good",
+     ""
+    ],
+    "701": [
+     "Rifle, aiming",
+     "Stock in the shoulder, eye behind the sight.",
+     "good",
+     ""
+    ],
+    "702": [
+     "Rifle, walking",
+     "",
+     "good",
+     ""
+    ],
+    "703": [
+     "Rifle, running",
+     "",
+     "good",
+     ""
+    ],
+    "704": [
+     "Rifle, crouched aim",
+     "",
+     "good",
+     ""
+    ],
+    "705": [
+     "Rifle reload",
+     "The hand goes to the belt, brings up the magazine and returns.",
+     "good",
+     "Passes. The left wrist bends 69 degrees and turns 35 at most, down from 95."
+    ],
+    "706": [
+     "Pistol, aiming",
+     "",
+     "good",
+     ""
+    ],
+    "707": [
+     "Rifle sight, first person",
+     "",
+     "good",
+     ""
+    ],
+    "708": [
+     "Pistol reload",
+     "The free hand takes the magazine from the belt and brings it to the grip, with the wrist no further round than a wrist goes.",
+     "good",
+     ""
+    ],
+    "709": [
+     "Pistol reload, first person",
+     "The same, through their own eyes.",
+     "good",
+     "The pistol sinks low at the end, and only its top is left in the picture."
+    ],
+    "710": [
+     "Guard on watch",
+     "A guard looks for whoever fired, then goes back to the beat.",
+     "good",
+     "On the beat the rifle hangs low in one hand; it comes up when somebody fires."
+    ],
+    "711": [
+     "Guards in a fight",
+     "Two guards against the player.",
+     "work",
+     "The backward sprint is gone and the rifle stays in both hands. One hand is still up to 13 cm off the grip for a moment."
+    ]
+   }
+  },
+  {
+   "title": "An ordinary day",
+   "text": "What people do with their hands when nobody is shooting. Small groups set up on the landing pad, each going through a few things.",
+   "stages": {
+    "772": [
+     "Rifles at ease",
+     "Guards with nothing to do: across the chest, hung low, one hand on the stock, over the shoulder, in the crook of the arm, muzzle down at the side.",
+     "work",
+     "Five carries in the sun with no snaps between them."
+    ],
+    "773": [
+     "Guards strolling with a rifle",
+     "Five ways of carrying a rifle while walking. The free arm swings beside the body, and goes to the belt, the hip and the chin without passing through it. It used to vanish into the chest.",
+     "good",
+     "The elbow of the arm with the rifle hanging down gives a small twitch at some strides."
+    ],
+    "774": [
+     "Called to arms, and at ease again",
+     "Guards take the rifle up from a casual carry, aim, and put it away in four different ways.",
+     "work",
+     "At the end a passer-by stands too close to one of them, with an arm in their shoulder."
+    ],
+    "775": [
+     "Ways to walk",
+     "Hands in pockets, behind the back, with a bag, a toolbox, a cup, a pad.",
+     "work",
+     "Good range. No arm is flung about any more, and the bag and the toolbox stay in the same hand while walking."
+    ],
+    "776": [
+     "Standing about",
+     "Cups, flasks, pads, calls, stretching, waiting.",
+     "work",
+     "The bag is passed from hand to hand with both hands on it. Bag and toolbox are set down, left standing for a while, and picked up again by the same person. No jumps."
+    ],
+    "777": [
+     "At a table",
+     "Eating, drinking and talking, sitting down.",
+     "work",
+     "Heads and shoulders are natural over a whole conversation, and hands rest on the table. Plain test tables; hands do not always close round a cup."
+    ],
+    "778": [
+     "Behind the bar",
+     "Wiping, pouring, putting a cup down, leaning on the counter: each in their own time.",
+     "work",
+     "The shortest one pours bent far down over the counter for several seconds."
+    ],
+    "779": [
+     "At the bar",
+     "Leaning on an elbow, drinking, pointing, waiting.",
+     "work",
+     "Strangers walk through the test counter and push a customer along it."
+    ],
+    "780": [
+     "At work",
+     "Panels opened, measured and wiped; sweeping with the broom on the floor; a list on a hand pad.",
+     "good",
+     "The panels are plain test pieces."
+    ],
+    "781": [
+     "On one knee",
+     "Working on something low with a driver, a cloth, a scanner and a lamp; a loaded cart rests behind them.",
+     "good",
+     "The grey boxes are test pieces; a real opened unit takes their place next time."
+    ],
+    "782": [
+     "In company",
+     "A pair and a group of three, talking and listening.",
+     "work",
+     "Natural groups in good light, with listening, thinking and pointing, standing on straight legs."
+    ],
+    "824": [
+     "A walk through Valehaven at midday",
+     "Three minutes at walking pace. About 39 people within 60 m: guests at the terrace tables with cups, two carrying a crate between them, porters, customers at counters, groups that keep talking.",
+     "work",
+     "The camera stays about 15 seconds behind one person's back. A customer with a bag stands bent over a counter. Three times people brush past each other. Seated people drop a little into their chairs when they first come into view. All four are changed in code, not filmed yet."
+    ]
+   }
+  },
+  {
+   "title": "Carrying",
+   "text": "Lifting, bearing and setting down loads, each with its own grip and its own walk. The loads are really picked up and really put down.",
+   "stages": {
+    "820": [
+     "A box in both arms",
+     "A carton and a tote: they look at it, squat, lift with the back straight, turn with it, walk and set it down on a case or on the ground.",
+     "good",
+     ""
+    ],
+    "821": [
+     "Heavy and high",
+     "A heavy crate carried low with bent legs; a long case taken up onto the shoulder and carried there with one hand.",
+     "work",
+     "An older film. The arm through the chest is cured in a newer one, which is not shown because people hung in the air behind it: they had stood on a ship that was taken away. It is filmed again next."
+    ],
+    "822": [
+     "A sack and a parcel",
+     "A sack over the shoulder, a parcel under one arm.",
+     "work",
+     "Good walk under the sack. The sack stood out stiffly behind the shoulder and has been reshaped for the next round."
+    ],
+    "823": [
+     "The yard",
+     "Four people at once, each taking their own loads from one side to the other.",
+     "work",
+     "Boxes, crates and sacks go to and fro with proper lifts from the knees, no two in step. The grey blocks give way to pallets and cases next round, and the sack is reshaped."
+    ],
+    "824": [
+     "A walk through Valehaven at midday",
+     "Three minutes at walking pace. About 39 people within 60 m: guests at the terrace tables with cups, two carrying a crate between them, porters, customers at counters, groups that keep talking.",
+     "work",
+     "The camera stays about 15 seconds behind one person's back. A customer with a bag stands bent over a counter. Three times people brush past each other. Seated people drop a little into their chairs when they first come into view. All four are changed in code, not filmed yet."
+    ],
+    "825": [
+     "A floating pallet",
+     "Pushed at arm's length, stopped, let go, taken up again and brought round in a wide curve.",
+     "good",
+     ""
+    ],
+    "826": [
+     "A trunk between two",
+     "Two people with one trunk, one at each end.",
+     "work",
+     "Both lift, walk and set down together."
+    ],
+    "828": [
+     "Her own hold",
+     "Stores carried up the ramp of your ship.",
+     "work",
+     "An older film with nobody in it. In a newer one two boxes were carried in, but the camera stood behind a wall. It has a new place now; not filmed yet."
+    ],
+    "829": [
+     "Toolbox and shelf",
+     "A toolbox carried at the side and stood on a high stand; a tote lifted from the ground and pushed onto the same height.",
+     "good",
+     ""
+    ],
+    "830": [
+     "Drawn along",
+     "A loaded floating trolley pulled along by its bar.",
+     "work",
+     "The pull reads well from the side. From the front the elbow stands out too high, and they walk out of the picture halfway. The camera goes along next round."
+    ],
+    "827": [
+     "The dock cart",
+     "Somebody brings a case on the shoulder to the docks, puts it down, looks something up on a pad beside a colleague, and bends for the next one.",
+     "work",
+     "Calm and believable. The putting down happens below the edge of the picture, so the camera has to go lower and further back."
+    ]
+   }
+  },
+  {
+   "title": "Trades, company and time to spare",
+   "text": "More of the everyday: trades with their tools, things two people do together, places to rest, and what people make of you.",
+   "stages": {
+    "831": [
+     "Trades",
+     "Grinding behind a shield, spraying, heaving on a bar.",
+     "work",
+     "All of them read at a glance."
+    ],
+    "832": [
+     "Washing down",
+     "Mopping, stretching after it, coiling a hose, a meal from a box.",
+     "work",
+     "The mop, the stretches and the hose are good. The mop jumped where the test changed jobs, and two people with the same face stood side by side; both changed for the next round."
+    ],
+    "833": [
+     "In the kitchen",
+     "Chopping, tasting from the pan, polishing.",
+     "good",
+     ""
+    ],
+    "834": [
+     "Places to rest",
+     "Four people taking a rest: two sit on an edge, two stand by a wall and a rail.",
+     "work",
+     "The two who sit are right. The two at the wall and the rail only stand there: the game finds nothing to lean on. The cause is still open."
+    ],
+    "835": [
+     "Two together",
+     "A handshake, a roll handed over and eaten, and two who laugh.",
+     "work",
+     "Handshake and handing over are clear. The laugh is cut off after two seconds and too small; made longer and bigger since, not filmed yet."
+    ],
+    "836": [
+     "What they make of you",
+     "A nod with a small raised hand, somebody pointing out the way with a smile, and two who back off with raised palms.",
+     "good",
+     ""
+    ],
+    "837": [
+     "A friend and a quarrel",
+     "Kneeling down to somebody who sits with their head low; two people having words.",
+     "good",
+     "The one who sits leans back a little although the stool has no back."
+    ],
+    "838": [
+     "More strolls",
+     "Eating on the way, reading a pad, telling something with one hand.",
+     "good",
+     "Easy walks, with food, bowl and pad held where they belong."
+    ],
+    "839": [
+     "A weapon about",
+     "You walk past with a weapon out: one backs away with both palms up, others stop and watch.",
+     "good",
+     ""
+    ]
+   }
+  },
+  {
+   "title": "People in the new quarters",
+   "text": "Tables, counters and benches in the new city, used by the people who live there.",
+   "stages": {
+    "764": [
+     "At the tables",
+     "Whoever is already sitting when you arrive.",
+     "work",
+     "People eat at the café tables in the port, out in the rain. The nearest table is cut off by the edge of the picture."
+    ],
+    "765": [
+     "At the counters",
+     "Buying something, and waiting behind someone who is.",
+     "work",
+     "Empty in the last round: a new rule kept everybody indoors in the rain, stall customers too. Changed for the next one."
+    ],
+    "766": [
+     "Being served",
+     "Somebody behind the counter.",
+     "work",
+     "A shopkeeper works at a till and pad and talks across the counter, with one customer being served and another waiting."
+    ],
+    "767": [
+     "Coming and going",
+     "A longer look: walkers stop, sit down, and go on their way.",
+     "work",
+     "Somebody hurries in out of the rain with a hand over their head, sits, gets up, stands a moment and leaves. The bag they used to stop dead over was not part of this round."
+    ],
+    "783": [
+     "The waiter's round",
+     "Bowl and mug set down before two guests, back with the tray under the arm, and out again with two plates.",
+     "work",
+     "At the counter the hands reach into empty air and the plates appear in them. A guest's head is close before the camera while they serve."
+    ],
+    "784": [
+     "A walk through the market",
+     "Three minutes at eye height through the busiest arcade of Port Meridian, going from group to group",
+     "work",
+     "In parts the camera looks at pillars and walls; six people once walked by in one knot; both are changed for the next film"
+    ],
+    "770": [
+     "On a stool",
+     "Sitting down at the counter, turning, getting up.",
+     "work",
+     "In the real port café: walks in, turns, sits down, turns to the table on the stool, eats, and leaves, while the neighbour eats. No more skips along the way."
+    ],
+    "771": [
+     "At a table",
+     "Sitting down at a table, eating and drinking, getting up.",
+     "work",
+     "Sits down at a table, drinks, gets up and leaves, and the next guest takes the other chair."
+    ]
+   }
+  },
+  {
+   "title": "Work and posture",
+   "text": "Kneeling, ducking and jobs around the settlement.",
+   "stages": {
+    "736": [
+     "Kneeling to work",
+     "",
+     "good",
+     ""
+    ],
+    "737": [
+     "Ducking for cover",
+     "",
+     "good",
+     ""
+    ],
+    "738": [
+     "At a workbench",
+     "",
+     "good",
+     ""
+    ],
+    "739": [
+     "Behind the bar",
+     "",
+     "work",
+     "The new city layout put a planter wall in front of this bartender."
+    ],
+    "768": [
+     "A face at night, lamp in front",
+     "One suspect for the dark eyes is switched off in each picture.",
+     "good",
+     "Dark hair stays dark under a lamp, and brows and beard have the colour of the hair. In the last picture the hair is switched off on purpose."
+    ],
+    "769": [
+     "A face at night, lamp beside",
+     "The same with the lamp to one side.",
+     "good",
+     "The same with the lamp to one side. The skin is overlit in this test. In the last picture the hair is switched off on purpose."
+    ],
+    "800": [
+     "Walking, stopping and turning",
+     "Two people walk, slow down, stop, turn and set off again. The heel lands first, the rear foot rolls off, and the head looks where they are going before the body turns.",
+     "work",
+     "Sharp turns still squat a little. New turns that follow captured motion are being built."
+    ],
+    "801": [
+     "Running with a rifle, then out of breath",
+     "Two guards run, stop with the weapon up and stand breathing hard. Breathing slows down as they recover.",
+     "work",
+     "The stop now settles in two steps. Setting off is still computed and not taken from captured motion."
+    ],
+    "802": [
+     "Making room for one another",
+     "Two people walk towards each other past others who stand, and make way in time.",
+     "work",
+     "The step aside is still a walk bent sideways, not a real side step."
+    ],
+    "803": [
+     "Four people with nothing to do",
+     "Weight on one leg, a free knee, a back and shoulders of their own. Calm people stay still.",
+     "good",
+     ""
+    ],
+    "804": [
+     "Up the steps and down the ramp",
+     "Three steps up, over a platform and down a ramp, then back. Each foot lands on its own step.",
+     "work",
+     "Coming down the steps, both knees stay too bent and the front foot hangs too high. The front leg reaches for the step in the next round."
+    ],
+    "805": [
+     "Walking a round, old above and new below",
+     "Two people walk a round with corners, an about-turn and stops. Above, the body was turned while the walk played on; below, they step round and the feet stay where they are put.",
+     "work",
+     "One extra little step after some stops, changed since but not filmed yet. The two pass each other too closely."
+    ]
+   }
+  },
+  {
+   "title": "Land, Arden and Kharis",
+   "text": "The first round here is the old land, filmed on purpose to compare with. Later rounds show the new land in the same places.",
+   "stages": {
+    "880": [
+     "Arden on foot",
+     "",
+     "",
+     ""
+    ],
+    "881": [
+     "Arden from the air",
+     "",
+     "",
+     ""
+    ],
+    "882": [
+     "Arden from space",
+     "",
+     "",
+     ""
+    ],
+    "883": [
+     "Kharis on foot",
+     "",
+     "",
+     ""
+    ],
+    "884": [
+     "Kharis from the air",
+     "",
+     "",
+     ""
+    ],
+    "885": [
+     "Kharis from space",
+     "",
+     "",
+     ""
+    ],
+    "886": [
+     "Arden in low sun",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  {
+   "title": "Fight scenes",
+   "text": "What people do when a fight goes wrong. First round; none passed all its own checks.",
+   "stages": {
+    "840": [
+     "Struck",
+     "Hit in the open: they stagger, and fight on from one knee.",
+     "good",
+     ""
+    ],
+    "841": [
+     "Blown off their feet",
+     "A blast throws someone on their back; they lie, sit up, get to their feet and fight on.",
+     "work",
+     "The back turns too fast twice as they change direction."
+    ],
+    "842": [
+     "Wounded in the leg",
+     "Fighting from a low wall, then shot in the leg and limping on.",
+     "work",
+     "The left forearm touches the wall, and once presses into the chest."
+    ],
+    "843": [
+     "Someone comes close",
+     "Firing over a low wall while the other side runs in.",
+     "good",
+     ""
+    ],
+    "844": [
+     "A wounded friend",
+     "One of them runs over, kneels and patches the other up, while the others keep firing.",
+     "work",
+     "Afterwards the one who was helped gets up stiffly."
+    ],
+    "845": [
+     "Giving up",
+     "Hurt and alone, they drop the rifle and kneel with their hands behind their head.",
+     "good",
+     ""
+    ],
+    "846": [
+     "After it is over",
+     "They look over those on the ground and stay on their guard.",
+     "work",
+     "They stand too close to the body."
+    ],
+    "847": [
+     "Over the walls",
+     "Kneeling behind a low wall, firing over it, and moving up to the next.",
+     "work",
+     "While changing the magazine on one knee the left hand goes down behind the thigh. Changed for the next round."
+    ],
+    "848": [
+     "Alone against several",
+     "Thrown down, up again, and back into cover.",
+     "work",
+     "Getting up is stiff. It is being replaced with captured movement."
+    ],
+    "849": [
+     "Bystanders",
+     "People run from the shooting; some kneel with their hands up, some crouch and cover their heads.",
+     "work",
+     "At the start one person moves with an arm in a wall. The bystanders themselves look right."
+    ],
+    "850": [
+     "Out of ammunition",
+     "The rifle is empty: it goes on the back and the pistol comes out, behind a low wall.",
+     "good",
+     ""
+    ],
+    "851": [
+     "On one knee in the open",
+     "In the open, on one knee, firing and ducking.",
+     "work",
+     "It should also show them lying down to shoot, and nobody does yet."
+    ],
+    "852": [
+     "A free fight",
+     "Nothing is arranged: people take cover, move up, help their wounded, and stand over those who give up.",
+     "work",
+     "Much steadier than before, but people still crowd the one lying on the ground."
+    ]
+   }
+  },
+  {
+   "title": "Streets of Port Meridian",
+   "text": "The city from its streets: kitchens, shop fronts, walls, roofs and how it wears.",
+   "stages": {
+    "564": [
+     "Harbour district from the air",
+     "Streets, squares and roofs of the harbour district.",
+     "work",
+     "Earlier version of the city, still in the game. The sand-coloured paving is too uniform."
+    ],
+    "565": [
+     "Roofs and yards from above",
+     "Workshop halls, cooling fans and a small yard.",
+     "work",
+     "Large empty paving. This is the earlier version of the city, still in the game. The new one has more life here."
+    ],
+    "566": [
+     "Public square from above",
+     "The square with its paths, trees and benches.",
+     "work",
+     "Little is going on in the square. This is the earlier version of the city, still in the game. The new one has more life here."
+    ],
+    "567": [
+     "Main walk",
+     "Looking along the main walk to the harbour tower. The louvres and frames have their new even paint.",
+     "work",
+     "Too few people for the middle of the day, and plain paving."
+    ],
+    "568": [
+     "Work yard",
+     "Winches, cable drums and workers at the harbour guild. The bottle rack and the wall panels are clean.",
+     "work",
+     "The slabs in front are plain, and the lettered signs above the hall go when the new city comes in."
+    ],
+    "569": [
+     "Street crossing",
+     "A wide crossing between work halls.",
+     "work",
+     "Empty and plain. This is the earlier version of the city, still in the game. The new one has more life here."
+    ],
+    "570": [
+     "Workshop hall and pool",
+     "A hall with yellow bracing behind a shallow pool, in the morning sun.",
+     "good",
+     "Nobody sits at the pool. This is the earlier city, still in the game. The new one has more life here."
+    ],
+    "571": [
+     "Service doors",
+     "Doors, louvres and lamps along a service wall, all in the new paint.",
+     "good",
+     "The shade is very blue-green."
+    ],
+    "572": [
+     "Pipe alley",
+     "Pipes, gauges and neon in a narrow lane, with inlaid strips in the paving.",
+     "good",
+     "No people in the lane."
+    ],
+    "573": [
+     "Corner shop under the arcade",
+     "A lit shop window with vases, under a columned arcade.",
+     "good",
+     "Nobody is shopping. This is the earlier city, still in the game. The new one has more life here."
+    ],
+    "574": [
+     "Garden path",
+     "A planted court between workshops.",
+     "good",
+     "The path is empty."
+    ],
+    "575": [
+     "Covered shop walk",
+     "Open shop fronts under a deep canopy, next to the stairs.",
+     "work",
+     "Only one person in sight. This is the earlier city, still in the game. The new one has more life here."
+    ],
+    "576": [
+     "Passage to a lamp shop",
+     "A lit passage with a shop at its end.",
+     "work",
+     "The green side wall is blank. This is the earlier city, still in the game. The new one has more life here."
+    ],
+    "577": [
+     "Street with trees",
+     "A broad street in the morning shade.",
+     "work",
+     "Large blank walls. This is the earlier version of the city, still in the game."
+    ],
+    "578": [
+     "Lane beside a workshop",
+     "A narrow lane between a plain wall and a workshop.",
+     "work",
+     "The wall on the left is blank. This is the earlier version of the city, still in the game. The new one has more life here."
+    ],
+    "579": [
+     "Stairs to the station",
+     "Wide steps between two halls up to a glass tower.",
+     "good",
+     "Only one person on the steps."
+    ]
+   }
+  }
+ ],
+ "renders": {
+  "Models": "Offline renders from building the parts, not in-game pictures.",
+  "Comparisons": "The same moment with different settings, to choose by eye."
+ },
+ "renders_title": "Previews",
+ "renders_text": "Made outside the game while building the parts, so not how it looks in play.",
+ "streams": [
+  {
+   "title": "Planet skies",
+   "text": "Clouds, air, weather and light, from the ground to orbit. Starting with Arden and Kharis.",
+   "sections": [
+    "Sky and clouds, Arden and Kharis"
+   ],
+   "stages": [
+    [
+     860,
+     879
+    ]
+   ],
+   "groups": []
+  },
+  {
+   "title": "Planet ground",
+   "text": "Land, ground, plants, rocks and water, from walking height to orbit. Starting with Arden and Kharis.",
+   "sections": [
+    "Land, Arden and Kharis"
+   ],
+   "stages": [
+    [
+     880,
+     899
+    ]
+   ],
+   "groups": [
+    "Land"
+   ]
+  },
+  {
+   "title": "Everyday life",
+   "text": "What people do when nobody is fighting: carrying, working, eating, serving, resting and talking.",
+   "sections": [
+    "Carrying",
+    "Trades, company and time to spare",
+    "An ordinary day",
+    "People in the new quarters",
+    "Crew aboard the Wyvern"
+   ],
+   "stages": [
+    [
+     740,
+     749
+    ],
+    [
+     764,
+     784
+    ],
+    [
+     820,
+     839
+    ]
+   ],
+   "groups": []
+  },
+  {
+   "title": "Body motion",
+   "text": "How bodies move: weight, posture, breathing, planted feet, and arms that stay out of the body.",
+   "sections": [
+    "Work and posture"
+   ],
+   "stages": [
+    [
+     736,
+     739
+    ],
+    [
+     800,
+     819
+    ]
+   ],
+   "groups": []
+  },
+  {
+   "title": "Combat",
+   "text": "Cover, fight scenes, falls and how weapons are held.",
+   "sections": [
+    "Fight scenes",
+    "Fighting from cover",
+    "Falls and surrender",
+    "Weapons in hand"
+   ],
+   "stages": [
+    [
+     700,
+     719
+    ],
+    [
+     760,
+     763
+    ],
+    [
+     785,
+     796
+    ],
+    [
+     840,
+     859
+    ]
+   ],
+   "groups": []
+  },
+  {
+   "title": "Ships and flight",
+   "text": "The Wyvern inside and out, its cockpit, and flight combat.",
+   "sections": [
+    "The Wyvern",
+    "The cockpit",
+    "Dogfights"
+   ],
+   "stages": [
+    [
+     56,
+     67
+    ],
+    [
+     720,
+     721
+    ],
+    [
+     750,
+     754
+    ]
+   ],
+   "groups": [
+    "Comparisons"
+   ]
+  },
+  {
+   "title": "Clothes, faces and panelling",
+   "text": "What people wear, how they look, and ships and props without block letters.",
+   "sections": [
+    "Clothes"
+   ],
+   "stages": [
+    [
+     755,
+     759
+    ],
+    [
+     900,
+     919
+    ]
+   ],
+   "groups": [
+    "Models"
+   ]
+  },
+  {
+   "title": "Menus, map and display",
+   "text": "The menus, the map and what you see on foot.",
+   "sections": [
+    "Menus and maps",
+    "On-foot display"
+   ],
+   "stages": [
+    [
+     722,
+     735
+    ],
+    [
+     797,
+     797
+    ]
+   ],
+   "groups": []
+  },
+  {
+   "title": "Port Meridian",
+   "text": "The city, taken over from Codex. The game still has the earlier version until the new one passes its checks.",
+   "sections": [
+    "Streets of Port Meridian"
+   ],
+   "stages": [
+    [
+     564,
+     579
+    ],
+    [
+     920,
+     939
+    ]
+   ],
+   "groups": []
+  }
+ ],
+ "views": {
+  "860_fair_ground": [
+   "Arden, fair day from the ground",
+   "Heaped clouds of many sizes with dark flat bases, thin high cloud above. The grain is gone.",
+   "good",
+   "Edges are still a little soft, and the high cloud near the horizon has a combed look."
+  ],
+  "860_fair_level": [
+   "Arden, flying at cloud height",
+   "Close beside the clouds, small ones out to the horizon.",
+   "work",
+   "Near clouds are blurred inside and need finer detail; the horizon is too green."
+  ],
+  "860_fair_above": [
+   "Arden, over fair-weather clouds",
+   "Separate heaps with round tops, storm heads far off, high cloud above.",
+   "work",
+   "The clouds throw no shadows on the land, and the horizon is too green."
+  ],
+  "860_deck_above": [
+   "Arden, over a closed deck",
+   "A low sheet of cloud over forest and sea.",
+   "work",
+   "Too smooth, like cotton wool; it needs rolls and furrows."
+  ],
+  "860_front_ground": [
+   "Arden, under a front",
+   "A dark sheet of cloud over the sea with light at the far edge.",
+   "work",
+   "The underside is a smooth veil, and the rain shows only as faint stripes."
+  ],
+  "860_storm_off": [
+   "Arden, a storm from the side",
+   "Tall lit heads over a dark base, with rain below and the storm mirrored in the sea.",
+   "good",
+   "Loose scraps float over the tops, and the rain is a flat blue wall."
+  ],
+  "860_storm_above": [
+   "Arden, over a storm",
+   "",
+   "work",
+   "Tight lumps like foam. It needs large towers and a flat top."
+  ],
+  "860_cirrus": [
+   "Arden, high ribbed cloud",
+   "",
+   "good",
+   "The row of cloud at the horizon still looks cut out."
+  ],
+  "861_beach_gold": [
+   "Arden, low sun over the sea",
+   "",
+   "work",
+   "Close to right. The brightest clouds lose all shape, and small ones look torn."
+  ],
+  "861_beach_set": [
+   "Arden, sun at the horizon",
+   "",
+   "work",
+   "Warm light, but it should be much redder by now."
+  ],
+  "861_beach_dusk": [
+   "Arden, dusk",
+   "",
+   "work",
+   "Broken: the sun is a huge white dome and the sky is black instead of glowing."
+  ],
+  "861_beach_night": [
+   "Arden, night",
+   "",
+   "work",
+   "Clouds show against the stars. Too dark to see the sea."
+  ],
+  "861_fair_gold": [
+   "Arden, low sun over dry land",
+   "",
+   "good",
+   "Light through the clouds and long glow on the ground."
+  ],
+  "861_above_gold": [
+   "Arden, over the clouds in low sun",
+   "",
+   "good",
+   "Among the best of this round."
+  ],
+  "862_hurricane": [
+   "Arden, a hurricane from orbit",
+   "",
+   "work",
+   "The great swirl reads, but it is made of crumbs, with no smooth arms."
+  ],
+  "862_terminator": [
+   "Arden, orbit over the day edge",
+   "",
+   "work",
+   "The camera points too high, and the planet is too bright."
+  ],
+  "862_crescent": [
+   "Arden as a crescent",
+   "",
+   "work",
+   "Clouds form thin lines instead of weather fronts."
+  ],
+  "863_plain_sky": [
+   "Kharis, clear sky",
+   "",
+   "work",
+   "A plain grey sky. It needs dust near the horizon."
+  ],
+  "863_dunes_gold": [
+   "Kharis, dunes in low sun",
+   "",
+   "work",
+   "Good ground. The sky is plain white."
+  ],
+  "863_dunes_dusk": [
+   "Kharis, dunes at dusk",
+   "",
+   "work",
+   "As bright as day: dusk does not work here yet."
+  ],
+  "863_dunes_night": [
+   "Kharis, night",
+   "",
+   "work",
+   "The ground is lit as if by day, and the nebula is far too bright."
+  ],
+  "863_dust_wall": [
+   "Kharis, dust storm coming",
+   "",
+   "work",
+   "The wall of dust is missing. Small white clouds show in its place."
+  ],
+  "863_dust_top": [
+   "Kharis, over a dust storm",
+   "",
+   "work",
+   "Dust barely shows, and the white clouds do not belong here."
+  ],
+  "863_12km": [
+   "Kharis from 12 km",
+   "",
+   "work",
+   "A clean horizon, but a bare view."
+  ],
+  "863_60km_low": [
+   "Kharis from 60 km",
+   "",
+   "work",
+   "A good blue edge. The land is a little pale."
+  ],
+  "863_crescent": [
+   "Kharis as a crescent",
+   "",
+   "work",
+   "The day side is too bright, and the clouds form thin lines."
+  ],
+  "880_foothill": [
+   "Arden, foothills",
+   "",
+   "work",
+   "The old land, to compare with. No grass, only moss-like ground and ferns."
+  ],
+  "880_foothill_feet": [
+   "Arden, foothills, looking down",
+   "",
+   "work",
+   "The old land, to compare with. One stretched surface, almost nothing growing."
+  ],
+  "880_conifers": [
+   "Arden, conifer country",
+   "",
+   "work",
+   "The old land, to compare with. There are no conifers here."
+  ],
+  "880_valley": [
+   "Arden, valley",
+   "",
+   "work",
+   "The old land, to compare with. Very few trees, with trunks like poles."
+  ],
+  "880_alpine": [
+   "Arden, high slopes",
+   "",
+   "work",
+   "The old land, to compare with. The ground is smeared down the slope."
+  ],
+  "880_snow_ridge": [
+   "Arden, snow ridge",
+   "",
+   "work",
+   "The old land, to compare with. The snow looks like streaky grey rock."
+  ],
+  "880_steppe": [
+   "Arden, dry steppe",
+   "",
+   "work",
+   "The old land, to compare with. A few plants on bare soil."
+  ],
+  "880_beach": [
+   "Arden, beach",
+   "",
+   "work",
+   "The old land, to compare with. Wet sand to the horizon, and no sea in sight."
+  ],
+  "880_shore_break": [
+   "Arden, the shore",
+   "",
+   "work",
+   "The old land, to compare with. No waves breaking on the sand."
+  ],
+  "880_sea_cliff": [
+   "Arden, sea cliff",
+   "",
+   "work",
+   "The old land, to compare with. Good water colour. The cliff is blurred."
+  ],
+  "880_river": [
+   "Arden, river",
+   "",
+   "work",
+   "The old land, to compare with. The water is hidden behind rocks."
+  ],
+  "880_lake": [
+   "Arden, lake shore",
+   "",
+   "work",
+   "The old land, to compare with. The forest is the best part, but the lake is not in view."
+  ],
+  "880_gorge_river": [
+   "Arden, river in a gorge",
+   "",
+   "work",
+   "The old land, to compare with. Dense plants, and little to see of the river."
+  ],
+  "881_50m": [
+   "Arden from 50 m",
+   "",
+   "work",
+   "The old land, to compare with. Bare grass colour with rocks scattered on it."
+  ],
+  "881_300m": [
+   "Arden from 300 m",
+   "",
+   "work",
+   "The old land, to compare with. Blurred rock."
+  ],
+  "881_1500m": [
+   "Arden from 1.5 km",
+   "",
+   "work",
+   "The old land, to compare with. Better from here, but the hills have no valleys or streams."
+  ],
+  "881_coast_800m": [
+   "Arden, coast from 800 m",
+   "",
+   "work",
+   "The old land, to compare with. One of the better old views."
+  ],
+  "881_range_3km": [
+   "Arden, mountains from 3 km",
+   "",
+   "work",
+   "The old land, to compare with. Lumpy hills instead of ridges."
+  ],
+  "881_10km": [
+   "Arden from 10 km",
+   "",
+   "work",
+   "The old land, to compare with. Pale and even."
+  ],
+  "881_30km": [
+   "Arden from 30 km",
+   "",
+   "work",
+   "The old land, to compare with. Few rivers and no drainage pattern."
+  ],
+  "882_100km": [
+   "Arden from 100 km",
+   "",
+   "work",
+   "The old land, to compare with. Even green with blotches."
+  ],
+  "882_400km_land": [
+   "Arden, land from 400 km",
+   "",
+   "work",
+   "The old land, to compare with. Only a small part of the frame."
+  ],
+  "882_400km_coast": [
+   "Arden, coast from 400 km",
+   "",
+   "work",
+   "The old land, to compare with. Flat colours."
+  ],
+  "882_globe_east": [
+   "Arden from space",
+   "Continents, deserts, ice and weather.",
+   "good",
+   "Not changed in this round"
+  ],
+  "882_globe_west": [
+   "Arden, the whole planet, other side",
+   "",
+   "work",
+   "The old land, to compare with. Looks like a painted map."
+  ],
+  "883_dunes": [
+   "Kharis, dunes",
+   "",
+   "work",
+   "The old land, to compare with. Strong colour, soft shapes."
+  ],
+  "883_dunes_feet": [
+   "Kharis, sand underfoot",
+   "",
+   "work",
+   "The old land, to compare with. Folded like cloth, not like sand."
+  ],
+  "883_erg_wall": [
+   "Kharis, sand sea",
+   "",
+   "work",
+   "The old land, to compare with. No real dune shapes."
+  ],
+  "883_mesa_foot": [
+   "Kharis, foot of a mesa",
+   "",
+   "work",
+   "The old land, to compare with. Bare slopes."
+  ],
+  "883_red_wall": [
+   "Kharis, red wall",
+   "",
+   "work",
+   "The old land, to compare with. The rock layers are only colour."
+  ],
+  "883_red_wall_feet": [
+   "Kharis, red wall, looking down",
+   "",
+   "work",
+   "The old land, to compare with. One stretched surface."
+  ],
+  "883_plain": [
+   "Kharis, open plain",
+   "",
+   "work",
+   "The old land, to compare with. Nearly empty."
+  ],
+  "883_highland": [
+   "Kharis, highland",
+   "",
+   "work",
+   "The old land, to compare with. The best of the old desert views."
+  ],
+  "884_50m": [
+   "Kharis from 50 m",
+   "",
+   "work",
+   "The old land, to compare with. Good rock colour, blurred up close."
+  ],
+  "884_300m": [
+   "Kharis from 300 m",
+   "",
+   "work",
+   "The old land, to compare with. Colour patches do not follow the land."
+  ],
+  "884_1500m": [
+   "Kharis from 1.5 km",
+   "",
+   "work",
+   "The old land, to compare with. Colour patches do not follow the land."
+  ],
+  "884_erg_600m": [
+   "Kharis, sand sea from 600 m",
+   "",
+   "work",
+   "The old land, to compare with. No dunes."
+  ],
+  "884_10km": [
+   "Kharis from 10 km",
+   "",
+   "work",
+   "The old land, to compare with. White cloud over a desert world."
+  ],
+  "884_30km": [
+   "Kharis from 30 km",
+   "",
+   "work",
+   "The old land, to compare with. White blotches on the ground."
+  ],
+  "885_100km": [
+   "Kharis from 100 km",
+   "",
+   "work",
+   "The old land, to compare with. Few large features."
+  ],
+  "885_400km": [
+   "Kharis from 400 km",
+   "",
+   "work",
+   "The old land, to compare with. Far too bright."
+  ],
+  "885_globe_a": [
+   "Kharis from space",
+   "Its regions are what one finds on landing: lava, red rock, sand.",
+   "good",
+   "The dark regions still end too sharply; they need wind streaks"
+  ],
+  "886_foothill": [
+   "Arden, foothills in low sun",
+   "",
+   "work",
+   "The old land, to compare with. Rocks turn chalk white."
+  ],
+  "886_beach": [
+   "Arden, beach in low sun",
+   "",
+   "work",
+   "The old land, to compare with. The best of the old set."
+  ],
+  "886_300m": [
+   "Arden from 300 m in low sun",
+   "",
+   "work",
+   "The old land, to compare with. Blurred rock."
+  ],
+  "886_range_3km": [
+   "Arden, mountains in low sun",
+   "",
+   "work",
+   "The old land, to compare with. Lumpy hills instead of ridges."
+  ],
+  "886_30km": [
+   "Arden from 30 km in low sun",
+   "",
+   "work",
+   "The old land, to compare with. Low sun shows how few valleys there are."
+  ],
+  "864_fair_ground_mode0_steps1_still": [
+   "Grain test: Fair day, traced at quarter size, camera still",
+   "47 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_fair_ground_mode0_steps1_turning": [
+   "Grain test: Fair day, traced at quarter size, camera turning",
+   "40 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_fair_ground_mode0_steps2_still": [
+   "Grain test: Fair day, traced at quarter size, twice the steps, camera still",
+   "46 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_fair_ground_mode0_steps2_turning": [
+   "Grain test: Fair day, traced at quarter size, twice the steps, camera turning",
+   "46 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_fair_ground_mode1_steps1_still": [
+   "Grain test: Fair day, traced at half size, camera still",
+   "60 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_fair_ground_mode1_steps1_turning": [
+   "Grain test: Fair day, traced at half size, camera turning",
+   "60 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_fair_ground_mode1_steps2_still": [
+   "Grain test: Fair day, traced at half size, twice the steps, camera still",
+   "73 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_fair_ground_mode1_steps2_turning": [
+   "Grain test: Fair day, traced at half size, twice the steps, camera turning",
+   "74 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_fair_ground_mode3_steps1_still": [
+   "Grain test: Fair day, traced at full size, camera still",
+   "124 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_fair_ground_mode3_steps1_turning": [
+   "Grain test: Fair day, traced at full size, camera turning",
+   "126 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_fair_ground_mode3_steps2_still": [
+   "Grain test: Fair day, traced at full size, twice the steps, camera still",
+   "173 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "864_fair_ground_mode3_steps2_turning": [
+   "Grain test: Fair day, traced at full size, twice the steps, camera turning",
+   "176 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode0_steps1_still": [
+   "Grain test: Over a deck, traced at quarter size, camera still",
+   "36 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_deck_above_mode0_steps1_turning": [
+   "Grain test: Over a deck, traced at quarter size, camera turning",
+   "37 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_deck_above_mode0_steps2_still": [
+   "Grain test: Over a deck, traced at quarter size, twice the steps, camera still",
+   "40 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode0_steps2_turning": [
+   "Grain test: Over a deck, traced at quarter size, twice the steps, camera turning",
+   "40 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode1_steps1_still": [
+   "Grain test: Over a deck, traced at half size, camera still",
+   "47 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_deck_above_mode1_steps1_turning": [
+   "Grain test: Over a deck, traced at half size, camera turning",
+   "48 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_deck_above_mode1_steps2_still": [
+   "Grain test: Over a deck, traced at half size, twice the steps, camera still",
+   "55 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode1_steps2_turning": [
+   "Grain test: Over a deck, traced at half size, twice the steps, camera turning",
+   "56 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode3_steps1_still": [
+   "Grain test: Over a deck, traced at full size, camera still",
+   "86 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_deck_above_mode3_steps1_turning": [
+   "Grain test: Over a deck, traced at full size, camera turning",
+   "89 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_deck_above_mode3_steps2_still": [
+   "Grain test: Over a deck, traced at full size, twice the steps, camera still",
+   "115 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "864_deck_above_mode3_steps2_turning": [
+   "Grain test: Over a deck, traced at full size, twice the steps, camera turning",
+   "116 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode0_steps1_still": [
+   "Grain test: Beach, low sun, traced at quarter size, camera still",
+   "42 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_beach_gold_mode0_steps1_turning": [
+   "Grain test: Beach, low sun, traced at quarter size, camera turning",
+   "44 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns."
+  ],
+  "864_beach_gold_mode0_steps2_still": [
+   "Grain test: Beach, low sun, traced at quarter size, twice the steps, camera still",
+   "48 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode0_steps2_turning": [
+   "Grain test: Beach, low sun, traced at quarter size, twice the steps, camera turning",
+   "47 ms for the whole frame on the test card.",
+   "work",
+   "Softer than the others while the camera turns. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode1_steps1_still": [
+   "Grain test: Beach, low sun, traced at half size, camera still",
+   "56 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_beach_gold_mode1_steps1_turning": [
+   "Grain test: Beach, low sun, traced at half size, camera turning",
+   "56 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost."
+  ],
+  "864_beach_gold_mode1_steps2_still": [
+   "Grain test: Beach, low sun, traced at half size, twice the steps, camera still",
+   "76 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode1_steps2_turning": [
+   "Grain test: Beach, low sun, traced at half size, twice the steps, camera turning",
+   "74 ms for the whole frame on the test card.",
+   "work",
+   "The chosen way: hardly to be told from full size at about half its cost. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode3_steps1_still": [
+   "Grain test: Beach, low sun, traced at full size, camera still",
+   "119 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_beach_gold_mode3_steps1_turning": [
+   "Grain test: Beach, low sun, traced at full size, camera turning",
+   "114 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference."
+  ],
+  "864_beach_gold_mode3_steps2_still": [
+   "Grain test: Beach, low sun, traced at full size, twice the steps, camera still",
+   "185 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "864_beach_gold_mode3_steps2_turning": [
+   "Grain test: Beach, low sun, traced at full size, twice the steps, camera turning",
+   "181 ms for the whole frame on the test card.",
+   "work",
+   "The reference for how it should look; too dear for the difference. Twice the steps add almost nothing."
+  ],
+  "894_ravine": [
+   "Arden: ravine",
+   "Steep rock on both sides of a stream.",
+   "work",
+   "Nearly black below; probably the same wrong setting as in the dunes."
+  ],
+  "894_lake_cliff": [
+   "Arden: open country with ferns",
+   "Ferns and dead branches in front of a wide plain, midday.",
+   "work",
+   "The lake and the cliff this place was chosen for are not in the picture. The ground between the plants is a flat pale green sheet, the plain behind is one empty tone, and the few trees are thin poles."
+  ],
+  "894_lake_woods": [
+   "Arden: evening savanna",
+   "Golden grass and a few tall trees in low sun.",
+   "good",
+   "The grass is what we want; the bright green trees are being replaced."
+  ],
+  "894_river_wall": [
+   "Arden: rock wall by the river",
+   "The camera stands inside a boulder.",
+   "work",
+   "Not a picture yet; the next one steps out of the rock."
+  ],
+  "894_river_dome": [
+   "Arden: wood by the river",
+   "Pines, larches and a few sticks.",
+   "work",
+   "The weakest picture: neon green larches on ground like beach sand. New trees and a real forest floor are next."
+  ],
+  "894_cove": [
+   "Arden: hillside with tufts",
+   "Grass tufts on pale rock, a few pines on the crest.",
+   "work",
+   "The hill has one even, crumpled skin. Rocks and ledges on it come with the next build."
+  ],
+  "894_snow_face": [
+   "Arden: snow face",
+   "Rock ribs in deep snow.",
+   "good",
+   "Frames of up to 350 ms while it loads; the cause is being traced."
+  ],
+  "894_forest_wall": [
+   "Arden: stony mountain valley",
+   "Boulders, short grass and ferns between bare hills.",
+   "work",
+   "Boulders and grass sit well. The hills behind are one smooth, stained skin without ledges."
+  ],
+  "894_dry_mountain": [
+   "Arden: dry country",
+   "Dry grass and succulents on sandy soil, midday.",
+   "work",
+   "Grass and succulents sit well. There is no mountain in sight, although the place was chosen for one, and the sand is even in colour."
+  ],
+  "894_lake_300m": [
+   "Arden: river valley from 300 m",
+   "A river in its gorge, dark woods along it, meadows on both sides.",
+   "good",
+   "Holds together from the air. The meadows are too smooth."
+  ],
+  "894_ria_2km": [
+   "Drowned valleys from 2 km (Arden)",
+   "Shallows, sand bars and woods run into each other without hard lines.",
+   "good",
+   "Woods are flat patches from this height"
+  ],
+  "894_snow_range_4km": [
+   "Arden: snow range from 4 km",
+   "Mountains with snow on the slopes that would hold it.",
+   "good",
+   "No jagged lines."
+  ],
+  "753_fleet_map": [
+   "Commanding the fleet",
+   "The command map over Arden.",
+   "work",
+   "White clouds behind the text make it hard to read."
+  ],
+  "753_frigate": [
+   "Your frigate in space",
+   "Seen from the flagship.",
+   "work",
+   "Still pure white: my last fix did not work here. The stars are too bright as well."
+  ],
+  "753_fleet_close": [
+   "Two of your ships, closer",
+   "The same map from lower down.",
+   "work",
+   "Names overlap when ships are close together."
+  ],
+  "753_fleet_boarding": [
+   "Boarding an enemy cruiser",
+   "A boat with six people crosses over.",
+   "work",
+   "Names overlap when ships are close together."
+  ],
+  "895_towers": [
+   "Kharis: table mountain and rock tower",
+   "A layered cliff, a lone tower and a dust devil far out on the plain.",
+   "good",
+   "The tower's upper half is still one smooth skin."
+  ],
+  "895_great_wall": [
+   "Kharis: pale cliffs in the sand",
+   "White rock domes with ledges, and a stony sand plain in front.",
+   "work",
+   "The stones lie about like crumbs, all of one size. Groups, larger blocks and bare lanes are next."
+  ],
+  "895_namib_12km": [
+   "Kharis from 12 km",
+   "Dunes, lava and red rock.",
+   "work",
+   "The dark sheet is a false cloud shadow. A cure is in the next build."
+  ],
+  "895_butte": [
+   "Kharis: dust bank over red rock",
+   "Cracked red ground, and a bank of blowing dust that hides the table mountain behind it.",
+   "work",
+   "The dust looks like mustard. It gets the colour of the local sand and a softer edge with the next build."
+  ],
+  "895_red_mesa": [
+   "Kharis: the same dunes at noon",
+   "Sand climbing the foot of a red mountain.",
+   "good",
+   "The mountain needs more broken ledges near the top."
+  ],
+  "895_sand_sea": [
+   "Kharis: edge of the sand sea",
+   "Soft sand hills below a brown mountain.",
+   "work",
+   "The mountain is covered with even wavy ridges, like corduroy, and the dunes are too low and round. Both are being rebuilt."
+  ],
+  "895_wall_low": [
+   "Kharis: dunes in evening light",
+   "Rippled sand in low sun below a rocky mountain.",
+   "good",
+   "Two faults: thin dark curls on the sand and bright slivers on the left dune. The cause is not confirmed yet."
+  ],
+  "895_dunes_500m": [
+   "Kharis: sand over red ground from 500 m",
+   "The rim of a dune sea.",
+   "work",
+   "Soft blots like smeared paint. The next build lays the sand in streaks along the wind."
+  ],
+  "885_globe_b": [
+   "Kharis from space, other side (old land)",
+   "The whole globe.",
+   "work",
+   "The old desert land, not the new one: by a mistake of ours the new Kharis was not switched on in the game. It comes with the next set."
+  ],
+  "868_dust_near": [
+   "The dust front, close",
+   "Kharis on foot, minutes before it arrives.",
+   "good",
+   ""
+  ],
+  "868_dust_above": [
+   "The dust front from the air",
+   "Kharis from nine kilometres up.",
+   "good",
+   ""
+  ],
+  "867_hurricane_eye": [
+   "Inside the eye of a hurricane",
+   "Arden, three kilometres up, the wall of cloud all round.",
+   "good",
+   "Seen from orbit the same storm still has grooves. They are gone in the next build."
+  ],
+  "867_hurricane_orbit": [
+   "Arden, the hurricane from orbit",
+   "Real spiral bands of cloud around an open eye.",
+   "work",
+   "The small clouds around it look like confetti, and the sun's glare on the sea at the lower right is too hard."
+  ],
+  "897_card_cones": [
+   "Kharis: cinder cones",
+   "Old volcanoes on a stony plain.",
+   "work",
+   "Too smooth; rills down their sides come with the next build."
+  ],
+  "897_card_yardangs": [
+   "Kharis: ridges carved by the wind",
+   "Meant as long hulls of soft rock, all pointing down the wind.",
+   "work",
+   "Only a heap of blocks on a hump so far. The next build has real fleets of them."
+  ],
+  "film_873": [
+   "A thunderstorm comes in from the sea",
+   "Standing on a beach of Arden: the storm grows over the sea, its shelf cloud passes overhead, the light goes out of the sand and puddles form. About 50 times faster than life.",
+   "work",
+   "The ending is weak: far too little rain falls, half of the sky turns bright, and a pale patch hangs under the cloud. All three are changed in the code and wait for their next film."
+  ],
+  "866_00_storm_dusk": [
+   "Thunderstorm at dusk",
+   "The tower and its wide ice top in the last light.",
+   "good",
+   ""
+  ],
+  "865_03_storm_low": [
+   "The storm from a ship flying low",
+   "From 900 metres, with the sun low.",
+   "good",
+   ""
+  ],
+  "865_01_storm_sea": [
+   "The storm over the sea",
+   "Seen from the beach, some thirty kilometres off.",
+   "good",
+   "Fine dots show in the thin ice at the top."
+  ],
+  "866_01_storm_night": [
+   "The storm by night",
+   "Lightning lights the cloud from inside.",
+   "work",
+   "The sand is far too bright for a night."
+  ],
+  "867_00_hurricane_orbit": [
+   "Hurricane from orbit",
+   "Straight down from 400 kilometres.",
+   "good",
+   ""
+  ],
+  "868_01_dust_near": [
+   "Wall of dust on Kharis",
+   "A dust storm close by, dark at its foot and lit at its upper edge.",
+   "good",
+   ""
+  ],
+  "868_03_dust_above": [
+   "The dust storm from the air",
+   "From nine kilometres up.",
+   "good",
+   ""
+  ],
+  "897_card_canyon": [
+   "Kharis: red canyon with a dust devil",
+   "Mesas, broken walls and rubble below them; sand drifts mark the paths of the wind.",
+   "good",
+   "Nearly there. The rock layers are still even in thickness; the next build varies them."
+  ],
+  "897_card_lava_dunes": [
+   "Kharis: a lava field meets the dunes",
+   "Black cracked lava, cinder cones behind it, and sand creeping over its edge.",
+   "good",
+   "Nearly there. The cones are smooth heaps; the next build gives them rills."
+  ],
+  "897_card_dune_rim": [
+   "Kharis: where the sand ends",
+   "Single dunes on red, stony ground.",
+   "work",
+   "The sand lies like spilled plaster, with a cut edge. In the next build it runs out in low, ragged streaks."
+  ],
+  "896_card_gorge": [
+   "Arden: a river gorge from 60 m",
+   "Rock walls with scanned stone set into them, a clear river, pines on both rims.",
+   "good",
+   "Nearly there. The neon green larches among the pines go with the new trees."
+  ],
+  "896_card_lava_coast": [
+   "Arden: bay below old lava hills",
+   "Beach, stones and a grassy flat behind it.",
+   "work",
+   "The grass is one flat felt and the water mirrors the clouds as blobs. New water comes with the next build."
+  ],
+  "896_card_cone": [
+   "Arden: an old volcano in the savanna",
+   "Pines round its foot.",
+   "work",
+   "Too smooth a heap; rills and scrub on its lower third are next."
+  ],
+  "896_card_drowned_valley": [
+   "Arden: a drowned valley",
+   "Tidal flats, side arms and a river between low hills.",
+   "work",
+   "The land is a blurred camouflage pattern, and the river's water looks painted."
+  ],
+  "865_storm_front": [
+   "Under the edge of a thunderstorm",
+   "Standing in the grass as the storm's front edge passes over. The rain hangs behind it as a dark curtain.",
+   "good",
+   "Dotted cloud edges at the lower right and a straight edge on the rain are still to be mended."
+  ],
+  "865_storm_sea": [
+   "The storm over the sea",
+   "Arden from the beach by day, the storm still out at sea.",
+   "good",
+   "The sea itself is being rebuilt."
+  ],
+  "865_storm_low": [
+   "The same storm from a ship at 900 metres",
+   "Low over the coast with the storm ahead.",
+   "work",
+   "White clouds show as blurred spots on the water."
+  ],
+  "866_storm_dusk": [
+   "The storm at dusk",
+   "Arden, the last light on the towers.",
+   "good",
+   ""
+  ],
+  "866_storm_night": [
+   "The storm by night",
+   "Arden, lit by its own lightning.",
+   "work",
+   "Fine dots show in the cloud just after a flash. A cure is in the next build."
+  ],
+  "877_wet_beach": [
+   "The beach in the rain",
+   "Wet sand, puddles and the light under the storm.",
+   "work",
+   "Only a few drops are falling here: the heavy downpour has not been filmed yet and is missing."
+  ],
+  "876_dust_wall": [
+   "Dust wall on Kharis",
+   "It rolls in over the plain and in the end swallows the sky.",
+   "work",
+   "Too pale: it should be ochre brown with a dark foot, and the ground should vanish in it too."
+  ],
+  "896_00_card_gorge": [
+   "River gorge",
+   "A river cut between mossy ledges, pines above and along the bank.",
+   "good",
+   "The needles of some trees are still too green, and the wood floor is too orange. Both are being changed."
+  ],
+  "896_01_card_lava_coast": [
+   "Lava coast",
+   "Surf, wet sand and shingle below an old lava cliff.",
+   "good",
+   "The meadow in front is still bare from this height."
+  ],
+  "896_04_card_river_plain": [
+   "Wooded plain",
+   "Open woodland on a wide plain, groups of trees with clearings between them.",
+   "good",
+   "Older tree models; the large ones come next."
+  ],
+  "896_06_card_lake": [
+   "Lake with a spit",
+   "A drowned valley with a river running out along a spit of land.",
+   "good",
+   "The dark patch of grass in front is wrong and already changed for the next round."
+  ],
+  "894_02_river_wall": [
+   "River wall",
+   "Scanned rock from the water to the rim. The best rock so far.",
+   "work",
+   "The smooth pale band at the waterline is wrong. It becomes a slope of fallen blocks in the next round."
+  ],
+  "894_04_cove": [
+   "Cove",
+   "Beach, boulders and hills with trees on the rim.",
+   "work",
+   "The hills behind look like crumpled paper: one roughness at one size."
+  ],
+  "894_05_snow_face": [
+   "Snow face",
+   "The striped patches on this slope are gone.",
+   "good",
+   "Little variety in the snow itself."
+  ],
+  "894_06_forest_wall": [
+   "High meadow",
+   "Grass, fern and boulders below bare rock.",
+   "good",
+   "The rock behind has one texture from top to bottom."
+  ],
+  "894_10_snow_range_4km": [
+   "Snow range from 4 km",
+   "No jagged lines any more.",
+   "work",
+   "The mountains are still rounded like cushions, with rock in spots. Sharp ridges and deeper gullies are ready for the next round."
+  ],
+  "895_01_red_mesa": [
+   "Red mesa",
+   "Dunes running up to layered cliffs at noon.",
+   "good",
+   "Loading took longer here than elsewhere. The cause is found."
+  ],
+  "895_02_great_wall": [
+   "Pale butte",
+   "Stony sand flat in front of pale sandstone.",
+   "good",
+   "Few plants."
+  ],
+  "895_04_sand_sea": [
+   "Sand sea",
+   "Low dunes below a layered escarpment.",
+   "good",
+   "The layers are very even."
+  ],
+  "895_05_wall_low": [
+   "Red mesa in the evening",
+   "The same place under a low sun, ripples in the foreground.",
+   "good",
+   "Clouds are drawn out in streaks."
+  ],
+  "897_02_card_star_dunes": [
+   "Star dunes in the evening",
+   "High dunes in low light.",
+   "work",
+   "The black shade is a lighting fault, not the ground. Its cause is found and the cure is in the next round."
+  ],
+  "868_dust_inside": [
+   "Inside the dust",
+   "The sun is gone and the sky is ochre.",
+   "work",
+   "The ground is still seen too clearly here; blowing dust near the eye comes next."
+  ],
+  "865_storm_14km": [
+   "The storm from fourteen kilometres up",
+   "Arden, the tower and its spreading roof seen from a ship.",
+   "good",
+   ""
+  ],
+  "897_card_star_dunes": [
+   "Kharis: star dunes in low sun",
+   "Dune sea with ripples on the near slopes.",
+   "work",
+   "The black, speckled hollows are a lighting setting of mine that was wrong; it is out of the next build."
+  ],
+  "896_card_ravine": [
+   "Arden: ravine in fog",
+   "One wall fills the picture.",
+   "work",
+   "A bad place for a camera, and the rock is stretched. The view will move."
+  ],
+  "896_card_river_plain": [
+   "Arden: open woods from 260 m",
+   "Trees in loose groups to the horizon.",
+   "work",
+   "All in one tone. It needs darker hollows, drier rises and denser woods along the water."
+  ],
+  "896_card_lake": [
+   "Arden: lake under a rain sky",
+   "Rock shores, a spit of land and dark water.",
+   "work",
+   "The near slopes are too smooth, and the edge of the rock is cut straight."
+  ],
+  "894_quiver_plain": [
+   "Arden: dry grass plain",
+   "Knee-high grass to the horizon under a big sky.",
+   "good",
+   "The best plain so far. The quiver trees meant to stand here are missing from the view."
+  ],
+  "894_ria_1300m": [
+   "Arden: drowned coast from 1.3 km",
+   "Bays and headlands.",
+   "work",
+   "Blurred camouflage on land, cloud blobs in the water."
+  ],
+  "895_scrub_plain": [
+   "Kharis: red gravel plain",
+   "Dark stones on rippled sand and red gravel.",
+   "work",
+   "Too even and empty. It needs shrubs in the hollows, a dry stream bed and something on the horizon."
+  ],
+  "895_canyon_wall": [
+   "Kharis: canyon wall",
+   "Ledge above ledge of layered rock, bare slopes between them, rubble and sand against the foot.",
+   "good",
+   "The best cliff so far. The stones on the sand in front are spread too evenly."
+  ],
+  "895_03_towers": [
+   "Kharis at noon, with a dust devil",
+   "A dust devil some kilometres off, turning over the plain behind the rock towers. The air near the horizon is pale with dust.",
+   "work",
+   "The column is still too straight and too pale at its top; it should lean and be torn."
+  ],
+  "824_corner": [
+   "Six at a corner",
+   "People standing in talk and going by, each with something of their own to do.",
+   "good",
+   "Several wear much the same vest and trousers."
+  ],
+  "824_table": [
+   "Two at a cafe table",
+   "They sit, drink and talk.",
+   "good",
+   "The table itself is nearly empty."
+  ],
+  "824_crate": [
+   "A crate, and company",
+   "Somebody with a crate in both hands stops to talk.",
+   "good",
+   "Seen from behind."
+  ],
+  "784_lane": [
+   "A back lane, before and with people",
+   "Left the lane as it was, right the same place with people walking through it, one with a case in the hand.",
+   "work",
+   "Those nearest pass within an arm's length of the camera, and faces are dark in the shade."
+  ],
+  "784_arcade": [
+   "The market arcade at noon",
+   "People talking at the pillars, one squatting to put a box down, sellers behind their counters, others walking through",
+   "work",
+   "The arcade is very dark in places, and only three or four people are in view at once on average"
+  ],
+  "879_night_limb": [
+   "Sunrise from orbit",
+   "The sun comes up behind the edge of Arden, with a thin green line of night glow above the air.",
+   "good",
+   "Still weak: the clouds along the sunrise break into orange crumbs."
+  ],
+  "879_night_pole": [
+   "Aurora over the pole",
+   "A crown of aurora stands over the night side, with the sun just behind the edge of the world.",
+   "good",
+   "Still weak: the grey light on the snow ends in a straight edge. That is a lamp meant for ships, taken out for the next round."
+  ],
+  "879_night_aurora": [
+   "Aurora from 160 km up",
+   "Green curtains with fading red tips, and stars down to the horizon.",
+   "good",
+   "Still weak: the curtains fold in corners."
+  ],
+  "916_wyvernpair": [
+   "The Wyvern: old and new",
+   "Left the old one, right the new one on the same pad: same shape, large quiet surfaces.",
+   "good",
+   "The cockpit inside is still the busy one; a calm one is built and comes with the next build."
+  ],
+  "916_kestrelpair": [
+   "The Kestrel: old and new",
+   "Straight edges and flat faces again, the guns in proper housings.",
+   "good",
+   "The black belly hides its doors and seams; they get a lighter grey."
+  ],
+  "916_kestrelside": [
+   "The Kestrel from the front quarter: old and new",
+   "The blunt nose with the sensor window, two seats behind each other.",
+   "good",
+   "The glass looks milky where the sun falls on it."
+  ],
+  "916_wyvernair": [
+   "The new Wyvern in flight",
+   "Over the lakes of Arden.",
+   "good",
+   "Nobody sits in other pilots' fighters yet; that is next."
+  ],
+  "916_kestrelair": [
+   "The new Kestrel in flight",
+   "From behind, with both engines burning.",
+   "work",
+   "The stern between the engines is a plain grille; it gets something with a purpose."
+  ],
+  "916_shrikepad": [
+   "The Shrike on the pad",
+   "Unchanged, for comparison with her two new sisters.",
+   "good",
+   "Same clear glass to come."
+  ],
+  "903_far1": [
+   "A person near and far: olive coat",
+   "Left the simple figure used far away, right the full one: cloth, colours and hair match.",
+   "good",
+   "The far figure stands with its arms out here because it has no movement in this test."
+  ],
+  "903_far2": [
+   "A person near and far: linen shirt",
+   "The same pair in shirt and braces.",
+   "good",
+   "Hair is a little flatter on the far figure."
+  ]
+ },
+ "aside": "^(lost|lag|wait|keep|jump|who|no[A-Z]|city\\d+(m|o|p|n|fp)$|t[fg]7|bl\\d|sk\\d|.*prior)|_mode\\d",
+ "retired": [
+  "Crew suits",
+  "Flight deck light: before, half way, chosen (top to bottom)",
+  "Guards strolling, rifle in one hand: before, an arm went into the chest and the back was bent; after, the arms hang clear",
+  "Hair shine under the cabin lamps: before, half way, chosen (top to bottom)",
+  "How cloth hangs, work in progress",
+  "New city from the air: centre, eastern works, northern hills",
+  "New city: before and after. Roofs, warehouse sides, washing lines",
+  "New civilian clothes, previews",
+  "New cloth on six outfits, previews",
+  "New coats, vests and wraps that hang like cloth (model preview, not in the game yet)",
+  "New fighter, final shape (not in the game yet)",
+  "New fighter, first draft (not in the game yet)",
+  "New fighter, second draft (not in the game yet)",
+  "New panelling without lettering",
+  "New shirts and trousers with real folds, standing and seated (model preview, not in the game yet)",
+  "Overhead lines",
+  "People seen from far away: heads, hair and skin, previews",
+  "Roofs: before and after",
+  "Service rifle and pistol",
+  "Shrike raider, new blunt nose",
+  "Signs",
+  "Street kitchens",
+  "Streets picked at random",
+  "Streets, yards and roofs, new version",
+  "The same clothes on people in the distance",
+  "The whole city: centre from the bay, eastern works, northern hills",
+  "Town clothes, before and after: earthier dyes, sewn side seams, previews",
+  "Walls",
+  "Warehouse sides: before, after, and close up",
+  "Washing and overhead lines: before and after",
+  "Wyvern nose without the dark marks, preview",
+  "Wyvern nose, long and blunt",
+  "Wyvern pilot's view, smaller displays, preview",
+  "body5",
+  "carry1/821",
+  "carry1/828",
+  "carry2/821",
+  "carry2/828",
+  "carry3",
+  "city2d/572",
+  "city2d/573",
+  "city2d/574",
+  "city2d/575",
+  "city2d/576",
+  "city2d/577",
+  "city2d/578",
+  "city2d/579",
+  "city3d/572",
+  "city3d/573",
+  "city3d/574",
+  "city3d/575",
+  "city3d/576",
+  "city3d/577",
+  "city3d/578",
+  "city3d/579",
+  "city4n/565",
+  "city4n/566",
+  "city4n/569",
+  "city4n/570",
+  "city4n/572",
+  "city4n/573",
+  "city4n/574",
+  "city4n/575",
+  "city4n/576",
+  "city4n/577",
+  "city4n/578",
+  "city4n/579",
+  "city5a/572",
+  "city5a/573",
+  "city5a/574",
+  "city5a/575",
+  "city5a/576",
+  "city5a/577",
+  "city5a/578",
+  "city5a/579",
+  "city5s/578",
+  "day1",
+  "day1prior",
+  "day4/824",
+  "f19prior",
+  "ground1",
+  "ground10/895_namib_12km",
+  "look3b",
+  "look4b",
+  "market1still/565",
+  "market1still/567",
+  "market1still/568",
+  "market1still/569",
+  "market1still/571",
+  "market1still/572",
+  "market1still/578",
+  "market1still/579",
+  "market1time/784",
+  "places2/824",
+  "sky1",
+  "skyfront",
+  "skystorm",
+  "storm1",
+  "storm1old",
+  "stormnew",
+  "waiter4/783",
+  "waiter6/783"
+ ],
+ "headlines": {
+  "city2d": [
+   "Port Meridian",
+   "The present city with cleaner paint and softer dirt",
+   "Red doors lost their black streaks. Dark iron is still blotchy, and that fix is next. The new, larger city is only in the previews so far."
+  ],
+  "city2fn": [
+   "Port Meridian",
+   "Streets with toned-down dirt",
+   "The present city with cleaner metal and less street dirt. The 240-block version is not in these yet."
+  ],
+  "body3": [
+   "Body motion",
+   "Guards whose arms stay out of their bodies, walking and running",
+   "The arm that went into the chest is fixed. Stops, sharp turns and coming down steps are still the weak parts, and the next round is about those."
+  ],
+  "acts2": [
+   "Everyday life",
+   "Carrying boxes, the waiter, and small gestures",
+   "Carrying and serving work. Nobody loads the Wyvern yet, and laughing does not read as laughing."
+  ],
+  "cmb13": [
+   "Combat",
+   "Fighting from cover, being hit, giving up",
+   "The poses look right. Forearms still go into walls in places, and blind fire hides the face."
+  ],
+  "ground5a": [
+   "Planet ground",
+   "The new land on Arden, first look",
+   "Good snow, cove and rock up close. Trees and open ground are weak, and new trees are on the way."
+  ],
+  "mn4": [
+   "Menus, map and display",
+   "The new menus",
+   "Every menu page in the new style."
+  ],
+  "f14": [
+   "Ships and flight",
+   "The Wyvern and the dogfights",
+   "Blunt nose, lit ramp and flight deck."
+  ],
+  "sky3": [
+   "Planet skies",
+   "Clouds and weather",
+   "The grain is gone. Storms and dust are being rebuilt now."
+  ],
+  "look2": [
+   "Clothes, faces and panelling",
+   "Block letters gone from the Wyvern and the landing pad",
+   "Hatches, vents and small picture signs took their place. The people here still wear the old clothes, and some distant figures lack a head; both are repaired in the next set."
+  ],
+  "mn5": [
+   "Menus, map and display",
+   "The menus, second pass",
+   "Old versions of ships are gone from the shop, and the map says when a place is near enough to fly to."
+  ],
+  "f15": [
+   "Ships and flight",
+   "The Wyvern, newest build, and your fleet",
+   "New switch panels in the cockpit. The frigate is still far too white in space."
+  ],
+  "fl2": [
+   "Ships and flight",
+   "The Wyvern, newest build, and your fleet",
+   "New switch panels in the cockpit. The frigate is still far too white in space."
+  ],
+  "ground5": [
+   "Planet ground",
+   "Natural ground: boulders, rock walls and coasts",
+   "New: boulders with form, layered desert rock, winding rivers. Still weak: steep faces on Arden break into teeth (a cure works offline, not yet seen in the game), the soil under the plants is bare, and the trees are still the old ones."
+  ],
+  "cmb14": [
+   "Combat",
+   "Fights: vaulting walls, falling and getting up, giving up",
+   "The vault over a wall and firing over a cafe counter in the port now look right. Still weak: boots sink into the ground as people kneel, and some test walls are plain grey blocks."
+  ],
+  "storm1": [
+   "Planet skies",
+   "New storm clouds, not final",
+   "A dust storm on Kharis and a hurricane on Arden. Still weak: small clouds from orbit, a grey desert sky, and the new clouds are too slow. A film of a thunderstorm coming in follows."
+  ],
+  "stormnew": [
+   "Planet skies",
+   "New storm clouds, not final",
+   "A dust storm on Kharis and a hurricane on Arden. Still weak: small clouds from orbit, a grey desert sky, and the new clouds are too slow. A film of a thunderstorm coming in follows."
+  ],
+  "cloth3": [
+   "Clothes, faces and panelling",
+   "New cloth on everybody, and faces that hold up in the sun",
+   "All 180 outfits hang in real folds now. Still weak: people far away have other hair and cloth colours than close up, and some shirts are too tight. Both come next."
+  ],
+  "ground6": [
+   "Planet ground",
+   "Lava plains, dunes and rivers; the jagged cliffs named",
+   "New are the lava plains with cones and the dunes in low light. The jagged and striped cliffs are faults of mine: the cause is found and cured offline, to be filmed in the next set."
+  ],
+  "acts3": [
+   "Everyday life",
+   "Kitchen, company and quarrels",
+   "Chopping and tasting, a handshake, kneeling by a friend, an argument, eating on a stroll. Still weak: nobody leans on the wall or the rail yet, and the laugh is too short."
+  ],
+  "life16w": [
+   "Everyday life",
+   "A waiter's round",
+   "Tray out, bowl and mug down, back to the counter. Still wrong: they put the tray back with their back to the counter; changed in code, filmed next."
+  ],
+  "life16h": [
+   "Everyday life",
+   "Unloading at the dock",
+   "A case on the shoulder, set down, checked on a pad, and the next one fetched. The setting down is partly out of the picture."
+  ],
+  "body4": [
+   "Body motion",
+   "Turning, setting off and stopping with real steps",
+   "People on a round now turn about, round a corner and stop the way an actor did it, feet planted. The film with two halves shows the old way above and the new one below. Still weak: after a stop some took one more tiny step (changed since, not filmed yet), and two people who pass each other come very close."
+  ],
+  "skystorm": [
+   "Planet skies",
+   "Storms: a thunderstorm that comes in from the sea",
+   "New: the storm as a film, at dusk, by night and from a ship, and the dust wall of Kharis. Still weak: the rain when it arrives, and the bright sand at night."
+  ],
+  "ground7": [
+   "Planet ground",
+   "The jagged lines on the cliffs are gone",
+   "Same places as before, old against new in the snow range. Still weak: stripes on the far snow slope, black dune sides, no real canyon yet. Pictures lost to night rain and dust are left out."
+  ],
+  "ground7b": [
+   "Planet ground",
+   "The jagged lines on the cliffs are gone",
+   "River gorge and lava coast first, then the snow range, before and now. Still weak: stripes on the far snow slope, black dune sides, no real canyon yet, trees too bright on bare sand. Pictures lost to night rain and dust are left out."
+  ],
+  "city3d": [
+   "Port Meridian",
+   "Dark iron is plain at last",
+   "The tread pattern on frames and key pads and the black drips on the paint are gone. This is still the earlier city; the new, larger one goes in with the full-size planets."
+  ],
+  "mn6": [
+   "Menus, map and display",
+   "Menus and map, newest build",
+   "The shipyard sells one make of each ship, and the map says when a place is near enough to fly to. Still weak: ship descriptions read like notes (rewritten, in the next build)."
+  ],
+  "fl3": [
+   "Ships and flight",
+   "Commanding your fleet",
+   "The command map is readable now. Still wrong: the frigate is burnt out to white and the stars are too bright; corrected in the next build."
+  ],
+  "skygale": [
+   "Planet skies",
+   "Thunderstorm: under its edge, over the sea, at dusk and by night",
+   "New: a taller tower and a layered front edge, wet sand and puddles, and the dust wall of Kharis. Missing: the heavy downpour itself. Weak: dotted cloud edges behind the rain."
+  ],
+  "cmb15": [
+   "Combat",
+   "A free fight: nobody is told what to do, everybody decides for themselves",
+   "The best fight so far as pictures, but not clean: arms still go through the chest or into a wall in some moments. The causes of the worst ones are found and changed for the next round."
+  ],
+  "ground8": [
+   "Planet ground",
+   "Arden and Kharis: clean cliffs, clean dunes, clear weather",
+   "The stripes on the snow slope and the frayed dune edges are gone. The ground close by now appears within five seconds in most views, twelve at worst."
+  ],
+  "mn7": [
+   "Menus, map and display",
+   "Menus and map, newest build",
+   "Ships now have plain names and proper descriptions in the shipyard. Still weak: the icons crowd each other on the ship plan, and the galaxy page is empty."
+  ],
+  "f17b": [
+   "Ships and flight",
+   "Wyvern, tonight's build",
+   "Nose, ramp, cockpit and service bay in daylight. Nobody aboard clips through anything. Still weak: the engine pods are dark in the shade; the hull without block letters comes with the next import."
+  ],
+  "day2": [
+   "Everyday life",
+   "The town is no longer empty",
+   "Valehaven at midday with about 34 people near you, up from a handful: cafe tables in use, sellers, customers, people carrying and mending. Still weak: too few keep talking after the first minute."
+  ],
+  "skyfront": [
+   "Planet skies",
+   "Thunderstorm over the sea and a dust wall on Kharis",
+   "New: the whole approach of a storm on film, and the dust front from the ground and the air. Still weak: the rain when it arrives."
+  ],
+  "cmb16": [
+   "Combat",
+   "Fighting from cover holds up; the free fight has half the faults it had",
+   "Five of eight cover scenes pass every check. In the free fight arms still go through a chest or a wall in places, and shots near the camera are drawn far too fat. Both are changed for the next round."
+  ],
+  "city4n": [
+   "Port Meridian",
+   "The new shared paint: clean doors, louvres and pipes",
+   "Paint is even everywhere now, without black streaks. This is still the earlier city; the new, larger one is waiting for its turn on the server."
+  ],
+  "stormroll": [
+   "Planet skies",
+   "A dust storm rolls over Kharis, and a thunderstorm comes in from the sea",
+   "New: both storms on film from the horizon until they are overhead, and an Arden sky without the green tinge. Still weak: standing inside the rain and inside the dust."
+  ],
+  "people9": [
+   "Clothes, faces and panelling",
+   "People look the same near and far, and the new Shrike is in the game",
+   "Distant figures now wear the same clothes, colours and skin as the person you meet up close; the fighter has a new hull, a short nose and a clean cockpit. Still weak: curly and bobbed hair looks cropped from afar, and the Shrike's engine mouths."
+  ],
+  "ship9": [
+   "Clothes, faces and panelling",
+   "People look the same near and far, and the new Shrike is in the game",
+   "Distant figures now wear the same clothes, colours and skin as the person you meet up close; the fighter has a new hull, a short nose and a clean cockpit. Still weak: curly and bobbed hair looks cropped from afar, and the Shrike's engine mouths."
+  ],
+  "body6": [
+   "Body motion",
+   "Everybody has a bearing of their own, and the bent necks are gone",
+   "Each person now holds back, chin, shoulders and feet a little differently, and keeps it whenever you meet them again. Heads sit straight over the collar, also at a table. Still weak: when guards lower the rifle the left arm floats out in front of them for half a second, and a few passers creep past people who are at work."
+  ],
+  "ground10": [
+   "Planet ground",
+   "Gorges, red canyons and dune seas: the land of Arden and Kharis, all scenes filmed again",
+   "No jagged lines on any cliff now. Best: the river gorge, the red canyon and the lava field meeting the dunes. Still weak: the woods (neon larches on bare sand), black pebbles on Kharis, blurred land from the air. New water, broken-up cliffs and livelier plains are built next."
+  ],
+  "day3": [
+   "Everyday life",
+   "Valehaven at midday: people on the main street, and talk that does not run dry",
+   "New: about 12 people out on the street itself at any time, where the same walk without the new people has none. Still weak: long stretches behind one back, and a few people pass too close."
+  ],
+  "cmb17": [
+   "Combat",
+   "Shots are thin streaks now, and people come down slowly after a fight",
+   "Arms go through things about a third as often as before, counted per minute. Still weak: people swap rifle and pistol back and forth far too often, which makes their arms jerk, and some kneel inside one another."
+  ],
+  "mn8": [
+   "Menus, map and display",
+   "The menus from the newest build, with the ship plan drawn again",
+   "The plan now shows where each part sits in the hull. The map lists every place with its distance."
+  ],
+  "fl5": [
+   "Ships and flight",
+   "Commanding a fleet in orbit",
+   "Still wrong: the frigate is pure white in the sun, the stars are too bright, and white clouds make the command map hard to read. A cure for the frigate is written but not yet in the game."
+  ],
+  "f18": [
+   "Ships and flight",
+   "The Wyvern as it is in the game today",
+   "This outside is being replaced: see the preview of the new one."
+  ],
+  "rainsnow": [
+   "Planet skies",
+   "Rain and snow you can stand in",
+   "New: the downpour over land and sea, and the first real snowstorm. Still weak: water running off the ground, and the snow's hard horizon."
+  ],
+  "cmb18": [
+   "Combat",
+   "Cover looks right close up; the free fight does not yet",
+   "Low walls, corners and staged scenes are much cleaner. In the five-minute free fight people still stand with an arm in a block, and all the wounded lie the same way. Both are changed for the next round and not yet seen in the game."
+  ],
+  "g9desert": [
+   "Planet ground",
+   "Kharis: layered cliffs, towers and dunes",
+   "The canyon wall, the rock towers and the evening dunes are the measure for the rest. The stony plains and the sand sea still need work."
+  ],
+  "kharisday": [
+   "Planet skies",
+   "Kharis at noon",
+   "New: dust devils over the open desert. Still weak: the column is too straight, and in other directions the noon sky is too dark."
+  ],
+  "city5a": [
+   "Port Meridian",
+   "The buildings are there, the life is not yet",
+   "Squares and wide pavements are almost empty: the game lets in too few people, and nothing drives outside the old centre. That is being fixed first, before more detail on walls. This is still the earlier city."
+  ],
+  "life21": [
+   "Everyday life",
+   "Work, the bar, and rifles put away",
+   "New: nobody's arm goes through their own body any more. Still weak: strangers walked across the test ground and pushed a customer along the counter; the cure is written, not yet filmed."
+  ],
+  "waiter5": [
+   "Everyday life",
+   "A waiter serves a table, walks back with the tray and comes out with two plates",
+   "New: the whole round, from the counter to the table and back. Still weak: at the counter they stop five feet short and reach into the air for the plates; this is mended and waits for its film."
+  ],
+  "day4v": [
+   "Everyday life",
+   "Valehaven at midday: nobody walks into anybody any more",
+   "New: in 22 minutes of people nobody came closer than 45 cm to anybody in passing, and nobody got stuck. These are three moments; the film itself was duller than the last one, because the camera often stood before a wall or a planter."
+  ],
+  "market1": [
+   "Everyday life",
+   "The first walk among the street people of Port Meridian",
+   "New: loaders with a cart, guests under the parasols, people with sacks and crates, talk on the corners, where the streets were empty before. Still weak: this square is too quiet, and for almost a minute the camera walks where nobody is. The next film begins at the market."
+  ],
+  "market1v": [
+   "Everyday life",
+   "The same lane of Port Meridian, empty and with its people",
+   "New: the streets of Port Meridian have people of their own. Still weak: wide streets look thin, and passers-by came too close to the eye (changed since, not filmed yet)."
+  ],
+  "body8": [
+   "Body motion",
+   "Starts, turns and stops by captured motion, bags that swing",
+   "New: nobody's arms or legs jump any more in an hour of people at rest, bags and tool boxes hang and swing from the hand, the player starts, brakes and turns with weight. Still weak: people in the street all walk alike and at one pace, their starts and stops there are not captured yet, and the walk back from a crouch crosses the calves for a moment."
+  ],
+  "cmb19": [
+   "Combat",
+   "People now step, start and stop as filmed; fewer limbs through anything",
+   "In five minutes of free fighting: 54 faults, 89 the time before. Turning, setting off and stopping use captured steps. Getting up from the ground is still stiff, and people sometimes stand too close to somebody lying there."
+  ],
+  "mn9": [
+   "Menus, map and display",
+   "Every menu page and the map in the new look",
+   "New: the ship's plan is spaced out and its text reads like a sentence. Wrong in these pictures and corrected since: a well-liked pilot could sell goods back at a profit, and two people shared a name."
+  ],
+  "fl6": [
+   "Ships and flight",
+   "Your fleet: the command map can be read now",
+   "New: ships and orders stand out against the clouds. Still wrong: the frigate beside you is pure white from inside a ship. The cause is found and the correction is in the next build."
+  ],
+  "snowfall1": [
+   "Planet skies",
+   "Snow that looks like snow",
+   "New: slow, soft flakes instead of streaks, and snow lying on the stones. Still weak: flat light, no visible drifts. Next: the dust wall, blue desert skies and the thunderstorm coming in."
+  ],
+  "market2": [
+   "Everyday life",
+   "Twice as many people in the market, still too few in sight",
+   "About 60 people are now within 60 metres instead of 30, but pillars and darkness hide most of them; the next round puts groups where one can see them from the street."
+  ],
+  "nightside1": [
+   "Planet skies",
+   "Arden at night from orbit",
+   "New: aurora round the poles, night glow and the sunrise line. Still weak: the folds of the curtains, a false grey light on the snow, and orange crumbs along the sunrise. Next: the dust wall and blue desert skies."
+  ],
+  "look6": [
+   "Ships and flight",
+   "The Wyvern and the Kestrel, made again",
+   "Left the old ship, right the new one. The Wyvern is calm and smooth now, the Kestrel square and serious. Still weak: milky glass in the sun, engines burning on the parked Kestrel, a busy Wyvern cockpit; all three are being changed."
+  ]
+ }
+}

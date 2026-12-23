@@ -479,8 +479,8 @@ class _Course:
 
 
 class PlatedStreets(StreetNetwork):
-    def __init__(self, chunks):
-        super().__init__(chunks)
+    def __init__(self, chunks, *, district_bridges=False):
+        super().__init__(chunks, district_bridges=district_bridges)
         self.hubs = _hubs(self, chunks)
         from .conservation.streets import TILES
 

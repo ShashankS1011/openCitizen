@@ -100,11 +100,16 @@ class MeridianSkyline(unittest.TestCase):
         cls.parts = kit.compile_kit(cls.out)
         cls.city = compose()
         cls.by_name = {p.id: p for p in kit.PARCELS}
+        street = json.loads((PLACES / "meridian_next_streets_v1.json").read_text())
+        cls.fitted = {(r["part"],tuple(r["before"])):tuple(r["after"])
+                      for r in street["streets"] if r["after"]}
         limits = []
         for p in kit.PARCELS:
             t = read_triangles(cls.out.data[p.id + ".glb"])
-            upper = t[t[:, :, 2].max(1) > 8.0]
-            world = ds._world(upper.astype("f8"), (0, 0, *p.frame))
+            pose = cls.fitted.get((p.original,p.frame),p.frame)
+            scale = pose[6] if len(pose)>4 else 1.
+            upper = t[t[:, :, 2].max(1)*scale > 8.0]
+            world = ds._world(upper.astype("f8"), (0, 0, *pose))
             lo = world.min((0, 1))
             lo[2] = p.base + 8.0
             limits.append((lo, world.max((0, 1))))
@@ -123,14 +128,16 @@ class MeridianSkyline(unittest.TestCase):
         )
         base = json.loads((PLACES / "meridian_next_v2.json").read_text())
         for p in kit.PARCELS:
-            for ids, instances in ((base["block_part_ids"], base["instances"]), (self.city.ids, self.city.rows)):
+            fitted = self.fitted.get((p.original,p.frame),p.frame)
+            for ids, instances, pose in ((base["block_part_ids"],base["instances"],p.frame),
+                                         (self.city.ids,self.city.rows,fitted)):
                 self.assertEqual(ids.count(p.original), 1)
                 self.assertNotIn(p.id, ids)
                 near = [
-                    row for row in instances if ids[row[0]] == p.original and math.dist(row[2:4], p.frame[:2]) < 1.0
+                    row for row in instances if ids[row[0]] == p.original and math.dist(row[2:4], pose[:2]) < 1.0
                 ]
                 self.assertEqual(len(near), 1, p.form)
-                self.assertEqual(tuple(near[0][2:]), p.frame, p.form)
+                self.assertEqual(tuple(near[0][2:]), pose, p.form)
             self.assertEqual(
                 base["blocks"][base["block_part_ids"].index(p.original)],
                 f"/Game/Art/Modular/meridian_next_ground_kit/SM_{p.original}.SM_{p.original}",

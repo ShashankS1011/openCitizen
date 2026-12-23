@@ -5,10 +5,12 @@ import math
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import X, Y, Z, mark, crest, mfd_frame
     from .wyvern_refit_mesh import Mesh, disc, norm, ring
     from .wyvern_ink import engrave
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import X, Y, Z, mark, crest, mfd_frame
     from wyvern_refit_mesh import Mesh, disc, norm, ring
     from wyvern_ink import engrave
@@ -121,7 +123,6 @@ def _pocket(m,s):
         for j in range(6):
             u=-.092+j*.039
             pad(u,-.026+.003*math.sin(j),.0706,.017,.001,.0004,"Bronze",.0002,.0001)
-        mark(m,"ARDEN",at(.054,-.063,.0688),x,z,.018,"Keel",.13,.23)
         crest(m,at(-.086,-.063,.0688),x,z,.054,"Slate","Copper")
         for sign in (-1.,1.):
             d=.112*sign-.012
@@ -134,7 +135,6 @@ def _pocket(m,s):
         pad(.146,.015,.071,.022,.099,.008,"Ceramic",.003)
         for j in range(10):
             m.box(at(.146,.021+j*.004,.0754),(.017,.002 if j%3 else .0007,.0004),"Keel",basis=axes)
-        mark(m,"07",at(.146,-.012,.0754),x,z,.009,"Keel",.13)
     else:
         # The cabin intercom and its stowed coiled line. Keep the cord
         # tight against the side and clear of the pilot animation.
@@ -145,7 +145,7 @@ def _pocket(m,s):
             pad(-.078,.005+.009*(j-5),.080,width,.005,.005,"Slate",.002,.0007)
         for k in (-1.,1.):
             pad(-.078+.056*k,-.063,.079,.017,.009,.009,"Bronze",.003)
-        mark(m,"COM",at(-.078,.085,.063),x,z,.013,"Steel",.16,.24)
+        pw.sign(m,"voice",at(-.078,.086,.063),x,z,.018,"Steel",.08)
         for sign in (-1.,1.):
             anchor=at(.032,.058*sign,.066)
             m.pipe(anchor-n*.007,anchor+n*.008,.034,"Slate",16)
@@ -260,7 +260,7 @@ def _laminate(m):
     p=np.array((8.305,0.,.785))
     m.box(p,(.122,.136,.034),"Slate",.018,.006,(Y,Z,X))
     m.box(p+X*.018,(.099,.11,.006),"Carbon",.013,basis=(Y,Z,X))
-    mark(m,"W7",p+X*.0213,Y,Z,.037,"Ceramic",.13,.181)
+    crest(m,p+X*.0213+Z*.004,Y,Z,.062,"Steel","Copper")
     m.box(p+X*.0213-Z*.032,(.069,.006,.003),"Copper",basis=(Y,Z,X))
 
 

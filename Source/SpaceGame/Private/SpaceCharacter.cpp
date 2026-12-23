@@ -1,4 +1,5 @@
 #include "SpaceCharacter.h"
+#include "SpaceFootHud.h"
 #include "SpaceBenchWorld.h"
 #include "SpaceStreetcar.h"
 #include "SpaceShuttle.h"
@@ -8,6 +9,7 @@
 #include "SpaceCourierTransfer.h"
 
 #include "SpaceOptions.h"
+#include "SpaceGunCounter.h"
 #include "SpaceGameMode.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
@@ -334,6 +336,8 @@ void ASpaceCharacter::SetFirstPerson(const bool bFirstPerson)
 	bLastThirdPerson = bThirdPerson;
 	if (bMetaHumanBody)
 	{
+		// Strands nobody can see still cost a full shadow pass on foot. The hidden head keeps casting its own shadow.
+		SpaceMetaHuman::SetSeatHair(MetaHumanParts, bFirstPerson, SeatHair);
 		SpaceMetaHuman::SetFirstPersonHeadHidden(MetaHumanParts, bFirstPerson);
 	}
 	ApplyFirstPersonNeckVisibility(bFirstPerson);
@@ -345,10 +349,7 @@ void ASpaceCharacter::SetPilotHeadHidden(const bool bHidden)
 	{
 		// Restore the bound pilot hair before any external view of the
 		// chair. First-person flight suppresses the groom proxies.
-		if (bSeatedInShip || SeatHair)
-		{
-			SpaceMetaHuman::SetSeatHair(MetaHumanParts,bSeatedInShip && bHidden,SeatHair);
-		}
+		SpaceMetaHuman::SetSeatHair(MetaHumanParts,bHidden,SeatHair);
 		SpaceMetaHuman::SetFirstPersonHeadHidden(MetaHumanParts, bHidden);
 	}
 	ApplyFirstPersonNeckVisibility(bHidden);
@@ -409,6 +410,7 @@ void ASpaceCharacter::SetSeatedInShip(const bool bInSeatedInShip)
 	{
 		SpaceMetaHuman::SetSeatHair(MetaHumanParts,bInSeatedInShip,SeatHair);
 	}
+	SpaceMetaHuman::SetBackUnitDocked(MetaHumanParts,bInSeatedInShip);
 	if (bInSeatedInShip)
 	{
 		CancelTraversal();
@@ -626,7 +628,8 @@ void ASpaceCharacter::PlaceWeapons()
 		return FTransform(Turn.Rotator(), Plate + Turn.GetUnitAxis(EAxis::X) * Along + Turn.GetUnitAxis(EAxis::Y) * Proud);
 	};
 	static const FTransform HipDefault = Against(FVector(23.56, -3.54, 10.51), FVector(0.9939, -0.0109, -0.1099), FVector(0.1073, -0.1394, 0.9844), -4.4, 2.0);
-	static const FTransform BackDefault = Against(FVector(-0.32, -26.09, 0.0), FVector(0.9362, 0.1673, -0.309), FVector(0.176, -0.9844, 0.0), -11.0, 3.0);
+	static const FTransform BackDefault = Against(FVector(-0.32, -26.09, 0.0), FVector(0.9362, 0.1673, -0.309), FVector(0.176, -0.9844, 0.0), -11.0, -4.0)
+		* FTransform(FVector(0., 0., 11.));
 	static const FTransform HipPistol = Fit(TEXT("HipPistol"), HipDefault.GetLocation(), HipDefault.Rotator());
 	static const FTransform BackRifle = Fit(TEXT("BackRifle"), BackDefault.GetLocation(), BackDefault.Rotator());
 	const FName GripSocket = SpaceMetaHuman::HandGripSocket(GetMesh());
@@ -934,6 +937,7 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 			bAuthGameModePrereqAdded = true;
 		}
 	}
+	SpaceGunCounter::Show(Rifle, Rounds, MaxMagazineRounds());
 	if (PanelStroke.Active() && (!Planet || bRiding || bSeatedInShip || IsHidden()))
 	{
 		// A vehicle owns the pose until dismount, even if that happens
@@ -1510,31 +1514,16 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 	if (ActiveGunComp && FirstPersonAdsAlpha > 0.005f)
 	{
 		const bool bIsRifle = (Item == ESpaceItem::Rifle);
-		// SM_rifle v3 optic window sits at local Z=+16.4 cm above grip origin (top rail +13.5..+18.8 cm);
+		// The middle of the rifle's sight window has to lie on the middle of the screen, where the shot goes (seen in pictures, not worked out);
 		// SM_pistol v3 iron-sight notch sits at local Z=+10.6 cm above grip origin.
 		const double SightForwardCm = bIsRifle ? 24.0 : 28.0;
-		const double SightDropCm = bIsRifle ? 16.4 : 10.6;
+		const double SightDropCm = bIsRifle ? 17.1 : 10.6;
 		const double RecoilBackCm = static_cast<double>(WeaponRecoilKickAlpha) * (bIsRifle ? 2.6 : 1.8);
 		const double RecoilPitchRad = FMath::DegreesToRadians(static_cast<double>(WeaponRecoilKickAlpha) * (bIsRifle ? 2.2 : 3.2));
 		const double SwayLatCm = FMath::Sin(BreathClockSec * 1.45) * 0.28;
 		const double SwayVertCm = FMath::Sin(BreathClockSec * 2.90 + 0.7) * 0.20;
-		const FVector CamRight = FVector::CrossProduct(UpCm, LookCm).GetSafeNormal(UE_SMALL_NUMBER, SideCm);
-		const FVector CamUp = FVector::CrossProduct(LookCm, CamRight).GetSafeNormal(UE_SMALL_NUMBER, UpCm);
-		const FVector AdsWorldPos = CamPos1P
-			+ LookCm * (SightForwardCm - RecoilBackCm)
-			- CamUp * (SightDropCm - SwayVertCm)
-			+ CamRight * SwayLatCm;
-		const FVector RecoiledForward = (LookCm * FMath::Cos(RecoilPitchRad) + CamUp * FMath::Sin(RecoilPitchRad)).GetSafeNormal();
-		const FQuat AdsWorldRot = FRotationMatrix::MakeFromXZ(RecoiledForward, CamUp).ToQuat();
-		const FName AttachSock = ActiveGunComp->GetAttachSocketName();
-		const FTransform ParentWorldXf = GetMesh()->GetSocketTransform(AttachSock);
-		const FTransform AdsRelXf = FTransform(AdsWorldRot, AdsWorldPos, FVector::OneVector).GetRelativeTransform(ParentWorldXf);
-		const FTransform BaseRelXf = bIsRifle ? CachedRifleHandRelXf : CachedPistolHandRelXf;
-		FTransform BlendedRelXf;
-		BlendedRelXf.SetLocation(FMath::Lerp(BaseRelXf.GetLocation(), AdsRelXf.GetLocation(), static_cast<double>(FirstPersonAdsAlpha)));
-		BlendedRelXf.SetRotation(FQuat::Slerp(BaseRelXf.GetRotation(), AdsRelXf.GetRotation(), static_cast<double>(FirstPersonAdsAlpha)).GetNormalized());
-		BlendedRelXf.SetScale3D(BaseRelXf.GetScale3D());
-		ActiveGunComp->SetRelativeTransform(BlendedRelXf);
+		// Only decided here: it is put in place once the camera is, or whatever the arms do in between (each shot's kick) shows as a gap.
+		AdsInView = FTransform(FRotator(FMath::RadiansToDegrees(RecoilPitchRad), 0., 0.), FVector(SightForwardCm - RecoilBackCm, SwayLatCm, SwayVertCm - SightDropCm));
 		bAdsTransformApplied = true;
 	}
 	else if (bAdsTransformApplied)
@@ -1657,6 +1646,23 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 			MoveCapCmPerSec *= 0.78;
 		}
 		Movement->MaxWalkSpeed = static_cast<float>(MoveCapCmPerSec);
+		// Out of a sprint nobody stands within a tenth of a second: they run out over a long step (SpacePlayerStride::FRunOut), unless the player wants
+		// anything else, or something is in the way, or the ground ends there.
+		static const bool bPriorRunOut = FParse::Param(FCommandLine::Get(), TEXT("PriorRunOut"));
+		const double Runs = FVector::VectorPlaneProject(Movement->Velocity, GetActorUpVector()).Size();
+		const bool bPushes = FMath::Abs(Commands.Forward)+FMath::Abs(Commands.Right) >= .05;
+		const bool bLetGo = !bPriorRunOut && !bPushes && !Commands.bJump && !Commands.bUse && !Commands.bMelee && !Commands.bToggleCrouch && !Commands.bToggleCover
+			&& !bManualCrouch && !bPlayerAiming && !Commands.bAim && !Carried && !IsInTacticalCover() && Movement->IsMovingOnGround();
+		if (!bLetGo || Runs < 8.) { RunOutA = 0.; }
+		else if (!bRunOutSpent && Runs > 456.)
+		{
+			USpaceAnimInstance* Shown = GetMesh() ? Cast<USpaceAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
+			if (const double Way = Shown ? Shown->RunOutCm(Runs) : 0.; Way > 1.) { RunOutA = Runs*Runs/(2.*Way); }
+		}
+		bRunOutSpent = !bPushes; // (once each time they let go: what ended it early stays ended)
+		if (RunOutA > 0. && !RunOutClear(RunOutToGoCm())) { RunOutA = 0.; }
+		Movement->BrakingFrictionFactor = RunOutA > 0. ? 0.f : 2.f;
+		Movement->BrakingDecelerationWalking = RunOutA > 0. ? static_cast<float>(RunOutA) : 1400.f;
 		AddMovementInput(HeadingCm, static_cast<float>(Commands.Forward));
 		AddMovementInput(SideCm, static_cast<float>(Commands.Right));
 		if (Commands.bJump)
@@ -1840,6 +1846,45 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 	{
 		UpdatePlayerCamera(DeltaSeconds, /*bSnapImmediate=*/false);
 	}
+}
+
+bool ASpaceCharacter::RunOutClear(const double Way) const
+{
+	const UWorld* World = GetWorld();
+	const FVector Up = GetActorUpVector(), Dir = FVector::VectorPlaneProject(GetVelocity(), Up).GetSafeNormal();
+	if (!World || Dir.IsNearlyZero()) { return false; }
+	const double Wide = GetCapsuleComponent()->GetScaledCapsuleRadius();
+	const FVector Feet = GetActorLocation()-Up*GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), Side = FVector::CrossProduct(Up, Dir);
+	FCollisionQueryParams Query(FName(TEXT("RunOut")), false, this);
+	double High[3] = {0., 0., 0.};
+	FVector Chest = Feet+Up*95.;
+	for (double Far = 0.;;)
+	{
+		Far = FMath::Min(Far+25., Way+Wide+12.);
+		double Middle = 0.;
+		for (int32 I = 0; I < 3; ++I)
+		{
+			const FVector At = Feet+Dir*Far+Side*((I-1)*.7*Wide)+Up*High[I];
+			FHitResult Hit;
+			// (No further down or up than they would step while walking.)
+			if (!World->LineTraceSingleByChannel(Hit, At+Up*70., At-Up*45., ECC_Pawn, Query)) { return false; }
+			const double Rise = FVector::DotProduct(Hit.ImpactPoint-At, Up);
+			if (Hit.bStartPenetrating || Rise > 45.) { return false; }
+			High[I] += Rise; Middle += High[I]/3.;
+		}
+		const FVector Next = Feet+Dir*Far+Up*(Middle+95.);
+		if (World->SweepTestByChannel(Chest, Next, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(.8*Wide), Query)) { return false; }
+		Chest = Next;
+		if (Far >= Way+Wide+12.) { break; }
+	}
+	for (TActorIterator<ASpaceNpc> It(World); It; ++It)
+	{
+		if (It->IsHidden()) { continue; }
+		const FVector Gap = It->GetActorLocation()-GetActorLocation();
+		const double On = FMath::Clamp(Gap.Dot(Dir), 0., Way);
+		if (FMath::Abs(Gap.Dot(Up)) < 170. && FVector::VectorPlaneProject(Gap-Dir*On, Up).Size() < Wide+34.) { return false; }
+	}
+	return true;
 }
 
 void ASpaceCharacter::UpdatePlayerCamera(const float DeltaTime, const bool bSnapImmediate)
@@ -2153,12 +2198,33 @@ void ASpaceCharacter::UpdatePlayerCamera(const float DeltaTime, const bool bSnap
 
 	Eye->SetWorldLocationAndRotation(FinalCamPos, FinalCamRot);
 	Eye->SetFieldOfView(CurrentFovDeg);
+	if (bAdsTransformApplied && FirstPersonAdsAlpha > 0.005f)
+	{
+		UStaticMeshComponent* Gun = Item == ESpaceItem::Rifle ? Rifle.Get() : Item == ESpaceItem::Pistol ? Pistol.Get() : nullptr;
+		if (Gun)
+		{
+			const double Share = FirstPersonAdsAlpha;
+			const FTransform Base = Item == ESpaceItem::Rifle ? CachedRifleHandRelXf : CachedPistolHandRelXf;
+			AdsInBody = (AdsInView*FTransform(FinalCamRot, FinalCamPos)).GetRelativeTransform(GetMesh()->GetComponentTransform());
+			const FTransform Sighted = (AdsInView*FTransform(FinalCamRot, FinalCamPos)).GetRelativeTransform(GetMesh()->GetSocketTransform(Gun->GetAttachSocketName()));
+			Gun->SetRelativeTransform(FTransform(FQuat::Slerp(Base.GetRotation(), Sighted.GetRotation(), Share).GetNormalized(),
+				FMath::Lerp(Base.GetLocation(), Sighted.GetLocation(), Share), Base.GetScale3D()));
+		}
+	}
 
 	CachedCamPosCm = FinalCamPos;
 	CachedCamRot = FinalCamRot;
 	CachedHeadCm = HeadCm;
 	CachedAimCm = AimCm;
 	bCachedCameraValid = true;
+}
+
+float ASpaceCharacter::SightedGun(FTransform& InBody, FTransform& InHand) const
+{
+	if (!bAdsTransformApplied || (Item != ESpaceItem::Rifle && Item != ESpaceItem::Pistol)) { return 0.f; }
+	InHand = Item == ESpaceItem::Rifle ? CachedRifleHandRelXf : CachedPistolHandRelXf;
+	InBody = AdsInBody;
+	return AdsInBody.Equals(FTransform::Identity) ? 0.f : FirstPersonAdsAlpha;
 }
 
 void ASpaceCharacter::CalcCamera(const float DeltaTime, FMinimalViewInfo& OutResult)
@@ -2341,6 +2407,19 @@ void ASpaceCharacter::FindFocus(const FVector& From, const FVector& Along)
 		FCollisionShape::MakeSphere(18.f), Query) && TryTarget(Hit.GetActor()))
 	{
 		return;
+	}
+	// A ship climbed into from the ground: her ladder has no solid mesh and a slim hull can pass over or under the reticle, so whoever
+	// stands at its foot and looks at the cockpit or the ladder is offered the climb.
+	if (!bAboard && !bRiding && Ship && !Ship->IsHidden() && !Ship->Class().bWalkIn && Ship->IsBySeat(GetActorLocation()))
+	{
+		const FVector Foot = Ship->Class().BoardM, Seat = Ship->Class().SeatM;
+		const FVector Low = Ship->FromShipM(FVector(FMath::Lerp(Foot.X, Seat.X, .4), FMath::Lerp(Foot.Y, Seat.Y, .4), Foot.Z + 1.2)) - From;
+		const FVector High = Ship->FromShipM(Seat + FVector(0., 0., .7)) - From;
+		if (FMath::Max(Low.GetSafeNormal().Dot(Along), High.GetSafeNormal().Dot(Along)) > .6)
+		{
+			Prompt = Ship->InteractPrompt(*this);
+			if (!Prompt.IsEmpty()) { Focus = Ship; return; }
+		}
 	}
 	// A short head-height sweep can miss a seated person or someone
 	// crossing the reticle. Search the nearby pawns and require clear
@@ -3317,7 +3396,10 @@ void ASpaceCharacter::Fire(const FVector& From, const FVector& Along)
 		End = Hit.ImpactPoint;
 		if (ISpaceDamageable* Hurt = Cast<ISpaceDamageable>(Hit.GetActor()))
 		{
+			const ASpaceNpc* Person = Cast<ASpaceNpc>(Hit.GetActor());
+			const bool bStood = Person && !Person->IsOutOfIt();
 			Hurt->TakeHit(ShotDamage(), End, this);
+			if (bStood) { SpaceFootHud::Struck(Person->IsOutOfIt()); }
 		}
 		if (!Marks.IsEmpty())
 		{
@@ -3332,6 +3414,7 @@ void ASpaceCharacter::Fire(const FVector& From, const FVector& Along)
 		}
 	}
 
+	ASpaceNpc::Whistle(GetWorld(), From, End, this);
 	// A bright streak from the muzzle to where the shot landed, for an instant.
 	const FVector Muzzle = Gun ? Gun->GetComponentTransform().TransformPosition(InHand.MuzzleCm) : From;
 	const FVector Path = End - Muzzle;
@@ -3357,12 +3440,12 @@ void ASpaceCharacter::Fire(const FVector& From, const FVector& Along)
 	}
 }
 
-void ASpaceCharacter::Hear(const FString& Who, const FString& Words)
+void ASpaceCharacter::Hear(const FString& Who, const FString& Words, const double HoldSec)
 {
 	Speaker = Who;
 	Speech = Words;
 	// Long enough to read: a couple of seconds and a little more for every word.
-	SpeechUntil = GetWorld()->GetTimeSeconds() + 2.5 + 0.06 * Words.Len();
+	SpeechUntil = GetWorld()->GetTimeSeconds() + HoldSec + 0.06 * Words.Len();
 }
 
 double ASpaceCharacter::HeardFresh() const
@@ -3496,6 +3579,7 @@ void ASpaceCharacter::TakeHit(const double Damage, const FVector& AtCm, AActor* 
 		}
 		Health = FMath::Max(0.0, Health - Damage * (1.0 - Stopped));
 		HurtClock = 0.0;
+		if (By && By != this) { SpaceFootHud::Hurt(By->GetActorLocation()); }
 		if (Health <= 0.0)
 		{
 			CancelTraversal();
@@ -3527,8 +3611,12 @@ void ASpaceCharacter::TakeHit(const double Damage, const FVector& AtCm, AActor* 
 			}
 			PlayerHitReactDirLocal = LocalHitDir;
 			PlayerHitReactSeverity = (Damage >= 24.0) ? 2 : ((Damage >= 12.0) ? 1 : 0);
-			++PlayerHitReactPulseId;
-			if (USpaceAnimInstance* Pose = Animation())
+			// Through their own eyes a flinching body is an arm across the lens and a gun gone from view: the gun is knocked instead, and the display says from where.
+			static const bool bPriorFlinch = FParse::Param(FCommandLine::Get(), TEXT("PriorEyeFlinch"));
+			const bool bOwnView = ThirdPersonBlend01 < .5f && !bPriorFlinch;
+			if (bOwnView) { WeaponRecoilKickAlpha = FMath::Max(WeaponRecoilKickAlpha, Damage >= 24. ? 1.f : .6f); }
+			else { ++PlayerHitReactPulseId; }
+			if (USpaceAnimInstance* Pose = bOwnView ? nullptr : Animation())
 			{
 				const float HitScale = FMath::Lerp(FirstPersonHitReactScale, 1.0f, FMath::Clamp(ThirdPersonBlend01, 0.0f, 1.0f));
 				Pose->HitReactDirLocal = PlayerHitReactDirLocal;

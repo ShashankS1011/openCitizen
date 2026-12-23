@@ -220,8 +220,8 @@ def pair(d,g,plate,neighbours,passages):
     return []
 
 
-def section(d):
-    wings=sweep(d)
+def section(d,wings=None):
+    if wings is None:wings=sweep(d)
     out=[]
     taken=s.Polygon()
     for i,h in enumerate(wings):

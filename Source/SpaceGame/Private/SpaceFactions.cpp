@@ -62,6 +62,21 @@ namespace
 		TEXT("Usher"), TEXT("Voss"), TEXT("Winterbourne"), TEXT("Xu"), TEXT("Yeo"), TEXT("Zamora"), TEXT("Abeni"), TEXT("Brask"), TEXT("Dekker"), TEXT("Ferreira"), TEXT("Halvard"),
 		TEXT("Linde"), TEXT("Osei"), TEXT("Rowe"), TEXT("Verran"), TEXT("Arroyo"), TEXT("Banner"), TEXT("Finch"), TEXT("Hartog"), TEXT("Okafor")};
 
+	/** A name nobody in the list has yet: the wanted one, or the next family's. Two people of one name read as one person in two places. */
+	template<typename TPeople>
+	FString UnusedName(const TPeople& Folk, const uint32 First, const uint32 Last)
+	{
+		FString Name;
+		for (uint32 I = 0; I < UE_ARRAY_COUNT(FactionFamily); ++I)
+		{
+			Name = FString::Printf(TEXT("%s %s"), FactionGiven[First % UE_ARRAY_COUNT(FactionGiven)], FactionFamily[(Last % UE_ARRAY_COUNT(FactionFamily) + I) % UE_ARRAY_COUNT(FactionFamily)]);
+			bool bTaken = false;
+			for (const auto& Each : Folk) { bTaken |= Each.Name == Name; }
+			if (!bTaken) { break; }
+		}
+		return Name;
+	}
+
 	struct FRoleInfo
 	{
 		const TCHAR* Role;
@@ -586,7 +601,8 @@ void FSpaceFactions::ChangeHands(FSpaceHold& Held)
 		{
 			uint32 Mix = (Who.Seed + 977u * static_cast<uint32>(Held.Changes)) * 2654435761u + 0x7F4A7C15u;
 			const auto Next = [&Mix]() { Mix ^= Mix << 13; Mix ^= Mix >> 17; Mix ^= Mix << 5; return Mix; };
-			Who.Name = FString::Printf(TEXT("%s %s"), FactionGiven[Next() % UE_ARRAY_COUNT(FactionGiven)], FactionFamily[Next() % UE_ARRAY_COUNT(FactionFamily)]);
+			const uint32 First = Next(), Last = Next();
+			Who.Name = UnusedName(Folk, First, Last);
 			Who.Temper = static_cast<ESpaceTemper>(Next() % 5);
 			Who.Regard = 0;
 			Who.Visits = 0;
@@ -661,7 +677,8 @@ FSpacePerson& FSpaceFactions::Staff(const int32 Place, const int32 Spot, const F
 	Who->Model = Info.Model;
 	uint32 Mix = Seed * 2654435761u + 0x9E3779B9u;
 	const auto Next = [&Mix]() { Mix ^= Mix << 13; Mix ^= Mix >> 17; Mix ^= Mix << 5; return Mix; };
-	Who->Name = FString::Printf(TEXT("%s %s"), FactionGiven[Next() % UE_ARRAY_COUNT(FactionGiven)], FactionFamily[Next() % UE_ARRAY_COUNT(FactionFamily)]);
+	const uint32 First = Next(), Last = Next();
+	Who->Name = UnusedName(Folk, First, Last);
 	Who->Temper = static_cast<ESpaceTemper>(Next() % 5);
 	Who->Regard = static_cast<int32>(Next() % 9) - 4;
 	if (Part == TEXT("traveller"))
@@ -706,7 +723,8 @@ FSpacePerson& FSpaceFactions::Stranger(const ESpaceFaction Faction, const int32 
 	Who->Model = Model;
 	uint32 Mix = Seed * 2654435761u + 0x51ED270Bu;
 	const auto Next = [&Mix]() { Mix ^= Mix << 13; Mix ^= Mix >> 17; Mix ^= Mix << 5; return Mix; };
-	Who->Name = FString::Printf(TEXT("%s %s"), FactionGiven[Next() % UE_ARRAY_COUNT(FactionGiven)], FactionFamily[Next() % UE_ARRAY_COUNT(FactionFamily)]);
+	const uint32 First = Next(), Last = Next();
+	Who->Name = UnusedName(Folk, First, Last);
 	Who->Temper = static_cast<ESpaceTemper>(Next() % 5);
 	Who->Pack.Title = Who->Name;
 	Who->Pack.CapacityKg = 40.0;

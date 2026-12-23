@@ -10,6 +10,7 @@ namespace SpaceResidentStride
 {
 	bool Enabled();
 	bool IndividualWalks();
+	inline bool bStopsThrough = true; // (-PriorStopCut)
 
 	// Two performances at different stride lengths. Choose a starting
 	// foot and a part of the four-stride cycle from the resident's own
@@ -18,6 +19,8 @@ namespace SpaceResidentStride
 	{
 		double Phase=0., LevelAge=0., Blend=0.;
 		bool Left=true, LongStep=false;
+		int Kind=-1; // a manner of their own (SpaceWalks.h), instead of either
+		int Own=-1;  // the one that is theirs: another may be on for a while (in a call)
 
 		static FWalk Choose(std::uint32_t Seed)
 		{
@@ -37,7 +40,7 @@ namespace SpaceResidentStride
 		// A short landing between flights does not change the gait twice.
 		double Advance(double Dt,bool OnGrade)
 		{
-			if (!LongStep || !(Dt>0. && Dt<.24)) { Blend=0.; return 0.; }
+			if ((!LongStep && Kind<0) || !(Dt>0. && Dt<.24)) { Blend=0.; return 0.; }
 			LevelAge=OnGrade ? 0. : std::min(1.,LevelAge+Dt);
 			Blend=std::clamp(Blend+(LevelAge>.64 ? 4.8 : -4.8)*Dt,0.,1.);
 			return SpacePlayerStride::Ease(0.,1.,Blend);
@@ -46,7 +49,7 @@ namespace SpaceResidentStride
 		// Match both toes, wrists and hips of the launch to the alternate
 		// cycle over its 34..86 cm transfer, before the free-running clock
 		// takes over. Match in distance, not seconds of the two clips.
-		static double LaunchBias(const SpacePlayerStride::FSample& Take,double Travel,double Weight)
+		static double LaunchBias(const SpacePlayerStride::FSample& Take,double Travel,double Weight,double Stride=185.25)
 		{
 			using ETake=SpacePlayerStride::ETake;
 			if (Weight<=0. || Take.Elapsed>=.51 || (Take.Take!=ETake::WalkStartL && Take.Take!=ETake::WalkStartR))
@@ -54,7 +57,7 @@ namespace SpaceResidentStride
 				return 0.;
 			}
 			const double Align=Take.Take==ETake::WalkStartL ? .079 : .089;
-			return Weight*(Align+(Travel+3.)*(1./185.25-1./156.09));
+			return Weight*(Align+(Travel+3.)*(1./Stride-1./156.09));
 		}
 	};
 
@@ -100,6 +103,8 @@ namespace SpaceResidentStride
 			{
 				Decelerating = .126;
 			}
+			// (A body runs out over a third of a second. Below half its pace it was taken for one that sets off again: every stop showed a first step for two frames.)
+			else if (bStopsThrough && Decelerating>0. && Speed<Frame.Speed-40.*Dt) { Decelerating=std::max(Decelerating,.126); }
 			if (Speed>Frame.Speed+28.*Dt || Speed<6.) { Decelerating=0.; }
 			Decelerating=std::max(0.,Decelerating-Dt);
 			if (!Hold)

@@ -30,6 +30,7 @@ namespace SpacePlayerStride
 		double Desired = 0.;
 		double Forward = 1.; // cosine between facing and local tangent velocity
 		bool Pushing = false;
+		double ToGo = -1.;   // cm until they stand, where a sprint runs out; below 0: it does not
 	};
 
 	struct FSample
@@ -39,6 +40,8 @@ namespace SpacePlayerStride
 		double Weight = 0.;
 		double Crossfade = 0.;
 		double Elapsed = 0.;
+		bool RunsOut = false; // the take and the ground go by together: the feet need no holding
+		double Steps = 1.;    // how long their steps are against the take's, so that a foot on the ground stays there
 		bool Starts() const { return Take >= ETake::WalkStartL && Take <= ETake::SprintStartR; }
 		bool Stops() const { return Take >= ETake::WalkStopL && Take <= ETake::SprintStopR; }
 		bool Turns() const { return Take == ETake::TurnL || Take == ETake::TurnR; }
@@ -133,6 +136,54 @@ namespace SpacePlayerStride
 	inline constexpr FLaunch Run = {{0.,1.,5.,17.,36.,62.,95.,130.,166.,202.}, 91., 175., .708, .22};
 	inline constexpr FLaunch Sprint = {{0.,1.,5.,17.,36.,63.,97.,138.,184.,233.}, 131., 233., 1.904, 3.08};
 
+	/** The end of a sprint. Told to stand, the capsule was at rest within a hand's breadth or two, and the catch of the take, hips at the height of a knee,
+	 * was held on one spot. The performer needs two steps for it: the take is entered where it fits the stride, and goes by the way still to go. */
+	struct FRunOut
+	{
+		static constexpr double From = .4, Every = 1./15.;
+		// Relaxed_Sprint_Stop_F_{L,R}foot, cm still to go from .4 s on, read off the foot on the ground.
+		static double ToGo(bool Left, double Time)
+		{
+			constexpr double Way[2][15] = {{348.,310.,272.,236.,197.,160.,124.,92.,64.,43.,27.,14.,4.,0.,0.}, {346.,307.,268.,229.,191.,152.,114.,84.,57.,35.,17.,4.,0.,0.,0.}};
+			const double At = std::clamp((Time-From)/Every, 0., 13.999);
+			const int I = static_cast<int>(At);
+			return Way[Left][I]+(Way[Left][I+1]-Way[Left][I])*(At-I);
+		}
+		static double TimeAt(bool Left, double Cm)
+		{
+			double Low = From, High = From+13.*Every;
+			for (int I = 0; I < 24; ++I) { const double Middle = .5*(Low+High); (ToGo(Left, Middle) > Cm ? Low : High) = Middle; }
+			return High;
+		}
+		/** How the end goes: which take, from where, over how much ground, and how much longer the performer's steps were than these have to be. */
+		struct FPlan { bool Left = true; double Enter = From, Way = 0., Stretch = 1., Cost = 1.e9; };
+		/** By the stride: 0 is the left foot furthest ahead. Each take fits it within a hand's breadth at every joint, once each two steps. Whoever plays
+		 * wants to stand: no more than .45 s and 145 cm, whatever the take needed for it. Way: it is settled already. */
+		static FPlan Plan(double Phase, double Speed, double Way = -1.)
+		{
+			FPlan Best;
+			for (int Side = 0; Side < 2; ++Side)
+			{
+				const bool ByLeft = !Side;
+				for (int Round = -1; Round < 3; ++Round)
+				{
+					FPlan Is; Is.Left = ByLeft;
+					Is.Enter = .53+(ByLeft ? (Phase-.12+Round)*.78 : (Phase-.57+Round)*.72);
+					if (Is.Enter < From || Is.Enter > 1.12) { continue; }
+					const double Goes = ToGo(ByLeft, Is.Enter), Natural = std::max(60., (Goes-ToGo(ByLeft, Is.Enter+.05))/.05);
+					Is.Way = Way > 0. ? Way : std::clamp(Goes, 108., 145.)*std::min(1., Speed*Speed/(650.*650.));
+					Is.Stretch = Goes/Is.Way;
+					// (Neither legs that whirl nor steps longer than a leg.)
+					Is.Cost = std::abs(std::log(Speed*Is.Stretch/Natural))+.9*std::abs(std::log(Is.Stretch))+2.4*std::max(0., -std::log(Is.Stretch)-.45);
+					if (Is.Cost < Best.Cost) { Best = Is; }
+				}
+			}
+			return Best;
+		}
+		/** How far they run out. */
+		static double Way(double Phase, double Speed) { return Plan(Phase, Speed).Way; }
+	};
+
 	struct FState
 	{
 		ETake Playing = ETake::None;
@@ -142,7 +193,8 @@ namespace SpacePlayerStride
 		double LastSpeed = 0.;
 		double LastForward = 0.;
 		double TimeTurning = 0.;
-		bool Left = true;
+		double Reached = 0., Stretch = 1.;
+		bool Left = true, RunsOut = false;
 
 		// A reset can be a teleport or a mesh swap while already running.
 		// Only start a first step after actually seeing a planted stance.
@@ -159,7 +211,8 @@ namespace SpacePlayerStride
 			Out.Take = Playing;
 			const bool Straight = In.Forward > .90;
 			const bool AtRest = In.Speed < 16.;
-			const bool Starting = In.Speed >= 24. && Straight && In.Pushing && (Rest > .064 || Out.Stops());
+			const bool Starting = In.Speed >= 24. && Straight && In.Pushing && (Rest > .064 || Out.Stops())
+				&& !(RunsOut && Out.Stops() && In.Speed > 140.);
 			const bool Braking = LastForward > .85 && LastSpeed >= 79. && !In.Pushing
 				&& (AtRest || LastSpeed - In.Speed > 480.*In.Dt) && !Out.Stops();
 			const bool Turning = AtRest && std::abs(In.Yaw) > .47*In.Dt;
@@ -183,6 +236,15 @@ namespace SpacePlayerStride
 					: LastSpeed > 218. ? (CatchL ? ETake::RunStopL : ETake::RunStopR)
 					: (CatchL ? ETake::WalkStopL : ETake::WalkStopR);
 				Out.Crossfade = LastSpeed > 456. ? .15 : .132;
+				RunsOut = LastSpeed > 456. && In.ToGo > 20.;
+				if (RunsOut)
+				{
+					// (How far they go was decided a frame ago.)
+					const FRunOut::FPlan Plan = FRunOut::Plan(Phase-std::floor(Phase), LastSpeed, In.ToGo);
+					Out.Take = Plan.Left ? ETake::SprintStopL : ETake::SprintStopR;
+					Reached = Plan.Enter;
+					Stretch = Plan.Stretch;
+				}
 			}
 			else if (Turning && (!Out.Stops() || Age > .22))
 			{
@@ -221,6 +283,20 @@ namespace SpacePlayerStride
 					const double LoopCm = Index < 2 ? 156.09 : Index < 4 ? 245.81 : 318.59;
 					Phase = (Index%2 == 0 ? Curve.LeftPhase : Curve.RightPhase) + Cm/LoopCm;
 				}
+			}
+			else if (Out.Stops() && RunsOut)
+			{
+				const bool ByLeft = Out.Take == ETake::SprintStopL;
+				if (Out.Crossfade <= 0.)
+				{
+					const double Goes = In.ToGo > .5 && In.Speed > 12. ? FRunOut::TimeAt(ByLeft, In.ToGo*Stretch) : Reached+1.1*In.Dt;
+					Reached = std::clamp(Goes, Reached+.25*In.Dt, Reached+3.*In.Dt);
+				}
+				Out.Time = Reached;
+				Out.Weight = 1.-Ease(1.56, 1.98, Reached);
+				// (Standing, they draw their feet in as the performer did.)
+				Out.Steps = 1.+(1./std::max(.3, Stretch)-1.)*Ease(0., .1, Age)*(1.-Ease(1.16, 1.61, Reached));
+				Out.RunsOut = true;
 			}
 			else if (Out.Stops())
 			{

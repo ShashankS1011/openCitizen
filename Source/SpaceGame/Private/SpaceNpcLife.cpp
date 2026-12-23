@@ -6,7 +6,13 @@
 //
 // They get about by the place's own walks (ASpaceSite::Route); spots are used by one at a time.
 
+#include "SpaceDailyLife.h"
+#include "SpaceCarryLife.h"
+#include "SpaceDailyStreet.h"
 #include "SpaceSite.h"
+#include "SpaceQuarterPatrons.h"
+#include "SpaceQuarterWalks.h"
+#include "SpaceBodySteps.h"
 #include "SpaceBenchWorld.h"
 #include "SpaceTernHouse.h"
 #include "SpaceRainHouse.h"
@@ -461,6 +467,13 @@ namespace SpaceNpcSystemsBridge
 		InOutBridge.bMetaHumanPipelineActive = bSavedMetaHuman;
 		InOutBridge.DesiredGroundVelLocalCm = SavedGroundVel;
 		InOutBridge.ViewerDistanceCm = SavedViewerDist;
+		// Shots nearby are a civilian's alarm. Whoever has a weapon out goes on carrying it as they were.
+		static const FName Rifle(TEXT("weapon_rifle")), Pistol(TEXT("weapon_pistol"));
+		if (bHasAlert && (SavedHeldProp == Rifle || SavedHeldProp == Pistol))
+		{
+			InOutBridge.LayerSpec = SavedLayerSpec;
+			InOutBridge.HeldPropId = SavedHeldProp;
+		}
 		if (!bHasAlert)
 		{
 			InOutBridge.LayerSpec = SavedLayerSpec;
@@ -575,6 +588,7 @@ void ASpaceNpc::ReleaseActiveSmartClaim()
 	{
 		if (bHasSmartClaim && ActiveSmartClaim.IsValid() && SmartClaimantId > 0)
 		{
+			if (bArrivedAtSmartSlot && ActiveSmartClaim.bHasSeatHip && GetWorld()) { LeftSlot = ActiveSmartClaim.SlotId; LeftSlotAt = GetWorld()->GetTimeSeconds(); }
 			Site->SmartObjects().ReleaseClaim(ActiveSmartClaim.ClaimHandle, SmartClaimantId);
 		}
 		if (SmartClaimantId > 0)
@@ -711,16 +725,12 @@ bool ASpaceNpc::OccupySmartSlotImmediate(const int32 SlotId, const double DwellS
 
 	const FVector SafeUp = Up.IsNearlyZero() ? FVector::UpVector : Up.GetSafeNormal();
 	FVector GroundedEntryCm = NewClaim.EntryStandWorldCm;
-	if (GetWorld() && NearCm < 40000.0)
+	if (GetWorld() && FSpaceDailyLife::SeenCm(*this) < 40000.0)
 	{
-		FVector SnappedFloor;
-		if (FloorUnder(NewClaim.EntryStandWorldCm, SnappedFloor))
+		if (!FSpaceDailyLife::SlotFloor(*this, GroundedEntryCm, NewClaim.bHasSeatHip))
 		{
-			const double FloorDeltaZ = FVector::DotProduct(SnappedFloor - NewClaim.EntryStandWorldCm, SafeUp);
-			if (FMath::Abs(FloorDeltaZ) <= 65.0)
-			{
-				GroundedEntryCm = SnappedFloor;
-			}
+			Site->SmartObjects().ReleaseClaim(NewClaim.ClaimHandle, SmartClaimantId);
+			return false;
 		}
 		// Reject obstructed SmartObject slots whose upper-body/head clearance is embedded inside a solid wall/pillar.
 		FCollisionQueryParams ClearQuery(FName(TEXT("NpcSmartSlotClear")), false, this);
@@ -840,7 +850,7 @@ bool ASpaceNpc::TryBeginSmartObjectErrand(const double HourOfDay)
 		// register can be obstructed by an adjoining wall or another till.
 		if (Site->PeopleSpots()[MySpot].Pose == TEXT("serve_side")) { return false; }
 		KindMask = RawRole == TEXT("mechanic") ? ESpaceSmartSlotKind::StandWorkbenchRepair :
-			(IsDrinkServer(RawRole) || (Site->HasRainPost(MySpot) && RawRole==TEXT("water_merchant")))
+			(IsDrinkServer(RawRole) || Site->PeopleSpots()[MySpot].bStall || (Site->HasRainPost(MySpot) && RawRole==TEXT("water_merchant")))
 				? ESpaceSmartSlotKind::StandVendorCounter : ESpaceSmartSlotKind::None;
 		Decision.bPrefersPairedSocialSlot = false;
 	}
@@ -910,6 +920,13 @@ bool ASpaceNpc::TryBeginSmartObjectErrand(const double HourOfDay)
 		return false;
 	}
 
+	// Whoever has just got up does not sit straight down again in the same place.
+	if (!bOnShift && ClaimedSlot.SlotId == LeftSlot && GetWorld() && GetWorld()->GetTimeSeconds() - LeftSlotAt < 180.)
+	{
+		Site->SmartObjects().ReleaseClaim(ClaimedSlot.ClaimHandle, SmartClaimantId);
+		return false;
+	}
+
 	// An incidental seat or errand cannot be in somebody's suite or on
 	// the far side of the stair. A trip to an assigned job is distinct.
 	if (!bOnShift && ((Site->TernHouse() && !Site->TernHouse()->AllowsPause(*Site,FloorAt,ClaimedSlot.EntryStandWorldCm))
@@ -942,17 +959,13 @@ bool ASpaceNpc::TryBeginSmartObjectErrand(const double HourOfDay)
 	}
 
 	// Validate slot clearance and ground height when within active physics range so NPCs never reserve obstructed seats.
-	if (GetWorld() && NearCm < 15000.0)
+	if (GetWorld() && FSpaceDailyLife::SeenCm(*this) < 15000.0)
 	{
 		const FVector SafeUp = Up.IsNearlyZero() ? FVector::UpVector : Up.GetSafeNormal();
-		FVector SnappedEntryFloor;
-		if (FloorUnder(ClaimedSlot.EntryStandWorldCm, SnappedEntryFloor))
+		if (!FSpaceDailyLife::SlotFloor(*this, ClaimedSlot.EntryStandWorldCm, ClaimedSlot.bHasSeatHip))
 		{
-			const double FloorDeltaZ = FVector::DotProduct(SnappedEntryFloor - ClaimedSlot.EntryStandWorldCm, SafeUp);
-			if (FMath::Abs(FloorDeltaZ) <= 65.0)
-			{
-				ClaimedSlot.EntryStandWorldCm = SnappedEntryFloor;
-			}
+			Site->SmartObjects().ReleaseClaim(ClaimedSlot.ClaimHandle, SmartClaimantId);
+			return false;
 		}
 		FCollisionQueryParams ClearQuery(FName(TEXT("NpcSmartClaimClear")), false, this);
 		ClearQuery.AddIgnoredActor(this);
@@ -1012,6 +1025,12 @@ bool ASpaceNpc::TryBeginSmartObjectErrand(const double HourOfDay)
 	return true;
 }
 
+/** The things people say to one another in the street, for others who have them talk (SpaceDailyStreet.cpp). */
+const TCHAR* SpacePassingWords(const int32 Topic, const int32 Line)
+{
+	return Exchanges[Topic%UE_ARRAY_COUNT(Exchanges)][Line&1];
+}
+
 void ASpaceNpc::Begin(const EErrand What, const FVector& AtCm, const double Seconds, const int32 Spot,
 	TArray<FVector>* VerifiedPath)
 {
@@ -1030,7 +1049,8 @@ void ASpaceNpc::Begin(const EErrand What, const FVector& AtCm, const double Seco
 	const bool bAisle = (What == EErrand::Inspect || What == EErrand::Browse) && VerifiedPath && !VerifiedPath->IsEmpty()
 		&& VerifiedPath->Last().Equals(AtCm,12.)
 		&& !VerifiedPath->ContainsByPredicate([](const FVector& Pt){ return Pt.ContainsNaN(); });
-	TArray<FVector> There = bAisle ? MoveTemp(*VerifiedPath) : Site->Route(FloorAt, AtCm);
+	bool bMeasured = false;
+	TArray<FVector> There = bAisle ? MoveTemp(*VerifiedPath) : Site->Route(FloorAt, AtCm, &bMeasured);
 	if (There.IsEmpty())
 	{
 		Errand = EErrand::Post;
@@ -1059,7 +1079,7 @@ void ASpaceNpc::Begin(const EErrand What, const FVector& AtCm, const double Seco
 	// offset route, change a swept shop aisle, or round a stair landing.
 	static const bool bLegacyPassers = FParse::Param(FCommandLine::Get(), TEXT("LegacyPassers"));
 	const auto* Place = Site->PeopleSpots().IsValidIndex(Spot) ? &Site->PeopleSpots()[Spot] : nullptr;
-	if (!bLegacyPassers && !bThere && NearCm < 2650. && !bAisle && !bFighter && !bCrew && !bDismissed
+	if (!bLegacyPassers && !bThere && NearCm < 2650. && !bAisle && !bMeasured && !bFighter && !bCrew && !bDismissed
 		&& !bStreetcarDriver && CanLeavePost() && !IsWatchRole(RawRole) && !IsNpcLivingShowcaseActive()
 		&& !InFocus() && !InStreetTalk() && !OnNeighbourWalk() && !bHasSmartClaim
 		&& (What == EErrand::Stroll || What == EErrand::Post || What == EErrand::Break || What == EErrand::Browse)
@@ -1086,7 +1106,7 @@ void ASpaceNpc::Begin(const EErrand What, const FVector& AtCm, const double Seco
 	// Each keeps a line of their own along level walks so two going the same way do not tread in one another's steps.
 	// Stay centered on stairs, sloped ramps, and narrow elevated catwalks, and validate floor support before shifting.
 	const double Lane = (static_cast<int32>(GetTypeHash(Called) % 7) - 3) * 18.0;
-	for (int32 Index = 0; !bAisle && !bPavementRoute && Index + 1 < There.Num(); ++Index)
+	for (int32 Index = 0; !bAisle && !bMeasured && !bPavementRoute && Index + 1 < There.Num(); ++Index)
 	{
 		if (Site->TernHouse() && Site->TernHouse()->Passage(*Site,There[Index])) { continue; }
 		if (Site->RainHouse() && Site->RainHouse()->Passage(*Site,There[Index])) { continue; }
@@ -1100,7 +1120,7 @@ void ASpaceNpc::Begin(const EErrand What, const FVector& AtCm, const double Seco
 		}
 		const FVector SideVec = FVector::CrossProduct(Up, FlatSpan.GetSafeNormal()).GetSafeNormal();
 		const FVector Candidate = There[Index] + SideVec * Lane;
-		if (NearCm < 40000.0)
+		if (FSpaceDailyLife::SeenCm(*this) < 40000.0)
 		{
 			FVector Grounded;
 			if (FloorUnder(Candidate, Grounded) && FMath::Abs(FVector::DotProduct(Grounded - There[Index], Up)) <= 35.0)
@@ -1138,6 +1158,15 @@ void ASpaceNpc::NextErrand()
 	{
 		ReleaseActiveSmartClaim();
 	}
+	// Back to the counter, or on with a walk broken off for a seat or a purchase.
+	if ((VisitPost != INDEX_NONE || !VisitRest.IsEmpty()) && !bCrew && !bDismissed && !bFighter && FSpaceQuarterPatrons::Resume(*this)) { return; }
+	if (VisitHome != INDEX_NONE && !bCrew && !bDismissed && !bFighter && Site->PassageWalks()
+		&& Site->PassageWalks()->NextVisit(*this))
+	{
+		if (Site->Patrons()) { Site->Patrons()->Divert(*this); }
+		return;
+	}
+	if (bOnWalks && !bCrew && !bDismissed && !bFighter && Site->Patrons() && Site->Patrons()->Wander(*this)) { return; }
 	ASpaceGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ASpaceGameMode>() : nullptr;
 	const double Hour = Site->GetSiteTimeOfDayHours();
 	const bool bOnShift = ServicePost(Site, MySpot, RawRole);
@@ -1641,7 +1670,7 @@ void ASpaceNpc::NextErrand()
 			}
 			if (Counter >= 0)
 			{
-				Begin(EErrand::Browse, Spots[Counter].AtCm + Spots[Counter].Facing * 170.0 + FVector::CrossProduct(Up, Spots[Counter].Facing) * (Chance() - 0.5) * 120.0, 12.0 + Chance() * 20.0);
+				Begin(EErrand::Browse, Spots[Counter].AtCm + Spots[Counter].Facing * (Spots[Counter].bStall ? 290.0 : 170.0) + FVector::CrossProduct(Up, Spots[Counter].Facing) * (Chance() - 0.5) * 120.0, 12.0 + Chance() * 20.0);
 				ErrandFace = -Spots[Counter].Facing;
 				CounterSpot = Errand == EErrand::Browse ? Counter : -1;
 			}
@@ -1785,7 +1814,7 @@ void ASpaceNpc::TickLife(const double Dt)
 		SetActorHiddenInGame(false);
 		Capsule->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		FloorAt = Site->Gate();
-		if (NearCm < 40000.0)
+		if (FSpaceDailyLife::SeenCm(*this) < 40000.0)
 		{
 			FVector GateFloor;
 			if (FloorUnder(FloorAt, GateFloor) && FMath::Abs(FVector::DotProduct(GateFloor - FloorAt, Up)) <= 95.0)
@@ -1802,7 +1831,7 @@ void ASpaceNpc::TickLife(const double Dt)
 	Pause = FMath::Max(Pause - Dt, 0.0);
 	const APawn* Player = Game ? Game->PlayerCharacter() : nullptr;
 	FVector Toward = FVector::ZeroVector;
-	if (Player)
+	if (Player && !FSpaceDailyLife::bNobodyThere)
 	{
 		const FVector Gap = Player->GetActorLocation() - GetActorLocation();
 		Toward = (Gap - Up * FVector::DotProduct(Gap, Up)).GetSafeNormal();
@@ -1880,6 +1909,7 @@ void ASpaceNpc::TickLife(const double Dt)
 	// --- Living World Director Gunfire-Alert Reaction (Startled -> DuckAndCower -> FleeToSafeZone) ---
 	if (bCivilianNonWatch && bHasLivingOut && LivingOut.Alert.State != ESpaceCivilianAlertState::Calm)
 	{
+		FSpaceDailyLife::Frightened(*this);
 		if (bHasSmartClaim)
 		{
 			ReleaseActiveSmartClaim();
@@ -1913,7 +1943,15 @@ void ASpaceNpc::TickLife(const double Dt)
 		{
 			const FVector ToRefugeCover = LivingOut.Alert.AssignedCoverWorldCm - FloorAt;
 			const double RefugeDistCm = (ToRefugeCover - SafePlanetUp * FVector::DotProduct(ToRefugeCover, SafePlanetUp)).Size();
-			if (RefugeDistCm > 85.0 && Sitting <= 0.15)
+			// (Aside from whoever is there already, and only then down: two of them knelt inside each other for eight seconds.)
+			const FVector Room = Crouch < .8 && Sitting <= .15 ? GiveRoom(92.) : FVector::ZeroVector;
+			if (!Room.IsZero() && (RefugeDistCm <= 85. || (Room | ToRefugeCover) < 0.))
+			{
+				LivingAlertSpeed = 110.;
+				if (!Advance(Room, LivingAlertSpeed, Dt)) { LivingAlertSpeed = 0.; }
+				Crouch = FMath::FInterpConstantTo(Crouch, 1.0, Dt, .35);
+			}
+			else if (RefugeDistCm > 85.0 && Sitting <= 0.15)
 			{
 				LivingAlertSpeed = static_cast<double>(FMath::Max(LivingOut.ResolvedSpeedCmPerSec, 150.0f)) * GetActorScale3D().X;
 				if (!Advance(ToRefugeCover, FMath::Min(LivingAlertSpeed, RefugeDistCm / FMath::Max(Dt, 0.001)), Dt))
@@ -1959,7 +1997,8 @@ void ASpaceNpc::TickLife(const double Dt)
 			{
 				Crouch = FMath::FInterpConstantTo(Crouch, 0.0, Dt, 4.0);
 				LivingAlertSpeed = static_cast<double>(FMath::Max(LivingOut.ResolvedSpeedCmPerSec, 280.0f)) * GetActorScale3D().X;
-				if (!FollowRoute(LivingAlertSpeed, Dt))
+				// (The last few metres: beside whoever is there already, not in them. As in TickFlee.)
+				if ((Way.Num() == 1 && FVector::Dist(Way[0], FloorAt) < 700. && IsCrowding()) || !FollowRoute(LivingAlertSpeed, Dt))
 				{
 					bThere = true;
 					bLivingAlertDuck = true;
@@ -2125,16 +2164,22 @@ void ASpaceNpc::TickLife(const double Dt)
 
 	// Ground standing NPCs onto lifted paved roads (+38 cm), carrier decks (+68 cm), or sloped medina streets
 	// once collision is streamed within 250 m (skipping seated bench spots and Smart-Object anchors).
-	if (bThere && !bSeat && !bSitSpot && !bHasSmartClaim && NearCm < 25000.0)
+	// (Also under somebody who has got up from a seat and stands there: beside a kerb one foot was 11 cm in the ground until they went.)
+	static const bool bPriorRisen = FParse::Param(FCommandLine::Get(), TEXT("PriorRisenFloor"));
+	const bool bRisen = !bPriorRisen && !bThere && !bSeat && !bSmartSeat && Sitting < .01 && !BenchVisit && !IsArrivedAtSmartSlot() && Coast.Goes().SizeSquared() < 25. && FSpaceDailyLife::SeenCm(*this) < 6000.;
+	if (((bThere && !bSitSpot && !bHasSmartClaim) || bRisen) && !bSeat && FSpaceDailyLife::SeenCm(*this) < 25000.0)
 	{
 		FVector StandFloor;
-		if (FloorUnder(FloorAt, StandFloor))
+		const double Clock = GetWorld()->GetTimeSeconds();
+		if ((!Daily || Daily->FeelsForFloor(*this, Clock)) && FloorUnder(FloorAt, StandFloor))
 		{
 			const double DeltaZ = FVector::DotProduct(StandFloor - FloorAt, Up);
-			if (FMath::Abs(DeltaZ) > 1.5 && FMath::Abs(DeltaZ) <= 95.0)
+			if (bRisen && FMath::Abs(DeltaZ) < 30.) { FloorAt += Up*FMath::Clamp(DeltaZ, -45.*Dt, 45.*Dt); } // (they are watched: not in one frame)
+			else if (FMath::Abs(DeltaZ) > 1.5 && FMath::Abs(DeltaZ) <= 95.0)
 			{
 				FloorAt = StandFloor;
 			}
+			if (Daily && FMath::Abs(DeltaZ) < .5) { Daily->FloorIsLevel(*this, Clock); }
 		}
 	}
 	SeatDrop = 42.0;
@@ -2168,6 +2213,38 @@ void ASpaceNpc::TickLife(const double Dt)
 	// last successful tread. Walk to the gallery without teleporting.
 	if (bThere && bTransit) { ClearPassage(); }
 
+	// Nobody stands still because a stretch of pavement ends.
+	if (bOnWalks && !bThere && !bSeat && !bSmartSeat && !bHasSmartClaim && Errand == EErrand::Browse && ErrandFor < .1 && Way.Num() == 1 && Mood == EMood::Calm
+		&& FVector::DistSquared(Way[0], FloorAt) < 140.*140. && Site->Patrons()) { Site->Patrons()->Wander(*this); }
+
+	// The player right in front of somebody who only stands there: a step aside.
+	if (Daily && !bSeat && !bSmartSeat && FSpaceDailyStreet::GiveRoom(*this, Player, Dt, Speed, Look))
+	{
+		Present(Dt, Speed, MoveDir, Look, false);
+		return;
+	}
+
+	// A weapon pointed at them, or somebody to nod to (SpaceDailyNotice.cpp).
+	if (Daily && FSpaceDailyStreet::Notice(*this, Player, Dt, !bThere && !bSeat && !bSmartSeat && !bHasSmartClaim && !Daily->Errand, Speed, Look))
+	{
+		Present(Dt, Speed, Speed > 0. ? MoveDir : FVector::ZeroVector, Look, false);
+		return;
+	}
+
+	// A load to fetch and carry somewhere (SpaceCarryLife.h).
+	if (Daily && Daily->Errand && !bSeat && !bSmartSeat && Daily->Errand->Walk(*this, Dt, Speed, Look))
+	{
+		Present(Dt, Speed, Speed > 0. ? MoveDir : FVector::ZeroVector, Look, false);
+		return;
+	}
+
+	// A word with whoever they meet, a look at a shop front, or somebody to walk with.
+	if (!bThere && !bSeat && !bSmartSeat && FSpaceDailyStreet::Tick(*this, Dt, !bTransit, Speed, Look))
+	{
+		Present(Dt, Speed, Speed > 0. ? MoveDir : FVector::ZeroVector, Look, false);
+		return;
+	}
+
 	// --- Phase B VS3 Priority 2: Passing Pedestrian Social Micro-Encounters (2.5-5.5 s, >= 18 s cooldown, pair cap) ---
 	FSpaceSocialMicroEncounterView MicroEncView;
 	bool bInMicroEncounter = bCivilianNonWatch
@@ -2186,7 +2263,7 @@ void ASpaceNpc::TickLife(const double Dt)
 		&& Sitting <= 0.05
 		&& !ChatWith.IsValid()
 		&& Errand != EErrand::Leave
-		&& NearCm < 14000.0
+		&& FSpaceDailyLife::SeenCm(*this) < 14000.0
 		&& !BehaviorDir.IsNpcOnEncounterCooldown(SmartClaimantId, WorldTimeSec)
 		&& BehaviorDir.ActiveMicroEncounterCount() < BehaviorDir.GetMaxActiveEncounterPairs()
 		&& FSpaceCivilianMicroBehaviorDirector::IsMoodCompatibleForMicroEncounter(RoutineProfile.Personality.BaselineMood)
@@ -2223,7 +2300,7 @@ void ASpaceNpc::TickLife(const double Dt)
 			if (OtherNpc->IsDead()
 				|| OtherNpc->bAway
 				|| OtherNpc->Mood != EMood::Calm
-				|| OtherNpc->bThere || OtherNpc->OnNeighbourWalk()
+				|| OtherNpc->bThere || OtherNpc->OnNeighbourWalk() || (OtherNpc->Daily && OtherNpc->Daily->Company())
 				|| OtherNpc->bHasSmartClaim
 				|| OtherNpc->Sitting > 0.05
 				|| OtherNpc->bFighter
@@ -2261,6 +2338,7 @@ void ASpaceNpc::TickLife(const double Dt)
 		}
 	}
 
+	if (!bLivingShowcase && !bInMicroEncounter && !bSeat && !bSmartSeat) { FSpaceDailyStreet::KeepOffShip(*this, Game ? Game->PlayerShip() : nullptr); }
 	const bool bClearingPad = !bLivingShowcase && !bInMicroEncounter && !bSeat && !bSmartSeat &&
 		FSpaceWyvernFitter::KeepClear(Game ? Game->PlayerShip() : nullptr,*this);
 	if (bInMicroEncounter)
@@ -2286,9 +2364,13 @@ void ASpaceNpc::TickLife(const double Dt)
 			Speed = Passing.Size();
 			Look = Toward;
 		}
-		else if (!bClearingPad && (Pause > 0.0 || bBlocked))
+		else if (!bClearingPad && (Pause > 0.0 || (bBlocked && !(Daily && Daily->StepRound(*this, Player->GetActorLocation(), Ahead, Dt)))))
 		{
-			Look = Toward;
+			if (!Daily || !Daily->TurnsBack(Look)) { Look = Toward; }
+		}
+		else if (!bClearingPad && Daily && Daily->LetsPast(*this, Dt))
+		{
+			Speed = 0.; Look = Facing;
 		}
 		else if (!bClearingPad && Site && Site->Streetcars() && !Way.IsEmpty() &&
 			Site->Streetcars()->WaitToCross(FloorAt,Way[0],SpeakerSeed(),Look))
@@ -2303,10 +2385,12 @@ void ASpaceNpc::TickLife(const double Dt)
 		else if (Sitting <= 0.05)
 		{
 			Speed = Pace * GetActorScale3D().X * (bClearingPad ? 1.48 : Errand == EErrand::Leave ? 1.1 : 1.0);
+			if (Daily && !bClearingPad) { Speed *= Daily->Haste(); }
 			const bool bStreet = bPavementRoute && NearCm < 2350. && !bTransit && !bClearingPad
 				&& bCivilianNonWatch && !bLivingShowcase && !bCrew && !bHasSmartClaim && !bSitSpot
 				&& !InFocus() && !InStreetTalk() && !OnNeighbourWalk()
-				&& !Way.IsEmpty() && Way.Last().Equals(ErrandAt, 6.);
+				&& !Way.IsEmpty() && Way.Last().Equals(ErrandAt, 6.) && !FSpaceBodySteps::SetsOff(*this);
+			FSpaceDailyLife::Beside(*this);
 			const bool bWalking = bStreet ? WalkPavement(Dt, Speed, Look) : FollowRoute(Speed, Dt);
 			if (!bWalking)
 			{
@@ -2340,7 +2424,7 @@ void ASpaceNpc::TickLife(const double Dt)
 			ErrandFor = SmartDwellLeft;
 			// Only pedestrians arriving on foot start a turn. A resident
 			// instantiated already seated keeps their established pose.
-			if (!BenchVisit && !bSmartSeat && bIsMetaHumanBody && !bLivingShowcase && NearCm<2500.
+			if (!BenchVisit && !bSmartSeat && bIsMetaHumanBody && !bLivingShowcase && FSpaceDailyLife::SeenCm(*this)<2500.
 				&& ActiveSmartClaim.SlotKindMask==ESpaceSmartSlotKind::SitPlazaBench)
 			{
 				const USpaceAnimInstance* Rig = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
@@ -2349,6 +2433,16 @@ void ASpaceNpc::TickLife(const double Dt)
 					GetActorScale3D().Z*90.,Body->GetComponentScale().Z,0.,Rig->HasPlazaTurns()))
 				{
 					BenchVisit = MakeShared<SpaceBench::FState>(Turn);
+				}
+			}
+			// Someone who was sitting here from the start gets up like everybody else.
+			else if (!BenchVisit && bSmartSeat && Sitting>.99 && SmartDwellLeft<1.5 && bIsMetaHumanBody && !bLivingShowcase && FSpaceDailyLife::SeenCm(*this)<2500.)
+			{
+				const USpaceAnimInstance* Rig = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
+				SpaceBench::FState Rise;
+				if (Rig && Rig->HasPilotChairClips() && SpaceBench::Settle(Rise,ActiveSmartClaim,Up,Body->GetComponentScale().Z))
+				{
+					BenchVisit = MakeShared<SpaceBench::FState>(Rise);
 				}
 			}
 			if (BenchVisit)
@@ -2385,12 +2479,14 @@ void ASpaceNpc::TickLife(const double Dt)
 			With = nullptr;
 			ErrandFor = Errand == EErrand::Chat ? 0.0 : ErrandFor;
 		}
+		// (In a seat it is the head that turns to somebody, not the whole of them: the chair stays as it is.)
+		static const bool bPriorSeatTurn = FParse::Param(FCommandLine::Get(), TEXT("PriorSeatTurn"));
 		switch (Errand)
 		{
 		case EErrand::Chat:
 			if (With)
 			{
-				Look = With->FloorAt - FloorAt;
+				if (bPriorSeatTurn || (!bSeat && !bSmartSeat)) { Look = With->FloorAt - FloorAt; }
 				// One says a thing, the other answers; then perhaps another thing.
 				if (bChatLead && SayClock <= 0.0)
 				{
@@ -2473,7 +2569,8 @@ void ASpaceNpc::TickLife(const double Dt)
 			// A floor inspection here leaves the artisan crouching in air.
 			&& (!Site || !Site->HasRainPost(MySpot))
 			&& (IsWorkerRole(RawRole) || RawRole == TEXT("mechanic")) && !bSeat && NearCm > 260.0
-			&& ((Errand == EErrand::Post && UsedSpot == MySpot) || (Errand == EErrand::Browse && CounterSpot < 0) || Errand == EErrand::Inspect);
+			// (Somebody pausing on a walk through the new quarters has nothing there to bend over.)
+			&& ((Errand == EErrand::Post && UsedSpot == MySpot) || (Errand == EErrand::Browse && CounterSpot < 0 && UsedSpot >= 0) || Errand == EErrand::Inspect);
 		if (bHasSmartClaim)
 		{
 			bBentToWork = false;
@@ -2547,7 +2644,8 @@ void ASpaceNpc::TickLife(const double Dt)
 		&& !bInMicroEncounter
 		&& bHasLivingOut
 		&& (LivingOut.SocialCue.bInSocialPair || LivingOut.bHasVendorSession);
-	if (bLivingSocialActive && bThere && Speed < 1.0 && !LivingOut.SocialCue.FacingDirectionWorld.IsNearlyZero())
+	static const bool bPriorSocialTurn = FParse::Param(FCommandLine::Get(), TEXT("PriorSeatTurn"));
+	if (bLivingSocialActive && bThere && (bPriorSocialTurn || (!bSeat && !bSmartSeat)) && Speed < 1.0 && !LivingOut.SocialCue.FacingDirectionWorld.IsNearlyZero())
 	{
 		Look = LivingOut.SocialCue.FacingDirectionWorld;
 	}

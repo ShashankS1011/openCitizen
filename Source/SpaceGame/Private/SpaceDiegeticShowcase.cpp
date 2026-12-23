@@ -385,8 +385,8 @@ namespace SpaceDiegeticShowcaseDetail
 		static FSpaceMfdTelemetry MakeHeroMfdTelemetry()
 		{
 			FSpaceMfdTelemetry Tel;
-			Tel.ShipName = TEXT("WYVERN V7");
-			Tel.HullRegistry = TEXT("UEE // WVN-704");
+			Tel.ShipName = TEXT("WYVERN");
+			Tel.HullRegistry = TEXT("Wyvern  Tessel Yards");
 			Tel.bPowerPlantOnline = true;
 			Tel.bEnginesOnline = true;
 			Tel.bShieldsOnline = true;
@@ -741,7 +741,7 @@ namespace SpaceDiegeticShowcaseDetail
 					FSpacePadScreenState PadState;
 					PadState.SiteTitle = TEXT("PORT MERIDIAN");
 					PadState.PadName = TEXT("PAD ALPHA");
-					PadState.DockedShipName = TEXT("WYVERN V7");
+					PadState.DockedShipName = TEXT("WYVERN");
 					PadState.bShipDocked = true;
 					PadState.Fuel01 = 0.72f;
 					PadState.Hull01 = 0.84f;

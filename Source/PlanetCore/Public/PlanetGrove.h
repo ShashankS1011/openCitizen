@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PlanetMeadowGrid.h"
+#include "PlanetSizes.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -10,9 +11,9 @@
 // trees, their transforms, allocation, collision and retirement.
 namespace planet::grove {
 
-inline constexpr int level = 10;
+inline constexpr int level = kArdenRadiusM > 830000. ? 11 : 10; // two above the cells trees are planted in (GroveTests)
 inline constexpr int side = 1 << level;
-inline constexpr double radiusM = 640000.;
+inline constexpr double radiusM = kArdenRadiusM;
 inline constexpr double transitionS = .34;
 inline constexpr double guardM = 18000.;
 

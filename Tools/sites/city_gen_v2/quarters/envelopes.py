@@ -139,6 +139,7 @@ class Entry:
     landing: float = 0.0
 
     course: tuple = ()
+    retained_step: bool = False
 
     def at(self, distance):
         return self.x + distance * self.u, self.y + distance * self.v
@@ -268,7 +269,7 @@ class Atlas:
         self.doors = json.loads(renewal.ENVELOPES.read_bytes())["envelopes"]
         self.door_index = s.STRtree(s.points([q["door_world_xyz"][:2] for q in self.doors]))
         self.static = Zones(civic(site, catalogue))
-        self._base = Chunks(site.hosts)
+        self._base = Chunks(site.hosts, overrides=site.ground_proxies)
         self._set_approaches(dict(regraded or {}))
 
     def with_regraded(self, regraded):
@@ -434,7 +435,10 @@ class Block:
         return _polygon(base.difference(closed))
 
     def _fixed(self, low, high):
-        layers = self._window.layers(self.z + low, self.z + high, physical=True)
+        # Walk, toe and bearing tests use the same verified height sections
+        # as the buildable bands. Unknown assets keep their full boxes.
+        layers = self._window.layers(self.z + low, self.z + high,
+                                     precise=self.atlas.precise, physical=True)
         return self.local(_union(layers.values()))
 
     @cached_property
@@ -446,13 +450,81 @@ class Block:
     @cached_property
     def ground(self):
         """Clear floor, before pedestrian erosion or new construction."""
-        fixed = self._fixed(0.15, 2.31)
-        walls = self._ground_cut.buffer(0.003, quad_segs=3)
-        return _polygon(self.surface.difference(fixed).difference(walls))
+        return self.paving_at(.15)
+
+    @cached_property
+    def _paving_cut(self):
+        """Meet shallow, raised treads flush. Keep wall and ramp clearances."""
+        cut = self._ground_cut
+        if cut.is_empty:
+            return cut
+        # A 3 mm offset around the tread itself leaves a slit all the way
+        # down to the old slab. Only join upward surfaces within 10 cm of
+        # step height and no steeper than 1:20. Leave bearing holes, bare
+        # vertical edges and steep descents on the original survey.
+        faces = self._window.faces
+        normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+        shallow = np.hypot(normals[:, 0], normals[:, 1]) < normals[:, 2] * .05
+        low = self.z + terrain.STEP
+        treads = _polygon(self.local(_footprint(faces[shallow], self.site_plot, low, low + .10)))
+        if treads.is_empty:
+            return cut.buffer(.003, quad_segs=3)
+        # Independently clipped edges can differ by two 0.1 mm weld cells.
+        # Match those faces to the guard only. Keep the exact cut underneath.
+        guard = cut.difference(treads.buffer(.0002, quad_segs=3)).buffer(.003, quad_segs=3)
+        return _union((guard, _polygon(cut)))
+
+    def paving_at(self, clearance):
+        """Bearing for a floor which can cover fittings below clearance."""
+        if not 0. <= clearance <= terrain.STEP:
+            raise ValueError("Raised paving must stay within one step of grade")
+        fixed = self._fixed(clearance, 2.31)
+        return _polygon(self.surface.difference(fixed).difference(self._paving_cut))
 
     @cached_property
     def _walls(self):
         return _offset(self._fixed(terrain.STEP, _HEAD), _R)
+
+    def covered_walk(self, origin):
+        """Walk out from under a retained canopy without freeing land to build.
+
+        A single convex envelope can span posts on both sides of an arcade.
+        Only for an exit inside that envelope, try its paired collision faces.
+        Keep every neighbouring reservation and the normal public walk intact.
+        """
+        if not self.atlas.precise:
+            return None
+        from ..walkin_survey import read_triangles
+
+        assets = self.atlas.assets
+        ids = self._window.assets
+        start = s.Point(self.axis.xy(*origin))
+        low, high = self.z + terrain.STEP, self.z + _HEAD
+        opened = {}
+        for i in ids[s.covers(assets.shapes[ids], start)]:
+            key, row = assets.site.rows[i]
+            # Assets only registers proxies beside digest-checked sources.
+            if key not in assets.collision or len(row) != 6:
+                continue
+            if assets.low[i] > high or assets.high[i] < low:
+                continue
+            x, y, z, yaw = row[2:]
+            axis = Axis(x, y, yaw)
+            faces = read_triangles(assets.collision[key].read_bytes())
+            walls = terrain.footprint(faces, self.z-z, axis.local_geometry(self.site_plot),
+                                      terrain.FLOOR + terrain.SHOE - _GUARD, _HEAD + _GUARD, _R)
+            solid = axis.global_geometry(walls)
+            if not solid.dwithin(start, _R):
+                opened[i] = solid
+        if not opened:
+            return None
+        masks = dict(self._window.layers(low, high, precise=True, physical=True))
+        keep = ids[~np.isin(ids, list(opened))]
+        others = assets.layer(keep, low-_GUARD, high+_GUARD, True)
+        masks["asset"] = _union([*others, *opened.values()])
+        walls = self.local(_union(masks.values())).union(self._ground_cut)
+        floor = _offset(self.surface, -_R).difference(_offset(walls, _R))
+        return next((p for p in s.get_parts(floor) if p.covers(s.Point(origin))), None)
 
     @cached_property
     def walk(self):
@@ -495,6 +567,7 @@ class Block:
                     (a, b),
                     start[2] - end[2],
                     landing=row.get("landing", 0.0),
+                    retained_step=bool(getattr(row.get("sleeve"), "cut", 0.0)),
                     course=tuple(
                         (*self.local(s.Point(p[:2])).coords[0], p[2] - self.z) for p in row["course"]
                     ),

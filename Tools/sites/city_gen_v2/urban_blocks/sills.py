@@ -30,7 +30,8 @@ class Crossings:
                     tracks.append((c,normal))
                     lines.append(s.LineString([c-cross,c+cross]))
             elif q.role=='booth':
-                from .sections import UNITS,TENANTS
+                from .sections import UNITS
+                from ..trades import FITTED as TENANTS
                 _,_,x,w,_=(TENANTS if q.key.startswith('tn50_') else UNITS)[q.key[5:]]
                 if x is not None:
                     # Studio paving comes to the leading edge of the lip.

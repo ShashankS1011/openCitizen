@@ -1,5 +1,6 @@
 #include "SpaceShipSystems.h"
 
+#include "SpaceWyvernSecond.h"
 #include "Algo/Sort.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -35,7 +36,7 @@ namespace
 		{0.00, 0.5, 0.1},  // cargo racks
 	};
 
-	constexpr double PlantOutput = 1.05;      // a standard plant in good order feeds a standard fit with a little over
+	constexpr double PlantOutput = 1.10;      // a standard plant in good order feeds a standard fit with a little over
 	constexpr double WearOutSeconds = 4800.0; // of flying, for a standard component at ordinary work
 	constexpr double FaultEvery = 5.0;        // seconds between throws of the dice
 
@@ -68,6 +69,16 @@ namespace
 
 	bool ClassifyInteriorLamp(const FString& LampKind, FLampMeta& OutMeta)
 	{
+		if (LampKind == TEXT("footwell"))
+		{
+			// A weak warm lamp at the pedals, below what the pilot looks over.
+			OutMeta.bCockpit = true;
+			OutMeta.RadiusM = 1.5f;
+			OutMeta.Lumens = 5200.f;
+			OutMeta.SourceRadiusCm = 5.f;
+			OutMeta.Color = FLinearColor(1.f, 0.74f, 0.48f);
+			return true;
+		}
 		if (LampKind == TEXT("cockpit") || LampKind.Contains(TEXT("cockpit")))
 		{
 			OutMeta.bCockpit = true;
@@ -1101,6 +1112,37 @@ namespace
 		return CarrierClass(Ship, false);
 	}
 
+	/** Plans list the guns' muzzles and no bays for them: give each its own, after all others so that older saves keep their places. They are worked on where the capacitor that feeds them stands. */
+	void AddGunBays(FSpaceShipClass& Ship)
+	{
+		if (Ship.Muzzles.IsEmpty() || Ship.Bays.ContainsByPredicate([](const FSpaceBaySpec& Each) { return Each.Kind == ESpaceBay::Gun; }))
+		{
+			return;
+		}
+		const FSpaceBaySpec* Feed = Ship.Bays.FindByPredicate([](const FSpaceBaySpec& Each) { return Each.Kind == ESpaceBay::Capacitor; });
+		const FVector Stand = Feed ? Feed->StandM : Ship.StandBySeatM;
+		const FVector Panel = Feed ? Feed->PanelM : Ship.SeatM + FVector(0.4, 0.0, 1.0);
+		const FVector Along = FVector::CrossProduct(((Stand - Panel) * FVector(1.0, 1.0, 0.0)).GetSafeNormal(UE_SMALL_NUMBER, FVector::RightVector), FVector::UpVector);
+		for (int32 Index = 0; Index < Ship.Muzzles.Num(); ++Index)
+		{
+			TArray<FString> Words;
+			(Ship.MuzzleNames.IsValidIndex(Index) ? Ship.MuzzleNames[Index] : FString()).ParseIntoArray(Words, TEXT("_"));
+			const TCHAR* Side = Ship.Muzzles[Index].Y < 0.0 ? TEXT("Port") : TEXT("Starboard");
+			Words.RemoveAll([](const FString& Word) { return Word == TEXT("port") || Word == TEXT("stbd") || Word == TEXT("starboard"); });
+			if (Words.Num() < 2)
+			{
+				Words.Add(TEXT("cannon"));
+			}
+			FSpaceBaySpec Spec;
+			Spec.Kind = ESpaceBay::Gun;
+			Spec.Name = FString::Printf(TEXT("%s %s"), Side, *FString::Join(Words, TEXT(" ")));
+			Spec.AtM = Ship.Muzzles[Index] - FVector(1.0, 0.0, 0.0);
+			Spec.StandM = Stand;
+			Spec.PanelM = Panel + Along * ((Index - (Ship.Muzzles.Num() - 1) * 0.5) * 0.22) - FVector(0.0, 0.0, 0.32);
+			Ship.Bays.Add(Spec);
+		}
+	}
+
 	bool LoadV6HeroClass(FSpaceShipClass& Ship, const TCHAR* Id, const TCHAR* Name, const TCHAR* Maker, const TCHAR* Role, const TCHAR* What,
 		const int32 Size, const int32 Price, const double HullPts, const double ShieldPts, const double HoldKg, const int32 Berths,
 		const double Speed, const double Agility, const FVector& TurnRate, const bool bWalkIn, const TCHAR* Title)
@@ -1127,6 +1169,7 @@ namespace
 		{
 			return false;
 		}
+		AddGunBays(Ship);
 		return true;
 	}
 
@@ -1681,12 +1724,16 @@ bool SpaceShips::ParseSpec(const TSharedPtr<FJsonObject>& Root, FSpaceShipClass&
 		Point(*Hull, TEXT("half"), Ship.HullHalfM);
 	}
 	Ship.Muzzles.Reset();
+	Ship.MuzzleNames.Reset();
 	for (const TSharedPtr<FJsonValue>& Gun : List(Root, TEXT("guns")))
 	{
 		FVector At;
 		if (Gun.IsValid() && Point(Gun->AsObject(), TEXT("point"), At))
 		{
 			Ship.Muzzles.Add(At);
+			FString Called;
+			Gun->AsObject()->TryGetStringField(TEXT("name"), Called);
+			Ship.MuzzleNames.Add(Called);
 		}
 	}
 	Ship.LampsM.Reset();
@@ -2036,6 +2083,20 @@ bool SpaceShips::ParseSpec(const TSharedPtr<FJsonObject>& Root, FSpaceShipClass&
 	// A plain outline from her bounds, for the plan: a nose, her full beam amidships, a square stern.
 	const TSharedPtr<FJsonObject>* Bounds = nullptr;
 	FBox Reach;
+	if (Ship.Id == TEXT("wyvern_v7"))
+	{
+		// Traced from her own skin: the blunt nose, the shoulders, the swept wing and its fin, the engine pods aft.
+		Ship.Outline = {FVector2D(10.62, 0.0), FVector2D(10.6, .52), FVector2D(10.44, .9), FVector2D(10.18, 1.3), FVector2D(9.27, 1.68), FVector2D(7.97, 1.95), FVector2D(5.0, 2.5), FVector2D(3.6, 2.75),
+			FVector2D(3.4, 3.75), FVector2D(2.7, 3.95), FVector2D(2.6, 5.05), FVector2D(1.5, 5.4), FVector2D(-3.0, 10.2), FVector2D(-4.5, 11.0), FVector2D(-7.6, 11.0), FVector2D(-7.1, 8.6), FVector2D(-6.1, 5.2),
+			FVector2D(-8.0, 5.75), FVector2D(-10.2, 6.0), FVector2D(-10.3, 5.4), FVector2D(-9.6, 3.3), FVector2D(-7.8, 3.1), FVector2D(-7.4, 1.2), FVector2D(-7.4, 0.0)};
+		if (wyvern2::Chosen())
+		{
+			// Traced from the second hull: one body from the blunt nose to the ramp, engines in its shoulders, tips swept aft.
+			Ship.Outline = {FVector2D(10.57, 0.0), FVector2D(10.55, .95), FVector2D(10.3, 1.17), FVector2D(9.0, 1.6), FVector2D(7.5, 1.92), FVector2D(6.0, 2.3), FVector2D(5.0, 2.7), FVector2D(4.4, 3.02),
+				FVector2D(4.75, 3.3), FVector2D(4.4, 4.4), FVector2D(4.1, 4.9), FVector2D(2.0, 5.4), FVector2D(0.9, 6.0), FVector2D(-3.6, 9.9), FVector2D(-4.4, 10.42), FVector2D(-6.0, 10.87), FVector2D(-8.3, 10.98),
+				FVector2D(-7.6, 9.9), FVector2D(-6.65, 6.5), FVector2D(-6.75, 5.75), FVector2D(-8.6, 5.95), FVector2D(-8.9, 4.85), FVector2D(-9.65, 4.7), FVector2D(-9.65, 3.35), FVector2D(-7.0, 3.05), FVector2D(-6.95, 0.0)};
+		}
+	}
 	if (Ship.Outline.IsEmpty() && Root->TryGetObjectField(TEXT("bounds"), Bounds) && Box(*Bounds, Reach))
 	{
 		const double Long = Reach.Max.X - Reach.Min.X;
@@ -2309,50 +2370,50 @@ void SpaceShips::LoadBuilt()
 
 	// Register all 8 bespoke V7 ship-specific hero classes across all 3 manufacturers.
 	FSpaceShipClass V7Ship;
-	if (LoadV6HeroClass(V7Ship, TEXT("wyvern_v7"), TEXT("Wyvern V7"), TEXT("Tessel Yards"), TEXT("courier"),
-		TEXT("Bespoke V7 twin-boom lifting-body courier: 17 ship-specific assemblies, walkable airlock/cargo/hab deck and unobstructed 2-seat cockpit."),
+	if (LoadV6HeroClass(V7Ship, TEXT("wyvern_v7"), TEXT("Wyvern"), TEXT("Tessel Yards"), TEXT("courier"),
+		TEXT("A courier with her engines set in her shoulders and room to live in: an airlock, a hold, a bunk and a galley behind a cockpit for two. Quick for her size and easy to keep running."),
 		1, 56000, 120.0, 115.0, 18000.0, 3, 1.05, 1.05, FVector(1.9, 1.15, 0.85), true, TEXT("Wyvern")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("shrike_v7"), TEXT("Shrike V7"), TEXT("Varda Aerospace"), TEXT("fighter"),
-		TEXT("Bespoke V7 Have-Glass V stealth interceptor: cranked-gull airframe, frameless bubble canopy, flush dorsal S1 hatch and 4 forward cannons."),
+	if (LoadV6HeroClass(V7Ship, TEXT("shrike_v7"), TEXT("Shrike"), TEXT("Varda Aerospace"), TEXT("fighter"),
+		TEXT("A single-seat interceptor, hard to see and harder to follow. Four cannons in the nose, a clear canopy all round, and next to nothing for cargo."),
 		1, 74000, 80.0, 90.0, 2000.0, 0, 1.4, 1.55, FVector(2.9, 1.75, 1.3), false, TEXT("Shrike")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("halcyon_v7"), TEXT("Halcyon V7"), TEXT("Tessel Yards"), TEXT("corvette"),
-		TEXT("Bespoke V7 split-carapace 2-deck corvette: rover hold, 2-story engine cathedral, 6 crew berths, multi-deck lift and panoramic 5-seat cockpit."),
+	if (LoadV6HeroClass(V7Ship, TEXT("halcyon_v7"), TEXT("Halcyon"), TEXT("Tessel Yards"), TEXT("corvette"),
+		TEXT("A two-deck corvette for a crew of six. She carries a rover in her hold, an engine hall two decks high and a lift between them."),
 		2, 430000, 380.0, 290.0, 96000.0, 6, 0.82, 0.58, FVector(0.95, 0.6, 0.5), true, TEXT("Halcyon")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("bastion_v7"), TEXT("Bastion V7"), TEXT("Concord Naval Yards"), TEXT("carrier"),
-		TEXT("Bespoke V7 5-deck fleet capital carrier: through-deck 8-fighter hangar, reactor cathedral, multi-deck lift, starboard bridge and 12 heavy turrets."),
+	if (LoadV6HeroClass(V7Ship, TEXT("bastion_v7"), TEXT("Bastion"), TEXT("Concord Naval Yards"), TEXT("carrier"),
+		TEXT("A fleet carrier of five decks. Eight fighters launch straight through her hangar, and twelve heavy turrets keep others away from it."),
 		3, 2850000, 1800.0, 1400.0, 480000.0, 22, 0.52, 0.28, FVector(0.35, 0.25, 0.22), true, TEXT("Bastion")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("kestrel_v7"), TEXT("Kestrel V7"), TEXT("Varda Aerospace"), TEXT("gunship"),
-		TEXT("Bespoke V7 asymmetric twin-boom stealth recon and strike gunship: walkable ops cabin, aft drive bay and tandem frameless cockpit."),
+	if (LoadV6HeroClass(V7Ship, TEXT("kestrel_v7"), TEXT("Kestrel"), TEXT("Varda Aerospace"), TEXT("gunship"),
+		TEXT("A gunship built for scouting and quick strikes. Two sit one behind the other up front, with a small working cabin and the drives behind them."),
 		2, 215000, 220.0, 190.0, 24000.0, 2, 1.15, 1.1, FVector(1.7, 1.05, 0.8), true, TEXT("Kestrel")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("sovereign_v7"), TEXT("Sovereign V7"), TEXT("Aurelian Works"), TEXT("frigate"),
-		TEXT("Bespoke V7 vaulted-saucer deep-space exploration and salvage frigate: Nostromo keel, reactor cathedral, officers' mess and panoramic bridge."),
+	if (LoadV6HeroClass(V7Ship, TEXT("sovereign_v7"), TEXT("Sovereign"), TEXT("Aurelian Works"), TEXT("frigate"),
+		TEXT("A frigate for long voyages and salvage far from any port, with a mess for her officers and a wide bridge."),
 		2, 595000, 480.0, 360.0, 140000.0, 5, 0.78, 0.5, FVector(0.85, 0.55, 0.45), true, TEXT("Sovereign")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("nightjar_v7"), TEXT("Nightjar V7"), TEXT("Varda Aerospace"), TEXT("corvette"),
-		TEXT("Bespoke V7 Manta Have-Glass V spec-ops corvette: covert ventral drop ramp, tactical briefing bay and unobstructed 3-seat stealth flight deck."),
+	if (LoadV6HeroClass(V7Ship, TEXT("nightjar_v7"), TEXT("Nightjar"), TEXT("Varda Aerospace"), TEXT("corvette"),
+		TEXT("A quiet corvette for landings nobody should hear about: a ramp under her belly, a briefing room and a flight deck for three."),
 		2, 350000, 280.0, 240.0, 42000.0, 4, 1.08, 0.92, FVector(1.45, 0.95, 0.72), true, TEXT("Nightjar")))
 	{
 		Register(V7Ship);
 	}
-	if (LoadV6HeroClass(V7Ship, TEXT("foundry_v7"), TEXT("Foundry V7"), TEXT("Aurelian Works"), TEXT("miner"),
-		TEXT("Bespoke V7 heavy mining and ore-refinery leviathan: twin mining mandibles, 4 ventral ore hoppers, 2 decks, multi-deck lift and cantilevered bridge."),
+	if (LoadV6HeroClass(V7Ship, TEXT("foundry_v7"), TEXT("Foundry"), TEXT("Aurelian Works"), TEXT("miner"),
+		TEXT("A mining ship that crushes and refines what she digs. Two cutting arms in front, four ore hoppers below, and a bridge hung out over the work."),
 		3, 780000, 720.0, 420.0, 320000.0, 6, 0.62, 0.38, FVector(0.65, 0.42, 0.36), true, TEXT("Foundry")))
 	{
 		Register(V7Ship);
@@ -2539,6 +2600,12 @@ void FSpaceShipSystems::Tick(const double DeltaSeconds, const FLoad& Load)
 	// What the plant gives, and what everything wants.
 	Output = 0.0;
 	Demand = 0.0;
+	int32 Guns = 0;
+	for (const FSpaceBay& Bay : BayList)
+	{
+		Guns += Bay.Kind == ESpaceBay::Gun ? 1 : 0;
+	}
+	const double GunTurn = Guns > 2 ? 2.0 / Guns : 1.0;
 	for (FSpaceBay& Bay : BayList)
 	{
 		if (!Bay.IsFitted())
@@ -2552,8 +2619,8 @@ void FSpaceShipSystems::Tick(const double DeltaSeconds, const FLoad& Load)
 		}
 		else if (Bay.bOn && !Bay.IsFailed())
 		{
-			// (A better component asks a little more.)
-			Demand += Kinds[static_cast<int32>(Bay.Kind)].Draw * (0.7 + 0.3 * Item.Power);
+			// (A better component asks a little more. Guns take turns: four of them ask no more than a pair.)
+			Demand += (Bay.Kind == ESpaceBay::Gun ? GunTurn : 1.0) * Kinds[static_cast<int32>(Bay.Kind)].Draw * (0.7 + 0.3 * Item.Power);
 		}
 	}
 	Share = Output <= 1.0e-6 ? 0.0 : (Demand <= 1.0e-6 ? 1.0 : FMath::Clamp(Output / Demand, 0.0, 1.0));
@@ -3084,7 +3151,7 @@ void FSpaceShipSystems::Load(const TSharedPtr<FJsonObject>& From)
 	const TArray<TSharedPtr<FJsonValue>>* Lines = nullptr;
 	if (From->TryGetArrayField(TEXT("lines"), Lines))
 	{
-		for (int32 Index = 0; Index < Lines->Num() && Index < ConduitList.Num(); ++Index)
+		for (int32 Index = 0; Lines->Num() == ConduitList.Num() && Index < Lines->Num(); ++Index) // (saved before the ship had all her lines: they start sound)
 		{
 			ConduitList[Index].Health = static_cast<float>((*Lines)[Index]->AsNumber());
 		}

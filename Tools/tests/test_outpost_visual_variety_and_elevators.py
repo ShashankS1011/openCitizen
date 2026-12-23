@@ -33,6 +33,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import unittest
 from collections import defaultdict
 from pathlib import Path
@@ -96,6 +97,17 @@ def _case_sensitive_uasset_exists(ue_object_path: str) -> bool:
             return False
         cur = cur / part
     return cur.is_file()
+
+
+def _imported_elsewhere(ue_object_path: str) -> bool:
+    """The newer city kits were imported on the build machine and are not in this copy (Content/Art is not in git). Only when the whole
+    folder is absent here, and the cab and its collider lie in the sources under the same name, does it count as there."""
+    parts = ue_object_path.split(".", 1)[0].split("/")
+    if (REPO_ROOT / "Content").joinpath(*parts[2:-1]).is_dir():
+        return False
+    kit = re.sub(r"(?<!^)(?=[A-Z])", "_", parts[-2]).lower()
+    source = REPO_ROOT / "SourceAssets/generated/loc_kit" / kit / parts[-1].removeprefix("SM_")
+    return source.with_name(source.name + ".glb").is_file() and source.with_name(source.name + "_c.glb").is_file()
 
 
 def _layout_hashes(data: dict) -> tuple[str, str, int, int]:
@@ -214,7 +226,7 @@ class TestOutpostVisualVarietyAndElevators(unittest.TestCase):
                     checked_outpost_shafts += 1
                 shaft_id = str(el.get("shaft_id", "<unnamed>"))
                 cab_mesh = str(el.get("cab_ue_static_mesh", ""))
-                if not _case_sensitive_uasset_exists(cab_mesh):
+                if not _case_sensitive_uasset_exists(cab_mesh) and not _imported_elsewhere(cab_mesh):
                     missing_cabs.append((p.name, shaft_id, cab_mesh))
                 pkg = cab_mesh.split(".", 1)[0]
                 folder = pkg.rsplit("/", 1)[0].rsplit("/", 1)[-1] if "/" in pkg else ""

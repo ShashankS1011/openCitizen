@@ -6,6 +6,12 @@ bool ClearWindscreen(const ASpaceShip& Ship)
 	return !Ship.IsThirdPersonCamera() && Ship.HasWyvernFaceplate() && Ship.ShipViewBlendAlpha()<.25f;
 }
 
+// Nothing over the flight view is boxed, in the seat or behind the ship. (-PriorFlightHud: the framed read-outs outside.)
+bool OpenView(const ASpaceShip& Ship)
+{
+	return ClearWindscreen(Ship) || !PriorFlightHud();
+}
+
 // The collimated marks end at the projected coaming. Use the same
 // projection as the sight to account for head travel, pitch and zoom.
 // The points follow the shoulder seal, demister lid and FLOW instrument
@@ -100,7 +106,9 @@ void WindshieldReadouts(const FP& P,const ASpaceShip& Ship,float CX,float CY,dou
 	const bool bSink=!Ship.IsAutoLanding() && Climb<-8. && Ship.LandingGapM()<-Climb*2.;
 	const bool bHazard=Ship.GroundProfile().Live && Ship.GroundProfile().Warning!=spaceflight::profile::Alert::Clear;
 	const float Side=FMath::Min(CX*.391f,350.f);
-	const float L=CX-Side, R=CX+Side, Y=CY-47.f;
+	const float L=CX-Side, R=CX+Side;
+	// Outside, clear of the wings and the tail.
+	const float Y=CY-47.f-85.f*FMath::Clamp(Ship.ShipViewBlendAlpha(),0.f,1.f);
 	const auto& Drive=bHover || Flight.Flaring ? FlightPath : bCruise || Flight.Braking || bDrift ? Amber : Glass;
 	const auto& Vertical=bSink || bHazard ? Amber : Glass;
 	const float Scale=FMath::Clamp((CX-Side-34.f)/207.f,.57f,1.f);
@@ -108,18 +116,21 @@ void WindshieldReadouts(const FP& P,const ASpaceShip& Ship,float CX,float CY,dou
 	if (Ship.IsLanded())
 	{
 		if (Ship.NavigatorInTransit()) { return; } // the departure interlock appears under the sight
-		if (Ship.ShowsFlightHints())
+		// The keys are in the strip at the top, and the open ramp is on the starboard display. Only a ramp on the move
+		// is worth words over the view.
+		if (Ship.HasRampDoor() && !Ship.IsRampShut() && !Ship.IsRampOpen())
 		{
-			SightText(P,TEXT("F    LEAVE SEAT"),R,Y,15.f,FlightLabel,FP::Left,FP::Bold,65);
-		}
-		if (!Ship.IsRampShut())
-		{
-			const TCHAR* Caption=Ship.IsRampOpen() ? TEXT("RAMP OPEN") : Ship.IsRampGoingOpen() ? TEXT("RAMP OPENING") : TEXT("RAMP CLOSING");
-			SightText(P,Caption,L,Y,15.f,Ship.IsRampOpen() ? Glass : Amber,FP::Right,FP::Bold,65);
+			SightText(P,Ship.IsRampGoingOpen() ? TEXT("RAMP OPENING") : TEXT("RAMP CLOSING"),L,Y,15.f,Amber,FP::Right,FP::Bold,65);
 		}
 		return;
 	}
 
+	if (!PriorFlightHud())
+	{
+		// Snow and sunlit cloud swallow thin light marks: a breath of shade under each side, with no edge to it.
+		SpaceHudArt::Shade(P,L-150.f*Scale,Y-34.f,168.f*Scale,74.f,.17f,120.f);
+		SpaceHudArt::Shade(P,R-18.f*Scale,Y-34.f,150.f*Scale,74.f,.17f,120.f);
+	}
 	SightWing(P,L+15,Y,-1.f,Drive);
 	SightWing(P,R-15,Y,1.f,Vertical);
 	const TCHAR* Mode=Ship.IsAutoLanding() ? TEXT("AUTO LAND") : bCruise ? TEXT("CRUISE") :
@@ -191,13 +202,14 @@ void WindshieldReadouts(const FP& P,const ASpaceShip& Ship,float CX,float CY,dou
 		}
 		SightText(P,bSink ? TEXT("SINK    ")+Rate : Rate,R+22,Y+17,17*Scale,Vertical);
 	}
-	const bool bGearAlert=Ship.LandingGapM()<60. && !Ship.IsGearDown();
+	const bool bGearAlert=Ship.HasMovingGear() && Ship.LandingGapM()<60. && !Ship.IsGearDown();
 	const TCHAR* Gear=Ship.IsGearDown() ? TEXT("GEAR DOWN") : Ship.IsGearUp() ? TEXT("GEAR UP") :
 		Ship.IsGearGoingDown() ? TEXT("EXTENDING") : TEXT("RETRACTING");
-	if (bGearAlert || !Ship.IsGearUp()) { SightText(P,Gear,R,Y+40,15*Scale,bGearAlert ? Amber : FlightLabel); }
-	if (Ship.IsDark() || !Ship.IsRampShut())
+	if (bGearAlert || (Ship.HasMovingGear() && !Ship.IsGearUp())) { SightText(P,Gear,R,Y+40,15*Scale,bGearAlert ? Amber : FlightLabel); }
+	const bool bAjar=Ship.HasRampDoor() && !Ship.IsRampShut();
+	if (Ship.IsDark() || bAjar)
 	{
-		SightText(P,!Ship.IsRampShut() ? TEXT("RAMP UNSEALED") : TEXT("DARK"),R,Y+61,15*Scale,Amber);
+		SightText(P,bAjar ? TEXT("RAMP UNSEALED") : TEXT("DARK"),R,Y+61,15*Scale,Amber);
 	}
 	else if (Ship.LandingSurvey().Live)
 	{

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "PlanetActor.h"
+#include "PlanetSizes.h"
 #include "PlanetTypes.h"
 
 class UWorld;
@@ -175,5 +176,5 @@ private:
 	planet::Vec3d AxisZ{0.0, 0.0, 1.0};
 	planet::Vec3d StationAhead{1.0, 0.0, 0.0};
 	TMap<int32, TPair<planet::Vec3d, planet::Vec3d>> Approaches; // by place: where to come out, what to face
-	double HomeRadius = 640000.0;
+	double HomeRadius = planet::kArdenRadiusM;
 };

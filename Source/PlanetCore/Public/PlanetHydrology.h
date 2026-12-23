@@ -44,6 +44,26 @@ struct HydrologyParams {
     Vec3d surveyedCatchment;
     double preserveM = 0.;
     double blendM = 0.;
+
+    // Above 0: the rivers of a baked map with cells this wide, bent exactly as the map is.
+    double naturalCellM = 0.;
+};
+
+// One stretch of a baked river, ends as unit directions.
+struct RiverReach {
+    float a[3], b[3];
+    float waterA, waterB, halfWidthA, halfWidthB;
+};
+
+// The wander through which a baked map and its rivers are read, so that neither shows its grid.
+PLANET_API Vec3d natureBend(const Vec3d& unitDir, double radiusM, double cellM, uint32_t seed, double minWavelengthM = 0.0);
+
+// What the place itself says of gorges, asked before the rivers are.
+struct GorgeSite {
+    double cut = 0.0;   // 0..1
+    double liftM = 0.0; // how deep they are here beyond what the river's own size makes them
+    double swayM = 0.0, jointsM = 0.0; // of the wall, to and fro
+    double groundM = 0.0; // the land before any of this
 };
 
 struct RiverSample {
@@ -53,6 +73,13 @@ struct RiverSample {
     double waterHeightM = 0.0; // of the river's surface, above sea level
     double depthM = 0.0;      // of the channel at its middle
     double corridorM = 0.0;   // distance out to which the river shapes the land
+    // Of every river near, not the nearest alone, so that nothing built on them has a step where one river's ground meets another's:
+    double benchAt = 1.0e9;    // how many steps of the plain up from the water (terraces)
+    double benchShare = 0.0;   // 0..1 how much of them shows here
+    double rimM = -1.0e9;      // the old floor a gorge is sawn into
+    double slot = 1.0;         // 0 in the gorge's bottom .. 1 on its rim
+    double gorge = 0.0;        // 0..1 how much of a gorge this is
+    double floorM = -1.0e9;   // of the valley round this and every other river near: no land beside one lies lower (baked rivers)
 };
 
 // The true free surface is level. Its signed reach is independent of
@@ -73,7 +100,10 @@ public:
     // land (negative under the sea) and the rainfall there (0 arid .. 1 wet).
     void build(const std::vector<float>& heightsM, const std::vector<float>& rain);
 
-    bool isBuilt() const { return !FillM.empty(); }
+    // Rivers worked out beforehand, in place of build().
+    void restore(const std::vector<RiverReach>& reaches);
+
+    bool isBuilt() const { return !FillM.empty() || !Segments.empty(); }
     int cellsPerFace() const { return Params.cellsPerFace; }
     int cellCount() const { return 6 * Params.cellsPerFace * Params.cellsPerFace; }
     double cellSizeM() const { return CellSizeM; }
@@ -87,6 +117,8 @@ public:
     // meandering channel and the normal to its free surface. Supplying
     // neither skips the additional bend derivatives.
     RiverSample riverAt(const Vec3d& unitDir, Vec3d* driftMps = nullptr, Vec3d* surfaceNormal = nullptr) const;
+    // The same with the bend already worked out (baked rivers share the map's).
+    RiverSample riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3d* driftMps = nullptr, Vec3d* surfaceNormal = nullptr, const GorgeSite* gorges = nullptr) const;
 
     // How far the land at a point is raised to level the basin it lies in; 0 on most land.
     double fillAt(const Vec3d& unitDir) const;
@@ -117,6 +149,7 @@ private:
         float halfWidthB = 0.0f;
     };
 
+    void binSegments(const std::vector<int>& segmentCell);
     int neighbor(int cell, int di, int dj) const;
     Vec3d bendForRivers(const Vec3d& unitDir) const;
 

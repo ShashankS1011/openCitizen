@@ -1,7 +1,9 @@
 #include "PlanetPavement.h"
 #include "PlanetChunkMesh.h"
 #include "PlanetCubeSphere.h"
+#include "PlanetNature.h"
 #include "PlanetNoise.h"
+#include "PlanetSurface.h"
 
 #include <algorithm>
 #include <array>
@@ -62,6 +64,21 @@ Bed depositAt(const TerrainModel& land, const Vec3d& dir, const TerrainSample& s
         bed.coarse = .11+.81*exposed;
         bed.grass = (.003+.078*exposed)*smoothstep(.05,.45,floor+.43*wash);
         bed.cover = .13*(1.-exposed);
+        if (land.nature()) {
+            // Desert pavement: fine gravel packed all over, and the coarse stones in patches of some strides, not one by one everywhere.
+            const double patch = smoothstep(-.02,.30,gradientNoise3(p*(1./11.),seed+6161u)+.7*gradientNoise3(p*(1./47.),seed+6162u));
+            bed.rate *= .55+1.25*patch;
+            bed.coarse *= .10+1.25*patch;
+            if (land.nature()->stoneHerds > 0.) {
+                // Gravel lies widest, stones farther in, blocks at the heart of a field; what drifts over it leaves only its best pieces out.
+                const double herd = stoneHerdAt(p,seed), wide = smoothstep(.40,.66,herd), heart = smoothstep(.62,.95,herd);
+                const double sand = surfaceColourAt(land,dir,sample,0.,1.).sand, clean = smoothstep(.30,.75,sand);
+                bed.rate = (.05+1.5*wide+1.5*heart)*(1.-clean*(.97-.45*heart));
+                bed.coarse = .08+.55*wide*wide+.60*heart;
+                bed.grass *= .5+.9*wide;
+                bed.cover = .05+.22*clean;
+            }
+        }
         break;
     }
     case EPlanetTerrainKind::Earthlike:
@@ -289,6 +306,7 @@ void scatterPavement(const TerrainModel& terrain, const NodeId& node, std::vecto
     const double radius = terrain.radiusM();
     const Vec3d centre = nodeCenterDirection(node);
     const uint32_t seed = terrain.params().seed;
+    const bool desert = terrain.params().terrainKind == EPlanetTerrainKind::Desert;
     Tile tile(terrain,node);
     bool land = false;
     for (int j=0;j<knots;++j) {
@@ -337,7 +355,7 @@ void scatterPavement(const TerrainModel& terrain, const NodeId& node, std::vecto
                 width = .12+.26*s;
             } else if (drawSize<.043*coarse) {
                 lead.kind = PavementKind::Block;
-                width = .211+.188*s*s;
+                width = .211+.188*s*s+(desert && terrain.nature() ? .22*s*s*s*s*s*s : 0.);
             } else if (drawSize<.46*coarse) {
                 lead.kind = PavementKind::Stone;
                 width = .089+.161*s*s;

@@ -1,3 +1,4 @@
+#include <cstdio>
 #include "SpacePlayerStride.h"
 #include "SpaceGait.h"
 
@@ -160,4 +161,27 @@ int main()
 	}
 	assert(State.Advance({.033,760.,0.,320.,320.,1.,true},245.,P).Weight == 0.);
 	assert(State.Advance(Cruise,245.,P).Weight == 0.);
+	// The end of a sprint, let go at every moment of the stride: they run out over a long step, and the take goes by the ground they cover.
+	for (int K=0; K<40; ++K)
+	{
+		State={}; P=K/40.;
+		const FFrame Sprint{1./60.,650./60.,0.,650.,650.,1.,true};
+		for (int I=0; I<30; ++I) { P+=Sprint.Travel/318.59; State.Advance(Sprint,318.59,P); }
+		const double Way=FRunOut::Way(P-std::floor(P),650.), Brake=650.*650./(2.*Way);
+		assert(Way>=108.-1e-6 && Way<=145.+1e-6 && 2.*Way/650.<=.4501);
+		double V=650., Last=0., Ran=0., Off=0.; bool Stood=false;
+		for (int I=0; I<150; ++I)
+		{
+			const double Was=V; V=std::max(0.,V-Brake/60.); const double Go=.5*(V+Was)/60.; P+=Go/318.59; Ran+=Go;
+			const auto S=State.Advance({1./60.,Go,0.,V,320.,1.,false,V*V/(2.*Brake)},318.59,P);
+			if (I==0) { assert(S.Stops() && S.RunsOut && S.Crossfade>0.); Last=S.Time; continue; }
+			if (S.Weight<=0.) { Stood=true; break; }
+			assert(S.RunsOut && S.Time>Last && S.Time-Last<3./60.+1e-9);
+			// (How far the feet may slide: the take's ground against theirs.)
+			if (V>40.) { const bool L=S.Take==ETake::SprintStopL; Off=std::max(Off,std::abs((FRunOut::ToGo(L,Last)-FRunOut::ToGo(L,S.Time))*S.Steps-Go)); }
+			Last=S.Time;
+		}
+		assert(Stood && Last>1.5 && std::abs(Ran-Way)<12.);
+		printf("phase %.2f: %.0f cm, %.2f s, slide at most %.1f cm a frame\n",K/40.,Ran,2.*Ran/650.,Off);
+	}
 }

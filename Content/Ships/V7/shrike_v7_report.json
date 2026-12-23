@@ -9,7 +9,7 @@
   "role": "Hand-Sculpted Faceted Have-Glass V Stealth Interceptor",
   "walkable_interior": false,
   "seats": 1,
-  "triangles": 1447090,
+  "triangles": 1451544,
   "object_count": 37,
   "bespoke_ext_instances": 14,
   "bespoke_ext_parts_used": {
@@ -27,7 +27,7 @@
       "zone": "1_mandible_intakes_eots_and_chin_cannon",
       "x_range_m": [
         0.8,
-        7.6
+        7.15
       ],
       "recess_depth_m": 0.14,
       "bespoke_parts": [
@@ -162,8 +162,8 @@
   },
   "glb": {
     "file": "shrike_v7.glb",
-    "file_bytes": 36745220,
-    "material_count": 41,
+    "file_bytes": 33099136,
+    "material_count": 42,
     "materials": [
       "vdv7_sc_ext_armor_dark",
       "vdv7_sc_ext_armor_slate",
@@ -178,6 +178,7 @@
       "vdv7_sc_ext_pipe_copper",
       "vdv7_sc_ext_emi_slit_amber",
       "vdv7_sc_ext_armor_stripe_blue",
+      "vdv7_sc_ext_radar_dielectric",
       "vdv7_sc_ext_emi_ion_blue",
       "SHK7_sc_ext_ty_hull_gunmetal",
       "SHK7_sc_ext_ty_hull_ceramic_white",
@@ -198,21 +199,21 @@
       "SHK7_va_ui_mfd",
       "SHK7_ty_hull_accent_crimson",
       "SHK7_va_decal_stencil",
+      "SHK7_ty_emi_red",
       "SHK7_ty_emi_ion_blue",
       "SHK7_ty_fabric_seat",
-      "SHK7_ty_emi_red",
       "SHK7_ty_hazard_yellow",
       "SHK7_ty_titanium_heatblued",
       "SHK7_ty_floor_deck_tile",
       "SHK7_ty_emi_warm",
       "SHK7_ty_decal_stencil"
     ],
-    "primitive_count": 205,
+    "primitive_count": 243,
     "valid_multi_material": true
   },
   "collision_glb": {
     "file": "shrike_v7_c.glb",
-    "file_bytes": 12852,
+    "file_bytes": 15728,
     "material_count": 1,
     "materials": [
       "SHK7_sc_ext_greeble_trim_carbon"
@@ -224,33 +225,33 @@
   "comment": "Ship space, metres: f forward (+X), r right/starboard (-Y_bl), u up (+Z). Floor u=0, ground u=-gear_m.",
   "gear_m": 1.18,
   "belly_m": 0.44,
-  "length": 18.96,
-  "width": 15.44,
-  "height": 3.83,
+  "length": 14.83,
+  "width": 15.45,
+  "height": 3.18,
   "bounds": {
     "f": [
-      -9.318,
-      9.64
+      -8.8,
+      6.032
     ],
     "r": [
-      -7.72,
-      7.72
+      -7.723,
+      7.723
     ],
     "u": [
       -1.181,
-      2.647
+      2.001
     ]
   },
   "hull_box": {
     "middle": [
-      0.161,
+      -1.384,
       0.0,
-      0.733
+      0.41
     ],
     "half": [
-      9.48,
-      7.72,
-      1.915
+      7.416,
+      7.723,
+      1.591
     ]
   },
   "seat": {
@@ -611,9 +612,9 @@
     {
       "name": "chin_rotary_port",
       "point": [
-        7.62,
-        -0.115,
-        0.0
+        5.86,
+        -0.24,
+        -0.06
       ],
       "direction": [
         1.0,
@@ -624,9 +625,9 @@
     {
       "name": "chin_rotary_stbd",
       "point": [
-        7.62,
-        0.115,
-        0.0
+        5.86,
+        0.24,
+        -0.06
       ],
       "direction": [
         1.0,
@@ -722,6 +723,14 @@
         -3.05,
         1.76,
         -0.42
+      ]
+    },
+    {
+      "kind": "footwell",
+      "point": [
+        2.1,
+        0.0,
+        0.7
       ]
     }
   ],
@@ -897,10 +906,25 @@
       ],
       "ue_static_mesh": "/Game/Art/Ships/V7/Shrike/Parts/SM_shrike_v7_ladder",
       "glb": "parts/shrike_v7_ladder.glb",
-      "slide": [
-        0.0,
+      "turns": [
+        {
+          "pivot": [
+            1.78,
+            -0.93,
+            0.62
+          ],
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "deg": 0.0
+        }
+      ],
+      "stow_scale": [
         0.55,
-        0.85
+        0.1,
+        0.08
       ]
     },
     {
@@ -919,16 +943,16 @@
       "turns": [
         {
           "pivot": [
-            -2.88,
-            -0.44,
-            1.12
+            -2.9,
+            -0.745,
+            1.2
           ],
           "axis": [
             1.0,
             0.0,
             0.0
           ],
-          "deg": 52.0
+          "deg": 62.0
         }
       ]
     },
@@ -954,25 +978,25 @@
         ],
         "to": [
           -4.28,
-          -0.98,
-          1.8
+          -1.1106,
+          1.3805
         ]
       },
       "frame": {
         "x": [
           0.0,
-          0.201653,
-          0.979457
+          0.156932,
+          0.987609
         ],
         "y": [
           0.0,
-          -0.979457,
-          0.201653
+          -0.987609,
+          0.156932
         ],
         "z": [
           1.0,
           0.0,
-          -0.0
+          0.0
         ]
       }
     },
@@ -998,25 +1022,25 @@
         ],
         "to": [
           -1.48,
-          -0.98,
-          1.8
+          -1.0539,
+          1.3686
         ]
       },
       "frame": {
         "x": [
           0.0,
-          0.201653,
-          0.979457
+          0.216649,
+          0.97625
         ],
         "y": [
           0.0,
-          -0.979457,
-          0.201653
+          -0.97625,
+          0.216649
         ],
         "z": [
           1.0,
           0.0,
-          -0.0
+          0.0
         ]
       }
     }
@@ -1161,9 +1185,9 @@
     "hull_glass_glb": "shrike_v7_glass.glb",
     "hull_glass_ue_static_mesh": "/Game/Art/Ships/V7/Shrike/SM_shrike_v7_glass",
     "hull_glass_triangles": 242,
-    "static_hull_triangles": 943230,
+    "static_hull_triangles": 947684,
     "articulated_parts_triangles": 503618,
-    "combined_triangles": 1447090,
+    "combined_triangles": 1451544,
     "triangle_conservation_pass": true,
     "static_hull_zero_translucent_pass": true,
     "part_triangles": {
@@ -1196,8 +1220,8 @@
         "SHK7_ty_glass_clear",
         "vdv7_sc_ext_optic_lens"
       ],
-      "static_hull_tris_before": 943472,
-      "static_hull_tris_after": 943230,
+      "static_hull_tris_before": 947926,
+      "static_hull_tris_after": 947684,
       "remaining_translucent_slots": [],
       "zero_translucent_on_static_hull": true,
       "triangle_conservation_pass": true

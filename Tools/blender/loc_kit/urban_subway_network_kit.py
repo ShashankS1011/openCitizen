@@ -91,6 +91,19 @@ def _add_box(bm: Any, cx: float, cy: float, cz: float, sx: float, sy: float, sz:
             f.material_index = mat_idx
 
 
+def _box_coordinates(mesh: Any, per_m: float = 0.48) -> None:
+    """Texture coordinates from the box around each face, at the scale of the street kits. Without them concrete, stone and
+    metal showed one spot of their picture on every wall."""
+    uv = mesh.uv_layers.new(name="UVMap").data
+    for face in mesh.polygons:
+        n = [abs(c) for c in face.normal]
+        axis = n.index(max(n))
+        for i in face.loop_indices:
+            x, y, z = mesh.vertices[mesh.loops[i].vertex_index].co
+            u, v = (-y, z) if axis == 0 else (x, z) if axis == 1 else (x, y)
+            uv[i].uv = (u * per_m, v * per_m)
+
+
 def _finalize_and_export(
     name: str,
     bm_vis: Any,
@@ -108,6 +121,7 @@ def _finalize_and_export(
     mesh_v = bpy.data.meshes.new(name)
     bm_vis.to_mesh(mesh_v)
     bm_vis.free()
+    _box_coordinates(mesh_v)
     for m in ordered_mats:
         mesh_v.materials.append(m)
     obj_v = bpy.data.objects.new(name, mesh_v)

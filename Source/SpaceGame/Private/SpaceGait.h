@@ -72,6 +72,10 @@ namespace SpaceGait
 		int Swing = -1;
 		int Last = -1;
 		bool bTurning = false;
+		double Astray[2] = {}; // how much a foot wants to step for where it stands, beside its heading (counted like an angle)
+		double Wide = 0.;      // 0 for a turn of the foot alone, 1 for a long step
+		bool bQuick = false;   // keeps up with a body that is thrown round (a guard who hears something), not only with one that turns to look
+		double Placed = 0.;    // how far the raised foot has come to its new place
 
 		static double Ease(double T)
 		{
@@ -81,12 +85,13 @@ namespace SpaceGait
 
 		void Advance(double Dt, double Delta)
 		{
-			if (!(Dt > 0. && Dt < .102) || !std::isfinite(Delta) || std::abs(Delta) > .57)
+			if (!(Dt > 0. && Dt < .102) || !std::isfinite(Delta) || std::abs(Delta) > (bQuick ? .9 : .57))
 			{
-				*this = FTurn{};
+				const bool bWas = bQuick; *this = FTurn{}; bQuick = bWas;
 				return;
 			}
-			Rate += (std::clamp(Delta / Dt, -3.5, 3.5) - Rate) * (1. - std::exp(-16. * Dt));
+			const double Fastest = bQuick ? 11. : 3.5, Most = bQuick ? 1.25 : .79;
+			Rate += (std::clamp(Delta / Dt, -Fastest, Fastest) - Rate) * (1. - std::exp(-16. * Dt));
 			for (double& Rel : Yaw) { Rel -= Delta; }
 			// Accumulate even very slow panning. Defer repositioning until
 			// the new stance is far enough from the supporting leg.
@@ -95,16 +100,18 @@ namespace SpaceGait
 			if (Swing < 0)
 			{
 				const int Lead = Rate > 0. ? 1 : 0;
-				const double A = std::abs(Yaw[0]), B = std::abs(Yaw[1]);
+				const double A = std::abs(Yaw[0])+Astray[0], B = std::abs(Yaw[1])+Astray[1];
 				const int Next = std::abs(A-B) > .055 ? (A > B ? 0 : 1) : (Last < 0 ? Lead : 1-Last);
 				const bool bChanging = std::abs(Rate) > .36;
 				if (std::max(A, B) >= (bChanging ? .071 : .158))
 				{
 					Swing = Next;
-					Clock = 0.;
-					Duration = std::clamp(.332 - std::abs(Rate)*.049, .177, .304);
+					Clock = Placed = 0.;
+					Duration = std::clamp(.332 - std::abs(Rate)*.049, bQuick ? .135 : .177, .304);
+					Duration = Astray[Next] > 0. ? std::max(Duration, std::min(.42, .2 + .4*Astray[Next])) : Duration;
+					Wide = std::min(1., 2.*Astray[Next]);
 					Start = Yaw[Swing];
-					Goal = std::clamp(Rate*Duration*1.42, -.79, .79);
+					Goal = std::clamp(Rate*Duration*1.42, -Most, Most);
 				}
 			}
 			else
@@ -122,13 +129,14 @@ namespace SpaceGait
 				{
 					// Adapt the destination early in the swing. The last
 					// third is ballistic to keep contact quiet at touchdown.
-					const double Forecast = std::clamp(Rate * Duration * (1.46 - T), -.85, .85);
+					const double Forecast = std::clamp(Rate * Duration * (1.46 - T), -Most-.06, Most+.06);
 					Goal += (Forecast - Goal) * (1. - std::exp(-19. * Dt));
 				}
 				const double Effort = std::clamp(std::abs(Goal - Start), .19, 1.);
 				Lift[Swing] = Arc * Arc * (4.6 + 3.4 * Effort);
 				Roll[Swing] = .17 * Arc * Arc * (1. - 2.*T);
-				Yaw[Swing] = Start + (Goal - Start)*Ease((T-.16)/.68);
+				Placed = Ease((T-.16+.06*Wide)/(.68+.12*Wide)); // (a long step needs all the time there is)
+				Yaw[Swing] = Start + (Goal - Start)*Placed;
 				Transfer = (Swing == 1 ? 1. : -1.) * (1.8 + 1.8*Effort) * Arc;
 				Dip = .68 + 1.3 * (1. - Arc);
 				if (T >= 1.)
@@ -139,6 +147,15 @@ namespace SpaceGait
 				}
 			}
 			else { Last = -1; }
+			if (bQuick)
+			{
+				// (A standing foot goes round on its ball once the hip has nothing left to give.)
+				for (int I = 0; I < 2; ++I)
+				{
+					const double Over = std::abs(Yaw[I]) - .87;
+					if (I != Swing && Over > 0.) { Yaw[I] -= (Yaw[I] > 0. ? 1. : -1.) * std::min(Over * (1. - std::exp(-24.*Dt)), 13.*Dt); }
+				}
+			}
 			SideCm += (Transfer-SideCm) * (1. - std::exp(-22.*Dt));
 			DownCm += (Dip-DownCm) * (1. - std::exp(-18.*Dt));
 		}
@@ -258,6 +275,27 @@ namespace SpaceGait
 			const double Time=Age*49.;
 			return (1.+Time)*std::exp(-Time);
 		}
+
+		// What held the boot on its print is let go over the swing, not in the two frames in which it unloads: there it was more than the
+		// boot's own way forward, and it hung in the air for a moment on every other step. (Full: how firmly the print still holds.)
+		// Where the correction is to be now goes to GoalX and GoalY.
+		bool Let(double Dt, bool Level, double Full, double Speed, double HoldX, double HoldY, double& GoalX, double& GoalY)
+		{
+			if (!Level || !(Dt>0. && Dt<.102)) { *this={}; return false; }
+			if (Full>=.98)
+			{
+				const double Limit=16./std::max(16.,std::hypot(HoldX,HoldY));
+				X=HoldX*Limit; Y=HoldY*Limit; Bearing=true; Age=0.;
+				return false;
+			}
+			if (!Bearing) { return false; }
+			Age+=Dt;
+			const double Time=Age*(14.+.03*std::clamp(Speed,0.,650.));
+			if (Time>7.) { *this={}; return false; }
+			const double Left=(1.+Time)*std::exp(-Time);
+			GoalX=X*Left; GoalY=Y*Left;
+			return true;
+		}
 	};
 
 	// On level ground a walking boot needs enough room for the toe box.
@@ -325,12 +363,21 @@ namespace SpaceGait
 	{
 		double Age = 0.;
 		double RelaxFor = 0.;
+		double Full = 0.; // the last correction strength
 		bool bPlanted = false;
 		bool bJustLanded = false;
 
 		// Returns the correction strength. A new contact caches the current
 		// toe position. A moving base carries that position along in its space.
 		double Update(double Dt, double Lift, double Error, double Speed, double RiseRate, double TravelRate=0.)
+		{
+			const double Weight = Hold(Dt, Lift, Error, Speed, RiseRate, TravelRate);
+			Full = bJustLanded ? 1. : Weight; // (as it lands there is nothing to correct yet)
+			return Weight;
+		}
+
+	private:
+		double Hold(double Dt, double Lift, double Error, double Speed, double RiseRate, double TravelRate)
 		{
 			bJustLanded = false;
 			if (!(Dt > 0. && Dt < .102) || !std::isfinite(Lift) || !std::isfinite(Error)

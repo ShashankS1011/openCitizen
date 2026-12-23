@@ -16,6 +16,7 @@ namespace SpaceRespiration
 		float Jaw = 0.f;
 		float Nostril = 0.f;
 		float LidPress = 0.f;
+		float SlumpDeg = 0.f; // bent over it, once they stand
 	};
 
 	struct FCycle
@@ -25,6 +26,7 @@ namespace SpaceRespiration
 		double Air = 0.;
 		double Rate = 0.;
 		double Tone = 0.;
+		bool Seen = false; // on somebody looked at from outside: a run shows from across the street
 		FPose Pose;
 
 		void Advance(double Dt, double SpeedCm, std::uint32_t Seed, bool Grounded=true)
@@ -38,7 +40,8 @@ namespace SpaceRespiration
 			if (!std::isfinite(Dt) || !(Dt>0.)) { return; }
 			const double Step = std::min(Dt,.32);
 			const double Travel = std::isfinite(SpeedCm) ? std::clamp((SpeedCm-105.)/530.,0.,1.) : 0.;
-			const double Target = Grounded ? Travel*Travel : 0.;
+			const double Run = std::isfinite(SpeedCm) ? std::clamp((SpeedCm-120.)/300.,0.,1.) : 0.;
+			const double Target = !Grounded ? 0. : Seen ? Run*std::sqrt(Run) : Travel*Travel;
 			Load += (Target-Load)*(1.-std::exp(-Step*(Target>Load ? .47 : .105)));
 			Rate = .207 + .052*Tone + .335*Load;
 			Phase += Step*Rate;
@@ -52,8 +55,10 @@ namespace SpaceRespiration
 			const double Intake = Phase < Peak ? 4.*T*(1.-T) : 0.;
 			const double Open = std::clamp((Load-.14)/.64,0.,1.);
 			const double Wave = Air-.5;
-			Pose.ChestDeg = float(Wave*(.51 + 1.82*Load));
-			Pose.ShoulderCm = float(Wave*(.25 + .67*Load));
+			Pose.ChestDeg = float(Wave*(.51 + (Seen ? 4.6 : 1.82)*Load));
+			Pose.ShoulderCm = float(Wave*(.25 + (Seen ? 2.3 : .67)*Load));
+			const double Stoop = Seen ? 5.5*Load*(1.-std::clamp(SpeedCm/160.,0.,1.)) : 0.;
+			Pose.SlumpDeg += float((Stoop-Pose.SlumpDeg)*(1.-std::exp(-Step*2.2)));
 			Pose.Jaw = float(Open*(.039+.071*Air+.051*Intake));
 			Pose.Nostril = float((.032+.235*Load)*(.38*Air+.62*Intake));
 			Pose.LidPress = float(Load*(.07+.036*(1.-Air)));

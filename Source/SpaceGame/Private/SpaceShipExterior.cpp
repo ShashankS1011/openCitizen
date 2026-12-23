@@ -7,6 +7,8 @@
 #include "Misc/PackageName.h"
 #include "SpaceFactions.h"
 #include "SpaceShip.h"
+#include "SpaceShrike.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceWyvernLift.h"
 #include "SpaceWyvernLanding.h"
 
@@ -74,7 +76,9 @@ UStaticMesh* FSpaceShipExterior::ResolveHull(const FString& ObjectPath)
 	{
 		return Refit;
 	}
-	return LoadObject<UStaticMesh>(nullptr, *ObjectPath);
+	const FString Package = FPackageName::ObjectPathToPackageName(ObjectPath);
+	const FString Fresh = shrike::Fresh(Package);
+	return LoadObject<UStaticMesh>(nullptr, *(Fresh == Package ? ObjectPath : Fresh + TEXT(".") + FPackageName::GetShortName(Fresh)));
 }
 
 void FSpaceShipExterior::Clear()
@@ -160,14 +164,17 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 	};
 	FString Base = Package;
 	const bool bSplit = Base.RemoveFromEnd(TEXT("_hull_static"));
-	Mount(Hull, Base + TEXT("_glass"), true);
+	const bool bNewShrike = Hull.GetStaticMesh()->GetName().StartsWith(TEXT("SM_shrike_refit_"));
+	if (!bNewShrike)
+	{
+		Mount(Hull, wyvern2::Glass(Base + TEXT("_glass")), true);
+	}
 	if (!bSplit)
 	{
 		PaintFlight(Hull, Layers, Faction);
 		return;
 	}
-	const bool bRefit = Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern_v7_refit_hull_static");
-	const FString Prefix(TEXT("/Game/Art/Ships/V7/Wyvern/Refit/SM_wyvern_v7_refit_"));
+	const bool bRefit = Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern_v7_refit_hull_static") || Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern2_hull_static");
 	Model = Kind.Id;
 	Moving.SetNum(Kind.Parts.Num());
 	for (int32 I = 0; I < Kind.Parts.Num(); ++I)
@@ -179,20 +186,25 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 		{
 			continue;
 		}
-		UStaticMeshComponent* Leaf = Mount(Hull, Part.Mesh, Part.Category == TEXT("canopy"));
+		const FString Source = shrike::Fresh(Part.Mesh);
+		UStaticMeshComponent* Leaf = Mount(Hull, Source, !bNewShrike && Part.Category == TEXT("canopy"));
+		if (bNewShrike && Leaf && Part.Category == TEXT("canopy"))
+		{
+			Mount(*Leaf, Source + TEXT("_glass"), true);
+		}
 		Moving[I] = Leaf;
 		if (bRefit && Leaf && Part.Category == TEXT("ramp"))
 		{
-			Mount(*Leaf, Prefix + TEXT("ramp"));
+			wyvern2::Repaint(Mount(*Leaf, wyvern2::Package(TEXT("ramp"))));
 		}
 	}
 	if (bRefit)
 	{
-		Mount(Hull, Prefix + TEXT("spoiler_port"));
-		Mount(Hull, Prefix + TEXT("spoiler_stbd"));
-		Mount(Hull, Prefix + TEXT("service_cover"));
-		Mount(Hull, Prefix + TEXT("service_face"));
-		if (UStaticMeshComponent* Chair = Mount(Hull, Prefix + TEXT("chair")))
+		Mount(Hull, wyvern2::Package(TEXT("spoiler_port")));
+		Mount(Hull, wyvern2::Package(TEXT("spoiler_stbd")));
+		wyvern2::Repaint(Mount(Hull, wyvern2::Package(TEXT("service_cover"))));
+		wyvern2::Repaint(Mount(Hull, wyvern2::Package(TEXT("service_face"))));
+		if (UStaticMeshComponent* Chair = Mount(Hull, wyvern2::Package(TEXT("chair"))))
 		{
 			Chair->SetRelativeLocation(Kind.SeatM * 100.);
 		}

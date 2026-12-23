@@ -20,6 +20,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import import_v7_articulated_ships as v7
+import wyvern_saddle_material
 
 imk = v7.imk
 unreal = v7.unreal
@@ -39,6 +40,7 @@ SHADE_SOURCE = v7.SHIPS_V7_SRC_ROOT / "wyvern_shade"
 HULL = "/Game/Art/Ships/V7/Wyvern"
 FOLDER = HULL + "/Refit"
 COLLISION = HULL + "/SM_wyvern_v7_c"
+SOLID = FOLDER + "/SM_wyvern_refit_c"
 PAINT_PARENT = imk.MI_ROOT + "/MI_PBR_SCHull_ChalkLight"
 LIGHT_PARENT = imk.MI_ROOT + "/MI_Emissive_Cyan"
 MESHES = {
@@ -99,7 +101,7 @@ OVERRIDE = {
     "wyv7_sc_ext_ty_hull_gunmetal": "Keel",
     "wyv7_sc_ext_ty_hull_slate": "Slate",
     "wyv7_sc_ext_ty_hull_ceramic_white": "Ceramic",
-    "wyv7_sc_ext_ty_hull_accent_amber": "Copper",
+    "wyv7_sc_ext_ty_hull_accent_amber": "Keel",
     "wyv7_ty_titanium_heatblued": "Steel",
     "wyv7_ty_emi_ion_blue": "Drive",
     "wyv7_ty_hose_rubber": "Seal",
@@ -136,6 +138,8 @@ def _log(message):
 
 def material_path(slot):
     name = OVERRIDE.get(slot.lower())
+    if slot.lower() == wyvern_saddle_material.SLOT:
+        return f"{FOLDER}/{wyvern_saddle_material.NAME}"
     if name:
         return f"{FOLDER}/MI_Wyv_{name}"
     if slot.lower().startswith("tyr_"):
@@ -144,6 +148,14 @@ def material_path(slot):
     if imk.classify_material_family(path) == "M_SpaceGame_Glass" or "glass" in slot.lower():
         raise ValueError(f"Transparent glass leaked into the opaque hull: {slot}")
     return path
+
+
+def slots_with_faces(flat):
+    """The material slots that arrive in the editor: a material without a single triangle is dropped on the way."""
+    raw = flat.read_bytes()
+    doc = json.loads(raw[20:20+int.from_bytes(raw[12:16], "little")])
+    faces = {part["material"] for mesh in doc["meshes"] for part in mesh["primitives"] if doc["accessors"][part["indices"]]["count"]}
+    return [slot for i, slot in enumerate(imk.read_glb_material_slots(flat)) if i in faces]
 
 
 def _chair_check(manifest, bounds, count):
@@ -221,7 +233,9 @@ def prepare(source=None, service_only=False, helm_only=False, cabin_only=False, 
                     or navigator["open_deg"] != 8. or navigator["park_deg"] != 90.):
                 raise ValueError("Check mirrored station, shared chair and tablet hinge")
             split += navigator["reused_triangles"]
-            if rec["triangles"] + split != manifest["source_triangles"] + rec["added_triangles"]:
+            # The blunt nose takes the old needle off and closes the end with its own face.
+            nose = manifest["prow"]["added"]["added_triangles"] - manifest["prow"]["trimmed_triangles"]
+            if rec["triangles"] + split != manifest["source_triangles"] - manifest["blank_plates"] + rec["added_triangles"] + nose:
                 raise ValueError("Original topology was lost while splitting controls and applying trim")
             if manifest["airframe"]["materials"] < 20:
                 raise ValueError("Collapsed V7 airframe material indices")
@@ -236,9 +250,10 @@ def prepare(source=None, service_only=False, helm_only=False, cabin_only=False, 
         if (len(slots) != rec["slots"] or len(slots) > 64 or len(set(slots)) != len(slots)
                 or not set("TYR_" + key for key in rec["materials"]).issubset(slots)):
             raise ValueError(f"{filename} invalid material budget or missing slots")
+        slots = slots_with_faces(flat)
         if suffix == "hull_static":
             length, width, height = bounds["size_m"]
-            if not (23. < length < 26. and 21. < width < 22. and 4.8 < height < 5.3):
+            if not (21. < length < 22. and 21. < width < 22. and 4.8 < height < 5.3):
                 raise ValueError(f"Check hull scale and orientation: {bounds}")
         elif suffix == "chair":
             _chair_check(manifest, bounds, count)
@@ -300,7 +315,7 @@ def prepare(source=None, service_only=False, helm_only=False, cabin_only=False, 
                 raise ValueError(f"Foils exceed the paint mask: {bounds}")
         elif suffix in INDUCTION_MESHES:
             extent, minimum, limit = {
-                "induction": ((21.515,14.326,3.611),(-9.167,-7.163,-.718),11),
+                "induction": ((18.482,14.326,3.611),(-9.167,-7.163,-.718),11),
                 "shutter": ((.098,9.108,.471),(-.043,-4.554,-.428),5),
                 "radiator": ((4.391,2.829,.392),(-3.519,-2.633,-.196),6),
                 "impeller": ((.068,.5913,.5886),(0.,-.2954,-.2959),3),
@@ -490,11 +505,66 @@ def _materials(palette, items):
             vectors = {"EmissiveColor": (*rgb, 1.)}
         path = material_path("TYR_" + name)
         loaded[path] = v7.sc_mats._create_mi(FOLDER, "MI_Wyv_" + name, parent, scalars, vectors, {})
+    # The seat's leather and the paints of the other sets live in this folder too, but are not made here.
+    for path in {p for rec in items for p in rec["materials"].values()} - set(loaded):
+        loaded[path] = _load(path)
     return loaded
 
 
+def _import_solid():
+    """The walkable shell with the refit's nose. It is never drawn, so it keeps the material of the old one."""
+    glb = SOURCE / "wyvern_refit_c.glb"
+    old = _load(COLLISION)
+    mesh = imk._import_glb_static_mesh(imk.prepare_multimat_glb(glb, "wyvern_refit_c", None), FOLDER + "/_Staging", _staged({"asset": SOLID}))
+    for i in range(len(mesh.get_editor_property("static_materials"))):
+        mesh.set_material(i, old.get_material(0))
+    body, model = mesh.get_editor_property("body_setup"), old.get_editor_property("body_setup")
+    body.set_editor_property("collision_trace_flag", model.get_editor_property("collision_trace_flag"))
+    new, was = mesh.get_bounding_box(), old.get_bounding_box()
+    if abs(new.min.x-was.min.x) > 1. or abs(new.max.z-was.max.z) > 1. or not 1050. < new.max.x < was.max.x:
+        raise ValueError(f"Reshaped collision does not fit the hull: {new}")
+    del mesh, body
+    return put_in_place(_staged({"asset": SOLID}), SOLID)
+
+
+def _staged(rec):
+    """The mesh under a name of its own. It is counted and dressed there; put_in_place() swaps it in when all is right."""
+    return FOLDER+"/_Staging/Ready/"+rec["asset"].rsplit("/", 1)[-1]
+
+
+def put_in_place(staged, asset):
+    """Swap the finished mesh in. The old file is kept aside until the new one is saved, and comes back if anything fails."""
+    import gc
+    import shutil
+    assets, disk = unreal.EditorAssetLibrary, unreal.Paths
+    file = Path(disk.convert_relative_path_to_full(disk.project_content_dir())) / (asset.removeprefix("/Game/") + ".uasset")
+    aside = Path(disk.convert_relative_path_to_full(disk.project_saved_dir())) / "Replaced" / file.name
+    had = file.is_file()
+    if had:
+        aside.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(file, aside)
+    try:
+        for attempt in (1, 2):
+            gc.collect()
+            unreal.SystemLibrary.collect_garbage()
+            if assets.does_asset_exist(asset):
+                assets.delete_asset(asset)
+            if assets.rename_asset(staged, asset):
+                break
+        else:
+            if not (assets.duplicate_asset(staged, asset) and assets.delete_asset(staged)):
+                raise RuntimeError(f"{staged} could not take the place of {asset}")
+        if not assets.save_asset(asset, only_if_is_dirty=False):
+            raise RuntimeError(f"Unable to save {asset}")
+    except BaseException:
+        if had:
+            shutil.copy2(aside, file)
+        raise
+    return _load(asset)
+
+
 def _import_mesh(rec, materials, collision):
-    mesh = imk._import_glb_static_mesh(rec["flat"], FOLDER + "/_Staging", rec["asset"])
+    mesh = imk._import_glb_static_mesh(rec["flat"], FOLDER + "/_Staging", _staged(rec))
     if rec["suffix"] == "hull_static":
         mode = "walkable_complex"
         imk._attach_walkable_collision(mesh, collision, force_complex=True)
@@ -519,8 +589,6 @@ def _import_mesh(rec, materials, collision):
                                           opaque_tris=rec["count"], label=rec["name"])
     stamp = imk._compute_stamp([rec["glb"], Path(__file__)], "wyvern-refit-v1")
     v7._tag_imported_mesh(mesh, stamp=stamp, collision_mode=mode)
-    if not unreal.EditorAssetLibrary.save_asset(rec["asset"], only_if_is_dirty=False):
-        raise RuntimeError(f"Unable to save {rec['asset']}")
     if (rec["suffix"] in ("chair", "nav_screen", "nav_mount") or rec["suffix"] in INDUCTION_MESHES
             or rec["suffix"] in FACEPLATE_MESHES):
         box = mesh.get_bounding_box()
@@ -535,6 +603,8 @@ def _import_mesh(rec, materials, collision):
                    for axis, target in zip("xyz", targets)):
                 raise ValueError(f"{rec['suffix']} origin moved during UE import: {box}")
         _log(f"Verified {rec['suffix']} origin, dimensions and forward axis in Unreal")
+    del mesh, static
+    put_in_place(_staged(rec), rec["asset"])
     _log(f"Saved {rec['asset']} | {len(used)} materials | {mode}")
 
 
@@ -552,6 +622,8 @@ def main(argv=None):
                        help="Import windscreen pressure frame, switches, gauges, matching coating and P02 chart hardware")
     scope.add_argument("--chair-only", action="store_true",
                        help="Upgrade the hull and articulated flight chair of an existing refit")
+    scope.add_argument("--saddle-only", action="store_true",
+                       help="Build the seat leather and put it on the chair already imported")
     scope.add_argument("--cabin-only", action="store_true",
                        help="Add cabin furniture and freight cases using an existing refit's materials")
     scope.add_argument("--hab-only", action="store_true",
@@ -609,6 +681,12 @@ def main(argv=None):
         if args.projection_only:
             _log("Dry run passed" if args.dry_run else "Import complete")
             return
+    if args.saddle_only:
+        if not args.dry_run:
+            v7._require_unreal()
+            wyvern_saddle_material.fit(FOLDER, f"{FOLDER}/SM_wyvern_v7_refit_chair")
+        _log("Dry run passed" if args.dry_run else "Import complete")
+        return
     if args.entry_only or args.departure_only:
         import wyvern_entry_material
         if not args.dry_run:
@@ -702,6 +780,8 @@ def main(argv=None):
         items.extend(cargo)
     if not args.dry_run:
         v7._require_unreal()
+        if any(rec["suffix"] == "chair" for rec in items):
+            wyvern_saddle_material.build(FOLDER)
         if args.panorama_only:
             collision = _load(COLLISION)
             materials = _instrument_materials(plate_palette)
@@ -719,10 +799,10 @@ def main(argv=None):
                 or args.grips_only or args.cockpit_only or args.aero_only or args.aero_finish
                 or args.navigator_only or args.shade_only or args.induction_only or args.propulsion_only
                 or args.transfer_only):
-            collision = _load(COLLISION) if args.chair_only or args.navigator_only else None
+            collision = _import_solid() if args.chair_only or args.navigator_only else None
             materials = {p: _load(p) for p in sorted({p for rec in items for p in rec["materials"].values()})}
         else:
-            collision = _load(COLLISION)
+            collision = _import_solid()
             materials = _materials(palette, items)
         for rec in items:
             _import_mesh(rec, materials, collision)

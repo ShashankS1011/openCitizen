@@ -27,7 +27,7 @@ int main()
 		Require(Near(AtDeck.Drive,0.) && Near(AtHelm.Drive,0.),"motors stop at both detents");
 		Require(Near(AtDeck.Sitting,0.) && Near(AtDeck.Hands,0.) && Near(AtDeck.Tucked,0.),"can stand");
 		Require(Near(AtHelm.X,6.72) && Near(AtHelm.Y,0.) && Near(AtHelm.Yaw,0.),"flight detent");
-		Require(Near(AtHelm.BodyForward,.14) && Near(AtHelm.EyePitch,-4.5) && Near(AtHelm.EyeYaw,0.),"exact cockpit hand-off");
+		Require(Near(AtHelm.BodyForward,SeatedForward) && Near(AtHelm.EyePitch,RestPitch) && Near(AtHelm.EyeYaw,0.),"exact cockpit hand-off");
 		Require(Near(AtHelm.Grasp[0],1.) && Near(AtHelm.Grasp[1],1.) && Near(AtHelm.Pedals,1.),"controls engaged");
 		Require(Near(AtHelm.Sitting,1.) && Near(AtHelm.ClipWeight,0.),"seat interpolation complete");
 		Pose Before = Sample(0.,Out);
@@ -46,7 +46,7 @@ int main()
 			}
 			if (P.Yaw>.001 && P.Yaw<OpenYaw-.001)
 			{
-				Require(Near(P.BodyForward,.14,.003) && Near(P.Sitting,1.,.003),"hips on swivel");
+				Require(Near(P.BodyForward,SeatedForward,.003) && Near(P.Sitting,1.,.003),"hips on swivel");
 				Require(P.Hands>.999 && P.Tucked>.92,"heels up, palms supporting pilot");
 			}
 			Require(P.Drive>=0. && P.Drive<=1.,"motor envelope");

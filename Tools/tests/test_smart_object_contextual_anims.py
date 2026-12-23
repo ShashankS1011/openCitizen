@@ -104,7 +104,7 @@ class TestSmartObjectContextualAnims(unittest.TestCase):
             f"Prop Hand-IK reach exceeded 0.85 m ({self.validation['max_prop_hand_ik_reach_m']} m)",
         )
 
-        # Spot-verify entry stand strictly outside hull for all solid furniture props
+        # Outside the box around the piece, or inside it with the model itself measured (a shelter has a roof, a stall an awning)
         for prop in self.registry["props"]:
             if prop["family"] in bsoca.WALK_IN_ENCLOSURE_FAMILIES:
                 continue
@@ -114,11 +114,10 @@ class TestSmartObjectContextualAnims(unittest.TestCase):
                 ent = slot["entry_stand_local_m"]
                 dx = max(bmin[0] - ent[0], 0.0, ent[0] - bmax[0])
                 dy = max(bmin[1] - ent[1], 0.0, ent[1] - bmax[1])
-                self.assertGreaterEqual(
-                    math.hypot(dx, dy),
-                    0.15,
-                    f"{prop['part_id']}.{slot['slot_name']} entry_stand violates outer hull clearance",
-                )
+                if math.hypot(dx, dy) < 0.15:
+                    glb = bsoca.REPO_ROOT / (prop.get("source_glb") or "-")
+                    self.assertTrue(glb.is_file(), f"{prop['part_id']}.{slot['slot_name']} is inside the box and there is no model to measure")
+                    self.assertFalse(bsoca._stands_in_model(bsoca._model_triangles(glb), *ent), f"{prop['part_id']}.{slot['slot_name']} stands in the model")
 
     def test_04_paired_conversation_sync_rules_and_booth_facing_dot(self) -> None:
         expected_paired = {

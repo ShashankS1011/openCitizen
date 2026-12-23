@@ -11,7 +11,12 @@ namespace planet {
 PLANET_API double gradientNoise3(const Vec3d& p, uint32_t seed);
 
 // Stateless 64-bit mixer, used wherever the core needs repeatable pseudo-random numbers.
-PLANET_API uint64_t mix64(uint64_t value);
+inline uint64_t mix64(uint64_t value) {
+    uint64_t z = value + 0x9E3779B97F4A7C15ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
 
 // Maps the top 53 bits of a hash to [0, 1).
 inline double hashToUnit(uint64_t h) {

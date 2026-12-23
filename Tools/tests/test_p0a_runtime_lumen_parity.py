@@ -121,7 +121,11 @@ class TestP0ARuntimeLumenParity(unittest.TestCase):
     def test_04_skylight_uses_weather_not_the_player_position(self) -> None:
         self.assertIn("SkyComponent->SetRealTimeCapture(true)",self.gm_cpp)
         self.assertIn("SkyComponent->bLowerHemisphereIsBlack = false",self.gm_cpp)
-        self.assertIn("TargetSky = ExteriorSky * static_cast<float>(WeatherLight.Sky)",self.gm_cpp)
+        # Weather times the light of the night, dust in the air and the height of the sun: still nothing about being indoors.
+        target = re.search(r"const float TargetSky = ExteriorSky \* static_cast<float>\((.*?)\);\n", self.gm_cpp, re.DOTALL)
+        self.assertIsNotNone(target)
+        self.assertRegex(target.group(1), r"^WeatherLight\.Sky \* ")
+        self.assertNotRegex(target.group(1), r"(?i)indoor|interior|inside|eye")
         for token in ("IndoorSkyIntensity","LumenRayLightingMode","LumenSkylightLeaking",
                       "LumenFinalGatherLightingUpdateSpeed"):
             self.assertNotIn(token,self.gm_cpp)

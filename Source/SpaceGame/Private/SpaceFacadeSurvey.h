@@ -93,7 +93,7 @@ namespace SpaceFacadeSurvey
 				}
 			}
 		}
-		const bool bKit = bRequested ? Live.Num() == SpaceFacadeKit::Models && Count == SpaceFacadeKit::Count
+		const bool bKit = bRequested ? Live.Num() == SpaceFacadeKit::Models && SpaceFacadeKit::Whole(Count)
 			&& Bodies == SpaceFacadeKit::SolidCount && Seated.Num() == static_cast<int32>(UE_ARRAY_COUNT(Seats))
 			: Live.IsEmpty() && Count == 0;
 		const bool bPass = bLens && bKit;

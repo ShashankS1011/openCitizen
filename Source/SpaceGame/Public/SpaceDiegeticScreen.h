@@ -67,8 +67,8 @@ enum class ESpaceScreenRefreshTier : uint8
  */
 struct SPACEGAME_API FSpaceMfdTelemetry
 {
-	FString ShipName = TEXT("WYVERN V7");
-	FString HullRegistry = TEXT("WYVERN // V7-01");
+	FString ShipName = TEXT("WYVERN");
+	FString HullRegistry = TEXT("Wyvern  Tessel Yards");
 	bool bPowerPlantOnline = true;
 	bool bEnginesOnline = true;
 	bool bShieldsOnline = true;
@@ -273,7 +273,7 @@ struct SPACEGAME_API FSpacePadScreenState
 {
 	FString SiteTitle = TEXT("PORT MERIDIAN");
 	FString PadName = TEXT("PAD ALPHA");
-	FString DockedShipName = TEXT("WYVERN V7");
+	FString DockedShipName = TEXT("WYVERN");
 	bool bShipDocked = true;
 	float Fuel01 = 0.72f;
 	float Hull01 = 0.88f;
@@ -392,6 +392,9 @@ public:
 	FString LiftAction(bool bReceipt = false) const;
 	void ConfigureDoorAirlock(const FSpaceDoorScreenState& State, FSpaceDoorScreenCommands InCommands);
 	void ConfigurePadHangar(const FSpacePadScreenState& State, FSpacePadScreenCommands InCommands);
+
+	/** A case, a sun hood and a post for a screen that stands by itself. DropCm: from its middle to the ground. */
+	void AddStand(double DropCm);
 	void ConfigureTradeKiosk(FSpaceMenu* InMenu);
 	void ConfigureShipEngineering(const FSpaceEngineeringBayState& State, FSpaceEngineeringBayCommands InCommands);
 	/** Custom screens use the same power, touch, pool and focus budget as built-in panels.
@@ -518,6 +521,9 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UProceduralMeshComponent> ScreenQuadMesh;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UProceduralMeshComponent> StandMesh = nullptr;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> ScreenMaterial;

@@ -102,6 +102,33 @@ class Glb:
                 total += self.doc["accessors"][p["indices"]]["count"] // 3
         return total
 
+    def compact(self):
+        """Drop the vertex data that nothing refers to any more. Replacing an accessor leaves the old one behind."""
+        renamed, packed, accessors, views = {}, bytearray(), [], []
+
+        def carry(index):
+            if index not in renamed:
+                a, data = dict(self.doc["accessors"][index]), np.ascontiguousarray(self.read(index))
+                view = {"buffer": 0, "byteOffset": len(packed), "byteLength": data.nbytes}
+                old = self.doc["bufferViews"][a["bufferView"]]
+                if "target" in old:
+                    view["target"] = old["target"]
+                packed.extend(data.tobytes())
+                packed.extend(b"\0" * (-len(packed) % 4))
+                a.pop("byteOffset", None)
+                a["bufferView"] = len(views)
+                views.append(view)
+                renamed[index] = len(accessors)
+                accessors.append(a)
+            return renamed[index]
+
+        for mesh in self.doc["meshes"]:
+            for prim in mesh["primitives"]:
+                prim["indices"] = carry(prim["indices"])
+                prim["attributes"] = {k: carry(v) for k, v in prim["attributes"].items()}
+        self.doc["accessors"], self.doc["bufferViews"] = accessors, views
+        self.source, self.extra = bytes(packed), bytearray()
+
     def write(self, path):
         size_bin = len(self.source) + len(self.extra)
         self.doc["buffers"] = [{"byteLength": size_bin}]
@@ -298,6 +325,47 @@ def disc(center, n, radius, count=16):
 class Mesh:
     def __init__(self):
         self.groups = defaultdict(list)
+        self.round = defaultdict(set)      # facets of turned and bent parts, by paint: shaded as one surface
+
+    def lathe(self, base, axis, profile, paint, n=40, start=None):
+        """Turned part. The profile is (height along the axis, radius); a radius of 0 closes an end."""
+        axis = norm(axis)
+        rings = [disc(np.asarray(base)+axis*h, axis, max(radius, 1.e-5), n) for h, radius in profile]
+        first = len(self.groups[paint])
+        for lower, upper in zip(rings[:-1], rings[1:]):
+            for i in range(n):
+                quad = [lower[i-1], lower[i], upper[i], upper[i-1]]
+                for tri in (quad[:3], [quad[0], quad[2], quad[3]]):
+                    if np.linalg.norm(np.cross(tri[1]-tri[0], tri[2]-tri[0])) > 1.e-9:
+                        self.groups[paint].append(tuple(tri))
+        self.round[paint].update(range(first, len(self.groups[paint])))
+
+    def tube(self, points, radius, paint, bend=.03, n=14, steps=6):
+        """Bent pipe or cable: straight runs with an arc of the given radius at every corner, and flat ends."""
+        points = [np.asarray(p, dtype=float) for p in points]
+        path = [points[0]]
+        for a, b, c in zip(points, points[1:], points[2:]):
+            u, v = norm(a-b), norm(c-b)
+            reach = min(bend, .49*np.linalg.norm(a-b), .49*np.linalg.norm(c-b))
+            for t in np.linspace(0., 1., steps+1):
+                path.append((1.-t)**2*(b+u*reach) + 2.*t*(1.-t)*b + t*t*(b+v*reach))
+        path.append(points[-1])
+        path = [p for i, p in enumerate(path) if not i or np.linalg.norm(p-path[i-1]) > 1.e-6]
+        way = [norm(path[min(i+1, len(path)-1)]-path[max(i-1, 0)]) for i in range(len(path))]
+        side = norm(np.cross(way[0], (0., 0., 1.) if abs(way[0][2]) < .9 else (1., 0., 0.)))
+        turn = np.linspace(0., 2.*np.pi, n, endpoint=False)
+        rings = []
+        for p, d in zip(path, way):
+            side = norm(side-d*np.dot(side, d))      # (carried along, so that the tube never twists)
+            up = np.cross(d, side)
+            rings.append(p+radius*(np.outer(np.cos(turn), side)+np.outer(np.sin(turn), up)))
+        first = len(self.groups[paint])
+        for lower, upper in zip(rings[:-1], rings[1:]):
+            for i in range(n):
+                self.groups[paint] += [(lower[i-1], lower[i], upper[i]), (lower[i-1], upper[i], upper[i-1])]
+        self.round[paint].update(range(first, len(self.groups[paint])))
+        self.face(rings[0][::-1], paint, -way[0])
+        self.face(rings[-1], paint, way[-1])
 
     def face(self, points, paint, towards=None):
         """Flat facet, convex, optionally oriented by a supplied outward normal."""
@@ -368,6 +436,19 @@ class Mesh:
         self.face(circle(.29, .86, count), paint, facing)
         self.face(circle(.32, .51, 6), "Seal", facing)
 
+    @staticmethod
+    def rounded(p, n, area, soft, normals, crease=.72):
+        """Share normals between neighbouring facets of round parts, up to an edge sharper than about 44 degrees."""
+        corners = defaultdict(list)
+        keys = [tuple(k) for k in np.rint(p[soft].reshape(-1, 3)*1.e5).astype("i8")]
+        for at, key in enumerate(keys):
+            corners[key].append(soft[at//3])
+        for at, key in enumerate(keys):
+            i = soft[at//3]
+            near = [j for j in corners[key] if np.dot(n[i], n[j]) > crease]
+            normals[i, at % 3] = norm(np.sum([n[j]*area[j] for j in near], axis=0))
+        return normals
+
     def add_to(self, doc: Glb, name, palette, *, smooth=()):
         """Serialize hard surfaces and optional smooth fabric slots with UVs in metres/4."""
         out = []
@@ -401,6 +482,9 @@ class Mesh:
                 if np.any(magnitude < 1.e-6):
                     raise ValueError(f"Opposed fabric surfaces in {name}: {paint}")
                 normals = (seam / magnitude[:, None])[index].reshape(p.shape)
+            soft = sorted(self.round.get(paint, ()))
+            if soft:
+                normals = self.rounded(p, n, area, np.array(soft), normals)
             vectors = np.concatenate([to_y_up(p), to_y_up(normals), uv], axis=2)
             vertices, indices = np.unique(vectors.astype("<f4").reshape(-1, 8), axis=0, return_inverse=True)
             color, rough, metal = palette[paint]

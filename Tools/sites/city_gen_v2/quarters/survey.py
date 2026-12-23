@@ -35,6 +35,27 @@ def load(layer=None):
     return json.loads(source(layer).read_bytes())
 
 
+def _galleries(parts, anchors):
+    """Mirror SpaceMeridianGalleries::Apply on existing rows, before aliases."""
+    bed = None
+    for anchor in anchors:
+        i = anchor['host']
+        key, row = parts[i]
+        if not (key == anchor['part'] or (i == 17 and key == 'th01_pier')) or row[2:] != anchor['before']:
+            raise ValueError(f"Changed Galleries host {i} for {key}")
+        if target := anchor['after']:
+            parts[i] = key, row[:2] + target
+            if i == 20633:
+                bed = row[2:], target
+    if not bed:
+        raise ValueError("Missing Galleries west planting bed")
+    # The olive trim is appended by Finishes, so there is no fixed host index.
+    before, after = bed
+    for i, (key, row) in enumerate(parts):
+        if key == 'mf01_olive' and row[2:6] == before and row[6:] in ([], [0., 0., 1.]):
+            parts[i] = key, row[:2] + after
+
+
 def instances(city):
     ids = city['block_part_ids']
     base = [(ids[r[0]], r) for r in city['instances']]
@@ -51,6 +72,8 @@ def instances(city):
                     hosts[el.get('entry', j)] = el['host']
             if 'tile' in data:
                 hosts[data['tile']['entry']] = data['tile']['host']
+        if layer == 'galleries':
+            _galleries(parts, data['survey'])
         if layer == 'streets':
             for el in data['streets']:
                 i = el['host']
@@ -70,8 +93,10 @@ def instances(city):
                    sl01_signal='ft01_signal_lamp')
     for old, new, x, y in re.findall(r'\{TEXT\("(\w+)"\), TEXT\("(\w+)"\), ([-.0-9]+), ([-.0-9]+),',
                                      (SOURCE / 'SpaceMeridianSkyline.h').read_text()):
-        i = next(i for i, (k, r) in enumerate(parts)
-                 if old in k and abs(r[2] - float(x)) + abs(r[3] - float(y)) < .01)
+        # Skyline sockets name the source address. Preserve the fitted row
+        # below, including its new offset and scale, when substituting art.
+        i = next(i for i, (k, r) in enumerate(base)
+                 if old in k and k == parts[i][0] and abs(r[2] - float(x)) + abs(r[3] - float(y)) < .01)
         parts[i] = f'mn35_{new}_tower', parts[i][1]
     scenic = city['high_line']['scenic']
     for key, pos in (('stairs', scenic['departures'][0][0]), ('market', scenic['departures'][1][0]),

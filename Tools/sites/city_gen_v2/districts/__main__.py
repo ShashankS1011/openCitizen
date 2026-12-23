@@ -1,0 +1,98 @@
+"""From the surveyed city to a tested, staged district layout and asset library.
+
+    python3 -m Tools.sites.city_gen_v2.districts Intermediate/Port --folder PATH
+    python3 -m Tools.sites.city_gen_v2.districts Intermediate/Courts --around 701 2 --list
+
+--folder points to matching earlier collision meshes if current library versions
+have replaced them. The installed city is left alone unless --publish is passed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+from . import assembly, fixture_refits, habitat, precincts, publish, references
+from .. import publish_quarter_ground
+from .survey import Source, _measure_city
+from ..quarters import audit, finish, renewal
+from ..quarters import publish as layers
+from ..urban_blocks import kit
+from ..urban_blocks.publish import install
+
+
+def build(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument('work', type=Path)
+    cli.add_argument('--observations', type=Path, help='Optional districts.habitat snapshot')
+    cli.add_argument('--folder', type=Path, action='append', default=[])
+    cli.add_argument('--block', type=int, action='append', default=[], help='Include an ordinary lot')
+    cli.add_argument('--around', type=int, nargs=2, action='append', default=[], metavar=('LOT','RINGS'))
+    cli.add_argument('--compact', action='store_true', help='Use the original three clusters without the connecting streets')
+    cli.add_argument('--grow', type=int, metavar='N',
+                     help='Add N ordinary addresses to the production streets, infill first')
+    cli.add_argument('--hold', type=int, action='append', default=[], metavar='LOT',
+                     help='Defer a pending lot during --grow without waiving a street link')
+    cli.add_argument('--ground-source', type=Path, help='Archived loc_kit for the seven fitted streets')
+    action = cli.add_mutually_exclusive_group()
+    action.add_argument('--list', action='store_true', help='Print addresses only')
+    action.add_argument('--publish', action='store_true', help='Install after the final collision audit')
+    args = cli.parse_args(argv)
+    if args.grow is not None and (args.grow < 0 or args.compact or args.block or args.around):
+        cli.error('--grow requires a nonnegative count and the complete production streets')
+    if args.hold and args.grow is None:
+        cli.error('--hold requires --grow')
+    for root in args.folder:
+        if not root.is_dir():
+            cli.error(f'No collision folder at {root}')
+    args.folder = list(references.folders(args.folder))
+    if not args.list:
+        references.check(args.folder)
+    data = (args.observations.read_bytes() if args.observations
+            else _measure_city(renewal.load().basis, tuple(args.folder)).encode('utf-8'))
+    rows = {r['bid']:r for r in json.loads(data)}
+    ids = (precincts.select(rows, args.block, args.around)
+           if args.block or args.around else precincts.select(rows, compact=args.compact))
+    if args.grow is not None:
+        from .growth import Growth
+        ids = Growth(rows, base=ids).select(args.grow, held=args.hold)
+    batches = precincts.components(rows, ids)
+    for i, sites in enumerate(batches, start=1):
+        print('District', i, 'has', len(sites), 'blocks', *sites, flush=True)
+    if args.list:
+        return
+    work = args.work
+    if (work / kit.DEST.name).resolve() == kit.DEST.resolve():
+        cli.error('The work directory must be outside the installed library')
+    # Select streets and write briefs against the same survey. Ground
+    # repairs affect construction and contacts, never the choice of sites.
+    work.mkdir(parents=True, exist_ok=True)
+    survey = work / 'observations.json'
+    if not survey.exists() or survey.read_bytes() != data:
+        survey.write_bytes(data)
+    overlay = work / "meridian_quarter_ground" if fixture_refits.records(ids) else None
+    if overlay:
+        if overlay.exists():
+            publish_quarter_ground.receipt.validate(overlay)
+        else:
+            publish_quarter_ground.publish(overlay, source=args.ground_source)
+    source = Source(ids, survey, folders=(*args.folder, overlay) if overlay else args.folder)
+    if source.buildable != ids:
+        raise ValueError('Reserved sites changed since the survey')
+    sections = sorted([*habitat.FIXED, *ids])
+    layers.generate(SimpleNamespace(library=[], stairs=True, section=sections,
+                                    publish=False, block=[], work=work))
+    if audit.audit(work, [], []):
+        raise ValueError('Original street layer audit failed, check audit.json')
+    finish.finish(work)
+    assembly.generate(work, source)
+    result = publish.build(work, args.folder)
+    if args.publish:
+        install(work)
+    print('City', len(result['sections']), 'sections', len(result['walks']), 'routes',
+          result['package_count'], 'packages')
+
+
+if __name__ == '__main__':
+    build()

@@ -234,8 +234,8 @@ def ridge(m, s, x):
         q.box(u, 0, 20.209, 0.194, 0.523, 0.094, m.steel)
 
 
-def pitches(m, s):
-    for k in range(4):
+def pitches(m, s, *, bays=range(4)):
+    for k in bays:
         x = -16.0 + 8 * k
         # U is minus site Y. V climbs the 45 degree steel deck.
         # The old deck's upper face lies at local depth .170.

@@ -6,6 +6,7 @@ The pavement and the landscape are consequences of these routes.
 """
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass
 from functools import cached_property
 from math import ceil,dist
@@ -16,7 +17,8 @@ import shapely as s
 
 from ..urban_blocks.circulation import Streets
 from ..urban_blocks.plans import clean,contour,edges,union,PITCH,Axis
-from .promenade import Pathways,join,parts,containing,Lane,Street
+from .promenade import Pathways,join,parts,containing,Lane,Street,offset
+from .alleys import Alley
 
 
 def navigate(block,extra=None):
@@ -24,7 +26,7 @@ def navigate(block,extra=None):
     t=d.site
     # 'main' is *already* an erosion of the real surveyed pedestrian
     # floor. Restore that offset before intersecting with new construction.
-    floor=t.main.buffer(.573,quad_segs=6)
+    floor=offset(t.main,.573,6)
     return Streets(block.town,floor,[p.seed for p in t.entries_used.values()],extra=extra)
 
 
@@ -65,13 +67,13 @@ class Ground:
     def vacant(self,head=3.95,pad=.45,shade=True):
         air=self.d.site.space(head)
         if not shade:air=air.difference(self.high)
-        void=self.clear.union(self.work.buffer(pad,quad_segs=4))
+        void=self.clear.union(offset(self.work,pad,4))
         return clean(air.intersection(self.estate).difference(void))
 
 
 def furniture(town):
-    for _,g in town.ties:
-        yield g
+    for level,g in town.ties:
+        if level==0:yield g
     for q in town.attachments:
         if not q.level and q.role=='machine':
             yield q.axis.box(-1.06,-.57,1.06,.09)
@@ -87,6 +89,12 @@ def vestibules(town):
 
 
 def assignments(b):
+    # A cut inside a building is not connected until both ends meet the
+    # public floor. Treat them like the mouths of a covered passage.
+    for lane in b.district.lanes.links:
+        if isinstance(lane,Alley):
+            yield lane.source,lane.path[0]
+            yield lane.finish,lane.path[-1]
     for j,(level,point,asset,name)in enumerate(b.town.ports):
         if level==0:yield 'shop'+str(j),point
     for i,f in enumerate(b.town.stairs):
@@ -94,6 +102,61 @@ def assignments(b):
     for i,(_,a,n,w,label) in enumerate(b.town.entries):
         for side in (-1,1):
             yield 'arcade'+str(i)+'_'+str(side),a.xy(0.,side*(n*.5+1.24))
+
+
+def _frontage(b, expected):
+    """Check access from the street after placing the shop equipment."""
+    nav=navigate(b)
+    if not nav.entrances or nav.issues or nav.orphans:return None
+    node=nav.entrances[0].node
+    if node is None or any(q.node!=node for q in nav.entrances):return None
+    floor=nav.regions[node]
+    return floor if all(floor.covers(s.Point(p)) for p in expected.values()) else None
+
+
+def _fit_equipment(b, expected):
+    """Place carts and wall units only where the occupied street still works.
+
+    A unit can fit at its own shop and sever a narrow route to an entire
+    upstairs gallery. Keep every destination fixed. Admit the fittings in
+    groups, subdividing only a group that breaks the public connections.
+    Rejected alternatives never change the actual town or its reservations.
+    """
+    town=b.town
+    # merchants.mounts adds the occupied shape and its visible cart in the
+    # same order. Always fit both together, and keep the original pose order.
+    carts=[i for i,q in enumerate(town.attachments) if q.role=='merchant']
+    ties={i:j for j,i in enumerate(carts)}
+    if len(ties)!=len(town.ties) or any(town.ties[j][0]!=town.attachments[i].level
+                                       for i,j in ties.items()):
+        raise ValueError(('unpaired merchant fixtures', b.id))
+    # Preserve the shop's activity ahead of optional mechanical trim.
+    choices=[i for i in carts if not town.attachments[i].level]
+    choices.extend(i for i,q in enumerate(town.attachments) if q.role=='machine' and not q.level)
+    if not choices:return None
+    trial=copy(b)
+    trial.town=copy(town)
+    def layout(omit):
+        held={ties[i] for i in omit if i in ties}
+        trial.town.ties=[g for j,g in enumerate(town.ties) if j not in held]
+        trial.town.attachments=[q for i,q in enumerate(town.attachments) if i not in omit]
+        return _frontage(trial,expected)
+
+    omit=set(choices)
+    if layout(omit) is None:return None
+    def admit(group):
+        if layout(omit.difference(group)) is not None:
+            omit.difference_update(group)
+        elif len(group)>1:
+            mid=len(group)//2
+            admit(group[:mid])
+            admit(group[mid:])
+    admit(choices)
+    floor=layout(omit)
+    if floor is not None:
+        town.ties=trial.town.ties
+        town.attachments=trial.town.attachments
+    return floor
 
 
 def street_layout(b):
@@ -104,20 +167,21 @@ def street_layout(b):
     # here is outdoors. A private counter can never become a short cut.
     blocks=union([*(v.footprint for v in b.wings),*(f.site for f in town.stairs)])
     fixed=union(furniture(town))
-    around=clean(union((blocks,fixed)))
-    open=clean(t.ground.difference(around))
     approach=t.main.difference(blocks.buffer(.84,quad_segs=5))
     if not fixed.is_empty:approach=approach.difference(fixed.buffer(.608,quad_segs=4))
     p=containing(approach,d.heart.coords[0])
     expected=dict(assignments(b))
-    missing=[k for k,xy in expected.items()if not p.covers(s.Point(xy))]
+    missing={k:v for k,v in expected.items() if not p.covers(s.Point(v))}
     if missing:
         # Clip exact dynamic obstacles before declaring a route unreachable.
-        nav=navigate(b)
-        p=nav.regions[nav.entrances[0].node]
+        p=_frontage(b,expected)
+        if p is None:
+            p=_fit_equipment(b,expected)
+            if p is None:raise ValueError(('disconnected frontage',b.id,missing))
+            fixed=union(furniture(town))
+    around=clean(union((blocks,fixed)))
+    open=clean(t.ground.difference(around))
     goals={k:v for k,v in d.lanes.goals.items()if p.covers(s.Point(v))}
-    missing={k:v for k,v in expected.items()if not p.covers(s.Point(v))}
-    if missing:raise ValueError(('disconnected frontage',b.id,missing))
     links=list(d.lanes.links)
     portals=set()
     for i,(_,a,n,w,label) in enumerate(town.entries):
@@ -140,7 +204,7 @@ def street_layout(b):
             remaining.remove(a)
             public.append(a)
             if dist(goals[a],goals[h])<.026:continue
-            tag='return' if a.startswith(('stair','arcade'))else 'shop'
+            tag='return' if a.startswith(('stair','arcade','bend'))else 'shop'
             width=3.33 if tag=='return' else 2.76
             links.append(Lane(a,h,route,width,tag))
     clear=union((around.buffer(.77,quad_segs=3),t.keep_clear))

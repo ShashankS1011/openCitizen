@@ -3,6 +3,8 @@
 #include "SpaceEffects.h"
 #include "SpaceShipCourse.h"
 #include "SpaceShipReturn.h"
+#include "SpaceShrike.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceWyvernCabin.h"
 #include "SpaceWyvernGlass.h"
 #include "SpaceWyvernHelm.h"
@@ -62,7 +64,7 @@ namespace
 	// (Where everything of a ship is, and how she handles, is her class's: see FSpaceShipClass.)
 	constexpr double MouseRadPerCount = 0.0016;
 	constexpr double RollRadPerSecond = 1.1;
-	constexpr float RestView = 84.f; // the pilot's angle of view, degrees across
+	constexpr float RestView = 88.f; // the pilot's angle of view, degrees across
 
 	constexpr double BoltSpeedCm = 180000.0; // 1.8 km a second, on top of the ship's own speed
 	constexpr double BoltSeconds = 2.4;      // how long a bolt flies before it fades
@@ -366,7 +368,11 @@ void ASpaceShip::Dress(const bool bAfresh)
 	bWyvernRefit = false;
 	if (SpaceShips::ResolveHullStaticMeshObjectPath(Kind, ResolvedHullObjPath))
 	{
-		ActiveHullMeshPath = FPackageName::ObjectPathToPackageName(ResolvedHullObjPath);
+		ActiveHullMeshPath = shrike::Fresh(FPackageName::ObjectPathToPackageName(ResolvedHullObjPath));
+		if (shrike::IsFresh(ActiveHullMeshPath))
+		{
+			ResolvedHullObjPath = ActiveHullMeshPath + TEXT(".") + FPackageName::GetShortName(ActiveHullMeshPath);
+		}
 		// The canopy and articulated meshes retain their original package names.
 		UStaticMesh* Refit = ResolveWyvernRefit(ActiveHullMeshPath);
 		bWyvernRefit = Refit != nullptr;
@@ -398,7 +404,7 @@ void ASpaceShip::Dress(const bool bAfresh)
 		{
 			GlassBasePath.LeftChopInline(SplitHullSuffix.Len());
 		}
-		const FString GlassPkgPath = GlassBasePath + TEXT("_glass");
+		const FString GlassPkgPath = wyvern2::Glass(GlassBasePath + TEXT("_glass"));
 		if (FPackageName::DoesPackageExist(GlassPkgPath))
 		{
 			const FString GlassObjPath = GlassPkgPath + TEXT(".") + FPaths::GetBaseFilename(GlassPkgPath);
@@ -669,6 +675,14 @@ FVector ASpaceShip::FromShipM(const FVector& ShipM) const
 	return GetActorTransform().TransformPositionNoScale(ShipM * 100.0);
 }
 
+bool ASpaceShip::IsBelowDecks(const FVector& WorldCm) const
+{
+	const FSpaceShipClass& Kind = Class();
+	const FVector Local = ToShipM(WorldCm);
+	const int32 Room = Kind.Compartments.IsEmpty() ? INDEX_NONE : Kind.RoomOf(Local);
+	return Room >= 0 && Room != Kind.RoomNamed(TEXT("bridge")) && (RampNow < .1 || Room != Kind.RoomOf(Kind.DoorM + FVector(1.2, 0., .6)));
+}
+
 bool ASpaceShip::IsInCabin(const FVector& WorldCm) const
 {
 	const FSpaceShipClass& Kind = Class();
@@ -838,6 +852,11 @@ FVector ASpaceShip::CockpitEyeLocalM() const
 	// forward of the pilot's head center (+14 cm forward = SeatM.X + 0.28 m) so the view clears
 	// the pilot's head with full view of the cockpit MFDs and crystal-clear windshield.
 	EyeLocalM.X = FMath::Max(EyeLocalM.X, Kind.SeatM.X + 0.28);
+	if (bWyvernRefit)
+	{
+		// This pilot sits back against the pad, which leaves both displays whole in the view.
+		EyeLocalM.X = wyvern::chair::ForwardX + wyvern::chair::SeatedForward + wyvern::chair::EyeAhead;
+	}
 	return EyeLocalM;
 }
 
@@ -969,7 +988,8 @@ void ASpaceShip::SeatPilot(ASpaceCharacter* Character, const bool bWalkUp)
 	const double HalfHeightM = Character->GetCapsuleComponent()
 		? (Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 0.01)
 		: 0.88;
-	Character->SetActorRelativeLocation((Class().SeatM + FVector(0.14, 0.0, HalfHeightM)) * 100.0);
+	const double HipForwardM = bWyvernRefit ? wyvern::chair::SeatedForward : 0.14;
+	Character->SetActorRelativeLocation((Class().SeatM + FVector(HipForwardM, 0.0, HalfHeightM)) * 100.0);
 	Character->SetActorRelativeRotation(FRotator::ZeroRotator);
 	if (bMovingChair) { StepPilotChair(); }
 	if (USpaceAnimInstance* PilotAnim = Character->Animation())
@@ -1859,9 +1879,24 @@ void ASpaceShip::Tick(const float DeltaSeconds)
 		EdgeHeat.Step(MotionDt,Env.Density,AirVelocity);
 	}
 	else { EdgeHeat = {}; }
+	{
+		// The deck plating makes up for a steady push, and for most of any other: what is left is the change.
+		// (Cruise is no push at all, and whatever is left on coming out of it is no more than a hard turn.)
+		const FVector Push = bCruise || bDeckCruised ? FVector::ZeroVector : (Felt * 0.01).GetClampedToMaxSize(60.0);
+		bDeckCruised = bCruise;
+		DeckSlow += (Push - DeckSlow) * (1.0 - FMath::Exp(-Dt / 0.7));
+		DeckPulse *= FMath::Exp(-Dt / 0.12);
+		DeckNow = ((Push - DeckSlow) * 0.15).GetClampedToMaxSize(9.0) + DeckPulse;
+	}
 	LastVelocityCm = VelocityCm;
 	const FVector Thrown = (-Felt * 0.0011).GetClampedToMaxSize(4.5);
-	HeadShift += (Thrown - HeadShift) * FMath::Min(1.0, 5.0 * CamDt);
+	static const bool bPriorHead = FParse::Param(FCommandLine::Get(), TEXT("PriorHead"));
+	if (bPriorHead) { HeadShift += (Thrown - HeadShift) * FMath::Min(1.0, 5.0 * CamDt); }
+	else
+	{
+		PilotHead.Step(CamDt, {Felt.X * 0.01, Felt.Y * 0.01, Felt.Z * 0.01}, {-TurnRate.X, -TurnRate.Y, TurnRate.Z});
+		HeadShift = FVector(PilotHead.At.X, PilotHead.At.Y, PilotHead.At.Z);
+	}
 	ShakeClock += CamDt;
 	const double Slip = FMath::Abs(Flight.SlipRad) + FMath::Abs(Flight.IncidenceRad);
 	const double Buffet = FMath::Clamp(Env.Density * FMath::Square(SpeedMps() / 900.0), 0.0, 1.0) * 0.55
@@ -2205,12 +2240,15 @@ FTransform ASpaceShip::CockpitViewLocal() const
 {
 	// Include the top of the Wyvern's instrument panel in the resting view.
 	// Restore the exact head angles when deliberately looking at an instrument.
-	const double DashDip = bWyvernRefit ? 4.5 * (1.0 - FMath::SmoothStep(0.02, 0.41, Head.Size())) : 0.0;
-	const FRotator Look(FMath::RadiansToDegrees(Head.Y) - DashDip, FMath::RadiansToDegrees(Head.X), 0.0);
+	const double DashDip = bWyvernRefit ? -wyvern::chair::RestPitch * (1.0 - FMath::SmoothStep(0.02, 0.41, Head.Size())) : 0.0;
+	FRotator Look(FMath::RadiansToDegrees(Head.Y) - DashDip, FMath::RadiansToDegrees(Head.X), 0.0);
 	const auto Turn = WyvernNavigator ? wyvern::navigator::OffsetCm(Head.X) : wyvern::navigator::Glance{};
 	const auto Offset=WyvernTransfer && !bMovingChair ? wyvern::transfer::ShiftCm(Head.Y,Turn.Amount,Head.X) : planet::Vec3d{};
 	const double Motion=WyvernTransfer && Pilot && !bThirdPersonCamera && !bMovingChair
 		? wyvern::transfer::BracedHeadScale(Head.Y,Head.X,Turn.Amount) : 1.;
+	Look.Pitch += FMath::RadiansToDegrees(PilotHead.Tilt.Y)*Motion;
+	Look.Yaw += FMath::RadiansToDegrees(PilotHead.Tilt.Z)*Motion;
+	Look.Roll += FMath::RadiansToDegrees(PilotHead.Tilt.X)*Motion;
 	return FTransform(Look,CockpitEyeLocalM()*100. + FVector(Turn.X+Offset.x,Turn.Y,Turn.Z+Offset.z)
 		+(HeadShift+LastShakeLocalCm)*Motion);
 }
@@ -2898,6 +2936,20 @@ FString ASpaceShip::CruiseBlocked() const
 		: FString();
 }
 
+void ASpaceShip::ShowMap(const int32 Which)
+{
+	FCommands Open;
+	Open.bMap = !bMapOpen;
+	TickMap(Open);
+	FCommands Turn;
+	Turn.MapView = Which+1;
+	TickMap(Turn);
+	if (!System || Which > 2) { return; }
+	Hover = Which == 0 ? FSpaceSystem::Giant : Which == 1 ? FSpaceSystem::Station : FSpaceSystem::Meridian;
+	Cursor = SpaceInstruments::MapPoint(*System, View, System->Place(Hover).CentreM);
+	SetDestination(Which == 0 ? FSpaceSystem::Pelagos : Which == 1 ? FSpaceSystem::Moon : FSpaceSystem::Camp);
+}
+
 void ASpaceShip::TickMap(const FCommands& Commands)
 {
 	const planet::Vec3d Here = PlanetUnreal::ToPlanetPosition(GetActorLocation());
@@ -3251,10 +3303,10 @@ namespace
 		InShip.FillMfdTelemetry(OutTel);
 		const FSpaceShipClass& ShipClass = InShip.Class();
 		OutTel.ShipName = ShipClass.Name.IsEmpty() ? TEXT("SPACECRAFT") : ShipClass.Name.ToUpper();
-		OutTel.HullRegistry = FString::Printf(
-			TEXT("%s // %s"),
-			*OutTel.ShipName,
-			ShipClass.Id.IsEmpty() ? TEXT("V7") : *ShipClass.Id.ToUpper());
+		// (Her name as people say it, and who built her: not the number of a model in our files.)
+		FString Said = ShipClass.Name;
+		if (!Said.RemoveFromEnd(TEXT(" V7"))) { Said.RemoveFromEnd(TEXT(" V6")); }
+		OutTel.HullRegistry = Said.IsEmpty() ? OutTel.ShipName : ShipClass.Maker.IsEmpty() ? Said : FString::Printf(TEXT("%s  %s"), *Said, *ShipClass.Maker);
 		OutTel.bCoupledFlight = !InShip.IsDecoupled();
 		OutTel.Landing = InShip.LandingSurvey();
 		OutTel.bFineHover = InShip.Handling().Precision && !InShip.IsLanded();
@@ -3306,7 +3358,7 @@ namespace
 		{
 			const auto& Cooling = InShip.CoolingLoop();
 			// Match the plate beside the horizon card and the nose stencil.
-			OutTel.HullRegistry = TEXT("WYVERN // V7-01");
+			OutTel.HullRegistry = TEXT("Wyvern  Tessel Yards");
 			OutTel.bRapidCooling = Cooling.Rapid;
 			OutTel.bWantsGearDown = InShip.IsGearGoingDown();
 			OutTel.bWantsRampOpen = InShip.IsRampGoingOpen();
@@ -4479,6 +4531,31 @@ void ASpaceShip::SyncSeatedCrewAnimBridge(
 		AnimBridge.LeftHandIKWorldCm = ErgoWorldPose.LeftHandTarget.LocationCm;
 		AnimBridge.RightHandIKWorldCm = ErgoWorldPose.RightHandTarget.LocationCm;
 	}
+	static const bool bPriorManner = FParse::Param(FCommandLine::Get(), TEXT("PriorSeatLife"));
+	if (!bPlayerHelm && !bTurretGunner && !InAnim->bIsPlayerControlled && !bPriorManner && GetWorld())
+	{
+		// Somebody on a long watch. (By the clock: this may be asked for more than once in a frame.)
+		using namespace SpaceSeatedLife;
+		const double Clock = GetWorld()->GetTimeSeconds();
+		if (InAnim->SeatedLifeAt < 0.) { InAnim->SeatedLife = FLife(InAnim->GetUniqueID()); InAnim->SeatedLifeAt = Clock; }
+		double FoeCm = 0.;
+		FInput Now;
+		Now.Pilot = !bPilotHelm && HasPilot();
+		Now.Alert = Battle && !IsLanded() && Battle->Nearest(GetActorLocation(), &FoeCm) && FoeCm < 2.e6;
+		const FPose Manner = InAnim->SeatedLife.Step(Clock - InAnim->SeatedLifeAt, Now);
+		InAnim->SeatedLifeAt = Clock;
+		// At the helm it is mostly the way ahead and now and then the glass; at any other station the other way about.
+		const bool bAhead = Manner.Look == (bPilotHelm ? ELook::Screen : ELook::Window);
+		const FVector Look = Manner.Look == ELook::Pilot ? ShipKind.SeatM + UpLocal*1.25
+			: bAhead ? StationSeatM + FwdLocal*12. + RightLocal*(4.6*Manner.U) + UpLocal*(1.38 + 1.5*Manner.V)
+			: StationSeatM + FwdLocal*.95 + RightLocal*(.34*Manner.U) + UpLocal*(.98 + .13*Manner.V);
+		AnimBridge.LookAtWorldCm = ErgoWorldPose.HeadLookTarget = FromShipM(Look);
+		const double Lean = (bPilotHelm ? 2.2 : 3.4)*Manner.Lean - 1.3*Manner.Sigh;
+		ErgoWorldPose.SpineBreathPitchDeg += static_cast<float>(Lean);
+		ErgoWorldPose.SpineCounterLeanRollDeg += static_cast<float>((bPilotHelm ? 1.8 : 3.6)*Manner.Roll);
+		ErgoWorldPose.HeadTiltOffset.Pitch += .6*Lean;
+		ErgoWorldPose.HeadTiltOffset.Roll -= (bPilotHelm ? .9 : 1.9)*Manner.Roll;
+	}
 	InAnim->SetShipErgonomicPose(ErgoWorldPose);
 }
 
@@ -4704,7 +4781,8 @@ void ASpaceShip::RefreshCockpitMfdTelemetry()
 
 FVector ASpaceShip::ResolveMfdViewerWorldCm() const
 {
-	if (Pilot != nullptr && IsValid(Eye))
+	// (From outside, wherever the picture is really taken from: the chase eye may be elsewhere.)
+	if (Pilot != nullptr && IsValid(Eye) && !bThirdPersonCamera)
 	{
 		return Eye->GetComponentLocation();
 	}
@@ -4753,9 +4831,10 @@ void ASpaceShip::BuildCockpitMfds()
 		const FVector ToEyeDir = (HelmEyeLocalCm - MfdPosLocalCm).GetSafeNormal();
 		const FQuat MfdQuat = FRotationMatrix::MakeFromXZ(ToEyeDir, FVector::UpVector).ToQuat();
 
-		MfdComp->SetupAttachment(Frame);
+		MfdComp->SetupAttachment(bWyvernRefit && WyvernConsole ? WyvernConsole.Get() : Frame.Get());
 		MfdComp->SetMobility(EComponentMobility::Movable);
-		MfdComp->SetRelativeTransform(FTransform(MfdQuat, MfdPosLocalCm, FVector::OneVector));
+		const FTransform Usual(MfdQuat, MfdPosLocalCm, FVector::OneVector);
+		MfdComp->SetRelativeTransform(shrike::IsFresh(ActiveHullMeshPath) ? shrike::Screen(Usual, HelmEyeLocalCm) : Usual);
 		MfdComp->RegisterComponent();
 
 		// Physical size 34 x 22 cm, 768 x 480 px logical budget (ConfigureShipMfd aligns canvas to RenderInteractiveMfd).
@@ -5294,6 +5373,7 @@ void ASpaceShip::TickGuns(const FCommands& Commands, const float DeltaSeconds)
 		Charge -= Draw;
 		GunHeat += 0.011;
 		GunCooldown += ShotGapSeconds;
+		PilotHead.Thump(Shots % 2 ? 1.0 : -1.0, 1.0);
 		++Shots;
 		Flare = 1.0;
 		MuzzleLight->SetWorldLocation(Muzzle);
@@ -5421,7 +5501,9 @@ void ASpaceShip::TakeHit(const double Damage, const FVector& AtCm, AActor* By)
 		Say(TEXT("HULL FAILING"));
 	}
 	// The pilot is thrown about by it.
-	HeadShift += FVector(FMath::FRandRange(-1.0, 1.0), FMath::FRandRange(-1.0, 1.0), FMath::FRandRange(-1.0, 1.0)) * (Soaked < Damage ? 5.0 : 2.0);
+	const FVector Knock = -LocalHitM.GetSafeNormal();
+	DeckPulse = (DeckPulse + Knock * ((Soaked < Taken ? 3.5 : 1.2) + FMath::Min(Taken * 0.14, 6.0))).GetClampedToMaxSize(11.0);
+	PilotHead.Knock({Knock.X, Knock.Y, Knock.Z}, FMath::Clamp((Soaked < Taken ? 0.35 : 0.08) + Taken / 45.0, 0.0, 1.0));
 	if (ASpaceEffects* Show = ASpaceEffects::Get(this))
 	{
 		// On her shields, a flare of them where they were struck; through to the hull, fire and sparks.

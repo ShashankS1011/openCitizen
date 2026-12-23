@@ -1,4 +1,5 @@
 #include "SpaceSystem.h"
+#include "PlanetSizes.h"
 
 #include "Engine/World.h"
 #include "Misc/Crc.h"
@@ -61,9 +62,9 @@ namespace
 		switch (Archetype)
 		{
 		case EPlanetArchetype::Moon: return 4050.0;
-		case EPlanetArchetype::Volcanic: return 2500.0;
+		case EPlanetArchetype::Volcanic: return planet::kVolcanicDropM;
 		case EPlanetArchetype::IceMoon: return 3100.0;
-		case EPlanetArchetype::Desert: return 450.0;
+		case EPlanetArchetype::Desert: return planet::kDesertDropM;
 		case EPlanetArchetype::Toxic: return 120.0;
 		default: return 0.0;
 		}
@@ -142,7 +143,7 @@ void FSpaceSystem::Build(const planet::Vec3d& SunM, const planet::Vec3d& SiteDir
 	Places.Reset();
 	Places.SetNum(Count);
 	Places[Sun] = Make(TEXT("HELION"), TEXT("star"), FSpacePlace::EKind::Star, -1, SunM, 6.96e7, FLinearColor(1.f, 0.82f, 0.42f));
-	Places[Cinder] = Make(TEXT("CINDER"), TEXT("scorched volcanic world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 0.40, 142.0, Far * 0.012), 2.6e5,
+	Places[Cinder] = Make(TEXT("CINDER"), TEXT("scorched volcanic world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 0.40, 142.0, Far * 0.012), planet::kCinderRadiusM,
 		FLinearColor(0.85f, 0.45f, 0.3f));
 	Places[Home] = Make(TEXT("ARDEN"), TEXT("living world"), FSpacePlace::EKind::World, Sun, planet::Vec3d(0.0, 0.0, 0.0), HomeRadiusM,
 		FLinearColor(0.35f, 0.75f, 0.55f));
@@ -193,14 +194,14 @@ void FSpaceSystem::Build(const planet::Vec3d& SunM, const planet::Vec3d& SiteDir
 		FLinearColor(0.75f, 0.7f, 0.6f));
 
 	// Three additional diverse landable worlds in Helion (bringing Helion to 7 landable worlds + Brannoch gas giant):
-	// Kharis: arid desert world in inner-mid orbit (R=380 km, 0.78g, golden dunes & red mesas).
-	Places[Kharis] = Make(TEXT("KHARIS"), TEXT("desert world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 0.68, -118.0, Far * 0.018), 3.8e5,
+	// Kharis: arid desert world in inner-mid orbit (0.78g, golden dunes & red mesas).
+	Places[Kharis] = Make(TEXT("KHARIS"), TEXT("desert world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 0.68, -118.0, Far * 0.018), planet::kKharisRadiusM,
 		FLinearColor(0.92f, 0.68f, 0.36f));
-	// Vesper: emerald alpine moon orbiting Brannoch (R=210 km, 0.62g, snowy peaks & conifer fjords under Brannoch's rings).
-	Places[Vesper] = Make(TEXT("VESPER"), TEXT("alpine moon of Brannoch"), FSpacePlace::EKind::Moon, Giant, InRings(3.55, -125.0, -0.08), 2.1e5,
+	// Vesper: emerald alpine moon orbiting Brannoch (0.62g, snowy peaks & conifer fjords under Brannoch's rings).
+	Places[Vesper] = Make(TEXT("VESPER"), TEXT("alpine moon of Brannoch"), FSpacePlace::EKind::Moon, Giant, InRings(3.55, -125.0, -0.08), planet::kVesperRadiusM,
 		FLinearColor(0.42f, 0.82f, 0.66f));
-	// Pelagos: oceanic archipelago world in mid-outer orbit (R=510 km, 0.92g, deep blue ocean & volcanic island chains).
-	Places[Pelagos] = Make(TEXT("PELAGOS"), TEXT("ocean world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 1.72, 54.0, -Far * 0.022), 5.1e5,
+	// Pelagos: oceanic archipelago world in mid-outer orbit (0.92g, deep blue ocean & volcanic island chains).
+	Places[Pelagos] = Make(TEXT("PELAGOS"), TEXT("ocean world"), FSpacePlace::EKind::World, Sun, OnOrbit(Far * 1.72, 54.0, -Far * 0.022), planet::kPelagosRadiusM,
 		FLinearColor(0.18f, 0.62f, 0.92f));
 
 	for (int32 Index = 0; Index < Places.Num(); ++Index)
@@ -514,7 +515,8 @@ void FSpaceSystem::Arrival(const int32 Index, const planet::Vec3d& FromM, planet
 		{
 			Short = planet::cross(Up, FMath::Abs(Up.z) < 0.9 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0));
 		}
-		OutArriveM = Middle + planet::normalized(Up + planet::normalized(Short) * 0.3) * (BodyRadius + GroundArriveHeightM);
+		// (The same way to go on a large world as on a small one: about 190 km along the ground, not a fixed share of the globe.)
+		OutArriveM = Middle + planet::normalized(Up + planet::normalized(Short) * (0.3 * FMath::Min(1.0, 640000.0 / BodyRadius))) * (BodyRadius + GroundArriveHeightM);
 		OutFaceM = To.CentreM;
 		OutTop = planet::normalized(OutArriveM);
 		return;

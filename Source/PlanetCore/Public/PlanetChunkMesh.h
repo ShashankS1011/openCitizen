@@ -22,6 +22,7 @@ struct ChunkMeshParams {
     // When nonzero, retain this original grid along the perimeter while
     // sampling the interior of a steep, stamped face at higher fidelity.
     int strataEdge = 0;
+    bool calmEdge = true; // carry the edge's grid inward and fade the finer one in (off only to show in a test what happens without)
 };
 
 // Use the terrain evaluation that emitted each vertex for vegetation
@@ -54,6 +55,13 @@ struct ChunkMesh {
     std::vector<float> waters;       // level of the sea, lake or river here, or kNoWaterM (see TerrainSample)
     std::vector<SurfaceMasks> masks; // includes copies along apron and skirt edges
     std::vector<uint32_t> indices;   // triangles, counter-clockwise seen from outside
+    std::vector<float> steep;        // per surface vertex: 0 ordinary ground .. 1 beside a face near the steepest a grid can carry; empty where there is none
+    std::vector<Vec3f> broad;        // per surface vertex: the normal of the ground over some metres; in the open country only
+    // Asked for with keepSamples: the ground at every corner of a grid as fine as its picture, before steep places were evened out.
+    // buildChunkDetail draws the picture from it, so that the ground is worked out once and not twice. Empty for other grids.
+    bool keepSamples = false;
+    bool keepCoarse = false; // likewise, and also from a grid coarser than its picture: quick to shade from, softer where the ground is rough
+    std::vector<TerrainSample> samples;
     uint32_t surfaceVertexCount = 0; // vertices before the skirt vertices
     uint32_t surfaceIndexCount = 0;  // indices before the skirt triangles
     double boundingRadiusM = 0.0;    // around origin
@@ -78,9 +86,27 @@ struct ChunkDetail {
     // Optional size * size * 4 bytes (row by row, RGBA = [Flow, Talus, Wear, Strata] in 0..255).
     // Populated in the same sampleAt() pass when Lidar stamps are active; empty otherwise.
     std::vector<uint8_t> erosionTexels;
+    // Asked for with keepGround: what the ground was at every texel and how it faced, before the drawn mesh had its say. The
+    // picture of the ground's colours is made from it, so that the ground is worked out once and not twice.
+    bool keepGround = false;
+    std::vector<TerrainSample> ground;
+    std::vector<Vec3f> facings;
 };
 
-PLANET_API void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size, ChunkDetail& outDetail);
+// facingAndSnowOnly: for a ground that takes its rock from buildChunkCountry; the share of rock is left at nought.
+// drawn: the mesh this picture will lie on. In the open country its steep faces then take their facing, rock and snow from the
+// mesh: seen from above a cliff is a line one texel wide, and stretched down the drawn face it would show as stripes.
+PLANET_API void buildChunkDetail(const TerrainModel& terrain, const NodeId& node, int size, ChunkDetail& outDetail,
+                                 const ChunkMesh* drawn = nullptr, bool facingAndSnowOnly = false);
+
+// How the drawn mesh faces at a place on its patch (0..1 along u and v), and how far that, rather than the height function
+// at one point, says what is seen there: 0 on ordinary ground, 1 on faces near the steepest that a grid can carry.
+// broad is how the ground lies over some metres: snow, sand and rock go by that, or every slanting ledge shows the grid as a zigzag.
+struct DrawnFace { Vec3d normal, broad; double steep = 0.0, wide = 0.8; };
+// What snow, sand and rock go by: mostly the broad lie of the ground, with a little of the place itself. (wide: how much of the
+// former. Where a cell is tens of metres across the picture knows better than the mesh, whose cells would show as steps.)
+inline Vec3d groundLies(const Vec3d& here, const DrawnFace& face) { return dot(face.broad, face.broad) > 0.0 ? normalized(here * (1.0 - face.wide) + face.broad * face.wide) : here; }
+PLANET_API DrawnFace drawnFaceAt(const ChunkMesh& drawn, double u, double v);
 
 // In the middle distance, refine the silhouettes of high relief tiles.
 // Independent of camera position so an installed tile never changes grid.
@@ -91,6 +117,9 @@ PLANET_API int landscapeResolution(const TerrainModel& terrain, const NodeId& no
 PLANET_API ChunkMeshParams strataLandscape(const TerrainModel& terrain, const NodeId& node);
 
 // One final, mip-ready survey per patch, independent of queue state.
+// How sharply the kept samples turn from cell to cell, in degrees, the mean of the patch. Below 3 a picture shaded from them is
+// within 1.6 degrees of the full one on patches up to a kilometre (measured on 238 of them); on greater ones it tells too little.
+PLANET_API double sampleBendDeg(const ChunkMesh& mesh);
 PLANET_API int chunkDetailResolution(const NodeId& node, double radiusM, const ChunkMeshParams& params);
 
 // Finest wavelength a chunk of this node can represent; passed to TerrainModel as

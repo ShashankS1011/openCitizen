@@ -5,6 +5,51 @@
 
 namespace SpaceDaylight
 {
+	// The atmosphere's reference pole may still be sunlit after the star
+	// has set at the camera. Limit the energy reaching the local cloud,
+	// reflection and indirect passes on the dark side. Keep transmittance
+	// and the sun disk entirely in Unreal's hands while the star is visible.
+	inline double SurfaceSunGain(double ToSunDotUp, double AltM, double RadiusM, bool HasAtmosphere)
+	{
+		if (!HasAtmosphere || !(RadiusM > 0.) || !std::isfinite(RadiusM) ||
+			!std::isfinite(AltM) || !std::isfinite(ToSunDotUp) || AltM >= 42000. || ToSunDotUp >= 0.)
+		{
+			return 1.;
+		}
+		constexpr double Degrees = 57.29577951308232;
+		// The horizon dips below the local tangent as the pilot climbs.
+		const double Dip = std::acos(RadiusM / (RadiusM + std::max(0., AltM)));
+		const double Depth = -(std::asin(std::max(-1., ToSunDotUp)) + Dip) * Degrees;
+		if (Depth <= .3) { return 1.; }
+		const auto Smooth = [](double T)
+		{
+			const double X = std::clamp(T, 0., 1.);
+			return X*X*(3.-2.*X);
+		};
+		// Blend in exposure stops, leaving about 0.3 lux under a clear
+		// midnight sky. Return to a single full-strength star for the wide
+		// orbital view in the same band in which cloud shadows fade away.
+		const double Stops = 7.5*Smooth((Depth-.3)/4.7) + 10.85*Smooth((Depth-.3)/11.7);
+		const double Local = Smooth((42000.-AltM)/24000.);
+		return std::exp2(-Stops * Local);
+	}
+
+	// The hand-tinted inscattering term in height fog emits constant
+	// radiance even when there is no direct sun. Keep residual skylight
+	// into twilight, separate from the attenuation of the air itself.
+	inline double MistLight(double SunGain)
+	{
+		return std::isfinite(SunGain) ? std::cbrt(std::clamp(SunGain, 0., 1.)) : 1.;
+	}
+
+	inline bool RefreshSun(float Current, float Desired, bool Clear)
+	{
+		// A fixed 165-lux dead band can trap the sun at twilight intensity
+		// through a whole rainy night. Scale that tolerance with the light.
+		const float Tolerance = Clear ? 0.f : std::clamp(.0025f * Desired, .00001f, 165.f);
+		return std::abs(Current-Desired) > Tolerance;
+	}
+
 	// UE 5.8 approximates the Lumen card sun at the planet's +Z pole, even with
 	// per-pixel transmittance on opaque geometry. Only raise that approximation
 	// towards a higher local sun, and restore the previous floor outside daylight.
@@ -130,6 +175,13 @@ namespace SpaceDaylight
 		return {Veil, 1.-.694*Veil, 1.+.426*Veil, 1.32*Veil};
 	}
 
+	// How much of a downpour it is: then the storm above lets no sun through to the rain and the haze under it.
+	inline double UnderStorm(double Fall)
+	{
+		const double U = std::clamp((Fall-.42) / .46, 0., 1.);
+		return U * U * (3.-2.*U);
+	}
+
 	// Open colonnades and canopies keep a view of the sky even when
 	// the sun cannot reach the street. Match the eye to the darker
 	// ground in these places. Protect windows, sealed rooms and direct
@@ -214,6 +266,16 @@ namespace SpaceDaylight
 		const double Inland=Ease((2900.-std::abs(Y-970.))/1100.);
 		const double Low=Ease((1850.-std::abs(Height))/1480.);
 		return 1.+(.54+.30*Ease(Veil))*Across*Inland*Low;
+	}
+
+	// The same fill for every other place under a sky. With none, whatever stood in shade by day was close to black:
+	// a third of a parked ship, and people behind a wall. Harbour is what HarbourSky gives; where that has a say
+	// (it is above 1) it decides, and past the shore this takes over without a step.
+	inline double GroundSky(double Harbour)
+	{
+		if (!std::isfinite(Harbour)) { return 1.7; }
+		const double Share = std::clamp((Harbour-1.)/.54, 0., 1.);
+		return 1.7 + (Harbour-1.7)*Share;
 	}
 
 	// Diagnostic scale on the native captured sky. Vary it with the planet

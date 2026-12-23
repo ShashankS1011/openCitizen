@@ -14,9 +14,11 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import PALETTE, YARD, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import PALETTE, YARD, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 
@@ -78,11 +80,11 @@ def braces():
             p = mid+side*53.1*Y+84.*X+677.*Z
             m.box(p,(67.,3.,14.),"Slate",1.2,.43)
             m.box(p+1.52*side*Y,(52.,.84,10.),"Seal",.33,.17)
-            mark(m,"P01" if s==side else "LIFT",p+2.12*side*Y,-side*X,Z,6.6,"Ceramic",.152,.215)
+            pw.sign(m,"lift",p+2.12*side*Y,-side*X,Z,7.6,"Ceramic",.08)
             for j in (-1.,1.):
                 m.keeper(p+side*1.5*Y+j*29.8*X,side*Y,2.06,"Steel",10)
         # Two amber alignment lines frame the moving telltale.
-        mark(m,"RELEASE",c+29.3*X+694.2*Z,-Y,X,6.3,"Ceramic",.14,.259)
+        pw.arrows(m,c+29.3*X+694.2*Z,X,Y,6.8,2,"Ceramic")
         for j in (-1.,1.):
             m.beam(c+29.6*X+Y*24.*j+694.21*Z,c+29.6*X+Y*36.*j+694.21*Z,
                    3.,.69,"Copper",Z,.21)
@@ -170,7 +172,7 @@ def footwell():
     m.box(c,(123.,87.,7.3),"Seal",7.,1.,axes)
     m.box(c+3.86*top,(116.,78.,2.4),"Slate",6.,.65,axes)
     m.box(c+4.96*top,(104.,63.,1.32),"Keel",3.8,.4,axes)
-    mark(m,"YAW",c+top*5.87-rail*35.,-Y,rail,12.4,"Ceramic",.122,.22)
+    pw.sign(m,"turn",c+top*5.87-rail*32.,-Y,rail,20.,"Ceramic")
     crest(m,c+rail*31.4+top*6.45,-Y,rail,32.,"Steel","Copper")
     for s in (-1.,1.):
         m.box(c+32.8*Y*s+5.86*top,(62.,2.7,1.42),"Cool",.96,.42,axes)

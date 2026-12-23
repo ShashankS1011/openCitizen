@@ -86,6 +86,8 @@ TSharedPtr<FSpaceWyvernFinish> FSpaceWyvernFinish::Build(ASpaceShip& Ship)
 			Apply(Assembly->Cursor(I),EFinishRole::Console);
 		}
 	}
+	// (Racks, pipes and lettering of a hand's size: the seams of the hull plating ran straight across them.)
+	Apply(Ship.ServiceBody,EFinishRole::Console);
 	Apply(Ship.WyvernChair,EFinishRole::Seat);
 	if (const auto* Port=Ship.NavigatorEquipment())
 	{

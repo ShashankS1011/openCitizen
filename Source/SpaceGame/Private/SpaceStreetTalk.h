@@ -7,6 +7,9 @@ class ASpaceNpc;
 class ASpaceCharacter;
 class FSpaceFactions;
 
+/** Who is speaking and what they say, in one line low on the screen. */
+void SpaceStreetCaption(const struct FSpacePaint& Paint, float Width, const FString& Who, const FString& Words, double Opacity, float Top = 826.f);
+
 // At most one foreground exchange is mixed near the player. Neither
 // participant nor the room they belong to is kept alive by a conversation.
 struct FSpaceStreetTalk

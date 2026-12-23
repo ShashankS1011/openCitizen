@@ -13,13 +13,19 @@
 #include "SpaceSpeech.h"
 #include "SpaceBench.h"
 #include "SpacePanelTouch.h"
+#include "SpaceSeaLegs.h"
 #include "SpaceHandGame.h"
 #include "SpaceRefreshment.h"
+#include "SpaceSeatedLife.h"
 #include "SpaceTraversalSystem.h"
+#include "SpaceCoverBody.h"
+#include "SpaceFightBody.h"
 #include "SpaceAnimInstance.generated.h"
 
 class UAnimSequence;
 class UPoseSearchDatabase;
+class UStaticMesh;
+class UStaticMeshComponent;
 
 /**
  * Sitting astride something (the speeder bike): no clip is played; the limbs are simply laid
@@ -30,6 +36,10 @@ struct FSpaceRidePose
 {
 	bool bOn = false;
 	bool bLegsOnly = false;   // only the legs are laid (a crouch): the rest of the body keeps what its clips give it
+	bool bThrown = false;     // laid on the ground by a fight: gone into, and out of, from however they were
+	FVector HipsCm = FVector::ZeroVector;   // and then: where the hips belong in the world,
+	FVector HipsFrom = FVector::ZeroVector; // and where in the body they were taken to be for the limbs below
+	FVector FloorCm = FVector::ZeroVector, FloorUp = FVector::ZeroVector; // the ground they come down on, in the world
 	float LeanDeg = 0.f;      // how far the back leans forward
 	FVector Knee[2] = {FVector::ZeroVector, FVector::ZeroVector};   // left, right
 	FVector Ankle[2] = {FVector::ZeroVector, FVector::ZeroVector};
@@ -165,6 +175,25 @@ class SPACEGAME_API USpaceAnimInstance : public UAnimInstance
 public:
 	/** Velocity over the ground, metres a second, forward and to the right of where the body faces. */
 	FVector2D GroundVelocity = FVector2D::ZeroVector;
+	/** Where a resident's body was, and how much something keeps it from going where its legs go (0 to 1). */
+	FVector StoodCm = FVector::ZeroVector;
+	float HeldUp = 0.f;
+	/** What they are turning to and have not come round to yet, rad to their right: the eyes go there first, then the head, then the rest. */
+	float TurnAheadRad = 0.f;
+	/** A take that moves them itself (SpaceBodySteps.h), for as long as Frame keeps up; and, from the animation, whether they could play one. */
+	struct FStepping
+	{
+		const UAnimSequence* Clip = nullptr;
+		float Time = 0.f, Phase = 0.f;
+		uint64 Frame = 0;
+		bool bCan = false;
+		// With a weapon in hand (SpaceFightSteps.h): how far they still have to come round, rad to their right, and how far each ankle is from where
+		// the clip has it (aside, ahead, round), since a foot that stands stays where it is.
+		bool bArmed = false, bArms = true, bGoes = false, bPistol = false, bStrolls = false; // (bArms: filmed with one in hand; bGoes: it takes them somewhere)
+		float Left = 0.f;
+		FVector Feet[2] = {FVector::ZeroVector, FVector::ZeroVector};
+		bool On() const { return Clip && Frame && GFrameCounter-Frame <= 1; }
+	} Stepping;
 	// One-frame camera guide from the local player's terrain probes.
 	uint64 FootingFrame = 0;
 	double FootingCenterCm = 0.;
@@ -243,6 +272,14 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|IK")
 	float LeftHandIKAlpha = 0.f;
 
+	/** Gap between the support wrist and the weapon's forward grip in the last
+	 * evaluated pose, cm. Negative when no two-handed weapon is being held. */
+	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|IK")
+	float SupportGripErrorCm = -1.f;
+
+	/** Where the weapon in hand should point, in the world. Zero leaves it to the clip. The player's own look is read directly. */
+	FVector AimDirectionWorld = FVector::ZeroVector;
+
 	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|IK")
 	float SeatPelvisOffsetZ = 0.f;
 
@@ -260,9 +297,16 @@ public:
 		bool bPassenger = false;
 	};
 	FChairAnimation PilotChair;
+	/** Somebody of the crew in a seat for a long watch: where their eyes are and how they sit. */
+	SpaceSeatedLife::FLife SeatedLife;
+	double SeatedLifeAt = -1.;
 	/** A stationary plaza bench owns its approach and departure until the
 	 * final step. The pose clock and seat contact arrive as one snapshot. */
 	SpaceBench::FSample Bench;
+	/** Behind something solid in a fight, and out from it to shoot. */
+	SpaceCoverBody::FPose Cover;
+	/** What the fight is doing to them: hits, the kick of the weapon, wounds, what the free hand is about. */
+	SpaceFightBody::FPose Fight;
 	/** The two rails share one rigid frame. The proxy converts the frame
 	 * to body space before the evaluated stride and floor contacts. */
 	struct FKitAnimation
@@ -281,6 +325,12 @@ public:
 		SpacePanelTouch::FSample Touch;
 	};
 	FPanelAnimation Panel;
+	/** Aboard a ship: how they are keeping their feet, just now. */
+	SpaceSeaLegs::FPose Sea;
+	/** A tablet in the left hand: up to be read or carried at their side, and whether their eyes are off it.
+	 * While it is up, the taps in Panel fall on its glass and Panel.Glass is not used. */
+	struct FTabletAnimation { bool bHeld = false, bReading = false, bAway = false; };
+	FTabletAnimation Tablet;
 	bool HasPilotChairClips() const { return PilotSitClip && PilotRiseClip && BenchSitIdleClip; }
 	bool HasPlazaTurns() const { return BenchLeftClip && BenchRightClip; }
 
@@ -392,6 +442,9 @@ public:
 
 	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|MotionMatching")
 	FName BpMotionMatchedDatabaseName = NAME_None;
+
+	/** How far the barrel is off its mark because the body could not follow it (degrees; SpaceBodyHold.h). For the game's thread: nobody fires with more than about 3. */
+	float BarrelOffDeg = 0.f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|MotionMatching")
 	FName BpMotionMatchedClipName = NAME_None;
@@ -601,7 +654,11 @@ public:
 	void DryFire();
 
 	virtual void NativeInitializeAnimation() override;
+	virtual void NativeUninitializeAnimation() override;
+	/** Told to stand in the middle of a sprint: how far the take that fits this stride runs out; 0 where it cannot be shown. */
+	double RunOutCm(double Speed);
 	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
+	virtual void NativePostEvaluateAnimation() override;
 
 	// --- Pure Planet-Up Tangent Math, Retirement Guards & Pipeline Telemetry ---
 	static FVector2D ProjectVelocityToPlanetTangent(
@@ -696,6 +753,7 @@ public:
 		SpaceSpeech::EHands Hands = SpaceSpeech::EHands::Legacy;
 		float GestureLift = 0.f;
 		float GestureSweep = 0.f;
+		bool bKeepHold = false; // a flinch with a weapon up: the back takes it, the arms stay as they hold the weapon
 	};
 	/** Mixed into one pose by weight, then the additive ones are laid on top in order. */
 	TArray<FSample> BaseSamples;
@@ -723,6 +781,8 @@ public:
 	bool HasMeleeMocapBase() const { return bHasMeleeMocapBase; }
 	bool HasArmedMocapBase() const { return bHasArmedMocapBase; }
 	bool HasDeathMocapClip() const { return !DeathClips.IsEmpty(); }
+	/** Of the one being played, or last played, in seconds. */
+	float DeathClipSec() const { return DeathClipLength; }
 	bool IsDeathPoseActive() const { return bIsDead && ActiveDeathClip != nullptr; }
 
 	/** Read-only runtime accessors consumed by FSpaceAnimProxy on Game Thread PreUpdate. */
@@ -741,6 +801,19 @@ public:
 	bool IsTraversalSnapshotActive() const { return TraversalSnapshot.bActive; }
 	const FSpaceTraversalAnimSnapshot& GetTraversalSnapshot() const { return TraversalSnapshot; }
 	const UAnimSequence* GetActiveTraversalClip() const { return ActiveTraversalClip.Get(); }
+
+	/** A whole-body clip for someone settled at a job: at a bench, in a berth, on a seat. It fades in over
+	 * whatever stands under it, loops without a seam, and fades out again on ClearWork or when they walk off. */
+	void SetWork(const FString& ClipPath, bool bLoop = true, float BlendSec = .38f);
+	void ClearWork() { bWorkWanted = false; }
+	bool IsAtWork() const { return WorkWeight > .001f; }
+	/** Set by whoever moves them: down on one knee at something on the floor, or huddled with their arms over their head. */
+	bool bAttending = false; // busy with something in front of them: no looking about, no gestures at nobody
+	bool bKneelToJob = false, bHuddled = false;
+	/** Given up: on one knee, back straight, both hands behind the head. */
+	bool bYielding = false;
+	/** How far a clip that plays once has got, from 0 to 1. */
+	double WorkProgress() const;
 
 	bool IsShipErgonomicPoseActive() const { return bShipErgonomicPoseActive; }
 	const FSpaceShipErgonomicPoseTarget& GetShipErgonomicPose() const { return ShipErgonomicPose; }
@@ -826,6 +899,7 @@ private:
 	TArray<const UAnimSequence*> DirectionalDeathClips[4];
 	TArray<const UAnimSequence*> DeathClips;
 	const UAnimSequence* ActiveDeathClip = nullptr;
+	float DeathClipLength = 1.5f;
 	bool bWasDeadLastFrame = false;
 	TArray<const UAnimSequence*> StandingIdleBreakClips;
 	const UAnimSequence* PistolIdleBreakClip = nullptr;
@@ -843,6 +917,17 @@ private:
 	float FireTime = -1.f;     // seconds since the last shot; negative when none is playing
 	float DryFireTime = -1.f;  // seconds since the last empty-chamber click; negative when none is playing
 	float Direction = 0.f;     // radians, 0 forward, positive to the right; held while standing
+
+	/** Takes the magazine out of the held weapon for a change and puts it in the support hand. */
+	void ShowMagazine(float DeltaSeconds);
+	TWeakObjectPtr<UStaticMeshComponent> MagazineGun;
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Magazine;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> MagazineWhole;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> MagazineOpen;
+	UPROPERTY(Transient) TObjectPtr<UStaticMesh> MagazineMesh;
+	FVector MagazineSpeed = FVector::ZeroVector;
+	bool bMagazinePistol = false;
+	bool bMagazineDropped = false;
 
 	// Flags set in NativeUpdateAnimation so FSpaceAnimProxy skips redundant procedural double-bends over real mocap.
 	bool bHasSeatedMocapBase = false;
@@ -870,6 +955,14 @@ private:
 	float NextIdleBreakCooldownSec = 8.f;
 	const UAnimSequence* ActiveIdleBreakClip = nullptr;
 	float IdleBreakElapsedSec = 0.f;
+	bool bNewBody = true; // nothing has been shown yet: they are met in the middle of whatever they do, and do not begin with it
+	const UAnimSequence* OwnStand = nullptr; // how they stand when they have nothing to do, as they walk (SpaceWalks keeps the clips)
+	int32 OwnStandKind = INDEX_NONE;
+	float OwnStandBlend = 0.f;
+	float IdleBreakYield = 0.f; // 0..1, on the way out because the hands are wanted
+	const UAnimSequence* SeatedNow = nullptr; // the clip a sitter is in, and the one they were in before it
+	const UAnimSequence* SeatedBefore = nullptr;
+	float SeatedSwap = 1.f; // 0..1, from the one into the other
 	int32 IdleBreakCursor = 0;
 	bool bIdleBreakWasSeated = false;
 
@@ -894,6 +987,21 @@ private:
 	TObjectPtr<UAnimSequence> ActiveTraversalClip = nullptr;
 	FString CachedTraversalClipPath;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UAnimSequence> WorkClip = nullptr;
+	FString WorkPath;
+	double WorkSeconds = 0.;
+	float WorkWeight = 0.f;
+	bool bWorkWanted = false;
+	bool bWorkLoops = true;
+	float WorkBlendSec = .38f;
+
 	bool bShipErgonomicPoseActive = false;
 	FSpaceShipErgonomicPoseTarget ShipErgonomicPose;
+
+public:
+	/** What their hands are at of an ordinary day (SpaceDailyPose.h). Null for whoever that does not concern. */
+	TSharedPtr<struct FSpaceDailyPose> Daily;
+	/** How long since their hands were last busy with an act, seconds. */
+	float DailyQuiet = 60.f;
 };

@@ -8,6 +8,7 @@
 #include "SpaceElevatorKinematics.h"
 #include "SpaceFieldSurvey.h"
 #include "SpaceFlightModel.h"
+#include "SpacePilotHead.h"
 #include "SpaceLandingGuidance.h"
 #include "SpaceMouseStick.h"
 #include "SpacePilotChair.h"
@@ -177,6 +178,8 @@ public:
 
 	/** Whether a point in the world is inside the cabin or cockpit. */
 	bool IsInCabin(const FVector& WorldCm) const;
+	/** In a room with no daylight of its own: not the flight deck, and not the hold while the ramp is down. */
+	bool IsBelowDecks(const FVector& WorldCm) const;
 
 	/** A point in the world as forward, right and up from the middle of the cabin floor, in metres. */
 	FVector ToShipM(const FVector& WorldCm) const;
@@ -396,6 +399,13 @@ public:
 	/** Metres from the ship to where a jump to the destination would come out. */
 	double JumpDistanceM() const;
 	EJump JumpState() const { return Jump; }
+	/** The destination of a local jump is fixed before entering the tunnel. */
+	bool PendingJumpArrival(planet::Vec3d& OutM) const
+	{
+		if (bLaneJump || bJumped || (Jump != EJump::Spooling && Jump != EJump::Tunnel)) { return false; }
+		OutM = ArriveM;
+		return true;
+	}
 	/** How far through the present stage of a jump, 0 to 1. */
 	double JumpProgress() const;
 	/** Why a jump cannot start right now, or empty if it can. */
@@ -442,6 +452,8 @@ public:
 
 	enum class EMapView : uint8 { System, Local, Surface, Galaxy };
 	bool IsMapOpen() const { return bMapOpen; }
+	/** Opens the map at a view (0 system, 1 space, 2 surface, 3 galaxy) with the cursor on a place and a destination set. For pictures of it. */
+	void ShowMap(int32 Which);
 	EMapView MapView() const { return View; }
 	/** The map's cursor in the map's own units: X from -2 to 2, Y from -1 (bottom) to 1. */
 	FVector2D MapCursor() const { return Cursor; }
@@ -515,6 +527,8 @@ public:
 	EGunnery Gunnery = EGunnery::AtWill;
 	static const TCHAR* GunneryName(EGunnery Which);
 	/** Her crew braced for hits (they do less, her turrets slower), or her gunners taking careful aim (straighter), for a while. */
+	/** What someone standing on her deck feels of her way of flying and of what hits her, her own axes, m/s2. */
+	const FVector& DeckFelt() const { return DeckNow; }
 	void Brace(const double Seconds) { BraceLeft = Seconds; }
 	void LockOn(const double Seconds) { LockOnLeft = Seconds; }
 	double BracedFor() const { return BraceLeft; }
@@ -706,6 +720,11 @@ public:
 	bool StandNavigator(int32 PersonId);
 	bool ReleaseNavigator(int32 PersonId);
 	bool ForceReleaseNavigator(int32 PersonId);
+	/** One of the ship's company at the port station, parked or under way. Works the same chair toward having them
+	 * in it (bWant) or out of it. Held* name the smart-object claim they already have on it. True while it carries them. */
+	bool CrewNavigator(int32 PersonId, const FString& DisplayName, int32 HeldClaim, int32 HeldBy, bool bWant, bool bAtAisle);
+	/** Whoever has the port station works here: they are not a guest to be taken home. */
+	bool NavigatorIsCrew() const;
 	const FSpaceWyvernAttitude* AttitudeEquipment() const { return WyvernAttitude.Get(); }
 	const FSpaceWyvernAero* AeroEquipment() const { return WyvernAero.Get(); }
 	const FSpaceWyvernEntry* EntryEquipment() const { return WyvernEntry.Get(); }
@@ -956,6 +975,9 @@ private:
 	TObjectPtr<UStaticMeshComponent> WyvernFaceplate;
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> WyvernInk;
+	// Carries every instrument in front of the pilot, at the size and place given in SpaceWyvernConsole.h.
+	UPROPERTY()
+	TObjectPtr<USceneComponent> WyvernConsole;
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> WyvernSwitches;
 	UPROPERTY()
@@ -1101,7 +1123,12 @@ private:
 	wyvern::navigator::Recenter PortLook;
 	FVector HeadShift = FVector::ZeroVector; // and where it is thrown by the ship's motion, centimetres from rest
 	FVector LastVelocityCm = FVector::ZeroVector;
+	bool bDeckCruised = false; // in cruise at the last frame
+	FVector DeckSlow = FVector::ZeroVector; // what the deck plating has already made up for, m/s2
+	FVector DeckPulse = FVector::ZeroVector;
+	FVector DeckNow = FVector::ZeroVector;
 	double ShakeClock = 0.0;
+	spaceflight::head::State PilotHead; // how it is thrown about and tipped, on a neck
 	FString NoticeText;
 	double NoticeClock = 0.0;
 

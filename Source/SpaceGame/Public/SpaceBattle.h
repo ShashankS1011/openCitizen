@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "SpaceEconomy.h"
 #include "SpaceFactions.h"
+#include "SpaceDogfight.h"
 #include "SpacePilotFlight.h"
 #include "SpaceShipExterior.h"
 #include "UObject/Interface.h"
@@ -69,6 +70,9 @@ public:
 		const FVector& BoundCm = FVector::ZeroVector);
 
 	bool IsAlive() const { return HullPoints > 0.0; }
+	/** What it is doing to get out of the way of somebody's guns, if anything; and whether it is leaving the others room. */
+	spaceflight::pilot::EMove Dodging() const { return bDodging ? Dodge.Move : spaceflight::pilot::EMove::None; }
+	bool HangingBack() const { return bWaiting; }
 	double ShieldShare() const { return ShieldPoints / FMath::Max(MaxShield, 1.0); }
 	double HullShare() const { return HullPoints / FMath::Max(MaxHull, 1.0); }
 	FVector Velocity() const { return VelocityCm; }
@@ -209,6 +213,27 @@ protected:
 	void FlyRoute(double Dt, const FVector& Direction, double SpeedCm, const TOptional<FVector>& MatchCm,
 		const planet::Vec3d& SharedDeltaMps);
 	void FlyLander(double Dt);
+	// Defence, and turns at the quarry (SpaceDogfightMind.cpp).
+	static bool OldDodge();
+	spaceflight::pilot::Scene SceneWith(const AActor* Threat) const;
+	void StartDodge(const AActor* Threat);
+	bool LinedUp(const AActor* Threat) const;
+	const AActor* Menace() const;
+	bool MayShoot(const AActor* Threat) const;
+	FVector DodgeWay(double Dt, const AActor* Threat, double& SpeedCm);
+	FVector PerchWay(const AActor& Quarry, double& SpeedCm) const;
+	const TCHAR* DodgeCue() const;
+	static void TakeTurns(const TArray<TObjectPtr<ASpaceRaider>>& Wing, const ASpaceShip* Quarry, double Dt);
+	friend class ASpaceBattle;
+	spaceflight::pilot::Manoeuvre Dodge;
+	spaceflight::pilot::Ask DodgeAsk;
+	bool bDodging = false;     // this frame's course is the manoeuvre's
+	TWeakObjectPtr<const AActor> DodgeFrom; // whom it is getting away from
+	double DodgeRest = 0.0;    // not again until this has run out, unless hit
+	double LinedUpFor = 0.0;
+	bool bWaiting = false;     // others of the wing are on her: up and to the side until there is room
+	double TurnFor = 0.0;
+	int32 WaitLane = 0;
 	FSpaceShipExterior Exterior;
 	spaceflight::pilot::Controls FlightStick;
 	spaceflight::pilot::Wing WingState;
@@ -360,6 +385,8 @@ public:
 	ASpaceRaider* Nearest(const FVector& ToCm, double* OutCm = nullptr) const;
 	/** Called by a ship as it dies. */
 	void Died(ASpaceRaider* Raider);
+	/** Ships shot down while they were out for the player, by anyone, since the beginning. */
+	int32 Felled = 0;
 	/** Ships destroyed since last asked. */
 	TArray<FSpaceKill> TakeKills();
 

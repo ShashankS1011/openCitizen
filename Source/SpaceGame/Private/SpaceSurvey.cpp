@@ -3,6 +3,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "PlanetBiomes.h"
+#include "PlanetSizes.h"
 #include "PlanetActor.h"
 
 namespace SpaceSurvey
@@ -23,6 +24,25 @@ namespace SpaceSurvey
 			Value->SetNumberField(TEXT("slope"), Site.Slope);
 			Value->SetNumberField(TEXT("wind"), Site.WindMps);
 			return Value;
+		}
+
+		/** Games kept while the worlds were smaller hold positions that would now lie far under the ground: those go straight up
+			to the same height over the larger world. True if it was such a one. */
+		bool OntoTheWorldAsItIs(FSite& Site)
+		{
+			constexpr double Were[] = {640000., 380000., 510000., 210000., 260000.}, Are[] = {planet::kArdenRadiusM, planet::kKharisRadiusM,
+				planet::kPelagosRadiusM, planet::kVesperRadiusM, planet::kCinderRadiusM};
+			const double Out = Site.PositionM.Size(), Level = Out - Site.ElevationM;
+			for (int32 World = 0; World < 5; ++World)
+			{
+				// (The ground of a dry world is built up to 2.5 km under its listed radius.)
+				if (Were[World] != Are[World] && Level < Were[World] + 1000. && Level > Were[World] - 3500.)
+				{
+					Site.PositionM *= (Out + Are[World] - Were[World]) / Out;
+					return true;
+				}
+			}
+			return false;
 		}
 
 		bool ReadSite(const TSharedPtr<FJsonObject>& Value, FSite& Site)
@@ -206,14 +226,18 @@ namespace SpaceSurvey
 				!Row->TryGetNumberField(TEXT("filed"), Candidate.Filed)) { continue; }
 			const TSharedPtr<FJsonObject>* Pair = nullptr;
 			FSite Other;
-			if (Row->TryGetObjectField(TEXT("pair"), Pair) && ReadSite(*Pair,Other)
+			const bool bPair = Row->TryGetObjectField(TEXT("pair"), Pair) && ReadSite(*Pair,Other);
+			OntoTheWorldAsItIs(Candidate.First);
+			if (bPair) { OntoTheWorldAsItIs(Other); }
+			if (bPair
 				&& Other.Seed == Candidate.First.Seed && Other.Biome == Candidate.First.Biome &&
 				IsNewReading(1,FVector::Distance(Candidate.First.PositionM,Other.PositionM))) { Candidate.Second = Other; }
 			if (Candidate.Filed >= 0 && Candidate.Filed <= Candidate.Count()) { Records.Add(MoveTemp(Candidate)); }
 		}
 		const TSharedPtr<FJsonObject>* Bearing = nullptr;
 		FSite Mark;
-		if (Object->TryGetObjectField(TEXT("bearing"), Bearing) && ReadSite(*Bearing,Mark))
+		if (Object->TryGetObjectField(TEXT("bearing"), Bearing) && ReadSite(*Bearing,Mark)
+			&& !OntoTheWorldAsItIs(Mark)) // (the land there is another one now: a new bearing is given instead)
 		{
 			const FEntry* Existing = Find(Mark);
 			if (!Existing || IsNewReading(Existing->Count(),FVector::Dist(Existing->First.PositionM,Mark.PositionM)))

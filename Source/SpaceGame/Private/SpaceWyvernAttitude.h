@@ -11,7 +11,7 @@ class UStaticMeshComponent;
 
 struct FSpaceWyvernAttitude
 {
-	static TSharedPtr<FSpaceWyvernAttitude> Build(UStaticMeshComponent& Hull, TFunctionRef<UStaticMesh*(const TCHAR*)> Load);
+	static TSharedPtr<FSpaceWyvernAttitude> Build(USceneComponent& Console, TFunctionRef<UStaticMesh*(const TCHAR*)> Load);
 	static void ConfigureInstrumentRaster(UStaticMeshComponent& Part);
 	void Remove();
 	void Tick(const ASpaceShip& Ship, const FVector& Vertical, double Dt);

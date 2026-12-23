@@ -152,6 +152,8 @@ public:
 	/** What a tonne costs to buy here, and what the place pays for one, in whole credits. */
 	int32 BuyPrice(int32 Place, ESpaceGood Which) const;
 	int32 SellPrice(int32 Place, ESpaceGood Which) const;
+	/** What a tonne costs here (X) and brings (Y), as shares of the price the store sets: the house's cut and the owners' favour. */
+	FVector2D Rates(int32 Place) const;
 	/** Buys or sells tonnes; returns how many changed hands (fewer if money, room or stock ran out). */
 	int32 Buy(int32 Place, ESpaceGood Which, int32 Tonnes);
 	int32 Sell(int32 Place, ESpaceGood Which, int32 Tonnes);

@@ -207,19 +207,22 @@ _SHK7_SC_EXT_OVERRIDES: dict[str, str] = {
 # Sleek downward-raked twin forward stealth mandibles (100% BELOW pilot -6 deg ray across ALL azimuths!)
 MANDIBLE_STATIONS: list[tuple[float, float, float, float, float, float, float]] = [
     # x,     yi,   yo,   zb,    zmo,   zto,   zti
+    # Short jaws that stay deep to a rounded end: a boxer's chin, not two needles.
     (+3.45, 0.38, 1.24, -0.26, +0.14, +0.52, +0.50),
-    (+4.65, 0.44, 1.22, -0.20, +0.16, +0.50, +0.47),
-    (+6.05, 0.45, 1.08, -0.12, +0.18, +0.42, +0.39),
-    (+7.55, 0.38, 0.84, -0.04, +0.16, +0.30, +0.28),
-    (+8.75, 0.29, 0.56, +0.02, +0.12, +0.19, +0.17),
-    (+9.52, 0.22, 0.34, +0.06, +0.10, +0.13, +0.12),
+    (+4.65, 0.44, 1.22, -0.22, +0.16, +0.50, +0.47),
+    (+5.45, 0.46, 1.18, -0.20, +0.16, +0.46, +0.43),
+    (+6.20, 0.46, 1.10, -0.18, +0.15, +0.415, +0.385),
+    (+6.70, 0.46, 1.00, -0.15, +0.14, +0.37, +0.345),
+    (+6.95, 0.47, 0.91, -0.11, +0.13, +0.325, +0.305),
+    (+7.08, 0.485, 0.82, -0.06, +0.125, +0.275, +0.26),
+    (+7.14, 0.51, 0.74, -0.01, +0.12, +0.225, +0.215),
 ]
 
 # 4 Engineered Exterior Detail Zones (ZERO scattered generic sc_ext_* stamps!)
 SHRIKE_V7_ENGINEERED_ZONES: list[dict[str, Any]] = [
     {
         "zone": "1_mandible_intakes_eots_and_chin_cannon",
-        "x_range_m": [+0.80, +7.60],
+        "x_range_m": [+0.80, +7.15],
         "recess_depth_m": 0.14,
         "bespoke_parts": [
             "vdv7_shr_sawtooth_mandible_intake",
@@ -286,7 +289,7 @@ SHRIKE_V7_BESPOKE_PLACEMENTS: list[dict[str, Any]] = [
         "part_id": "vdv7_shr_faceted_chin_cannon_bay",
         "name": "chin_cannon_bay",
         "zone": "1_mandible_intakes_eots_and_chin_cannon",
-        "pos": (+5.60, 0.00, -0.14),
+        "pos": (+4.98, 0.00, -0.14),
         "rot_deg": (0.0, 0.0, 0.0),
         "scale": (1.02, 1.00, 0.98),
     },
@@ -485,7 +488,7 @@ def build_shrike_v7_report_dict(
     glb_info: dict[str, Any] | None = None,
     col_glb_info: dict[str, Any] | None = None,
     bmin: tuple[float, float, float] = (-9.42, -7.78, -GEAR_M),
-    bmax: tuple[float, float, float] = (+9.56, +7.78, +2.64),
+    bmax: tuple[float, float, float] = (+7.17, +7.78, +2.64),
     articulation_export: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Builds the canonical SpaceShipSystems.cpp + ESpaceBay compatible Shrike V7 JSON report."""
@@ -601,8 +604,8 @@ def build_shrike_v7_report_dict(
             {"from": "power_plant", "to": "avionics",          "kind": "power",   "junction": {"point": pt_s(-1.26, +0.86, 0.44), "stand": service_stand}},
         ],
         "guns": [
-            {"name": "chin_rotary_port", "point": pt_s(+7.62, +0.115, 0.00), "direction": [1.0, 0.0, 0.0]},
-            {"name": "chin_rotary_stbd", "point": pt_s(+7.62, -0.115, 0.00), "direction": [1.0, 0.0, 0.0]},
+            {"name": "chin_rotary_port", "point": pt_s(+7.00, +0.115, 0.00), "direction": [1.0, 0.0, 0.0]},
+            {"name": "chin_rotary_stbd", "point": pt_s(+7.00, -0.115, 0.00), "direction": [1.0, 0.0, 0.0]},
             {"name": "wing_plasma_port", "point": pt_s(+0.65, +3.12, +0.48), "direction": [1.0, 0.0, 0.0]},
             {"name": "wing_plasma_stbd", "point": pt_s(+0.65, -3.12, +0.48), "direction": [1.0, 0.0, 0.0]},
         ],
@@ -951,37 +954,59 @@ if _HAS_BLENDER:
             _mand_tile(3, 4, "ty_hull_ceramic_white", lift=0.024)
 
             # Recessed inboard cannon-channel blast deflectors & lateral micro-RCS nozzle slits
-            for rx, ryi, rzt in ((+5.05, 0.44, 0.44), (+6.35, 0.43, 0.36), (+7.55, 0.37, 0.26)):
+            for rx, ryi, rzt in ((+5.00, 0.45, 0.44), (+5.72, 0.46, 0.41), (+6.40, 0.46, 0.37)):
                 b.chamfer_box((rx, sy * (ryi + 0.03), rzt - 0.14), (0.42, 0.08, 0.20), cut=0.02, mat="ty_armor_carbon", bucket="mech")
             # Recessed dorsal mandible gun-gas louver slots (flush recessed -0.02m w/ angled titanium vanes!)
-            for gx, gy_m, gz_m in ((+5.15, 0.72, 0.48), (+6.30, 0.64, 0.39)):
-                b.chamfer_box((gx, sy * gy_m, gz_m), (0.86, 0.26, 0.045), cut=0.014, mat="ty_armor_carbon", bucket="mech",
+            for gx, gy_m, gz_m in ((+5.08, 0.76, 0.485), (+5.98, 0.75, 0.435)):
+                b.chamfer_box((gx, sy * gy_m, gz_m), (0.80, 0.26, 0.045), cut=0.014, mat="ty_armor_carbon", bucket="mech",
                               rot=(0.0, math.radians(4.5), sy * math.radians(-10.0)))
                 for lv in range(-2, 3):
                     b.box((gx + lv * 0.14, sy * gy_m, gz_m + 0.016), (0.045, 0.20, 0.018), "ty_titanium_bare", bucket="fine",
                           rot=(0.0, math.radians(24.0), sy * math.radians(-10.0)))
             # Dual flush recessed lateral mandible micro-RCS attitude ports (mid + bow tip)
-            for rx_p, ry_p, rz_p in ((+6.70, 0.96, +0.16), (+8.15, 0.62, +0.13)):
+            for rx_p, ry_p, rz_p in ((+5.85, 1.135, +0.155), (+6.45, 1.05, +0.145)):
                 b.chamfer_box((rx_p, sy * ry_p, rz_p), (0.42, 0.08, 0.13), cut=0.02, mat="ty_armor_carbon", bucket="mech",
-                              rot=(0.0, 0.0, sy * math.radians(-11.5)))
+                              rot=(0.0, 0.0, sy * math.radians(-8.5)))
                 for dx_n in (-0.09, +0.09):
                     b.cylinder((rx_p + dx_n, sy * (ry_p + 0.01), rz_p), 0.028, 0.05, "ty_titanium_bare", segs=12,
-                               bucket="fine", rot=(math.pi * 0.5, 0.0, sy * math.radians(-11.5)))
+                               bucket="fine", rot=(math.pi * 0.5, 0.0, sy * math.radians(-8.5)))
 
             # Brushed-titanium razor outer leading chine & inner blast rail + mandible EW pitot probe
-            b.beam((+3.60, sy * 1.24, +0.15), (+6.05, sy * 1.09, +0.18), 0.052, 0.068, "ty_titanium_bare", bucket="mech")
-            b.beam((+6.05, sy * 1.09, +0.18), (+9.46, sy * 0.34, +0.10), 0.044, 0.058, "ty_titanium_bare", bucket="mech")
-            b.beam((+4.40, sy * 0.42, +0.20), (+8.95, sy * 0.27, +0.14), 0.038, 0.052, "ty_armor_carbon", bucket="mech")
-            b.tube((+9.28, sy * 0.31, +0.10), (+9.64, sy * 0.28, +0.10), 0.016, "ty_titanium_bare", segs=10, bucket="smooth", r1=0.005)
+            for (xa, ya, za), (xb, yb, zb_) in (((3.60, 1.24, .15), (5.45, 1.19, .165)), ((5.45, 1.19, .165), (6.20, 1.11, .155)),
+                                                ((6.20, 1.11, .155), (6.70, 1.01, .145)), ((6.70, 1.01, .145), (6.95, .92, .135)),
+                                                ((6.95, .92, .135), (7.08, .83, .128))):
+                b.beam((xa, sy * ya, za), (xb, sy * yb, zb_), 0.044, 0.060, "ty_titanium_bare", bucket="mech")
+            b.beam((+4.40, sy * 0.42, +0.20), (+6.90, sy * 0.455, +0.16), 0.038, 0.052, "ty_armor_carbon", bucket="mech")
 
             # Low-Vis Muted Polaris Steel-Blue Squadron Chevron along outer mandible cheek
             b.loft_sections([
                 [(+4.35, sy * 1.04, +0.44), (+4.35, sy * 1.19, +0.30), (+4.35, sy * 1.21, +0.33), (+4.35, sy * 1.06, +0.47)],
-                [(+7.20, sy * 0.73, +0.32), (+7.20, sy * 0.86, +0.21), (+7.20, sy * 0.88, +0.24), (+7.20, sy * 0.75, +0.35)],
-                [(+8.75, sy * 0.46, +0.18), (+8.75, sy * 0.55, +0.12), (+8.75, sy * 0.57, +0.14), (+8.75, sy * 0.48, +0.20)],
+                [(+5.45, sy * 1.00, +0.43), (+5.45, sy * 1.12, +0.28), (+5.45, sy * 1.14, +0.31), (+5.45, sy * 1.02, +0.46)],
+                [(+6.20, sy * 0.95, +0.385), (+6.20, sy * 1.045, +0.255), (+6.20, sy * 1.065, +0.285), (+6.20, sy * 0.97, +0.415)],
             ], mat="ty_hull_accent_amber", bucket="fine")
-            b.stencil_quad((+5.75, sy * 1.14, +0.18), 0.82, 0.20, region="tessel_badge",
-                           facing="+Y" if sy > 0 else "-Y", yaw_z=sy * -0.14)
+            b.stencil_quad((+5.05, sy * 1.235, +0.18), 0.82, 0.20, region="tessel_badge",
+                           facing="+Y" if sy > 0 else "-Y", yaw_z=sy * -0.05)
+
+        # SENSOR BROW: ties the two jaws into one blunt face, with the cannon mouth in the shadow beneath it.
+        def _brow(grow: float, x0: float, x1: float, z0: float, z1: float, mat_b: str, bucket_b: str) -> None:
+            rows = []
+            for k in range(13):
+                v = -1.0 + 2.0 * k / 12.0
+                back = 0.16 * v * v  # swept a little to each side
+                y_b = v * 0.56
+                f = x1 - back + grow
+                rows.append([(x0, y_b, z0), (f - 0.07, y_b, z0), (f, y_b, z0 + 0.035), (f - 0.02, y_b, z1 - 0.045),
+                             (f - 0.10, y_b, z1), (x0, y_b, z1 + 0.03)])
+            b.loft_sections(rows, mat=mat_b, bucket=bucket_b, cap_start=True, cap_end=True)
+
+        _brow(0.0, 5.62, 6.86, 0.185, 0.365, "ty_hull_gunmetal", "heavy")
+        _brow(0.012, 6.45, 6.86, 0.222, 0.305, "ty_armor_carbon", "plate")
+        for lens_y in (-0.30, -0.10, 0.10, 0.30):
+            lens_x = 6.86 - 0.16 * (lens_y / 0.56) ** 2 + 0.008
+            b.cylinder((lens_x, lens_y, 0.264), 0.026, 0.030, "ty_titanium_bare", segs=20, bucket="fine", rot=(0.0, math.pi * 0.5, 0.0))
+            b.cylinder((lens_x + 0.012, lens_y, 0.264), 0.018, 0.016, "ty_emi_cyan", segs=20, bucket="raw", rot=(0.0, math.pi * 0.5, 0.0))
+        b.chamfer_box((+5.755, 0.0, -0.17), (2.00, 0.96, 0.07), cut=0.03, mat="ty_armor_carbon", bucket="heavy")
+        b.beam((+6.76, -0.50, -0.135), (+6.76, +0.50, -0.135), 0.05, 0.05, "ty_titanium_bare", bucket="mech")
 
         # B. OPEN FIGHTER COCKPIT TUB LOWER HULL (X = -0.60 -> +4.15)
         ck_xs = [-0.60, 0.25, 1.25, 2.35, 3.35, 4.15]
@@ -1393,7 +1418,7 @@ if _HAS_BLENDER:
         cb.box((+1.65, 0.0, +1.06), (4.60, 1.45, 0.85), "ty_armor_carbon", bucket="raw")
         # Twin forward-swept split mandibles
         for sy in (-1.0, +1.0):
-            cb.box((+6.45, sy * 0.72, +0.16), (6.10, 0.86, 0.56), "ty_armor_carbon", bucket="raw")
+            cb.box((+5.27, sy * 0.80, +0.15), (3.74, 0.80, 0.62), "ty_armor_carbon", bucket="raw")
             # Inner gull roots + outer forward-swept blade wings + canted tail fins
             cb.box((-1.20, sy * 2.15, +0.42), (7.60, 2.25, 0.52), "ty_armor_carbon", bucket="raw")
             cb.box((-0.75, sy * 5.30, +0.10), (4.50, 4.65, 0.34), "ty_armor_carbon", bucket="raw", rot=(sy * -0.24, 0.0, sy * +0.52))
@@ -1691,7 +1716,7 @@ if _HAS_BLENDER:
                 configure_v7_cycles_agx(scene, 740, 560, samples=max(104, samples), exposure=0.40)
                 add_v7_area(scene, "S7_CkMap", (+1.25, +0.16, +1.30), (+2.15, 0.0, +0.55), 28.0, (0.94, 0.94, 0.96), 0.42, hide_glossy=True)
                 add_v7_point(scene, "S7_CkMfd", (+1.95, 0.0, +0.68), 22.0, (0.16, 0.86, 0.96), 0.18, hide_glossy=True)
-                add_v7_camera(scene, PILOT_EYE_POS, (+9.52, 0.0, +0.34), lens=17.5, clip_start=0.04, clip_end=1000.0)
+                add_v7_camera(scene, PILOT_EYE_POS, (+7.10, 0.0, +0.34), lens=17.5, clip_start=0.04, clip_end=1000.0)
                 im_6_pov = render_to_rgb_u8(scene, tmp_png)
             finally:
                 cleanup_props(orb)

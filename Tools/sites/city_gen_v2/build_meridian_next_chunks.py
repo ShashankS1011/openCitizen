@@ -307,6 +307,46 @@ def _add_swept_viaduct_spline(
         _add_prism(neck_z, col_top_z + 0.5, 0.90, 0.85, 0.95, 0.95, r_off_b=+0.45, r_off_t=+2.3 * s_lat)
 
 
+def _bridge_openings(network):
+    """Decks can meet quay walls on a different tile, including across a split span.
+
+    Intersect the two outside pavement lines with the end stations of the road.
+    An acute miter can pull the outside edge inwards by metres. Clipping at the
+    nominal width alone would open a hole beside the shortened footway.
+    """
+    def side(arm):
+        a, b = arm.start[1], arm.end[1]
+        d = arm.chainage(b) - arm.chainage(a)
+        width = arm.road + arm.pavement
+        def offset(at):
+            span = width
+            if d > .01:
+                t = (arm.chainage(at) - arm.chainage(a)) / d
+                x, y = (a[i] + t*(b[i]-a[i]) - at[i] for i in range(2))
+                span = min(width, max(arm.road, y*arm.dx - x*arm.dy))
+            return at[0] - arm.dy * span, at[1] + arm.dx * span
+        return offset(arm.b), offset(arm.a)
+
+    ends = {}
+    for bridge in getattr(network, "bridges", ()):
+        left, right = network.halves(bridge)
+        r0, r1 = side(right)
+        l1, l0 = side(left)
+        yield dict(ring=(r0, r1, l1, l0), origin=left.a)
+        # Two spans sharing a station can have different bearings. Their
+        # perpendicular end planes leave an uncut triangle on the outside
+        # of the bend. Fill that triangle only, in the same CCW winding.
+        for station, a, b in ((left.a, l0, r0), (left.b, r1, l1)):
+            x, y, _ = station
+            previous = ends.setdefault(station, [])
+            for start, end in previous:
+                for p, q in ((a, end), (start, b)):
+                    area = (p[0]-x)*(q[1]-y) - (p[1]-y)*(q[0]-x)
+                    if area > .00001:
+                        yield dict(ring=((x, y), p, q), origin=station)
+            previous.append((a, b))
+
+
 def build_chunk(chunk: dict[str, Any], network: StreetNetwork) -> ChunkMesh:
     bm = ChunkMesh(SLOTS)
     ox, oy, oz = [float(v) for v in chunk["origin"]]
@@ -338,13 +378,14 @@ def build_chunk(chunk: dict[str, Any], network: StreetNetwork) -> ChunkMesh:
             _add_box_aligned(bm, x - 2, y, z - 3.26, x + 2, y, z - 3.26, 2.5, 18., m_wall, m_wall)
 
     # 2B. Crisp Continuous Curving Waterfront Quay Seawalls, Coping, Balustrades & Boat-Dock Landings!
+    quay = ChunkMesh(SLOTS)
     for qw in chunk.get("quay_walls", []):
         p0, p1 = qw["p0"], qw["p1"]
         ax, ay, az = p0[0] - ox, p0[1] - oy, p0[2] - oz
         bx, by, bz = p1[0] - ox, p1[1] - oy, p1[2] - oz
         inx, iny = float(qw["inward_n"][0]), float(qw["inward_n"][1])
         # Wide limestone waterfront promenade apron + deep vertical concrete seawall dropping into bay (-8m)
-        _add_box_aligned(bm, ax + inx * 1.4, ay + iny * 1.4, az, bx + inx * 1.4, by + iny * 1.4, bz, 1.8, 10.5, m_sw, m_wall)
+        _add_box_aligned(quay, ax + inx * 1.4, ay + iny * 1.4, az, bx + inx * 1.4, by + iny * 1.4, bz, 1.8, 10.5, m_sw, m_wall)
         # Keep both the ship apron and the low jetty open to pedestrians.
         opening = qw.get("apron_mouth_m", 4.7 if qw.get("has_dock_landing") else 0.)
         length = math.hypot(bx - ax, by - ay)
@@ -357,15 +398,22 @@ def build_chunk(chunk: dict[str, Any], network: StreetNetwork) -> ChunkMesh:
         for start, end in spans:
             a = (ax+(bx-ax)*start, ay+(by-ay)*start, az+(bz-az)*start)
             b = (ax+(bx-ax)*end, ay+(by-ay)*end, az+(bz-az)*end)
-            _add_box_aligned(bm, *a, *b, .28, .76, m_sw, m_wall, lift_z=.73)
-            _add_box_aligned(bm, *a, *b, .12, 0., SLOT_IDX["mer_gold_trim"], m_sw, lift_z=.746)
+            _add_box_aligned(quay, *a, *b, .28, .76, m_sw, m_wall, lift_z=.73)
+            _add_box_aligned(quay, *a, *b, .12, 0., SLOT_IDX["mer_gold_trim"], m_sw, lift_z=.746)
         # Periodic stepped boat-dock landing jutting cleanly out toward the water!
         if qw.get("has_dock_landing"):
             mx, my, mz = 0.5 * (ax + bx), 0.5 * (ay + by), 0.5 * (az + bz)
             wx, wy = -inx, -iny
             # Stepped stone stair flight descending from promenade down to floating dock pier at z=+1.0m
-            _add_stepped_stairs(bm, mx, my, mz, mx + wx * 6.5, my + wy * 6.5, 1.0 - oz, 2.2, m_stair, m_wall)
-            _add_box_aligned(bm, mx + wx * 6.2, my + wy * 6.2, 1.0 - oz, mx + wx * 14.5, my + wy * 14.5, 1.0 - oz, 3.4, 2.8, m_sw, m_wall)
+            _add_stepped_stairs(quay, mx, my, mz, mx + wx * 6.5, my + wy * 6.5, 1.0 - oz, 2.2, m_stair, m_wall)
+            _add_box_aligned(quay, mx + wx * 6.2, my + wy * 6.2, 1.0 - oz, mx + wx * 14.5, my + wy * 14.5, 1.0 - oz, 3.4, 2.8, m_sw, m_wall)
+
+    # Both render and collision builds cut only waterside masonry. Never
+    # punch through the host carriageway, bridge piers or nearby terraces.
+    subtract_plazas(quay, tuple(_bridge_openings(network)), chunk["origin"])
+    for group, faces in quay.faces.items():
+        if faces:
+            bm.faces[group].extend(faces)
 
     if "capitol_walk" in chunk:
         capitol_walk(bm,SLOT_IDX,chunk["capitol_walk"],chunk["origin"])
@@ -591,11 +639,14 @@ def build_chunk(chunk: dict[str, Any], network: StreetNetwork) -> ChunkMesh:
     return bm
 
 
-def road_tiles(chunks, output, *, plated=False, select=None, repair_plinths=False, plated_berths=False):
+def road_tiles(chunks, output, *, plated=False, select=None, repair_plinths=False,
+               plated_berths=False, district_bridges=False):
     """Generate complete road tiles with optional inlaid visual carriageways.
 
     Build both networks from all neighbours, even in a partial publish.
     The baked simulation surface stays independent of graphic complexity.
+    District bridge openings belong to the paired Quarters overlay. Keep
+    the common ground, lettering and optional berth releases reproducible.
     """
     if plated_berths and not plated:
         raise ValueError("Graded berths belong to the plated street network")
@@ -604,10 +655,10 @@ def road_tiles(chunks, output, *, plated=False, select=None, repair_plinths=Fals
         if not plated or (select is not None and not {14, 17, 18}.issubset(select)):
             raise ValueError("Update the three surveyed tiles and their legacy support kit together")
         chunks = plinths.refit(chunks)
-    physical = StreetNetwork(chunks)
+    physical = StreetNetwork(chunks, district_bridges=district_bridges)
     if plated:
         from .street_plating import PlatedStreets
-        visible = PlatedStreets(chunks)
+        visible = PlatedStreets(chunks, district_bridges=district_bridges)
         visible.plated_berths = plated_berths
     for index, chunk in enumerate(chunks):
         if select is not None and index not in select:

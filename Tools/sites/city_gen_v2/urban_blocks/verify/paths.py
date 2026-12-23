@@ -58,7 +58,7 @@ class Trace:
 def booth_plan(scene, part):
     """Known shop sills follow the design catalogue independently of the mesh."""
     from ...nightlane.catalogue import UNITS as NIGHT
-    from ...tenants50.catalogue import UNITS as TENANTS
+    from ...trades import FITTED as TENANTS
 
     prefix, _, slug = part.key.partition("_")
     unit = {"nl41": NIGHT, "tn50": TENANTS}.get(prefix, {}).get(slug)

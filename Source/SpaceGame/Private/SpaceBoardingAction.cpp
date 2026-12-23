@@ -304,7 +304,7 @@ bool ASpaceGameMode::StartBoardingAction(ASpaceWarship* Prize, const int32 Side,
 		const FVector RawAt = Inside - Way.IntoM[1] * (0.75 + 0.65 * (Slot / 2)) + Across * ((Slot % 2 == 0 ? 1.0 : -1.0) * 0.65);
 		const FVector At = ClampInsideCompartment(Kind, EntryRoom, RawAt);
 		ASpaceNpc* Hand = GetWorld()->SpawnActor<ASpaceNpc>();
-		Hand->Stand(Look, GetTypeHash(Name), Shell->FromShipM(At), Shell->GetActorForwardVector(), Shell->GetActorUpVector(), -1);
+		Hand->Stand(Look, GetTypeHash(Name), Shell->FromShipM(At), Shell->GetActorForwardVector(), Shell->GetActorUpVector(), -1, /*bDeferAppearance=*/true);
 		Hand->Board(Shell, At, Name, TEXT("security"), TEXT("With you, captain."));
 		Hand->Bind(Person, Name, FString());
 		Hand->SetTrade(static_cast<int32>(FSpaceCrew::ERole::Security), Grade);

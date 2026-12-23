@@ -25,6 +25,7 @@
 
 #if WITH_EDITOR
 #include "AssetCompilingManager.h"
+#include "PlanetSizes.h"
 #endif
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -445,7 +446,7 @@ namespace SpaceSpaceOpsShowcaseDetail
 			}
 			else
 			{
-				Out.OriginCm = Out.Up * ((640000.0 + AltitudeM) * 100.0);
+				Out.OriginCm = Out.Up * ((planet::kArdenRadiusM + AltitudeM) * 100.0);
 			}
 			return Out;
 		}

@@ -27,7 +27,21 @@ STEP = 0.21
 HEAD = 2.25
 
 
-def hosts(rows, root=ASSETS / "loc_kit"):
+def paired(rows, files):
+    """Resolve only the active hosts. Never borrow a collider from another kit."""
+    selected = {}
+    for key, _ in rows:
+        visual = files.get(key)
+        solid = files.get(key + "_c")
+        if not visual and not solid:
+            continue
+        if not visual or not solid or visual.parent != solid.parent:
+            raise ValueError(f"Mixed ground exports for {key}")
+        selected[key] = solid
+    return selected
+
+
+def hosts(rows, root=ASSETS / "loc_kit", *, overrides=None):
     """Use installed poses, including the Tern House replacement for a chunk."""
     from .existing import meshes
 
@@ -40,7 +54,8 @@ def hosts(rows, root=ASSETS / "loc_kit"):
             raise ValueError("Unknown terrain collision host " + key)
         if len(row) != 6 or row[5] != 0:
             raise ValueError("Transformed terrain collision host " + key)
-        for t in meshes(root / folder / (key + "_c.glb")):
+        path = (overrides or {}).get(key, root / folder / (key + "_c.glb"))
+        for t in meshes(path):
             yield key, t + row[2:5]
 
 

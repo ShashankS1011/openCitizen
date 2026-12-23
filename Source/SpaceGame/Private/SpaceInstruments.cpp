@@ -7,6 +7,7 @@
 #include "PlanetUnreal.h"
 #include "SpaceBattle.h"
 #include "SpaceCourseDisplay.h"
+#include "SpaceHudArt.h"
 #include "SpacePaint.h"
 #include "SpaceShipCourse.h"
 #include "SpaceShipReturn.h"
@@ -116,6 +117,39 @@ namespace
 	 * The system or the space round the home planet, drawn about a centre: orbits, bodies, the
 	 * ship and the course to the destination. Scale is drawing units to one map unit.
 	 */
+	/** Names on the big map: the ones that matter most first; one that would lie across another waits until it is pointed at. */
+	struct FMapNames
+	{
+		struct FName { FString Words; FVector2D At; float Off; int32 Rank; FLinearColor Colour; };
+		TArray<FName> Wanted;
+		void Add(const FSpacePlace& Place, const FString& Words, const FVector2D& At, const float Off, const bool bTarget, const bool bHover)
+		{
+			const int32 Rank = bHover ? 0 : bTarget ? 1 : Place.IsBody() ? 2 : Place.Kind == FSpacePlace::EKind::Station || Place.Kind == FSpacePlace::EKind::Field ? 3 : Place.bServices ? 4 : 5;
+			Wanted.Add({Words, At, Off, Rank, bTarget ? Amber : FLinearColor(.93f, .96f, 1.f, bHover ? 1.f : Rank <= 3 ? .86f : .66f)});
+		}
+		void Draw(const FP& Paint, const float Size, const FBox2D& Within)
+		{
+			Wanted.StableSort([](const FName& A, const FName& B) { return A.Rank < B.Rank; });
+			TArray<FBox2D> Taken;
+			for (const FName& Each : Wanted) { const double Mark = Each.Rank <= 3 ? 5. : 3.5; Taken.Add(FBox2D(Each.At-FVector2D(Mark, Mark), Each.At+FVector2D(Mark, Mark))); }
+			for (const FName& Each : Wanted)
+			{
+				const float Type = Each.Rank <= 1 ? Size*1.12f : Size;
+				const float Wide = Paint.Measure(Each.Words, Type, FP::Medium), High = Type*1.24f;
+				const FVector2D Tries[] = {{Each.Off, -High*.5}, {-Each.Off-Wide, -High*.5}, {-Wide*.5, -Each.Off-High*.8}, {-Wide*.5, Each.Off-2.}};
+				for (const FVector2D& Try : Tries)
+				{
+					const FBox2D Box(Each.At+Try, Each.At+Try+FVector2D(Wide, High));
+					if (Each.Rank > 0 && (!Within.IsInside(Box) || Taken.ContainsByPredicate([&Box](const FBox2D& Other) { return Other.Intersect(Box.ExpandBy(2.)); }))) { continue; }
+					Taken.Add(Box);
+					SpaceHudArt::Shade(Paint, Box.Min.X, Box.Min.Y, Wide, High, .5f, 14.f);
+					Paint.Text(Each.Words, Box.Min.X, Box.Min.Y, Type, Each.Colour, FP::Left, FP::Medium);
+					break;
+				}
+			}
+		}
+	};
+
 	void Schematic(const FP& Paint, const ASpaceShip& Ship, const EView View, const FVector2D& Centre, const float Scale, const float TextSize, const bool bCursor)
 	{
 		const FSpaceSystem& System = *Ship.StarSystem();
@@ -155,7 +189,7 @@ namespace
 			// The way to the sun, at the rim.
 			const FVector2D Rim = Centre + SunWay * (static_cast<float>(LocalDisc + LocalSpan) * Scale + 26.f);
 			Paint.Disc(Rim.X, Rim.Y, 7.f, FLinearColor(1.f, 0.82f, 0.42f, 0.9f));
-			Paint.Text(TEXT("HELION"), Rim.X + 14.f, Rim.Y - TextSize * 0.6f, TextSize * 0.85f, AmberDim);
+			Paint.Text(bCursor ? TEXT("Helion") : TEXT("HELION"), Rim.X + 14.f, Rim.Y - TextSize * 0.6f, TextSize * 0.85f, AmberDim);
 		}
 
 		// The course: from the ship to the destination.
@@ -171,6 +205,7 @@ namespace
 			}
 		}
 
+		FMapNames Names;
 		for (int32 Index = 0; Index < System.Num(); ++Index)
 		{
 			if (!SpaceInstruments::MapShows(System, View, Index))
@@ -212,13 +247,18 @@ namespace
 			{
 				Paint.Arc(P.X, P.Y, Size + 15.f, Glass, 2.f);
 			}
-			if (!(View == EView::Local && Index == FSpaceSystem::Home))
+			if (bCursor)
+			{
+				if (!(View == EView::Local && Index == FSpaceSystem::Home)) { Names.Add(Place, SpaceUi::Proper(Place.Name), P, Size + 9.f, bTarget, bHover); }
+			}
+			else if (!(View == EView::Local && Index == FSpaceSystem::Home))
 			{
 				Paint.Text(Place.Name, P.X + Size + 12.f, P.Y - TextSize * 0.62f, TextSize, bTarget ? Amber : bHover ? Glass : Fade(Glass, 0.8f), FP::Left,
 					bTarget || bHover ? FP::Bold : FP::Regular);
 			}
 		}
-		if (View == EView::Local)
+		if (bCursor) { Names.Draw(Paint, TextSize, FBox2D(Centre-FVector2D(Scale*1.98, Scale*.985), Centre+FVector2D(Scale*1.98, Scale*.93))); }
+		if (View == EView::Local && !bCursor)
 		{
 			Paint.Text(TEXT("ARDEN"), Centre.X, Centre.Y - TextSize * 0.6f, TextSize, Ship.Destination() == FSpaceSystem::Home ? Amber : Fade(Glass, 0.8f), FP::Centre);
 		}
@@ -266,7 +306,12 @@ namespace
 		}
 		Paint.Text(TEXT("noon"), Noon.X + 16.f, Noon.Y - TextSize * 0.6f, TextSize * 0.85f, AmberDim);
 
-		for (const int32 Index : {static_cast<int32>(FSpaceSystem::Station), static_cast<int32>(FSpaceSystem::Outpost), static_cast<int32>(FSpaceSystem::Camp), static_cast<int32>(FSpaceSystem::Meridian), static_cast<int32>(FSpaceSystem::Mark)})
+		// (The cockpit's small display keeps to the five; the big map has every place there is on this ground.)
+		TArray<int32, TInlineAllocator<96>> Which;
+		if (bCursor) { for (int32 Index = 0; Index < System.Num(); ++Index) { if (SpaceInstruments::MapShows(System, EView::Surface, Index)) { Which.Add(Index); } } }
+		else { Which.Append({static_cast<int32>(FSpaceSystem::Station), static_cast<int32>(FSpaceSystem::Outpost), static_cast<int32>(FSpaceSystem::Camp), static_cast<int32>(FSpaceSystem::Meridian), static_cast<int32>(FSpaceSystem::Mark)}); }
+		FMapNames Names;
+		for (const int32 Index : Which)
 		{
 			const FSpacePlace& Place = System.Place(Index);
 			if (!Place.bExists)
@@ -292,9 +337,15 @@ namespace
 			{
 				Paint.Arc(P.X, P.Y, 20.f, Glass, 2.f);
 			}
+			if (bCursor)
+			{
+				Names.Add(Place, SpaceUi::Proper(Place.Name) + (Place.Kind == FSpacePlace::EKind::Station ? TEXT(" (overhead)") : TEXT("")), P, 13.f, bTarget, bHover);
+				continue;
+			}
 			Paint.Text(Place.Kind == FSpacePlace::EKind::Station ? Place.Name + TEXT(" (overhead)") : Place.Name, P.X + 18.f, P.Y - TextSize * 0.62f, TextSize,
 				bTarget ? Amber : Glass, FP::Left, bTarget || bHover ? FP::Bold : FP::Regular);
 		}
+		if (bCursor) { Names.Draw(Paint, TextSize, FBox2D(FVector2D(X+6., Y+6.), FVector2D(X+W-6., Y+H-6.))); }
 		const FVector2D Here = At(Ship.PlaceOnMap());
 		FVector East, North, Up;
 		Compass(Ship, East, North, Up);
@@ -805,8 +856,20 @@ namespace
 		Paint.Line(A, B, Colour, Width);
 	}
 
+	bool PriorFlightHud()
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFlightHud"));
+		return bPrior;
+	}
+
 	void FlightCue(const FP& Paint, const float X, const float Y, const float Width, const float Height, const float Alpha = 1.f)
 	{
+		if (!PriorFlightHud())
+		{
+			const float In = FMath::Min(Height*.24f, 12.f);
+			SpaceHudArt::Shade(Paint, X+In*2.f, Y+In, Width-In*4.f, Height-In*2.f, .46f*Alpha, 56.f);
+			return;
+		}
 		const float Feather = FMath::Min(48.f, Width * 0.12f);
 		const FLinearColor Solid = Fade(FlightShade, Alpha);
 		const FLinearColor Clear = Fade(FlightShade, 0.f);
@@ -1096,7 +1159,7 @@ namespace
 	void FlightReadouts(const FP& Paint, const ASpaceShip& Ship, const float CX, const float CY, const double Altitude,
 		const bool bNearHome, const FVector& Up)
 	{
-		if (ClearWindscreen(Ship))
+		if (OpenView(Ship))
 		{
 			WindshieldReadouts(Paint,Ship,CX,CY,Altitude,bNearHome,Up);
 			return;
@@ -1262,22 +1325,78 @@ namespace
 		return FMath::Min(558.f,W*.209f/FMath::Clamp(Slope,.73f,1.36f));
 	}
 
-	void HeaderKeys(const FP& Paint, const ASpaceShip& Ship, const float W, const float Width)
+	bool AtPortDesk(const ASpaceShip& Ship)
 	{
+		const ASpaceShip::FPad* Dock = Ship.IsLanded() ? Ship.PadInReach() : nullptr;
+		return Dock && FVector::Distance(Ship.GetActorLocation(), Dock->CentreCm) < Dock->SizeM * 75. && Ship.DepartureSeconds() <= 0.;
+	}
+
+	// Key hints are for the moment something new becomes possible. They show for a few
+	// seconds whenever the set of them changes, then leave the view to the pilot.
+	struct FHintRow
+	{
+		struct FSeen { uint32 Set = 0; double Since = -100.; };
+		FSeen& Seen;
+		double Now;
+		uint32 Set = 1;
+		float Alpha = 1.f;
+
+		FHintRow(FSeen& InSeen, const ASpaceShip& Ship) : Seen(InSeen), Now(Ship.GetWorld() ? Ship.GetWorld()->GetTimeSeconds() : 0.)
+		{
+			static const bool bAlways = FParse::Param(FCommandLine::Get(), TEXT("PriorFlightHints"));
+			if (Now < Seen.Since) { Seen.Since = Now; }
+			// Without power the way out has to stay in sight.
+			if (bAlways || !Ship.IsPowerPlantOnline() || !Ship.IsEnginesOnline() || Ship.RemindFlightHints()) { return; }
+			Alpha = 1.f - static_cast<float>(FMath::SmoothStep(6., 7.2, Now - Seen.Since));
+		}
+		void Count(const TCHAR* Button, const TCHAR* Action) { Set = HashCombine(Set, HashCombine(GetTypeHash(FStringView(Button)), GetTypeHash(FStringView(Action)))); }
+		~FHintRow() { if (Set != Seen.Set) { Seen.Set = Set; Seen.Since = Now; } }
+	};
+
+	// The same keys as on foot: a small cap and a word on the view itself, nothing boxed.
+	struct FHintArt
+	{
+		static constexpr float Cap = 22.f, Word = 17.f, Between = 8.f, After = 26.f, Line = 38.f;
+		static FString Said(const TCHAR* Label) { FString Out(Label); if (!Out.IsEmpty()) { Out[0] = FChar::ToUpper(Out[0]); } return Out; }
+		static float KeyWide(const FP& Paint, const FString& Button)
+		{
+			return FMath::Max(Cap, Paint.Measure(Button, Cap*(Button.Len() > 1 ? .58f : .70f), FP::Bold)+Cap*.56f);
+		}
+		static float Wide(const FP& Paint, const TCHAR* Button, const TCHAR* Label)
+		{
+			return KeyWide(Paint, Button)+Between+Paint.Measure(Said(Label), Word, FP::Medium);
+		}
+		static void Draw(const FP& Paint, const TCHAR* Button, const TCHAR* Label, const float X, const float Alpha)
+		{
+			const FString Text = Said(Label);
+			const float Key = KeyWide(Paint, Button);
+			SpaceHudArt::Shade(Paint, X, Line-Cap*.5f, Key+Between+Paint.Measure(Text, Word, FP::Medium), Cap, .26f*Alpha, 52.f);
+			SpaceHudArt::Cap(Paint, Button, X, Line, Cap, .92f*Alpha);
+			SpaceHudArt::Words(Paint, Text, X+Key+Between, Line-Word*.60f, Word, Fade(SpaceUi::Ink, Alpha));
+		}
+	};
+
+	void HeaderKeys(const FP& Paint, const ASpaceShip& Ship, const float W, const float Strip)
+	{
+		static FHintRow::FSeen Seen;
+		FHintRow Row(Seen, Ship);
+		// Standing on a pad there is no compass to leave room for, and every key for the ground is wanted at once.
+		const bool bParked = Ship.IsLanded() && ClearWindscreen(Ship);
+		const float Width = bParked ? FMath::Min(W*.56f, 960.f) : Strip;
+		const int32 Most = bParked ? 5 : 4;
 		// Priority order is intentional. The first action must still fit
 		// on a narrow view, during boost or with a wide-angle lens.
-		struct FHint { const TCHAR* Key; const TCHAR* Label; float Cap; float Wide; };
-		FHint Hints[4];
+		struct FHint { const TCHAR* Key; const TCHAR* Label; float Wide; };
+		FHint Hints[5];
 		int32 Count = 0;
 		float Total = 0.f;
 		const auto Add = [&](const TCHAR* Button, const TCHAR* Label)
 		{
-			if (Count>=4) { return; }
-			const float Cap = FMath::Max(24.f, Paint.Measure(Button,15.f,FP::Bold)+12.f);
-			const float Wide = Cap+Paint.Measure(Label,16.f)+16.f;
-			if (Total+Wide>Width) { return; }
-			Hints[Count++] = {Button,Label,Cap,Wide};
-			Total += Wide+4.f;
+			if (Count>=Most) { return; }
+			const float Wide = FHintArt::Wide(Paint, Button, Label), Gap = Count ? FHintArt::After : 0.f;
+			if (Total+Gap+Wide>Width) { return; }
+			Hints[Count++] = {Button,Label,Wide};
+			Total += Gap+Wide;
 		};
 		const auto* Route = Ship.SurfaceRoute();
 		const bool bOnline = Ship.IsPowerPlantOnline() && Ship.IsEnginesOnline();
@@ -1291,6 +1410,8 @@ namespace
 			if (Ship.IsLanded())
 			{
 				if (bOnline && !Ship.NavigatorInTransit()) { Add(TEXT("Space"),TEXT("lift")); }
+				if (bParked && !Ship.NavigatorInTransit()) { Add(TEXT("F"),TEXT("leave seat")); }
+				if (bParked && AtPortDesk(Ship)) { Add(TEXT("Enter"),TEXT("port services")); }
 				if (bNavigator) { Add(TEXT("Comma"),TEXT("P02")); }
 				Add(TEXT("RMB"),TEXT("instruments"));
 				if (!Ship.NavigatorInTransit()) { Add(TEXT("K"),Ship.IsRampGoingOpen() ? TEXT("close ramp") : TEXT("ramp")); }
@@ -1351,24 +1472,13 @@ namespace
 				Add(TEXT("M"),TEXT("map"));
 			}
 		}
-		float X = (W-Total)*.5f+2.f;
-		const bool bClear=ClearWindscreen(Ship);
+		for (int32 I=0; I<Count; ++I) { Row.Count(Hints[I].Key, Hints[I].Label); }
+		if (Row.Alpha <= .01f) { return; }
+		float X = (W-Total)*.5f;
 		for (int32 I=0; I<Count; ++I)
 		{
-			const auto& Item = Hints[I];
-			if (bClear)
-			{
-				SightText(Paint,Item.Key,X+1.f+Item.Cap*.5f,24.f,15.f,Glass,FP::Centre);
-				SightText(Paint,Item.Label,X+Item.Cap+7.f,23.f,16.f,SpaceUi::Ink,FP::Left,FP::Regular);
-				FlightLine(Paint,{X+4,44},{X+Item.Cap-2,44},Glass,1.5f);
-				X+=Item.Wide+4.f;
-				continue;
-			}
-			Paint.Rect(X,19.f,Item.Wide,30.f,Fade(FlightShade,.8f));
-			Paint.Rect(X+1.f,20.f,Item.Cap,28.f,Fade(Glass,.17f));
-			Paint.Text(Item.Key,X+1.f+Item.Cap*.5f,24.f,15.f,Glass,FP::Centre,FP::Bold);
-			Paint.Text(Item.Label,X+Item.Cap+7.f,23.f,16.f,SpaceUi::Ink);
-			X+=Item.Wide+4.f;
+			FHintArt::Draw(Paint, Hints[I].Key, Hints[I].Label, X, Row.Alpha);
+			X += Hints[I].Wide+FHintArt::After;
 		}
 	}
 
@@ -1380,21 +1490,23 @@ namespace
 			return;
 		}
 		// Contextual hints share a width budget with the wallet. The full list lives in the pause menu.
-		float X = 28.f;
-		const auto Key = [&Paint, &X, W](const TCHAR* Button, const TCHAR* Action)
+		float X = 40.f;
+		int32 Shown = 0;
+		static FHintRow::FSeen Seen;
+		FHintRow Row(Seen, Ship);
+		const auto Key = [&Paint, &X, &Row, &Shown, W](const TCHAR* Button, const TCHAR* Action)
 		{
-			const float Cap = FMath::Max(28.f, Paint.Measure(Button, 15.f, FP::Bold) + 15.f);
-			const float Words = Paint.Measure(Action, 17.f);
-			const float Span = Cap + Words + 22.f;
-			if (X + Span > W - 310.f)
+			Row.Count(Button, Action);
+			if (Row.Alpha <= .01f) { return; }
+			// The first ones matter most; the rest are in the pause menu.
+			const float Span = FHintArt::Wide(Paint, Button, Action);
+			if (Shown >= 6 || X + Span > W - 310.f)
 			{
 				return;
 			}
-			Paint.Rect(X, 19.f, Span, 30.f, Fade(FlightShade, 0.94f));
-			Paint.Rect(X + 1.f, 20.f, Cap, 28.f, Fade(Glass, 0.17f));
-			Paint.Text(Button, X + 1.f + Cap * 0.5f, 24.f, 15.f, Glass, FP::Centre, FP::Bold);
-			Paint.Text(Action, X + Cap + 9.f, 23.f, 17.f, SpaceUi::Ink);
-			X += Span + 5.f;
+			++Shown;
+			FHintArt::Draw(Paint, Button, Action, X, Row.Alpha);
+			X += Span + FHintArt::After;
 		};
 		Key(TEXT("V"), Ship.IsThirdPersonCamera() ? TEXT("cockpit") : TEXT("chase"));
 		if (Ship.Steering().Latched)
@@ -1458,6 +1570,7 @@ namespace
 		{
 			const bool bWaiting = Ship.NavigatorInTransit();
 			if (!bWaiting) { Key(TEXT("Space"), TEXT("lift")); }
+			if (AtPortDesk(Ship)) { Key(TEXT("Enter"), TEXT("port services")); }
 			if (Ship.HasRampDoor() && !bWaiting)
 			{
 				Key(TEXT("K"), Ship.IsRampGoingOpen() ? TEXT("close ramp") : TEXT("open ramp"));
@@ -1526,6 +1639,46 @@ namespace
 		}
 	}
 
+	/** One line in the middle of the view: keys and words on the view itself, over soft shade. */
+	class FCueLine
+	{
+	public:
+		explicit FCueLine(const FP& InPaint) : Paint(InPaint) {}
+		void Key(const TCHAR* Button) { Parts.Add({Button, {}, true}); }
+		void Say(const FString& Text, const FLinearColor& Colour) { if (!Text.IsEmpty()) { Parts.Add({Text, Colour, false}); } }
+		bool IsEmpty() const { return Parts.IsEmpty(); }
+		void Draw(const float Middle, const float Line) const
+		{
+			if (Parts.IsEmpty()) { return; }
+			float Wide = 0.f;
+			for (int32 I = 0; I < Parts.Num(); ++I) { Wide += Width(Parts[I])+Gap(I); }
+			float X = Middle-Wide*.5f;
+			SpaceHudArt::Shade(Paint, X, Line-FHintArt::Cap*.5f, Wide, FHintArt::Cap, .24f, 60.f);
+			for (int32 I = 0; I < Parts.Num(); ++I)
+			{
+				const FPart& Part = Parts[I];
+				if (Part.bKey) { SpaceHudArt::Cap(Paint, Part.Text, X, Line, FHintArt::Cap, .92f); }
+				else { SpaceHudArt::Words(Paint, Part.Text, X, Line-FHintArt::Word*.60f, FHintArt::Word, Part.Colour); }
+				X += Width(Part)+Gap(I);
+			}
+		}
+		/** Controls are named in capitals on the panel. In a sentence they are words, except the short ones. */
+		static FString Plain(const FString& Name)
+		{
+			if (Name.Len() <= 4) { return Name; }
+			FString Out = Name.ToLower();
+			Out[0] = FChar::ToUpper(Out[0]);
+			return Out;
+		}
+
+	private:
+		struct FPart { FString Text; FLinearColor Colour; bool bKey; };
+		float Width(const FPart& Part) const { return Part.bKey ? FHintArt::KeyWide(Paint, Part.Text) : Paint.Measure(Part.Text, FHintArt::Word, FP::Medium); }
+		float Gap(const int32 I) const { return I+1 >= Parts.Num() ? 0.f : Parts[I].bKey ? FHintArt::Between : FHintArt::After; }
+		const FP& Paint;
+		TArray<FPart, TInlineAllocator<6>> Parts;
+	};
+
 	void InstrumentCursor(const FP& Paint, const ASpaceShip& Ship, const float W, const float H)
 	{
 		const int32 Index = Ship.FocusedCockpitMfd();
@@ -1561,38 +1714,36 @@ namespace
 		}
 		Paint.Disc(X, Y, 4.f, Dark);
 		Paint.Disc(X, Y, 2.2f, Pointer);
-		const FString Hint = bOffline && Ship.FocusedCockpitSwitch() == INDEX_NONE ? TEXT("P   RESTART POWER AND ENGINES")
-			: bReady ? FString(TEXT("LMB   ")) + Action.ToUpper()
-			: Mfd ? TEXT("POINT AT A CONTROL") : TEXT("LOOK AT A DISPLAY");
-		if (bReady || bOffline || Ship.ShowsFlightHints())
+		// What a press does is said at the pointer, where the eye already is.
+		FCueLine Hint(Paint);
+		if (bOffline && Ship.FocusedCockpitSwitch() == INDEX_NONE)
 		{
-			const float BarWidth = Paint.Measure(Hint, 17.f, FP::Bold) + 48.f;
-			FlightCue(Paint, X - BarWidth * 0.5f, 18.f, BarWidth, 34.f);
-			Paint.Text(Hint, X, 24.f, 17.f, bOffline ? Amber : Pointer, FP::Centre, FP::Bold);
+			Hint.Key(TEXT("P"));
+			Hint.Say(TEXT("Restart power and engines"), Amber);
 		}
-		FString Status = TEXT("RELEASE RMB TO STEER");
+		else if (bReady)
+		{
+			Hint.Key(TEXT("LMB"));
+			Hint.Say(FCueLine::Plain(Action), SpaceUi::Ink);
+		}
+		Hint.Draw(X, Y+40.f);
 		const bool bWaiting = Ship.IsLanded() && Ship.NavigatorInTransit();
 		const bool bWarning=Ship.GroundProfile().Live && Ship.GroundProfile().Warning!=spaceflight::profile::Alert::Clear;
-		if (bWarning)
-		{
-			Status=TEXT("TERRAIN    /    RELEASE RMB TO STEER");
-		}
-		else if (bWaiting)
-		{
-			Status = FString(TEXT("DEPARTURE HELD   /   ")) + Ship.NavigatorStatus();
-		}
-		else if (Ship.NoticeFresh() > 0.0)
-		{
-			Status = Ship.Notice();
-		}
+		FCueLine Status(Paint);
+		if (bWarning) { Status.Say(TEXT("Terrain"), Amber); }
+		else if (bWaiting) { Status.Say(TEXT("Departure held"), Amber); Status.Say(FCueLine::Plain(Ship.NavigatorStatus()), Amber); }
+		else if (Ship.NoticeFresh() > 0.0) { Status.Say(Ship.Notice(), Amber); }
 		else if (!Ship.IsLanded())
 		{
-			Status = FString::Printf(TEXT("%.0f M/S     %.0f M ALT     RELEASE RMB TO STEER"), Ship.SpeedMps(), Ship.AltitudeM());
+			Status.Say(FString::Printf(TEXT("%.0f m/s"), Ship.SpeedMps()), SpaceUi::Ink);
+			Status.Say(FString::Printf(TEXT("%.0f m"), Ship.AltitudeM()), SpaceUi::Ink);
 		}
-		else if (!Ship.ShowsFlightHints()) { return; }
-		const float Span = Paint.Measure(Status, 16.f, FP::Bold) + 42.f;
-		FlightCue(Paint, X - Span * 0.5f, H - 54.f, Span, 34.f);
-		Paint.Text(Status, X, H - 48.f, 16.f, bWaiting || bWarning || Ship.NoticeFresh() > 0.0 ? Amber : SpaceUi::Ink, FP::Centre, FP::Bold);
+		if (bWarning || Ship.ShowsFlightHints())
+		{
+			Status.Key(TEXT("RMB"));
+			Status.Say(TEXT("Release to steer"), SpaceUi::Ink);
+		}
+		Status.Draw(X, H-40.f);
 	}
 }
 
@@ -1612,24 +1763,23 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	if (bTransfer || bOrbit || Ship.IsLookingAft() || (Ship.LookingAtCanopy() && !Ship.IsInspectingDash()))
 	{
 		const bool bWarning=Ship.GroundProfile().Live && Ship.GroundProfile().Warning!=spaceflight::profile::Alert::Clear;
-		FString Line;
-		if (bWarning) { Line=TEXT("TERRAIN"); }
+		const bool bCrew=Ship.IsLookingAft() || Ship.NavigatorInTransit();
+		FCueLine Line(Paint);
+		if (bWarning) { Line.Say(TEXT("Terrain"),Amber); }
 		else if (bTransfer && Ship.IsLanded()) { return; }
-		else if (Ship.IsLookingAft() || Ship.NavigatorInTransit()) { Line=Ship.NavigatorStatus(); }
-		else if (Ship.NoticeFresh()>0.) { Line=Ship.Notice(); }
+		else if (bCrew) { Line.Say(FCueLine::Plain(Ship.NavigatorStatus()),Ship.NavigatorInTransit() ? Amber : SpaceUi::Ink); }
+		else if (Ship.NoticeFresh()>0.) { Line.Say(Ship.Notice(),Amber); }
 		else if (!Ship.IsLanded() && (!bOrbit || Ship.ShowsFlightHints()))
 		{
-			Line=FString::Printf(TEXT("%.0f M/S     %.0f M ALT"),Ship.SpeedMps(),Ship.AltitudeM());
+			Line.Say(FString::Printf(TEXT("%.0f m/s"),Ship.SpeedMps()),SpaceUi::Ink);
+			Line.Say(FString::Printf(TEXT("%.0f m"),Ship.AltitudeM()),SpaceUi::Ink);
 		}
 		if (!bTransfer && (bWarning || Ship.ShowsFlightHints()))
 		{
-			if (!Line.IsEmpty()) { Line+=TEXT("    /    "); }
-			Line+=Ship.IsPortGlanceHeld() ? TEXT("RELEASE COMMA TO STEER") : TEXT("RELEASE RMB TO STEER");
+			Line.Key(Ship.IsPortGlanceHeld() ? TEXT(",") : TEXT("RMB"));
+			Line.Say(TEXT("Release to steer"),SpaceUi::Ink);
 		}
-		if (Line.IsEmpty()) { return; }
-		const float Width=Paint.Measure(Line,16.f,FP::Bold)+46.f;
-		FlightCue(Paint,.5f*(W-Width),H-57.f,Width,36.f);
-		Paint.Text(Line,W*.5f,H-48.f,16.f,bWarning || Ship.NavigatorInTransit() ? Amber : SpaceUi::Ink,FP::Centre,FP::Bold);
+		Line.Draw(W*.5f,H-40.f);
 		return;
 	}
 	if (Ship.IsInspectingDash())
@@ -1647,6 +1797,7 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	const float Header = HeaderWidth(Ship,W,ViewDegrees);
 	const double Mps = Ship.SpeedMps();
 	const bool bClearGlass=ClearWindscreen(Ship);
+	const bool bOpen=OpenView(Ship);
 	const FWyvernAperture Window(bClearGlass && !Ship.IsLanded(),Ship.GetActorTransform(),Project);
 	FVector East, North, Up;
 	Compass(Ship, East, North, Up);
@@ -1755,7 +1906,9 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 		constexpr float TapeY = 84.f;
 		const float TapeWidth = Header>0.f ? Header : 710.f;
 		const float PerDegree = Header>0.f ? (Header-44.f)/90.f : 7.f;
-		if (!bClearGlass) { FlightCue(Paint, CX - TapeWidth*.5f, TapeY - 26.f, TapeWidth, 39.f, 0.84f); }
+		if (!bOpen) { FlightCue(Paint, CX - TapeWidth*.5f, TapeY - 26.f, TapeWidth, 39.f, 0.84f); }
+		// White cloud behind white figures: enough shade to read them, too soft to see.
+		else { SpaceHudArt::Shade(Paint, CX-TapeWidth*.5f+30.f, TapeY-22.f, TapeWidth-60.f, 28.f, .20f, 84.f); }
 		for (int32 Tick = -45; Tick <= 45; ++Tick)
 		{
 			const int32 Degrees = FMath::RoundToInt32(Heading) + Tick;
@@ -1766,7 +1919,7 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			const float X = CX + static_cast<float>(Degrees - Heading) * PerDegree;
 			const int32 Wrapped = (Degrees % 360 + 360) % 360;
 			const bool bMajor = Wrapped % 30 == 0;
-			if (bClearGlass)
+			if (bOpen)
 			{
 				FlightLine(Paint,{X,TapeY+(bMajor ? 0.f : 6.f)},{X,TapeY+10.f},bMajor ? Glass : FlightLabel,1.6f);
 			}
@@ -1776,12 +1929,12 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 				const TCHAR* Points[4] = {TEXT("N"), TEXT("E"), TEXT("S"), TEXT("W")};
 				const FString Angle=Wrapped%90==0 ? FString(Points[Wrapped/90]) : FString::Printf(TEXT("%03d"),Wrapped);
 				const auto& Colour=Wrapped%90==0 ? Glass : FlightLabel;
-				if (bClearGlass) { SightText(Paint,Angle,X,TapeY-24.f,17.f,Colour,FP::Centre); }
+				if (bOpen) { SightText(Paint,Angle,X,TapeY-24.f,17.f,Colour,FP::Centre); }
 				else { Paint.Text(Angle,X,TapeY-24.f,18.f,Colour,FP::Centre,FP::Bold); }
 			}
 		}
 		const FString Course=FString::Printf(TEXT("%03d"),FMath::RoundToInt32(Heading)%360);
-		if (bClearGlass) { SightText(Paint,Course,CX,TapeY-26.f,22.f,SpaceUi::Ink,FP::Centre,FP::Bold,75); }
+		if (bOpen) { SightText(Paint,Course,CX,TapeY-26.f,22.f,SpaceUi::Ink,FP::Centre,FP::Bold,75); }
 		else
 		{
 			Paint.Rect(CX - 34.f, TapeY - 26.f, 68.f, 27.f, FlightShade);
@@ -1857,12 +2010,12 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	// Orders from above, in a fleet battle where the player serves under another: the words, and the ship they are on.
 	if (!Ship.FleetOrders.IsEmpty())
 	{
-		SpaceUi::Label(Paint, FString::Printf(TEXT("ORDERS  ·  %s"), *Ship.FleetOrders.ToUpper()), CX, 100.f, 14.f, Amber, FP::Centre);
+		SpaceUi::Label(Paint, FString::Printf(TEXT("Orders  ·  %s"), *Ship.FleetOrders), CX, 100.f, 14.f, Amber, FP::Centre);
 		FVector2D At;
 		if (const AActor* Ordered = Ship.FleetTarget.Get(); Ordered && Project(Ordered->GetActorLocation(), At))
 		{
 			Paint.Arc(At.X, At.Y, 30.f, Amber, 2.f, 0.f, 360.f, 8.f);
-			SpaceUi::Label(Paint, TEXT("ORDERED TARGET"), At.X, At.Y + 36.f, 11.f, Amber, FP::Centre);
+			SpaceUi::Label(Paint, TEXT("Ordered target"), At.X, At.Y + 36.f, 11.f, Amber, FP::Centre);
 		}
 	}
 	// Hostile ships: a red bracket on each; on the one the sight is locked to, its shield and
@@ -1896,8 +2049,12 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			Paint.Line(At.X, At.Y + 13.f, At.X - 13.f, At.Y, Theirs, 1.6f);
 			Paint.Line(At.X - 13.f, At.Y, At.X, At.Y - 13.f, Theirs, 1.6f);
 			// (One that stands by the pilot says so: it will go for whoever is on her tail.)
-			const FString Name = Other->StandsByPlayer() ? Other->Title().ToUpper() + TEXT("  ·  WITH YOU") : Other->Title().ToUpper();
-			FTag* Same = Tags.FindByPredicate([&](const FTag& Tag) { return Tag.Name == Name && FVector2D::Distance(Tag.At, At) < 70.f; });
+			const bool bPlain = !PriorFlightHud();
+			FString Name = Other->StandsByPlayer() && !bPlain ? Other->Title().ToUpper() + TEXT("  ·  WITH YOU") : bPlain ? Other->Title() : Other->Title().ToUpper();
+			if (bPlain && Other->StandsByPlayer()) { Paint.Disc(At.X, At.Y, 2.6f, Theirs); }   // (a filled heart to the mark: with you)
+			// "Red 1" to "Red 5", close together, are "Red x5".
+			if (int32 Gap = INDEX_NONE; bPlain && Name.FindLastChar(TEXT(' '), Gap) && Gap > 0 && Name.Mid(Gap + 1).IsNumeric() && Far > 1500.0) { Name.LeftInline(Gap); }
+			FTag* Same = Tags.FindByPredicate([&](const FTag& Tag) { return Tag.Name == Name && FVector2D::Distance(Tag.At, At) < (bPlain ? 110.f : 70.f); });
 			if (Same)
 			{
 				++Same->Count;
@@ -1918,10 +2075,12 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			}
 			const bool bRangeShown = Placed.ContainsByPredicate([&](const FVector2D& P) { return FMath::Abs(P.X - Tag.At.X) < 80.f && FMath::Abs(P.Y - (Tag.At.Y + 19.f)) < 17.f; });
 			Placed.Add(FVector2D(Tag.At.X, Y));
-			Paint.Text(Tag.Count > 1 ? FString::Printf(TEXT("%s  x%d"), *Tag.Name, Tag.Count) : Tag.Name, Tag.At.X, Y, 15.f, Tag.Colour, FP::Centre, FP::Bold);
+			const FString Line = Tag.Count > 1 ? FString::Printf(TEXT("%s  x%d"), *Tag.Name, Tag.Count) : Tag.Name;
+			if (PriorFlightHud()) { Paint.Text(Line, Tag.At.X, Y, 15.f, Tag.Colour, FP::Centre, FP::Bold); }
+			else { SpaceHudArt::Words(Paint, Line, Tag.At.X, Y, 15.f, Tag.Colour, FP::Centre, FP::Medium); }
 			if (!bRangeShown)
 			{
-				Paint.Text(Metres(Tag.Far), Tag.At.X, Tag.At.Y + 19.f, 16.f, Tag.Colour, FP::Centre, FP::Mono);
+				Paint.Text(Metres(Tag.Far), Tag.At.X, Tag.At.Y + 19.f, 16.f, Tag.Colour, FP::Centre, PriorFlightHud() ? FP::Mono : FP::Medium);
 				Placed.Add(FVector2D(Tag.At.X, Tag.At.Y + 19.f));
 			}
 		}
@@ -1936,6 +2095,11 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			const double Far = FVector::Dist(Raider->GetActorLocation(), Ship.GetActorLocation()) * 0.01;
 			if (bOn)
 			{
+				// Far off, a bunch of them is one mark with its range, not a tangle of brackets.
+				if (!PriorFlightHud() && Raider != Locked && Far > 8000.0)
+				{
+					if (TPair<FVector2D, int32>* Bunch = RangesShown.FindByPredicate([&](const TPair<FVector2D, int32>& Shown) { return FVector2D::Distance(Shown.Key, At) < 44.f; })) { ++Bunch->Value; continue; }
+				}
 				const float Box = Raider == Locked ? 26.f : 18.f;
 				for (const float SX : {-1.f, 1.f})
 				{
@@ -1948,7 +2112,8 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 				TPair<FVector2D, int32>* Near = RangesShown.FindByPredicate([&](const TPair<FVector2D, int32>& Shown) { return FVector2D::Distance(Shown.Key, At) < 60.f; });
 				if (!Near || Raider == Locked)
 				{
-					Paint.Text(Metres(Far), At.X, At.Y + Box + 6.f, 18.f, Red, FP::Centre, FP::Mono);
+					if (bOpen) { SpaceHudArt::Words(Paint, Metres(Far), At.X, At.Y + Box + 6.f, 17.f, Red, FP::Centre, FP::Medium); }
+					else { Paint.Text(Metres(Far), At.X, At.Y + Box + 6.f, 18.f, Red, FP::Centre, FP::Mono); }
 					RangesShown.Add(TPair<FVector2D, int32>(At, 1));
 				}
 				else if (++Near->Value == 2)
@@ -1988,9 +2153,17 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 		if (Ship.HostileRangeM() < 20000.0)
 		{
 			const float Wide = Paint.Measure(TEXT("HOSTILE"), 20.f, FP::Bold, 160) + 60.f;
-			SpaceUi::Gradient(Paint, CX - Wide * 0.5f, 144.f, Wide * 0.5f, 34.f, Fade(Red, 0.f), Fade(Red, 0.28f), true);
-			SpaceUi::Gradient(Paint, CX, 144.f, Wide * 0.5f, 34.f, Fade(Red, 0.28f), Fade(Red, 0.f), true);
-			Paint.Text(TEXT("HOSTILE"), CX, 150.f, 20.f, Red, FP::Centre, FP::Bold, 160);
+			if (bOpen)
+			{
+				SpaceHudArt::Shade(Paint, CX-Wide*.5f+20.f, 150.f, Wide-40.f, 20.f, .20f, 60.f);
+				SightText(Paint, TEXT("HOSTILE"), CX, 151.f, 17.f, Red, FP::Centre, FP::Bold, 160);
+			}
+			else
+			{
+				SpaceUi::Gradient(Paint, CX - Wide * 0.5f, 144.f, Wide * 0.5f, 34.f, Fade(Red, 0.f), Fade(Red, 0.28f), true);
+				SpaceUi::Gradient(Paint, CX, 144.f, Wide * 0.5f, 34.f, Fade(Red, 0.28f), Fade(Red, 0.f), true);
+				Paint.Text(TEXT("HOSTILE"), CX, 150.f, 20.f, Red, FP::Centre, FP::Bold, 160);
+			}
 		}
 		if (Locked)
 		{
@@ -1998,6 +2171,27 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			static const TCHAR* Grades[] = {TEXT("GREEN"), TEXT("STEADY"), TEXT("SEASONED"), TEXT("AN ACE")};
 			const float CardX = W - 356.f;
 			const float CardY = 150.f;
+			if (bOpen)
+			{
+				// No frame: the name, how far, and two fine bars that run out towards the middle of the view.
+				const float Edge = W - 64.f, Wide = 214.f;
+				SpaceHudArt::Shade(Paint, Edge-Wide, CardY, Wide, 82.f, .20f, 110.f);
+				SpaceHudArt::Words(Paint, Locked->Title(), Edge, CardY, 21.f, SpaceUi::Ink, FP::Right);
+				SpaceHudArt::Words(Paint, FString::Printf(TEXT("%s   %s"), Grades[FMath::Clamp(Locked->Grade(), 0, 3)],
+					*Metres(FVector::Dist(Locked->GetActorLocation(), Ship.GetActorLocation()) * 0.01)), Edge, CardY+27.f, 16.f, Red, FP::Right);
+				const auto Bar = [&](const float Y, const double Share, const FLinearColor& Tint)
+				{
+					const float Full = Wide*static_cast<float>(FMath::Clamp(Share, 0., 1.));
+					SpaceHudArt::Round(Paint, Edge-Wide-1.f, Y-1.f, Wide+2.f, 6.f, 3.f, FLinearColor(0.f, .006f, .012f, .42f));
+					SpaceHudArt::Round(Paint, Edge-Wide, Y, Wide, 4.f, 2.f, FLinearColor(1.f, 1.f, 1.f, .15f));
+					if (Full > 4.f) { SpaceHudArt::Round(Paint, Edge-Full, Y, Full, 4.f, 2.f, Tint); }
+				};
+				Bar(CardY+56.f, Locked->ShieldShare(), Glass);
+				Bar(CardY+65.f, Locked->HullShare(), Red);
+				SpaceHudArt::Words(Paint, Locked->FlightCue(), Edge, CardY+76.f, 14.f, FlightLabel, FP::Right);
+			}
+			else
+			{
 			SpaceUi::Panel(Paint, CardX, CardY, 320.f, 128.f, 14.f, Fade(Red, 0.7f), 0.85f);
 			SpaceUi::Label(Paint, TEXT("LOCKED"), CardX + 18.f, CardY + 12.f, 12.f, Red);
 			SpaceUi::Label(Paint, Grades[FMath::Clamp(Locked->Grade(), 0, 3)], CardX + 302.f, CardY + 12.f, 12.f, GlassDim, FP::Right);
@@ -2008,6 +2202,7 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			SpaceUi::Meter(Paint, CardX + 96.f, CardY + 86.f, 206.f, 8.f, Locked->HullShare(), Red, 20);
 			Paint.Text(Metres(FVector::Dist(Locked->GetActorLocation(), Ship.GetActorLocation()) * 0.01), CardX + 302.f, CardY + 100.f, 17.f, SpaceUi::Ink, FP::Right, FP::Mono);
 			SpaceUi::Label(Paint, Locked->FlightCue(), CardX + 18.f, CardY + 104.f, 11.f, GlassDim);
+			}
 		}
 		// The pilot's own fighters: a small chevron on each, and who flies it.
 		for (const ASpaceRaider* Mine : Fight->Escorts())
@@ -2050,27 +2245,59 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	{
 		// Keep the live departure interlock on its own line until the
 		// traveller clears. Timed notices can otherwise outlive the hold.
+		if (bOpen)
+		{
+			FCueLine Held(Paint);
+			Held.Say(TEXT("Departure held"), Amber);
+			Held.Say(FCueLine::Plain(Ship.NavigatorStatus()), SpaceUi::Ink);
+			Held.Draw(CX, MessageY+12.f);
+		}
+		else
+		{
 		const FString Wait = FString(TEXT("DEPARTURE HELD    /    ")) + Ship.NavigatorStatus();
 		const float Width = Paint.Measure(Wait, 19.f, FP::Bold) + 46.f;
 		FlightCue(Paint, CX - Width * .5f, MessageY-6.f, Width, 40.f);
 		Paint.Text(Wait, CX, MessageY, 19.f, Amber, FP::Centre, FP::Bold);
+		}
 	}
 	if (Ship.JumpState() == ASpaceShip::EJump::Spooling)
 	{
-		Paint.Text(TEXT("HYPERDRIVE SPOOLING"), CX, LineY, 24.f, Amber, FP::Centre, FP::Bold);
+		if (bOpen)
+		{
+			FCueLine Spool(Paint);
+			Spool.Say(TEXT("Hyperdrive spooling"), Amber);
+			Spool.Draw(CX, LineY+14.f);
+		}
+		else { Paint.Text(TEXT("HYPERDRIVE SPOOLING"), CX, LineY, 24.f, Amber, FP::Centre, FP::Bold); }
 		Paint.Bar(CX - 170.f, LineY + 36.f, 340.f, 6.f, Ship.JumpProgress(), Amber);
 	}
 	else if (Ship.IsAutoLanding())
 	{
-		Paint.Text(FString(TEXT("AUTOLAND   /   ")) + Ship.ApproachStage(), CX, LineY, 20.f, Amber, FP::Centre, FP::Bold);
+		if (bOpen)
+		{
+			FCueLine Lands(Paint);
+			Lands.Say(TEXT("Autoland"), Amber);
+			Lands.Say(FCueLine::Plain(Ship.ApproachStage()), SpaceUi::Ink);
+			Lands.Draw(CX, LineY+12.f);
+		}
+		else { Paint.Text(FString(TEXT("AUTOLAND   /   ")) + Ship.ApproachStage(), CX, LineY, 20.f, Amber, FP::Centre, FP::Bold); }
 	}
 	else if (Ship.NoticeFresh() > 0.0)
 	{
 		const float Fresh = static_cast<float>(FMath::Clamp(Ship.NoticeFresh(), 0.0, 1.0));
+		if (bOpen)
+		{
+			const float Said = Paint.Measure(Ship.Notice(), 18.f, FP::Medium, 40);
+			SpaceHudArt::Shade(Paint, CX-Said*.5f, LineY, Said, 22.f, .24f*Fresh, 66.f);
+			SpaceHudArt::Words(Paint, Ship.Notice(), CX, LineY, 18.f, Fade(Amber, Fresh), FP::Centre, FP::Medium, 40);
+		}
+		else
+		{
 		const float Wide = Paint.Measure(Ship.Notice(), 22.f, FP::Bold, 40) + 80.f;
 		SpaceUi::Gradient(Paint, CX - Wide * 0.5f, LineY - 6.f, Wide * 0.5f, 40.f, Fade(Pane, 0.f), Fade(Pane, 0.9f * Fresh), true);
 		SpaceUi::Gradient(Paint, CX, LineY - 6.f, Wide * 0.5f, 40.f, Fade(Pane, 0.9f * Fresh), Fade(Pane, 0.f), true);
 		Paint.Text(Ship.Notice(), CX, LineY, 22.f, Fade(Amber, Fresh), FP::Centre, FP::Bold, 40);
+		}
 	}
 	if (Ship.IsRefuelling())
 	{
@@ -2078,20 +2305,6 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	}
 	TerrainWarning(Paint,Ship,Bank,W,H,Project);
 	HelmKeys(Paint, Ship, W, Header);
-	const ASpaceShip::FPad* Dock = Ship.IsLanded() ? Ship.PadInReach() : nullptr;
-	if (!bHoldForSeat && Dock && FVector::Distance(Ship.GetActorLocation(), Dock->CentreCm) < Dock->SizeM * 75. && Ship.DepartureSeconds() <= 0.)
-	{
-		if (!bClearPane)
-		{
-			FlightCue(Paint, CX - 146.f, H * 0.66f - 6.f, 292.f, 40.f);
-			SpaceUi::Key(Paint, TEXT("ENTER"), TEXT("port services"), CX - 110.f, H * 0.66f, 1.f);
-		}
-		else if (Ship.ShowsFlightHints())
-		{
-			SightText(Paint,TEXT("ENTER    PORT SERVICES"),CX+FMath::Min(CX*.391f,350.f),CY-22.f,
-				15.f,FlightLabel,FP::Left,FP::Bold,65);
-		}
-	}
 	if (!bHoldForSeat && Ship.IsLanded() && Ship.DepartureSeconds() > 0.)
 	{
 		const float StageY=bClearPane ? CY+40.f : H*.66f;
@@ -2117,44 +2330,35 @@ void SpaceInstruments::Map(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 	}
 	const FSpaceSystem& System = *Ship.StarSystem();
 	const EView View = Ship.MapView();
-	// The map itself is two units wide to one high; the list of places stands to its right.
-	const float MapW = 1180.f;
+	// As the menus are: the world behind goes dark, no frame; views along the top, the map, and the list of places beside it.
+	const SpaceUi::FMenuLook Look;
+	const FLinearColor Bright(.96f, .975f, .99f, 1.f), Plain(.86f, .90f, .94f, .92f), Quiet(.74f, .80f, .86f, .62f), Hair(.80f, .88f, .96f, .11f), Lit(.62f, .88f, 1.f, 1.f);
+	Paint.Rect(0.f, 0.f, W, H, FLinearColor(.006f, .009f, .013f, .86f));
+	const float SW = FMath::Min(W - 144.f, 1700.f);
+	const float X = (W - SW) * .5f;
+	const float ListW = 392.f;
+	// The map itself is two units wide to one high.
+	const float MapW = SW - ListW - 56.f;
 	const float MapH = MapW * 0.5f;
-	const float ListW = 420.f;
-	const float X = (W - MapW - ListW - 24.f) * 0.5f;
-	const float Y = 168.f;
-	const float PaneX = X - 30.f;
-	const float PaneY = Y - 104.f;
-	const float PaneW = MapW + ListW + 84.f;
-	const float PaneH = MapH + 104.f + 104.f;
-	SpaceUi::Panel(Paint, PaneX, PaneY, PaneW, PaneH, 22.f, SpaceUi::GlassDim);
-	SpaceUi::Gradient(Paint, PaneX + 2.f, PaneY + 2.f, PaneW - 4.f, 86.f, Fade(Glass, 0.12f), Fade(Glass, 0.f));
-	SpaceUi::Glyph(Paint, TEXT("ring"), PaneX + 26.f, PaneY + 18.f, 44.f, Glass, 2.4f);
-	SpaceUi::Label(Paint, TEXT("NAVIGATION"), PaneX + 84.f, PaneY + 16.f, 16.f, GlassDim);
+	const float Y = 224.f;
 
-	// The four views, as tabs (named for the system she is in).
-	const FString Tabs[4] = {System.Place(FSpaceSystem::Sun).Name + TEXT(" SYSTEM"), System.Place(FSpaceSystem::Home).Name + TEXT(" SPACE"),
-		System.Place(FSpaceSystem::Home).Name + TEXT(" SURFACE"), TEXT("GALAXY")};
-	float TabX = PaneX + 84.f;
+	// The four views (named for the system she is in).
+	const FString Tabs[4] = {SpaceUi::Proper(System.Place(FSpaceSystem::Sun).Name) + TEXT(" system"), SpaceUi::Proper(System.Place(FSpaceSystem::Home).Name) + TEXT(" space"),
+		SpaceUi::Proper(System.Place(FSpaceSystem::Home).Name) + TEXT(" surface"), TEXT("Galaxy")};
+	float TabX = X;
 	for (int32 Tab = 0; Tab < 4; ++Tab)
 	{
 		const bool bOn = static_cast<int32>(View) == Tab;
-		const float KeyW = SpaceUi::Key(Paint, FString::FromInt(Tab + 1), TEXT(""), TabX, Y - 62.f, bOn ? 1.f : 0.6f);
-		const float TabW = Paint.Measure(Tabs[Tab], 21.f, FP::Bold, 120) + 30.f;
-		if (bOn)
-		{
-			SpaceUi::Gradient(Paint, TabX + KeyW, Y - 66.f, TabW, 40.f, Fade(Glass, 0.04f), Fade(Glass, 0.24f));
-			Paint.Rect(TabX + KeyW, Y - 28.f, TabW, 3.f, Glass);
-		}
-		else
-		{
-			Paint.Rect(TabX + KeyW, Y - 26.f, TabW, 1.f, Fade(Glass, 0.25f));
-		}
-		Paint.Text(Tabs[Tab], TabX + KeyW + TabW * 0.5f, Y - 58.f, 21.f, bOn ? SpaceUi::Ink : SpaceUi::InkDim, FP::Centre, FP::Bold, 120);
-		TabX += KeyW + TabW + 16.f;
+		TabX += SpaceUi::Key(Paint, FString::FromInt(Tab + 1), FString(), TabX, 52.f, bOn ? .9f : .5f) + 12.f;
+		const float TabW = Paint.Measure(Tabs[Tab], 21.f, FP::Medium);
+		Paint.Text(Tabs[Tab], TabX, 53.f, 21.f, bOn ? Bright : Quiet, FP::Left, FP::Medium);
+		if (bOn) { SpaceHudArt::Round(Paint, TabX, 92.f, TabW, 3.f, 1.5f, Lit); }
+		TabX += TabW + 40.f;
 	}
+	Paint.Rect(X, 95.f, SW, 1.f, Hair);
+	Paint.Text(TEXT("Navigation"), X - 2.f, 128.f, 44.f, Bright, FP::Left, FP::Light);
 
-	Paint.Rect(X, Y, MapW, MapH, FLinearColor(0.f, 0.02f, 0.035f, 0.75f));
+	SpaceHudArt::Round(Paint, X, Y, MapW, MapH, 14.f, FLinearColor(.003f, .010f, .016f, .70f));
 	const ASpaceShip::FChart& Chart = Ship.GalaxyChart();
 	const auto OnMap = [&](const FVector2D& At) { return FVector2D(X + (At.X + 2.f) / 4.f * MapW, Y + (1.f - At.Y) / 2.f * MapH); };
 	if (View == EView::Galaxy)
@@ -2169,7 +2373,7 @@ void SpaceInstruments::Map(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			}
 			const FVector2D A = OnMap(GalaxyPoint(Chart, Lane.X));
 			const FVector2D B = OnMap(GalaxyPoint(Chart, Lane.Y));
-			Paint.Line(A.X, A.Y, B.X, B.Y, bOnPath ? Amber : Fade(Glass, 0.35f), bOnPath ? 3.f : 1.5f);
+			Paint.Line(A.X, A.Y, B.X, B.Y, bOnPath ? Amber : FLinearColor(.85f, .92f, 1.f, .22f), bOnPath ? 3.f : 1.5f);
 		}
 		for (int32 Star = 0; Star < Chart.Stars.Num(); ++Star)
 		{
@@ -2191,48 +2395,51 @@ void SpaceInstruments::Map(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			{
 				Paint.Arc(At.X, At.Y, 28.f, SpaceUi::Ink, 1.5f);
 			}
-			Paint.Text(Each.Name.ToUpper(), At.X + 18.f, At.Y - 30.f, 20.f, bRoute ? Amber : bHere ? Glass : SpaceUi::Ink, FP::Left, FP::Bold, 80);
-			Paint.Text(Each.Note, At.X + 18.f, At.Y - 6.f, 15.f, GlassDim);
+			Paint.Text(SpaceUi::Proper(Each.Name), At.X + 18.f, At.Y - 30.f, 20.f, bRoute ? Amber : Bright, FP::Left, FP::Medium);
+			Paint.Text(Each.Note, At.X + 18.f, At.Y - 6.f, 15.f, Quiet);
+		}
+		if (Chart.Stars.IsEmpty())
+		{
+			Paint.Text(TEXT("No other stars charted from here"), X + MapW*.5f, Y + MapH*.5f - 14.f, 21.f, Quiet, FP::Centre, FP::Medium);
 		}
 		const FVector2D C = Ship.MapCursor();
 		const FVector2D Cursor = OnMap(C);
-		Paint.Line(Cursor.X - 16.f, Cursor.Y, Cursor.X - 5.f, Cursor.Y, Glass, 2.f);
-		Paint.Line(Cursor.X + 5.f, Cursor.Y, Cursor.X + 16.f, Cursor.Y, Glass, 2.f);
-		Paint.Line(Cursor.X, Cursor.Y - 16.f, Cursor.X, Cursor.Y - 5.f, Glass, 2.f);
-		Paint.Line(Cursor.X, Cursor.Y + 5.f, Cursor.X, Cursor.Y + 16.f, Glass, 2.f);
-		Paint.Text(TEXT("click a star: the way there is plotted, lane by lane, and the first gate becomes the destination"), X + 14.f, Y + MapH - 32.f, 17.f, GlassDim);
+		if (!Chart.Stars.IsEmpty())
+		{
+			Paint.Line(Cursor.X - 16.f, Cursor.Y, Cursor.X - 5.f, Cursor.Y, Bright, 2.f);
+			Paint.Line(Cursor.X + 5.f, Cursor.Y, Cursor.X + 16.f, Cursor.Y, Bright, 2.f);
+			Paint.Line(Cursor.X, Cursor.Y - 16.f, Cursor.X, Cursor.Y - 5.f, Bright, 2.f);
+			Paint.Line(Cursor.X, Cursor.Y + 5.f, Cursor.X, Cursor.Y + 16.f, Bright, 2.f);
+		}
+		Paint.Text(TEXT("Click a star: the way there is plotted, lane by lane, and the first gate becomes the destination"), X + 22.f, Y + MapH - 38.f, 17.f, Quiet);
 	}
 	else if (View == EView::Surface)
 	{
-		SurfaceMap(Paint, Ship, X, Y, MapW, MapH, 20.f, true);
+		SurfaceMap(Paint, Ship, X, Y, MapW, MapH, 16.f, true);
 	}
 	else
 	{
-		Schematic(Paint, Ship, View, FVector2D(X + MapW * 0.5f, Y + MapH * 0.5f), MapH * 0.5f, 21.f, true);
+		Schematic(Paint, Ship, View, FVector2D(X + MapW * 0.5f, Y + MapH * 0.5f), MapH * 0.5f, 17.f, true);
 		const FVector2D C = Ship.MapCursor();
 		const FVector2D Cursor(X + (C.X + 2.f) / 4.f * MapW, Y + (1.f - C.Y) / 2.f * MapH);
-		Paint.Line(Cursor.X - 16.f, Cursor.Y, Cursor.X - 5.f, Cursor.Y, Glass, 2.f);
-		Paint.Line(Cursor.X + 5.f, Cursor.Y, Cursor.X + 16.f, Cursor.Y, Glass, 2.f);
-		Paint.Line(Cursor.X, Cursor.Y - 16.f, Cursor.X, Cursor.Y - 5.f, Glass, 2.f);
-		Paint.Line(Cursor.X, Cursor.Y + 5.f, Cursor.X, Cursor.Y + 16.f, Glass, 2.f);
-		Paint.Text(View == EView::System ? TEXT("orbits are drawn closer together than they are") : TEXT("distance from Arden on a logarithmic scale"), X + 14.f,
-			Y + MapH - 32.f, 17.f, GlassDim);
+		Paint.Line(Cursor.X - 16.f, Cursor.Y, Cursor.X - 5.f, Cursor.Y, Bright, 2.f);
+		Paint.Line(Cursor.X + 5.f, Cursor.Y, Cursor.X + 16.f, Cursor.Y, Bright, 2.f);
+		Paint.Line(Cursor.X, Cursor.Y - 16.f, Cursor.X, Cursor.Y - 5.f, Bright, 2.f);
+		Paint.Line(Cursor.X, Cursor.Y + 5.f, Cursor.X, Cursor.Y + 16.f, Bright, 2.f);
+		Paint.Text(View == EView::System ? TEXT("Orbits are drawn closer together than they are") : TEXT("Distance from Arden on a logarithmic scale"), X + 22.f,
+			Y + MapH - 38.f, 17.f, Quiet);
 	}
-	Paint.Frame(X, Y, MapW, MapH, GlassFaint, 1.5f);
-	// (Ticks at the map's corners, as on a chart table.)
-	for (const FVector2D& Corner : {FVector2D(X, Y), FVector2D(X + MapW, Y), FVector2D(X, Y + MapH), FVector2D(X + MapW, Y + MapH)})
-	{
-		const float SX = Corner.X == X ? 1.f : -1.f;
-		const float SY = Corner.Y == Y ? 1.f : -1.f;
-		Paint.Line(Corner.X, Corner.Y, Corner.X + SX * 18.f, Corner.Y, Glass, 2.f);
-		Paint.Line(Corner.X, Corner.Y, Corner.X, Corner.Y + SY * 18.f, Glass, 2.f);
-	}
-
 	// The places, with how far each is: as many as there are, in the height of the map. (The stars, on the galaxy map.)
-	const float ListX = X + MapW + 24.f;
-	SpaceUi::Label(Paint, View == EView::Galaxy ? TEXT("STARS") : TEXT("PLACES"), ListX + 6.f, Y - 30.f, 16.f, GlassDim);
-	SpaceUi::Label(Paint, View == EView::Galaxy ? TEXT("LANES") : TEXT("DISTANCE"), ListX + ListW - 8.f, Y - 30.f, 16.f, GlassDim, FP::Right);
-	Paint.Rect(ListX, Y - 4.f, ListW, 1.f, Fade(Glass, 0.3f));
+	const float ListX = X + MapW + 56.f;
+	Paint.Text(View == EView::Galaxy ? TEXT("Stars") : TEXT("Places"), ListX, Y - 32.f, 17.f, Quiet, FP::Left, FP::Medium);
+	Paint.Text(View == EView::Galaxy ? TEXT("Lanes") : TEXT("Distance"), ListX + ListW, Y - 32.f, 17.f, Quiet, FP::Right, FP::Medium);
+	Paint.Rect(ListX, Y - 3.f, ListW, 1.f, Fade(Hair, 1.6f));
+	// The light behind the one chosen, and a fainter one behind the one the cursor is on.
+	const auto Mark = [&](const float Top, const float High, const bool bChosen)
+	{
+		SpaceHudArt::Round(Paint, ListX - 16.f, Top + 1.f, ListW + 32.f, High - 2.f, 9.f, FLinearColor(.84f, .92f, 1.f, bChosen ? .115f : .06f));
+		if (bChosen) { SpaceHudArt::Round(Paint, ListX - 16.f, Top + High*.27f, 3.f, High*.46f, 1.5f, Amber); }
+	};
 	const planet::Vec3d Here = ShipM(Ship);
 	if (View == EView::Galaxy)
 	{
@@ -2243,7 +2450,7 @@ void SpaceInstruments::Map(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 			const bool bRoute = Star == Chart.Route;
 			if (bRoute || Star == Ship.MapHoverStar())
 			{
-				SpaceUi::Gradient(Paint, ListX, StarY + 1.f, ListW, StarH - 2.f, Fade(bRoute ? Amber : Glass, 0.2f), Fade(bRoute ? Amber : Glass, 0.03f), true);
+				Mark(StarY, StarH, bRoute);
 			}
 			// (How many lanes from here, by the lanes as they are joined.)
 			int32 Hops = -1;
@@ -2269,96 +2476,103 @@ void SpaceInstruments::Map(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 				}
 				Hops = Depth[Star];
 			}
-			Paint.Rect(ListX + 7.f, StarY + StarH * 0.5f - 4.f, 8.f, 8.f, Chart.Stars[Star].Colour);
-			Paint.Text(Chart.Stars[Star].Name.ToUpper(), ListX + 24.f, StarY + StarH * 0.5f - 13.f, 22.f, bRoute ? Amber : SpaceUi::Ink, FP::Left, FP::Bold, 60);
-			Paint.Text(Star == Chart.Here ? FString(TEXT("here")) : Hops < 0 ? FString(TEXT("-")) : FString::FromInt(Hops), ListX + ListW - 10.f, StarY + StarH * 0.5f - 12.f, 20.f,
-				bRoute ? Amber : Glass, FP::Right, FP::Mono);
-			Paint.Rect(ListX, StarY + StarH - 1.f, ListW, 1.f, Fade(Glass, 0.1f));
+			Paint.Disc(ListX + 5.f, StarY + StarH * 0.5f, 5.f, Chart.Stars[Star].Colour);
+			Paint.Text(SpaceUi::Proper(Chart.Stars[Star].Name), ListX + 24.f, StarY + StarH * 0.5f - 13.f, 21.f, bRoute ? Bright : Plain, FP::Left, FP::Medium);
+			Paint.Text(Star == Chart.Here ? FString(TEXT("here")) : Hops < 0 ? FString(TEXT("-")) : FString::FromInt(Hops), ListX + ListW, StarY + StarH * 0.5f - 12.f, 19.f,
+				bRoute ? Amber : Plain, FP::Right, FP::Medium);
+			Paint.Rect(ListX, StarY + StarH - 1.f, ListW, 1.f, Fade(Hair, .55f));
 			StarY += StarH;
 		}
 	}
 	else
 	{
-	int32 Count = 0;
-	for (int32 Index = 0; Index < System.Num(); ++Index)
-	{
-		Count += System.Place(Index).bExists ? 1 : 0;
-	}
-	const float RowH = FMath::Clamp(MapH / FMath::Max(Count, 1), 34.f, 62.f);
+	// What this view shows; when there is more than fits, it follows the place pointed at.
+	TArray<int32> Listed;
+	for (int32 Index = 0; Index < System.Num(); ++Index) { if (SpaceInstruments::MapShows(System, View, Index)) { Listed.Add(Index); } }
+	const float ListH = H - 78.f - 34.f - Y;
+	const float RowH = FMath::Clamp(ListH / FMath::Max(Listed.Num(), 1), 38.f, 62.f);
 	const bool bTwoLines = RowH >= 46.f;
-	float RowY = Y;
-	for (int32 Index = 0; Index < System.Num(); ++Index)
+	const int32 Fits = FMath::Max(FMath::FloorToInt32(ListH / RowH), 1);
+	static float First = 0.f;
+	const int32 Follow = Listed.IndexOfByKey(Ship.MapHover() >= 0 ? Ship.MapHover() : Ship.Destination());
+	const float Last = static_cast<float>(FMath::Max(Listed.Num() - Fits, 0));
+	if (Follow >= 0) { First = FMath::Clamp(First, static_cast<float>(Follow + 2 - Fits), static_cast<float>(FMath::Max(Follow - 1, 0))); }
+	First = FMath::Clamp(First, 0.f, Last);
+	if (Last > 0.f)
 	{
+		SpaceHudArt::Round(Paint, ListX + ListW + 21.f, Y, 3.f, Fits*RowH, 1.5f, FLinearColor(.85f, .92f, 1.f, .08f));
+		SpaceHudArt::Round(Paint, ListX + ListW + 21.f, Y + Fits*RowH*First/Listed.Num(), 3.f, Fits*RowH*Fits/Listed.Num(), 1.5f, FLinearColor(.85f, .92f, 1.f, .46f));
+	}
+	float RowY = Y;
+	for (int32 Row = FMath::RoundToInt32(First); Row < Listed.Num() && Row < FMath::RoundToInt32(First) + Fits; ++Row)
+	{
+		const int32 Index = Listed[Row];
 		const FSpacePlace& Place = System.Place(Index);
-		if (!Place.bExists)
-		{
-			continue;
-		}
 		const bool bTarget = Index == Ship.Destination();
 		const bool bHover = Index == Ship.MapHover();
-		if (bTarget)
-		{
-			SpaceUi::Gradient(Paint, ListX, RowY + 1.f, ListW, RowH - 2.f, Fade(Amber, 0.2f), Fade(Amber, 0.03f), true);
-			Paint.Rect(ListX, RowY + 1.f, 4.f, RowH - 2.f, Amber);
-		}
-		else if (bHover)
-		{
-			SpaceUi::Gradient(Paint, ListX, RowY + 1.f, ListW, RowH - 2.f, Fade(Glass, 0.2f), Fade(Glass, 0.03f), true);
-		}
+		if (bTarget || bHover) { Mark(RowY, RowH, bTarget); }
 		const float TextY = RowY + (bTwoLines ? RowH * 0.5f - 23.f : RowH * 0.5f - 13.f);
-		Paint.Text(Place.Name, ListX + 16.f, TextY, 22.f, bTarget ? Amber : SpaceUi::Ink, FP::Left, FP::Bold, 60);
-		Paint.Text(Metres(FMath::Max(planet::length(Place.CentreM - Here) - Place.RadiusM, 0.0)), ListX + ListW - 10.f, TextY + 1.f, 20.f, bTarget ? Amber : Glass, FP::Right, FP::Mono);
+		const FString Called = SpaceUi::Proper(Place.Name), Away = Metres(FMath::Max(planet::length(Place.CentreM - Here) - Place.RadiusM, 0.0));
+		// (A long name is set a little smaller, clear of its distance.)
+		const float Room = ListW - Paint.Measure(Away, 19.f, FP::Medium) - 18.f;
+		Paint.Text(Called, ListX, TextY, FMath::Clamp(21.f*Room/FMath::Max(Paint.Measure(Called, 21.f, FP::Medium), 1.f), 15.f, 21.f), bTarget ? Bright : Plain, FP::Left, FP::Medium);
+		Paint.Text(Away, ListX + ListW, TextY + 1.f, 19.f, bTarget ? Amber : Plain, FP::Right, FP::Medium);
 		if (bTwoLines)
 		{
-			Paint.Text(Place.What + (Place.bServices ? TEXT("  ·  port") : TEXT("")), ListX + 16.f, TextY + 26.f, 16.f, GlassDim);
+			Paint.Text(Place.What + (Place.bServices ? TEXT("  ·  port") : TEXT("")), ListX, TextY + 26.f, 16.f, Quiet);
 		}
 		else if (Place.bServices)
 		{
-			Paint.Rect(ListX + 7.f, RowY + RowH * 0.5f - 3.f, 5.f, 5.f, Glass);
+			Paint.Disc(ListX - 9.f, RowY + RowH * 0.5f, 2.5f, Lit);
 		}
-		Paint.Rect(ListX, RowY + RowH - 1.f, ListW, 1.f, Fade(Glass, 0.1f));
+		Paint.Rect(ListX, RowY + RowH - 1.f, ListW, 1.f, Fade(Hair, .55f));
 		RowY += RowH;
 	}
 	}
 
 	// The foot: what the cursor is on, the destination, and the keys.
-	const float FootY = Y + MapH + 16.f;
+	const float FootY = Y + MapH + 24.f;
 	FString Under;
 	if (View == EView::Galaxy)
 	{
 		if (Chart.Stars.IsValidIndex(Ship.MapHoverStar()))
 		{
-			Under = Chart.Stars[Ship.MapHoverStar()].Name.ToUpper() + TEXT("   ") + Chart.Stars[Ship.MapHoverStar()].Note;
+			Under = SpaceUi::Proper(Chart.Stars[Ship.MapHoverStar()].Name) + TEXT("  ·  ") + Chart.Stars[Ship.MapHoverStar()].Note;
 		}
 		else if (Chart.Stars.IsValidIndex(Chart.Route))
 		{
-			Under = FString::Printf(TEXT("bound for %s, %d lanes"), *Chart.Stars[Chart.Route].Name.ToUpper(), FMath::Max(Chart.Path.Num() - 1, 0));
+			Under = FString::Printf(TEXT("Bound for %s, %d lanes"), *SpaceUi::Proper(Chart.Stars[Chart.Route].Name), FMath::Max(Chart.Path.Num() - 1, 0));
 		}
 	}
 	else if (Ship.MapHover() >= 0)
 	{
-		Under = System.Place(Ship.MapHover()).Name + TEXT("   ") + System.Place(Ship.MapHover()).What;
+		Under = SpaceUi::Proper(System.Place(Ship.MapHover()).Name) + TEXT("  ·  ") + System.Place(Ship.MapHover()).What;
 	}
 	else if (View == EView::Surface)
 	{
 		const FVector2D C = Ship.MapCursor();
-		Under = FSpaceSystem::DegreesText(FVector2D(C.X * 90.0, C.Y * 90.0)) + TEXT("   click to mark");
+		Under = FSpaceSystem::DegreesText(FVector2D(C.X * 90.0, C.Y * 90.0)) + TEXT("  ·  click to mark");
 	}
-	Paint.Text(Under, X, FootY, 24.f, SpaceUi::Ink);
+	Paint.Text(Under, X, FootY, 21.f, Bright, FP::Left, FP::Medium);
 	if (Ship.HasDestination())
 	{
 		FLinearColor Colour;
 		const FString Drive = DriveWords(Ship, Colour);
-		Paint.Text(FString::Printf(TEXT("destination  %s    jump %s, %.0f%% of fuel    %s"), *Ship.DestinationName(), *Metres(Ship.JumpDistanceM()), Ship.JumpCost() * 100.0, *Drive),
-			X + MapW + ListW + 24.f, FootY + 2.f, 21.f, Amber, FP::Right);
+		// A jump goes by way of orbit: for a place over the next hill that is the long way round, and worth saying.
+		const double Straight = Ship.DestinationDistanceM();
+		const FString Way = Straight < 60000. && Ship.JumpDistanceM() > Straight * 3.
+			? FString::Printf(TEXT("%s away, near enough to fly"), *Metres(Straight))
+			: FString::Printf(TEXT("jump %s, %.0f%% of fuel"), *Metres(Ship.JumpDistanceM()), Ship.JumpCost() * 100.0);
+		Paint.Text(FString::Printf(TEXT("%s  ·  %s  ·  %s"), *SpaceUi::Proper(Ship.DestinationName()), *Way, *SpaceUi::Sentence(Drive)),
+			X + MapW, FootY, 20.f, Amber, FP::Right, FP::Medium);
 	}
 	float KeyX = X;
-	const float KeyY = FootY + 42.f;
-	KeyX += SpaceUi::Key(Paint, TEXT("CLICK"), TEXT("set destination"), KeyX, KeyY, 0.85f) + 22.f;
-	KeyX += SpaceUi::Key(Paint, TEXT("↑ ↓"), TEXT("step through places"), KeyX, KeyY, 0.85f) + 22.f;
-	KeyX += SpaceUi::Key(Paint, TEXT("TAB"), TEXT("next view"), KeyX, KeyY, 0.85f) + 22.f;
-	KeyX += SpaceUi::Key(Paint, TEXT("J"), TEXT("jump"), KeyX, KeyY, 0.85f) + 22.f;
-	SpaceUi::Key(Paint, TEXT("M"), TEXT("close"), KeyX, KeyY, 0.85f);
+	const float KeyY = H - 78.f;
+	KeyX += SpaceUi::Key(Paint, TEXT("Click"), TEXT("set destination"), KeyX, KeyY, 0.92f) + 30.f;
+	KeyX += SpaceUi::Key(Paint, TEXT("↑ ↓"), TEXT("step through places"), KeyX, KeyY, 0.92f) + 30.f;
+	KeyX += SpaceUi::Key(Paint, TEXT("Tab"), TEXT("next view"), KeyX, KeyY, 0.92f) + 30.f;
+	KeyX += SpaceUi::Key(Paint, TEXT("J"), TEXT("jump"), KeyX, KeyY, 0.92f) + 30.f;
+	SpaceUi::Key(Paint, TEXT("M"), TEXT("close"), KeyX, KeyY, 0.92f);
 }
 
 void SpaceInstruments::Display(const FSpacePaint& Paint, const ASpaceShip& Ship, const int32 Which)
@@ -2636,7 +2850,7 @@ namespace SpaceMfdDetail
 				return FVector2D(X+Scale*Sign*Across, Y-Scale*(Fwd-2.f));
 			};
 			const FVector2D Edge[] = {
-				P(14.04f,0.f), P(13.48f,.73f), P(10.84f,1.77f), P(8.47f,1.84f), P(5.1f,2.64f),
+				P(10.62f,0.f), P(10.6f,.52f), P(10.44f,.9f), P(10.18f,1.3f), P(9.27f,1.68f), P(7.97f,1.95f), P(5.1f,2.64f),
 				P(5.48f,3.04f), P(4.82f,4.93f), P(4.f,5.08f), P(.32f,7.03f),
 				P(-3.21f,10.73f), P(-4.31f,11.18f), P(-8.33f,11.09f), P(-6.88f,10.23f),
 				P(-5.68f,5.09f), P(-7.12f,5.04f), P(-10.74f,5.f), P(-10.74f,3.09f),
@@ -2652,10 +2866,11 @@ namespace SpaceMfdDetail
 				const auto& Recess=Panorama::Seat;
 				const auto& Strike=Panorama::Ice;
 				const auto Glint=MfdTint(Panorama::Core,.41f);
-				Paint.Triangle(P(14.f,0.f),P(5.f,2.55f),P(5.f,0.f),Skin);
+				Paint.Triangle(P(10.6f,0.f),P(10.18f,1.2f),P(5.f,0.f),Skin);
+				Paint.Triangle(P(10.18f,1.2f),P(5.f,2.55f),P(5.f,0.f),Skin);
 				Paint.Triangle(P(5.f,2.55f),P(-7.5f,2.89f),P(-7.5f,0.f),Skin);
 				Paint.Triangle(P(5.f,0.f),P(5.f,2.55f),P(-7.5f,0.f),Skin);
-				Paint.Triangle(P(13.7f,0.f),P(6.1f,2.04f),P(9.f,.81f),Glint);
+				Paint.Triangle(P(10.4f,.3f),P(6.1f,2.04f),P(9.f,.81f),Glint);
 				Paint.Triangle(P(9.5f,.12f),P(5.77f,1.36f),P(5.77f,.12f),Shoulder);
 				Paint.Line(P(4.65f,.9f),P(-6.72f,.9f),Glint,1.6f);
 				Paint.Line(P(1.65f,0.f),P(1.65f,2.5f),MfdDim,1.6f);

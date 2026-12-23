@@ -16,10 +16,12 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from . import build_wyvern_cabin as cabin
     from .build_wyvern_refit import PALETTE, YARD, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     import build_wyvern_cabin as cabin
     from build_wyvern_refit import PALETTE, YARD, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
@@ -194,7 +196,7 @@ def _jacket(m):
     m.plate(ring(pocket,r,f,.114,.096,.013),Z,.026,"Web",.004)
     m.plate(ring(pocket+.001*Z,r,f,.104,.086,.01),Z,.006,"Oilskin",.003)
     m.plate(ring(pocket+.006*Z+.022*f,r,f,.11,.032,.006),Z,.009,"Canvas",.003)
-    mark(m,"W 07",pocket+.007*Z+.022*f,r,f,.019,"Seal",.158)
+    m.plate(ring(pocket+.008*Z+.022*f,r,f,.058,.004,.001),Z,.002,"Seal",.0005)
     crest(m,pocket+.004*Z-.015*f,r,f,.063,"Flax","Clay")
     for s in (-1.,1.):
         m.plate(ring(pt(.131*s,.157,.096),r,f,.063,.041,.011),Z,.026,"Web",.004)
@@ -282,7 +284,6 @@ def _postcard(m):
         c = q+x*u+Y*.003-v*.042
         m.face(ring(c+v*h*.5,u,v,.007,h),"Seal",Y)
         m.face(ring(c+v*(h-.003)+Y*.0004,u,v,.004,.004),"Lamp",Y)
-    mark(m,"ARDEN",p-.066*v-.077*u+Y*.001,u,v,.018,"Keel",.149)
     for i in range(5):
         centre = p-.065*v + (.037+.015*i)*u+Y*.001
         m.face(ring(centre,u,v,.007,.012),"Copper" if i == 4 else "Slate",Y)
@@ -293,8 +294,7 @@ def _postcard(m):
     u,v = -X*math.cos(a)+Z*math.sin(a), X*math.sin(a)+Z*math.cos(a)
     m.plate(ring(q,u,v,.095,.159,.005),Y,.004,"Flax",.001)
     m.face(ring(q+Y*.001+v*.038,u,v,.093,.045),"Copper",Y)
-    mark(m,"07",q+Y*.002+v*.038,u,v,.028,"Seal",.137)
-    mark(m,"HOLD",q+Y*.002-v*.004,u,v,.015,"Keel",.128)
+    pw.sign(m,"crate",q+Y*.002+v*.020,u,v,.052,"Seal")
     for i in range(12):
         c = q + u*(i-5.5)*.0062 - v*.044 + Y*.001
         m.face(ring(c,u,v,.0018*(1+i%3),.028),"Seal",Y)
@@ -368,7 +368,7 @@ def _keepsakes(m):
             m.keeper(a+Y*.003+X*(.322*s),Y,.007)
     p += .012*Y
     panel(m,p,.319,.069,.018,"Seal",.01,.003,-X)
-    mark(m,"STOWAGE",p+.002*Y,-X,Z,.032,"Ceramic",.145)
+    pw.sign(m,"crate",p+.002*Y,-X,Z,.046,"Ceramic")
     # Protect the exposed handwheel with an annular chrome shroud. It sits
     # proud of the original frame, centred on the existing valve shaft.
     c = np.array((2.59,-.981,1.91))
@@ -402,7 +402,7 @@ def _berth_reader(m):
     for i in range(8):
         c = p+n*.01+Z*.188+r*((i-3.5)*.032)
         panel(m,c,.021,.011,.009,"Cool" if i<2 else "Seal",.003,.001,r)
-    mark(m,"CABIN",p+n*.011-Z*.19,r,Z,.024,"Ceramic",.136)
+    pw.sign(m,"bed",p+n*.011-Z*.19,r,Z,.034,"Ceramic",.08)
     # Local station coordinates in centimetres must agree with SpaceWyvernCabin.
     return p+n*.014
 
@@ -610,7 +610,7 @@ def drawer(kit):
     panel(m,p+.005*n,.688,.126,.008,"Seal",.014,.002,r)
     panel(m,p+.008*n,.664,.109,.008,"Slate",.011,.002,r)
     cabin._handle(m,p+n*.049+X*.146,r,.216,.015)
-    mark(m,"KIT" if kit else "STORES",p+n*.009+X*-.132,r,Z,.032,"Ceramic",.144)
+    pw.sign(m,"wrench" if kit else "jar",p+n*.009+X*-.132,r,Z,.056,"Ceramic")
     for s in (-1.,1.):
         m.keeper(p+X*(s*.348),Y,.008,"Steel")
         panel(m,p+X*(s*.28)+n*.012,.045,.07,.012,"Keel",.006,.002,r)
@@ -635,14 +635,14 @@ def drawer(kit):
                 m.pipe(a+Y*c,a+Y*(c+.012),.024,"Seal",12)
         m.box((.198,-.128,.009),(.239,.17,.074),"Bronze",.022,.008)
         m.box((.197,-.137,.046),(.194,.09,.009),"Seal",.013,.002)
-        mark(m,"SERVICE",(.197,-.137,.052),-X,-Y,.024,"Ceramic",.14)
+        pw.sign(m,"wrench",(.197,-.137,.052),-X,-Y,.050,"Ceramic")
     else:
         # Three belted ration satchels with woven tags.
         for i in range(3):
             p = np.array((.214*(i-1),-.132,.003))
             m.box(p,(.197,.174,.082),"Wave" if i else "Slate",.021,.008)
             m.box(p+Z*.043,(.112,.093,.011),"Ceramic",.011,.003)
-            mark(m,"01" if not i else f"0{i+1}",p+Z*.05,-X,-Y,.037,"Keel",.132)
+            pw.ticks(m,p+Z*.05,-X,-Y,i+1,.034,"Keel")
             for s in (-1.,1.):
                 m.box(p+X*s*.073+Z*.035,(.021,.178,.029),"Seal",.005,.002)
                 m.box(p+X*s*.073+Z*.049+Y*.036,(.031,.042,.008),"Bronze",.005,.002)

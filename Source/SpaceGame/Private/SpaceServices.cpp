@@ -4,6 +4,7 @@
 // the game between sessions.
 
 #include "SpaceGameMode.h"
+#include "SpaceLog.h"
 
 #include "SpaceProps.h"
 
@@ -217,8 +218,11 @@ void ASpaceGameMode::Announce(const FString& Words)
 {
 	if (!Words.IsEmpty())
 	{
+		// (No banner: it is kept in the log, and shown only if it answers a key just pressed. The text stays for the self-tests.)
 		BannerText = Words;
-		BannerUntil = GetWorld()->GetTimeSeconds() + 6.0;
+		static const bool bPriorBanner = FParse::Param(FCommandLine::Get(), TEXT("PriorFootHud"));
+		BannerUntil = bPriorBanner ? GetWorld()->GetTimeSeconds() + 6.0 : 0.0;
+		SpaceLog::Note(*this, Words);
 		UE_LOG(LogTemp, Display, TEXT("[books] %s"), *Words);
 	}
 }
@@ -573,7 +577,7 @@ int32 ASpaceGameMode::StartRaid(const FRaidAt& Where, const int32 Count, const E
 	RaidPlace = Where.Place;
 	RaidKills = 0;
 	RaidFor = 0.0;
-	Announce(FString::Printf(TEXT("RAIDERS ARE COMING IN ON %s ON FOOT: THE WATCH IS TURNING OUT"), *Spoken(RaidPlace).ToUpper()));
+	SpaceLog::Alarm(*this, FString::Printf(TEXT("RAIDERS ARE COMING IN ON %s ON FOOT: THE WATCH IS TURNING OUT"), *Spoken(RaidPlace).ToUpper()));
 	return RaidFolk.Num();
 }
 
@@ -1040,7 +1044,7 @@ int32 ASpaceGameMode::ShipPrice(const int32 Place, const FString& ClassId) const
 
 FString ASpaceGameMode::CannotBuyShip(const int32 Place, const FString& ClassId) const
 {
-	if (Ship && Ship->NavigatorPerson() != INDEX_NONE) { return TEXT("let your guest off at their home port first"); }
+	if (Ship && Ship->NavigatorPerson() != INDEX_NONE && !Ship->NavigatorIsCrew()) { return TEXT("let your guest off at their home port first"); }
 	const FSpaceShipClass& Kind = SpaceShips::Class(ClassId);
 	const ESpaceFaction Owner = Factions.Owner(Place);
 	if (Ship && Ship->Class().Id == ClassId)
@@ -1153,7 +1157,7 @@ bool ASpaceGameMode::BuyShip(const int32 Place, const FString& ClassId, const bo
 
 bool ASpaceGameMode::BringOut(const int32 Index)
 {
-	if (Ship && Ship->NavigatorPerson() != INDEX_NONE)
+	if (Ship && Ship->NavigatorPerson() != INDEX_NONE && !Ship->NavigatorIsCrew())
 	{
 		Announce(TEXT("RETURN YOUR GUEST TO THEIR HOME PORT BEFORE CHANGING SHIPS"));
 		return false;
@@ -1250,7 +1254,7 @@ void ASpaceGameMode::StartBoarding(const int32 Count, const ESpaceFaction Factio
 		Party.Goal = Plans.RoomNamed(TEXT("bridge"));
 	}
 	UE_LOG(LogTemp, Display, TEXT("[aboard] %d boarders aboard, led by %s, %s"), Count, Boarders.Num() > 0 ? *Boarders[0]->Name() : TEXT("nobody"), *BoardersAim());
-	Announce(FString::Printf(TEXT("BOARDERS! %d %s ARE ABOARD%s  ·  Y: ORDERS TO THE CREW"), Count, Faction == ESpaceFaction::Kites || Faction >= ESpaceFaction::Count ? TEXT("RED KITES")
+	SpaceLog::Alarm(*this, FString::Printf(TEXT("BOARDERS! %d %s ARE ABOARD%s  ·  Y: ORDERS TO THE CREW"), Count, Faction == ESpaceFaction::Kites || Faction >= ESpaceFaction::Count ? TEXT("RED KITES")
 		: *FString::Printf(TEXT("%s MARINES"), *FString(FSpaceFactions::Info(Faction).Short).ToUpper()), Ship->HasRampDoor() && Ship->IsRampShut() ? TEXT(", THROUGH THE REAR DOOR") : TEXT("")));
 }
 
@@ -1299,7 +1303,7 @@ void ASpaceGameMode::TickBoarding(const float DeltaSeconds)
 				// Her ramp is up: they have to cut their way in, and she has that long to get clear.
 				BreachClock = 0.0;
 				BreachLost = 0.0;
-				Announce(TEXT("RED KITES ALONGSIDE: THEY ARE CUTTING THROUGH THE REAR DOOR. GET CLEAR OR GET READY"));
+				SpaceLog::Alarm(*this, TEXT("RED KITES ALONGSIDE: THEY ARE CUTTING THROUGH THE REAR DOOR. GET CLEAR OR GET READY"));
 				return;
 			}
 			StartBoarding(FMath::RandRange(2, 3));
@@ -2170,7 +2174,7 @@ void ASpaceGameMode::TickBooks(const float DeltaSeconds)
 			static const TCHAR* Says[] = {TEXT("have the turret: anything hostile in reach gets shot at"), TEXT("keep her machinery in trim: what breaks, I go and mend, while the spares last"),
 				TEXT("plot the jumps: we burn less fuel my way"), TEXT("do the bargaining: we pay less and get more"), TEXT("keep the ship: nobody comes aboard her that you have not asked"),
 				TEXT("fly what you give me to fly")};
-			Person->Stand(Each.Model, GetTypeHash(Each.Name), Ship->FromShipM(At), Ship->GetActorForwardVector(), Ship->GetActorUpVector(), -1);
+			Person->Stand(Each.Model, GetTypeHash(Each.Name), Ship->FromShipM(At), Ship->GetActorForwardVector(), Ship->GetActorUpVector(), -1, /*bDeferAppearance=*/true);
 			Person->Board(Ship, At, Each.Name, TradeName, FString::Printf(TEXT("%s. I %s."), FSpaceEconomy::RoleName(Each.Role), Says[FMath::Clamp(static_cast<int32>(Each.Role), 0, 5)]));
 			Person->Bind(Who->Id, Who->Name, FString());
 			Person->SetTrade(static_cast<int32>(Each.Role), Each.Skill);
@@ -2315,9 +2319,40 @@ void ASpaceGameMode::SaveGame()
 
 void ASpaceGameMode::WriteTestSave()
 {
+	// -LoadMove=write: the game is kept at a Meridian pad, with a ship laid up there, a job to deliver there, a filed survey site and an
+	// open bearing. A second copy stays beside it. -LoadMove=read, in a later build: nothing is written, that copy is loaded as it is.
+	FString Move;
+	FParse::Value(FCommandLine::Get(), TEXT("LoadMove="), Move);
+	const FString Aside = FPaths::ChangeExtension(SavePath(), TEXT("moved.json"));
+	if (!Move.IsEmpty()) { LoadTestPlace = FSpaceSystem::Meridian; }
+	if (Move == TEXT("read"))
+	{
+		const bool bThere = IFileManager::Get().Copy(*SavePath(), *Aside) == COPY_OK;
+		UE_LOG(LogTemp, Display, TEXT("[loadmove] the game kept before: %s"), bThere ? *Aside : TEXT("MISSING"));
+		return;
+	}
 	// A game as it would be kept after a day's trading, landed at the station.
 	Economy.Pay(4321);
 	Economy.Load(ESpaceGood::Alloys, 5);
+	const bool bMove = Move == TEXT("write");
+	if (bMove)
+	{
+		// (Goods she has not got aboard, so that the job is still open after the landing.)
+		FSpaceJob Errand;
+		Errand.Kind = FSpaceJob::EKind::Supply;
+		Errand.From = FSpaceSystem::Station;
+		Errand.To = FSpaceSystem::Meridian;
+		Errand.Good = ESpaceGood::Produce;
+		Errand.Tonnes = 7;
+		Errand.Reward = 900;
+		Errand.Deadline = 1.e7;
+		Errand.Title = TEXT("LoadMove");
+		Economy.Post(Errand);
+		for (const FSpaceJob* Each : Economy.Board(FSpaceSystem::Station))
+		{
+			if (Each->Title == Errand.Title) { Economy.Take(Each->Id); break; }
+		}
+	}
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetStringField(TEXT("books"), Economy.Save());
 	SaveReception(Root);
@@ -2340,10 +2375,37 @@ void ASpaceGameMode::WriteTestSave()
 	}
 	Root->SetNumberField(TEXT("fuel"), 0.42);
 	Root->SetNumberField(TEXT("hull"), 0.8);
+	const ASpaceSite* Port = bMove ? SiteOf(FSpaceSystem::Meridian) : nullptr;
+	if (bMove)
+	{
+		Root->SetNumberField(TEXT("place"), FSpaceSystem::Meridian);
+		const TSharedRef<FJsonObject> Parked = MakeShared<FJsonObject>();
+		Parked->SetStringField(TEXT("class"), TEXT("shrike_v7"));
+		Parked->SetNumberField(TEXT("place"), FSpaceSystem::Meridian);
+		Parked->SetNumberField(TEXT("fuel"), 0.7);
+		Parked->SetNumberField(TEXT("hull"), 0.9);
+		Root->SetArrayField(TEXT("laid_up"), {MakeShared<FJsonValueObject>(Parked)});
+	}
+	if (Port && Planet && !Port->Pads().IsEmpty())
+	{
+		SpaceSurvey::FBook Notes;
+		if (Notes.Suggest(*Planet, Port->Pads()[0].CentreCm, 1))
+		{
+			const SpaceSurvey::FSite First = *Notes.Lead();
+			Notes.Add(First);
+			Notes.File();
+			Notes.Suggest(*Planet, Port->Pads()[0].CentreCm, 1);
+		}
+		Root->SetObjectField(TEXT("surveys"), Notes.Save());
+	}
 	FString Text;
 	FJsonSerializer::Serialize(Root, TJsonWriterFactory<>::Create(&Text));
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(SavePath()), true);
 	FFileHelper::SaveStringToFile(Text, *SavePath());
+	if (bMove)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[loadmove] kept at %s: %s"), *Aside, FFileHelper::SaveStringToFile(Text, *Aside) ? TEXT("ok") : TEXT("FAILED"));
+	}
 	// (And the books are set back, so that what is found afterwards can only have come from the file.)
 	SetUpBooks();
 }

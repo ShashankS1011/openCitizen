@@ -1,9 +1,17 @@
 #include "SpaceGameMode.h"
+#include "PlanetSizes.h"
+#include "SpaceFoundPlaces.h"
+#include "SpaceFootHud.h"
+#include "SpaceLog.h"
 #include "SpaceReview.h"
+#include "SpaceShipMeter.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "PBDRigidsSolver.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "SpaceDaylight.h"
+#include "SpaceCloudscape.h"
+#include "SpaceNightAir.h"
+#include "SpaceLunar.h"
 
 #include "SpaceOptions.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -18,9 +26,12 @@
 #include "SpaceOrbitalShuttle.h"
 #include "SpaceShuttle.h"
 #include "SpacePadArrival.h"
+#include "SpaceQuarterWalks.h"
+#include "SpaceMeridianQuarters.h"
 #include "SpaceSystem.h"
 
 #include "SpaceHUD.h"
+#include "SpaceHullShine.h"
 
 #include "Algo/AnyOf.h"
 #if WITH_EDITOR
@@ -85,7 +96,7 @@ namespace
 {
 	// A tenth of Earth's radius: big enough for a horizon a mile off, continents and proper
 	// mountains, small enough to fly round in minutes.
-	constexpr double PlanetRadiusM = 640000.0;
+	constexpr double PlanetRadiusM = planet::kArdenRadiusM;
 	constexpr uint32 PlanetSeed = 42;
 
 	// Earth's air is about 60 km deep. A small planet gets the same total amount of air packed
@@ -328,7 +339,11 @@ void ASpaceGameMode::StartPlay()
 	Planet = World->SpawnActor<APlanetActor>();
 	Planet->Configure(PlanetRadiusM, PlanetSeed);
 
-	SiteDir = planet::findScenicSite(Planet->Terrain());
+	if (!SpaceFoundPlaces::Find(TEXT("arden/start"), Planet->Terrain(), SiteDir))
+	{
+		SiteDir = planet::findScenicSite(Planet->Terrain());
+		SpaceFoundPlaces::Note(TEXT("arden/start"), Planet->Terrain(), SiteDir);
+	}
 
 	SpawnSky();
 	// The star system: where everything is. The sky draws its bodies; ships steer by it.
@@ -343,6 +358,9 @@ void ASpaceGameMode::StartPlay()
 	}
 	SpaceShips::LoadBuilt();
 	SetUpPlaces();
+	// The country between the sites comes last, so that no place moves and no ground under one does.
+	if (Planet) { Planet->LayNature(TEXT("arden")); }
+	if (APlanetActor* Kharis = LandableWorlds.FindRef(FSpaceSystem::Kharis)) { Kharis->LayNature(TEXT("kharis")); }
 	if (City && City->SiteName() == TEXT("meridian_next_v2")) { PublishSiteBodies(*World, false); }
 	SetUpBooks();
 	// (-PlanetLoadTest: a kept game is written first, then everything goes on as when someone plays.)
@@ -627,6 +645,14 @@ void ASpaceGameMode::StartPlay()
 			Ship->bAutoGear = bSavedAutoGear;
 		}
 	}
+	// Start terrain generation before the renderer's first frame. A fresh
+	// profile can spend several seconds in that frame loading other assets.
+	const auto InitialEye = Ship && Ship->HasPilot() ? Ship->EyePositionM() : ViewPlanetM;
+	const FVector InitialCm = PlanetUnreal::Position(InitialEye);
+	if (APlanetActor* InitialBody = BodyAt(InitialCm))
+	{
+		InitialBody->PrimeTerrain(InitialBody->ToPlanetM(InitialCm));
+	}
 	// Enable [perf] FPS / game / render / gpu telemetry AFTER all command-line modes are parsed.
 	bLogPerformance = FParse::Param(FCommandLine::Get(), TEXT("PlanetPerf")) || WalkSeconds > 0.0 || bShipTest || bVistaTest || bPlaytestVerify || bAutoQA || RaiderAirRun.IsValid();
 	// Immediately distance-cull off-world & far sites on frame 0 so distant megacities (Port Meridian,
@@ -678,6 +704,15 @@ void ASpaceGameMode::SpawnSky()
 	SunLight->CloudShadowMapResolutionScale = 0.35f;
 	SunLight->CloudShadowRaySampleCountScale = 0.20f;
 	SunLight->CloudShadowOnAtmosphereStrength = 0.f;
+	if (SpaceCloudscape::On())
+	{
+		// Clouds with an edge throw shadows with one.
+		SunLight->CloudShadowExtent = 32.f;
+		SunLight->CloudShadowMapResolutionScale = 4.f; // 2048 across: some thirty metres to a texel near the ground
+		SunLight->CloudShadowRaySampleCountScale = 1.f;
+		SunLight->CloudShadowOnSurfaceStrength = 1.f;
+		SunLight->CloudShadowOnAtmosphereStrength = SpaceCloudscape::Beams();
+	}
 
 	Fill = World->SpawnActor<ADirectionalLight>();
 	UDirectionalLightComponent* FillLight = CastChecked<UDirectionalLightComponent>(Fill->GetLightComponent());
@@ -725,7 +760,9 @@ void ASpaceGameMode::SpawnSky()
 	UMaterialInterface* CloudMaterial = nullptr;
 	if (!FParse::Param(FCommandLine::Get(), TEXT("NoClouds")))
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("LegacyClouds")) &&
+		CloudMaterial = SpaceCloudscape::Material();
+		bCirculation = CloudMaterial != nullptr;
+		if (!CloudMaterial && !FParse::Param(FCommandLine::Get(), TEXT("LegacyClouds")) &&
 			FPackageName::DoesPackageExist(TEXT("/Game/Planet/M_Circulation")))
 		{
 			CloudMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Planet/M_Circulation.M_Circulation"));
@@ -843,6 +880,7 @@ void ASpaceGameMode::FitAtmosphere(const double RadiusM)
 	Air->SetHeightFogContribution(1.0f);
 	// The default (40% reflective) lights everything from below; real ground reflects a few percent.
 	Air->SetGroundAlbedo(Atmo.GroundAlbedo.ToFColor(true));
+	if (Planet) { SpaceCloudscape::FitAir(*Air, *Planet); SpaceCloudscape::Prepare(*Planet); }
 	Air->MarkRenderStateDirty();
 	Atmosphere->SetActorLocation(FVector::ZeroVector);
 	AtmosphereBody.Reset();
@@ -888,6 +926,7 @@ void ASpaceGameMode::ApplyWorldEnvironment(const APlanetActor* ActiveWorld)
 		Air->SetAerialPespectiveViewDistanceScale(Atmo.AerialPerspectiveScale);
 		Air->SetHeightFogContribution(1.0f);
 		Air->SetGroundAlbedo(Atmo.GroundAlbedo.ToFColor(true));
+		SpaceCloudscape::FitAir(*Air, *ActiveWorld);
 		Air->SetVisibility(true);
 		Atmosphere->SetActorLocation(WorldCenterCm);
 		Air->MarkRenderStateDirty();
@@ -993,6 +1032,7 @@ void ASpaceGameMode::ApplyWorldEnvironment(const APlanetActor* ActiveWorld)
 						CloudLook->SetScalarParameterValue(TEXT("CloudThreshold"), FMath::Clamp(.86f - Atmo.CloudCoverage * .52f, .36f, .78f));
 						CloudLook->SetScalarParameterValue(TEXT("CloudDensity"), .045f * Opacity);
 					}
+					SpaceCloudscape::Dress(*Clouds, *CloudLook, *ActiveWorld);
 				}
 			}
 		}
@@ -1010,7 +1050,7 @@ void ASpaceGameMode::ApplyWorldEnvironment(const APlanetActor* ActiveWorld)
 				SunLight->SetLightColor(bDesertWorld ? FLinearColor(1.0f, 0.91f, 0.76f) : FLinearColor(1.f, 0.95f, 0.87f));
 				SunLight->bCastCloudShadows = Atmo.bHasClouds && !bCloudsFromSpace;
 				SunLight->CloudShadowStrength = (Atmo.bHasClouds && !bCloudsFromSpace) ? CloudShadowFraction : 0.f;
-				SunLight->CloudShadowOnSurfaceStrength = CloudSurfaceFraction;
+				SunLight->CloudShadowOnSurfaceStrength = SpaceCloudscape::On() ? 1.f : CloudSurfaceFraction;
 			}
 			else
 			{
@@ -1065,7 +1105,25 @@ void ASpaceGameMode::ApplyWorldEnvironment(const APlanetActor* ActiveWorld)
 	}
 }
 
-void ASpaceGameMode::UpdateValleyFog(const APlanetActor* ActiveWorld, const FVector& ViewCmNow, const double ActiveAltM, const double Showers)
+namespace
+{
+	double HarbourLights(const ASpaceSite* City, const FVector& Eye, const double Veil)
+	{
+		if (!City || City->SiteName() != TEXT("meridian_next_v2")) { return 0.; }
+		const FVector Local = ASpaceSite::SiteMetersFromLocalCm(
+			City->GetActorTransform().InverseTransformPositionNoScale(Eye), true);
+		return SpaceLunar::Harbour(Local.X,Local.Y,Local.Z,Veil);
+	}
+
+	bool ArdenNight()
+	{
+		static const bool bEnabled = !FParse::Param(FCommandLine::Get(),TEXT("PriorArdenNight"));
+		return bEnabled;
+	}
+}
+
+void ASpaceGameMode::UpdateValleyFog(const APlanetActor* ActiveWorld, const FVector& ViewCmNow, const double ActiveAltM,
+	const double Showers, const double SunGain)
 {
 	if (!ValleyFog)
 	{
@@ -1127,9 +1185,14 @@ void ASpaceGameMode::UpdateValleyFog(const APlanetActor* ActiveWorld, const FVec
 	// Rain mist follows the column up to its own base. The valley
 	// contribution alone fades away with height above the local ground.
 	const double Veil = SpaceDaylight::BelowCloud(Showers).Veil;
-	const float TargetDensity = static_cast<float>(Atmo.FogDensity * .55 * GroundFactor * ValleyBoost
-		+ (.0032 + .013 * Showers) * Veil);
-	const float TargetMaxOpacity = static_cast<float>(FMath::Lerp(Atmo.FogMaxOpacity * .60 * GroundFactor, .879, Veil));
+	// In a downpour the far shore is gone, and the haze is as dark as the cloud over it: no glow of a sun that nobody can see.
+	static const bool bPriorPour = FParse::Param(FCommandLine::Get(), TEXT("PriorDownpour")) || FParse::Param(FCommandLine::Get(), TEXT("NoPourHaze"));
+	const double Storm = bPriorPour || !SpaceCloudscape::On() ? 0. : SpaceDaylight::UnderStorm(Showers) * (1. - FMath::SmoothStep(700., 1500., AltAboveGroundM));
+	// With SpaceCloudscape the air itself carries the haze and mist lies in the valleys; this fog then keeps to the rain.
+	const double Still = SpaceCloudscape::On() ? .06 : 1.;
+	const float TargetDensity = static_cast<float>(Atmo.FogDensity * .55 * Still * GroundFactor * ValleyBoost
+		+ (.0032 + .013 * Showers) * Veil + .0045 * Storm * (1. + .35 * FMath::Sin(GetWorld()->GetTimeSeconds() * .31)));
+	const float TargetMaxOpacity = static_cast<float>(FMath::Lerp(Atmo.FogMaxOpacity * .60 * GroundFactor, .879 + .106 * Storm, Veil));
 	const bool bDesertFog = (ActiveWorld->Visual().Archetype == EPlanetArchetype::Desert);
 	const float ClearDistanceM = bDesertFog ? Atmo.FogStartDistanceM : FMath::Max(Atmo.FogStartDistanceM * 1.5f, 450.0f);
 	const float TargetStartCm = static_cast<float>(FMath::Lerp(static_cast<double>(ClearDistanceM), 18.,
@@ -1147,10 +1210,22 @@ void ASpaceGameMode::UpdateValleyFog(const APlanetActor* ActiveWorld, const FVec
 	FogComp->SetStartDistance(TargetStartCm);
 	FogComp->SetFogCutoffDistance(12000000.f);
 	const FLinearColor Mist = FMath::Lerp(Atmo.FogInscatteringColor, FLinearColor(.61f,.686f,.781f), static_cast<float>(Veil));
-	FogComp->SetFogInscatteringColor(Mist);
-	FogComp->SetSkyAtmosphereAmbientContributionColorScale(Mist);
+	// Only the fixed colours need the local light factor. The captured
+	// atmospheric contribution is already lit, and mist still obscures
+	// distant lamps by the same amount irrespective of the hour.
+	const FLinearColor MistTint = FMath::Lerp(FLinearColor(.009f,.019f,.036f), FLinearColor::White,
+		static_cast<float>(SpaceDaylight::MistLight(SunGain)));
+	FLinearColor Inscatter = Mist * MistTint;
+	if (ArdenNight() && City && ActiveWorld == Planet.Get() && IsHomeSystem() && ActiveAltM < 2100. && SunGain < .01)
+	{
+		const double Dark = 1.-SpaceLunar::Ramp(SpaceDaylight::MistLight(SunGain),.018,.21);
+		const float Scatter = static_cast<float>(Dark * SpaceLunar::HarbourMist * HarbourLights(City,ViewCmNow,Veil));
+		Inscatter += FLinearColor(.51f,.59f,1.f,0.f)*Scatter;
+	}
+	FogComp->SetFogInscatteringColor(Inscatter);
+	FogComp->SetSkyAtmosphereAmbientContributionColorScale(Mist * static_cast<float>(1. - .52 * Storm));
 	FogComp->SetDirectionalInscatteringColor(FMath::Lerp(Atmo.FogDirectionalInscatteringColor,
-		FLinearColor(.16f,.177f,.202f), static_cast<float>(Veil)));
+		FLinearColor(.16f,.177f,.202f), static_cast<float>(Veil)) * MistTint * static_cast<float>(1. - .96 * Storm));
 	FogComp->SetDirectionalInscatteringExponent(4.0f);
 	FogComp->SetDirectionalInscatteringStartDistance(TargetStartCm);
 }
@@ -1592,9 +1667,51 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		if (TestClock > 11.0)
 		{
 			const int32 Expect = LoadTestPlace >= 0 ? LoadTestPlace : FSpaceSystem::Station;
-			const bool bOk = Ship && Ship->HasPilot() && Ship->IsLanded() && DockedPlace() == Expect && (LoadTestStar < 0 || StarHere() == LoadTestStar)
+			bool bOk = Ship && Ship->HasPilot() && Ship->IsLanded() && DockedPlace() == Expect && (LoadTestStar < 0 || StarHere() == LoadTestStar)
 				&& Economy.Credits() <= 2500 + 4321 && Economy.Credits() > 2500 + 4321 - 600 // (less what the fuel taken on since has cost)
 				&& Economy.Held(ESpaceGood::Alloys) == 5 && FMath::Abs(Ship->HullLevel() - 0.8) < 0.01 && Ship->JumpFuel() >= 0.42;
+			// (-LoadMove: what stands where, in a game kept before the worlds and the city were changed.)
+			FString Move;
+			if (FParse::Value(FCommandLine::Get(), TEXT("LoadMove="), Move) && Ship && Planet)
+			{
+				bool bAll = true;
+				const auto Say = [&bAll](const bool bGood, const FString& What)
+				{
+					bAll &= bGood;
+					UE_LOG(LogSpaceGame, Display, TEXT("[loadmove] %s: %s"), bGood ? TEXT("ok") : TEXT("FAILED"), *What);
+				};
+				const double Radius = Planet->Terrain().radiusM();
+				const ASpaceSite* Port = SiteOf(FSpaceSystem::Meridian);
+				if (Port && !Port->Pads().IsEmpty())
+				{
+					const ASpaceShip::FPad& Pad = Port->Pads()[0];
+					const FVector Off = Ship->GetActorLocation() - Pad.CentreCm;
+					const double Above = FVector::DotProduct(Off, Pad.Up) / 100., Beside = FVector::VectorPlaneProject(Off, Pad.Up).Size() / 100.;
+					Say(FMath::Abs(Above) < 15. && Beside < 5., FString::Printf(TEXT("ship %.2f m above and %.2f m beside pad %s, which lies %.2f m over the level of a %.0f km world"),
+						Above, Beside, *Pad.Name, planet::length(Planet->ToPlanetM(Pad.CentreCm)) - Radius, Radius / 1000.));
+				}
+				else { Say(false, TEXT("no Meridian, or it has no pad")); }
+				const APawn* Me = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr;
+				Say(Me && FVector::Dist(Me->GetActorLocation(), Ship->GetActorLocation()) < 6000., FString::Printf(TEXT("player %.1f m from the ship, %s"),
+					Me ? FVector::Dist(Me->GetActorLocation(), Ship->GetActorLocation()) / 100. : -1., Ship->HasPilot() ? TEXT("in the seat") : TEXT("on foot")));
+				Say(LaidUp.Num() == 1 && LaidUp[0].Place == FSpaceSystem::Meridian, LaidUp.IsEmpty() ? FString(TEXT("no ship laid up"))
+					: FString::Printf(TEXT("%s laid up at %s"), *LaidUp[0].Class, *System.Place(LaidUp[0].Place).Name));
+				const TArray<const FSpaceJob*> Work = Economy.Taken();
+				Say(Work.Num() == 1 && Work[0]->To == FSpaceSystem::Meridian, FString::Printf(TEXT("%d job in hand, to %s"), Work.Num(), Work.IsEmpty() ? TEXT("nowhere") : *System.Place(Work[0]->To).Name));
+				const TArray<SpaceSurvey::FEntry>& Notes = SurveyBook.Entries();
+				if (Notes.Num() == 1)
+				{
+					const FVector& At = Notes[0].First.PositionM;
+					const double Level = At.Size() - Radius, Land = Planet->Terrain().heightAt(planet::normalized(planet::Vec3d(At.X, At.Y, At.Z)));
+					Say(FMath::Abs(Level - Notes[0].First.ElevationM) < 1. && Notes[0].Filed == 1, FString::Printf(TEXT("survey site at %s, %.1f m up (noted: %.1f m); the land there now: %.1f m"),
+						*Notes[0].First.Coordinates(), Level, Notes[0].First.ElevationM, Land));
+				}
+				else { Say(false, FString::Printf(TEXT("%d survey sites"), Notes.Num())); }
+				// (On a larger world the land is another one: the old bearing is given up.)
+				const bool bSame = Move != TEXT("read") || Radius < 640001.;
+				Say(SurveyBook.Lead().IsSet() == bSame, SurveyBook.Lead().IsSet() ? TEXT("the bearing is still open") : TEXT("the bearing was given up"));
+				bOk &= bAll;
+			}
 			UE_LOG(LogSpaceGame, Display, TEXT("[%s] the kept game came back: at %s, %d cr, %d t of alloys, hull %.0f%%, fuel %.0f%%: %s"), LoadTestPlace >= 0 ? TEXT("loadaway") : TEXT("load"),
 				DockedPlace() < 0 ? TEXT("no port") : FSpaceSystem::NameOfWorld && DockedPlace() >= 100 ? *FSpaceSystem::NameOfWorld(DockedPlace()) : *System.Place(DockedPlace()).Name, Economy.Credits(), Economy.Held(ESpaceGood::Alloys), Ship ? Ship->HullLevel() * 100.0 : 0.0,
 				Ship ? Ship->JumpFuel() * 100.0 : 0.0, bOk ? TEXT("ok") : TEXT("FAILED"));
@@ -1661,6 +1778,10 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 	{
 		ViewPlanetM = PlanetUnreal::ToPlanetPosition(Camera->GetActorLocation());
 	}
+	else if (CommandCamera && Player && Player->GetViewTarget() == CommandCamera)
+	{
+		ViewPlanetM = PlanetUnreal::ToPlanetPosition(CommandCamera->GetActorLocation());
+	}
 	else if (Ship && Ship->HasPilot())
 	{
 		ViewPlanetM = Ship->EyePositionM();
@@ -1677,7 +1798,14 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 	{
 		ViewPlanetM = Flyer->PositionM();
 	}
-	Planet->UpdateFor(ViewPlanetM);
+	planet::Vec3d ArrivalM;
+	const bool bApproaching = Ship && Ship->HasPilot() && Ship->PendingJumpArrival(ArrivalM);
+	const double HomeRadiusM = Planet->Terrain().radiusM();
+	const bool bHomeArrival = bApproaching && planet::length(ArrivalM) - HomeRadiusM
+		< SpaceDaylight::TerrainRangeM(HomeRadiusM, false);
+	const planet::Vec3d FlightMps = Ship && Ship->HasPilot() && Player && Player->GetViewTarget() == Ship
+		? PlanetUnreal::ToPlanetPosition(Ship->Velocity()) : planet::Vec3d{};
+	Planet->UpdateFor(ViewPlanetM, bHomeArrival ? &ArrivalM : nullptr, FlightMps);
 	APlanetActor* NearWorld = nullptr;
 	const FVector ViewCmNow = PlanetUnreal::Position(ViewPlanetM);
 	if (!ArdenManifestSites.IsEmpty())
@@ -1703,15 +1831,24 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		const double Radius = Other->Terrain().radiusM();
 		const double AboveM = FVector::Dist(ViewCmNow, Other->GetActorLocation()) * 0.01 - Radius;
 		const double Range = SpaceDaylight::TerrainRangeM(Radius,Other==AtmosphereBody.Get());
+		const auto ArrivalLocal = bApproaching ? Other->ToPlanetM(PlanetUnreal::Position(ArrivalM)) : planet::Vec3d{};
+		const bool bArrivingHere = bApproaching && planet::length(ArrivalLocal) - Radius < SpaceDaylight::TerrainRangeM(Radius, false);
 		if (AboveM < Range)
 		{
-			Other->UpdateFor(Other->ToPlanetM(ViewCmNow));
+			Other->UpdateFor(Other->ToPlanetM(ViewCmNow), bArrivingHere ? &ArrivalLocal : nullptr, FlightMps);
 			const double Angle = Radius / FMath::Max(1.,Radius+AboveM);
 			if (Angle>BestAngle)
 			{
 				BestAngle = Angle;
 				NearWorld = Other;
 			}
+		}
+		else if (bArrivingHere)
+		{
+			// Spooling and the first half of the tunnel give a hidden
+			// destination several seconds to prepare. Keep the actual
+			// camera in charge of visibility, atmosphere and sunlight.
+			Other->UpdateFor(ArrivalLocal);
 		}
 		// A single cached chunk can be on the opposite hemisphere. Keep
 		// the distant globe behind incoming terrain until coverage is complete.
@@ -1723,12 +1860,25 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			// Leave clearance for valleys and the chord of a coarse triangle.
 			const double FloorM = Radius + FMath::Min(0., Other->Terrain().minHeightM());
 			Sky->ShowBody(Other->SystemPlace, !bGround || bBackdrop,
-				bBackdrop ? FMath::Max(1., .999 * FloorM) : Radius);
+				bBackdrop ? FMath::Max(1., .999 * FloorM) : System.Place(Other->SystemPlace).RadiusM);
 		}
 	}
 	// Position SkyLight and aim Sun BEFORE ApplyWorldEnvironment so any SkyLight recapture
 	// triggered by a world transition captures from the new world's location and sun angle.
-	SkyLight->SetActorLocation(ViewCmNow);
+	// The sky light is what the land below sees of the sky, so it is taken near the ground: up at twelve kilometres the sky is nearly black, and
+	// with it stood every shadow on the land. Higher up, where hulls count and not the land, it goes back to the eye.
+	FVector SkyFromCm = ViewCmNow;
+	static const bool bPriorSkyHeight = FParse::Param(FCommandLine::Get(), TEXT("PriorSkyHeight"));
+	if (const APlanetActor* Under = NearWorld ? NearWorld : Planet.Get(); Under && !bPriorSkyHeight && Under->Visual().Atmo.bHasAtmosphere)
+	{
+		const double AboveGroundM = Under->HeightAboveGroundM(ViewCmNow);
+		if (AboveGroundM > 1500. && AboveGroundM < 45000.)
+		{
+			const double DownM = (AboveGroundM - 1500.) * (1. - FMath::SmoothStep(15000., 45000., AboveGroundM));
+			SkyFromCm -= (ViewCmNow - Under->GetActorLocation()).GetSafeNormal() * (DownM * 100.);
+		}
+	}
+	SkyLight->SetActorLocation(SkyFromCm);
 	const planet::Vec3d FromSun = planet::normalized(ViewPlanetM - SunPlanetM);
 	Sun->SetActorRotation(PlanetUnreal::Direction(FromSun).Rotation());
 
@@ -1742,7 +1892,84 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 	}
 	const double RainOrSnow = UpdatePrecipitation(ActiveWorld, ViewCmNow, -PlanetUnreal::Direction(FromSun), DeltaSeconds);
 	const SpaceDaylight::ShowerLight WeatherLight = SpaceDaylight::BelowCloud(RainOrSnow);
-	UpdateValleyFog(ActiveWorld, ViewCmNow, ActiveAltM, RainOrSnow);
+	const FVector ActiveUpF = ActiveWorld ? ActiveWorld->UpAt(ViewCmNow) : PlanetUnreal::Direction(planet::normalized(ViewPlanetM));
+	const double SunDotUp = -FVector::DotProduct(ActiveUpF, PlanetUnreal::Direction(FromSun));
+	const double SunGain = ActiveWorld ? SpaceDaylight::SurfaceSunGain(SunDotUp, ActiveAltM,
+		ActiveWorld->Terrain().radiusM(), ActiveWorld->Visual().Atmo.bHasAtmosphere) : 1.;
+	static const bool bTraceNight = FParse::Param(FCommandLine::Get(), TEXT("TraceNight"));
+	SpaceLunar::FSky Evening;
+	double MoonHeight = -1.;
+	const auto PaleLamp = [this]
+	{
+		if (PaleLight || !(PaleLight = GetWorld()->SpawnActor<ADirectionalLight>())) { return; }
+		auto* Lamp = CastChecked<UDirectionalLightComponent>(PaleLight->GetLightComponent());
+		Lamp->SetMobility(EComponentMobility::Movable);
+		Lamp->SetIntensity(0.f);
+		Lamp->SetLightColor(FLinearColor(.44f,.65f,1.f));
+		Lamp->SetAtmosphereSunLightIndex(1);
+		Lamp->SetAtmosphereSunLight(true);
+		Lamp->bPerPixelAtmosphereTransmittance = true;
+		Lamp->AtmosphereSunDiskColorScale = FLinearColor::Black;
+		Lamp->SetLightSourceAngle(1.25f);
+		Lamp->SetCastShadows(true);
+		Lamp->SetDynamicShadowDistanceMovableLight(92000.f);
+		Lamp->SetDynamicShadowCascades(2);
+	};
+	FVector ToMoon = FVector::ZeroVector;
+	const bool bOnArden = ArdenNight() && ActiveWorld && ActiveWorld == Planet.Get() && IsHomeSystem();
+	if (bOnArden && IsValid(MoonPlanet.Get()))
+	{
+		const FVector ToPale = (MoonPlanet->GetActorLocation() - ViewCmNow).GetSafeNormal();
+		const double MoonUp = ToPale.Dot(ActiveUpF);
+		MoonHeight = MoonUp;
+		ToMoon = ToPale;
+		const double PhaseCosine = ToPale.Dot(PlanetUnreal::Direction(FromSun));
+		Evening = SpaceLunar::Sample(SunDotUp,MoonUp,PhaseCosine,ActiveAltM,WeatherLight.Veil,SpaceLunar::FullMoonLux);
+		if (Evening.Lux > .001)
+		{
+			PaleLamp();
+			if (PaleLight) { PaleLight->SetActorRotation((-ToPale).Rotation()); }
+		}
+		if (CloudLook)
+		{
+			// The sky irradiance sampled by the cloud can remain sunlit
+			// at the reference pole when the observer is below the terminator.
+			const FLinearColor Tint = ActiveWorld->Visual().Atmo.CloudTint;
+			// (The new clouds are told the hour itself.)
+			const float K = SpaceCloudscape::On() ? 0.f : static_cast<float>(Evening.Shade);
+			CloudLook->SetVectorParameterValue(TEXT("CloudTint"),Tint * FLinearColor(
+				FMath::Exp2(-7.f*K),FMath::Exp2(-6.2f*K),FMath::Exp2(-5.2f*K)));
+		}
+		if (bTraceNight && GFrameCounter % 90 == 0)
+		{
+			UE_LOG(LogTemp,Display,TEXT("[pale] sun=%.3f lux=%.3f moon=%.3f phase=%.4f flux=%.3f veil=%.3f dusk=%.3f"),
+				SunDotUp,ClearSunLux*WeatherLight.Sun*SunGain,MoonUp,PhaseCosine,Evening.Lux,WeatherLight.Veil,Evening.Shade);
+		}
+	}
+	// Higher up the moon goes on shining, as strongly as the picture is exposed for out there, and the night side has its own faint lights.
+	if (ActiveWorld && ActiveWorld->Visual().Atmo.bHasAtmosphere && SpaceCloudscape::On())
+	{
+		const FVector ToSun = -PlanetUnreal::Direction(FromSun);
+		const auto Pale = SpaceNightAir::Moon(Evening.Lux, ToMoon, ToSun, MoonHeight, SunDotUp, ActiveAltM);
+		if (Pale.Lux > .001 && Pale.Lux > Evening.Lux)
+		{
+			Evening.Lux = Pale.Lux;
+			PaleLamp();
+			if (PaleLight) { PaleLight->SetActorRotation((-Pale.Toward).Rotation()); }
+		}
+		const APlayerCameraManager* const Seer = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->PlayerCameraManager.Get() : nullptr;
+		SpaceNightAir::Show(*ActiveWorld, ViewCmNow, bAutoQACameraActive && Camera ? Camera->GetActorForwardVector() : Seer ? Seer->GetCameraRotation().Vector() : FVector::ForwardVector, ToSun, ActiveAltM, Sky ? Sky->Stars() : nullptr);
+	}
+	if (PaleLight)
+	{
+		auto* Lamp = PaleLight->GetLightComponent();
+		const float Flux = Evening.Lux <= .001 ? 0.f : static_cast<float>(Evening.Lux);
+		if (FMath::Abs(Lamp->Intensity - Flux) > FMath::Max(.0001f,.004f*Flux))
+		{
+			Lamp->SetIntensity(Flux);
+		}
+	}
+	UpdateValleyFog(ActiveWorld, ViewCmNow, ActiveAltM, RainOrSnow, SunGain);
 	// Reconstruct high-altitude views separately. Hysteresis prevents
 	// repeatedly resetting the volumetric history on a shallow orbit.
 	const bool bFromSpace = ActiveAltM > (bCloudsFromSpace ? 30000.0 : 45000.0);
@@ -1782,7 +2009,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		FParse::Value(FCommandLine::Get(),TEXT("CloudDeckFilter="),CloudFilter);
 		CloudFilter = FMath::Clamp(CloudFilter,0,4);
 	}
-	if (CloudFilterSet != CloudFilter)
+	if (!SpaceCloudscape::On() && CloudFilterSet != CloudFilter)
 	{
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricRenderTarget.UpsamplingMode")))
 		{
@@ -1791,8 +2018,24 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		}
 		CloudFilterSet = CloudFilter;
 	}
-	const bool bReconfigureClouds = bFromSpace != bCloudsFromSpace || CloudMode != CloudModeSet || Quality != CloudQualitySet;
-	if (bReconfigureClouds || bDeck != bNearCloudDeck)
+	const bool bCloudscape = SpaceCloudscape::On();
+	if (bCloudscape && CloudActor && CloudLook && ActiveWorld && ActiveWorld->Visual().Atmo.bHasAtmosphere && ActiveWorld->Visual().Atmo.bHasClouds)
+	{
+		if (UVolumetricCloudComponent* Clouds = CloudActor->FindComponentByClass<UVolumetricCloudComponent>())
+		{
+			SpaceCloudscape::Tick(*Clouds, *CloudLook, *ActiveWorld, Quality);
+			SpaceCloudscape::Live(*CloudLook, *ActiveWorld, ViewCmNow, SunDotUp, DeltaSeconds);
+			FVector SunNow = Sun ? -Sun->GetActorForwardVector() : FVector::UpVector;
+			if (Atmosphere && Atmosphere->GetComponent() && Atmosphere->GetComponent()->IsAtmosphereLightDirectionOverriden(0)) { SunNow = Atmosphere->GetComponent()->GetOverridenAtmosphereLightDirection(0); }
+			SpaceCloudscape::Wear(*Clouds, *CloudLook, *ActiveWorld, ViewCmNow, SunNow);
+			static const bool bPriorPour = FParse::Param(FCommandLine::Get(), TEXT("PriorDownpour"));
+			if (!bPriorPour) { SpaceCloudscape::Swallow(*Clouds, *ActiveWorld, SpaceDaylight::UnderStorm(RainOrSnow) * (1. - FMath::SmoothStep(600., 1200., ActiveAltM))); }
+			if (Atmosphere && Atmosphere->GetComponent()) { SpaceCloudscape::ShadeAir(*Atmosphere->GetComponent(), *ActiveWorld); }
+			SpaceCloudscape::SetHour(SunDotUp, MoonHeight, ActiveAltM);
+		}
+	}
+	const bool bReconfigureClouds = bCloudscape ? false : bFromSpace != bCloudsFromSpace || CloudMode != CloudModeSet || Quality != CloudQualitySet;
+	if (bReconfigureClouds || (!bCloudscape && bDeck != bNearCloudDeck))
 	{
 		bNearCloudDeck = bDeck;
 		bCloudsFromSpace = bFromSpace;
@@ -1813,9 +2056,10 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		const bool bHasCliSteps = FParse::Value(FCommandLine::Get(), TEXT("SpaceCloudSteps="), SpaceSteps) && SpaceSteps > 0;
 		if (IConsoleVariable* Steps = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount")))
 		{
-			float SurfaceSteps = bCirculation ? (Quality == 0 ? 24.f : (Quality >= 2 ? 44.f : 32.f))
+			// (With 44 the thin edges of the clouds came out as speckles, from the cockpit above all.)
+			float SurfaceSteps = bCirculation ? (Quality == 0 ? 24.f : (Quality >= 2 ? 80.f : 32.f))
 				: (Quality == 0 ? 16.f : (Quality >= 2 ? 20.f : 18.f));
-			if (bDeck) { SurfaceSteps = Quality >= 2 ? 76.f : 50.f; }
+			if (bDeck) { SurfaceSteps = Quality >= 2 ? 84.f : 50.f; }
 			float SurfaceOverride = 0.f;
 			if (FParse::Value(FCommandLine::Get(), TEXT("SurfaceCloudSteps="), SurfaceOverride) && SurfaceOverride > 0.f)
 			{
@@ -1854,19 +2098,52 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		{
 			const bool bWorldHasClouds = ActiveWorld && ActiveWorld->Visual().Atmo.bHasAtmosphere && ActiveWorld->Visual().Atmo.bHasClouds;
 			const float CloudShadowFade = bWorldHasClouds
-				? static_cast<float>(1.0 - FMath::SmoothStep(18000.0, 42000.0, ActiveAltM))
+				? static_cast<float>(1.0 - (bCloudscape ? FMath::SmoothStep(220000.0, 420000.0, ActiveAltM) : FMath::SmoothStep(18000.0, 42000.0, ActiveAltM)))
 				: 0.0f;
 			const bool bWantCloudShadows = bWorldHasClouds && CloudShadowFade > 0.02f;
+			if (bCloudscape && bWantCloudShadows)
+			{
+				// From higher up more of the land is in sight, and its clouds are to lie on it too.
+				const float Reach = SpaceCloudscape::ShadowReachKm(ActiveAltM);
+				if (!FMath::IsNearlyEqual(SunLight->CloudShadowExtent, Reach, .1f))
+				{
+					SunLight->CloudShadowExtent = Reach;
+					SunLight->MarkRenderStateDirty();
+				}
+				// Beams are seen from below. From above, the end of the shadow map would stand in the clear sky as a dark upright bar.
+				const float Rays = SpaceCloudscape::Beams() * static_cast<float>(FMath::RoundToDouble(20. * (1. - FMath::SmoothStep(2500., 7000., ActiveAltM))) * .05);
+				if (SunLight->CloudShadowOnAtmosphereStrength != Rays)
+				{
+					SunLight->CloudShadowOnAtmosphereStrength = Rays;
+					SunLight->MarkRenderStateDirty();
+				}
+				// A thick cloud still lets a quarter of the light through, spread out: seen from above, land in its shade is dim and has its colour, not black.
+				static const bool bPriorShade = FParse::Param(FCommandLine::Get(), TEXT("PriorShade"));
+				const float Shade = bPriorShade ? 1.f : 1.f - static_cast<float>(FMath::RoundToDouble(14. * FMath::SmoothStep(1200., 9000., ActiveAltM)) * .02);
+				if (SunLight->CloudShadowOnSurfaceStrength != Shade)
+				{
+					SunLight->CloudShadowOnSurfaceStrength = Shade;
+					SunLight->MarkRenderStateDirty();
+				}
+				// The higher the eye, the softer the edge of a shade: the engine's own filter over the map, once near the ground, four times from far up.
+				static IConsoleVariable* Filter = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ShadowMap.SpatialFiltering"));
+				const int32 Soft = bPriorShade ? 1 : 1 + FMath::RoundToInt(3. * FMath::SmoothStep(1200., 9000., ActiveAltM));
+				if (Filter && Filter->GetInt() != Soft) { Filter->Set(Soft, ECVF_SetByCode); }
+			}
 			const float Direct = static_cast<float>(WeatherLight.Veil);
-			const float TargetStrength = bWantCloudShadows ? FMath::Lerp(CloudShadowFraction, .914f, Direct)*CloudShadowFade : 0.f;
+			// (Dust throws most of the light on forwards: a thin sheet of it takes little of the day away, where as much cloud would take all.)
+			static const bool bFullDustShade = FParse::Param(FCommandLine::Get(), TEXT("PriorShade"));
+			const bool bDustShade = !bFullDustShade && bCloudscape && ActiveWorld->Visual().Archetype == EPlanetArchetype::Desert;
+			const float TargetStrength = bWantCloudShadows ? (bCloudscape ? (bDustShade ? .40f : .93f) : FMath::Lerp(CloudShadowFraction, .914f, Direct))*CloudShadowFade : 0.f;
 			const float Penumbra = .5357f + Direct*4.83f;
 			if (FMath::Abs(Penumbra-SunLight->LightSourceAngle) > .06f ||
 				(Direct == 0.f && SunLight->LightSourceAngle != Penumbra))
 			{
 				SunLight->SetLightSourceAngle(Penumbra);
 			}
-			const float TargetLux = static_cast<float>(ClearSunLux * WeatherLight.Sun);
-			if (FMath::Abs(SunLight->Intensity - TargetLux) > 165.f || (RainOrSnow == 0. && SunLight->Intensity != TargetLux))
+			// (Under the new sky the cloud overhead shades the ground; the sun itself stays as bright for everything above it.)
+			const float TargetLux = static_cast<float>(ClearSunLux * (bCloudscape ? 1. : WeatherLight.Sun) * SunGain);
+			if (SpaceDaylight::RefreshSun(SunLight->Intensity, TargetLux, RainOrSnow == 0.))
 			{
 				SunLight->SetIntensity(TargetLux);
 			}
@@ -1879,14 +2156,20 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			}
 		}
 	}
-	const FVector ActiveUpF = ActiveWorld ? ActiveWorld->UpAt(ViewCmNow) : PlanetUnreal::Direction(planet::normalized(ViewPlanetM));
-	static const bool bLocalSun = FParse::Param(FCommandLine::Get(), TEXT("LocalGroundSun"));
+	// Meridian sits far from the atmosphere's +Z pole. Use the local
+	// daylight for indirect illumination on its planet, fading back to
+	// the inherited value on ascent and when leaving the system.
+	static const bool bTestLocalSun = FParse::Param(FCommandLine::Get(), TEXT("LocalGroundSun"));
+	static const bool bLocalSun = bTestLocalSun || (SpaceMeridianQuarters::FullDistricts() &&
+		!FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianDaylight")) &&
+		!FParse::Param(FCommandLine::Get(), TEXT("PriorGroundSun")));
 	static const bool bTraceSun = FParse::Param(FCommandLine::Get(), TEXT("TraceGroundSun"));
 	if ((bLocalSun || bTraceSun) && ActiveWorld && Atmosphere && Sun)
 	{
 		if (UDirectionalLightComponent* Key = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
 		{
-			const bool bScope = IsHomeSystem() && (ActiveWorld == Planet.Get() || ActiveWorld->SystemPlace == FSpaceSystem::Kharis);
+			const bool bScope = IsHomeSystem() && (ActiveWorld == Planet.Get() ||
+				(bTestLocalSun && ActiveWorld->SystemPlace == FSpaceSystem::Kharis));
 			UpdateGroundSun(*Atmosphere->GetComponent(), *Key, *ActiveWorld, ActiveUpF, ActiveAltM,
 				bScope, bLocalSun, bTraceSun, InheritedGroundSunMin);
 		}
@@ -1907,7 +2190,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 	{
 		// Stars show in space, on airless worlds, and from an atmospheric world's ground at night; a daylit sky hides them.
 		const bool bHasAtmo = ActiveWorld && ActiveWorld->Visual().Atmo.bHasAtmosphere;
-		const double Night = 1.0 - FMath::SmoothStep(-0.15, 0.05, -FVector::DotProduct(ActiveUpF, PlanetUnreal::Direction(FromSun)));
+		const double Night = 1.0 - FMath::SmoothStep(-0.15, 0.05, SunDotUp);
 		double StarShow = bHasAtmo ? FMath::Max(FMath::SmoothStep(12000.0, 70000.0, ActiveAltM), Night) : 1.0;
 		// Low over the sunlit ground of an airless world the eye is stopped down for the glare of the dust: the
 		// stars are still there in a black sky, but faint, and the ground is not let burn out to white.
@@ -1918,6 +2201,15 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			Glare = Day * (1.0 - FMath::SmoothStep(4000.0, 60000.0, NearWorld->HeightAboveGroundM(ViewCmNow)));
 		}
 		StarShow *= 1.0 - 0.8 * Glare;
+		// Beside a hull or a globe in full sun a camera shows few stars, and faint ones: the dome is drawn for eyes used to the dark.
+		static const bool bPriorDome = FParse::Param(FCommandLine::Get(), TEXT("PriorOrbitMeter"));
+		if (!bPriorDome && bHasAtmo) { StarShow *= FMath::Lerp(1.0, .20, FMath::SmoothStep(20000.0, 60000.0, ActiveAltM) * FMath::SmoothStep(-.30, -.05, SunDotUp)); }
+		// (-SkyRepair: the stars and the sun's glow after sunset put right on every world, to compare.)
+		static const bool bRepair = FParse::Param(FCommandLine::Get(), TEXT("SkyRepair"));
+		if (bHasAtmo && (bOnArden || (bRepair && SpaceCloudscape::On())))
+		{
+			StarShow *= SpaceLunar::DomeScale(SunDotUp,ActiveAltM,bOnArden ? SpaceLunar::StarStops : 4.6);
+		}
 		if (ExposureVolume)
 		{
 			const FVector Eye = PlanetUnreal::Position(ViewPlanetM);
@@ -1945,11 +2237,21 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			static const bool bDedicatedInteriorShowcase =
 				FParse::Param(FCommandLine::Get(), TEXT("PlanetCityInteriorShowcase"))
 				|| FParse::Param(FCommandLine::Get(), TEXT("PlanetShipInteriorShowcase"));
-			static const bool bHarbourDay = bWindows && FParse::Param(FCommandLine::Get(),TEXT("HarbourDay"));
-			static const bool bStreetShade = bWindows && (bHarbourDay || FParse::Param(FCommandLine::Get(),TEXT("StreetShade")));
-			static const bool bGroundMeter = bWindows && (bStreetShade || FParse::Param(FCommandLine::Get(),TEXT("CityGroundMeter")));
-			static const bool bFrontMeter = bWindows && !FParse::Param(FCommandLine::Get(),TEXT("PlainCamera"))
-				&& (bStreetShade || FParse::Param(FCommandLine::Get(),TEXT("CityFrontMeter")));
+			// The ground meter follows a street's local height, including high
+			// terraces. Only Meridian NEXT uses the waterfront daylight response.
+			// Re-evaluate the site on travel. Command-line switches never change.
+			static const bool bCityDaylight = SpaceMeridianQuarters::FullDistricts() &&
+				!FParse::Param(FCommandLine::Get(), TEXT("PriorMeridianDaylight"));
+			static const bool bTestHarbour = FParse::Param(FCommandLine::Get(), TEXT("HarbourDay"));
+			static const bool bTestShade = FParse::Param(FCommandLine::Get(), TEXT("StreetShade"));
+			static const bool bTestGround = FParse::Param(FCommandLine::Get(), TEXT("CityGroundMeter"));
+			static const bool bTestFront = FParse::Param(FCommandLine::Get(), TEXT("CityFrontMeter"));
+			static const bool bPlainCamera = FParse::Param(FCommandLine::Get(), TEXT("PlainCamera"));
+			const bool bHarbourDay = bWindows && (bTestHarbour || (bCityDaylight && ActiveWorld == Planet.Get() &&
+				IsValid(City.Get()) && City->SiteName() == TEXT("meridian_next_v2")));
+			const bool bStreetShade = bWindows && (bHarbourDay || bTestShade);
+			const bool bGroundMeter = bWindows && (bStreetShade || bTestGround);
+			const bool bFrontMeter = bWindows && !bPlainCamera && (bStreetShade || bTestFront);
 			static const bool bCourtHighlights=bWindows && FParse::Param(FCommandLine::Get(),TEXT("CourtHighlights"));
 			struct FIndoorExposureState
 			{
@@ -2055,6 +2357,10 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 						&& !(Ship && Ship->HasPilot()) ? NearInteriorSite->ChamberDepthAt(Eye) : 0.;
 					IndoorState.TargetRoom = FMath::Max(IndoorState.TargetRoom, .967*Chamber);
 					if (bCourtHighlights) { IndoorState.ChamberDepth = Chamber; }
+					// Behind the flight door the lamps set the level. (Two of the eight probes got out through the
+					// windscreen whenever somebody opened that door, and the whole deck went dark by two stops.)
+					static const bool bPriorDeckEye = FParse::Param(FCommandLine::Get(), TEXT("PriorDeckEye"));
+					if (!bPriorDeckEye && Ship && !Ship->HasPilot() && Ship->IsBelowDecks(Eye)) { IndoorState.TargetRoom = FMath::Max(IndoorState.TargetRoom, .985); }
 					if (bUseDeckMeter && !StationUp.IsZero() && bCanopy && !(Ship && Ship->HasPilot()))
 					{
 						const bool bDeckBelow = GetWorld()->LineTraceTestByChannel(Eye, Eye - Vertical*740., ECC_Visibility, RoofQuery);
@@ -2217,14 +2523,30 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 					ActiveAltM,Radius,Aim,SinSunElev,-ViewForward.Dot(PlanetUnreal::Direction(FromSun))) : 0.;
 				const double Disc = FMath::Max(.81*Limb,OpenSky * SpaceDaylight::DiscMeter(ActiveAltM,Radius,Aim,SinSunElev));
 				const bool Sand = ActiveWorld && ActiveWorld->Visual().Archetype==EPlanetArchetype::Desert;
-				const double OutdoorMinEV = FMath::Lerp(SurfaceOutdoorMinEV, 11.8 + 1.94*Disc + (Sand ? 1.1 : 0.)*Limb, OrbitBlend);
+				// Out of the air a sunlit hull is as bright as a street at noon, and the black round it must not open the eye
+				// four stops past it. In the seat the cabin needs some of that; in the planet's shadow all of it.
+				static const bool bPriorOrbit = FParse::Param(FCommandLine::Get(),TEXT("PriorOrbitMeter"));
+				// Pale paint in 100,000 lux clips below 14.7. From the seat only when the view is the seat's: a film's or the
+				// fleet map's camera looks at hulls from outside while somebody still sits at the stick.
+				const AActor* const Seen = Player ? Player->GetViewTarget() : nullptr;
+				const bool bFromSeat = Ship && Ship->HasPilot() && !Ship->IsThirdPersonCamera() && (Seen == Ship || Seen == Walker);
+				// And from the seat too when a sunlit hull fills part of the window: the eye goes by what it looks at, not by the cabin.
+				static double HullsInView = 0., HullsSeen = 0., HullsNextS = 0.;
+				if (const double Now = GetWorld()->GetTimeSeconds(); OrbitBlend > 0. && (bFromSeat || IndoorState.SmoothRoom > .3) && (Now > HullsNextS || Now < HullsNextS - 1.))
+				{
+					HullsSeen = SpaceShipMeter::InView(GetWorld(), Eye, ViewForward, Ship);
+					HullsNextS = Now + .25;
+				}
+				HullsInView = bTeleported ? HullsSeen : FMath::FInterpTo(HullsInView, HullsSeen, DeltaSeconds, 1.6);
+				const double SunlitHull = bPriorOrbit ? 0. : FMath::SmoothStep(-.30,-.05,SinSunElev) * FMath::Lerp(2.9, 4.3, bFromSeat ? HullsInView : 1.);   // (the meter's own bias opens a stop again)
+				const double OutdoorMinEV = FMath::Lerp(SurfaceOutdoorMinEV, 11.8 + FMath::Max(1.94*Disc + (Sand ? 1.1 : 0.)*Limb, SunlitHull), OrbitBlend);
 
 				FPostProcessSettings& Meter = ExposureVolume->Settings;
 				// A speaker can stand in direct sun while the viewer is under a
 				// canopy. Meter that face instead of widening exposure for the
 				// shadowed wall behind it. Fade back to normal when they move.
 				const double Day = (1.0 - OrbitBlend) * FMath::SmoothStep(.018, .32, SinSunElev);
-				UpdatePortraitLighting(Eye, -PlanetUnreal::Direction(FromSun), Day * (1. - .5*WeatherLight.Veil),
+				UpdatePortraitLighting(Eye, -PlanetUnreal::Direction(FromSun), Day * (1. - .5*WeatherLight.Veil) * SpaceCloudscape::DustLight(),
 					IndoorState.SmoothRoom, DeltaSeconds, bTeleported);
 				double SunlitFace = 0.0;
 				const ASpaceNpc* Person = Dialogue.Speaker.Get();
@@ -2284,6 +2606,17 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 					: SpaceDaylight::FrontReading{};
 				Meter.AutoExposureMinBrightness = static_cast<float>(SpaceDaylight::CabinFloor(
 					bWindows ? Window.FloorEV - Front.LowerEV : ExposureFloor,Pane));
+				// Under a cabin's roof in space the floor above is the cabin's alone, whatever the window shows: a sunlit hull beside it was
+				// eight stops over and pure white, and the dust between the stars as bright as the lamps. The hull in the window takes the
+				// floor up with it, and what is left between the two is taken in locally further down.
+				static const bool bPriorHulls = FParse::Param(FCommandLine::Get(),TEXT("PriorHullMeter"));
+				const double AboardInSpace = bOldMeter || bPriorHulls || bPriorOrbit ? 0. : OrbitBlend * Room;
+				const double HullOutside = AboardInSpace * HullsInView * FMath::SmoothStep(-.30,-.05,SinSunElev);
+				if (AboardInSpace > 0.)
+				{
+					const double Floor = Meter.AutoExposureMinBrightness + 1.1 * AboardInSpace;
+					Meter.AutoExposureMinBrightness = static_cast<float>(FMath::Lerp(Floor, FMath::Max(Floor, OutdoorMinEV - 3.), HullOutside));
+				}
 				// Preserve the daylight slats of the skylight on the floor and
 				// fabric while retaining the low end in enclosed corridors.
 				static const bool bSoftDeck = !FParse::Param(FCommandLine::Get(),TEXT("PriorDeckHighlights"));
@@ -2297,10 +2630,13 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 						- Shade.HighlightRoll - .137*IndoorState.Deck - .096*DeckRollOff - Window.Compress;
 					const double Dark = 1. - .21*Transition - Day*(.076*Room + .043*Portrait)
 						- Shade.ShadowLift - .108*IndoorState.Deck - Window.ShadowLift - Front.ShadowLift;
-					Meter.LocalExposureHighlightContrastScale = static_cast<float>(FMath::Clamp(Bright, .08, 1.));
+					// In the seat in orbit the eye is set for the hulls outside; the cabin round it is lifted locally instead.
+					const double SeatInOrbit = bFromSeat && !bPriorOrbit ? OrbitBlend : 0.;
+					const double AfterDark = Evening.Night * (1. - .84*Room);
+					Meter.LocalExposureHighlightContrastScale = static_cast<float>(FMath::Lerp(FMath::Clamp(Bright-.19*AfterDark, .08, 1.), .42, HullOutside));
 					const double LowerContrast = bStreetShade && bFrontMeter && IndoorState.bNearCity
 						? SpaceDaylight::FacadeContrast(IndoorState.Facade,Room,Pane,Portrait,Day,Dark) : Dark;
-					Meter.LocalExposureShadowContrastScale = static_cast<float>(FMath::Clamp(LowerContrast, .18, 1.));
+					Meter.LocalExposureShadowContrastScale = static_cast<float>(FMath::Clamp(LowerContrast-.27*AfterDark-.30*SeatInOrbit-.25*HullOutside, .18, 1.));
 				}
 				// Include bright windows and doorways without letting a small
 				// emissive sign or the solar disc darken the entire room.
@@ -2312,8 +2648,8 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 				static const bool bAuditLight = FParse::Param(FCommandLine::Get(),TEXT("TraceExposure"));
 				if (bAuditLight && (GFrameCounter % 60)==0)
 				{
-					UE_LOG(LogTemp,Display,TEXT("[meter] roof=%.2f deck=%.2f hull=%.2f planet=%.0flx min=%.2f bias=%.2f disc=%.2f window=%.2f raw=%.2f pane=%.2f aim=%.2f limb=%.2f street=%.3f key=%.3f"),
-						Room,IndoorState.Deck,IndoorState.Hull,PlanetLightLux,Meter.AutoExposureMinBrightness,Meter.AutoExposureBias,Disc,IndoorState.Opening,ExposureFloor,Pane,PaneAim,Limb,IndoorState.StreetFace,Portrait);
+					UE_LOG(LogTemp,Display,TEXT("[meter] roof=%.2f deck=%.2f hull=%.2f planet=%.0flx min=%.2f bias=%.2f disc=%.2f window=%.2f raw=%.2f pane=%.2f aim=%.2f limb=%.2f street=%.3f key=%.3f hulls=%.2f seat=%d"),
+						Room,IndoorState.Deck,IndoorState.Hull,PlanetLightLux,Meter.AutoExposureMinBrightness,Meter.AutoExposureBias,Disc,IndoorState.Opening,ExposureFloor,Pane,PaneAim,Limb,IndoorState.StreetFace,Portrait,HullsInView,bFromSeat);
 					if (bGroundMeter || bFrontMeter)
 					{
 						UE_LOG(LogTemp,Display,TEXT("[city-meter] ground=%d front=%d enabled=%d radial=%.1f area=%.3f smooth=%.3f close=%.3f lower=%.3f lift=%.3f dark=%.3f blocked=%.2f sky=%.2f"),
@@ -2333,20 +2669,23 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 							: (bActiveDesert ? ExteriorSkyIntensityDesert : ExteriorSkyIntensityTemperate);
 						static const float SkyBounce = []()
 						{
-							float Value=1.f;
+							float Value=0.f; // (0: as the place asks. -SkyBounce=1 is the plain sky of before.)
 							FParse::Value(FCommandLine::Get(),TEXT("SkyBounce="),Value);
 							return Value;
 						}();
-						double SkyScale = SkyBounce;
-						if (bHarbourDay && SkyScale==1. && bHasAtmo && ActiveWorld==Planet.Get() && City &&
+						double SkyScale = SkyBounce>0.f ? SkyBounce : 1.;
+						if (bHarbourDay && SkyBounce<=0.f && bHasAtmo && ActiveWorld==Planet.Get() && City &&
 							City->SiteName()==TEXT("meridian_next_v2") && ActiveAltM<2400.)
 						{
 							const FVector Local = ASpaceSite::SiteMetersFromLocalCm(
 								City->GetActorTransform().InverseTransformPositionNoScale(Eye),true);
 							SkyScale=SpaceDaylight::HarbourSky(Local.X,Local.Y,Local.Z,WeatherLight.Veil);
 						}
-						const float TargetSky = ExteriorSky * static_cast<float>(WeatherLight.Sky *
-							SpaceDaylight::SkyGain(SkyScale,Day,ActiveAltM,bHasAtmo));
+						if (SkyBounce<=0.f && bHasAtmo) { SkyScale=SpaceDaylight::GroundSky(SkyScale); }
+						const double ReturnLight = Evening.Night>0. && City
+							? std::exp2(SpaceLunar::HarbourStops * Evening.Night * HarbourLights(City,ViewCmNow,WeatherLight.Veil)) : 1.;
+						const float TargetSky = ExteriorSky * static_cast<float>(WeatherLight.Sky * ReturnLight * SpaceCloudscape::DustLight() *
+							SpaceDaylight::SkyGain(SkyScale,Day,ActiveAltM-FVector::Dist(ViewCmNow,SkyFromCm)*.01,bHasAtmo));
 						if (FMath::Abs(SkyComp->Intensity - TargetSky) > 0.002f)
 						{
 							SkyComp->SetIntensity(TargetSky);
@@ -2357,9 +2696,24 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		}
 		if (!FParse::Param(FCommandLine::Get(), TEXT("PlanetSpaceOpsShowcase")))
 		{
+			// The glow round the sun is a wide card, and would stand over the horizon long after the sun itself has gone.
+			double SunShown = 1.;
+			if (bRepair && ActiveWorld && SpaceCloudscape::On())
+			{
+				const double Dip = FMath::Acos(FMath::Clamp(ActiveWorld->Terrain().radiusM() / (ActiveWorld->Terrain().radiusM() + FMath::Max(ActiveAltM, 0.)), 0., 1.));
+				SunShown = FMath::SmoothStep(-.022, .008, FMath::Asin(FMath::Clamp(SunDotUp, -1., 1.)) + Dip);
+			}
 			Sky->Update(PlanetUnreal::Position(ViewPlanetM), PlanetUnreal::Position(SunPlanetM), StarShow, Ship ? Ship->WarpAmount() : 0.0,
-				Ship ? Ship->WarpAhead() : FVector::ForwardVector);
+				Ship ? Ship->WarpAhead() : FVector::ForwardVector, SunShown);
 		}
+	}
+	if (ActiveWorld)
+	{
+		const APlayerController* Eyes = GetWorld()->GetFirstPlayerController();
+		const FVector Look = bAutoQACameraActive && Camera ? Camera->GetActorForwardVector() :
+			Eyes && Eyes->PlayerCameraManager ? Eyes->PlayerCameraManager->GetCameraRotation().Vector() : FVector::ForwardVector;
+		SpaceHullShine::Tick(*GetWorld(), ActiveUpF, Look, ClearSunLux*WeatherLight.Sun*SpaceCloudscape::DustLight(), ActiveAltM, ActiveWorld->Terrain().radiusM(), SunDotUp,
+			ActiveWorld->Visual().Atmo.bHasAtmosphere);
 	}
 	if (Fill && FMath::Abs(Fill->GetLightComponent()->Intensity-PlanetLightLux) > .01)
 	{
@@ -3081,8 +3435,32 @@ void ASpaceGameMode::TickSpaceTest(const float DeltaSeconds)
 	}
 	else if (SpacePhase == 2)
 	{
-		// The map: the system, the space round the planet, then the surface, where the place
-		// with the sun overhead (so it is day there) is marked with the cursor.
+		// Pick open ground near the subsolar point. A populated system can
+		// have a named port inside the map's snap radius at local noon.
+		if (SpaceLogAt == 0.)
+		{
+			SpaceLogAt = 1.;
+			const FVector2D Noon = FSpaceSystem::DegreesAt(planet::normalized(SunPlanetM)) / 90.;
+			SpaceAwayDir = planet::normalized(SunPlanetM);
+			for (int32 I = 0; I < 100; ++I)
+			{
+				const double SearchAngle = I * 2.399963;
+				const FVector2D Aim = Noon + .05 * FMath::Sqrt(double(I)) * FVector2D(FMath::Cos(SearchAngle), FMath::Sin(SearchAngle));
+				if (FMath::Abs(Aim.X) > 1.98 || FMath::Abs(Aim.Y) > .96) { continue; }
+				bool bOpen = true;
+				for (int32 Place = 0; Place < System.Num(); ++Place)
+				{
+					const auto View = ASpaceShip::EMapView::Surface;
+					if (SpaceInstruments::MapShows(System, View, Place)
+						&& FVector2D::Distance(Aim, SpaceInstruments::MapPoint(System, View, System.Place(Place).CentreM)) < .11)
+					{
+						bOpen = false;
+						break;
+					}
+				}
+				if (bOpen) { SpaceAwayDir = FSpaceSystem::DirectionAt(Aim*90.); break; }
+			}
+		}
 		Fly.bMap = T > 0.5 && T < 1.0 && !Ship->IsMapOpen();
 		PictureAt(0, 1.8, TEXT("3_map_system"));
 		// (A picture is taken a frame or two after it is asked for: the view changes a moment later.)
@@ -3097,14 +3475,13 @@ void ASpaceGameMode::TickSpaceTest(const float DeltaSeconds)
 		PictureAt(1, 3.6, TEXT("3_map_local"));
 		if (SpacePictures == 2 && Ship->MapView() == ASpaceShip::EMapView::Surface && T < 6.0)
 		{
-			const FVector2D Want = FSpaceSystem::DegreesAt(planet::normalized(SunPlanetM)) / 90.0;
+			const FVector2D Want = FSpaceSystem::DegreesAt(SpaceAwayDir) / 90.0;
 			Fly.MapMove = (Want - Ship->MapCursor()) * FMath::Min(1.0, 6.0 * DeltaSeconds);
 		}
 		Fly.bMapPick = Ship->IsMapOpen() && T > 6.0 && Ship->Destination() != FSpaceSystem::Mark;
 		PictureAt(2, 6.8, TEXT("3_map_surface"));
 		if (SpacePictures == 3 && T > 7.6)
 		{
-			SpaceAwayDir = planet::normalized(SunPlanetM);
 			Check(Ship->Destination() == FSpaceSystem::Mark, FString::Printf(TEXT("marked a place on the map: %s"), *Ship->DestinationName()));
 			Check(Ship->JumpBlocked().IsEmpty(), FString::Printf(TEXT("the drive is ready (%s)"), *Ship->JumpBlocked()));
 			Fly.bMap = true; // close it
@@ -3114,6 +3491,7 @@ void ASpaceGameMode::TickSpaceTest(const float DeltaSeconds)
 	}
 	else if (bRiding)
 	{
+		SpaceReview::Tick(SpacePhase, T, ShotDir);
 		// A jump under way: pictures of the spool (first leg only), the tunnel and the arrival.
 		if (Leg == 0)
 		{
@@ -3198,6 +3576,7 @@ void ASpaceGameMode::TickSpaceTest(const float DeltaSeconds)
 	else
 	{
 		UE_LOG(LogSpaceGame, Display, TEXT("[space] %s"), SpaceFailures == 0 ? TEXT("all checks passed") : TEXT("some checks FAILED"));
+		SpaceReview::Finish();
 		UE_LOG(LogSpaceGame, Display, TEXT("[space] done"));
 		FPlatformMisc::RequestExitWithStatus(true, SpaceFailures == 0 ? 0 : 1);
 	}
@@ -3541,11 +3920,16 @@ void ASpaceGameMode::SetUpPlaces()
 		: TEXT("outpost");
 	const bool bStandIn = FParse::Value(FCommandLine::Get(), TEXT("-OutpostAs="), OutpostName);
 	const bool bIsValehaven = OutpostName.Equals(TEXT("arden_town_valehaven"), ESearchCase::IgnoreCase);
-	const FString OutpostTitle = bIsValehaven ? TEXT("VALEHAVEN") : TEXT("FALLOW");
+	// Whichever plan stands there, the town is Fallow: the map, the traders and its own people call it that.
+	const FString OutpostTitle = TEXT("FALLOW");
 	if (bPlaces && ASpaceSite::Exists(OutpostName))
 	{
 		// The starting base: its ground is levelled first, then it is stood on the level, facing north.
-		OutpostDir = FindOutpostGround();
+		if (!SpaceFoundPlaces::Find(TEXT("arden/outpost"), Terrain, OutpostDir))
+		{
+			OutpostDir = FindOutpostGround();
+			SpaceFoundPlaces::Note(TEXT("arden/outpost"), Terrain, OutpostDir);
+		}
 		const double OutpostFlatR = bStandIn ? 240.0 : (bIsValehaven ? 135.0 : 92.0);
 		const double OutpostBlendR = bStandIn ? 180.0 : (bIsValehaven ? 85.0 : 130.0);
 		Height = Planet->AddSite(OutpostDir, OutpostFlatR, OutpostBlendR);
@@ -3634,7 +4018,12 @@ void ASpaceGameMode::SetUpPlaces()
 		bool bHasCoastalOrientation = false;
 		if (bUseMeridianV2)
 		{
-			bHasCoastalOrientation = FindCoastalMeridianSite(Terrain, SiteDir, CityDir, CoastalNorth);
+			bHasCoastalOrientation = SpaceFoundPlaces::Find(TEXT("arden/meridian"), Terrain, CityDir, &CoastalNorth);
+			if (!bHasCoastalOrientation)
+			{
+				bHasCoastalOrientation = FindCoastalMeridianSite(Terrain, SiteDir, CityDir, CoastalNorth);
+				if (bHasCoastalOrientation) { SpaceFoundPlaces::Note(TEXT("arden/meridian"), Terrain, CityDir, &CoastalNorth); }
+			}
 		}
 		if (!bHasCoastalOrientation)
 		{
@@ -3647,7 +4036,8 @@ void ASpaceGameMode::SetUpPlaces()
 		const double CityHeight = Planet->AddSite(CityDir, CityFlatR, CityBlendR);
 		City = World->SpawnActor<ASpaceSite>(PlanetUnreal::Position(CityDir * (Radius + CityHeight)),
 			FRotationMatrix::MakeFromZX(PlanetUnreal::Direction(CityDir), PlanetUnreal::Direction(CoastalNorth)).Rotator());
-		if (City->Build(CityAsset, FSpaceSystem::Meridian, bUseMeridianV2 ? TEXT("PORT MERIDIAN") : TEXT("MERIDIAN")))
+		if (City->Build(CityAsset, FSpaceSystem::Meridian, bUseMeridianV2 ? TEXT("PORT MERIDIAN") : TEXT("MERIDIAN"),
+			/*bUseAuthoredSupports=*/ bMeridianNext))
 		{
 			if (bMeridianNext) { PublishSiteBodies(*World, true); }
 			City->RegisterPlanetClearings(Planet);
@@ -3667,7 +4057,8 @@ void ASpaceGameMode::SetUpPlaces()
 		const planet::Vec3d ToSun = planet::normalized(MoonPlanet->ToPlanetM(PlanetUnreal::Position(SunPlanetM)));
 		const planet::Vec3d Across = planet::normalized(planet::cross(ToSun, planet::Vec3d(0.0, 0.0, 1.0)));
 		double Best = 1.0e9;
-		for (int32 Try = 0; Try < 600; ++Try)
+		const bool bKept = SpaceFoundPlaces::Find(TEXT("pale/tycho"), Lunar, BaseDir);
+		for (int32 Try = bKept ? 600 : 0; Try < 600; ++Try)
 		{
 			const double Angle = 0.7 + 0.005 * (Try % 30);
 			const double Round = 0.314 * (Try / 30);
@@ -3680,6 +4071,7 @@ void ASpaceGameMode::SetUpPlaces()
 				BaseDir = Dir;
 			}
 		}
+		if (!bKept) { SpaceFoundPlaces::Note(TEXT("pale/tycho"), Lunar, BaseDir); }
 		const double BaseHeight = MoonPlanet->AddSite(BaseDir, 170.0, 140.0);
 		const planet::Vec3d Pole = FMath::Abs(BaseDir.z) < 0.999 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
 		const planet::Vec3d North = planet::cross(BaseDir, planet::normalized(planet::cross(Pole, BaseDir)));
@@ -3706,7 +4098,8 @@ void ASpaceGameMode::SetUpPlaces()
 		const planet::Vec3d ToSun = planet::normalized(CinderPlanet->ToPlanetM(PlanetUnreal::Position(SunPlanetM)));
 		const planet::Vec3d Across = planet::normalized(planet::cross(ToSun, planet::Vec3d(0.0, 0.0, 1.0)));
 		double Best = 1.0e9;
-		for (int32 Try = 0; Try < 600; ++Try)
+		const bool bKept = SpaceFoundPlaces::Find(TEXT("cinder/kiln"), Burnt, ClaimDir);
+		for (int32 Try = bKept ? 600 : 0; Try < 600; ++Try)
 		{
 			const double Angle = 0.85 + 0.005 * (Try % 30);
 			const double Round = 0.314 * (Try / 30);
@@ -3721,6 +4114,7 @@ void ASpaceGameMode::SetUpPlaces()
 		}
 		const double ClaimFlatR = bHasCinderObsidianV1 ? 545.0 : 130.0;
 		const double ClaimBlendR = bHasCinderObsidianV1 ? 960.0 : 120.0;
+		if (!bKept) { SpaceFoundPlaces::Note(TEXT("cinder/kiln"), Burnt, ClaimDir); }
 		const double ClaimHeight = CinderPlanet->AddSite(ClaimDir, ClaimFlatR, ClaimBlendR);
 		const planet::Vec3d Pole = FMath::Abs(ClaimDir.z) < 0.999 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
 		const planet::Vec3d North = planet::cross(ClaimDir, planet::normalized(planet::cross(Pole, ClaimDir)));
@@ -3830,7 +4224,9 @@ void ASpaceGameMode::SetUpPlaces()
 			const planet::Vec3d Across = planet::normalized(planet::cross(ToSun, planet::Vec3d(0.0, 0.0, 1.0)));
 			planet::Vec3d PickDir = ToSun;
 			double BestScore = 1.0e9;
-			for (int32 Try = 0; Try < 700; ++Try)
+			const FString Key = FString(TEXT("world/")) + Spec.AssetName;
+			const bool bKept = SpaceFoundPlaces::Find(Key, BodyTerrain, PickDir);
+			for (int32 Try = bKept ? 700 : 0; Try < 700; ++Try)
 			{
 				const double Angle = 0.55 + 0.008 * (Try % 35);
 				const double Round = 0.314 * (Try / 35);
@@ -3848,6 +4244,7 @@ void ASpaceGameMode::SetUpPlaces()
 					PickDir = Cand;
 				}
 			}
+			if (!bKept) { SpaceFoundPlaces::Note(Key, BodyTerrain, PickDir); }
 			const double SiteElev = WorldBody->AddSite(PickDir, Spec.FlatR, Spec.BlendR);
 			const planet::Vec3d Pole = FMath::Abs(PickDir.z) < 0.999 ? planet::Vec3d(0.0, 0.0, 1.0) : planet::Vec3d(1.0, 0.0, 0.0);
 			const planet::Vec3d North = planet::cross(PickDir, planet::normalized(planet::cross(Pole, PickDir)));
@@ -4196,7 +4593,10 @@ void ASpaceGameMode::LoadArdenWorldManifest()
 		const int32 MaxTries = bAlpineCloudRidge ? 4800 : 420;
 		const double ZBand = bAlpineCloudRidge ? 0.82 : 0.70;
 
-		for (int32 Try = 0; Try < MaxTries; ++Try)
+		const FString Key = TEXT("arden/") + AssetId;
+		const bool bKept = SpaceFoundPlaces::Find(Key, Terrain, BestDir);
+		if (bKept) { BestScore = 0.0; }
+		for (int32 Try = bKept ? MaxTries : 0; Try < MaxTries; ++Try)
 		{
 			State = planet::mix64(State);
 			const double Z = (planet::hashToUnit(State) * 2.0 - 1.0) * ZBand; // temperate & alpine mountain belt
@@ -4409,6 +4809,7 @@ void ASpaceGameMode::LoadArdenWorldManifest()
 		{
 			continue;
 		}
+		if (!bKept) { SpaceFoundPlaces::Note(Key, Terrain, BestDir); }
 
 		double Elev = 0.0;
 		if (bAlpineCloudRidge)
@@ -4596,7 +4997,10 @@ void ASpaceGameMode::LoadArdenWorldManifest()
 			planet::Vec3d KBestDir(1.0, 0.0, 0.0);
 			double KBestScore = TNumericLimits<double>::Max();
 
-			for (int32 Try = 0; Try < 420; ++Try)
+			const FString KKey = TEXT("kharis/") + KAssetId;
+			const bool bKept = SpaceFoundPlaces::Find(KKey, KharisTerrain, KBestDir);
+			if (bKept) { KBestScore = 0.0; }
+			for (int32 Try = bKept ? 420 : 0; Try < 420; ++Try)
 			{
 				KState = planet::mix64(KState);
 				const double Z = (planet::hashToUnit(KState) * 2.0 - 1.0) * 0.72;
@@ -4689,6 +5093,7 @@ void ASpaceGameMode::LoadArdenWorldManifest()
 				continue;
 			}
 
+			if (!bKept) { SpaceFoundPlaces::Note(KKey, KharisTerrain, KBestDir); }
 			const double KElev = KharisPlanet->AddSite(KBestDir, KFlatR, KBlendR, KPitOuterHalfM, KPitInnerHalfM, KPitDepthM);
 			KharisTakenDirs.Add(KBestDir);
 
@@ -4740,7 +5145,7 @@ void ASpaceGameMode::StreamArdenSites(const FVector& PlayerPosCm)
 	}
 
 	// While travelling in another star system, despawn all Helion planetary surface actors cleanly.
-	if (bHelionKept)
+	if (!IsHomeSystem())
 	{
 		for (FArdenStreamedSite& Entry : ArdenManifestSites)
 		{
@@ -5092,6 +5497,11 @@ bool ASpaceGameMode::StartAt(ASpaceSite* Site, const bool bOnFoot)
 			Site->SetShown(true);
 			Ship->SetRamp(true, true);
 			const auto Spot = SpacePadArrival::Choose(*Site, *Ship, *Walker);
+			if (Spot.Clear() && FParse::Param(FCommandLine::Get(), TEXT("QuarterArrival")))
+			{
+				FSpaceQuarterWalks::RecordArrival(*Site, Spot.Floor);
+			}
+			Home->PrimeTerrain(Home->ToPlanetM(Spot.Floor));
 			Walker->SetFirstPerson(true);
 			Walker->PlaceOnFloor(Home, Spot.Floor, Spot.Facing);
 			UE_LOG(LogSpaceGame, Display, TEXT("[arrival] patch=%d deck=%d room=%d ramp=%d hull=%d walk=%d"),
@@ -5115,6 +5525,7 @@ bool ASpaceGameMode::StartAt(ASpaceSite* Site, const bool bOnFoot)
 	// framing the full wyvern_v7, speeder bike, and reworked Tier-3 Valehaven town ahead.
 	bPropsPlaced = true;
 	const FVector PlayerStartCm = Ship->FromShipM(FVector(-14.5, 13.5, -1.5));
+	Home->PrimeTerrain(Home->ToPlanetM(PlayerStartCm));
 	const FVector PlayerLookCm = Ship->FromShipM(FVector(12.0, 2.0, 1.0));
 	const FVector PlayerFwdCm = (PlayerLookCm - PlayerStartCm).GetSafeNormal();
 	StartWalking(planet::normalized(PlanetUnreal::ToPlanetPosition(PlayerStartCm)),
@@ -5816,7 +6227,7 @@ void ASpaceGameMode::TickFight(const float DeltaSeconds)
 			{
 				BountyWings.Add(Job->Id);
 				Battle->SpawnRaiders(Ship->GetActorLocation() + Ship->GetActorForwardVector() * 700000.0 + Ship->GetActorRightVector() * 250000.0, Job->Targets, Job->Id);
-				Announce(FString::Printf(TEXT("RAIDERS ON THE SCOPE: %d"), Job->Targets));
+				SpaceLog::Alarm(*this, FString::Printf(TEXT("RAIDERS ON THE SCOPE: %d"), Job->Targets));
 			}
 		}
 		// The rings are rough company: a ship there with something in its hold may be jumped.
@@ -5829,7 +6240,7 @@ void ASpaceGameMode::TickFight(const float DeltaSeconds)
 				if (Economy.HoldUsed() > 0 && Battle->Raiders().IsEmpty())
 				{
 					Battle->SpawnRaiders(Ship->GetActorLocation() - Ship->GetActorForwardVector() * 600000.0 + Ship->GetActorUpVector() * 300000.0, FMath::RandRange(1, 2), 0);
-					Announce(TEXT("RAIDERS: THEY ARE AFTER THE CARGO"));
+					SpaceLog::Alarm(*this, TEXT("RAIDERS: THEY ARE AFTER THE CARGO"));
 				}
 			}
 		}
@@ -5879,6 +6290,7 @@ void ASpaceGameMode::TickFight(const float DeltaSeconds)
 		Walker->StandAt(Ship->FromShipM(Ship->StandBySeatM() + FVector(-1.5, 0.0, 0.95)));
 		Walker->bGroundFound = true;
 		Walker->StandUpAboard(Ship->GetActorForwardVector());
+		SpaceFootHud::Woke();
 		Announce(FString::Printf(TEXT("YOU WERE SHOT DOWN. YOU COME TO ABOARD YOUR SHIP: %d cr FOR THE PATCHING UP"), Bill));
 	}
 	if (Ship->IsWrecked())
@@ -5925,21 +6337,20 @@ void ASpaceGameMode::SetUpCamp()
 	System.SetCamp(CampDir, Height);
 	const FVector Up = PlanetUnreal::Direction(CampDir);
 	CampHeading = PlanetUnreal::Direction(planet::normalized(Away - CampDir * planet::dot(Away, CampDir)));
-	// Their ship, down on its gear: prefer flagship wyvern_v7 hull with its native Star Citizen PBR materials
-	// (no flat M_Prop clay overwrite!), falling back cleanly to legacy SM_ship_wyvern if unavailable.
-	static const TCHAR* RaiderV7HullPkg = TEXT("/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_hull_static");
-	static const TCHAR* RaiderV7HullObj = TEXT("/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_hull_static.SM_wyvern_v7_hull_static");
-	static const TCHAR* RaiderV7GlassPkg = TEXT("/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_glass");
-	static const TCHAR* RaiderV7GlassObj = TEXT("/Game/Art/Ships/V7/Wyvern/SM_wyvern_v7_glass.SM_wyvern_v7_glass");
-	UStaticMesh* RaiderV7Mesh = FPackageName::DoesPackageExist(RaiderV7HullPkg)
-		? LoadObject<UStaticMesh>(nullptr, RaiderV7HullObj)
-		: nullptr;
+	// Their ship, down on its gear with the ramp open: the same exterior as any other Wyvern in the world, in the Kites' paint.
+	SpaceShips::LoadBuilt();
+	FString RaiderHull;
+	const bool bModern = SpaceShips::Has(TEXT("wyvern_v7"))
+		&& SpaceShips::ResolveHullStaticMeshObjectPath(SpaceShips::Class(TEXT("wyvern_v7")), RaiderHull)
+		&& RaiderHull.StartsWith(TEXT("/Game/Art/Ships/V7/"));
+	UStaticMesh* RaiderV7Mesh = bModern ? FSpaceShipExterior::ResolveHull(RaiderHull) : nullptr;
+	const double StandM = RaiderV7Mesh ? SpaceShips::Class(TEXT("wyvern_v7")).GearM : 1.5;
 	const FQuat CampBaseQuat = FRotationMatrix::MakeFromZX(Up, CampHeading).ToQuat();
 	const FRotator HullRot = RaiderV7Mesh
 		? CampBaseQuat.Rotator()
 		: (CampBaseQuat * FQuat(FRotator(0.0, -90.0, 0.0))).Rotator();
 	AStaticMeshActor* Hull = GetWorld()->SpawnActor<AStaticMeshActor>(
-		PlanetUnreal::Position(CampDir * (Radius + Height + 1.5)), HullRot);
+		PlanetUnreal::Position(CampDir * (Radius + Height + StandM)), HullRot);
 	UStaticMeshComponent* Body = Hull->GetStaticMeshComponent();
 	Body->SetMobility(EComponentMobility::Movable);
 	Body->SetCollisionProfileName(TEXT("BlockAll"));
@@ -5947,19 +6358,8 @@ void ASpaceGameMode::SetUpCamp()
 	{
 		Body->SetStaticMesh(RaiderV7Mesh);
 		Body->EmptyOverrideMaterials();
-		if (FPackageName::DoesPackageExist(RaiderV7GlassPkg))
-		{
-			if (UStaticMesh* RaiderV7Glass = LoadObject<UStaticMesh>(nullptr, RaiderV7GlassObj))
-			{
-				UStaticMeshComponent* GlassComp = NewObject<UStaticMeshComponent>(Hull);
-				GlassComp->SetupAttachment(Body);
-				GlassComp->SetMobility(EComponentMobility::Movable);
-				GlassComp->SetStaticMesh(RaiderV7Glass);
-				GlassComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				GlassComp->SetCastShadow(false);
-				GlassComp->RegisterComponent();
-			}
-		}
+		CampShip.Build(*Body, SpaceShips::Class(TEXT("wyvern_v7")), FPackageName::ObjectPathToPackageName(RaiderHull), ESpaceFaction::Kites, false, true);
+		CampShip.Pose(1.0, 1.0);
 	}
 	else
 	{

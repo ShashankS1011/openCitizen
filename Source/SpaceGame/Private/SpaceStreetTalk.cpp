@@ -1,6 +1,9 @@
 #include "SpaceStreetTalk.h"
+#include "SpaceFootHud.h"
+#include "SpaceHudArt.h"
 
 #include "SpaceStreetStories.h"
+#include "SpaceCrewRoutine.h"
 #include "SpaceGameMode.h"
 #include "SpaceCharacter.h"
 #include "SpaceSite.h"
@@ -240,6 +243,15 @@ void FSpaceStreetTalk::Step(ASpaceCharacter& Guest, const FSpaceFactions& Politi
 void ASpaceGameMode::TickStreetTalk(const float Dt)
 {
 	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("NoStreetTalk"));
+	if (CrewWatch && Ship && Dt > 0.f)
+	{
+		CrewWatch->Talk.Step(*Ship, Dt);
+		// The fight outside, called by whoever's business it is, when nothing aboard is being called.
+		if (CallClock <= 0. && Walker && Walker->HeardFresh() <= 0. && CrewWatch->Calls.Step(*Ship, CompanyAboard(), Dt))
+		{
+			CrewCalls(CrewWatch->Calls.From, CrewWatch->Calls.Words, 1.5);
+		}
+	}
 	if (bOff || Dt <= 0.f) { return; }
 	if (!StreetTalk) { StreetTalk = MakeShared<FSpaceStreetTalk>(); }
 	auto& Talk = *StreetTalk;
@@ -321,8 +333,38 @@ bool ASpaceGameMode::StreetVotePage(FSpaceMenuPage& Page)
 	return true;
 }
 
+void SpaceStreetCaption(const FSpacePaint& Paint, const float Width, const FString& Who, const FString& Words, const double Opacity, const float Top)
+{
+	if (Opacity <= .01) { return; }
+	const float Alpha = static_cast<float>(Opacity);
+	if (!SpaceFootHud::Prior())
+	{
+		// (Top is where the helm wants it, over the glass; on foot everything said stands at the foot of the view.)
+		SpaceHudArt::Speech(Paint, Width*.5f, Top < 500.f ? Top+63.f : 948.f, Who, Words, Alpha);
+		return;
+	}
+	const float Natural = Paint.Measure(Who, 23.f, FSpacePaint::Bold)+Paint.Measure(Words, 23.f)+30.f;
+	const float Scale = FMath::Min(1.f, Width*.86f/Natural);
+	const float TextWidth = Natural*Scale;
+	const float Left = (Width-TextWidth)*.5f;
+	Paint.Rect(Left-18.f,Top-10.f,TextWidth+36.f,23.f*Scale+22.f,FLinearColor(.006f,.012f,.019f,.82f*Alpha));
+	const float Occupied = Paint.Measure(Who, 23.f*Scale, FSpacePaint::Bold);
+	Paint.Text(Who, Left, Top, 23.f*Scale,
+		FLinearColor(.58f,.88f,.89f,Alpha),FSpacePaint::Left,FSpacePaint::Bold);
+	Paint.Text(Words, Left+Occupied+30.f*Scale, Top, 23.f*Scale,FLinearColor(.96f,.94f,.87f,Alpha));
+}
+
+void ASpaceGameMode::DrawHeardAtHelm(const FSpacePaint& Paint, const float Width) const
+{
+	// In the seat: above the glass that is being flown by, clear of the sight and of every display under it.
+	// From behind the ship nothing stands at the foot of the view, and up there the words lay over the pitch marks.
+	if (!Walker || !Ship || !Ship->HasPilot() || MenuStack.IsOpen() || Walker->HeardFresh() <= 0.) { return; }
+	SpaceStreetCaption(Paint, Width, Walker->HeardFrom(), Walker->HeardWords(), Walker->HeardFresh(), Ship->IsThirdPersonCamera() && !FParse::Param(FCommandLine::Get(), TEXT("PriorFlightHud")) ? 826.f : 184.f);
+}
+
 void ASpaceGameMode::DrawStreetTalk(const FSpacePaint& Paint, float Width) const
 {
+	if (CrewWatch && Walker) { CrewWatch->Talk.Draw(Paint, Width, Walker->InteractionHeadCm()); }
 	if (!StreetTalk || !StreetTalk->Active() || !Walker) { return; }
 	const auto& Scene = *StreetTalk;
 	const auto& Time = Scene.Turn;
@@ -332,19 +374,6 @@ void ASpaceGameMode::DrawStreetTalk(const FSpacePaint& Paint, float Width) const
 	const double Opacity = FMath::SmoothStep(0., .10, Time.Elapsed) *
 		(1.-FMath::SmoothStep(Time.Length, Time.Length+.18, Time.Elapsed)) *
 		(1.-FMath::SmoothStep(545., 735., Scene.Distance));
-	if (Opacity <= .01) { return; }
-	const float Alpha = static_cast<float>(Opacity);
-	const FString Who = Speaker->Name();
-	const FString Words = SpaceStreet::Stories[Scene.Topic].Lines[Time.Line];
-	const float Natural = Paint.Measure(Who, 23.f, FSpacePaint::Bold)+Paint.Measure(Words, 23.f)+30.f;
-	const float Scale = FMath::Min(1.f, Width*.86f/Natural);
-	const float TextWidth = Natural*Scale;
-	const float Left = (Width-TextWidth)*.5f;
-	const float Top = 826.f;
-	Paint.Rect(Left-18.f,Top-10.f,TextWidth+36.f,23.f*Scale+22.f,FLinearColor(.006f,.012f,.019f,.82f*Alpha));
-	const float Occupied = Paint.Measure(Who, 23.f*Scale, FSpacePaint::Bold);
-	Paint.Text(Who, Left, Top, 23.f*Scale,
-		FLinearColor(.58f,.88f,.89f,Alpha),FSpacePaint::Left,FSpacePaint::Bold);
-	Paint.Text(Words, Left+Occupied+30.f*Scale, Top, 23.f*Scale,FLinearColor(.96f,.94f,.87f,Alpha));
+	SpaceStreetCaption(Paint, Width, Speaker->Name(), SpaceStreet::Stories[Scene.Topic].Lines[Time.Line], Opacity);
 }
 

@@ -9,6 +9,7 @@ from ..quarters.paving import transoms
 from ..urban_blocks.plans import Axis,clean,edges,union,contour
 from ..urban_blocks.fabrication import CONCRETE,GRATE,ASHLAR,SHALE,at,inlay,bands,plate,runs,mark
 from .promenade import parts
+from . import grounds, rainwater
 
 
 def joints(m,g,direction,pitch,spacing,datum):
@@ -60,10 +61,15 @@ def grid(m,out):
     body=g.block.street.plane
     floor=clean(body.intersection(out.ground.estate))
     fields=out.planters
-    grade=clean(floor.difference(fields))
+    grade=clean(floor.difference(union((fields,out.collectors))))
+    rainwater.collectors(m,out)
     # The service aprons at the base of each building follow the wall,
     # including the returns at staircases and the sides of a passage.
-    collar=clean(contour(g.street_wall,2.53).intersection(grade))
+    # A public garden can have no wings. Its clipped grade can contain both
+    # paving and isolated edge contacts, which GEOS cannot intersect with an
+    # empty wall or upper plate. Leave the whole street finish in place.
+    collar=(s.Polygon() if g.street_wall.is_empty else
+            clean(contour(g.street_wall,2.53).intersection(grade)))
     # A square uses a different slab size from the passage feeding it.
     square=clean(g.d.hub.intersection(grade))
     sidewalk=clean(out.network.intersection(grade).union(collar))
@@ -79,8 +85,9 @@ def grid(m,out):
     joints(m,resting,0,4.,2.54,.005)
     inlay(m,path,.003,first)
     inside=bands(m,path,.007,[(.108,m.graphite),(.156,m.bronze),(.236,m.steel)])
-    covered=clean(g.high.intersection(inside))
-    inlay(m,covered,.008,second)
+    if not g.high.is_empty:
+        covered=clean(g.high.intersection(inside))
+        inlay(m,covered,.008,second)
     scale=1.27 if out.profile=='yard' else .79 if out.profile=='court' else .94
     joints(m,inside,90. if arr else 0.,2.76*scale,1.385*scale,.011)
     if not plaza.is_empty:
@@ -90,7 +97,9 @@ def grid(m,out):
         joints(m,inside,45. if arr else 0.,2.12,2.12,.009)
     # Rainwater collection follows a real physical edge. In a narrow
     # passage, use one trench rather than running one down each side.
-    top=clean(union((path,resting,plaza)).buffer(-.18,quad_segs=2))
+    # A millimetre grid can close both sides of a concave gutter at
+    # once. Keep the offset valid before clipping it to the thresholds.
+    top=clean(grounds.offset(union((path,resting,plaza)),-.18))
     threshold=union([*(f.axis.box(-2.,-1.7,.48,1.7)for f in t.stairs if not f.lower),
                      *(e.axis.box(x-.96,-1.81,x+.96,.06)for e,w,d,x in t.fronts if x is not None)])
     top=clean(top.difference(threshold))

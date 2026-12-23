@@ -5,7 +5,8 @@ import shapely as s
 
 from ..nightlane.catalogue import UNITS
 from .plans import clean, union
-from .sections import catalogue,TENANTS
+from .sections import catalogue
+from ..trades import FITTED as TENANTS
 
 
 def rooms(town,level):
@@ -41,6 +42,16 @@ def carving(town,level):
     return union(windows)
 
 
+def arcade_posts(town, level):
+    """Keep the four bearings of a public passage clear of door approaches."""
+    for j,frame,span,gap,_ in town.entries:
+        if j==level:
+            for side in (-1,1):
+                for end in (-1,1):
+                    post=frame.subframe(side*(gap*.5-.146),end*(span*.5-.643))
+                    yield post.box(-.242,-.286,.242,.286)
+
+
 def trim(town,level):
     """Extra wall thickness for door jambs and the posts under arcades."""
     from .stalls import faces
@@ -54,12 +65,7 @@ def trim(town,level):
         for q in town.attachments:
             if q.role=='machine' and q.level==level:
                 yield q.axis.box(-1.,-.48,1.,0)
-    for j,frame,span,gap,_ in town.entries:
-        if j==level:
-            for side in (-1,1):
-                for end in (-1,1):
-                    post=frame.subframe(side*(gap*.5-.146),end*(span*.5-.643))
-                    yield post.box(-.242,-.286,.242,.286)
+    yield from arcade_posts(town,level)
     for face in town.walls:
         if face.level==level and face.purpose=='arcade':
             for side in (-1,1):

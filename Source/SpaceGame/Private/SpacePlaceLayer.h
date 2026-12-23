@@ -88,7 +88,18 @@ namespace SpacePlaceLayer
 				return false;
 			}
 		}
-		TArray<int32> Remap;
+		// Keep the first exact path, including when an earlier layer lists it
+		// twice. Never compare short names or depend on table iteration order.
+		TMap<FString, int32> ByPath;
+		ByPath.Reserve(Blocks.Num() + Parts.Num());
+		for (int32 I = 0; I < Blocks.Num(); ++I)
+		{
+			ByPath.FindOrAdd(Blocks[I]->AsString(), I);
+		}
+		Blocks.Reserve(Blocks.Num() + Parts.Num());
+		Ids.Reserve(Ids.Num() + Parts.Num());
+		FRows Remap;
+		Remap.Reserve(Parts.Num());
 		for (int32 I = 0; I < Parts.Num(); ++I)
 		{
 			FString Path, Id;
@@ -97,16 +108,19 @@ namespace SpacePlaceLayer
 			{
 				return false;
 			}
-			int32 Index = Blocks.IndexOfByPredicate([&Path](const auto& V) { return V->AsString() == Path; });
-			if (Index == INDEX_NONE)
+			const int32 Index = ByPath.FindOrAdd(Path, Blocks.Num());
+			if (Index == Blocks.Num())
 			{
 				if (!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path))) { return false; }
-				Index = Blocks.Add(Parts[I]);
+				Blocks.Add(Parts[I]);
 				Ids.Add(Names[I]);
 			}
-			Remap.Add(Index);
+			// Each independent row can share the immutable number for its kind.
+			Remap.Add(MakeShared<FJsonValueNumber>(Index));
 		}
-		for (const auto& Entry : Plan->GetArrayField(TEXT("instances")))
+		const FRows& Instances = Plan->GetArrayField(TEXT("instances"));
+		Rows.Reserve(Rows.Num() + Instances.Num());
+		for (const auto& Entry : Instances)
 		{
 			const FRows* Row = nullptr;
 			int32 Kind = INDEX_NONE, Palette = INDEX_NONE;
@@ -116,7 +130,7 @@ namespace SpacePlaceLayer
 				return false;
 			}
 			FRows Instance = *Row;
-			Instance[0] = MakeShared<FJsonValueNumber>(Remap[Kind]);
+			Instance[0] = Remap[Kind];
 			Rows.Add(MakeShared<FJsonValueArray>(MoveTemp(Instance)));
 		}
 		return true;

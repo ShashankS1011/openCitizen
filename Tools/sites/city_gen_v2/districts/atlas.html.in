@@ -45,24 +45,47 @@ label{display:inline-flex;align-items:center;font-size:13px;gap:4px;color:#c1ced
 #census span{display:block;height:100%}
 #census+section{font-size:13px}#meters,#zone{font-variant-numeric:tabular-nums}
 #status{color:#cbd9d3;font-size:13px}
+#layers{display:flex;gap:6px 15px;align-items:center;flex-wrap:wrap;margin:4px 18px 0;color:#a9bec9;font-size:12px}
+#layers i{width:9px;height:9px;display:inline-block;margin-right:5px;border-radius:1px}
+#views [hidden],#layers[hidden]{display:none}
+#locate{display:flex;align-items:center;gap:4px}
+#locate input{width:88px;background:#0d1b22;color:#eee;border:1px solid #41575e;padding:8px;font:inherit;border-radius:6px}
+#films{display:flex;flex-wrap:wrap;gap:5px}
 @media(max-width:900px){main{display:block}#sheet{height:68vh;min-height:490px;position:relative}aside{border:0}#views{padding:10px 11px}#views p{display:none}#legend{padding:9px 10px;gap:3px}#legend button{padding:4px 6px;font-size:12px}h1{font-size:20px}header{padding:11px 13px}.row{gap:6px}button,select,a{font-size:13px;padding:7px 9px}}
 </style>
 <header><div class="row"><a href="index.html">← Review</a><h1>Meridian &nbsp;·&nbsp; District plan</h1></div>
 <nav><button id="all">Whole city</button><button id="shore">Eastern waterfront</button><button id="neon">Music quarter</button><select id="district" aria-label="Frame a district"><option value="all">Districts</option></select></nav></header>
 <main><div id="sheet">
-<div id="views"><div class="row"><button data-mode="form" class="selected">Proposals</button><button data-mode="base">Original buildings</button><button data-mode="sky">Open sky</button></div>
-<div class="row"><label><input id="rail" type="checkbox" checked>Rail</label><label><input id="gates" type="checkbox">Approaches</label></div></div>
+<div id="views"><div class="row"><button data-mode="ground" hidden>Generated lots</button><button data-mode="upper" hidden>Upper floors</button><button data-mode="base">Original buildings</button><button data-mode="form" class="selected">Proposals</button><button data-mode="sky">Sky target</button></div>
+<div class="row"><form id="locate"><input aria-label="Block number" type="number" placeholder="Block №" required min="0"><button>Go</button></form><label><input id="rail" type="checkbox" checked>Rail</label><label><input id="gates" type="checkbox">Approaches</label></div></div>
+<div id="layers" hidden></div>
 <div id="surface"><canvas tabindex="0" aria-label="Pan and zoom the street map. Select a block with a click or use the neighbourhood buttons."></canvas><div id="scale"></div><div class="row" id="buttons"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="frame">Fit</button></div></div>
 <div id="legend"></div></div>
 <aside><article><small id="meta"></small><h2 id="heading"></h2><section id="area"></section>
 <div id="detail"></div><div id="links" class="row"></div><div id="films"></div></article>
 <article><h3 id="zone"></h3><p id="context"></p><div id="census"></div><section id="total"></section></article>
-<article><h3>Reading the study</h3><section id="status"></section><p>Building cover estimates exclude streets. Sky is a design target allowing for viaducts. Use Approaches to see surveyed entries and dashed pairs across streets. Each crossing still needs a collision test.</p>
+<article><h3>Reading the study</h3><section id="status"></section><p>Building cover excludes streets. The designed area counts the union of buildings, public paths, terraces, planting, seats, shade and drainage. Upper floors and plain paving add nothing to it. Dashed lines show possible crossings. Open a district for the tested paths.</p>
 <p>Drag to pan, scroll to zoom, and select a colour to isolate a type. Original buildings shows the base city at 1.75 m above the floor.</p></article></aside></main>
 <script>
 const D=@@DATA@@
 const $=v=>document.getElementById(v),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),rows=new Map(D.lots.map(b=>[b.id,b])),num=n=>n.toLocaleString('en-CA'),pc=n=>Math.round(100*n)+'%',F=D.forms;
 const tours={shore:[113,909,112,111],neon:[701,689,702,703]};
+const keys={platforms:['Existing decks','#5a8d99'],greens:['Existing courts','#65906a'],lanes:['Existing lanes','#a0886a'],terraces:['Terraces','#856b60'],street:['Public paths','#c3a16e'],buildings:['New wings','#dcdccc'],retained:['Retained','#8ba5bd'],gardens:['Planting','#467e66'],water:['Water','#548eb3'],service:['Equipment bays','#bd815e'],furniture:['Seats & counters','#eca572'],drainage:['Drains','#5197b8'],shade:['Shade','#be926b'],upper:['Upper floors','#e7d899']};
+const hasPlans=Object.keys(D.measured).length>0
+if(hasPlans)for(const id of ['ground','upper'])document.querySelector('[data-mode='+id+']').hidden=false
+const layersFor=upper=>upper?['platforms','greens','lanes','street','buildings','retained','gardens','shade','upper']:['platforms','greens','lanes','terraces','street','drainage','buildings','retained','gardens','water','service','furniture']
+function paintLot(plan,upper){
+ const [a,b,angle]=plan.at
+ ctx.save();ctx.translate(a,b);ctx.rotate(angle*Math.PI/180);ctx.scale(.1,.1)
+ const cache=plan.cache??={},opacity=ctx.globalAlpha
+ for(const key of layersFor(upper)){
+  if(!plan.layers[key]||(z<.36&&['drainage','furniture','terraces','shade'].includes(key)))continue
+  ctx.fillStyle=keys[key][1]
+  ctx.globalAlpha=opacity*(upper&&key!=='upper'&&key!=='shade' ? .32 : 1)
+  ctx.fill(cache[key]??=new Path2D(plan.layers[key]),'evenodd')
+ }
+ ctx.restore()
+}
 const guide={edge:'Keep service clearance and use the margins for planting or utilities.',water:'Orient the walking edge to the bay and put shelter against the inland side.',yard:'Preserve working clearances. Take the public walk outside the handling area.',park:'Open the centre to daylight. Give the planted banks places to sit above the moving crowd.',plaza:'Lead several approaches into a shared public room with shade around the outside.',court:'Make a shared outdoor room between low frontages. Continue the passage through a second opening.',row:'Follow the street with occupiable fronts. Turn the alley inward between real buildings.',arcade:'Bring the upper storeys over part of the walk and leave intervals of open sky.',stack:'Join the public route to upper rooms and terraces. Use lightwells to reveal other floors.'};
 let x=0,y=0,z=1,W=0,H=0,mode='form',hot='',sel=113,focus='all',group='',pending=false;
 const path=(p,close=false)=>{const a=new Path2D();a.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)a.lineTo(p[i],p[i+1]);if(close)a.closePath();return a};
@@ -84,15 +107,18 @@ function draw(){
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#0e1921';ctx.fillRect(0,0,W,H);
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,-z);ctx.translate(-x,-y);
  ctx.lineCap='round';ctx.lineJoin='round';
- const close=z>.46;
+ const close=z>.46,generated=mode==='ground'||mode==='upper'
  for(const [w,p] of roads){if(w>=1000)continue;mark(p,'#24333d',Math.max(.45,(w+4)*z))}
  for(const b of D.lots)if(on(b)){
   const ink=F[b.form].colour;
   ctx.globalAlpha=(hot&&hot!==b.form)?.14:focus!=='all'&&focus!==b.zone?.4:.93;
-  ctx.fillStyle=mode==='base'?'#384651':mode==='form'?ink:'hsl('+(204-b.sky*42)+' 42% '+(22+58*b.sky)+'%)';ctx.fill(b.path);ctx.globalAlpha=1;
+  ctx.fillStyle=generated?(D.measured[b.id]?'#293944':'#19262f'):mode==='base'?'#384651':mode==='form'?ink:'hsl('+(204-b.sky*42)+' 42% '+(22+58*b.sky)+'%)'
+  ctx.fill(b.path)
+  if(generated&&D.measured[b.id])paintLot(D.measured[b.id],mode==='upper')
+  ctx.globalAlpha=1;
   if(close)mark(b.path,'#0d141987',.9)
  }
- if(mode==='base'||($('gates').checked&&close)){ctx.fillStyle=mode==='base'?'#cebda2':'#10162234';for(const p of old)if(on(p))ctx.fill(p.path)}
+ if(mode==='base'||(!generated&&$('gates').checked&&close)){ctx.fillStyle=mode==='base'?'#cebda2':'#10162234';for(const p of old)if(on(p))ctx.fill(p.path)}
  for(const p of coast)if(on(p))mark(p,'#639aab',Math.max(1,1.4*z));
  for(const [w,p] of roads)if(w>=1000){mark(p,'#40505e',Math.max(.75,(w-1000+3)*z));mark(p,'#60727e',Math.max(.55,(w-1000)*.6*z))}
  if($('rail').checked)for(const p of rail)if(on(p)){mark(p,'#0a1118b0',Math.max(1.6,6*z));mark(p,'#acc2c8a8',Math.max(.65,1.6*z))}
@@ -122,20 +148,36 @@ function setDetails(){
  $('heading').textContent=m?m[0]:f.label;
  $('area').textContent=(m?f.label+'  ·  ':'')+num(b.a)+' m²  ·  '+b.z.toFixed(1)+' m';
  $('detail').innerHTML='<p>'+(m?m[1]:guide[b.form])+'</p><div id="figures">'+[[b.base,'Original cover'],[b.target,'Target cover'],[b.sky,'Sky target']].map(([n,t])=>'<div><b>'+pc(n)+'</b>'+t+'</div>').join('')+'</div><section>'+b.steps+' landing'+(b.steps===1?'':'s')+' · '+b.doors+' original door'+(b.doors===1?'':'s')+' · '+b.opposite.length+' opposing approach'+(b.opposite.length===1?'':'es')+'</section>';
+ const plan=D.measured[b.id],generated=mode==='ground'||mode==='upper'
+ $('layers').hidden=!generated
+ if(generated){
+  $('layers').innerHTML=layersFor(mode==='upper').map(k=>'<span><i style="background:'+keys[k][1]+'"></i>'+keys[k][0]+'</span>').join('')
+  if(plan){
+   const present=Object.entries(plan.context||{}).filter(([key,v])=>v>=1).map(([key,v])=>keys[key][0].toLowerCase()+' '+num(v)+' m²').join(' · ')
+   $('detail').innerHTML='<div id="figures">'+[[b.base,'Original footprint'],[plan.cover,'Built footprint'],[plan.used,'Designed area']].map(([n,t])=>'<div><b>'+pc(n)+'</b>'+t+'</div>').join('')+'</div><section>'+num(plan.wings)+' new wings · '+num(plan.stairs)+' stairs · '+num(plan.gates)+' entrances</section><section>'+num(plan.paths)+' planned routes · '+num(plan.counters)+' counters</section>'+(present?'<section>Also on site<br>'+present+'</section>':'')
+  }else $('detail').textContent=(m?m[1]+' ':'')+(b.form==='edge'?'This reserved edge is outside the ordinary block survey.':'This lot is outside the ordinary block survey.')
+ }
  $('links').replaceChildren();
  for(const j of group?tours[group]:b.n){
   const node=document.createElement('button');node.textContent=group?D.notes[j][0]:'↗ '+j;
   if(j===sel)node.className='selected';
   node.onclick=()=>{sel=j;if(!group||!on(rows.get(j)))fitRows(group?tours[group]:[j]);refresh()};$('links').append(node)
  }
- $('films').innerHTML=b.id===113?'<a href="foundry-game.html">Walk the Foundry ↗</a>':'';
+ $('films').innerHTML=b.id===113?'<a href="foundry-game.html">Walk the Foundry ↗</a>':b.id===701?'<a href="calyx.html">Inside Calyx ↗</a>':D.tested.includes(b.id)?'<a href="meridian-harbor.html?block='+b.id+'">Inspect measured streets ↗</a>':'';
  const name=focus==='all'?'All districts':D.zones[focus][0],ls=D.lots.filter(v=>focus==='all'||v.zone===focus),sum=g=>g.reduce((a,q)=>a+q.a,0),total=sum(ls);
  $('zone').textContent=name+'   /   '+num(ls.length)+' blocks';
- $('context').textContent=group==='shore'?'From a four-storey workshop to a low waterfront garden, with a 9.5 m fall across four blocks. The last two crossings need design work.':group==='neon'?D.zones.neon_underworld[1]:focus==='all'?'Start with the waterfront, squares and gardens. Orient neighbouring streets toward these openings. Save the tallest pedestrian complexes for local centres.':D.zones[focus][1];
+ $('context').textContent=group==='shore'?'From a four-storey workshop to a low waterfront garden, with a 9.5 m fall across four blocks. Select a block to see its measured approaches.':group==='neon'?D.zones.neon_underworld[1]:focus==='all'?'Start with the waterfront, squares and gardens. Orient neighbouring streets toward these openings. Save the tallest pedestrian complexes for local centres.':D.zones[focus][1];
  $('census').innerHTML=Object.entries(F).map(([k,g])=>{let a=sum(ls.filter(v=>v.form===k))/total;return '<span style="background:'+g.colour+';width:'+100*a+'%" title="'+g.label+' · '+pc(a)+'"></span>'}).join('');
  const low=ls.filter(v=>['water','park','plaza','yard'].includes(v.form)),mid=ls.filter(v=>v.form==='court'),hi=ls.filter(v=>v.form==='stack');
  $('total').textContent=pc(sum(low)/total)+' of land for outdoor blocks and yards, '+pc(sum(mid)/total)+' for courtyards and '+pc(sum(hi)/total)+' for multi-level centres.';
  $('status').textContent=mode==='base'?'Original building envelopes exclude the later development layers. Existing roads and quays are drawn in both plans.':mode==='sky'?'Lighter shades indicate higher targets for open sky. A viaduct, shelter or balcony can reduce daylight even where there is no building.':'These are design intentions for the city. The map gives no credit for plain paving. Only blocks with a film link have an in-game review here.';
+ if(generated){
+  const built=ls.filter(l=>D.measured[l.id])
+  const rate=k=>pc(built.reduce((a,v)=>a+v.a*D.measured[v.id][k],0)/sum(built))
+  $('context').textContent=num(built.length)+' ordinary block plans'+(built.length?' · '+rate('used')+' designed area · '+rate('cover')+' building footprint':'')
+  $('status').textContent='Existing decks, courts and lanes are shown for context. They add nothing to the designed area figure. Open a measured street to inspect the district collision tests. Dark lots are outside the study.'
+  $('total').textContent=num(built.filter(l=>D.measured[l.id].stairs).length)+' lots have stairs to an upper floor. '+num(built.filter(l=>D.measured[l.id].gates>1).length)+' have more than one entrance.'
+ }
  for(const [id,g] of Object.entries(F)){
   const n=ls.filter(r=>r.form===id).length,t=$('kind-'+id);t.className=hot===id?'selected':'';t.innerHTML='<i style="background:'+g.colour+'"></i>'+g.label+'  '+n;
  }
@@ -177,7 +219,19 @@ cv.onpointerup=e=>{
  if(!b)return;sel=b.id;if(group&&!tours[group].includes(sel))group='';if(focus!=='all')focus=b.zone;refresh()
 }
 cv.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(m){e.preventDefault();x+=m[0]*72/z;y+=m[1]*72/z;schedule()}else if(e.key==='+')zoom(1.5);else if(e.key==='-')zoom(1/1.5)}
+function go(id){
+ if(!rows.has(id))return false
+ group='';focus='all';sel=id;fitRows([id]);refresh();return true
+}
+const locate=$('locate').querySelector('input')
+locate.oninput=()=>locate.setCustomValidity('')
+$('locate').onsubmit=e=>{e.preventDefault();if(!go(locate.valueAsNumber)){locate.setCustomValidity('Choose a block on the map.');locate.reportValidity()}}
 resize();frame(location.hash.slice(1)in tours?location.hash.slice(1):'all');
 new ResizeObserver(resize).observe(cv)
+if(hasPlans){
+ document.querySelector('[data-mode=ground]').click()
+ const query=new URLSearchParams(location.search)
+ if(query.has('block'))requestAnimationFrame(()=>requestAnimationFrame(()=>go(Number(query.get('block')))))
+}
 </script>
 </html>

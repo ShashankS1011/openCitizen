@@ -301,6 +301,7 @@ namespace
 			SpeechEnergy = FMath::Clamp(FaceOwner->SpeechEnergy, 0.0f, 1.5f);
 			FacialWeights = FaceOwner->FacialWeights;
 			Breath = FaceOwner->Breath;
+			Drowse = FMath::FInterpConstantTo(Drowse, FaceOwner->Drowse, StepDt, 1.6f);
 			static const bool bExpressive = !FParse::Param(FCommandLine::Get(),TEXT("PriorReplyFaces")) &&
 				!FParse::Param(FCommandLine::Get(),TEXT("LegacyPortrait"));
 			if (bExpressive && FaceOwner->DialogueTurn.Time >= 0.f)
@@ -603,8 +604,8 @@ namespace
 				}
 			}
 
-			const float BlinkVal = bBlinkActive ? SpacePortraits::EvaluateBlinkEnvelope(
-				BlinkElapsedSec, StepDt, LastBlinkAlpha, bLegacy) : 0.f;
+			const float BlinkVal = FMath::Max(Drowse, bBlinkActive ? SpacePortraits::EvaluateBlinkEnvelope(
+				BlinkElapsedSec, StepDt, LastBlinkAlpha, bLegacy) : 0.f);
 			const float Offset = SpacePortraits::BlinkOffset(BlinkVal, BlinkAsymmetry, bLegacy);
 			const float BlinkL = FMath::Clamp(BlinkVal * (1.0f + Offset), 0.0f, 1.0f);
 			const float BlinkR = FMath::Clamp(BlinkVal * (1.0f - Offset), 0.0f, 1.0f);
@@ -709,6 +710,26 @@ namespace
 				JawOpen = FMath::Lerp(LastJawOpenAlpha, JawOpen, 1.f - FMath::Exp(-StepDt * Rate));
 			}
 			LastJawOpenAlpha = JawOpen;
+			// Laughing out loud: open and wide, and it shakes with the breath.
+			LaughNow += (FMath::Clamp(FacialWeights.Laugh, 0.f, 1.f)-LaughNow)*(1.f-FMath::Exp(-StepDt*7.f));
+			if (LaughNow > .01f)
+			{
+				JawOpen = FMath::Max(JawOpen, LaughNow*(.25f+.06f*FMath::Sin(LaughClock += StepDt*24.f)));
+				UpperLipRaise = FMath::Max(UpperLipRaise, .30f*LaughNow);
+				MouthStretch = FMath::Max(MouthStretch, .16f*LaughNow);
+			}
+			// Pain comes in waves, each its own length: the eyes screwed up, the lip off the teeth, and a breath let out between.
+			PainNow += (FMath::Clamp(FacialWeights.Pain, 0.f, 1.f)-PainNow)*(1.f-FMath::Exp(-StepDt*6.f));
+			float PainWave = 0.f;
+			if (PainNow > .01f)
+			{
+				PainClock += StepDt;
+				PainWave = PainNow*(.62f+.26f*FMath::Sin(PainClock*1.9f+SpeechPhaseOffset)+.12f*FMath::Sin(PainClock*4.7f));
+				const float Free = 1.f-.8f*SpeechBlend;
+				JawOpen = FMath::Max(JawOpen, Free*PainNow*(.05f+.09f*FMath::Max(0.f, FMath::Sin(PainClock*1.9f+SpeechPhaseOffset+2.2f))));
+				UpperLipRaise = FMath::Max(UpperLipRaise, .38f*Free*PainWave);
+				MouthStretch = FMath::Max(MouthStretch, .42f*Free*PainWave);
+			}
 
 			// --- D. Assemble Complete Official UE 5.8 MetaHuman CTRL_expressions_* Curve Frame ---
 			FSpaceNpcAnimBridgeState MoodBridge;
@@ -758,7 +779,7 @@ namespace
 				if (Entry.Key == PressU)
 				{
 					// This aggregate control is split into four quadrants in the DNA.
-					Clench = Value * (1.f-.8f*SpeechBlend);
+					Clench = Value * (1.f-.8f*SpeechBlend) * (1.f-LaughNow);
 					continue;
 				}
 				if (Entry.Key == SmileL || Entry.Key == SmileR)
@@ -770,6 +791,7 @@ namespace
 						const float Free = MoodWeight*SpaceReplyFace::FContour::CornerShare(Press,Round);
 						Value += (Entry.Key == SmileL ? TurnPose.CornerL : TurnPose.CornerR)*Free;
 					}
+					Value = FMath::Max(Value, .84f*LaughNow);
 					Smile = FMath::Max(Smile,Value);
 				}
 				// The cheek raise already lifts the lower lid in a smile. Full
@@ -786,6 +808,9 @@ namespace
 					if (Entry.Key == RaiseR) { Value = Value*TurnPose.InnerBrow + Brow*.13f; }
 					if (Entry.Key == CheekL || Entry.Key == CheekR) { Value *= (.68f + .24f * Brow)*TurnPose.Cheek; }
 				}
+				static const FName LaughCheek[] = {TEXT("CTRL_expressions_eyeCheekRaiseL"),TEXT("CTRL_expressions_eyeCheekRaiseR")};
+				if (Entry.Key == LaughCheek[0] || Entry.Key == LaughCheek[1]) { Value = FMath::Max(Value, FMath::Max(.62f*LaughNow, .66f*PainWave)); }
+				if (Entry.Key == SquintL || Entry.Key == SquintR) { Value = FMath::Max(Value, .88f*PainWave); }
 				LiveCurveFrame.Add({Entry.Key, FMath::Clamp(Value, 0.0f, 1.0f)});
 			}
 
@@ -935,6 +960,7 @@ namespace
 		float NextBlinkCountdownSec = 2.0f;
 		float BlinkAsymmetry = 0.0f;
 		float LastBlinkAlpha = 0.0f;
+		float Drowse = 0.f;
 
 		float NextSaccadeCountdownSec = 1.2f;
 		float TargetSaccadeYawRad = 0.0f;
@@ -965,6 +991,7 @@ namespace
 		SpaceRespiration::FPose Breath;
 		float SpeechBlend = 0.0f;
 		float LastJawOpenAlpha = 0.0f;
+		float LaughNow = 0.f, LaughClock = 0.f, PainNow = 0.f, PainClock = 0.f;
 		SpaceSpokenFaces::FRelease LipRelease;
 		bool bFocused = false;
 		TArray<float,TInlineAllocator<16>> Expression;
@@ -1054,6 +1081,15 @@ void USpaceFaceAnimInstance::ApplyBridgeState(
 			}
 		}
 	}
+	Drowse = 0.f;
+	if (const AActor* Person = InParentBodyMesh ? InParentBodyMesh->GetOwner() : nullptr; Person && !InBridge.bIsSpeaking && !InBridge.PlanetUpWorld.IsNearlyZero())
+	{
+		const double Upright = FVector::DotProduct(Person->GetActorUpVector(), InBridge.PlanetUpWorld.GetSafeNormal());
+		Drowse = 1.f - static_cast<float>(FMath::SmoothStep(.1, .32, Upright));
+	}
+	// (For looking at closed lids: a blink is over in a fifth of a second.)
+	static const bool bShut = FParse::Param(FCommandLine::Get(), TEXT("EyesShut"));
+	if (bShut) { Drowse = 1.f; }
 	FacialWeights = InBridge.FacialWeights;
 	Breath = InBridge.Respiration.Pose;
 	BpMoodName = MoodToName(Mood);
@@ -1234,6 +1270,14 @@ namespace
 				if (Leaf == EUniformLeaf::Rigid)
 				{
 					// Keep boot toes rigidly in authored RefPose relative to foot_l/foot_r (zero toe-spike stretch!).
+					continue;
+				}
+				// A body some way off does not work out its small joints, and those are left standing where a person at rest has them. The skin of both
+				// elbows stayed up there while its owner knelt or lay down: arms a metre long. The authored place beside the parent will do.
+				static const bool bPriorUnfilled = FParse::Param(FCommandLine::Get(), TEXT("PriorUnfilledJoints"));
+				if (!bPriorUnfilled && bGuardUniformLeaves && FilledBodyBones.Num() > 0 && OwnerToBodyBoneMap.IsValidIndex(OwnerMeshIdx)
+					&& FilledBodyBones.IsValidIndex(OwnerToBodyBoneMap[OwnerMeshIdx]) && !FilledBodyBones[OwnerToBodyBoneMap[OwnerMeshIdx]])
+				{
 					continue;
 				}
 				FTransform BoneCS = FTransform::Identity;

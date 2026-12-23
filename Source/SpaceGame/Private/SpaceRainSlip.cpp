@@ -4,6 +4,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SpaceCharacter.h"
+#include "SpaceFootHud.h"
 #include "SpaceGameMode.h"
 #include "SpaceMenu.h"
 #include "SpacePaint.h"
@@ -129,6 +130,14 @@ void FSpaceRainHouse::DrawSlip(const ASpaceGameMode& Game,const ASpaceCharacter&
 		const double T=Site->GetWorld()->GetAudioTimeSeconds();
 		const auto Direction=House->NextRoom(*Site,Local(*Site,By.InteractionHeadCm()),T);
 		const auto Title=House->TicketText();
+		if (!SpaceFootHud::Prior())
+		{
+			float Seen=0.f;
+			SpaceFootHud::Errand(Paint,By,Title,Direction,Job.CanClose(),Job.Opening(),
+				[&](float MX,float MY) { RainSlip::Badge(Paint,Job.Ticket.Outlet,MX,MY); },&Seen);
+			if (Job.Opening() && Seen>.5f) { RainSlip::Fill(Paint,Job,SpaceFootHud::ErrandX+58.f,SpaceFootHud::ErrandY+62.f,240.f); }
+			return;
+		}
 		// Clear of the subtitle and health bands. A narrow glazed scale
 		// replaces the second line's empty space while the valve runs.
 		const FLinearColor Ink(.963f,.879f,.716f),Brass(.776f,.451f,.187f),Paper(.041f,.026f,.017f,.916f);

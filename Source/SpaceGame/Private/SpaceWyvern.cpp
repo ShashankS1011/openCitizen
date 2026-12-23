@@ -12,6 +12,7 @@
 #include "PlanetActor.h"
 #include "SpaceEffects.h"
 #include "SpaceMechAudio.h"
+#include "SpaceWyvernConsole.h"
 #include "SpaceWyvernAero.h"
 #include "SpaceWyvernAttitude.h"
 #include "SpaceWyvernCabin.h"
@@ -23,22 +24,21 @@
 #include "SpaceWyvernHelm.h"
 #include "SpaceWyvernLanding.h"
 #include "SpaceWyvernLift.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceWyvernService.h"
 #include "SpaceWyvernTransferRig.h"
 #include "SpaceWyvernWorkLight.h"
 
 namespace
 {
-	const TCHAR WyvernPackage[] = TEXT("/Game/Art/Ships/V7/Wyvern/Refit/SM_wyvern_v7_refit_");
-
 	UStaticMesh* LoadWyvernPart(const TCHAR* Part)
 	{
-		const FString Package = FString(WyvernPackage) + Part;
+		const FString Package = wyvern2::Package(Part);
 		if (!FPackageName::DoesPackageExist(Package))
 		{
 			return nullptr;
 		}
-		const FString Path = Package + TEXT(".SM_wyvern_v7_refit_") + Part;
+		const FString Path = Package + TEXT(".") + FPackageName::GetShortName(Package);
 		return LoadObject<UStaticMesh>(nullptr, *Path);
 	}
 
@@ -66,7 +66,14 @@ namespace
 			const UMaterialInterface* Material = Component->GetMaterial(Index);
 			if (Material && Material->GetFName() == Name)
 			{
-				return Component->CreateDynamicMaterialInstance(Index,Replacement);
+				// The second hull wears a paint in more than one place: they are switched together.
+				UMaterialInstanceDynamic* Shared = Component->CreateDynamicMaterialInstance(Index,Replacement);
+				for (int32 Other = Index + 1; Shared && Other < Component->GetNumMaterials(); ++Other)
+				{
+					const UMaterialInterface* Same = Component->GetMaterial(Other);
+					if (Same && Same->GetFName() == Name) { Component->SetMaterial(Other, Shared); }
+				}
+				return Shared;
 			}
 		}
 		return nullptr;
@@ -91,8 +98,9 @@ namespace
 		{
 			Degrees = Target;
 		}
-		const FVector HingeCm(-472.6, Side * 535.0, 167.5);
-		const FVector Axis = FVector(-0.268, Side, -0.147).GetSafeNormal();
+		const bool bSecond = wyvern2::Chosen();
+		const FVector HingeCm = bSecond ? wyvern2::HingeCm * FVector(1., Side, 1.) : FVector(-472.6, Side * 535.0, 167.5);
+		const FVector Axis = (bSecond ? wyvern2::HingeAxis * FVector(1., Side, 1.) : FVector(-0.268, Side, -0.147)).GetSafeNormal();
 		const FQuat Q(Axis, Side * FMath::DegreesToRadians(Degrees));
 		Mesh->SetRelativeLocationAndRotation(HingeCm - Q.RotateVector(HingeCm), Q);
 	}
@@ -196,10 +204,19 @@ void ASpaceShip::BuildWyvernRefit()
 		auto Kit = MakeShared<FSpaceWyvernCabin>();
 		if (Kit->Install(*this, Hull, LoadWyvernPart)) { WyvernCabin = Kit; }
 	}
-	const auto Mount = [this](UStaticMeshComponent* Parent, const TCHAR* Suffix) -> UStaticMeshComponent*
+	if (!WyvernConsole)
+	{
+		WyvernConsole = NewObject<USceneComponent>(this);
+		WyvernConsole->SetupAttachment(Hull);
+		WyvernConsole->SetMobility(EComponentMobility::Movable);
+		WyvernConsole->SetRelativeTransform(wyvern::console::Placement());
+		WyvernConsole->RegisterComponent();
+	}
+	const auto Mount = [this](USceneComponent* Parent, const TCHAR* Suffix) -> UStaticMeshComponent*
 	{
 		UStaticMesh* Model = LoadWyvernPart(Suffix);
-		if (!Model || !Parent || !Parent->GetStaticMesh())
+		const auto* Carrier = Cast<UStaticMeshComponent>(Parent);
+		if (!Model || !Parent || (Carrier && !Carrier->GetStaticMesh()) || !Hull->GetStaticMesh())
 		{
 			return nullptr;
 		}
@@ -255,15 +272,15 @@ void ASpaceShip::BuildWyvernRefit()
 	}
 	if (HasMovingControls())
 	{
-		if (!bShell) { WyvernAttitude = FSpaceWyvernAttitude::Build(*Hull,LoadWyvernPart); }
-		if (!WyvernAttitude.IsValid()) { WyvernBank = Mount(Hull, TEXT("bank")); }
+		if (!bShell) { WyvernAttitude = FSpaceWyvernAttitude::Build(*WyvernConsole,LoadWyvernPart); }
+		if (!WyvernAttitude.IsValid()) { WyvernBank = Mount(WyvernConsole, TEXT("bank")); }
 		// Install frames and actuators as one set. Both generations share
 		// the same keyed sockets and indicator interface. Keep the original
 		// control bank available when the optional close-up kit isn't cooked.
 		static const bool bOmitFrames=FParse::Param(FCommandLine::Get(),TEXT("NoWyvernFaceplate"));
 		if (WyvernTransfer && !bOmitFrames && LoadWyvernPart(TEXT("selector")) && LoadWyvernPart(TEXT("tactile")))
 		{
-			WyvernFaceplate=Mount(Hull,TEXT("faceplate"));
+			WyvernFaceplate=Mount(WyvernConsole,TEXT("faceplate"));
 			if (WyvernFaceplate)
 			{
 				WyvernFaceplate->SetCastShadow(false);
@@ -283,7 +300,7 @@ void ASpaceShip::BuildWyvernRefit()
 			const bool bDial=wyvern::helm::Rotary(Id);
 			const TCHAR* Part=WyvernFaceplate ? (bDial ? TEXT("selector") : TEXT("tactile"))
 				: (bDial ? TEXT("knob") : TEXT("key"));
-			UStaticMeshComponent* Cap = Mount(Hull,Part);
+			UStaticMeshComponent* Cap = Mount(WyvernConsole,Part);
 			WyvernSwitches.Add(Cap);
 			WyvernIndicators.Add(Cap ? WyvernMaterialInstance(Cap, WyvernMaterials[WyPanel]) : nullptr);
 		}
@@ -316,7 +333,7 @@ void ASpaceShip::BuildWyvernRefit()
 		if (Coat && WyvernCanopy) { WyvernGlass = MakeShared<FSpaceWyvernGlass>(); }
 	}
 	if (WyvernGlass && WyvernCanopy && HasMovingControls() &&
-		WyvernGlass->Install(*WyvernCanopy,[this,&Mount](const TCHAR* Suffix) { return Mount(Hull,Suffix); }))
+		WyvernGlass->Install(*WyvernCanopy,[this,&Mount](const TCHAR* Suffix) { return Mount(WyvernConsole,Suffix); }))
 	{
 		for (int32 Id = wyvern::helm::Tint; Id < wyvern::helm::Count; ++Id)
 		{
@@ -328,6 +345,8 @@ void ASpaceShip::BuildWyvernRefit()
 
 	ServiceBody = Mount(Hull, TEXT("service_face"));
 	ServiceDoor = Mount(Hull, TEXT("service_cover"));
+	wyvern2::Repaint(ServiceBody);
+	wyvern2::Repaint(ServiceDoor);
 	if (!ServiceBody || !ServiceDoor)
 	{
 		RemoveWyvernPart(ServiceBody);
@@ -380,6 +399,7 @@ void ASpaceShip::BuildWyvernRefit()
 		if (Kind.Parts[Index].Mesh.EndsWith(TEXT("SM_wyvern_v7_ramp_main")))
 		{
 			RampTrim = Mount(Moving[Index], TEXT("ramp"));
+			wyvern2::Repaint(RampTrim);
 			break;
 		}
 	}
@@ -435,9 +455,9 @@ void ASpaceShip::BuildWyvernRefit()
 			Couple(Part,WyLock);
 		}
 	}
-	if (!bShell)
+	if (!bShell && !wyvern2::Chosen())      // (the first hull's radiators, gates and vanes; the second has its own shape there)
 	{
-		WyvernAero = FSpaceWyvernAero::Build(*Hull,LoadWyvernPart,WyvernAttitude.IsValid());
+		WyvernAero = FSpaceWyvernAero::Build(*Hull,*WyvernConsole,LoadWyvernPart,WyvernAttitude.IsValid());
 		if (WyvernAero.IsValid())
 		{
 			Couple(WyvernAero->Foils(),WyPort);
@@ -588,8 +608,10 @@ void ASpaceShip::TickWyvern(const double Dt)
 	if (WyvernEntry.IsValid()) { WyvernEntry->Tick(*this,Dt,bInside); }
 	if (WyvernGlass.IsValid() && WyvernCanopy) { WyvernGlass->Tick(*this,*WyvernCanopy,Dt,bInside); }
 	if (WyvernFinish.IsValid()) { WyvernFinish->Tick(*this,Dt); }
+	// Lamps seen from outside by day are run up with the ones that really light the ramp, or they look like cream paint.
+	const int32 Day = !bInside && WyvernCabin.IsValid() ? FMath::RoundToInt(4.*WyvernCabin->Daylight()) : 0;
 	const int32 Mask = (bPower ? 1 : 0) | (bNav ? 2 : 0) | (bCargo ? 4 : 0) | (bLamp ? 8 : 0) | (bInterior ? 16 : 0)
-		| (bInside ? 32 : 0);
+		| (bInside ? 32 : 0) | (Day << 6);
 	if (Mask != WyvernLightMask)
 	{
 		// Older packs keep their adjustable tint on the shared glass parent.
@@ -607,7 +629,7 @@ void ASpaceShip::TickWyvern(const double Dt)
 		// cd/m². Small signals can carry colour well below that luminance.
 		SetGlow(WyPort, bNav ? 3420.f : 0.f);
 		SetGlow(WyStarboard, bNav ? 2950.f : 0.f);
-		SetGlow(WyLamp, bLamp ? 1780.f : bNav ? 185.f : 0.f);
+		SetGlow(WyLamp, bLamp ? FMath::Lerp(1780.f, 15000.f, .25f*Day) : bNav ? 185.f : 0.f);
 		SetGlow(WyPanel, bInterior || bNav ? 745.f : 0.f);
 		SetGlow(WyLock, bPower && !bCargo && (bNav || bInterior) ? 1440.f : 0.f);
 		SetGlow(WyAmber, bPower && bCargo && (bNav || bInterior) ? 2420.f : 0.f);
@@ -653,7 +675,7 @@ void ASpaceShip::DrawWyvernDrive(ASpaceEffects& Effects) const
 			Effects.Plume(FromShipM(ExitM),-GetActorForwardVector(),Jet.RadiusM()*100.,Jet.Level,Tint);
 			continue;
 		}
-		const FVector Mouth = FromShipM(FVector(bMain ? -9.845 : -7.91, Nozzle.Y, Nozzle.Z));
+		const FVector Mouth = FromShipM(FVector(bMain ? (wyvern2::Chosen() ? -9.66 : -9.845) : (wyvern2::Chosen() ? -7.70 : -7.91), Nozzle.Y, Nozzle.Z));
 		const double RadiusCm = Nozzle.W * (72.0 + 13.0 * Demand + 13.0 * Burn);
 		Effects.Plume(Mouth, -GetActorForwardVector(), RadiusCm, Level, Tint);
 	}
@@ -773,7 +795,7 @@ void ASpaceShip::TickServiceHatch(const double Dt)
 		const bool bParked = bLanded && !bShell && !IsHidden() && !IsWrecked() && bPowerPlantOnline;
 		const float Courtesy = bParked && (CabinLights==1 || bNavLightsWant) ? 3960.f : 0.f;
 		const float Open = bAccessible ? FMath::SmoothStep(.17f,.51f,static_cast<float>(ServiceAlpha)) : 0.f;
-		const float WorkLumens = FMath::Lerp(Courtesy,18400.f,Open)*FSpaceWyvernWorkLight::Gain();
+		const float WorkLumens = FMath::Lerp(Courtesy,95000.f,Open)*FSpaceWyvernWorkLight::Gain();
 		if (ServiceWorkLight->IsVisible() != (WorkLumens>0.f)) { ServiceWorkLight->SetVisibility(WorkLumens>0.f); }
 		if (WorkLumens>0.f && ServiceWorkLight->Intensity != WorkLumens) { ServiceWorkLight->SetIntensity(WorkLumens); }
 	}

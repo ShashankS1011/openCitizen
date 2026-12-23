@@ -152,7 +152,10 @@ def store_piece(chart, data, finish, centre):
     cols=packed[indices]
     name,rgb=finish
     up = np.broadcast_to(np.array([0.,1.,0.],'<f4'),(len(cols),3))
-    colour=np.broadcast_to(np.asarray(np.rint(np.r_[rgb,1.]*255),np.uint8),(len(cols),4))
+    # These horizontal courses have no turned edges. White disables the
+    # convex/cavity masks without changing surface dirt, UVs or the swatch.
+    rgba = (255,255,255,255) if name.startswith('MI_PBR_') else np.rint(np.r_[rgb,1.]*255)
+    colour=np.broadcast_to(np.asarray(rgba,np.uint8),(len(cols),4))
     attrs=dict(POSITION=chart.add(cols[:,:3],position=True),NORMAL=chart.add(up),
                TEXCOORD_0=chart.add(cols[:,3:5]),COLOR_0=chart.add(colour))
     table=chart.doc.setdefault("materials",[])

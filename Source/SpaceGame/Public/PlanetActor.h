@@ -11,7 +11,7 @@
 #include "PlanetGrassTiles.h"
 #include "PlanetActor.generated.h"
 
-namespace planet { class TrackBed; namespace grass { struct PagePatch; } }
+namespace planet { class Outlook; class TrackBed; namespace grass { struct PagePatch; } }
 struct FPlanetFieldStream;
 class UInstancedStaticMeshComponent;
 class UHierarchicalInstancedStaticMeshComponent;
@@ -166,7 +166,10 @@ public:
 	FVector GroundUnder(const FVector& WorldCm) const;
 
 	/** Call every frame with where the eye is, in metres from the planet's centre. */
-	void UpdateFor(const planet::Vec3d& CameraPlanetM);
+	void UpdateFor(const planet::Vec3d& CameraPlanetM, const planet::Vec3d* ArrivalM = nullptr,
+		const planet::Vec3d& VelocityMps = {});
+	/** Begin work on a known spawn site while the player and ship are being set up. */
+	void PrimeTerrain(const planet::Vec3d& CameraPlanetM);
 
 	/** Optional camera-frustum streaming hint used by automated vista capture (-VistaFast). Default off in gameplay. */
 	void SetVistaFrustumHint(const planet::Vec3d& CamForwardPlanet, double HalfFovRad, bool bFastUpload);
@@ -181,10 +184,30 @@ public:
 
 	/** True once everything wanted for the last camera position is on screen. */
 	bool IsSettled() const;
+	/** The ground alone, without its plants; and whether nothing coarse is left within some metres of a place. */
+	bool IsLandSettled() const;
+	/** Draws one part of the ground bare, to find a fault (Probe in country_ground.hlsl); 0 is the ground itself. */
+	void ProbeGround(float Part);
+	/** Nothing that is still being made lies underfoot or before the camera. */
+	// (bInSight: what a ridge hides may still be missing.)
+	bool IsViewSettled(const planet::Vec3d& EyeM, const FVector& Look, bool bInSight = false) const;
+	bool IsNearSettled(const planet::Vec3d& AtM, double WithinM, double EyeM) const;
+	// Of the ground around a place, the shares (0..1) that are still missing and that stand with a coarse mesh only.
+	void NearShares(const planet::Vec3d& AtM, double WithinM, double EyeM, double& Missing, double& Coarse) const;
+	// How long patches stood coarse until their fine mesh came, since the last call: how many, mean and longest in seconds.
+	static FString TakeCoarseWait();
+	/** What loading has cost since it was last asked, for the tables: patches, ms of their mesh, slopes, colours and the rest, cells, ms of their planting, ms of uploads, worst upload in one frame; then ms the patches waited for a worker, ms the processor gave them, ms they waited for their upload and for the rest of their exchange. */
+	static FString TakeLoadCosts();
 	/** A stationary coverage comparison also needs the previous view's still-visible cells gone. */
 	bool IsSurveyReady() const { return IsSettled() && CellRetirements.count() == 0 && (!bDirtyMeadow || !GroveEnabled()); }
 	/** Includes a still-visible coarser parent while a finer mesh is in flight. */
 	bool HasTerrainAt(const planet::Vec3d& CameraPlanetM) const;
+	/** Current mesh level along a radial ray, or INDEX_NONE if there is no terrain. */
+	int32 TerrainDepthAt(const planet::Vec3d& CameraPlanetM) const;
+	// Finer ground than what is shown is still to come at this place: whatever were set down there now would float or sink.
+	bool IsGroundToCome(const planet::Vec3d& AtM) const;
+	/** Desired level for a fresh selection at the actual eye, independent of queue progress. */
+	int32 RequestedTerrainDepth(const planet::Vec3d& CameraPlanetM, double AltitudeM) const;
 	/** New parts of the visible surface still have no covering mesh. */
 	bool NeedsTerrainBackdrop() const;
 	int32 MissingTerrainCount() const { return static_cast<int32>(ExchangesLeft); }
@@ -214,6 +237,14 @@ public:
 	double AddTerracedCitySite(const planet::Vec3d& SiteDir, const planet::Vec3d& SiteNorth,
 		const planet::TerrainModel::SiteTerraceField& Field,
 		const TArray<planet::TerrainModel::SitePadPatch>& PadPatches = TArray<planet::TerrainModel::SitePadPatch>());
+	/**
+	 * Lays the world's baked country over it, everywhere but round the sites registered so far
+	 * (PlanetNatureLay.cpp). False when there is none, or with -PriorNature.
+	 */
+	bool LayNature(const TCHAR* World);
+	/** Whether that country is there to be laid. */
+	static bool HasNature(const planet::TerrainParams& Params);
+	void MakeSea(const FPlanetVisualConfig& InVisual); // the water materials of this world
 	/** Project the Mos Karris caravan roads into the same local frame as its gates. */
 	void SetCaravanFrame(const FTransform& City, bool bFringe = false);
 	void SetTrackBed(const std::shared_ptr<const planet::TrackBed>& Bed) { CaravanTracks=Bed; }
@@ -231,8 +262,9 @@ public:
 	bool GroveEnabled() const;
 	int32 NumTrees() const { return TreeCount; }
 	int32 NumCover() const { return CoverCount + SurveyGroups + FieldGroups + FieldRoots + FieldCards; }
-	/** Count nearby, unhidden plants at the end of a QA take, independent of distant cells. */
+	/** The material on the drawn triangles under a point, independent of collision. */
 	const UMaterialInterface* VisibleSurfaceMaterial(const FVector& Eye) const;
+	/** Count nearby, unhidden plants at the end of a QA take, independent of distant cells. */
 	FString DescribeLocalCover(const FVector& LensCm, double RangeM) const;
 
 	/** The longest the planet has held up a frame, in milliseconds, in each of its three jobs since this was last asked. */
@@ -343,7 +375,10 @@ private:
 		TArray<planet::NodeId> LaunchQueue;
 	};
 
-	void UpdateTerrain(const planet::Vec3d& CameraPlanetM, double GroundHeightM);
+	void UpdateTerrain(const planet::Vec3d& CameraPlanetM, double GroundHeightM, const planet::Vec3d* ArrivalM = nullptr,
+		const planet::Vec3d& VelocityMps = {});
+	double SeenFromM = 0.; // how high the camera is above this world's ground
+	void PumpTerrainQueue(int32 MaxInFlightChunks = 4);
 	void PromoteReadyTerrainChunks(bool bRetargeted = false);
 	void UpdateLayers(const planet::Vec3d& CameraPlanetM, double GroundHeightM);
 	void PumpBackgroundQueues();
@@ -402,14 +437,37 @@ private:
 	/** The set of patches being prepared; empty when the terrain is up to date. */
 	std::vector<planet::PatchExchange> PatchExchanges;
 	int32 ExchangesLeft = 0;
+	size_t NearExchanges = 0; // so many of them bring the ground within 200 m
+	TMap<uint64, int64> LandedUs; // when a ready patch was uploaded
+	bool InView(const planet::NodeId& Leaf, const planet::Vec3d& EyeM, const FVector& Look) const;
+	// The order of loading: 0 what is seen or underfoot, 1 what a ridge hides, 2 what lies behind one.
+	int32 SightRank(const planet::NodeId& Leaf, const planet::Vec3d& EyeM, const FVector& Look) const;
+	void LookOut(double AltitudeM);
+	std::shared_ptr<const planet::Outlook> Sight; // over which ridges the eye sees; made by a worker, null until the first is there
+	bool bLookingOut = false, bNewSight = false;
+	FVector PlannedLook = FVector::ForwardVector; // which way the camera looked when the order was made
+	double PlannedAt = 0., EyeSpeedMps = 0.;
 	std::shared_ptr<const planet::TrackBed> CaravanTracks;
 	FVector CaravanCentreM = FVector::ZeroVector;
 	FVector CaravanForward = FVector::ZeroVector;
 	FVector CaravanAcross = FVector::ZeroVector;
 	TSet<uint64> WantedChunks;
 	TSet<uint64> PendingChunks;
-	/** Actual depth drawn in this direction, including interim terrain. */
-	int32 TerrainDepthAt(const planet::Vec3d& CameraPlanetM) const;
+	TSet<uint64> DraftChunks;      // built with pictures of half the fineness
+	TSet<uint64> CoarseChunks;     // of those, the ones whose mesh is coarse too
+	// Rocks of open slopes that arrive in sight come up out of the ground within seconds instead of standing there at once.
+	struct FRising { TWeakObjectPtr<USceneComponent> Rocks; FVector HomeCm; FVector UnderCm; double Since; };
+	TArray<FRising> Rising;
+	void RaiseRocks();
+public:
+	static void TellScans(const TCHAR* Where); // how much of each ground scan is in memory, for the log
+private:
+	planet::Vec3d StreamEyeM{};             // where the land was last asked for from, and which way the camera looked
+	FVector StreamLook = FVector::ForwardVector;
+	double FromEyeM(const planet::NodeId& Leaf) const;
+	TMap<uint64, double> CoarseSince; // when each of them was put up
+	TSet<uint64> SharpeningChunks; // the ones a worker is making finer now
+	void SharpenPatches(int32 Hands, bool bSeenOnly = false);
 	void TraceTerrainCoverage(const planet::Vec3d& Eye, double AltitudeM) const;
 	TArray<planet::NodeId> ChunkLaunchQueue;
 
@@ -538,6 +596,10 @@ private:
 	double SeaSampleTime = -1.;
 	planet::Vec3d SeaSampleM{};
 	planet::Vec3d SeaBreeze{};
+	FVector SeaPairs[6][2], SeaShare = FVector(.5); // the wave vectors now in use, and the first pair's share of each size
+	int32 SeaTurning = -1;                         // the pair that is being laid anew
+	bool bSeaLaid = false, bSeaSteered = false;
+	void SteerSea(const FVector& Up, const FVector& Wind, double ElapsedS);
 	bool bUseOrbitSea = false;
 	FVector WorstMs = FVector::ZeroVector; // showing finished work, choosing terrain, choosing trees and cover
 };

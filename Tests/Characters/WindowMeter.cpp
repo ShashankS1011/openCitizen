@@ -4,6 +4,56 @@
 #include <algorithm>
 #include <limits>
 
+static void CheckLocalSun()
+{
+	using namespace SpaceDaylight;
+	constexpr double Radius = 620000.;
+	const auto Gain = [](double Angle, double Altitude=0.)
+	{
+		return SurfaceSunGain(std::sin(Angle*.017453292519943295),Altitude,Radius,true);
+	};
+	assert(Gain(33.73)==1. && Gain(0.)==1. && Gain(-.25)==1.);
+	assert(Gain(-24.,14.)*100000.>.29 && Gain(-24.,14.)*100000.<.31);
+	assert(Gain(-24.,-100.)==Gain(-24.,0.));
+	assert(Gain(-5.,4000.)==1. && Gain(-5.,0.)<.01);
+	assert(Gain(-90.,42000.)==1. && Gain(-90.,400000.)==1.);
+	assert(SurfaceSunGain(-1.,0.,Radius,false)==1.);
+	assert(SurfaceSunGain(-1.,0.,0.,true)==1.);
+	assert(SurfaceSunGain(std::numeric_limits<double>::quiet_NaN(),0.,Radius,true)==1.);
+	// Both the terminator and a launch through the night side should be
+	// monotone, including after the sun is physically above the horizon.
+	for (double Alt : {0.,30.,3000.,18000.,30000.,42000.})
+	{
+		double Previous = Gain(0.,Alt);
+		for (int I=1; I<=9000; ++I)
+		{
+			const double G = Gain(-.01*I, Alt);
+			assert(G<=Previous && G>.000002 && Previous/G<1.032);
+			Previous = G;
+		}
+	}
+	for (double Angle : {-2.,-10.,-24.,-89.})
+	{
+		double Previous = Gain(Angle);
+		for (int H=1; H<43000; ++H)
+		{
+			const double G = Gain(Angle,H);
+			assert(G>=Previous && G<=1. && (H<1000 || G/Previous<1.018));
+			Previous=G;
+		}
+	}
+	assert(MistLight(Gain(10.,0.))==1. && MistLight(Gain(-24.,42000.))==1.);
+	assert(MistLight(Gain(-24.,0.))>.01 && MistLight(Gain(-24.,0.))<.02);
+	assert(MistLight(Gain(-5.,0.))>MistLight(Gain(-12.,0.)));
+	assert(MistLight(-.05)==0. && MistLight(1.3)==1.);
+	assert(MistLight(std::numeric_limits<double>::infinity())==1.);
+	assert(RefreshSun(65.,.097f,false));
+	assert(RefreshSun(.11f,.097f,false));
+	assert(!RefreshSun(.09701f,.097f,false));
+	assert(!RefreshSun(99900.f,100000.f,false));
+	assert(RefreshSun(99900.f,100000.f,true));
+}
+
 static void CheckGroundSun()
 {
 	using SpaceDaylight::GroundSunMinimum;
@@ -46,6 +96,7 @@ int main()
 {
 	using namespace SpaceDaylight;
 	CheckGroundSun();
+	CheckLocalSun();
 	// Only the enclosed hall, no undercroft, roof walk or garden.
 	for (const double X : {-29.,-18.,18.,29.}) { assert(ChamberDepth(X,10.,8.)==0.); }
 	for (const double Y : {-3.5,.1,31.,40.}) { assert(ChamberDepth(0.,Y,8.)==0.); }

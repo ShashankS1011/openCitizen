@@ -84,6 +84,11 @@ THEMES = {
 }
 
 
+def compact(q, scale):
+    """Scale a piece of stock about its mount, keeping drums and rims round."""
+    return Fit(q.mesh, lambda x, y, z: q.pt(x * scale, y * scale, z * scale), q.flip, q.lights)
+
+
 def arc(q, start, end, r, diameter, slot, z=0.0, n=17, ry=None):
     q.cable(radial(start, end, r, n, z=z, ry=ry), diameter, slot, 7)
 
@@ -122,7 +127,7 @@ def ledge(q, w, d, t, slot, trim=None, solid=False):
         q.solid(0.0, 0.0, -0.5 * t, w - 0.012, d - 0.008, t, cut=0.038)
 
 
-def lower(m, x, y, w, d, h, skin, top, trim, slats=0):
+def lower(m, x, y, w, d, h, skin, top, trim, slats=0, *, drawers=None):
     """Panelled service shelf with kickplate, actual chassis and live top."""
     q = m.moved(x, y)
     q.box(0.0, 0.0, 0.109, w - 0.139, d - 0.114, 0.146, q.tire, cut=0.031)
@@ -144,7 +149,7 @@ def lower(m, x, y, w, d, h, skin, top, trim, slats=0):
                 cut=0.011,
             )
     else:
-        count = max(1, round(w / 0.73))
+        count = drawers if drawers is not None else max(1, round(w / 0.73))
         pitch = (w - 0.17) / count
         for i in range(count):
             p = lip.moved((i + 0.5 - count * 0.5) * pitch)

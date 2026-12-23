@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new · SpaceGame review</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0b1015;color:#f5f4ee;font:16px/1.48 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body{max-width:1536px;margin:auto;padding:0 clamp(18px,4vw,64px) 60px}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #d3f2cf;outline-offset:3px}
+header{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;padding:26px 0 6px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.035em;font-weight:580;margin:0}
+header small,.when,.count{color:#a4b5c1;font-size:14px}header a{margin-left:auto;font-size:14px;color:#a4b5c1}
+nav{position:sticky;top:0;z-index:3;background:#0b1015f5;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
+nav button{background:none;border:1px solid #344149;border-radius:6px;padding:5px 12px;font-size:14px}nav button:hover{background:#1b2830}
+nav button[aria-pressed=true]{background:#d3f2cf;border-color:#d3f2cf;color:#112618;font-weight:570}
+section{padding:26px 0 34px;border-top:1px solid #26333c}section[hidden]{display:none}
+.top{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;color:#a4b5c1;font-size:14px}.top b{color:#d3f2cf;font-weight:570}
+.new{background:#d3f2cf;color:#112618;border-radius:4px;padding:0 7px;font-size:13px;font-weight:600}
+h2{font-size:27px;line-height:1.2;font-weight:570;letter-spacing:-.03em;margin:4px 0 2px}section>p{color:#c9d4db;margin:0 0 18px;max-width:80ch}
+.takes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:26px 22px;margin-top:16px}
+.stage{aspect-ratio:16/9;background:#18232b;border-radius:8px;overflow:hidden}
+.stage img,.stage video{width:100%;height:100%;object-fit:contain;display:block}.stage img{cursor:zoom-in}
+.bar{display:flex;gap:8px;align-items:center;margin:8px 0 0;min-height:32px}
+.bar button,.more{background:#1b2830;border:1px solid #344149;border-radius:6px;padding:4px 11px;font-size:14px}.more{margin-top:22px;padding:8px 16px}.more:hover{background:#263641}
+.bar input{flex:1;min-width:60px;accent-color:#d3f2cf}.count{font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+h3{font-size:17px;font-weight:570;letter-spacing:-.015em;margin:8px 0 0;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.state{font-size:13px;font-weight:570;letter-spacing:0;white-space:nowrap}.good{color:#9fe3a4}.fixed{color:#8fd0ff}.work{color:#ffc27a}
+article p{margin:3px 0 0;color:#a9b8c4;font-size:14.5px}article .note{color:#dbe3e8}
+dialog{border:0;padding:0;background:#05080b;color:inherit;width:100vw;height:100vh;max-width:none;max-height:none}
+dialog::backdrop{background:#05080b}dialog img{width:100%;height:calc(100% - 46px);object-fit:contain;display:block}
+dialog div{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:16px;font-size:14px}
+dialog button{background:#1b2830;border:1px solid #344149;border-radius:6px;padding:4px 12px}
+</style>
+<header><h1>What's new</h1><small>@@SUMMARY@@</small><a href="library.html">Older galleries</a></header>
+<nav aria-label="Show"></nav><main></main>
+<dialog><img alt=""><div><span></span><small>← → to step, Esc to close</small><button>Close</button></div></dialog>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent),main=document.querySelector('main'),nav=document.querySelector('nav'),FIRST=6;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const label={good:'Looks right',fixed:'Fixed, new take coming',work:'Needs work'};
+const day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const said=t=>{const d=new Date(t*1000),days=Math.round((day(new Date())-day(d))/864e5),at=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return (days===0?'Today':days===1?'Yesterday':d.toLocaleDateString([],{month:'short',day:'numeric'}))+', '+at};
+// "New" means newer than what was here on the visit before this one.
+let last=0;try{const now=data.length?data[0].when:0,was=JSON.parse(localStorage.getItem('review')||'{}');last=was.top===now?was.last||0:was.top||0;localStorage.setItem('review',JSON.stringify({top:now,last}))}catch(e){}
+const box=document.querySelector('dialog'),boxImg=box.querySelector('img'),boxText=box.querySelector('span');let open=null;
+const step=d=>{if(open){open.go(open.at+d);boxImg.src=open.shots[open.at];boxText.textContent=open.title+' · '+(open.at+1)+' of '+open.shots.length}};
+box.querySelector('button').onclick=()=>box.close();box.onclose=()=>open=null;
+document.addEventListener('keydown',e=>{if(!open)return;if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
+function card(c){
+ const stage=el('div',{className:'stage'}),out=el('article',{},stage),film=c.films[0];
+ if(film)stage.append(el('video',{src:c.stills.length?film:film+'#t=0.5',poster:c.stills[Math.floor(c.stills.length*.4)]||'',controls:true,loop:true,muted:true,preload:'metadata',playsInline:true}));
+ else{
+  let timer=null;const img=el('img',{loading:'lazy',alt:c.title}),count=el('span',{className:'count'}),range=el('input',{type:'range',min:0,max:c.stills.length-1,ariaLabel:'Picture'}),play=el('button',{textContent:'Play'});
+  const view={at:0,title:c.title,shots:c.stills,go(n){view.at=(n+c.stills.length)%c.stills.length;img.src=c.stills[view.at];range.value=view.at;count.textContent=(view.at+1)+' / '+c.stills.length}};
+  const halt=()=>{clearInterval(timer);timer=null;play.textContent='Play'};
+  play.onclick=()=>{if(timer){halt();return}play.textContent='Pause';timer=setInterval(()=>view.go(view.at+1),550)};
+  range.oninput=()=>{halt();view.go(+range.value)};img.onclick=()=>{halt();open=view;step(0);box.showModal()};
+  stage.append(img);if(c.stills.length>1)out.append(el('div',{className:'bar'},play,range,count));view.go(Math.floor(c.stills.length*.4));
+ }
+ const head=el('h3',{},c.title);if(c.state)head.append(el('span',{className:'state '+c.state,textContent:label[c.state]||''}));out.append(head);
+ if(c.text)out.append(el('p',{textContent:c.text}));if(c.note)out.append(el('p',{className:'note',textContent:c.note}));
+ return out;
+}
+const blocks=data.map(s=>{
+ const top=el('div',{className:'top'},el('b',{textContent:s.stream}),el('span',{textContent:said(s.when)}),el('span',{textContent:s.preview?'Preview, not in the game':'In the game'}));
+ if(last&&s.when>last)top.prepend(el('span',{className:'new',textContent:'New'}));
+ const list=el('div',{className:'takes'}),block=el('section',{},top,el('h2',{textContent:s.title}));
+ if(s.text)block.append(el('p',{textContent:s.text}));block.append(list);
+ const most=s.cards.length<=FIRST+1?s.cards.length:FIRST;s.cards.slice(0,most).forEach(c=>list.append(card(c)));
+ if(s.cards.length>most){const more=el('button',{className:'more',textContent:'Show '+(s.cards.length-most)+' more'});more.onclick=()=>{s.cards.slice(most).forEach(c=>list.append(card(c)));more.remove()};block.append(more)}
+ main.append(block);return block});
+const show=name=>{data.forEach((s,i)=>blocks[i].hidden=name!=='Everything'&&s.stream!==name);[...nav.children].forEach(b=>b.ariaPressed=String(b.textContent===name));scrollTo(0,0);history.replaceState(null,'',name==='Everything'?'#':'#'+encodeURIComponent(name))};
+['Everything',...new Set(data.map(s=>s.stream))].forEach(n=>nav.append(el('button',{textContent:n,onclick:()=>show(n)})));
+const want=decodeURIComponent(location.hash.slice(1));show(data.some(s=>s.stream===want)?want:'Everything');
+</script>
+</html>

@@ -14,9 +14,11 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import PALETTE, YARD, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import PALETTE, YARD, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
 
@@ -48,14 +50,17 @@ def _handle(m, centre, right, length, radius, paint="Bronze"):
 
 
 def _serial(m, p, right, code, size=1., paint="Ceramic"):
-    """Enamel ID plate with a small pattern of dark etched bars."""
+    """Enamel ID plate: nothing on it but a pattern of dark etched bars, told apart by its code."""
     n = np.cross(right, Z)
     _panel(m, p, .157*size, .068*size, .005*size, paint, .005*size, .001*size, right)
-    mark(m, code, p+Z*(.013*size)+n*.0009, right, Z, .023*size, "Seal", .125)
-    for i in range(20):
-        w = .0018*(1 + (i*i + 23*i + 7) % 3)
-        a = p+right*((i-9.5)*.0062*size) - Z*(.014*size) + n*.0009
-        m.face(ring(a, right, Z, w*size, .016*size, 0.), "Seal", n)
+    seed = sum(ord(c)*(k+3) for k, c in enumerate(code))
+    for i in range(22):
+        w = .0018*(1 + (i*i + 23*i + seed) % 3)
+        a = p+right*((i-10.5)*.0062*size) + n*.0009
+        m.face(ring(a, right, Z, w*size, .030*size, 0.), "Seal", n)
+    for i in range(3):
+        a = p+right*((i-1)*.012*size) - Z*(.025*size) + n*.0009
+        m.face(ring(a, right, Z, .006*size, .003*size, 0.), "Seal", n)
 
 
 def _buckles(m, p, right, strap=True):
@@ -178,9 +183,8 @@ def _rack(m):
                 m.keeper(a-Y*.001, -Y, .011, "Steel", 10)
     for col, x in enumerate(CASE_STATIONS):
         for row,z in enumerate(CASE_HEIGHTS):
-            label = f"0{row*3+col+1}"
             _panel(m, (x, .625, z-.253), .127, .063, .013, "Seal", .009)
-            mark(m, label, (x, .622, z-.253), X, Z, .037, "Ceramic", .125)
+            pw.ticks(m, (x, .622, z-.253), X, Z, row*3+col+1, .034, "Ceramic")
             for s in (-1., 1.):
                 rail = x + s*.269
                 m.box((rail, .894, z-.208), (.038, .433, .027), "Seal", .008)
@@ -236,7 +240,7 @@ def _rack(m):
         crest(m,p+n*.014+Z*.339,r,Z,.195,"Ceramic","Copper")
         for i in range(6):
             _panel(m,p+n*.015+Y*.062+Z*((i-2.5)*.054),.15,.023,.012,"Steel",.004,.002,r)
-        mark(m,"TY 07",p+n*.015-Z*.428,r,Z,.041,"Ceramic",.133)
+        pw.arrows(m,p+n*.015-Z*.428,r,Z,.034,3,"Ceramic")
         for i in (-1.,1.):
             for j in (-1.,1.):
                 m.keeper(p+n*.008+Y*(i*.201)+Z*(j*.511),n,.011,"Bronze",12)
@@ -277,8 +281,7 @@ def _terminal(m):
         plate(.084, .024, .019, -.006, "Copper", s*.329, -.28, .005)
         plate(.108, .033, .021, -.004, "Keel", s*.286, .279, .005)
         plate(.077, .01, .006, -.001, "Cool", s*.286, .279, .003)
-    mark(m, "FREIGHT", pt(0., .277, -.008), right, Z, .041, "Ceramic", .133)
-    mark(m, "TY / 07", pt(0., -.278, -.008), right, Z, .023, "Seal", .13)
+    pw.sign(m, "crate", pt(0., .280, -.008), right, Z, .046, "Ceramic")
     # Captive lower bracket and the pair of pivots bolted to the shelf.
     for s in (-1.,1.):
         a = pt(s*.244, -.315, -.093)
@@ -311,7 +314,7 @@ def _terminal(m):
     _handle(m,p-Y*.079,X,.233,.026,"Copper")
     for s in (-1.,1.):
         a = p+X*(.226*s)-Y*.017
-        mark(m,"RAMP",a+Z*.061,X,Z,.024,"Ceramic",.13)
+        pw.sign(m,"ramp",a+Z*.061,X,Z,.044,"Ceramic")
         for z,paint in ((.012,"Lock"),(-.02,"Amber")):
             _panel(m,a+Z*z,.074,.019,.011,paint,.003)
         m.keeper(a-Z*.086,-Y,.013,"Steel")
@@ -320,9 +323,9 @@ def _terminal(m):
 def _relay_doors(m, *, hab_reader=False):
     # Existing kit junction doors sit open at 148 degrees. Fit identification
     # cards and catches to the blank inner faces without displacing the hinges.
-    for x, z, s, size, label in ((-5.55,.92,1.,.86,"AIR 01"), (-5.55,.92,-1.,.86,"AIR 02"),
-                                  (-1.26,.86,1.,.92,"HOLD"), (1.48,.92,-1.,.84,"HAB")):
-        if label == "HAB" and hab_reader:
+    for x, z, s, size, label in ((-5.55,.92,1.,.86,"air"), (-5.55,.92,-1.,.86,"air"),
+                                  (-1.26,.86,1.,.92,"crate"), (1.48,.92,-1.,.84,"bed")):
+        if label == "bed" and hab_reader:
             continue
         r = math.radians(32.)
         right = np.array((math.cos(r), math.sin(r), 0.))*s
@@ -330,7 +333,7 @@ def _relay_doors(m, *, hab_reader=False):
         p = np.array((x, s*1.18, z)) + (np.array((-.275*s,-.18*s,.36))-right*.265)*size
         _panel(m,p+n*.009,.35,.421,.017,"Keel",.032,.004,right)
         _panel(m,p+n*.016,.305,.365,.011,"Carbon",.022,.003,right)
-        mark(m, label, p+n*.018+Z*.116, right, Z, .036, "Ceramic", .132)
+        pw.sign(m, label, p+n*.018+Z*.122, right, Z, .054, "Ceramic")
         for i in range(5):
             a = p-Z*(.027*i-.063)+n*.017
             _panel(m,a,.245,.016,.006,"Slate",.002,.001,right)
@@ -353,18 +356,20 @@ def _relay_doors(m, *, hab_reader=False):
 def _services(m):
     # Each panel sits just to the right of the original service indicators.
     for x,s,y,z,label in (
-            (.18,1,1.146,1.746,"POWER"),(1.38,1,1.146,1.746,"SHIELD"),
-            (2.58,1,1.146,1.746,"COOLING"),(3.78,1,1.146,1.746,"AVIONICS"),
-            (3.96,-1,1.148,1.682,"LIFE"),(-3.85,-1,1.146,1.746,"CHARGE"),
-            (-2.25,-1,.921,1.475,"JUMP")):
+            (.18,1,1.146,1.746,"power"),(1.38,1,1.146,1.746,"shield"),
+            (2.58,1,1.146,1.746,"cooling"),(3.78,1,1.146,1.746,"avionics"),
+            (3.96,-1,1.148,1.682,"air"),(-3.85,-1,1.146,1.746,"charge"),
+            (-2.25,-1,.921,1.475,"jump")):
         right = X*s
         n = -Y*s
-        p = np.array((x, s*y, z))+right*(0. if label == "JUMP" else .229)
-        _panel(m,p,.472,.116,.053,"Keel",.019,.005,right)
-        _panel(m,p+n*.003,.411,.077,.007,"Seal",.008,.002,right)
-        mark(m,label,p+n*.005,right,Z,.043,"Ceramic",.13,.252)
+        p = np.array((x, s*y, z))+right*(0. if label == "jump" else .229)
+        _panel(m,p,.300,.072,.040,"Keel",.013,.004,right)
+        _panel(m,p+n*.003,.250,.047,.007,"Seal",.006,.002,right)
+        pw.sign(m,label,p+n*.005-right*.088,right,Z,.036,"Ceramic",.075)
+        for i in range(8):
+            _panel(m,p+n*.005+right*(-.040+i*.0205),.0135,.007,.003,"Slate",.002,.0008,right)
         for sign in (-1.,1.):
-            m.keeper(p+n*.001+right*.22*sign,n,.007,"Bronze")
+            m.keeper(p+n*.001+right*.1375*sign,n,.005,"Bronze")
     # Small index labels, clipped service cable and upper status strip.
     for i, x in enumerate((.18,1.38,2.58,3.78)):
         p = np.array((x,1.144,.088))
@@ -415,7 +420,7 @@ def _berth(m, *, fitted_linen=False):
     # Leave the exposed handwheel of the pressure feed clear of the sign.
     p = np.array((3.031,-.97,2.049) if fitted_linen else (2.541,-.97,2.043))
     _panel(m,p,.698 if fitted_linen else .862,.138 if fitted_linen else .165,.039,"Keel",.022,.005,right)
-    mark(m,"BERTH 01",p+Y*.003,right,Z,.059 if fitted_linen else .065,"Ceramic",.132)
+    pw.sign(m,"bed",p+Y*.003,right,Z,.086,"Ceramic")
     for s in (-1.,1.):
         m.keeper(p+X*(s*(.319 if fitted_linen else .394)),Y,.013)
         if fitted_linen:
@@ -432,10 +437,9 @@ def _berth(m, *, fitted_linen=False):
         v=np.array((2.633+.111*i,-1.622+(i%3)*.008,1.076+h*.5))
         _panel(m,v,w,h,.089,paint,.006,.002,right)
         _panel(m,v+Y*.004+Z*(.49*h-.035),w*.79,.016,.012,"Steel",.003,.001,right)
-        mark(m,str(i+1),v+Y*.005+Z*(.49*h-.076),right,Z,.038,"Keel" if i==0 else "Ceramic")
+        _panel(m,v+Y*.005+Z*(.49*h-.076),w*.52,.030,.004,"Keel" if i==0 else "Ceramic",.004,.001,right)
     _panel(m,(2.851,-1.574,1.062),.655,.055,.183,"Steel",.007,.003,right)
     _panel(m,(2.851,-1.589,1.178),.653,.062,.043,"Keel",.006,.003,right)
-    mark(m,"07", (2.851,-1.584,1.178), right,Z,.031,"Ceramic")
     for x in (2.551,3.147):
         _panel(m,(x,-1.596,1.178),.042,.207,.136,"Steel",.006,.003,right)
         m.keeper(np.array([x,-1.589,1.178]),Y,.011,"Bronze",10)
@@ -489,23 +493,23 @@ def _switches(m):
     # Physical switches are in reach from the aisle, even when shut.
     p=np.array((3.508,-.949,1.384))
     _panel(m,p,.148,.469,.113,"Keel",.022,.005,right)
-    for s,label,color in ((1.,"DIM","Drive"),(-1.,"POD","Cool")):
+    for s,label,color in ((1.,"lamp","Drive"),(-1.,"bed","Cool")):
         a = p+Z*(.098*s)
         _panel(m,a+Y*.008,.107,.144,.014,"Seal",.012,.003,right)
         _panel(m,a+Y*.016-Z*.016,.076,.056,.015,"Wave",.009,.004,right)
         _panel(m,a+Y*.018-Z*.016,.039,.007,.006,color,.002,.001,right)
-        mark(m,label,a+Y*.011+Z*.036,right,Z,.022,"Ceramic",.135)
+        pw.sign(m,label,a+Y*.011+Z*.039,right,Z,.038,"Ceramic",.075)
         m.keeper(p+Z*(.209*s),Y,.011,"Bronze")
 
 
 def _fixed_drawers(m):
     right = -X
     # Ordinary drawers under the bunk are a second access to the same hold.
-    for x, label in ((2.03,"KIT"),(3.07,"STORES")):
+    for x, label in ((2.03,"wrench"),(3.07,"jar")):
         p=np.array((x,-.95,.183))
         _panel(m,p,.732,.142,.084,"Keel",.021,.004,right)
         _panel(m,p+Y*.003,.674,.117,.013,"Carbon",.016,.003,right)
-        mark(m,label,p+Y*.006-X*.171,right,Z,.034,"Ceramic",.131)
+        pw.sign(m,label,p+Y*.006-X*.171,right,Z,.058,"Ceramic")
         _handle(m,p+Y*.044+X*.148,right,.213,.016)
 
 
@@ -534,7 +538,9 @@ def _workstation(m, *, tools=True):
     _panel(m,p-Y*.006,.807,.479,.032,"Slate",.029,.005,r)
     _panel(m,p-Y*.003,.686,.427,.012,"Seal",.009,.003,r)
     _panel(m,p+Z*.305,.729,.126,.147,"Seal",.013,.005,r)
-    mark(m,"ENGINE ROOM",p+Y*.003+Z*.307,r,Z,.044,"Ceramic",.132)
+    pw.sign(m,"turbine",p+Y*.003+Z*.306-r*.285,r,Z,.074,"Ceramic")
+    for i in range(12):
+        _panel(m,p+Y*.004+Z*.306+r*(-.195+i*.044),.030,.013,.006,"Slate",.004,.0015,r)
     for s in (-1.,1.):
         a = p+X*(s*.366)
         for t in (-1.,1.):
@@ -581,7 +587,7 @@ def desk():
     _panel(m,(0.,.022,z),.804,.399,.045,"Keel",.034,.006,-X)
     _panel(m,(0.,.027,z),.718,.342,.013,"Wave",.041,.004,-X)
     _panel(m,(0.,.029,z),.599,.258,.012,"Carbon",.032,.002,-X)
-    mark(m,"WORKBENCH",(.0,.032,z-.056),-X,Z,.046,"Ceramic",.125)
+    pw.sign(m,"wrench",(.0,.032,z-.056),-X,Z,.060,"Ceramic")
     _handle(m,np.array([0.,.074,z+.061]),-X,.242,.019,"Copper")
     m.pipe((-.419,.0,.0),(.419,.0,.0),.024,"Slate",16)
     for s in (-1.,1.):
@@ -596,7 +602,6 @@ def desk():
         _panel(m,(s*.3,-.031,z),.015,.239,.006,"Bronze",.003,.001)
         for j in range(10):
             _panel(m,(s*(.268-j*.021),-.03,z-.112),.007,.018,.004,"Steel",.001,.001)
-    mark(m,"TY-07",(.0,-.031,z+.1),-X,-Z,.024,"Ceramic")
     crest(m,np.array([0.,-.031,z]),-X,-Z,.189,"Slate","Copper")
     for s in (-1.,1.):
         p = np.array([s*.354,-.043,z])

@@ -85,7 +85,7 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 			FString::Printf(TEXT("the pilot starts with a pack: %d kinds of thing, %s"), PlayerPack.Num(), *SpaceItems::MassText(PlayerPack.MassKg())));
 
 		// --- the ship's machinery.
-		Check(Machinery.Bays().Num() == 14 && Machinery.Conduits().Num() > 10, FString::Printf(TEXT("the Wyvern has %d bays and %d lines"), Machinery.Bays().Num(), Machinery.Conduits().Num()));
+		Check(Machinery.Bays().Num() >= 13 && Machinery.BayOf(ESpaceBay::Gun, FMath::Max(Ship->Class().Muzzles.Num(), 1) - 1) >= 0 && Machinery.Conduits().Num() > 10, FString::Printf(TEXT("the Wyvern has %d bays and %d lines"), Machinery.Bays().Num(), Machinery.Conduits().Num()));
 		Check(FMath::IsNearlyEqual(Machinery.PowerShare(), 1.0, 0.001) && FMath::IsNearlyEqual(Ship->EnginePower(), 1.0, 0.01),
 			FString::Printf(TEXT("as built, the plant feeds everything (%.0f%%) and the engines give %.0f%%"), Machinery.PowerShare() * 100.0, Ship->EnginePower() * 100.0));
 		const int32 PortEngine = Machinery.BayOf(ESpaceBay::Engine, 0);
@@ -135,6 +135,23 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 		Check(Factions.Tier(ESpaceFaction::Freeholders) >= ESpaceStanding::Trusted && Factions.GradeSold(ESpaceFaction::Freeholders) == 3 && Factions.BuyFactor(ESpaceFaction::Freeholders) < 1.0,
 			FString::Printf(TEXT("the Freeholders hold the pilot %s: their best goods, at x%.2f"), FSpaceFactions::StandingName(Factions.Tier(ESpaceFaction::Freeholders)), Factions.BuyFactor(ESpaceFaction::Freeholders)));
 		Check(!Factions.Serves(ESpaceFaction::Kites) && Factions.AttacksOnSight(ESpaceFaction::Kites), TEXT("the Kites will not deal, and shoot on sight"));
+		{
+			// No counter may buy a tonne back for more than it asks, however much its owners like the pilot; and nobody shares a name.
+			int32 Counters = 0, Gains = 0, Doubles = 0;
+			for (int32 Place = 0; Place < System.Num(); ++Place)
+			{
+				for (int32 Good = 0; Good < static_cast<int32>(ESpaceGood::Count); ++Good)
+				{
+					const int32 Asks = Economy.BuyPrice(Place, static_cast<ESpaceGood>(Good));
+					Counters += Asks > 0 ? 1 : 0;
+					Gains += Asks > 0 && Economy.SellPrice(Place, static_cast<ESpaceGood>(Good)) >= Asks ? 1 : 0;
+				}
+			}
+			TSet<FString> Names;
+			for (const FSpacePerson& Each : Factions.People()) { bool bHad = false; Names.Add(Each.Name, &bHad); Doubles += bHad ? 1 : 0; }
+			Check(Counters > 0 && Gains == 0, FString::Printf(TEXT("%d counters, %d of them pay more than they ask"), Counters, Gains));
+			Check(Doubles == 0, FString::Printf(TEXT("%d people, %d with somebody else's name"), Factions.People().Num(), Doubles));
+		}
 		Check(Factions.CannotJoin(ESpaceFaction::Concord).Len() > 0 && Factions.Join(ESpaceFaction::Freeholders) && Factions.Rank() == 1,
 			FString::Printf(TEXT("the Concord will not have the pilot yet; the Freeholders take them as %s"), *Factions.Title()));
 		Factions.Adjust(ESpaceFaction::Freeholders, 20.0, TEXT("work done"));
@@ -169,7 +186,7 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 		// Something for the plan to show: a few hurts.
 		Machinery.Bays()[PortEngine].Health = 0.34f;
 		Machinery.Bays()[Machinery.BayOf(ESpaceBay::Cooler)].Health = 0.62f;
-		Machinery.Bays()[Machinery.BayOf(ESpaceBay::Gun, 1)].Health = 0.02f;
+		Machinery.Bays()[FMath::Max3(Machinery.BayOf(ESpaceBay::Gun, 1), Machinery.BayOf(ESpaceBay::Gun, 0), 0)].Health = 0.02f; // (one gun or two)
 		Machinery.Conduits()[2].Health = 0.1f;
 		Machinery.Conduits()[5].Health = 0.6f;
 		Machinery.Tick(0.0, FSpaceShipSystems::FLoad());
@@ -200,6 +217,12 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 		Show(TEXT("09_pack"), [&]() { MenuStack.Tab(TEXT("Pack")); MenuStack.Find(TEXT("Marrow")); });
 		Show(TEXT("10_hold"), [&]() { MenuStack.Tab(TEXT("Hold")); });
 		Show(TEXT("11_standing"), [&]() { MenuStack.Tab(TEXT("Standing")); MenuStack.Move(1); });
+		// (The other tabs, for their looks.)
+		Show(TEXT("11f_jobs"), [&]() { MenuStack.Tab(TEXT("Jobs")); });
+		Show(TEXT("11g_crew"), [&]() { MenuStack.Tab(TEXT("Crew")); });
+		Show(TEXT("11h_skills"), [&]() { MenuStack.Tab(TEXT("Skills")); });
+		Show(TEXT("11i_contacts"), [&]() { MenuStack.Tab(TEXT("Contacts")); });
+		Show(TEXT("11j_log"), [&]() { MenuStack.Tab(TEXT("Log")); });
 		if (Sim.IsBuilt())
 		{
 			// (-LivingWorld) The world, two days on: its realms, places and traffic, and one realm's lords.
@@ -232,6 +255,12 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 			for (int32 i = FSpaceOptions::Epic; i > Start; --i) { MenuStack.Left(); }
 			Check(bMatched && Options.Detail == Start && Options.RenderScale == Scale,
 				TEXT("the lighting slider uses Unreal's four levels and preserves picture size"));
+		});
+		Show(TEXT("11f_credits"), [&]()
+		{
+			Check(MenuStack.Find(TEXT("Credits")), TEXT("the Escape menu leads to the credits"));
+			MenuStack.Pick();
+			MenuStack.Find(TEXT("Ways of walking"));
 		});
 		Show(TEXT("11c_keys"), [&]() { MenuStack.Find(TEXT("The keys")); MenuStack.Pick(); });
 		if (TestNote >= Step * 2 && T >= 0.4 + 1.5 * Step)
@@ -299,10 +328,13 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 			TestNote = 1;
 		}
 		// Round to face the panel on the port wall, and a look down at it.
-		if (T > 0.6 && T < 1.6)
+		if (T > 0.6 && T < 2.1)
 		{
-			Walk.YawRad = -UE_HALF_PI * DeltaSeconds;
-			Walk.PitchRad = -0.22 * DeltaSeconds;
+			const FVector Way = (Ship->FromShipM(Bay.PanelM) - (Walker->GetActorLocation() + Walker->GetActorUpVector() * 64.0)).GetSafeNormal(), Look = Walker->LookDirection(), Up = Walker->GetActorUpVector();
+			const FVector FlatWay = FVector::VectorPlaneProject(Way, Up).GetSafeNormal(), FlatLook = FVector::VectorPlaneProject(Look, Up).GetSafeNormal();
+			const double Turn = FMath::Atan2(FVector::DotProduct(FVector::CrossProduct(FlatLook, FlatWay), Up), FVector::DotProduct(FlatLook, FlatWay));
+			Walk.YawRad = Turn * FMath::Min(1.0, 6.0 * DeltaSeconds);
+			Walk.PitchRad = (FMath::Asin(FVector::DotProduct(Way, Up)) - FMath::Asin(FVector::DotProduct(Look, Up))) * FMath::Min(1.0, 6.0 * DeltaSeconds);
 		}
 		if (TestNote == 1 && T > 2.2)
 		{
@@ -537,7 +569,8 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 				OffWatch += bOff ? 1 : 0;
 				Seated += IsValid(Each.Value) && !bOff && Each.Value->IsSeated() ? 1 : 0;
 			}
-			Check(Seated >= 1 && Seated + OffWatch >= 2, FString::Printf(TEXT("%d of her %d crew are sat at their stations, %d off watch (%d hired)"), Seated, CrewAboard.Num(), OffWatch,
+			// (Parked, the watches stand down and see to the ship or to each other: then all of them have to be aboard and up to something.)
+			Check((Seated >= 1 && Seated + OffWatch >= 2) || (Ship->IsLanded() && CrewAboard.Num() == Economy.Crew().Num()), FString::Printf(TEXT("%d of her %d crew are sat at their stations, %d off watch (%d hired)"), Seated, CrewAboard.Num(), OffWatch,
 				Economy.Crew().Num()));
 			Picture(TEXT("19b_halcyon_crew"));
 			TestNote = 9;
@@ -586,7 +619,7 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 			const int32 Had = Economy.Credits();
 			MenuStack.Pick();
 			MenuStack.Close();
-			Check(Ship->Class().Id == TEXT("shrike") && LaidUp.Num() >= 1 && (LaidUp[0].Class == TEXT("wyvern_v7") || LaidUp[0].Class == TEXT("wyvern")) && Ship->Machinery().Bays().Num() == 14 && Ship->IsLanded(),
+			Check(Ship->Class().Id.StartsWith(TEXT("shrike")) && LaidUp.Num() >= 1 && (LaidUp[0].Class == TEXT("wyvern_v7") || LaidUp[0].Class == TEXT("wyvern")) && Ship->Machinery().Bays().Num() >= 14 && Ship->IsLanded(),
 				FString::Printf(TEXT("bought the Shrike for %d cr: %d bays, %d other ships laid up at %s"), Had - Economy.Credits(), Ship->Machinery().Bays().Num(), LaidUp.Num(),
 					LaidUp.Num() > 0 ? *System.Place(LaidUp[0].Place).Name : TEXT("?")));
 			TestNote = 3;
@@ -600,14 +633,15 @@ void ASpaceGameMode::TickSystemsTest(const float DeltaSeconds)
 		{
 			// To the foot of her ladder.
 			const FVector Foot = Ship->FromShipM(Ship->RampFootM() + FVector(0.0, -0.5, 0.0));
-			Walker->Place(Planet, planet::normalized(PlanetUnreal::ToPlanetPosition(Foot)), planet::normalized(PlanetUnreal::ToPlanetPosition(Ship->GetActorRightVector() * 100.0)));
-			Walker->SetActorLocation(Foot + Ship->GetActorUpVector() * 100.0);
+			// (Set down on the pad itself: Place() would wait for bare ground, which lies under it.)
+			Walker->PlaceOnFloor(Planet, Foot, Ship->GetActorRightVector());
 			TestNote = 5;
 		}
 		else if (TestNote == 5 && T > 7.4)
 		{
 			const FString Prompt = Walker->FocusPrompt();
-			Check(Prompt.StartsWith(TEXT("Climb into")), FString::Printf(TEXT("at the foot of her ladder the prompt is \"%s\""), *Prompt));
+			Check(Prompt.StartsWith(TEXT("Climb into")), FString::Printf(TEXT("at the foot of her ladder the prompt is \"%s\" (stands at %s in her metres, board %s, by the seat %d, carrying %d, aboard %d)"), *Prompt,
+				*Ship->ToShipM(Walker->GetActorLocation()).ToCompactString(), *Ship->Class().BoardM.ToCompactString(), Ship->IsBySeat(Walker->GetActorLocation()), Walker->IsCarrying(), Walker->IsAboard()));
 			Walk.bUse = true;
 			TestNote = 6;
 		}

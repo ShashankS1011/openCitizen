@@ -20,11 +20,21 @@ if __package__:
     from . import wyvern_chair as chair
     from . import wyvern_helm as helm
     from . import wyvern_navigator as navigator
+    from . import wyvern_panelwork as pw
+    from . import wyvern_dash as dash
+    from . import wyvern_pods as pods
+    from . import wyvern_prow as prow
+    from . import wyvern_service as service
     from .wyvern_refit_mesh import Glb, Mesh, disc, expose_baked_wear, norm, restore_airframe, ring, split_pilot_controls
 else:
     import wyvern_chair as chair
     import wyvern_helm as helm
     import wyvern_navigator as navigator
+    import wyvern_panelwork as pw
+    import wyvern_dash as dash
+    import wyvern_pods as pods
+    import wyvern_prow as prow
+    import wyvern_service as service
     from wyvern_refit_mesh import Glb, Mesh, disc, expose_baked_wear, norm, restore_airframe, ring, split_pilot_controls
 
 
@@ -32,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[3]
 YARD = ROOT / "SourceAssets/generated/ships_v7"
 BLUEPRINT = YARD / "wyvern_v7"
 OUTPUT = YARD / "wyvern_refit"
+COLLISION = BLUEPRINT / "wyvern_v7_c.glb"
 X, Y, Z = np.eye(3)
 # Hex colours for glTF preview, roughness and metallic. The importer calibrates
 # albedo against the existing 4K panel scans and imports no new textures.
@@ -146,19 +157,14 @@ def _wing_skin(m, s):
     # Wrap the inboard ivory fairing around a swept petrol panel. A small bare
     # reveal between the two paint masks follows the nose all the way out.
     _patch(m, lambda y, f: top(y, f, .008), [(4.96, .185), (7.18, .185), (7.18, .267), (4.96, .342)], "Wave")
-    _patch(m, lambda y, f: top(y, f, .008), [(4.96, .359), (7.18, .285), (7.18, .305), (4.96, .379)], "Copper")
+    _patch(m, lambda y, f: top(y, f, .008), [(4.96, .359), (7.18, .285), (7.18, .305), (4.96, .379)], "Keel")
     _patch(m, lambda y, f: top(y, f, .008), [(5.08, .60), (7.18, .67), (7.18, .715), (5.08, .715)], "Slate")
     _patch(m, lambda y, f: top(y, f, .009), [(7.51, .22), (9.23, .20), (9.23, .688), (7.51, .688)], "Wave")
-    # Large ID readable from a high rear quarter, deliberately different on the two wings.
+    # One long tank panel on the outer wing, with the drain and the sampling port on the line of the spar behind it.
     right = norm((0., -1., .177*s))
-    if s > 0.:
-        center = top(8.36, .455, .020)
-        crest(m, center + X*.13, right, X, 1.38, "Ceramic", "Copper")
-        mark(m, "TESSEL", center - X*.42, right, X, .188, "Ceramic")
-    else:
-        center = top(8.36, .458, .020)
-        mark(m, "07", center, right, X, .80, "Ceramic", thickness=.136, spacing=.27)
-        mark(m, "WYVERN", center - X*.65, right, X, .192, "Ceramic")
+    pw.hatch(m, top(8.37, .372, .013), right, X, 1.12, .66, "Wave", cut=.085, screw=.014, pitch=.21, latches=2)
+    pw.port(m, top(7.80, .582, .012), right, X, .066, "Slate")
+    pw.port(m, top(8.94, .592, .012), right, X, .046, "Slate")
     # Inboard access fuel bay, ring gasket, dowels, safety flap and sign.
     center = top(5.64, .488, .026)
     basis = np.array([X, norm((0., 1., -.162*s)), norm((0., .162*s, 1.))])
@@ -173,7 +179,7 @@ def _wing_skin(m, s):
         for v in (-.25, .25):
             p = center + X*u + basis[1]*v
             m.pipe(p+upwards*.04, p+upwards*.052, .024, "Steel", 8)
-    mark(m, "FUEL", top(6.43, .465, .017), -s*X, s*basis[1]*-1., .16, "Keel")
+    pw.sign(m, "drop", top(6.23, .488, .017), -s*X, s*basis[1]*-1., .13, "Keel")
     # Staggered machined ribs between the armour and the moving airbrakes.
     for y in (5.21, 6.57, 7.06, 7.72, 8.89, 9.58):
         a, b = top(y, .69, .0), top(y, .786, -.063)
@@ -242,7 +248,7 @@ def _wing_skin(m, s):
     lens = "Port" if s > 0 else "Stbd"
     m.beam((-4.98, s*10.899, 1.07), (-6.30, s*10.918, 1.132), .034, .064, lens, cut=.012)
     m.beam((-7.12, s*10.77, 1.19), (-7.64, s*10.80, 1.215), .114, .075, lens, cut=.027)
-    m.beam((-4.50, s*10.952, 1.624), (-7.48, s*10.952, 1.624), .047, .07, "Copper", cut=.01)
+    m.beam((-4.50, s*10.952, 1.624), (-7.48, s*10.952, 1.624), .047, .07, "Keel", cut=.01)
 
 
 # Port/starboard use the same hinge line mirrored at the keel. ASpaceShip::TickWyvern
@@ -273,7 +279,7 @@ def _aileron(s):
         for k in range(4 if i else 2):
             y = y0 + (y1-y0)*(k+.5)/(4 if i else 2)
             m.beam(point(y, .16)-normal*.07, point(y, .78)-normal*.07, .075, .071, "Keel", cut=.015)
-        m.beam(point(y0+.125, .915), point(y1-.16, .915), .051, .067, "Copper", cut=.012)
+        m.beam(point(y0+.125, .915), point(y1-.16, .915), .051, .067, "Keel", cut=.012)
     return m
 
 
@@ -315,6 +321,64 @@ def _ion_vanes(m, s):
     for a, b, r, paint in ((.052,.088,.192,"Drive"),(.158,.219,.155,"Steel"),(.186,.242,.117,"Bronze"),
                             (.213,.249,.086,"Carbon"),(.24,.255,.059,"Drive")):
         m.pipe(center-a*X, center-b*X,r,paint,24)
+
+
+def _vector_jet(m, a):
+    """Turned bell of an auxiliary jet: bolted flange, heat shroud, ribbed throat and a swirl plug.
+
+    Cold it is dark metal all the way in. Only a thin ring deep in the throat belongs to the drive light.
+    Its lip stands 6 cm out of the collar of the pod (build_wyvern_induction.py, bore .263, .466 aft): keep the rest inside.
+    The airframe keeps a stub of tube here (bore .155, outside .24, .328 long): the bell covers it on every side.
+    """
+    def turned(profile, paint, n=48):
+        m.lathe(a, -X, profile, paint, n)
+
+    def at(theta, radius, aft):
+        return a + radius*(math.cos(theta)*Y+math.sin(theta)*Z) - aft*X
+
+    turned([(0., .343), (.082, .343), (.092, .333), (.092, .286)], "Keel")
+    turned([(.088, .288), (.112, .288), (.120, .280), (.120, .270)], "Steel")
+    turned([(.116, .272), (.262, .264), (.274, .256), (.274, .240)], "Slate")
+    # Burnt outer skin: four overlapping bands towards the lip.
+    for k in range(4):
+        h, r = .270+.058*k, .260-.0045*k
+        turned([(h, r-.012), (h+.004, r), (h+.054, r-.003), (h+.060, r-.010)], "Bronze" if k == 3 else "Steel" if k % 2 else "Slate")
+    turned([(.500, .240), (.520, .238), (.527, .230), (.520, .221), (.500, .216)], "Bronze")
+    bell = [(.506, .218), (.450, .197), (.392, .172), (.336, .1505), (.265, .1385), (.190, .1265), (.130, .1155), (.100, .111)]
+    turned(bell, "Seal")
+    for (h0, r0), (h1, r1) in zip(bell[:-2], bell[1:-1]):
+        h, r = (h0+h1)*.5, (r0+r1)*.5
+        turned([(h+.007, r+.004), (h+.004, r-.0035), (h-.004, r-.0062), (h-.007, r+.001)], "Steel")
+    # In front of the flat blue disc that closes the old tube (.138 aft).
+    turned([(.196, .1262), (.180, .1222)], "Drive")
+    turned([(.182, .1235), (.150, .1205), (.150, 0.)], "Carbon")
+    # Swirl vanes round a turned plug.
+    for i in range(14):
+        t = math.tau*i/14.
+        m.plate([at(t, .040, .206), at(t+.30, .116, .170), at(t+.52, .116, .190), at(t+.24, .040, .228)], -X, .006, "Steel", .001)
+    turned([(.150, .046), (.208, .046), (.253, .040), (.293, .027), (.316, .012), (.320, 0.)], "Steel", 40)
+    turned([(.216, .0455), (.218, .0475), (.226, .0465), (.228, .0440)], "Bronze", 40)
+    for i in range(12):
+        t = math.tau*(i+.5)/12.
+        m.keeper(at(t, .314, .092), -X, .0135)
+    for i in range(24):
+        # Stiffeners on the shroud.
+        t = math.tau*i/24.
+        out = math.cos(t)*Y+math.sin(t)*Z
+        if i % 6:
+            m.beam(at(t, .2705, .124), at(t, .2625, .258), .010, .012, "Keel", out)
+    for i in range(4):
+        # Four actuators steer the lip: cylinder, polished rod and a fork at both ends.
+        t = math.tau*i/4.
+        out = math.cos(t)*Y+math.sin(t)*Z
+        root, lip = at(t, .300, .098), at(t, .264, .392)
+        way = norm(lip-root)
+        m.box(root+out*.002, (.044, .034, .022), "Keel", .006, .003, np.array([np.cross(X, out), out, X]))
+        m.lathe(root+way*.018, way, [(0., 0.), (0., .0125), (.004, .0150), (.150, .0150), (.156, .0120), (.156, 0.)], "Slate", 24)
+        for h in (.022, .140):
+            m.lathe(root+way*(.018+h), way, [(0., .0150), (.001, .0168), (.007, .0168), (.008, .0150)], "Copper", 24)
+        m.tube([root+way*.17, lip], .0072, "Steel", .001, 16)
+        m.box(lip-out*.004, (.036, .026, .030), "Bronze", .006, .003, np.array([np.cross(X, out), out, X]))
 
 
 def _drive(m, s):
@@ -368,23 +432,12 @@ def _drive(m, s):
         for i in range(3):
             m.beam((-9.36, y+sign*.921, z+(i-1)*.156), (-9.897, y+sign*.8, z+(i-1)*.14), .059, .123, "Slate", cut=.025)
     # Auxiliary vector jets flanking the hatch.
-    a = np.array((-7.5, s*2.66, 1.92))
-    for dx, radius, inner, paint in ((.022, .343, .242, "Keel"), (.165, .291, .232, "Steel"),
-                                     (.271, .251, .178, "Seal"), (.385, .229, .178, "Bronze")):
-        p = a-X*dx
-        q = p-X*.096
-        m.sleeve([disc(p, X, radius, 20), disc(q, X, radius*.937, 20)],
-                 [disc(p, X, inner, 20), disc(q, X, inner, 20)], paint)
-    m.pipe(a-X*.322, a-X*.337, .133, "Drive", 20)
-    for i in range(8):
-        ang = i*math.pi/4.
-        loc = a + (Y*math.cos(ang) + Z*math.sin(ang))*.233
-        m.beam(loc-X*.16, loc-X*.371, .036, .036, "Slate")
+    _vector_jet(m, np.array((-7.522, s*2.66, 1.92)))
     # The stepped aft pylon doubles as a dorsal heat sink.
     m.plate([(-7.535, s*y0, z0) for y0, z0 in ((2.06, 1.51), (3.19, 1.44), (3.19, 2.24), (2.03, 2.39))],
             -X, .154, "Slate", .018)
     m.beam((-7.571, s*2.055, 1.489), (-7.571, s*3.139, 1.43), .09, .096, "Keel", cut=.02)
-    m.beam((-7.58, s*2.133, 2.396), (-7.58, s*3.145, 2.275), .086, .082, "Copper", cut=.026)
+    m.beam((-7.58, s*2.133, 2.396), (-7.58, s*3.145, 2.275), .086, .082, "Slate", cut=.026)
     for i in range(5):
         x = -6.966 + i*.356
         def top(y):
@@ -503,11 +556,10 @@ def _nacelle(m, s):
         m.box((x,s*4.05,2.451),(.19,1.02,.081),"Slate",.038,.016)
         for v in (.379,-.379):
             m.keeper(np.array((x,s*(4.05+v),2.492)),Z,.033)
-        m.box((x,s*4.05,2.497),(.056,.492,.031),"Copper",.011,.006)
+        m.box((x,s*4.05,2.497),(.056,.492,.031),"Bronze",.011,.006)
     m.box((.45, s*4.05, 2.468), (1.973, 1.185, .044), "Wave", .13, .011)
-    m.box((.11, s*4.05, 2.503), (.318,.983,.042), "Seal", .055, .007)
-    mark(m,"NO STEP", (.11, s*4.05, 2.535), -Y, X, .119, "Ceramic")
-    m.beam((.964,s*3.517,2.501), (.964,s*4.581,2.501), .132, .046, "Copper", cut=.011)
+    pw.hatch(m, (-.03, s*4.05, 2.490), -Y, X, .86, .56, "Wave", cut=.07, screw=.015, pitch=.24, latches=2)
+    m.beam((.964,s*3.517,2.501), (.964,s*4.581,2.501), .132, .046, "Steel", cut=.011)
     for sy in (3.621, 4.472):
         for sx in (-.368, .624, 1.201):
             m.pipe((sx,s*sy,2.48),(sx,s*sy,2.51),.032, "Steel", 8)
@@ -515,7 +567,8 @@ def _nacelle(m, s):
     # The ID rail is built outboard of the original dark stencil backing plate.
     m.box((-6.75, s*5.026, 1.566), (1.12,.073,.507), "Keel", .026, .013)
     m.beam((-7.216,s*5.068,1.758),(-6.236,s*5.068,1.758),.035,.046,"Copper")
-    mark(m, "HOT", (-6.75, s*5.07, 1.57), -s*X, Z, .178, "Ceramic")
+    pw.sign(m, "heat", (-6.75, s*5.066, 1.585), -s*X, Z, .112, "Ceramic")
+    pw.hazard(m, (-6.75, s*5.066, 1.408), -s*X, Z, .86, .036, "Copper")
     for sx in (-7.154,-6.348):
         m.pipe((sx,s*5.061,1.552),(sx,s*5.077,1.552),.032, "Bronze", 8)
 
@@ -530,7 +583,7 @@ def _spine(m, s):
         first = np.array([x0, s*y, z0+rise])
         last = np.array([x1, s*y, z1+rise])
         m.beam(first, last, .236, .05, "Wave", cut=.011)
-        m.beam(first+Y*s*.17, last+Y*s*.17, .051, .04, "Copper", cut=.009)
+        m.beam(first+Y*s*.17, last+Y*s*.17, .051, .04, "Steel", cut=.009)
         if i < 2:
             m.beam(first+Y*s*.277, last+Y*s*.277, .086, .04, "Keel", cut=.011)
     # At the stern an inset running light passes between the radiators.
@@ -543,7 +596,7 @@ def _spine(m, s):
         m.beam(p-X*.067+Z*.026,q-X*.067+Z*.026,.048,.057,"Steel",cut=.012)
     p = np.array((-.759,s*1.461,2.913))
     q = np.array((-.84,s*2.09,2.48))
-    m.beam(p,q,.291,.054,"Copper",cut=.022)
+    m.beam(p,q,.291,.054,"Keel",cut=.022)
     m.beam(p+X*.226,q+X*.226,.079,.042,"Wave",cut=.013)
     # Fair the leading shoulders down toward the nacelles.
     m.loft([ring((x, s*y, z), Y, Z, w, h, c)
@@ -574,11 +627,12 @@ def _spine(m, s):
         if i in (0,1,3):
             _latch(m,flank(cx,(cap+1.44)*.5,.021),X,up,"Slate" if i==1 else "Bronze")
         elif i==2:
-            # Different port and starboard system marks. Draw text in the
-            # tangent plane so it stays legible on the sloping shoulder.
+            # Ground supply: power on the port shoulder, air on the other.
             tangent = -s*X
-            mark(m, "PWR" if s>0 else "AIR",flank(cx,1.68,.031),tangent,
-                 np.cross(up,tangent),.155,"Keel",.134)
+            over = np.cross(up,tangent)
+            for u in (-.17,.17) if s>0 else (0.,):
+                pw.port(m,flank(cx,1.70,.020)+u*tangent,tangent,over,.070 if s>0 else .104)
+            pw.sign(m,"power" if s>0 else "air",flank(cx,1.70,.024)+.385*tangent*s,tangent,over,.085,"Keel")
         else:
             for j in range(6):
                 x = x0+.37+j*.157
@@ -619,8 +673,8 @@ def _ramp():
     panel([(.17,-.735), (3.36,-.735), (3.8,-.481), (3.8,.481), (3.36,.735), (.17,.735)], -.174,.083,"Seal",.014)
     panel([(.361,-.58),(3.457,-.58),(3.67,-.321),(3.67,.321),(3.457,.58),(.361,.58)],-.201,.061,"Wave",.017)
     panel([(1.593,-.53),(3.18,-.53),(3.456,-.321),(3.456,.321),(3.18,.53),(1.593,.53)],-.216,.027,"Keel")
-    crest(m,at(2.68,0.,-.231),-Y,down/.52,.904,"Ceramic","Copper")
-    mark(m, "TY-07", at(1.945,0.,-.229),-Y,down/.52,.187,"Ceramic")
+    panel([(1.70,-.44),(2.37,-.44),(2.37,.44),(1.70,.44)],-.224,.012,"Slate")
+    panel([(2.43,-.44),(3.11,-.44),(3.32,-.27),(3.32,.27),(3.11,.44),(2.43,.44)],-.224,.012,"Slate")
     for s in (-1.,1.):
         # Continuous hinge reinforcement and recessed latches, visible from aft.
         m.beam(at(.31,s*.71,-.16),at(3.124,s*.71,-.16),.135,.122,"Steel",up=up,cut=.025)
@@ -645,6 +699,24 @@ def _ramp():
     return m
 
 
+def lamp_strip(m, a, b, wide, out, cells, side=None):
+    """A diode lamp from a to b: raised dark bezel, a clip at both ends and separate lit cells sunk between them."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    along = norm(b-a)
+    out = np.asarray(out, float)
+    side = np.cross(along, out) if side is None else np.asarray(side, float)
+    long = float(np.linalg.norm(b-a))
+    middle = (a+b)*.5
+    axes = np.array([side, along, out])
+    m.box(middle, (wide+.020, long+.030, .010), "Seal", .004, .002, axes)
+    for k in (-1., 1.):
+        m.box(middle+side*k*(wide*.5+.006)+out*.009, (.008, long+.026, .016), "Keel", .003, .002, axes)
+        m.box(middle+along*k*(long*.5+.007)+out*.010, (wide+.022, .018, .019), "Steel", .004, .002, axes)
+    pitch = long/cells
+    for i in range(cells):
+        m.box(a+along*(i+.5)*pitch+out*.0085, (wide, pitch-.007, .007), "Lamp", .003, .002, axes)
+
+
 def _entry_half(m, s):
     # Cockle shells flank the ramp arc. The hydraulic piston and toe stay clear
     # through their full travel. The inboard face starts outside the 2.38 m leaf.
@@ -659,7 +731,7 @@ def _entry_half(m, s):
                                        (1.885,.712),(1.656,.54))],-X,.082,"Wave",.022)
     m.beam(p(1.475,.412,-7.259),p(1.823,.635,-7.259),.091,.093,"Copper",cut=.02)
     m.beam(p(1.438,.651,-7.292),p(1.438,1.75,-7.292),.065,.083,"Seal",up=Y,cut=.012)
-    m.beam(p(1.438,.773,-7.337),p(1.438,1.672,-7.337),.043,.039,"Lamp",up=Y,cut=.011)
+    lamp_strip(m, p(1.438,.700,-7.336), p(1.438,1.700,-7.336), .034, -X, 14)
     for k in range(5):
         m.beam(p(1.569,.783+k*.083,-7.28),p(1.804,.838+k*.083,-7.28),.059,.042,"Seal",cut=.011)
     for z in (.295,1.892):
@@ -669,7 +741,7 @@ def _entry_half(m, s):
     m.box(p(1.682,1.497,-7.29),(.107,.29,.379),"Seal",.028,.017)
     m.box(p(1.682,1.497,-7.35),(.036,.247,.33),"Slate",.012,.006)
     m.box(p(1.682,1.575,-7.371),(.024,.212,.12),"Seal",.009,.003)
-    mark(m,"RAMP",p(1.682,1.566,-7.389),-Y,Z,.044,"Cool")
+    pw.sign(m,"ramp",p(1.682,1.575,-7.386),-Y,Z,.078,"Cool")
     m.box(p(1.682,1.453,-7.376),(.028,.163,.047),"Lock",.008,.003)
     m.box(p(1.682,1.389,-7.376),(.028,.163,.047),"Amber",.008,.003)
     m.beam(p(1.22,2.096,-7.277),p(.968,2.544,-7.277),.209,.14,"Keel",cut=.041)
@@ -685,25 +757,27 @@ def _entry(m):
              (-7.565,2.789,2.23,.34,.086),(-7.836,2.739,2.12,.228,.062))],"Wave")
     m.box((-7.82,0.,2.747),(.116,1.864,.177),"Keel",.045,.022)
     for s in (-1.,1.):
-        m.box((-7.88,s*.631,2.746),(.024,.509,.075),"Lamp",.008,.008)
+        lamp_strip(m, (-7.880,s*.631-.250,2.746), (-7.880,s*.631+.250,2.746), .052, -X, 9)
         m.box((-7.859,s*.982,2.752),(.054,.145,.167),"Copper",.013,.012)
         for i in range(4):
             m.box((-7.247,s*(.43+i*.143),2.951),(.644,.085,.049),"Keel",.024,.009)
     crest(m,np.array((-7.888,0.,2.748)),-Y,Z,.234,"Ceramic","Copper")
     # Read through the real opening, even on the deployed ramp.
-    m.box((-7.03,0.,2.189),(.128,1.151,.196),"Seal",.034,.016)
-    mark(m, "WYVERN 07",(-7.105,0.,2.182),-Y,Z,.107,"Ceramic",.139)
+    m.box((-7.03,0.,2.189),(.128,.780,.128),"Seal",.026,.012)
+    m.box((-7.096,0.,2.189),(.010,.748,.100),"Keel",.016,.003)
+    crest(m,np.array((-7.102,0.,2.189)),-Y,Z,.090,"Ceramic","Copper")
     for s in (-1.,1.):
-        m.box((-7.101,s*.489,2.186),(.024,.056,.112),"Copper",.008,.005)
+        lamp_strip(m,(-7.100,s*.200-.105,2.189),(-7.100,s*.200+.105,2.189),.018,-X,6)
+        m.keeper(np.array((-7.101,s*.366,2.189)),-X,.007,"Steel",6)
 
 
 def _interior(m):
     # Keep the centre clear for crew, bulkhead doors, and the cargo grid.
-    for x,z,label in ((-1.055,2.371,"SYSTEMS"),(4.41,2.239,"FLIGHT")):
-        m.box((x,0.,z),(.097,.884,.162),"Seal",.029,.011)
-        mark(m,label,(x-.055,0.,z),-Y,Z,.092,"Lamp",.13)
+    for x,z,label in ((-1.055,2.371,"turbine"),(4.41,2.239,"compass")):
+        m.box((x,0.,z),(.097,.560,.112),"Seal",.022,.009)
+        pw.sign(m,label,(x-.053,0.,z),-Y,Z,.074,"Lamp",.075)
         for s in (-1.,1.):
-            m.box((x-.04,s*.39,z),(.036,.058,.129),"Copper",.009,.007)
+            m.box((x-.04,s*.244,z),(.030,.022,.066),"Copper",.006,.004)
     for s in (-1.,1.):
         # Door jamb grab handles and dark mounting shoes on the cargo side.
         for x,z in ((-1.049,1.01),(4.357,1.01)):
@@ -714,12 +788,14 @@ def _interior(m):
                 m.pipe(b+X*.005,b-X*.111,.029,"Steel",10)
             m.pipe(a-Z*.337-X*.111,a+Z*.337-X*.111,.028,"Copper",12)
             m.pipe(a-Z*.171-X*.111,a+Z*.171-X*.111,.033,"Keel",12)
+        # Gussets over the ramp: the frame is chamfered, the hold is not, and the sky stood in both corners.
+        m.loft([np.array([(x,s*y,z) for y,z in ((.93,2.335),(1.19,2.335),(1.19,2.045))]) for x in (-6.70,-6.66)],"Keel")
         # A continuous floor edge in the airlock and low warm aisle indicators.
         m.beam((-6.54,s*.82,.009),(-4.99,s*.82,.009),.037,.022,"Bronze",cut=.006)
         for x in (-6.35,-5.87,-5.39):
             m.beam((x,s*.82,.022),(x+.203,s*.82,.022),.027,.014,"Lamp",cut=.005)
-        m.box((-5.839,s*1.087,1.549),(.619,.052,.193),"Keel",.014,.006)
-        mark(m,"CARGO",(-5.839,s*1.05,1.542),s*X,Z,.107,"Ceramic")
+        m.box((-5.839,s*1.087,1.545),(.360,.052,.104),"Keel",.012,.005)
+        pw.sign(m,"crate",(-5.839,s*1.058,1.545),s*X,Z,.070,"Ceramic",.075)
 
 
 
@@ -738,7 +814,7 @@ def _nose(m, s):
             bar(12.49, 1.074, .264, .256, .19)], "Keel")
     m.loft([bar(9.29, 1.54, .445, .18, .173), bar(10.56, 1.531, .418, .361, .128),
             bar(11.91, 1.226, .376, .377, .1), bar(12.42, 1.093, .348, .248, .063)], "Slate")
-    m.beam((10.62, s*1.681, .456), (12.3, s*1.265, .382), .063, .045, "Copper", cut=.008)
+    m.beam((10.62, s*1.681, .456), (12.3, s*1.265, .382), .063, .045, "Slate", cut=.008)
     m.sleeve([bar(12.422, 1.083, .262, .316, .212), bar(12.54, 1.083, .262, .288, .194)],
              [bar(12.422, 1.083, .262, .236, .153), bar(12.54, 1.083, .262, .22, .132)], "Steel", "Seal")
     m.box((12.49, s*1.083, .262), (.028, .256, .151), "Seal")
@@ -765,8 +841,8 @@ def _nose(m, s):
         z = np.interp(x, xs, [.7176, .60, .48, .38])
         return np.array([x, s*y*(.74+.30*t), z+.057+lift])
     _patch(m, hood, [(9.46, .028), (9.46, .90), (10.54, .90), (10.82, .03)], "Wave")
-    _patch(m, hood, [(10.58, .90), (10.86, .03), (10.945, .03), (10.665, .90)], "Copper")
-    for x0, x1 in ((9.45, 10.70), (10.77, 12.213), (12.28, 13.42)):
+    _patch(m, hood, [(10.58, .90), (10.86, .03), (10.945, .03), (10.665, .90)], "Keel")
+    for x0, x1 in ((9.45, 10.70), (10.77, 12.213), (12.28, 12.60)):
         m.beam(hood(x0, .035), hood(x1, .035), .041, .027, "Keel", cut=.006)
     # Three keyed latches trace the exterior edge of the service bay.
     for x in (9.78, 9.98, 10.18):
@@ -775,10 +851,8 @@ def _nose(m, s):
         m.beam(a, b, .066, .037, "Seal", cut=.01)
         m.beam(a+.017*Z, b+.017*Z, .039, .021, "Steel", cut=.005)
     m.loft([bar(9.26, .68, .734, .155, .098), bar(10.7, .573, .647, .147, .067),
-            bar(12.38, .421, .498, .112, .057), bar(13.459, .292, .407, .071, .052)], "Keel")
-    # Bronze bands break the machined titanium at the end of the nose.
-    m.beam((13.476, .304*s, .418), (13.9, .212*s, .376), .093, .042, "Bronze", cut=.01)
-    m.beam((13.473, .598*s, .258), (13.894, .411*s, .27), .111, .079, "Seal", cut=.019)
+            bar(12.38, .421, .498, .112, .057), bar(12.60, .395, .479, .104, .056)], "Keel")
+    # wyvern_prow.face closes the end of the nose.
     # The removable ceramic cheeks wrap onto the *outer* facets, angled
     # down toward the lamps. A gap between spans follows each change in
     # section of the original prow. Leave the inner livery visible above.
@@ -789,7 +863,7 @@ def _nose(m, s):
         z0 = np.interp(x,xs,(.757,.64,.52,.42))
         z1 = np.interp(x,xs,(.585,.49,.403,.346))
         return np.array((x,s*(y0+v*(y1-y0)),z0+v*(z1-z0)+h))
-    for i,(x0,x1) in enumerate(((9.398,10.731),(10.776,12.224),(12.28,13.31))):
+    for i,(x0,x1) in enumerate(((9.398,10.731),(10.776,12.224))):
         up = norm((.127 if i==0 else .149, s*(.342-.015*i),1.))
         end = .847 if i<2 else .729
         surface = np.asarray([chine(x,v,.015) for x,v in (
@@ -820,15 +894,13 @@ def _nose(m, s):
 
 
 def _side(m, s):
-    # Fill the factory stencil cards with dimensional identity and rescue panels.
+    # The factory stencil cards become an equipment door with its louvres, and the canopy release.
     p = np.array([3.62, s*2.296, 1.94])
     right, out = -s*X, s*Y
     basis = np.array([right, Z, out])
     m.box(p-.096*out, (1.39, .373, .244), "Keel", .071, .019, basis)
-    m.box(p+.025*out, (1.265, .288, .041), "Wave", .037, .007, basis)
-    mark(m, "WYVERN", p+.048*out-.125*right, right, Z, .149, "Ceramic", .118)
-    m.box(p+.397*right+.047*out, (.306, .246, .018), "Copper", .024, .004, basis)
-    mark(m, "07", p+.397*right+.059*out, right, Z, .118, "Ceramic", .13)
+    pw.hatch(m, p-.215*right+.032*out, right, Z, .80, .276, "Slate", cut=.034, screw=.0095, pitch=.19, latches=2)
+    pw.slats(m, p+.425*right+.032*out, right, Z, .36, .276, 8, "Slate", lean=.22)
     for u in (-.65, .65):
         m.pipe(p+.022*out+u*right, p+.031*out+u*right, .022, "Steel", 8)
     # Canopy rescue release and angled sweep of paint.
@@ -838,7 +910,7 @@ def _side(m, s):
     basis = np.array([right, Z, out])
     m.box(p-.034*out, (.752, .239, .123), "Seal", .042, .014, basis)
     m.box(p+.031*out, (.677, .17, .024), "Keel", .021, .004, basis)
-    mark(m, "RESCUE", p+.047*out-.083*right, right, Z, .071, "Ceramic", .136)
+    pw.arrows(m, p+.047*out-.105*right, right, Z, .066, 5, "Ceramic")
     m.box(p+.224*right+.051*out, (.177, .117, .049), "Copper", .019, .005, basis)
     m.box(p+.224*right+.076*out, (.119, .052, .018), "Seal", .009, .003, basis)
     def cheek(x, t, lift=.0):
@@ -852,7 +924,7 @@ def _side(m, s):
     for x0, t0, x1, t1 in [(4.947, .084, 6.45, .084), (6.45, .084, 6.545, .084)]:
         _patch(m, cheek, [(x0, t0), (x0, .78), (x1, .78), (x1, t1)], "Wave", s*Y)
     _patch(m, cheek, [(6.545, .084), (6.545, .78), (6.555, .78), (6.85, .084)], "Wave", s*Y)
-    _patch(m, cheek, [(6.599, .78), (6.896, .084), (6.981, .084), (6.68, .78)], "Copper", s*Y)
+    _patch(m, cheek, [(6.599, .78), (6.896, .084), (6.981, .084), (6.68, .78)], "Slate", s*Y)
     right = -s*norm((1., -.25*s, -.035))
     up = norm(Z-right[2]*right+.28*s*Y)
     crest(m, cheek(5.64, .433, .012), right, up, .587, "Ceramic", "Copper")
@@ -867,7 +939,7 @@ def _side(m, s):
     _rail(m, mid+s*Y*.063+.018*Z, .032, .042, "Steel", cut=.008)
     _rail(m, sill*.76+mid*.24+s*Y*.055, .058, .062, "Keel", cut=.011)
     _rail(m, top+.024*Z, .109, .091, "Keel", cut=.023)
-    _rail(m, top+.059*Z, .04, .044, "Copper", cut=.008)
+    _rail(m, top+.059*Z, .04, .044, "Keel", cut=.008)
     for i in (2, 3, 4):
         _rail(m, [sill[i]+s*Y*.067, mid[i]+s*Y*.067, top[i-2]+s*Y*.064],
               .156 if i == 4 else .103, .081, "Keel", X, .024)
@@ -978,9 +1050,6 @@ def _cockpit_side(m, s):
             section(7.894, .589, .855, .747, .259), section(8.171, .718, .798, .574, .235)], "Keel")
     m.loft([section(7.532, .474, .967, .4, .08), section(7.81, .566, 1.02, .694, .078),
             section(8.094, .725, .945, .551, .074)], "Seal")
-    m.beam((7.493, s*.629, .975), (7.797, s*.902, 1.02), .043, .068, "Bronze", cut=.012)
-    m.beam((7.524, s*.618, .989), (7.826, s*.89, 1.034), .061, .059, "Keel", cut=.016)
-    m.beam((7.614, s*.693, 1.042), (7.72, s*.783, 1.053), .039, .008, "Copper", cut=.003)
     # Continuous pressure glass. Retention stays below the sill.
     p = np.array((7.562, s*.573, .88))
     front = norm((-1., -s*.68, .49))
@@ -996,6 +1065,9 @@ def _cockpit_side(m, s):
         m.pipe(c+.018*front, c+.027*front, .022, "Seal", 18)
         m.beam(c+.027*front+.006*up, c+.027*front+.019*up, .003, .003, "Lamp", front)
         m.box(c-.043*up, (.038, .007, .006), "Cool" if i == 0. else "Wave", .001, .001, basis)
+
+
+def _jambs(m, s):
     # A crash bar on the bridge side of each canopy jamb. Kept outboard of
     # the occupied consoles and anchored into the original frame.
     m.beam((5.08, s*1.388, 1.981), (5.145, s*1.636, 1.443), .054, .048, "Slate", X, .014)
@@ -1068,57 +1140,7 @@ def _service_face():
         slab(s*.791, -.389, .105, .081, .091, .082, "Keel", .01)
         slab(s*.807, -.389, .118, .041, .071, .031, "Bronze", .006)
 
-    # Replaceable flight-computer blades. Angled vents at the top of each
-    # blade sit above the recessed orange locking handles.
-    slab(-.356, -.035, -.023, .63, .467, .055, "Wave", .025)
-    slab(-.356, -.032, -.013, .595, .431, .018, "Seal", .022)
-    for i in range(4):
-        u = -.562+.137*i
-        slab(u, -.034, -.003, .127, .405, .022, "Slate", .016)
-        slab(u, -.028, .006, .102, .373, .017, "Keel", .012)
-        for j in range(6):
-            slab(u, .133-.018*j, .011, .071, .01, .006, "Seal", .003, .001)
-        for v in (-.18, .026):
-            slab(u, v, .052, .074, .033, .051, "Steel", .006)
-        slab(u, -.077, .058, .053, .22, .027, "Copper", .009, .006)
-        slab(u, -.076, .061, .031, .118, .011, "Seal", .007)
-        slab(u, -.076, .064, .016, .092, .008, "Steel", .005)
-        mark(m, str(i+1), p(u, -.154, .0595), -X, Z, .025, "Ceramic", .147)
-
-    # Vertical filter can with stop collars, inspection strip and scalloped
-    # cap. Two broad return lines wrap the exchanger.
-    a = p(.452, 0., -.024)
-    for z0, z1, radius, finish, count in [
-        (-.267, .204, .055, "Seal", 16), (-.21, .138, .079, "Ceramic", 16),
-        (-.242, -.183, .091, "Steel", 16), (.125, .172, .091, "Steel", 16),
-        (.167, .193, .087, "Copper", 10), (-.228, -.219, .093, "Bronze", 16),
-        (.142, .152, .093, "Bronze", 16),
-    ]:
-        m.pipe(a+z0*Z, a+z1*Z, radius, finish, count)
-    slab(.452, -.031, .058, .072, .256, .018, "Keel", .012)
-    slab(.452, -.031, .061, .047, .211, .012, "Steel", .009)
-    slab(.452, -.05, .063, .036, .144, .007, "Wave", .006)
-    for v in np.arange(-.125, .083, .039):
-        slab(.43, v, .065, .023, .006, .008, "Seal", .002)
-    slab(.192, -.015, -.026, .206, .392, .054, "Slate", .026)
-    for i in range(10):
-        slab(.192, -.161+i*.031, -.004, .181, .015, .038, "Steel", .006)
-    for u, width, v, finish in ((.627, .026, -.283, "Copper"), (.586, .019, -.238, "Steel"),
-                                (.065, .023, -.282, "Steel"), (.296, .02, -.24, "Copper")):
-        side = -1. if u > .452 else 1.
-        line = [p(u, .202, .005), p(u, v+.043, .005), p(u+.043*side, v, .005), p(.452, v, .005)]
-        # The runs use mitred elbows. Collars terminate both ends of each pipe.
-        knots = [disc(point, line[min(i+1, 3)]-line[max(i-1, 0)], width, 10) for i, point in enumerate(line)]
-        m.loft(knots, finish)
-        for height in (.108, .169, -.126):
-            m.pipe(p(u, height-.013, .005), p(u, height+.013, .005), width*1.3, "Bronze", 8)
-    # DMI health lights are driven separately from cargo door interlocks.
-    for u, label, finish in ((-.357, "AVIONICS", "Lock"), (.357, "COOLER", "Amber")):
-        slab(u, .266, .029, .659, .12, .119, "Keel", .021)
-        mark(m, label, p(u-.063, .264, .031), -X, Z, .053, "Ceramic", .129)
-        slab(u+.227, .265, .038, .129, .064, .017, "Seal", .018)
-        slab(u+.227, .265, .043, .101, .036, .015, finish, .011)
-
+    service.fill(m, p, mark)
     slab(0., .408, .082, .437, .059, .033, "Keel", .016)
     slab(0., .405, .086, .334, .019, .011, "Lamp", .006)
     return m
@@ -1140,9 +1162,10 @@ def _service_cover():
     slab(0., 0., .169, 1.45, .704, .029, "Wave", .063, .008)
     slab(-.227, .044, .174, .897, .494, .015, "Keel", .055)
     slab(-.227, .044, .179, .838, .427, .017, "Slate", .038)
-    mark(m, "SERVICE", p(-.23, .115, .181), -X, Z, .082, "Ceramic", .134)
-    mark(m, "TY / 07", p(-.23, -.034, .181), -X, Z, .044, "Seal", .143)
-    slab(-.229, -.118, .182, .504, .014, .016, "Copper", .003)
+    # Pressed stiffeners, and what waits behind the door in two small signs.
+    for v in (.158, .102, .046, -.010):
+        slab(-.227, v, .1835, .700, .020, .008, "Slate", .009, .0035)
+    pw.signs(m, ("avionics", "cooling"), p(-.227, -.098, .1802), -X, Z, .058, "Ceramic", 2.1)
     # Sealed handle in a recessed pocket, with an illuminated down-chevron.
     u = .466
     slab(u, .044, .181, .352, .494, .026, "Keel", .052)
@@ -1168,14 +1191,23 @@ def _service_cover():
 def hull_trim():
     m = Mesh()
     for side in (1., -1.):
-        for half in (_wing_skin, _drive, _fin, _nacelle, _spine, _side, _cockpit_side, _entry_half, _nose):
+        for half in (_wing_skin, _drive, _fin, _nacelle, _spine, _side, _jambs, _entry_half):
             half(m, side)
     _entry(m)
-    _cockpit(m)
+    # The fixed half of the instrument console is drawn at full size, then put where it stands.
+    console = Mesh()
+    for side in (1., -1.):
+        _cockpit_side(console, side)
+    _cockpit(console)
+    helm.dress(console, mark, mfd_frame)
+    for paint, faces in dash.fitted(console).groups.items():
+        m.groups[paint].extend(faces)
+    dash.shelf(m)
+    dash.captions(m)
     _interior(m)
-    helm.dress(m, mark, mfd_frame)
     chair.runners(m)
     chair.cockpit_sides(m, mark)
+    pods.dress(m, mark)
     return m
 
 
@@ -1190,12 +1222,22 @@ def build(blueprint=BLUEPRINT, output=OUTPUT):
     stick, throttle = split_pilot_controls(hull)
     seat = chair.separate(hull)
     station = navigator.install(hull, seat)
+    pedestal = dash.seat_wrap(hull)
     if (hull.triangles() + stick.triangles() + throttle.triangles() + seat.triangles()
             + station["reused_triangles"] != original_tris):
         raise ValueError("Control or seat separation lost or duplicated original triangles")
-    report = {"source_triangles": original_tris, "wear_vertices": wear_count, "airframe": restoration,
+    # The first hull carried its lettering on thin plates in front of the walls. Without the words they are bare grey
+    # patches over doors and along the wings.
+    blank = hull.triangles()
+    for mesh in hull.doc["meshes"]:
+        mesh["primitives"] = [p for p in mesh["primitives"] if "decal_stencil" not in hull.doc["materials"][p["material"]]["name"]]
+    if not all(mesh["primitives"] for mesh in hull.doc["meshes"]):
+        raise ValueError("A part of the hull was nothing but lettering")
+    blank -= hull.triangles()
+    report = {"source_triangles": original_tris, "blank_plates": blank, "wear_vertices": wear_count, "airframe": restoration,
               "chair": {"manned_m": [chair.CENTRE, 0., 0.], "approach_m": chair.track(1.).tolist(),
                         "turn_deg": chair.YAW},
+              "console": {"scale": dash.SCALE, "at_m": dash.TO.tolist(), "pedestal_m": pedestal},
               "navigator": station, "palette": PALETTE, "meshes": {}}
     for suffix, filename, doc, mesh in (
         ("hull_static", "wyvern_refit.glb", hull, hull_trim()),
@@ -1215,6 +1257,13 @@ def build(blueprint=BLUEPRINT, output=OUTPUT):
     ):
         if mesh:
             stats = mesh.add_to(doc, "wyvern_refit_" + suffix, PALETTE)
+            if suffix == "hull_static":
+                # Everything above is drawn on the old airframe. Its nose comes
+                # off at the foot of the glass and the new one goes on there.
+                trimmed = prow.cut(doc)
+                nose = prow.face(Mesh()).add_to(doc, "wyvern_refit_prow", PALETTE)
+                report["prow"] = {"tip_m": prow.TIP, "muzzle_m": list(prow.MUZZLE), "added": nose,
+                                  "trimmed_triangles": trimmed}
         if not mesh or suffix == "chair":
             p = np.vstack([doc.read(t["attributes"]["POSITION"]) for t in doc.doc["meshes"][0]["primitives"]])
             bl = (p[:, (0, 2, 1)] * (1., -1., 1.))
@@ -1233,6 +1282,15 @@ def build(blueprint=BLUEPRINT, output=OUTPUT):
         stats.update(filename=filename, triangles=doc.triangles(), slots=len(doc.slots))
         report["meshes"][suffix] = stats
         print(f"{filename}  {stats['triangles']:,} triangles  {len(doc.slots)} slots")
+    # Two sensor lenses of the old nose were kept with the canopy glass.
+    glass = Glb(blueprint / "wyvern_v7_glass.glb")
+    report["glass"] = {"filename": "wyvern_glass.glb", "trimmed_triangles": prow.cut(glass), "triangles": glass.triangles()}
+    glass.write(output / "wyvern_glass.glb")
+    # Boots, rays and landing gear meet the same shape that is drawn.
+    solid = Glb(COLLISION)
+    report["collision"] = {"filename": "wyvern_refit_c.glb", "trimmed_triangles": prow.cut(solid)}
+    report["collision"]["nose"] = prow.solid(Mesh()).add_to(solid, "wyvern_refit_nose", PALETTE)
+    solid.write(output / "wyvern_refit_c.glb")
     (output/"manifest.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report
 

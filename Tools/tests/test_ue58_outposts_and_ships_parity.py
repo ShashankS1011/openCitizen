@@ -196,6 +196,14 @@ def format_group_failures(label: str, audit: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# Kits are imported on the Linux build machine and stay there; a working copy elsewhere holds only a part of them, so there
+# these three would fail however sound the places are. SG_JUDGE_ASSETS=1 judges anyway.
+where_assets_are = unittest.skipUnless(
+    sys.platform.startswith("linux") or os.environ.get("SG_JUDGE_ASSETS") == "1",
+    "the imported kits are on the build machine: run this test there",
+)
+
+
 class TestUE58OutpostsAndShipsParity(unittest.TestCase):
     index: ContentIndex
     place_groups: dict[str, list[Path]]
@@ -205,6 +213,7 @@ class TestUE58OutpostsAndShipsParity(unittest.TestCase):
         cls.index = ContentIndex.build()
         cls.place_groups = classify_place_jsons()
 
+    @where_assets_are
     def test_all_50_arden_locations_100pct_live_uasset_parity(self) -> None:
         arden_paths = self.place_groups["arden_v2"]
         self.assertEqual(len(arden_paths), 50, f"Expected 50 arden_loc_*.json files, found {len(arden_paths)}")
@@ -215,6 +224,7 @@ class TestUE58OutpostsAndShipsParity(unittest.TestCase):
             format_group_failures("Arden Modular V2 Locations", audit),
         )
 
+    @where_assets_are
     def test_all_30_legacy_places_100pct_live_uasset_parity(self) -> None:
         legacy_paths = self.place_groups["legacy_blocks"]
         self.assertGreaterEqual(len(legacy_paths), 30, f"Expected >=30 legacy block JSONs, found {len(legacy_paths)}")
@@ -262,6 +272,7 @@ class TestUE58OutpostsAndShipsParity(unittest.TestCase):
             f"Stale entries in LEGACY_NANITE_MATERIAL_FOLDERS with no M_*.uasset on disk: {stale}",
         )
 
+    @where_assets_are
     def test_all_other_modular_v2_places_100pct_live_uasset_parity(self) -> None:
         other_paths = self.place_groups["other_v2"]
         self.assertGreater(len(other_paths), 0)

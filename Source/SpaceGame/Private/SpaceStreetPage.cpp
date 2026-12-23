@@ -1,6 +1,7 @@
 #include "SpaceStreetLife.h"
 
 #include "SpaceCharacter.h"
+#include "SpaceFootHud.h"
 #include "SpaceGameMode.h"
 #include "SpaceMenu.h"
 #include "SpacePaint.h"
@@ -102,6 +103,18 @@ void FSpaceStreetLife::Draw(const ASpaceGameMode& Game,const ASpaceCharacter& By
 		const auto& Light=Life->Network.Signals[Post.Junction];
 		const bool Go=Light.Walk(Post.Axis);
 		const FLinearColor Ink(.018f,.047f,.076f,.93f),Blue(.33f,.852f,1.f),Orange(1.f,.61f,.219f);
+		if (!SpaceFootHud::Prior())
+		{
+			SpaceFootHud::Errand(P,By,Post.Junction ? TEXT("The Courts") : TEXT("Archive Way"),Go ? TEXT("Crossing open") : TEXT("Wait for blue"),Go,true,[&](float MX,float MY)
+			{
+				if (!Go) { P.Arc(MX,MY,15,Orange,2.4f); P.Line(MX-7,MY,MX+7,MY,Orange,3.f); return; }
+				const float OX=MX-73.f,OY=MY-951.f;
+				P.Disc(OX+79,OY+935,4.f,Blue);
+				const float Legs[][5]={{77,943,72,955,3.f},{70,945,77,943,2.4f},{77,943,84,950,2.4f},{72,955,82,959,3.f},{82,959,82,970,3.f},{72,955,63,968,3.f}};
+				for (const auto& L:Legs) { P.Line(OX+L[0],OY+L[1],OX+L[2],OY+L[3],Blue,L[4]); }
+			});
+			return;
+		}
 		P.Rect(36,916,326,72,Ink);
 		P.Rect(36,916,4,72,Go ? Blue : Orange);
 		if (Go)
@@ -202,6 +215,16 @@ void FSpaceStreetLife::Draw(const ASpaceGameMode& Game,const ASpaceCharacter& By
 		}
 	}
 	if (Hint.IsEmpty()) { return; }
+	if (!SpaceFootHud::Prior())
+	{
+		SpaceFootHud::Errand(P,By,Title,Hint.Replace(TEXT("    "),TEXT("   ")),false,false,[&](float MX,float MY)
+		{
+			// A plain marker: a ring with its middle lit.
+			P.Arc(MX,MY,13.f,FLinearColor(.96f,.97f,1.f,.85f),1.8f);
+			P.Disc(MX,MY,4.f,FLinearColor(1.f,.72f,.32f,1.f));
+		});
+		return;
+	}
 	const FLinearColor Paper(.94f,.892f,.713f);
 	const float W=FMath::Max(363.f,57.f+FMath::Max(P.Measure(Hint,18.f),P.Measure(Title,20.f)));
 	P.Rect(36,916,W,72,FLinearColor(.014f,.041f,.081f,.92f));

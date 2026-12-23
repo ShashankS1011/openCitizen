@@ -21,6 +21,7 @@
 #include "SpacePaint.h"
 #include "SpaceShip.h"
 #include "SpaceUi.h"
+#include "SpaceHudArt.h"
 #include "SpaceWarship.h"
 
 namespace SpaceFleetView
@@ -555,9 +556,59 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 	{
 		return;
 	}
+	// Drawn like the rest of the game's pages: plain words, no boxes, colour only where it says something.
+	const FMenuLook Look;
+	const auto Say = [](const FSpacePaint& On, const FString& Words, const float AtX, const float AtY, const float Size, const FLinearColor& Colour, const FP::EAlign Align = FP::Left)
+	{
+		return SpaceHudArt::Words(On, Sentence(Words), AtX, AtY - 2.f, Size * 1.36f, Colour, Align, FP::Medium);
+	};
+	// A line too long for its column ends at a whole word.
+	const auto Brief = [](const FString& Words, const int32 Most)
+	{
+		if (Words.Len() <= Most) { return Words; }
+		int32 Cut = INDEX_NONE;
+		const FString Start = Words.Left(Most);
+		Start.FindLastChar(TEXT(' '), Cut);
+		return (Cut > Most / 2 ? Start.Left(Cut) : Start) + TEXT("\u2026");
+	};
+	// Names on the map keep clear of each other: one that would cover another moves a line down or up.
+	TArray<FBox2D> Taken;
+	const auto Name = [&Taken, &Say](const FSpacePaint& On, const FString& Words, const float AtX, const float AtY, const float Size, const FLinearColor& Colour, const FP::EAlign Align = FP::Left)
+	{
+		const float Wide = On.Measure(Sentence(Words), Size * 1.36f, FP::Medium);
+		const float High = Size * 1.6f;
+		const float Left = Align == FP::Centre ? AtX - Wide * 0.5f : AtX;
+		FBox2D Best(FVector2D(Left, AtY), FVector2D(Left + Wide, AtY + High));
+		for (const int32 Lines : {0, 1, -1, 2, -2, 3, -3, 4, -4})
+		{
+			const FBox2D Here(FVector2D(Left, AtY + Lines * High), FVector2D(Left + Wide, AtY + (Lines + 1) * High));
+			if (!Taken.ContainsByPredicate([&Here](const FBox2D& Other) { return Other.Intersect(Here); }))
+			{
+				Best = Here;
+				break;
+			}
+		}
+		Taken.Add(Best.ExpandBy(-1.0));
+		Say(On, Words, AtX, static_cast<float>(Best.Min.Y), Size, Colour, Align);
+	};
 	const FSpaceFleetBattle& War = *FleetWar;
 	const FVector Up = War.Up;
 	const int32 FoeSide = War.PlayerSide == 1 ? 0 : 1;
+	// The sunlit world below is a backdrop here: dimmed, so that marks and names read over white cloud too.
+	Paint.Rect(0.f, 0.f, W, H, Fade(Deeper, 0.62f));
+	// Names stay off the ships' marks as well.
+	for (const FFleetGroup& Each : War.Groups)
+	{
+		for (const TWeakObjectPtr<ASpaceRaider>& Craft : Each.Members)
+		{
+			FVector2D At;
+			if (Craft.IsValid() && Craft->IsAlive() && FleetSees(Craft->GetActorLocation(), Each.Side) && Place(Craft->GetActorLocation(), At))
+			{
+				const double Half = Craft->IsCapital() ? 11.0 : 5.0;
+				Taken.Add(FBox2D(At - FVector2D(Half, Half), At + FVector2D(Half, Half + (Craft->IsCapital() ? 10.0 : 0.0))));
+			}
+		}
+	}
 	// --- the battle's plane, as a faint grid about where the camera looks ---
 	{
 		const double Span = CommandView.Distance * 0.9;
@@ -695,20 +746,20 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 				Paint.Rect(At.X - Size, At.Y + Size + 8.f, 2.f * Size * static_cast<float>(Big->HullShare()), 2.f, Health(Big->HullShare()));
 				if (Size > 22.f || bPicked)
 				{
-					Label(Paint, Big->Title().ToUpper(), At.X + Size + 6.f, At.Y - Size, 10.f, Fade(Edge, 0.9f));
+					Name(Paint, Big->Title(), At.X + Size + 6.f, At.Y - Size, 10.f, Fade(Edge, 0.9f));
 				}
 				if (Big->IsBeingBoarded())
 				{
-					Label(Paint, FString::Printf(TEXT("BOARDED  %s"), *Big->BoardingState().ToUpper()), At.X + Size + 6.f, At.Y - Size + 14.f, 10.f, Amber);
+					Name(Paint, FString::Printf(TEXT("Boarded, %s"), *Big->BoardingState()), At.X + Size + 6.f, At.Y - Size + 14.f, 10.f, Amber);
 				}
 				if (Big->SpecialNow() != ASpaceWarship::ESpecial::None && (Size > 22.f || bPicked))
 				{
-					Label(Paint, FString::Printf(TEXT("%s  %.0f S"), *FString(ASpaceWarship::SpecialName(Big->SpecialNow())).ToUpper(), Big->SpecialSecondsLeft()), At.X + Size + 6.f,
+					Name(Paint, FString::Printf(TEXT("%s, %.0f s"), *FString(ASpaceWarship::SpecialName(Big->SpecialNow())), Big->SpecialSecondsLeft()), At.X + Size + 6.f,
 						At.Y - Size + 28.f, 10.f, Fade(Edge, 0.8f));
 				}
 				else if (Big->IsDisabled())
 				{
-					Label(Paint, TEXT("DISABLED"), At.X + Size + 6.f, At.Y - Size + 14.f, 10.f, Amber);
+					Name(Paint, TEXT("Disabled"), At.X + Size + 6.f, At.Y - Size + 14.f, 10.f, Amber);
 				}
 			}
 			else
@@ -727,11 +778,11 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 		}
 		const FVector2D Mid = Sum / Shown;
 		const int32* Key = Numbers.Find(Each.Id);
-		const FString Name = Key ? FString::Printf(TEXT("%d  %s"), *Key, *Each.Name.ToUpper()) : Each.Name.ToUpper();
-		Label(Paint, Name, Mid.X, Top - 30.f, 12.f, bPicked ? Amber : Fade(Colour, 0.95f), FP::Centre);
+		const FString Called = Key ? FString::Printf(TEXT("%d  %s"), *Key, *Each.Name) : Each.Name;
+		Name(Paint, Called, Mid.X, Top - 30.f, 12.f, bPicked ? Amber : Fade(Colour, 0.95f), FP::Centre);
 		if (bOurs && !(Each.Ordered == Each.Acting))
 		{
-			Label(Paint, TEXT("ORDERS ON THEIR WAY"), Mid.X, Top - 46.f, 10.f, Amber, FP::Centre);
+			Name(Paint, TEXT("Orders on their way"), Mid.X, Top - 46.f, 10.f, Amber, FP::Centre);
 		}
 	}
 	// The player's own ship.
@@ -741,50 +792,53 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 		if (Place(Ship->GetActorLocation(), At))
 		{
 			Paint.Arc(At.X, At.Y, 9.f, Green, 2.f);
-			Label(Paint, TEXT("YOU"), At.X + 12.f, At.Y - 6.f, 11.f, Green);
+			Name(Paint, TEXT("You"), At.X + 12.f, At.Y - 6.f, 11.f, Green);
 		}
 	}
 	// --- the top bar: the battle, the strengths, the player's post and their orders ---
 	Gradient(Paint, 0.f, 0.f, W, 86.f, Fade(Deeper, 0.85f), Fade(Deeper, 0.f));
 	const FFleetSide* Mine = War.Sides.IsValidIndex(War.PlayerSide) ? &War.Sides[War.PlayerSide] : nullptr;
 	const FFleetSide* Foe = War.Sides.IsValidIndex(FoeSide) ? &War.Sides[FoeSide] : nullptr;
-	Paint.Text(TEXT("COMMAND"), 30.f, 20.f, 24.f, Glass, FP::Left, FP::Bold, 120);
+	Paint.Text(TEXT("Command"), 30.f, 18.f, 34.f, Ink, FP::Left, FP::Light);
 	if (Mine && Foe)
 	{
 		const double Ours = War.Power(War.PlayerSide);
 		const double Theirs = War.Power(FoeSide);
 		const double Total = FMath::Max(Ours + Theirs, 1.0);
-		Paint.Text(FString::Printf(TEXT("%s  against  %s"), *Mine->Name.ToUpper(), *Foe->Name.ToUpper()), 210.f, 22.f, 18.f, Ink, FP::Left, FP::Bold, 40);
-		Paint.Rect(210.f, 50.f, 400.f * static_cast<float>(Ours / Total), 5.f, Glass);
-		Paint.Rect(210.f + 400.f * static_cast<float>(Ours / Total), 50.f, 400.f * static_cast<float>(Theirs / Total), 5.f, Red);
-		Label(Paint, FString::Printf(TEXT("YOUR POST: %s"), FSpaceFleetBattle::PostName(War.PlayerPost)).ToUpper(), 650.f, 24.f, 12.f, Amber);
+		Paint.Text(FString::Printf(TEXT("%s  against  %s"), *Mine->Name, *Foe->Name), 210.f, 20.f, 20.f, Ink, FP::Left, FP::Medium);
+		SpaceHudArt::Round(Paint, 210.f, 52.f, 400.f * static_cast<float>(Ours / Total) - 2.f, 4.f, 2.f, Glass);
+		SpaceHudArt::Round(Paint, 212.f + 400.f * static_cast<float>(Ours / Total), 52.f, 400.f * static_cast<float>(Theirs / Total) - 2.f, 4.f, 2.f, Red);
+		Say(Paint, FString::Printf(TEXT("Your post: %s"), FSpaceFleetBattle::PostName(War.PlayerPost)), 650.f, 24.f, 12.f, Amber);
 		if (!War.OrdersForPlayer.IsEmpty())
 		{
-			Label(Paint, FString::Printf(TEXT("ORDERS: %s"), *War.OrdersForPlayer).ToUpper(), 650.f, 44.f, 12.f, Ink);
+			Say(Paint, FString::Printf(TEXT("Orders: %s"), *War.OrdersForPlayer), 650.f, 44.f, 12.f, Ink);
 		}
 		if (CommandView.bSlow)
 		{
-			Label(Paint, TEXT("TIME SLOWED"), W - SpaceFleetView::PanelW - 30.f, 24.f, 13.f, Amber, FP::Right);
+			Say(Paint, TEXT("Time slowed"), W - SpaceFleetView::PanelW - 30.f, 24.f, 13.f, Amber, FP::Right);
 		}
 		if (War.bOver)
 		{
-			Paint.Text(War.Winner == War.PlayerSide ? TEXT("VICTORY") : TEXT("DEFEAT"), W - SpaceFleetView::PanelW - 30.f, 40.f, 28.f, War.Winner == War.PlayerSide ? Green : Red, FP::Right, FP::Bold, 160);
+			Paint.Text(War.Winner == War.PlayerSide ? TEXT("Victory") : TEXT("Defeat"), W - SpaceFleetView::PanelW - 30.f, 40.f, 28.f, War.Winner == War.PlayerSide ? Green : Red, FP::Right, FP::Medium);
 		}
 	}
 	// --- the panel: the order of battle, the selected group's orders, the enemy as seen, what has happened ---
 	const float PanelX = W - SpaceFleetView::PanelW;
-	Gradient(Paint, PanelX - 40.f, 0.f, SpaceFleetView::PanelW + 40.f, H, Fade(Deeper, 0.f), Fade(Deeper, 0.92f), true);
+	// Dark all the way behind the words: sunlit cloud is white, and so are they.
+	Gradient(Paint, PanelX - 90.f, 0.f, 80.f, H, Fade(Deeper, 0.f), Fade(Deeper, 0.88f), true);
+	Paint.Rect(PanelX - 10.f, 0.f, SpaceFleetView::PanelW + 10.f, H, Fade(Deeper, 0.88f));
+	Gradient(Paint, 0.f, H - 80.f, PanelX - 10.f, 80.f, Fade(Deeper, 0.f), Fade(Deeper, 0.85f));
 	float Y = 96.f;
 	const float X = PanelX + 10.f;
 	const float RowW = SpaceFleetView::PanelW - 40.f;
-	Label(Paint, TEXT("ORDER OF BATTLE"), X, Y, 12.f, GlassDim);
+	Say(Paint, TEXT("Your side"), X, Y, 12.f, GlassDim);
 	Y += 20.f;
 	if (Mine)
 	{
-		Paint.Text(Mine->Captain.bPlayer ? FString(TEXT("You command the fleet")) : FString::Printf(TEXT("%s %s commands the fleet"), *Mine->Captain.Rank, *Mine->Captain.Name), X, Y, 14.f, Ink, FP::Left, FP::Bold);
+		Paint.Text(Mine->Captain.bPlayer ? FString(TEXT("You command the fleet")) : FString::Printf(TEXT("%s %s commands the fleet"), *Mine->Captain.Rank, *Mine->Captain.Name), X, Y, 17.f, Ink, FP::Left, FP::Medium);
 		Y += 24.f;
 	}
-	const auto Stars = [](const int32 Skill) { FString Out; for (int32 Index = 0; Index < 4; ++Index) { Out += Index <= Skill ? TEXT("*") : TEXT("."); } return Out; };
+	const auto Grade = [](const int32 Skill) { return FString(Skill > 2 ? TEXT("veteran") : Skill == 2 ? TEXT("seasoned") : Skill == 1 ? TEXT("trained") : TEXT("green")); };
 	for (const FFleetGroup& Each : War.Groups)
 	{
 		if (Each.Side != War.PlayerSide)
@@ -797,30 +851,30 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 		const int32 Whole = Each.Size + (Each.bPlayers ? 1 : 0);
 		if (bPicked)
 		{
-			Paint.Rect(X - 8.f, Y - 4.f, RowW + 16.f, 60.f, Fade(Amber, 0.1f));
-			Paint.Rect(X - 8.f, Y - 4.f, 3.f, 60.f, Amber);
+			SpaceHudArt::Round(Paint, X - 10.f, Y - 5.f, RowW + 20.f, 66.f, 8.f, Fade(Ink, 0.1f));
+			SpaceHudArt::Round(Paint, X - 10.f, Y + 5.f, 3.f, 46.f, 1.5f, Ink);
 		}
 		const int32* Key = Numbers.Find(Each.Id);
-		Paint.Text(FString::Printf(TEXT("%s%s"), Key ? *FString::Printf(TEXT("%d  "), *Key) : TEXT("    "), *Each.Name), X, Y, 15.f, Each.bPlayers ? Green : Ink, FP::Left, FP::Bold);
-		Paint.Text(FString::Printf(TEXT("%d / %d %s"), Left, FMath::Max(Whole, Left), Each.bSquadron ? TEXT("fighters") : TEXT("ships")), X + RowW, Y, 13.f, Left > 0 ? Ink : Red, FP::Right, FP::Mono);
-		Label(Paint, (Each.Leader.bPlayer ? FString(TEXT("LED BY YOU")) : FString::Printf(TEXT("%s %s  %s"), *Each.Leader.Rank, *Each.Leader.Name, *Stars(Each.Leader.Skill)).ToUpper())
-			+ (Each.bDelegated ? TEXT("   AS THEY SEE FIT") : TEXT("")), X + 24.f, Y + 19.f, 10.f, InkDim);
-		Label(Paint, Each.Doing.ToUpper().Left(64), X + 24.f, Y + 34.f, 10.f, bPicked ? Amber : Fade(Glass, 0.8f));
+		Paint.Text(FString::Printf(TEXT("%s%s"), Key ? *FString::Printf(TEXT("%d  "), *Key) : TEXT("    "), *Each.Name), X, Y, 19.f, Each.bPlayers ? Green : Ink, FP::Left, FP::Medium);
+		Paint.Text(FString::Printf(TEXT("%d of %d %s"), Left, FMath::Max(Whole, Left), Each.bSquadron ? TEXT("fighters") : TEXT("ships")), X + RowW, Y + 1.f, 17.f, Left > 0 ? Ink : Red, FP::Right, FP::Medium);
+		Say(Paint, (Each.Leader.bPlayer ? FString(TEXT("Led by you")) : FString::Printf(TEXT("%s %s, %s"), *Each.Leader.Rank, *Each.Leader.Name, *Grade(Each.Leader.Skill)))
+			+ (Each.bDelegated ? TEXT(", as they see fit") : TEXT("")), X + 24.f, Y + 24.f, 10.6f, InkDim);
+		Say(Paint, Brief(Each.Doing, 58), X + 24.f, Y + 42.f, 10.6f, bPicked ? Amber : Fade(Glass, 0.8f));
 		if (!Each.bPlayers && Left > 0)
 		{
 			// Its nerve.
 			const bool bLow = Each.bBroken || Each.IsShaken();
-			Label(Paint, FString::Printf(TEXT("%s %d"), FSpaceFleetBattle::NerveOf(Each), FMath::RoundToInt(FMath::Max(Each.Morale, 0.0))).ToUpper(), X + RowW, Y + 19.f, 10.f,
+			Say(Paint, FString::Printf(TEXT("%s %d"), FSpaceFleetBattle::NerveOf(Each), FMath::RoundToInt(FMath::Max(Each.Morale, 0.0))), X + RowW, Y + 24.f, 10.6f,
 				Each.bBroken ? Red : bLow ? Amber : InkDim, FP::Right);
 		}
-		Y += 60.f;
+		Y += 68.f;
 		if (Y > 600.f)
 		{
 			break;
 		}
 	}
 	Y += 4.f;
-	Label(Paint, TEXT("THE ENEMY, AS SEEN"), X, Y, 12.f, Fade(Red, 0.8f));
+	Say(Paint, TEXT("The enemy, as seen"), X, Y, 12.f, Fade(Red, 0.8f));
 	Y += 20.f;
 	for (const FFleetGroup& Each : War.Groups)
 	{
@@ -834,9 +888,9 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 			Seen += Craft.IsValid() && Craft->IsAlive() && FleetSees(Craft->GetActorLocation(), Each.Side) ? 1 : 0;
 		}
 		const bool bGone = War.Alive(Each) == 0 && !(Each.bSquadron && Each.Carrier.IsValid() && Each.Carrier->IsAlive());
-		Paint.Text(Each.Name, X + 24.f, Y, 13.f, Seen > 0 ? Ink : InkDim);
-		Paint.Text(bGone ? FString(TEXT("gone")) : Seen > 0 ? FString::Printf(TEXT("%d seen"), Seen) : FString(TEXT("not seen")), X + RowW, Y, 12.f, Seen > 0 ? Red : InkDim, FP::Right, FP::Mono);
-		Y += 19.f;
+		Paint.Text(Each.Name, X + 24.f, Y, 17.f, Seen > 0 ? Ink : InkDim, FP::Left, FP::Medium);
+		Paint.Text(bGone ? FString(TEXT("gone")) : Seen > 0 ? FString::Printf(TEXT("%d seen"), Seen) : FString(TEXT("not seen")), X + RowW, Y, 16.f, Seen > 0 ? Red : InkDim, FP::Right, FP::Medium);
+		Y += 24.f;
 		if (Y > 790.f)
 		{
 			break;
@@ -846,7 +900,7 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 	if (WorldInbound.Num() > 0)
 	{
 		Y += 6.f;
-		Label(Paint, TEXT("COMING BY JUMP"), X, Y, 12.f, GlassDim);
+		Say(Paint, TEXT("Coming by jump"), X, Y, 12.f, GlassDim);
 		Y += 20.f;
 	}
 	for (const FWorldInbound& Coming : WorldInbound)
@@ -857,25 +911,31 @@ void ASpaceGameMode::DrawFleetMap(const FSpacePaint& Paint, const float W, const
 			continue;
 		}
 		const bool bMine = Coming.Side == War.PlayerSide;
-		Paint.Text(FString::Printf(TEXT("%s, for the %s"), *Fleet->Name, *War.Sides[FMath::Clamp(Coming.Side, 0, War.Sides.Num() - 1)].Name), X + 24.f, Y, 12.f, bMine ? Green : Red);
-		Paint.Text(FString::Printf(TEXT("%.0f s"), FMath::Max(Coming.At - GetWorld()->GetTimeSeconds(), 0.0)), X + RowW, Y, 12.f, bMine ? Green : Red, FP::Right, FP::Mono);
-		Y += 18.f;
+		Paint.Text(FString::Printf(TEXT("%s, for the %s"), *Fleet->Name, *War.Sides[FMath::Clamp(Coming.Side, 0, War.Sides.Num() - 1)].Name), X + 24.f, Y, 16.f, bMine ? Green : Red);
+		Paint.Text(FString::Printf(TEXT("%.0f s"), FMath::Max(Coming.At - GetWorld()->GetTimeSeconds(), 0.0)), X + RowW, Y, 16.f, bMine ? Green : Red, FP::Right, FP::Medium);
+		Y += 22.f;
 	}
 	Y = FMath::Max(Y + 10.f, 820.f);
-	Label(Paint, TEXT("WHAT HAS HAPPENED"), X, Y, 11.f, GlassDim);
-	Y += 18.f;
+	Say(Paint, TEXT("What has happened"), X, Y, 11.f, GlassDim);
+	Y += 22.f;
 	for (int32 Index = FMath::Max(War.Log.Num() - 5, 0); Index < War.Log.Num(); ++Index)
 	{
-		Label(Paint, War.Log[Index].ToUpper().Left(70), X, Y, 10.f, Ink);
-		Y += 16.f;
+		Say(Paint, Brief(War.Log[Index], 62), X, Y, 10.6f, Ink);
+		Y += 21.f;
 	}
 	// The keys.
 	float KeyX = 24.f;
-	const float KeyY = H - 34.f;
-	for (const TPair<const TCHAR*, const TCHAR*>& Each : TArray<TPair<const TCHAR*, const TCHAR*>>{{TEXT("CLICK"), TEXT("group")}, {TEXT("RMB"), TEXT("attack / go")}, {TEXT("1-9"), TEXT("group")},
+	float KeyY = H - 62.f;
+	for (const TPair<const TCHAR*, const TCHAR*>& Each : TArray<TPair<const TCHAR*, const TCHAR*>>{{TEXT("Click"), TEXT("group")}, {TEXT("RMB"), TEXT("attack / go")}, {TEXT("1-9"), TEXT("group")},
 		{TEXT("F1"), TEXT("move")}, {TEXT("F2"), TEXT("formation")}, {TEXT("F3"), TEXT("stance")}, {TEXT("F4"), TEXT("target")}, {TEXT("F5"), TEXT("fighters")}, {TEXT("F6"), TEXT("board")},
 		{TEXT("F7"), TEXT("their call")}, {TEXT("F8"), TEXT("retreat")}, {TEXT("F9"), TEXT("special")}, {TEXT("F10"), TEXT("troops down")}, {TEXT("F11"), TEXT("rally")}, {TEXT("WASD QE"), TEXT("camera")}, {TEXT("P"), TEXT("slow time")}, {TEXT("U"), TEXT("back")}})
 	{
+		// Two rows, short of the panel.
+		if (KeyX > PanelX - 170.f)
+		{
+			KeyX = 24.f;
+			KeyY += 30.f;
+		}
 		KeyX += Key(Paint, Each.Key, Each.Value, KeyX, KeyY, 0.8f) + 12.f;
 	}
 }

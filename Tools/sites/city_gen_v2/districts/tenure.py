@@ -14,8 +14,11 @@ import shapely as s
 
 from ..urban_blocks.plans import Project,Face,Let,Axis,edges,CLEAR,RUN,clean,union
 from ..urban_blocks.sections import UNITS,TENANTS,finish
+from ..urban_blocks.interiors import arcade_posts
 from .promenade import containing
 from .section import section
+from . import shop_streets
+from ..trades.merchants import Leases
 
 
 @dataclass(frozen=True)
@@ -123,7 +126,17 @@ def rent(d,town,buildings):
     selections=defaultdict(list)
     cuts=defaultdict(list)
     use=Counter()
+    leases=Leases(d.site)
+    posts=union(arcade_posts(town,0))
     for wall in bare:s.prepare(wall.solid)
+
+    facing=set()
+    if d.key in shop_streets.SHARES:
+        occupied=union([d.parcel.keep,*(b.footprint for b in buildings)])
+        street=union([d.lanes.walk,*(p.core for b in buildings for p in b.passages)]).buffer(.9,quad_segs=3)
+        s.prepare(occupied)
+        s.prepare(street)
+        facing={w.index for w in bare if shop_streets.facing(w.axis,w.length,occupied,street)}
 
     def lease(wall,priority):
         # Keep the party walls on the common beam grid even when a row ends
@@ -138,7 +151,7 @@ def rent(d,town,buildings):
         # Leave occasional long panels for a planted bench, cargo or a bay
         # of equipment. Choose these at the street level, before dressing.
         fill=.23+.18*priority
-        if town.seed_at(n,'occupancy')>fill or (priority<1.1 and d.key=='park'):return
+        if n not in facing and (town.seed_at(n,'occupancy')>fill or (priority<1.1 and d.key=='park')):return
         if not busy and count>=7 and town.seed_at(n,'porch')<.69:
             if town.seed_at(n,'return')>.5:offset+=4
             else:count-=2
@@ -170,9 +183,18 @@ def rent(d,town,buildings):
                 if not avoid.is_empty and avoid.intersects(clear):continue
                 if any(clear.intersection(c).area>.003 for c in cuts[wall.label]):continue
                 options=UNITS_BY_SIZE[width,depth]
+                if not posts.is_empty and posts.distance(clear)<.58:
+                    # Tenants of equal width can have the hatch on opposite
+                    # sides. Leave the full public clearance all the way
+                    # from the approach through the chosen opening.
+                    options=[q for q in options if q.entry is None or
+                             posts.distance(a.line(q.entry,-1.4,q.entry,.12))>.58]
+                    if not options:continue
                 best=max(options,key=lambda u:preference(u,town,d,use)+
                          1.64*town.seed_at(n,cursor,u.key))
-                item=Let(best.key,a,0,'booth',wall.label)
+                # Keep the physical lease hand and depth. The compact
+                # workshop kit changes only the occupant of that envelope.
+                item=Let(leases.choose(best.key,a),a,0,'booth',wall.label)
                 town.occupy(item,a.box(-h+.002,-.18,h-.002,depth),CLEAR)
                 town.fronts.append((item,width,depth,best.entry))
                 if best.entry is not None:
@@ -185,8 +207,13 @@ def rent(d,town,buildings):
                 break
             if not found:cursor+=2
     # Busy edges get first use of the corner shared with a quieter side.
-    for z,_,wall in sorted(((-score_front(d,w,keep),w.index,w)for w in bare)):
-        lease(wall,-z)
+    def order(w):
+        value=score_front(d,w,keep)
+        if value>=0. and w.index in facing:
+            value+=1.23
+        return -value,w.index
+    for value,index in sorted(map(order,bare)):
+        lease(bare[index],-value)
     for wall in bare:
         cursor=-wall.length*.5
         def panel(a,b):

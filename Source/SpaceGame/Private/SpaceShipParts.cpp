@@ -7,6 +7,7 @@
 
 #include "PlanetActor.h"
 #include "SpaceShipSky.h"
+#include "SpaceShrike.h"
 #include "SpaceWyvernLanding.h"
 #include "PlanetUnreal.h"
 
@@ -183,7 +184,8 @@ void ASpaceShip::BuildParts()
 		Mesh->SetMobility(EComponentMobility::Movable);
 		UStaticMesh* PartStaticMesh = nullptr;
 		FString ResolvedPartObjPath;
-		if (ResolveOptionalStaticMeshPath(Part.Mesh, ResolvedPartObjPath))
+		const FString PartPackage = shrike::Fresh(Part.Mesh);
+		if (ResolveOptionalStaticMeshPath(PartPackage, ResolvedPartObjPath))
 		{
 			PartStaticMesh = LoadObject<UStaticMesh>(nullptr, *ResolvedPartObjPath);
 		}
@@ -204,10 +206,10 @@ void ASpaceShip::BuildParts()
 			Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 		Mesh->RegisterComponent();
-		if (PartStaticMesh && !Part.Mesh.EndsWith(TEXT("_glass"), ESearchCase::IgnoreCase))
+		if (PartStaticMesh && !PartPackage.EndsWith(TEXT("_glass"), ESearchCase::IgnoreCase))
 		{
 			FString ResolvedPartGlassPath;
-			if (ResolveOptionalStaticMeshPath(Part.Mesh + TEXT("_glass"), ResolvedPartGlassPath))
+			if (ResolveOptionalStaticMeshPath(PartPackage + TEXT("_glass"), ResolvedPartGlassPath))
 			{
 				if (UStaticMesh* PartGlassMesh = LoadObject<UStaticMesh>(nullptr, *ResolvedPartGlassPath))
 				{

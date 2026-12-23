@@ -14,11 +14,15 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import PALETTE, YARD, crest, mark
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
+    from . import wyvern_prow as prow
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import PALETTE, YARD, crest, mark
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
+    import wyvern_prow as prow
 
 
 OUTPUT = YARD / "wyvern_lift"
@@ -156,8 +160,7 @@ def _well(m, index, point):
             a=p+Y*(r*.39)
             _pad(m,a,.127,.249,.085,"Copper",.013,.005)
             m.keeper(a-Z*.002,-Z,.016,"Steel")
-        mark(m, ("F" if forward else "A")+("1" if s>0 else "2"), p-Z*.003,
-             Y, X,.089,"Ceramic")
+        pw.latch(m, p-Z*.001, Y, X, .19)
 
 
 def doors(direction):
@@ -186,7 +189,9 @@ def doors(direction):
             a=p+Y*(j*.208)-X*(d*.216)-Z*.012
             m.face(ring(a,X,Y,.079,.018,.003),"Copper",-Z)
             m.face(ring(a-Y*(j*.029),X,Y,.056,.008,.002),"Ceramic",-Z)
-        mark(m, "LIFT" if d>0 else "0"+str(i+1), p-Z*.015-X*d*.025,Y,X,.141,"Ceramic")
+        # Pressed ribs stiffen the leaf between the clips and the hinge.
+        for j in (-1.5,-.5,.5,1.5):
+            _pad(m,p-Z*.008-X*(d*.030)+Y*(j*.196),.205,.052,.014,"Slate",.022,.005)
     return m
 
 def _duct(m, s):
@@ -297,15 +302,17 @@ def _keel(m):
                     m.keeper(X*a+Y*y*.342+Z*(floor(a)-.085),-Z,.021)
             p=X*centre+Z*(floor(centre)-.089)
             tangent=norm([1.,0.,floor(centre+.5)-floor(centre-.5)])
-            mark(m,("AFT" if j==2 else "BUS" if j==7 else "FWD"),p,Y,tangent,.127,"Ceramic")
+            if j==7:
+                pw.port(m,p,Y,tangent,.115)
+            else:
+                pw.slats(m,p,Y,tangent,.58,min(.34,length-.30),9,"Slate",lean=.18)
         elif j==5:
-            # Registration and maker's wings visible on a low pass.
+            # The way into the keel, with the maker's wings small beside it for a low pass.
             p=X*centre+Z*(floor(centre)-.054)
             tangent=norm([1.,0.,floor(centre+.5)-floor(centre-.5)])
             tile(X*centre,1.568,1.186,.048,"Wave",cut=.116)
-            crest(m,p+tangent*.351,Y,tangent,.971,"Ceramic","Copper")
-            mark(m,"TY 07",p-tangent*.243,Y,tangent,.199,"Ceramic")
-            mark(m,"WYVERN",p-tangent*.495,Y,tangent,.099,"Ceramic")
+            crest(m,p+tangent*.555,Y,tangent,.42,"Ceramic","Copper")
+            pw.hatch(m,p-tangent*.140,Y,tangent,.86,.92,"Slate",cut=.12,screw=.015,pitch=.24,latches=2)
         elif j in (1,8):
             tile(X*centre,.48,.914,.061,"Carbon")
             for k in range(-3,4):
@@ -372,6 +379,8 @@ def build(output=OUTPUT):
         doc=Glb()
         name="wyvern_"+suffix
         stats=model.add_to(doc,name,PALETTE)
+        if suffix=="lift":
+            prow.cut(doc)
         filename=name+".glb"
         if len(doc.slots)>12:
             raise ValueError(f"{filename} exceeds the material budget")

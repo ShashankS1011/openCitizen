@@ -495,7 +495,9 @@ class TestCinderObsidianCity(unittest.TestCase):
         for a, b in zip(self.interiors["interior_seed_manifest"][:80], man2["interior_seed_manifest"][:80]):
             self.assertEqual(a["unit_id"], b["unit_id"])
             self.assertEqual(a["streaming_seed"], b["streaming_seed"])
-            self.assertEqual(a["flush_door_world_pos"], b["flush_door_world_pos"])
+            # The saved list is rounded to whole centimetres, the matcher now gives millimetres.
+            for p, q in zip(a["flush_door_world_pos"], b["flush_door_world_pos"], strict=True):
+                self.assertAlmostEqual(p, q, delta=0.0051)
 
     # -----------------------------------------------------------------------
     # 7. Zero Missing GLB Fallbacks (100% Real On-Disk GLBs + 16 Live `cf_*` Builders!)

@@ -471,7 +471,7 @@ class TestHumanScalePropCalibration(unittest.TestCase):
 
         # Main HISM placement loop: calibrated InstTransform feeds BOTH Shapes->AddInstance AND RegisterSitePropInstance
         hism_block_match = re.search(
-            r"const FVector CalibratedScale = ComputeCalibratedPropScale\(BlockNameStr, Scale\);.*?"
+            r"FVector CalibratedScale = [^;]*ComputeCalibratedPropScale\(BlockNameStr, Scale\);.*?"
             r"FTransform InstTransform = InstanceLocalTransform\([^;]+CalibratedScale,\s*bModularV2\);.*?"
             r"Shapes->AddInstance\(InstTransform,\s*false\);.*?"
             r"const FTransform InstWorldCm = InstTransform \* SiteWorldXf;.*?"
@@ -489,10 +489,10 @@ class TestHumanScalePropCalibration(unittest.TestCase):
 
         # Streamed building interior props loop: calibrated PropLocalCm feeds BOTH RegisterSitePropInstance AND SetRelativeTransform
         stream_block_match = re.search(
-            r"const FVector PropCalibratedScale = ComputeCalibratedPropScale\(Prop\.PartId,\s*RawPropScale\);.*?"
+            r"const FVector PropCalibratedScale = [^;]*ComputeCalibratedPropScale\(Prop\.PartId,\s*RawPropScale\);.*?"
             r"FTransform PropLocalCm = InstanceLocalTransform\([^;]+PropCalibratedScale,\s*bIsModularV2\);.*?"
             r"const FTransform PropWorldCm = PropLocalCm \* StreamSiteWorldXf;.*?"
-            r"SmartObjectRegistry\.RegisterSitePropInstance\([^;]+Prop\.PartId,\s*PropWorldCm,\s*bIsModularV2\).*?"
+            r"SmartObjectRegistry\.RegisterSitePropInstance\([^;]+Prop\.PartId,\s*PropWorldCm,\s*bIsModularV2[^;]*?\).*?"
             r"Comp->SetRelativeTransform\(PropLocalCm\);",
             self.cpp_text,
             re.DOTALL,

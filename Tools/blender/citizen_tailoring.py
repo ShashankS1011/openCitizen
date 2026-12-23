@@ -27,6 +27,10 @@ def mix(a, b, w):
 
 
 def sew(work, face):
+    if work.line == "frontier":
+        from frontier_tailoring import Frontier
+        Frontier(work, face).make()
+        return
     cut = Street(work, face)
     if cut.department:
         from port_tailoring import Department
@@ -222,18 +226,13 @@ class Street:
                 g.drum(p+normal*.225*s,normal,.33*s,.53*s,.53*s,"Metal",self.binding,n=14)
                 g.drum(p+normal*.398*s,normal,.052*s,.305*s,.305*s,"Accent",self.binding,n=10)
 
-        # Split rear yoke and matching narrow side insets, visible from behind
-        # when a character leans over a counter or reaches for a panel.
+        # Split rear yoke and a stitched side seam, visible from behind when a character leans over a counter or reaches for a panel.
         for side in (-1.,1.):
             lo,hi = sorted((1.78*side, (pi-.018)*side))
             g.segment(self.torso,.54,.835,1.66,contrast,self.binding,thick=.91,
                       u0=lo,u1=hi,cols=14,rows=7,
                       bias=lambda t,a,u,v:(t+.09*(1.-v)*smooth(abs(a),pi,2.),a))
-            lo,hi = sorted((1.24*side,1.72*side))
-            g.segment(self.torso,.055,.512 if self.caravan else .637,1.52,contrast,self.binding,
-                      thick=.90,u0=lo,u1=hi,cols=9,rows=15,
-                      bias=lambda t,a,u,v:(t,a+side*.12*sin(v*pi)))
-            # Underarm dart stitching.
+            # Underarm dart stitching. (An inset of the other cloth here sank into the folds and looked like a torn scrap.)
             g.duct([self.torso(.074+(.021 if self.caravan else .027)*i,side*(1.26+.12*sin(i*pi/20)),1.62)
                     for i in range(21)],.086*s,"Web",self.binding,5)
 

@@ -73,9 +73,10 @@ def tracer(p,points,radius,tint,lit=False):
         p.beam(qa,qb,radius*.213,p.warm if lit and j%4==2 else p.brass,depth=radius*.181)
 
 
-def cape(p):
+def cape(p,*,street=True):
     """The northern headland. An arched brace cradles three hanging floors."""
-    arcade(p,44.,31.,14.,3./34.,69.6,43.43,p.cobalt,portal=True,seed=11)
+    if street:
+        arcade(p,44.,31.,14.,3./34.,69.6,43.43,p.cobalt,portal=True,seed=11)
     for j in (0,1):
         f=p.moved(yaw=j*180.)
         q=battered(f,25.5,2.25/82.5,14.)
@@ -123,7 +124,10 @@ def cape(p):
                     head.box(i*4.17+k*.847,-.21,z,.448,.557,high*.731,p.bronze,cut=.143)
         else:
             # A folded bronze vaned crown, seated into the slanting hood.
-            r=battered(f,29.5,10./32.,92.)
+            # The fitted frontage uses the hood's actual outer skin. The
+            # older shoulder angle buries the centre vanes below the roof.
+            r=(battered(f,29.5,10./32.,92.) if street else
+               battered(f,29.8,10./28.8,96.))
             for k in range(-13,14):
                 z=113.232+3.551*math.cos(k*.212)
                 h=5.07+6.424*math.cos(k*.316)**2
@@ -161,9 +165,10 @@ def cape(p):
             tracer(t,pts,1.082,p.bronze,True)
 
 
-def slate(p):
+def slate(p,*,street=True):
     """Shipyard host with a bluff brow and folded diagonal sun guards."""
-    arcade(p,37.,26.,16.,2./36.,57.653,35.673,p.bronze,seed=23)
+    if street:
+        arcade(p,37.,26.,16.,2./36.,57.653,35.673,p.bronze,seed=23)
     for j in range(2):
         wall=p.moved(yaw=j*180.)
         face=battered(wall,23.7,2./102.,22.)
@@ -225,13 +230,15 @@ def grande(p,phase):
                     p.box(mid,-.521,z,.094,.034,dz*.632,p.brass)
 
 
-def spire(p,small):
+def spire(p,small,*,street=True):
     """Delicate ribs with flared, scalloped tips between the main pilasters."""
     if small:
-        arcade(p,20.5,22.5,12.,1.5/32.,25.581,29.581,p.cobalt,seed=5)
+        if street:
+            arcade(p,20.5,22.5,12.,1.5/32.,25.581,29.581,p.cobalt,seed=5)
         rear,taper,a,b,span,nx,nz=19.5,1.25/120.,12.,132.,21.846,6,27
     else:
-        arcade(p,32.,25.,14.,2./34.,44.343,30.596,p.bronze,seed=2)
+        if street:
+            arcade(p,32.,25.,14.,2./34.,44.343,30.596,p.bronze,seed=2)
         rear,taper,a,b,span,nx,nz=21.,1.75/144.,14.,158.,30.351,8,30
     h=b-a
     for i in range(2):
@@ -241,8 +248,12 @@ def spire(p,small):
             for k in range(6):
                 z=32.+18*k
                 # The high service deck has its own 3 m return.
-                ribbon(front,nx,4,span,z-17.21,z-(2.423 if k==5 else .86),
-                       38+i*49+k*13,contrast=True)
+                # Reserve a full floor above the skyway when street fittings
+                # are separate. Keep all remaining room heights and IDs.
+                lo,hi=z-17.21,z-(2.423 if k==5 else .86)
+                skip=int(not street and k==0)
+                ribbon(front,nx,4-skip,span,lo+skip*(hi-lo)/4.,hi,
+                       38+i*49+k*13+7*skip,contrast=True)
         else:
             grande(front,i)
         ridge=battered(p.moved(yaw=i*180.),20.34 if small else 21.41)
@@ -274,14 +285,17 @@ def spire(p,small):
             runs=((a+5.807,b-11.663,nz-4),) if small else ((a+5.807,83.342,13),(84.711,107.66,5),(108.35,b-11.663,8))
             for lo,hi,rows in runs:
                 ribbon(side.moved(x=xx*s),2,rows,6.55 if small else 6.82,lo,hi,17+7*i+3*s)
-            tracer(side,[(s*(xx+3.51),-.377,z)for z in (a+2.,a+h*.266,a+h*.5,a+h*.711,b-6.)],
+            # Terminate the outer trim at the first occupied bay above a
+            # fitted bridge bearing. Its end cap must clear the landing.
+            foot = a+2. if street else runs[0][0]-.26
+            tracer(side,[(s*(xx+3.51),-.377,z)for z in (foot,a+h*.266,a+h*.5,a+h*.711,b-6.)],
                    .551,p.cobalt,True)
 
 
-def crown(p):
-    spire(p,False)
+def crown(p,*,street=True):
+    spire(p,False,street=street)
 
 
-def sister(p):
-    spire(p,True)
+def sister(p,*,street=True):
+    spire(p,True,street=street)
 

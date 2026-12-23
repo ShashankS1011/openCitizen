@@ -42,6 +42,24 @@ class Tapes(unittest.TestCase):
         json.dumps(result, allow_nan=False)
         return result
 
+    def test_station_at_a_new_landing_keeps_its_independent_sweep(self):
+        stub = block(641, [row(self.plate)], self.path)
+        walks = [[99, 13, *self.path], [641, 10, *self.path], [641, 13, *self.path]]
+        def replay(z):
+            stub["placements"] = [row(self.plate, z=z)]
+            stub["walks"][0][4] = stub["walks"][0][7] = z
+            result = verify([stub], folders=[self.kit], base=False, shared_walks=walks)
+            self.assertTrue(result["blocks"][0]["ok"])
+            self.assertEqual(result["usable_walks"], 1)
+            self.assertEqual([q["walk"] for q in result["stations"]], [2])
+            json.dumps(result, allow_nan=False)
+            return result
+        self.assertTrue(replay(.02)["ok"])
+        lifted = replay(.19)
+        self.assertFalse(lifted["ok"])
+        self.assertGreater(lifted["stations"][0]["steps_lost"], 0)
+        self.assertEqual(lifted["stations"][0]["gaps"], [[0, 0., 1.]])
+
     def test_neighbour_and_shared_legs(self):
         a = block(7, [row(self.plate)], self.path, self.path)
         a["labels"] = ["bay", "cafe"]

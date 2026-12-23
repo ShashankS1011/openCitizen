@@ -99,6 +99,74 @@ def build(root, feature):
         feature_link = "planet-review.html#" + feature
         feature_title = selected["title"]
     entries = []
+    borough_preview = "meridian-boroughs/746-approach-paved.jpg"
+    if (root / "meridian-boroughs.html").is_file() and (root / borough_preview).is_file():
+        entries.append(("Meridian · Life between buildings",
+                        "Compare 28 street views with new buildings, shopfronts and paving. Follow a plan across the city on the block map. Local geometry previews.",
+                        "meridian-boroughs.html?view=746-approach&mode=split", borough_preview))
+    if (root / "meridian-avenues.html").is_file() and (root / "meridian-avenues.jpg").is_file():
+        entries.append(("Meridian · Towards the water",
+                        "Plan a walk from the landing pad to a tower lobby or a tea room. The new street map covers 240 generated blocks and 46 neighbouring sites.",
+                        "meridian-avenues.html?block=711&mode=walks", "meridian-avenues.jpg"))
+    lower_preview = "meridian-undercrofts/640-tea.jpg"
+    if (root / "meridian-undercrofts.html").is_file() and (root / lower_preview).is_file():
+        entries.append(("Meridian · Under the avenue",
+                        "Compare the lower streets, walk inside ten shops and see the new winter gardens and East Foundry skyline. Geometry previews of the 240-block plan.",
+                        "meridian-undercrofts.html?view=640-tea&mode=split", lower_preview))
+    grade_preview = "meridian-grade/106-centre.jpg"
+    if (root / "meridian-grade.html").is_file() and (root / grade_preview).is_file():
+        entries.append(("Meridian · At street level",
+                        "Step inside four tower bases and inspect five street approaches. Drag between the original and revised models in 31 matching views.",
+                        "meridian-grade.html?tower=106&view=centre", grade_preview))
+    passage_preview = "meridian-passages/711-through.jpg"
+    if (root / "meridian-passages.html").is_file() and (root / passage_preview).is_file():
+        entries.append(("Meridian · Through the block",
+                        "Trace seven shortcuts through existing buildings. Compare street views and floor plans from the 240-block model with the previous routes.",
+                        "meridian-passages.html?block=711&view=through", passage_preview))
+    if (root / "meridian-rising.html").is_file() and (root / "meridian-rising.jpg").is_file():
+        entries.append(("Meridian · Tower streets",
+                        "See the tower shops, upper walks and skyline in Unreal. Plan a walk through 196 generated blocks and 20 neighbouring sites.",
+                        "meridian-rising.html?take=under-the-tower#gallery", "meridian-rising.jpg"))
+    street_preview = "meridian-streets/midtown-gardens/574.png"
+    if (root / "meridian-streets.html").is_file() and (root / street_preview).is_file():
+        entries.append(("Meridian · Street life",
+                        "Explore the gardens, alleys and cafés in the 136-block build. Open a full-size Unreal view or follow its title to the walking map.",
+                        "meridian-streets.html?take=midtown-gardens#gallery", street_preview))
+    if (root / "meridian-heights.html").is_file() and (root / "meridian-heights/structures-roof.jpg").is_file():
+        entries.append(("Meridian · From skyline to shopfront",
+                        "Compare the changing Midtown skyline and step inside twelve new businesses. Offline renders of the game meshes.",
+                        "meridian-heights.html?view=roof&mode=split", "meridian-heights/structures-roof.jpg"))
+    if (root / "terrace-streets.html").is_file() and (root/"terrace-streets/new-38-terraced.jpg").is_file():
+        entries.append(("Meridian · From slab to street",
+                        "Compare three tower streets before and after opening the arcades. Nine paired views of the exported geometry, rendered offline.",
+                        "terrace-streets.html?tower=38&view=terraced&mode=split", "terrace-streets/new-38-terraced.jpg"))
+    if (root / "tower-arcades.html").is_file() and (root / "tower-studies/444-0-proposed.jpg").is_file():
+        entries.append(("Tower arcades",
+                        "Compare the original solid bases with four open arcades. Offline model previews at street level and inside.",
+                        "tower-arcades.html", "tower-studies/444-0-proposed.jpg"))
+    if (root / "meridian-terminal.html").is_file() and (root / "meridian-terminal.jpg").is_file():
+        entries.append(("Meridian from the Skyport",
+                        "Follow the walk from the landing ramp into the city. Explore 100 blocks, ticket halls and both sides of the river.",
+                        "meridian-terminal.html?walk=skyport-east&to=109", "meridian-terminal.jpg"))
+    if (root / "meridian-river.html").is_file() and (root / "meridian-river.jpg").is_file():
+        entries.append(("Meridian across the river",
+                        "Plan a walk through seven neighborhoods. Follow crossings, stair flights and entrances on the 76-block preview.",
+                        "meridian-river.html?walk=87&to=112", "meridian-river.jpg"))
+    if (root / "meridian-harbor.html").is_file() and (root / "meridian-harbor.jpg").is_file():
+        entries.append(("Meridian districts", "Walk 36 generated blocks and 43 crossings in the harbor, around Calyx and on the East Quays.",
+                        "meridian-harbor.html", "meridian-harbor.jpg"))
+    if (root / "meridian-streetlife.html").is_file() and (root / "meridian-streetlife.jpg").is_file():
+        entries.append(("Meridian street life", "Explore the seating, stalls and shop counters. Switch between daytime and nighttime demand.",
+                        "meridian-streetlife.html?block=698", "meridian-streetlife.jpg"))
+    if (root / "meridian-plan.html").is_file() and (root / "meridian-plan.png").is_file():
+        entries.append(("Meridian district plan", "Compare generated streets and upper floors with the original blocks across the city.",
+                        "meridian-plan.html", "meridian-plan.png"))
+    if (root / "meridian-night.html").is_file() and (root / "meridian-night/570-night.png").is_file():
+        entries.append(("Meridian after dark", "Compare the square, covered lane and garden in daylight, dusk and local night.",
+                        "meridian-night.html", "meridian-night/570-night.png"))
+    if (root / "terrain-loading.html").is_file() and (root / "terrain41/fly_gamma/captures/10_400m.png").is_file():
+        entries.append(("Terrain loading in flight", "Watch the last 36 seconds of two continuous flights into the same valley.",
+                        "terrain-loading.html", "terrain41/fly_gamma/captures/10_400m.png"))
     def link(book, gallery_name, slug, title, description):
         if slug in book:
             entries.append((title, description, f"{gallery_name}-review.html#{slug}", book[slug]["now"]))
@@ -193,11 +261,18 @@ def build(root, feature):
         entries.append(("Meridian and Mos Karris", "City walks, interiors and stations",
                         "meridian-to-orbit.html#latest", "arcades04_15/raw/preview/arcade_256_post.jpg"))
 
+    # Tools/qa/review_people.py builds this one.
+    if (root / "people-and-ships.html").is_file() and (root / "people-ships/cover.jpg").is_file():
+        entries.insert(0, ("What is new", "The newest pictures from every stream of work.",
+                           "index.html", "people-ships/cover.jpg"))
+
     def local(name):
-        path = (root / name.split("#")[0]).resolve()
+        path = (root / name.split("#")[0].split("?")[0]).resolve()
         if not path.is_relative_to(root.resolve()) or not path.is_file() or not path.stat().st_size:
             raise ValueError("Unavailable review media " + name)
-        return quote(name, safe="/#-_.")
+        # Preserve the query separator when linking into an atlas. The
+        # encoded form %3F makes local browsers request a different file.
+        return html.escape(quote(name, safe="/#-_.?=&"))
     active_walk = flights["walk"].get("nowName", "Build 18").split()[-1]
     reel = f"Pilot-movement-{active_walk}.mp4"
     if not (root / reel).is_file():
@@ -209,10 +284,10 @@ def build(root, feature):
     data = (TEMPLATE.replace("@@MOVIE@@", local(reel)).replace("@@HREF@@", local(feature_link))
             .replace("@@IMAGE@@", local(selected["now"])).replace("@@TITLE@@", html.escape(feature_title))
             .replace("@@TILES@@", "\n".join(tiles)))
-    temp = root / "index.tmp.html"
+    temp = root / "library.tmp.html"
     temp.write_text(data)
-    temp.replace(root / "index.html")
-    print("Saved",root / "index.html",len(entries)+1,"links to galleries")
+    temp.replace(root / "library.html")
+    print("Saved",root / "library.html",len(entries)+1,"links to galleries")
 
 
 if __name__ == "__main__":

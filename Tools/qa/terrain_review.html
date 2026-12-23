@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arden · Terrain in flight</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b1015;--text:#f6f4ee;--sub:#acbec7;--line:#2b3943;--mint:#bdebd2;--amber:#ffd09a}
+body{margin:auto;padding:0 clamp(16px,3.4vw,64px) 65px;max-width:2070px;background:var(--bg);color:var(--text);font:16px/1.48 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+nav,.row,.label,.controls,.top,.stat{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+nav,.row,.label,.top,.stat{justify-content:space-between}
+nav{padding:17px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav a:first-child{font-weight:560}nav span{color:var(--sub)}
+h1,h2,p,figure,dl,dd,dt{margin:0}
+h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.053em;font-weight:540;line-height:1.08}
+h2{font-size:clamp(22px,2.2vw,33px);font-weight:510;letter-spacing:-.035em}
+.top{margin:22px 0 16px}
+p,small,summary,dt{color:var(--sub)}p{max-width:95ch}small,dt{font-size:14px}
+button,select{font:inherit;font-size:15px;color:inherit;padding:8px 15px;border-radius:7px;background:#15202a;border:1px solid var(--line);cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true],button.solid{color:#0a251b;background:var(--mint);border-color:var(--mint);font-weight:560}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+button:active{transform:translateY(1px)}
+.buttons{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+select{max-width:70vw}#verdict{color:var(--amber);font-size:14px}
+#note{margin:12px 0 6px;color:#cedbe1;max-width:113ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1vw,22px)}
+.label{gap:6px;font-size:16px;font-weight:530;margin:10px 0 7px}
+.label span{font-size:14px;color:var(--sub);font-weight:400}
+img{display:block;aspect-ratio:16/9;width:100%;background:#16242b;border-radius:7px}
+.controls{margin:15px 0 0;gap:8px}
+input[type=range]{flex:1;accent-color:var(--mint);min-width:70px;cursor:pointer}
+output{min-width:6.6em;text-align:right;color:var(--mint);font-size:15px}
+#play{min-width:84px}
+#hint{display:block;margin-top:10px}
+section{margin-top:28px;border-top:1px solid var(--line);padding-top:20px;scroll-margin-top:12px}
+#altitudes{margin-top:12px;gap:6px}
+#altitudes button{padding:6px 10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;margin:17px 0}
+.stat{border-top:1px solid var(--line);padding-top:12px}
+.stat a{font-size:14px}
+dd{font-size:21px;margin-top:2px;font-weight:480;letter-spacing:-.025em}
+summary{cursor:pointer;color:var(--mint)}
+details p{margin:10px 0;font-size:15px}
+.gallery>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:20px;margin-top:16px}
+.gallery img{margin:0 0 6px}.gallery p{margin-top:6px}
+@media(max-width:760px){.pair,.stats{grid-template-columns:1fr;gap:2px}.stats{gap:15px}.label{font-size:15px}.buttons button,button,select{font-size:14px;padding:7px 9px}nav span{display:none}.controls input{flex-basis:100%;order:-1}output{margin-left:auto}.top{margin:15px 0}#hint{font-size:13px}.stat{gap:12px}}
+</style>
+<nav><a href="index.html">← Review library</a><span>Arden &nbsp; / &nbsp; Wyvern · Linux · A10G · 1920 × 1080</span><a href="terrain-cold-tests.html">Earlier spawn tests ↗</a></nav>
+<main>
+<div class="top"><h1>Flying into the valley</h1><div class="buttons" id="runs"></div></div>
+<p>Each clip starts a minute into a powered flight from 150 km. Switch flights to compare the same moment. Select a height to pause as the ground comes into view below the nose.</p>
+<video style="width:100%;max-height:68vh;display:block;margin:15px auto" controls playsinline preload="auto"></video>
+<div class="row"><div class="buttons" id="jump"></div><a id="original">Open video ↗</a></div>
+<small id="pace"></small>
+<section><h2>What the game recorded</h2><p id="note"></p>
+<p>These measurements describe the instrumented flight. A probe checks one point ahead of the cockpit. The texture counts include repeated samples. A delay at a different destination is still possible.</p></section>
+<section><h2>Altitude checkpoints</h2><p>Select an image to see the full 1080p capture.</p><div id="stills"></div></section>
+</main>
+<script>
+const runs=@@RUNS@@
+const el=id=>document.getElementById(id)
+const player=document.querySelector('video')
+let index=0
+function button(parent,name,act){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=act
+  el(parent).append(b)
+}
+function choose(i){
+  const t=player.currentTime
+  const data=runs[i]
+  index=i
+  Array.from(el('runs').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+  player.pause()
+  player.poster=data.photos.at(-3).url
+  player.onloadedmetadata=()=>{player.currentTime=t}
+  player.src=data.video
+  el('original').href=data.video
+  el('pace').textContent='8 video samples per second · Full flight averaged '+data.fps+' FPS · 95th percentile frame time '+data.p95+' ms'
+}
+function go(t){player.pause();player.currentTime=t}
+runs.forEach((r,i)=>button('runs',r.label,()=>choose(i)))
+button('jump','Start',()=>go(0))
+runs[0].photos.forEach((p,j)=>{
+  const gate=Number(p.image.split('_')[1].split('m')[0])
+  button('jump',gate.toLocaleString()+' m',()=>go(runs[index].photos[j].at))
+  const pair=document.createElement('div')
+  pair.className='pair'
+  for(const run of runs){
+    const q=run.photos[j], a=document.createElement('a')
+    a.href=q.url
+    const label=document.createElement('div')
+    label.className='label'
+    label.append(run.label)
+    const detail=document.createElement('span')
+    detail.textContent=q.height.toLocaleString()+' m · '+q.speed+' m/s ↗'
+    label.append(detail)
+    const image=new Image()
+    image.loading='lazy'
+    image.alt=run.label+' at '+q.height+' m'
+    image.src=q.url
+    a.append(label,image)
+    pair.append(a)
+  }
+  el('stills').prepend(pair)
+})
+button('jump','Level off',()=>go(33.5))
+choose(0)
+const v=runs[1]
+el('note').textContent='Below 2 km, '+v.below+' of '+v.samples.toLocaleString()+' frames had coarser ground than requested under the camera. Across '+v.sight+' forward checks, the game used '+v.materials.map(m=>m.replace('M_PlanetGround_Arden_','')).join(', ')+'. Of '+v.maps+' ground texture readings, '+v.reduced+' were missing full resolution.'
+</script>
+</html>

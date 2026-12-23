@@ -33,9 +33,9 @@ namespace
 		const Start From;
 		const auto B=Operator(Helm,From,.88);
 		const auto Eye=EyeM(Helm,B,From,1.32);
-		Expect(Near(B.Facing,0.) && Near(B.PivotM.x,6.86) && Near(B.PivotM.y,0.),"hip over cushion");
-		Expect(Near(Eye.x,7.) && Near(Eye.y,0.) && Near(Eye.z,1.32),"eye meets first-person camera");
-		Expect(Near(Helm.Look.Yaw,0.) && Near(Helm.Look.Pitch,-4.5) && Near(Helm.Look.Roll,0.),"level view");
+		Expect(Near(B.Facing,0.) && Near(B.PivotM.x,6.80) && Near(B.PivotM.y,0.),"hip over cushion");
+		Expect(Near(Eye.x,6.73) && Near(Eye.y,0.) && Near(Eye.z,1.32),"eye meets first-person camera");
+		Expect(Near(Helm.Look.Yaw,0.) && Near(Helm.Look.Pitch,wyvern::chair::RestPitch) && Near(Helm.Look.Roll,0.),"level view");
 		Expect(Near(Deck.FootClock,Out ? wyvern::chair::RiseSeconds : 0.),"aisle time");
 		Expect(Near(Helm.FootClock,Out ? 0. : wyvern::chair::SitSeconds),"helm time");
 		Expect(Near(Deck.Seat.Yaw,169.) && Near(Deck.Seat.Drive,0.),"door detent");
@@ -160,7 +160,7 @@ namespace
 						"begin with the pilot's actual gaze");
 					const auto End=A.At(A.Duration());
 					Expect(Near(End.Time,Out ? RiseS : SitS),"rejoin at detent");
-					Expect(Near(End.Look.Yaw,Out ? 195. : 0.) && Near(End.Look.Pitch,Out ? 0. : -4.5),"ordinary handoff");
+					Expect(Near(End.Look.Yaw,Out ? 195. : 0.) && Near(End.Look.Pitch,Out ? 0. : wyvern::chair::RestPitch),"ordinary handoff");
 					for (double T=.01; T<A.Meet+A.Extra+.31; T+=.01)
 					{
 						StartT=T;
@@ -337,6 +337,9 @@ namespace
 			const double Tilt=SpineCorrection(47.*std::sin(Lean*Rad),47.*std::cos(Lean*Rad));
 			const double Supported=Lean-.862*Tilt/Rad;
 			Expect(Supported>=.5 && Supported<=11.8,"keep shoulders forward of the backrest and behind the eye");
+			const double Rest=SpineCorrection(47.*std::sin(Lean*Rad),47.*std::cos(Lean*Rad),1.);
+			const double Back=Lean-.862*Rest/Rad;
+			Expect(Back<=0. && Back>=-18.5,"seated shoulders rest on the reclined pad");
 		}
 		Expect(!Stroke::Closes(Stroke::Duration,-1.) && Stroke::Closes(Stroke::Duration,.47),"hitch and pause");
 		const auto Cabin=wyvern::helm::Cabin;

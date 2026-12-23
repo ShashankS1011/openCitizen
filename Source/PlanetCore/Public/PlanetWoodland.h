@@ -47,8 +47,9 @@ PLANET_API MeadowFootprint meadowFootprintForSite(const TerrainModel& terrain, c
     const Vec3d& unitDir, const TerrainSample& sample, double forest, double gridM, bool shelter = true);
 
 // Pass the same leaf level and resolution as the walking surface.
+// With stands, what lies in the open country fell from the trees that stand there (PlanetStands.h); conifers is not asked.
 PLANET_API void scatterForestFloor(const TerrainModel& terrain, const NodeId& node, bool conifers,
-                                   std::vector<ForestFloorItem>& out);
+                                   std::vector<ForestFloorItem>& out, bool stands = false);
 
 // The scale of each sapling here is its desired height in metres.
 PLANET_API void scatterSaplings(const TerrainModel& terrain, const NodeId& node, bool conifers,

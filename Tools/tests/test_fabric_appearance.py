@@ -21,10 +21,18 @@ class TestFabrics(unittest.TestCase):
             with self.subTest(role=role):
                 yarn, density, edge = work.finish_profile(role)
                 self.assertIn(yarn, (0., 1., 2., 3.))
-                self.assertTrue(.85 <= density <= 1.2)
+                self.assertTrue(.85 <= density/work.DYE_DEPTH <= 1.2)
                 self.assertTrue(.0 <= edge <= .32)
                 self.assertTrue(all(all(0. <= c <= 1. for c in work.linear(spec[0]))
                                     for spec in work.palette(role).values()))
+
+    def test_aged_dyes_stay_earthy(self):
+        self.assertTrue(1. <= work.DYE_DEPTH <= 1.25)
+        spread = lambda c: max(int(c[i:i+2], 16) for i in (0, 2, 4))-min(int(c[i:i+2], 16) for i in (0, 2, 4))
+        for loud in ("ff2090", "20d0ff", "8040ff", "ff6010"):
+            self.assertLess(spread(work.aged(loud)), .75*spread(loud))
+        for quiet in ("3a3833", "aeae91"):
+            self.assertLess(max(abs(int(quiet[i:i+2], 16)-int(work.aged(quiet)[i:i+2], 16)) for i in (0, 2, 4)), 4)
 
     @unittest.skipUnless(SRC.is_dir(), "local clothing source not installed")
     def test_wardrobe_only(self):

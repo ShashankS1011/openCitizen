@@ -10,6 +10,7 @@
 #include "Misc/Parse.h"
 #include "PlanetActor.h"
 #include "SpaceAnimInstance.h"
+#include "SpaceBattle.h"
 #include "SpaceDayTrip.h"
 #include "SpaceDiegeticScreen.h"
 #include "SpaceLandingLeg.h"
@@ -144,6 +145,7 @@ void FSpaceWyvernNavigator::ClearReservation()
 	if (Claimed()) { Craft->ShipSmartObjects().ReleaseClaim(Handle,bLocal ? LocalCrew : Runner.Person()); }
 	Handle = Slot = INDEX_NONE;
 	bLocal=false;
+	bCrew=false;
 	Log.Reset();
 	Guest.Reset();
 }
@@ -250,10 +252,17 @@ void FSpaceWyvernNavigator::Tick(double Dt,const FVector& EyeCm)
 		Reading.Guided=Route && Route->Live();
 		Reading.Approach=Craft->IsAutoLanding();
 		Reading.PilotLooking=Craft->HasPilot() && Craft->IsLookingAft();
+		Reading.Watch=Craft->NavigatorIsCrew();
 		Reading.Terrain=Craft->GroundProfile().Warning!=spaceflight::profile::Alert::Clear;
 		Reading.SpeedMps=Craft->Velocity().Size()*.01;
 		Reading.Density=Craft->Handling().Density;
 		Reading.Sheath=Craft->LeadingEdge().Sheath;
+		SpaceSeatedLife::FInput Now;
+		Now.Pilot=Craft->HasPilot();
+		Now.Busy=!Log.HandClear();
+		double FoeCm=0.;
+		Now.Alert=Craft->Fight() && !Craft->IsLanded() && Craft->Fight()->Nearest(Craft->GetActorLocation(),&FoeCm) && FoeCm<2.e6;
+		if (Reading.Seated) { Manner=Life.Step(Dt,Now); }
 		if (Log.Step(Dt,Reading))
 		{
 			SpaceMechAudio::PlayOneShot(Craft->GetWorld(),ESpaceMechSound::ElevatorLatch,LogTabCm(),.125f,1.74f);
@@ -495,7 +504,9 @@ bool ASpaceShip::NavigatorReady(int32 PersonId) const
 bool ASpaceShip::NavigatorSeated(int32 PersonId) const { return WyvernNavigator && WyvernNavigator->Runner.Seated(PersonId); }
 bool ASpaceShip::NavigatorInTransit() const
 {
-	return NavigatorPerson()!=INDEX_NONE && !NavigatorSeated(NavigatorPerson());
+	if (NavigatorPerson()==INDEX_NONE || NavigatorSeated(NavigatorPerson())) { return false; }
+	// A guest holds her on the ground until they are strapped in. Crew hold her only while the chair is carrying them.
+	return !WyvernNavigator->bCrew || WyvernNavigator->Pose().Rider;
 }
 
 const TCHAR* ASpaceShip::NavigatorStatus() const
@@ -627,6 +638,42 @@ bool ASpaceShip::ForceReleaseNavigator(int32 PersonId)
 	return true;
 }
 
+bool ASpaceShip::NavigatorIsCrew() const { return WyvernNavigator && WyvernNavigator->bCrew; }
+
+bool ASpaceShip::CrewNavigator(int32 PersonId,const FString& DisplayName,int32 HeldClaim,int32 HeldBy,bool bWant,bool bAtAisle)
+{
+	if (PersonId<0 || !WyvernNavigator || !WyvernNavigator->HasReader() || WyvernNavigator->bLocal || IsWrecked()) { return false; }
+	auto& Rig=*WyvernNavigator;
+	if (!Rig.Runner.Reserved(PersonId))
+	{
+		if (!bWant || Rig.Step()!=Seat::Phase::Empty) { return false; }
+		// The watch bill may have written them down for it already. Anyone else's name there stands.
+		if (ShipSmartObjectRegistry.IsSlotClaimed(PortSlot) && !ShipSmartObjectRegistry.HoldsSlot(PortSlot,HeldClaim,HeldBy)) { return false; }
+		if (Rig.Runner.Reserve(PersonId)) { Rig.bCrew=true; Rig.Guest=DisplayName; }
+		return false;
+	}
+	switch (Rig.Step())
+	{
+	case Seat::Phase::Held:
+		Rig.Runner.Approach(PersonId);
+		break;
+	case Seat::Phase::Opening:
+	case Seat::Phase::Ready:
+		if (!bWant) { ReleaseNavigator(PersonId); return false; }
+		if (bAtAisle && NavigatorReady(PersonId) && !PilotChairMoving()) { Rig.Runner.Board(PersonId); }
+		break;
+	case Seat::Phase::Seated:
+		if (!bWant) { Rig.Runner.StandUp(PersonId); }
+		break;
+	case Seat::Phase::Clear:
+		ReleaseNavigator(PersonId);
+		return false;
+	default:
+		break;
+	}
+	return Rig.Pose().Rider;
+}
+
 bool ASpaceShip::NavigatorRoot(int32 PersonId,FTransform& OutWorld) const
 {
 	if (!WyvernNavigator || !WyvernNavigator->Runner.Reserved(PersonId)) { return false; }
@@ -684,7 +731,18 @@ bool ASpaceShip::PoseNavigator(int32 PersonId,USpaceAnimInstance& Anim) const
 	const double Reading=.5+.31*FMath::Cos(.94*Driving.TimeSec)+.19*FMath::Sin(.451*Driving.TimeSec);
 	const FVector Window=Mounted.TransformPosition(FVector(225.,-26.,136.));
 	const FVector GlassCentre=WyvernNavigator->Screen()->GetComponentLocation();
-	const FVector Instrument=FMath::Lerp(Window,GlassCentre,Open*(.54+.42*Reading));
+	static const bool bPriorManner=FParse::Param(FCommandLine::Get(),TEXT("PriorSeatLife"));
+	const auto& Manner=WyvernNavigator->Manner;
+	FVector Instrument=FMath::Lerp(Window,GlassCentre,Open*(.54+.42*Reading));
+	if (!bPriorManner)
+	{
+		// The eyes stop on something and jump to the next: a place on the chart, or one outside.
+		const FVector Across=Mounted.GetRotation().GetRightVector(), Upward=Mounted.GetRotation().GetUpVector();
+		const FVector Chart=GlassCentre+Across*(13.*Manner.U)+Upward*(7.*Manner.V);
+		const FVector Out=Window+Across*(95.*Manner.U)+Upward*(42.*Manner.V);
+		Instrument=Manner.Look==SpaceSeatedLife::ELook::Pilot ? EyeWorld
+			: Manner.Look==SpaceSeatedLife::ELook::Screen ? FMath::Lerp(Out,Chart,Open) : Out;
+	}
 	const FVector Look=FMath::Lerp(Instrument,TabWorldCm,Duty.Focus);
 	Bridge.LookAtWorldCm=FMath::Lerp(Look,EyeWorld,Duty.Meet*(1.-Duty.Focus));
 	Bridge.Attention=static_cast<float>(Q.Sitting*(.41+.45*Duty.Meet)*(1.-.83*Duty.Reach));
@@ -702,6 +760,15 @@ bool ASpaceShip::PoseNavigator(int32 PersonId,USpaceAnimInstance& Anim) const
 	}
 	BodyPose.SpineCounterLeanRollDeg-=static_cast<float>(Open*1.86*Driving.Roll);
 	BodyPose.SpineBreathPitchDeg+=static_cast<float>(1.18*Duty.Focus+.65*Open*Driving.Pitch);
+	if (!bPriorManner)
+	{
+		// In to the glass or back into the cushion, over on one hip, a deeper breath as they resettle. The head stays up.
+		const double Lean=Q.Sitting*(3.4*Manner.Lean-1.3*Manner.Sigh);
+		BodyPose.SpineBreathPitchDeg+=static_cast<float>(Lean);
+		BodyPose.SpineCounterLeanRollDeg+=static_cast<float>(Q.Sitting*3.6*Manner.Roll);
+		BodyPose.HeadTiltOffset.Pitch+=.6*Lean;
+		BodyPose.HeadTiltOffset.Roll-=1.9*Q.Sitting*Manner.Roll;
+	}
 
 	for (int32 Side=0; Side<2; ++Side)
 	{
@@ -713,7 +780,9 @@ bool ASpaceShip::PoseNavigator(int32 PersonId,USpaceAnimInstance& Anim) const
 			FMath::Lerp(FVector(-5.4,Sign*33.6,74.85),FVector(-2.8,Sign*32.1,74.85),Open);
 		const FQuat Flat=Mounted.GetRotation()*FRotationMatrix::MakeFromXY(
 			bReaderPose ? FVector(1.,-.18*Sign,-.16) : FVector(1.,-.11*Sign,-.11),FVector::RightVector).ToQuat();
-		Hand.LocationCm=Mounted.TransformPosition(Pad);
+		// (The hand that is not at the keys finds another place along its pad.)
+		const double Slid=bPriorManner ? 0. : (Side==0 ? Manner.Slide : 1.-Manner.Slide)*(Side==1 ? 1.-Duty.Reach : 1.);
+		Hand.LocationCm=Mounted.TransformPosition(Pad+FVector(4.2*Slid,-Sign*1.3*Slid,0.));
 		Hand.Rotation=Flat.Rotator();
 		Hand.Weight=static_cast<float>(Q.Hands);
 		if (Side==1 && Duty.Reach>0.)

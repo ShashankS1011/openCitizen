@@ -13,9 +13,14 @@
 #include "SpaceTalkFocus.h"
 #include "SpaceCounterService.h"
 #include "SpaceSpeech.h"
+#include "SpacePanelTouch.h"
+#include "SpaceSeaLegs.h"
+#include "SpaceBodyCoast.h"
 #include "SpaceSite.generated.h"
 
 class FJsonObject;
+namespace SpaceBerth { struct FPose; }
+namespace SpaceCoverGround { struct FSpot; }
 struct FSpaceMeridianTransit;
 struct FSpaceScenicFerry;
 struct FSpaceStreetcar;
@@ -31,6 +36,8 @@ class FSpaceArcades;
 class FSpaceMeridianHomes;
 class FSpaceStreetLife;
 class FSpaceQuarterLights;
+struct FSpaceQuarterWalks;
+struct FSpaceQuarterPatrons;
 struct FSpaceOrbitalShuttle;
 class UCapsuleComponent;
 class UHierarchicalInstancedStaticMeshComponent;
@@ -77,6 +84,7 @@ public:
 		bool bSocial = false;
 		TArray<FWindowStop> Windows;
 		bool bWaitingForCar = false;
+		bool bStall = false; // behind a counter in the street (SpaceTownsfolk.h)
 	};
 
 	enum class EElevatorPhase : uint8
@@ -114,6 +122,8 @@ public:
 			SlidingDoor = 2,
 			PadTerminal = 3,
 		};
+		/** Nothing at the place holds the screen: it brings its own post. */
+		bool bOwnStand = false;
 
 		EKind Kind = EKind::SlidingDoor;
 		int32 TargetIndex = INDEX_NONE;      // ElevatorIdx, SlidingDoorIdx, or PadIdx
@@ -232,9 +242,10 @@ public:
 	/**
 	 * Builds the place called Name ("station", "outpost") where the actor stands. Place is its
 	 * index among the system's places and Title its name for the pilot. False if its content
-	 * has not been built.
+	 * has not been built. The surveyed NEXT capital can use its own piers
+	 * and skirts instead of generating a second set when bound to terrain.
 	 */
-	bool Build(const FString& Name, int32 Place, const FString& Title);
+	bool Build(const FString& Name, int32 Place, const FString& Title, bool bUseAuthoredSupports = false);
 
 	/** Whether the content for a place has been built. */
 	static bool Exists(const FString& Name);
@@ -249,6 +260,11 @@ public:
 	FSpaceRainHouse* RainHouse() const { return WaterGuild.Get(); }
 	FSpaceArcades* Arcades() const { return ArcadeShops.Get(); }
 	const FSpaceQuarterLights* PassageLights() const { return QuarterLighting.Get(); }
+	const FSpaceQuarterWalks* PassageWalks() const { return QuarterWalks.Get(); }
+	/** Whoever uses the seats and counters of those quarters. */
+	const FSpaceQuarterPatrons* Patrons() const { return QuarterPatrons.Get(); }
+	FSpaceQuarterPatrons* Patrons() { return QuarterPatrons.Get(); }
+	const struct FSpaceCarryYards* Carrying() const { return CarryYards.Get(); }
 	FSpaceStreetLife* StreetLife() const { return WorkingStreets.Get(); }
 	bool HasRainPost(int32 Index) const;
 	bool HasShuttleGate() const { return ShuttleResidentCount>0; }
@@ -278,7 +294,7 @@ public:
 	// find a way across. (The engine's own navigation assumes one "up" for the whole world.)
 
 	/** The way from one point of the place to another, as points of its floor; the last is To itself. Empty if there is none. */
-	TArray<FVector> Route(const FVector& FromCm, const FVector& ToCm) const;
+	TArray<FVector> Route(const FVector& FromCm, const FVector& ToCm, bool* bKeepTurns = nullptr) const;
 	/** Walkable connections to the pedestrian network for a visitor off the authored walks. */
 	TArray<FVector> Directions(const FVector& FromFloorCm, const FVector& ToFloorCm, const AActor* Visitor, const AActor* Contact, bool bLocalSearch = true) const;
 	/** The point of the net nearest somewhere, or -1 if the net is empty. */
@@ -675,6 +691,18 @@ private:
 	TSharedPtr<FSpaceMeridianHomes> FittedHomes;
 	TSharedPtr<FSpaceStreetLife> WorkingStreets;
 	TSharedPtr<FSpaceQuarterLights> QuarterLighting;
+	TSharedPtr<FSpaceQuarterWalks> QuarterWalks;
+	friend struct FSpaceQuarterWalks;
+	TSharedPtr<FSpaceQuarterPatrons> QuarterPatrons;
+	TSharedPtr<struct FSpaceCarryYards> CarryYards; // loads being shifted beside the pads
+	friend struct FSpaceCarryYards;
+	TSharedPtr<struct FSpaceTownsfolk> Townsfolk; // the people of a town besides those its plan names
+	friend struct FSpaceTownsfolk;
+	friend struct FSpaceCarryTake;
+	friend struct FSpaceDailyLife;
+	friend struct FSpaceQuarterPatrons;
+	bool ValidateAndSnapSpawnFloor(const FVector& RawAtCm, FVector& OutSafeCm, bool bIsSitSpot,
+		bool bExact = false) const;
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> UptownClock;
 	int32 SeededStaffCount = INDEX_NONE;
@@ -765,6 +793,7 @@ private:
 
 	void BuildNav();
 	bool ClearWay(const FVector& A, const FVector& B) const;
+	bool QuarterConnection(const FVector& A, const FVector& B) const;
 
 	TArray<FVector> Nodes;
 	TSharedPtr<struct FSpaceSiteRouting> WalkIndex;
@@ -865,6 +894,10 @@ public:
 	bool InStreetTalk() const { return StreetPeer.IsValid(); }
 	bool CanPauseForTalk() const;
 	bool WatchNeighbour(ASpaceNpc* Other);
+	/** The same between two of a crew, who have no street to stand in. */
+	bool HearOut(ASpaceNpc* Other);
+	/** Said over the intercom: their mouth moves to it, and whoever draws the words is somebody else. */
+	void CallOut(const FString& Words);
 	float PlayStreetLine(const FString& Line, bool bQuestion);
 	void EndStreetTalk();
 	void RespondToNeighbour(double Nod) { ListenerResponse = static_cast<float>(Nod); }
@@ -913,16 +946,26 @@ public:
 			Rest,     // off watch: asleep in their berth
 			Firefight, // at a fire in a compartment, putting it out
 			Patch,    // at a breach in her hull, patching it
+			Chore,    // on a quiet watch: a round of her machinery, or a job at one spot
 		};
 		EKind Kind = EKind::Post;
+		bool bTally = false; // a chore of counting what is there, with the list in hand
 		FVector AtM = FVector::ZeroVector;      // where to be, in the ship's own space
 		FVector FaceM = FVector::ForwardVector; // which way to look when there
 		TWeakObjectPtr<AActor> Who;
 		bool bPush = false;                     // advancing: keep going under fire (else stop and fight what is in sight)
 		FVector SeatM = FVector::ZeroVector;    // a duty at a seat: the floor point under it
 		FString Words;                          // what they would say they are doing: "holding the hall door"
+		FVector HandM = FVector::ZeroVector;    // a chore at a panel: the middle of its controls
+		bool bKneel = false;   // a job at floor level: down on one knee at it
+		FName Tool;                             // what is in their hand for it
+		double Pace = 1.;                       // how long they leave between one control and the next
 	};
 	void SetDuty(const FDuty& InDuty);
+	/** Their station is the swivel chair of a ship that has one, which seats them itself. */
+	bool TakesPortSeat() const;
+	/** For a test camera: bends them to their work, or ducks them, for as long as it is called every frame. */
+	void HoldForTake(bool bBend, bool bStand = false);
 	const FDuty& Duty() const { return Doing_; }
 	/** Shot down aboard: alive, bleeding, until patched up or gone. */
 	bool IsDown() const { return bDowned; }
@@ -967,6 +1010,8 @@ public:
 	int32 Side() const;
 	/** Whether they would fight someone (another person, or the player) on sight. */
 	bool IsFoeOf(const AActor* Other) const;
+	/** What a fight has done to them and what they have done in it, a bit each (SpaceFightActs.h). */
+	int32 FightSeen() const;
 	/** Whether they are someone who fights (the watch, raiders, security) rather than someone who runs. */
 	bool IsFighter() const { return bFighter; }
 	bool IsFighting() const { return Mood == EMood::Fight || Mood == EMood::Search; }
@@ -1001,13 +1046,21 @@ public:
 	void Arm(ASpaceBattle* InBattle, class APlanetActor* InPlanet, uint32 Seed);
 	bool IsHostile() const { return bHostile; }
 	bool IsDead() const { return Health <= 0.0; }
+	/** How much it hurts, 0 to 1, for the face. */
+	double Hurting() const;
 	/** Makes them a person of the game's own: who they are, by name, and what they are called for their rank. */
 	void Bind(int32 InPerson, const FString& InName, const FString& InRank);
 	int32 Person() const { return PersonId; }
 	uint32 GaitSeed() const { return AppearanceSeed; }
+	const struct FSpaceDailyLife* DailyLife() const { return Daily.Get(); }
+	double StreetVelocityCm() const { return StreetVelocity.Size(); }
 	/** The hours they keep, in their own words. */
 	FString Day() const;
 	virtual void TakeHit(double Damage, const FVector& AtCm, AActor* By) override;
+	/** A charge going off near: thrown down by it, or driven back. */
+	void TakeBlast(double Damage, const FVector& FromCm, AActor* By);
+	/** Near enough to feel one, 0 to 1. */
+	static void Shake(ASpaceNpc& Who, const FVector& FromCm, double Hard);
 
 	const FString& Name() const { return Called; }
 	const FString& Job() const { return Role; }
@@ -1021,6 +1074,8 @@ public:
 	bool IsWorkingTill() const;
 	bool IsArrivedAtSmartSlot() const { return bHasSmartClaim && bArrivedAtSmartSlot && ActiveSmartClaim.IsValid(); }
 	const FSpaceSmartObjectClaim& GetActiveSmartClaim() const { return ActiveSmartClaim; }
+	/** Down in their seat: neither on the way into it nor getting up. */
+	bool IsSettledInSeat() const { return Sitting > .99 && (!BenchVisit || BenchVisit->Seated()); }
 	const FSpaceNpcProfile& GetRoutineProfile() const { return RoutineProfile; }
 	int32 GetSmartClaimantId() const { return SmartClaimantId; }
 	// Site residents keep their identity, job, route and claims while outside the
@@ -1036,7 +1091,8 @@ public:
 	void BuildAppearance(bool bDistant = false);
 	bool HasDistantBody() const { return bDistantBody; }
 	void ReleaseAppearance(bool bKeepCapsule = false);
-	void SetAppearanceDetail(double DistanceCm, bool bBehindWall = false);
+	/** Unseen: out of the picture, and their shadow too. They go on moving, posed ten times a second. */
+	void SetAppearanceDetail(double DistanceCm, bool bBehindWall = false, bool bUnseen = false);
 	/** Suspend standalone skeletal rigs beyond their draw range. Simulation and collision stay live. */
 	void UpdateRemotePose(const FVector& Eye);
 	bool IsRemotePosePaused() const { return bRemotePosePaused; }
@@ -1055,6 +1111,11 @@ public:
 	// --- Calibrated Held Props & Weapon Socket Attachment (HandGrip_R / MetaHuman hand_r bridge) ---
 	/** Syncs the attached weapon or handheld prop mesh (weapon_rifle, weapon_pistol, cups, bowls, crates, tools, datapad) to BodyMesh(). */
 	void SyncHeldPropVisual(FName InHeldPropId);
+	/** A carried crate, set down while both hands are wanted and taken up again (SpaceCargoRest.cpp). */
+	void RestCargo(FName& Held, bool bAtPlace, double Dt);
+	void MoveCargo();
+	bool FindCargoRest(FName Prop, FTransform& Out) const;
+	void SetBerth(class ASpaceShip* Ship);
 	/** Returns the active transient held-prop / weapon static mesh component (nullptr if not yet created). */
 	UStaticMeshComponent* GetHeldPropMeshComponent() const { return HeldPropMeshComp; }
 	/** Computes the live world transform of the weapon foregrip / pistol support / crate left handle for Two-Bone Left-Hand IK. */
@@ -1066,7 +1127,28 @@ public:
 
 private:
 	friend struct FSpaceWyvernFitter;
+	friend struct FSpaceFightTake;
+	friend struct FSpaceActTake;
 	friend struct FSpaceResidentTake;
+	friend struct FSpaceQuarterWalks;
+	// Only temporary local shoppers use these non-persistent itinerary IDs.
+	int32 VisitHome = INDEX_NONE, VisitTrip = INDEX_NONE, VisitGoal = INDEX_NONE;
+	friend struct FSpaceQuarterPatrons;
+	int32 VisitPost = INDEX_NONE; // the counter they serve at
+	bool bOnWalks = false;        // out on the new quarters' walks, with no round of their own
+	int32 LeftSlot = INDEX_NONE;  // the seat they last got up from, and when
+	double LeftSlotAt = -1.e9;
+	friend struct FSpaceDailyLife;
+	friend struct FSpaceDailyTake;
+	friend struct FSpaceBodyTake;
+	friend struct FSpaceBodySteps;
+	friend struct FSpaceCarryErrand;
+	friend struct FSpaceCarryTake;
+	friend struct FSpaceCarryYards;
+	friend struct FSpaceTownsfolk;
+	friend struct FSpaceDailyStreet;
+	TSharedPtr<struct FSpaceDailyLife> Daily;
+	TArray<FVector> VisitRest; // the rest of a walk they broke off to sit down or buy something
 	enum class EMood : uint8 { Calm, Fight, Search, Flee };
 	/** What they are doing with their day, one thing at a time. */
 	enum class EErrand : uint8 { None, Post, Break, Stroll, Chat, Patrol, Inspect, Leave, Away, Arrive, Browse, SmartObject };
@@ -1081,6 +1163,78 @@ private:
 	void TickLife(double Dt);
 	void TickCamp(double Dt);
 	void PlanFight();
+	void TickCover(double Dt, AActor* Target);
+	bool PlanCover(AActor* Target, bool bBack, bool bAnyShelter = false);
+	bool PlanOpen(AActor* Target);
+	void LeaveCover();
+	/** Shots meet the body where it is, kneeling or leaning, not a tall shape that stands up over the wall. */
+	void ShapeBehindCover(bool bOn);
+	TWeakObjectPtr<UCapsuleComponent> CoverShape;
+	// The rest of a fight (SpaceFightActs.inl).
+	struct FSpaceFightActs& Acts() const;
+	struct FSpaceFightWho StepsAs() const; // (SpaceFightSteps.h)
+	FVector SetOffFacing(const FVector& Way, const FVector& Level) const;
+	enum class EStrode : uint8 { No, Yes, Blocked };
+	EStrode Strides(const FVector& Toward, const FVector& Rest, double Left, double Most, const FVector& Faces, const FVector& Stands, double& Pace, double Dt, bool bDown = false);
+	void FightStruck(double Damage, const FVector& AtCm, AActor* By, bool bBlast);
+	bool FallsWounded(double Damage);
+	void KnockDown(const FVector& FromCm, double SpeedCm);
+	bool TickFightActs(double Dt, AActor* Target);
+	bool TickFloored(double Dt);
+	void StandOnBuilt(double Dt);
+	double LeastLowCm() const;
+	void TickDownedGround(double Dt);
+	bool RiseFromGround(double Dt);
+	bool LieDead();
+	bool WearGround(const SpaceBerth::FPose& Way, double Turned, double Flat);
+	bool PickRise(bool bArmed);
+	bool TickStrike(double Dt, AActor* Target);
+	void WearRise(const SpaceBerth::FPose& Lies, double T, bool bArmed);
+	void StandRisen();
+	void MeasureLaid();
+	FVector GroundTilt(const FVector& AheadWay) const;
+	bool TickHelp(double Dt, AActor* Target);
+	void LetGoOfMate();
+	double Sheltered(const FVector& AtCm, const AActor* From) const;
+	bool FindHaven(const FVector& NearCmAt, const AActor* From, FVector& Out) const;
+	void TickThrow(double Dt, AActor* Target);
+	bool SwapArms(const AActor* Target, bool bPacks);
+	void TickSwap(double Dt);
+	void SlingLong(bool bSlung);
+	void PoseEveryFrame(bool bWanted);
+	void PutSidearmAway();
+	bool TickDodge(double Dt);
+	bool VaultOn(const FVector& ToCm, FVector& Take, FVector& Land) const;
+	bool BeginVault(const FVector& WayCm, double Speed);
+	bool TickVault(double Dt);
+	void TickProne(double Dt, AActor* Target);
+	bool LiesProne() const;
+	bool GoingOver() const;
+	/** On a knee over somebody, or kneeling with their hands up: whoever comes by goes round them. */
+	bool KneelsThere() const;
+	void StandWhereSeen();
+	bool ShouldYield(const AActor* Target);
+	void ChooseGoing(const AActor* Target, const TArray<FVector>& Legs, bool bBack, int32 Friends);
+	double GoAlong(double Left, double Dt);
+	bool TickPanic(double Dt);
+	bool PeekIsClean(const SpaceCoverGround::FSpot& Spot, bool bOver, const FVector& OutCm, const FVector& Chest, double Room = 1.) const;
+	bool FitPeek(const FVector& Chest);
+	void OffTheWall(double Dt);
+	double PaceBack(double Dt);
+	bool StepRound(const FVector& Gap, double Speed, double Dt); // towards something, and round what stands between
+	void PickLie();                             // how they are going to lie, wounded
+	FVector OffWalls(double Within) const;     // which way is clear of what stands round them, at the hip
+	FVector GiveRoom(double Within) const;     // which way is clear of whoever stands within reach
+	double TickCalming(double Dt, FVector& Look); // the seconds after a fight; how fast they walk
+	FVector Abreast(const FVector& ToCm) const; // each their own place in a line, where several go to look at one thing
+	bool IsCrowding() const;                   // about to walk up against one of their own
+	void GiveUpArms();
+	void TickGivenUp(double Dt);
+	void BeginAfter();
+	bool TickAfter(double Dt);
+	void DressFight(class USpaceAnimInstance& Pose, double Dt, double Speed);
+	bool bBlastHit = false, bKeepLaidGun = false;
+	void FireFromCover(AActor* Target, const FVector& Chest, double Dt, bool bBlind);
 	void FireAt(AActor* Target, double Dt);
 	bool Sees(const AActor* Target, double RangeCm, bool bAllRound) const;
 	/** A step over the floor (the place's, a ship's ramp, the open ground); false if something is in the way. */
@@ -1097,13 +1251,43 @@ private:
 	 * stepped round; and nobody is pushed through a wall to make room.
 	 */
 	void Jostle(double Dt, double Speed, const FVector& Move);
+	FVector SteppingAside = FVector::ZeroVector; // how fast they are going round somebody
+	SpaceBody::TCoast<FVector> Coast;            // where the body itself is, against the place it is walking to
+	FVector WalkedFrom = FVector::ZeroVector;    // that place a frame ago
+	TSharedPtr<struct FSpaceBodySteps> Steps;    // takes that move them (SpaceBodySteps.h)
+	/** The speed to go on at this frame when Speed is wanted: nobody runs from one frame to the next. Ask every frame, and hand it to both Advance and Present. */
+	double Urge() const; // how much what they are about hurries them
+	double GatherSpeed(double Speed, double Dt);
+	double Gathered = 0.; uint64 GatherFrame = 0; // how fast they run by now, cm/s, and when that was last asked (SpaceBodyCoast.h)
+	double RoundFor = 0.;                        // how long they have been coming round before they go, s
 public:
 	/** Where their feet are (for others keeping out of their way). */
 	const FVector& Feet() const { return FloorAt; }
-	bool IsUpright() const { return Health > 0.0 && Sitting < 0.5; }
+	bool IsUpright() const { return Health > 0.0 && Sitting < 0.5 && !(bDowned && !Berth); }
+	/** How they are fighting from behind things (SpaceCoverFight.inl), and where the middle of them is while they do. */
+	const struct FSpaceCoverMind* CoverMind() const;
+	FVector ChestPoint() const;
+	/** The end of the weapon in their hands and which way it points. */
+	bool MuzzleLine(FVector& At, FVector& Along) const;
+	/** A shot has gone by: whoever it nearly hit knows it. */
+	static void Whistle(UWorld* World, const FVector& FromCm, const FVector& ToCm, const AActor* By);
 private:
 	void NextErrand();
 	bool TryBeginSmartObjectErrand(double HourOfDay);
+	/** Aboard, at a job on a quiet watch (SpaceCrewRoutine.cpp). */
+	void TickChore(class USpaceAnimInstance& Pose, double Dt);
+	/** The Wyvern's port station has a chair of its own to work. True while they are in it, or getting in or out. */
+	bool TickPortSeat(double Dt);
+	void LetGoPortSeat();
+	bool bInPortSeat = false;
+	SpacePanelTouch::FStroke ChoreStroke;
+	FTransform ChoreGlass = FTransform::Identity;
+	double ChoreWait = 1.6;
+	double TallyFor = 3.;       // counting stores: till they look up from the list, or back down at it
+	FVector2D TallyAt = FVector2D::ZeroVector;
+	bool bTallyAway = false;
+	float BenchHands = 0.f; // how far they have settled to a worktop
+	FName ChoreTool;
 	void SyncAnimBridgeAndFaceLod(class USpaceAnimInstance* Pose, double Dt, double Speed, const FVector& Move, const FVector& Look, bool bArmed);
 	void PublishFacePose(class USpaceAnimInstance* Pose);
 	void Begin(EErrand What, const FVector& AtCm, double Seconds, int32 Spot = -1,
@@ -1141,6 +1325,18 @@ private:
 	double PatchFor = 0.0;      // seconds left of patching themself up
 	double TendFor = 0.0;       // seconds spent at someone they are patching up, or taking
 	double DownedFor = 0.0;
+	double RiseFor = 0.0;      // seconds left of getting back up, patched
+	void PickFall(const FVector& FromCm);
+	bool TickRise(double Dt);
+	/** Laid down on the deck, or (Rising from 0 to 1) on the way up from it: false if this body cannot. */
+	bool LayDown(double Seconds, bool bAlive, double Rising = -1.);
+	/** Puts the whole body in a pose laid out by hand, given where its own directions point in the world. */
+	void WearLaidPose(class USpaceAnimInstance& Pose, const SpaceBerth::FPose& Way, const FVector& From, const FVector& AlongX, const FVector& AlongY, const FVector& AlongZ);
+	FVector FallFaceM = FVector::ForwardVector; // as they stood when they were hit, on the ship's own axes
+	double FallTurn = 0.0, LaidScale = 1.0;
+	bool bLaidDown = false;
+	SpaceSeaLegs::FLegs SeaLegs;
+	void KeepFooting(class USpaceAnimInstance& Pose, double Dt);
 	double KneelFor = 0.0;      // 0 standing .. 1 on their knees with their hands up
 	double CrouchAboard = 0.0;  // 0 standing .. 1 down behind the doorway's edge
 	double RouteAgain = 0.0;
@@ -1155,6 +1351,17 @@ private:
 	bool bWayBlocked = false;      // their way is blocked (someone in it who will not give way): they settle where they are, if near
 	/** Walks on along the way set (in the ship's own space); returns how fast they went, cm a second. */
 	double WalkAboard(double Dt);
+	bool CanGoStraight(const FVector& FromM, const FVector& ToM) const;
+	FVector WayTo = FVector(1.e9); // the end of the way last straightened
+	int32 WayLeft = 0;
+	double PaceMps = 0.0;
+	double BlockedFor = 0.0, StepUpFor = 0.0;
+	TWeakObjectPtr<UStaticMeshComponent> RestingProp;
+	FTransform RestingAt = FTransform::Identity;
+	FName RestingId;
+	double RestingShare = 0.0, RestingAlone = 0.0;
+	bool bNoCargoRest = false;
+	double HasteMps = 0.0; // what their business calls for, over an ordinary walk
 	/** A shot at someone in the same ship: it lands at once, or misses. */
 	void ShootAt(AActor* Target, double Aim);
 	/** Whether someone aboard the same ship is in sight: no bulkhead or deck between. */
@@ -1236,11 +1443,14 @@ private:
 	double PlanClock = 0.0;
 	double PeekClock = 0.0;
 	double ReloadFor = 0.0;
+	bool bGunAcross = false; // running with their back to the target: the weapon across the chest
 	double HealFor = 0.0;
 	double React = 0.0;         // seconds before the first shot at someone newly seen
 	double LostFor = 0.0;       // seconds since the foe was last in sight
 	double MoodFor = 0.0;
 	double ErrandFor = 0.0;
+	FVector SearchFacing = FVector::ZeroVector; // which way they stood when they began to look round
+	double SearchedFor = 0.0;
 	double StuckFor = 0.0;
 	double SayClock = 0.0;
 	double IncidentalLineUntil = 0.0;
@@ -1296,10 +1506,12 @@ private:
 	double InspectClock = 0.0;
 	double WorkClock = 0.0;       // seconds until they bend to their work, or straighten from it
 	bool bBentToWork = false;
+	bool bKneltToWork = false;
 	int32 CounterSpot = -1;       // the counter they are stood at, to buy something
 
 	FVector PostFaces = FVector::ForwardVector;
 	FVector SeatAtM = FVector::ZeroVector;
+	FVector SatAtM = FVector::ZeroVector;  // the seat they are in, or getting out of, whatever their next one is
 	bool bPostSeat = false;
 	double Sitting = 0.0;      // 0 on their feet .. 1 in their seat
 
@@ -1340,6 +1552,8 @@ private:
 	double ShotClock = 2.0;
 	double MoveClock = 0.0;
 	double DeadFor = 0.0;
+	UPROPERTY(Transient)
+	TObjectPtr<class USpaceFallComponent> Fall; // going down, on their own feet's ground and not aboard a ship
 	double Alert = 0.0;        // seconds left of knowing where the player is
 	FVector MoveWay = FVector::ZeroVector;
 	uint32 Dice = 1;

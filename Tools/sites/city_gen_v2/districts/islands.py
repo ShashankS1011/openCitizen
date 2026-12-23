@@ -15,6 +15,7 @@ from scipy import ndimage
 import shapely as s
 
 from .commons import inside,lattice
+from . import shop_streets
 from .promenade import join,parts,containing
 from ..urban_blocks.plans import Axis,edges,clean,union,contour
 from ..quarters.wards import unit
@@ -35,9 +36,11 @@ def opening(a,w,d=None):
     return ndimage.binary_opening(a,np.ones((w,d or w),bool))
 
 
-def remove_steps(support):
+def remove_steps(support, narrow=False):
     """Close one metre wall rebates only where the complete bay still fits."""
     a=opening(support,6,8)|opening(support,8,6)|opening(support,10,5)|opening(support,5,10)
+    if narrow:
+        a |= opening(support,4,6) | opening(support,6,4)
     # A one-metre void pinched between two bodies makes an unusable slot.
     # Give the missing width back to the street along the shorter wall.
     blocked=~a
@@ -45,6 +48,8 @@ def remove_steps(support):
     yy=opening(blocked,3,1)
     slit=(~xx|~yy)&blocked
     test=a&~ndimage.binary_dilation(slit,iterations=1)
+    if narrow:
+        return opening(test,4,6)|opening(test,6,4)
     return opening(test,5,7)|opening(test,7,5)
 
 
@@ -84,7 +89,8 @@ def bare(d):
     p=d.parcel
     # Vertical separation above the designated alley is permitted. All
     # ground supports must carry load, and must miss door and traffic sweeps.
-    void=join([d.lanes.walk.buffer(.43,quad_segs=3),d.hub.buffer(.64,quad_segs=3),
+    narrow = d.key in shop_streets.SHARES
+    void=join([d.lanes.walk.buffer(.18 if narrow else .43,quad_segs=3),d.hub.buffer(.64,quad_segs=3),
                *(l.buffer(1.62,quad_segs=3) for _,l in d.original)])
     site=d.site
     envelope=p.loose.intersection(p.overhead).intersection(site.ground)
@@ -93,7 +99,7 @@ def bare(d):
     x,y,good=castable(room)
     # Bring a primary wall close to an active shop street. Thin, leftover
     # strips are used later for thresholds and planting.
-    built=patches(remove_steps(good),x,y)
+    built=patches(remove_steps(good,narrow),x,y)
     trim=envelope.buffer(-.008,quad_segs=2).difference(
         d.frontage.buffer(.023,quad_segs=2))
     return union(fair(section,trim)for section in parts(built))
@@ -198,10 +204,16 @@ def sweep(d):
     area=d.site.plot.area
     target=max(d.form.street,d.brief['target'])
     remaining=max(area*target-p.keep.area,.084*d.site.free.area)
+    pockets=ordered(d)
+    # Keep a local street allowance even when the inherited tower uses
+    # the whole urban target. Public courts stay open by construction.
+    if d.key in shop_streets.SHARES:
+        share=shop_streets.SHARES[d.key]
+        remaining=max(remaining, share*sum(q.area for q in pockets))
     outline=[]
-    for pocket in ordered(d):
-        if remaining<44.:break
-        g=trim(d,pocket.shape,remaining)
+    for pocket,paired in shop_streets.priority(d,pockets):
+        if not paired and remaining<44.:break
+        g=pocket.shape if paired else trim(d,pocket.shape,remaining)
         if not g.is_empty and not pocket.shape.buffer(.002).covers(g):continue
         if g.is_empty:continue
         if any(g.distance(item.shape)<2.7 for item in outline):

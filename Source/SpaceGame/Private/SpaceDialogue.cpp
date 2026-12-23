@@ -1,6 +1,8 @@
 // Conversations take place in the running world. Only information the speaker
 // actually has is offered, and only real local residents can receive messages.
 #include "SpaceGameMode.h"
+#include "SpaceFootHud.h"
+#include "SpaceDailyLife.h"
 #include "SpaceDayTripLines.h"
 #include "SpaceShuttle.h"
 
@@ -968,6 +970,7 @@ void ASpaceGameMode::DialoguePage(FSpaceMenuPage& Page)
 					GuideSeconds = 180.0;
 					const auto* From = Dialogue.Speaker.Get();
 					Dialogue.WalkOffer = From ? From->PlanWalk(Other,Walker) : nullptr;
+					if (From) { FSpaceDailyLife::PointOut(*From, Other->GetActorLocation()); }
 					Dialogue.About = FString(TEXT("FIND  ")) + Other->Name();
 					Respond(TEXT("I've marked the spot on your display. You should catch them there."), true, true);
 				};
@@ -1548,6 +1551,13 @@ void ASpaceGameMode::DrawLocalGuide(const FSpacePaint& Paint, const float Width)
 		(bPath ? TEXT("DESTINATION") : TEXT("BEARING"));
 	const float Span = FMath::Max(Paint.Measure(Name, 21.f, FSpacePaint::Bold), Paint.Measure(Route, 15.f, FSpacePaint::Mono))
 		+ Paint.Measure(Distance, 18.f, FSpacePaint::Mono) + 58.f;
+	if (!SpaceFootHud::Prior())
+	{
+		// A small mark where they are, or where to turn; its name only when it is looked at.
+		SpaceFootHud::Waypoint(Paint, Width, static_cast<float>(ScreenX), static_cast<float>(ScreenY), Name, Distance,
+			bFollow && Guide->WaitingForVisitor() ? TEXT("Waiting for you") : bTurn ? (FloorChange > 98. ? TEXT("Up") : FloorChange < -155. ? TEXT("Down") : TEXT("")) : TEXT(""), bTurn);
+		return;
+	}
 	const float Left = X - .5f*Span;
 	const float Top = 141.f;
 	Paint.Rect(Left, Top, Span, 61.f, FLinearColor(.005f,.014f,.021f,.82f));

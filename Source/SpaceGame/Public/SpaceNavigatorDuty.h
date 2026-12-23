@@ -29,6 +29,7 @@ namespace wyvern::navigator
 		bool Approach = false;
 		bool PilotLooking = false;
 		bool Terrain = false;
+		bool Watch = false; // one of the crew, there to work it and not along for the ride
 		double SpeedMps = 0.;
 		double Density = 0.;
 		double Sheath = 0.;
@@ -102,19 +103,31 @@ namespace wyvern::navigator
 				Out.Focus=std::max(0.,Out.Focus-T*2.5);
 				return false;
 			}
-			if (!Moving && Out.Pending() && Steady>.255 && Cool<=0.)
+			// On watch the chart is worked every few seconds, a few keys at a time, whether or not the leg has changed.
+			Idle=Input.Watch && !Moving ? Idle+T : 0.;
+			const bool Due=Input.Watch && Idle>Pause;
+			if (!Moving && (Out.Pending() || Due) && Steady>.255 && Cool<=0.)
 			{
 				Clock=0.;
 				Moving=true;
+				Taps=Due && !Out.Pending() ? 1+(++Turns*7)%4 : 0;
+				Pause=3.4+1.3*((Turns*5)%6);
 			}
 			bool Pressed=false;
 			if (Moving)
 			{
 				const double Before=Clock;
 				Clock+=T;
-				constexpr double In=.776, Contact=.193, Return=.68;
+				constexpr double In=.776, Return=.68;
+				const double Contact=.193+.46*Taps;
 				Out.Reach=chair::Ease(.125,In,Clock)*(1.-chair::Ease(In+Contact,In+Contact+Return,Clock));
 				Out.Focus=chair::Ease(0.,.27,Clock)*(1.-chair::Ease(In+Contact+.27,In+Contact+Return,Clock));
+				if (Taps>0 && Clock>In+.10 && Clock<In+Contact)
+				{
+					// Back a couple of centimetres and down again for each key.
+					const double Key=(Clock-In-.10)/.46;
+					if (Key<Taps) { const double S=std::sin(3.141592653589793*(Key-std::floor(Key))); Out.Reach-=.055*S*S; }
+				}
 				if (Before<In && Clock>=In && Out.Pending() && Steady>.16)
 				{
 					Out.Logged=Out.Current;
@@ -138,6 +151,8 @@ namespace wyvern::navigator
 	private:
 		Task Visible;
 		double Clock=0., Cool=0., Steady=0., Held=0., Flying=0., Fastest=0.;
+		double Idle=0., Pause=4.2;
+		int Taps=0, Turns=0;
 		bool Gas=false, Hot=false, Moving=false;
 	};
 }

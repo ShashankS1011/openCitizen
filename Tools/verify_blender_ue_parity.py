@@ -572,6 +572,10 @@ def audit_city_interior_envelopes(repo_root: Path = REPO_ROOT) -> dict[str, Any]
     for man_path in manifests:
         man = json.loads(man_path.read_text(encoding="utf-8"))
         shells = man.get("full_shells", [])
+        # An 'envelope' is what the floor plan matcher writes for a room put into a finished house. The newer cities build house and rooms
+        # together and hold them to their own rules (test_quarter_envelopes, test_kharis_*): only their matched houses are judged here.
+        if str(man.get("engine") or ("" if man.get("schema") else "city_gen_v2")).startswith("city_gen_v2"):
+            shells = [sh for sh in shells if "envelope" in sh]
         n_bldgs = len(shells)
         total_buildings += n_bldgs
 

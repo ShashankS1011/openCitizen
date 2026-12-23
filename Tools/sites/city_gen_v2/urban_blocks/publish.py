@@ -21,7 +21,7 @@ from ..quarters import renewal
 
 
 def stock(lib):
-    for family in ('corners', 'foundry', 'merchants', 'tenants', 'works'):
+    for family in ('corners', 'foundry', 'merchants', 'tenants', 'trades', 'works'):
         folder = 'meridian_'+family
         lib.stock(folder, folder+'.json')
 
@@ -50,9 +50,7 @@ def attach(data, lib, placements):
 
     data['luminaires'].extend(lib.panels(fresh))
     for row in data['luminaires']:
-        _, _, x, y, z, a, b, c, u, v, w, *_ = row
-        if ((b*w-c*v)**2+(c*u-a*w)**2+(a*v-b*u)**2 < .2 or x*x+y*y+z*z > 20000):
-            raise ValueError('Local fixture outside the engine envelope '+keys[row[0]])
+        kit.validate_fixture(keys[row[0]],row[2:5],row[5:8],row[8:11])
     data['instances'].extend(rows)
     data['cuts'][-1] += len(rows)
     data['required'] = sorted(required)
@@ -62,7 +60,7 @@ def attach(data, lib, placements):
         raise ValueError('Doubled-up or uncounted instances')
 
 
-def build(work):
+def build(work, district=None):
     from ....unreal import import_meridian_paving, import_meridian_works
     root = work/'finished'
     original = (root/LAYOUT.name).read_bytes()
@@ -74,34 +72,56 @@ def build(work):
     for town in towns:
         if problems:=town.validate():
             raise ValueError(('Unresolved building constraints',town.bid,problems[:5]))
-    if data.get('sections') != [t.bid for t in towns] or 'works' in data:
+    addresses = [t.bid for t in towns]
+    if district is not None:
+        addresses.extend(job['bid'] for job in district.jobs)
+    if data.get('sections') != sorted(addresses) or 'works' in data:
         raise ValueError('Building site was not reserved before subdivisions')
-    import_meridian_works.validate()
-    works = (kit.DEST/kit.MANIFEST).read_bytes()
+    library = work/'meridian_works' if district is not None else kit.DEST
+    import_meridian_works.validate(library)
+    works = (library/kit.MANIFEST).read_bytes()
     doc=json.loads(works)
     placements=doc['placements']
     catalog=read(MASTER)
-    city=City(catalog,stairs=True)
-    floors,entries,walks=concourse.set_out(city.site,catalog)
+    city=City(catalog, [library.parent, KIT], stairs=True)
+    floors,entries,walks=concourse.set_out(city.site,catalog,sections=addresses)
     jobs=[dict(block=t.bid,placements=[[k,v] for k,v in kit.layers(t)]) for t in towns]
-    if (jobs!=doc.get('assemblies') or
-            placements!=[*(q for a in jobs for q in a['placements']),*entries]):
+    expected = list(jobs)
+    if district is not None:
+        expected.extend(dict(block=j['bid'],placements=j['placements']) for j in district.jobs)
+        expected.sort(key=lambda j:j['block'])
+    # Towers outside the street contracts follow the permanent station
+    # entries. The collision-bearing bridge modules are always last.
+    common = (*district.shared, *district.supports) if district is not None else ()
+    if (expected!=doc.get('assemblies') or
+            placements!=[*(q for a in expected for q in a['placements']),*entries,*common]):
         raise ValueError('Building inputs changed. Rebuild urban_blocks.kit')
     data['concourse_floors']=floors
     data['walks'].extend(walks)
-    data['renewal']=renewal.load().retire({701:night_market.RETIRE}).document()
+    changes={701:night_market.RETIRE}
+    if district is not None:
+        changes.update(district.omitted)
+    data['renewal']=renewal.load().retire(changes).document()
     stock(city.lib)
     attach(data, city.lib, placements)
     data['works'] = hashlib.sha256(works).hexdigest()
     data['architecture']=[dict(block=t.bid,instances=len(job['placements']),
                                **surveys.apply(data,t)) for t,job in zip(towns,jobs,strict=True)]
+    if district is not None:
+        district.integrate(data)
     final = work/'architecture'
     final.mkdir(exist_ok=True)
     raw = packed(data)
     (final/LAYOUT.name).write_bytes(raw)
     (final/STAMP.name).write_text(header(parent, raw))
-    import_meridian_works.validate(layout=final/LAYOUT.name)
+    import_meridian_works.validate(library, layout=final/LAYOUT.name)
     import_meridian_paving.validate(work/'meridian_paving', final/LAYOUT.name)
+    if data.get("fixture_refits"):
+        from ....unreal import import_meridian_ground
+        import_meridian_ground.validate(work/"meridian_quarter_ground", final/LAYOUT.name)
+    if data.get("tower_refits"):
+        from ....unreal import import_meridian_podia
+        import_meridian_podia.validate(work/"meridian_podia", final/LAYOUT.name)
     return data
 
 
@@ -114,8 +134,47 @@ def install(work):
     paving.DEST.mkdir(exist_ok=True)
     # Write new files before replacing any previous version, even when there
     # are hard links to previous asset snapshots.
-    for file, dest in [*((f, paving.DEST/f.name) for f in sorted((work/'meridian_paving').iterdir())
-                         if f.suffix in {'.glb', '.json'}), (path, LAYOUT), (stamp, STAMP)]:
+    assets = [(f, paving.DEST/f.name) for f in sorted((work/'meridian_paving').iterdir())
+              if f.suffix in {'.glb', '.json'}]
+    library=work/'meridian_works'
+    if library.is_dir():
+        from ....unreal import import_meridian_works
+        parts=import_meridian_works.validate(library, layout=path)
+        for part in parts:
+            for ext in ('.glb','_c.glb') if part['collision_triangles'] else ('.glb',):
+                name=part['id']+ext
+                assets.append((library/name,kit.DEST/name))
+        assets.append((library/kit.MANIFEST, kit.DEST/kit.MANIFEST))
+    from ....unreal import import_meridian_ground
+    ground = work / "meridian_quarter_ground"
+    if import_meridian_ground.validate(ground, path):
+        # This paired kit lives outside loc_kit. Unfitted districts still
+        # survey their original floors. Install only the pinned inventory.
+        receipt = import_meridian_ground.receipt
+        spec = receipt.read_receipt(ground / receipt.RECEIPT)
+        relative = [Path(receipt.RECEIPT)]
+        for folder, info in spec["manifests"].items():
+            relative.append(Path(folder)/info["name"])
+        for part in spec["parts"]:
+            relative.extend(Path(part["kit"])/(part["id"]+suffix) for suffix in (".glb","_c.glb"))
+        for name in relative:
+            target = import_meridian_ground.SOURCE / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            assets.append((ground/name, target))
+    plan = read(path)
+    if plan.get("tower_refits"):
+        from ....unreal import import_meridian_podia as podium
+        from ..districts import podia
+        from ..districts.crowns import frames
+        removed = {row[0] for row in plan["renewal"]["rows"]}
+        frames.check(plan, podia.surviving(podium.SOURCES, removed))
+        towers = work / podium.SOURCE.name
+        parts = podium.validate(towers, path)
+        podium.SOURCE.mkdir(parents=True, exist_ok=True)
+        assets.extend((towers/(p["id"]+suffix), podium.SOURCE/(p["id"]+suffix))
+                      for p in parts for suffix in (".glb","_c.glb"))
+        assets.append((towers/podium.MANIFEST, podium.SOURCE/podium.MANIFEST))
+    for file, dest in [*assets, (path, LAYOUT), (stamp, STAMP)]:
         if dest.is_file() and dest.read_bytes() == file.read_bytes():
             continue
         temp = dest.with_suffix(dest.suffix+'.part')

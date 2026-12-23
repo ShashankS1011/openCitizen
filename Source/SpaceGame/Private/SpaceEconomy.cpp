@@ -175,17 +175,31 @@ double FSpaceEconomy::PriceAt(const FSpaceStock& Stock, const ESpaceGood Which) 
 	return Good(Which).BasePrice * FMath::Clamp(FMath::Pow(Scarce, 0.55), 0.2, 3.0);
 }
 
+FVector2D FSpaceEconomy::Rates(const int32 Place) const
+{
+	// The house takes its cut both ways; a quartermaster gets some of it back, and so does a pilot who knows the trade.
+	const double Cut = FMath::Max(0.05 - 0.012 * Skill(FSpaceCrew::ERole::Quartermaster) - 0.0033 * TradingLevel, 0.0);
+	FVector2D Rate(1.0 + Cut, 1.0 - Cut);
+	if (const FVector2D* Deal = Terms.Find(Place))
+	{
+		// Friends give up part of the house's cut, not of the goods' worth; those who dislike the pilot charge in full.
+		constexpr double Favour = 0.25;
+		Rate.X *= Deal->X < 1.0 ? FMath::Lerp(1.0, Deal->X, Favour) : Deal->X;
+		Rate.Y *= Deal->Y > 1.0 ? FMath::Lerp(1.0, Deal->Y, Favour) : Deal->Y;
+	}
+	// No place buys back dearer than it sells: the same tonne over the same counter must not make money.
+	if (Rate.Y > Rate.X * 0.985)
+	{
+		const double Middle = (Rate.X + Rate.Y) * 0.5;
+		Rate = FVector2D(Middle * 1.0075, Middle * 0.9925);
+	}
+	return Rate;
+}
+
 int32 FSpaceEconomy::BuyPrice(const int32 Place, const ESpaceGood Which) const
 {
 	const FSpaceMarket* Here = MarketAt(Place);
-	if (!Here || !Trades(Place, Which))
-	{
-		return 0;
-	}
-	// The house takes its cut both ways; a quartermaster gets some of it back, and so does a pilot who knows the trade.
-	const double Cut = FMath::Max(0.05 - 0.012 * Skill(FSpaceCrew::ERole::Quartermaster) - 0.0033 * TradingLevel, 0.0);
-	const FVector2D* Deal = Terms.Find(Place);
-	return FMath::CeilToInt32(PriceAt(Here->Goods[static_cast<int32>(Which)], Which) * (1.0 + Cut) * (Deal ? Deal->X : 1.0));
+	return Here && Trades(Place, Which) ? FMath::CeilToInt32(PriceAt(Here->Goods[static_cast<int32>(Which)], Which) * Rates(Place).X) : 0;
 }
 
 int32 FSpaceEconomy::SellPrice(const int32 Place, const ESpaceGood Which) const
@@ -195,9 +209,10 @@ int32 FSpaceEconomy::SellPrice(const int32 Place, const ESpaceGood Which) const
 	{
 		return 0;
 	}
-	const double Cut = FMath::Max(0.05 - 0.012 * Skill(FSpaceCrew::ERole::Quartermaster) - 0.0033 * TradingLevel, 0.0);
-	const FVector2D* Deal = Terms.Find(Place);
-	return FMath::FloorToInt32(PriceAt(Here->Goods[static_cast<int32>(Which)], Which) * (1.0 - Cut) * (Deal ? Deal->Y : 1.0));
+	// (Priced as the store stands with this tonne in it: or the last tonne of a short good could be bought and sold back at a gain.)
+	FSpaceStock With = Here->Goods[static_cast<int32>(Which)];
+	With.Stock += 1.0;
+	return FMath::FloorToInt32(PriceAt(With, Which) * Rates(Place).Y);
 }
 
 int32 FSpaceEconomy::Buy(const int32 Place, const ESpaceGood Which, const int32 Tonnes)

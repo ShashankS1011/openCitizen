@@ -241,11 +241,15 @@ def brace(q, w, p, index):
     q.box(0.0, 10.239 + 3.365 * s, 0.369, 0.873, 0.089, 0.047, q.tire)
 
 
-def side(q, p, frames, back=False):
+def side(q, p, frames, back=False, gaps=()):
     style = {"vault": shield, "gantry": brace, "chill": cool}[p.variant]
     for i, x in enumerate(frames):
+        if any(a <= x+.65 and x-.65 <= b for a,b in gaps):
+            continue
         pier(q.moved(x), p, i, end=i in (0, len(frames) - 1))
     for i, (a, b) in enumerate(zip(frames, frames[1:])):
+        if any(lo <= b and a <= hi for lo,hi in gaps):
+            continue
         x = (a + b) * 0.5
         length = b - a
         f = q.moved(x)
@@ -267,8 +271,9 @@ def side(q, p, frames, back=False):
         f.box(0.0, 16.744, 0.337, length - 1.242, 0.189, 0.107, p.trim)
 
 
-def build(m, p):
+def build(m, p, *, omit_corners=(), openings=()):
     for s in (-1.0, 1.0):
-        side(m.moved(s * 13.0, yaw=s * 90.0).elevation(), p, FRAMES)
+        side(m.moved(s * 13.0, yaw=s * 90.0).elevation(), p, FRAMES,
+             gaps=tuple((lo,hi) for d,lo,hi in openings if d == s))
     side(m.moved(y=-23.0).elevation(), p, RETURN, True)
-    returns.build(m, p)
+    returns.build(m, p, omit_corners=omit_corners)

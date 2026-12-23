@@ -274,6 +274,34 @@ def gloves(w, side, out):
                 w.duct([c+normal*.313*s+right*width*q for q in (-.33,.33)],.058*s,"Insert",bone,5)
             p = anchor(root,-normal,1.89,.76)
             w.plate(p,width*.84,length*.94,.23*s,"Seal",bone,-normal,right,.25*s,2)
+    # The thumb lies along the rifle and is the part of this hand its wearer sees most.
+    bones = [f"thumb_0{k}_{side}" for k in (1,2,3)]
+    joints = [w.j[b] for b in bones]
+    joints.append(joints[2]+(joints[2]-joints[1])*.86)
+    # Its back faces away from the fingers and up from the palm.
+    away = (joints[1]-tips[0]).normalized()
+    for k,(bone,base,tip) in enumerate(zip(bones,joints,joints[1:])):
+        axis = (tip-base).normalized()
+        normal = back*.72+away*.70
+        normal = (normal-axis*axis.dot(normal)).normalized()
+        right = normal.cross(axis).normalized()
+        reach = (tip-base).length
+        width = (2.35,1.72,1.50)[k]*s
+        for q,part in (((.52,.62),) if k==0 else ((.50,.60),)):
+            c = anchor(base.lerp(tip,q),normal,2.9,1.2)
+            w.plate(c,width,reach*part,.40*s,"Knit",bone,normal,right,.42*s,2)
+            w.plate(c+normal*.19*s,width*.84,reach*part*.84,.24*s,"Second" if k<2 else "Seal",bone,normal,right,.34*s,2)
+            for i in range(3 if k<2 else 4):
+                t = (i-(1. if k<2 else 1.5))*reach*part*.21
+                w.plate(c+normal*.31*s+axis*t,width*.58,.16*s,.11*s,"Insert" if k<2 else "Web",bone,normal,right,.05*s,1)
+        # Stitched seam down both sides.
+        for q in (-1.,1.):
+            line = []
+            for i in range(6):
+                pt = base.lerp(tip,.10+.16*i)
+                n = (right*q*.94+normal*.34).normalized()
+                line.append(anchor(pt,n,2.9,1.1)-n*.12*s)
+            w.duct(line,.062*s,"Web",bone,5)
     # Tapered, fitted metacarpal reinforcement. Leave the whole palm
     # and thumb joint flexible. A low dovetail marks the centre seam.
     row = tips if (tips[0]-wrist).cross(tips[-1]-wrist).dot(back)<0. else tips[::-1]

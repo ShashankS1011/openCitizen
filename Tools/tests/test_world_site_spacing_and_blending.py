@@ -29,6 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PLACES_DIR = REPO_ROOT / "Content" / "Places"
 GAMEMODE_CPP = REPO_ROOT / "Source" / "SpaceGame" / "Private" / "SpaceGameMode.cpp"
 TERRAIN_CPP = REPO_ROOT / "Source" / "PlanetCore" / "Private" / "Core" / "PlanetTerrain.cpp"
+SIZES_H = REPO_ROOT / "Source" / "PlanetCore" / "Public" / "PlanetSizes.h"
 SYSTEM_H = REPO_ROOT / "Source" / "SpaceGame" / "Public" / "SpaceSystem.h"
 
 MERIDIAN_JSON = PLACES_DIR / "meridian_v2.json"
@@ -109,10 +110,11 @@ def compute_site_radial_stats(site_path: Path) -> dict[str, Any]:
 
 def parse_cpp_world_placement(gamemode_src: str, terrain_src: str) -> dict[str, Any]:
     """Extracts live planet radius, capital flat/blend radii, and spacing rules directly from C++."""
-    m_pr = re.search(r"PlanetRadiusM\s*=\s*([0-9.]+)", gamemode_src)
-    planet_radius_m = float(m_pr.group(1)) if m_pr else 0.0
+    # The game takes the radius from PlanetSizes.h: the first value is the full size, the second the size without SPACE_FULL_SIZE_WORLDS.
+    sizes = [float(v) for v in re.findall(r"kArdenRadiusM\s*=\s*([0-9.]+)", SIZES_H.read_text(encoding="utf-8"))]
+    planet_radius_m = min(sizes) if sizes and re.search(r"PlanetRadiusM\s*=\s*planet::kArdenRadiusM", gamemode_src) else 0.0
 
-    m_mf = re.search(r"CityFlatR\s*=\s*bUseMeridianV2\s*\?\s*([0-9.]+)", gamemode_src)
+    m_mf = re.search(r"CityFlatR\s*=[^;\n]*?bUseMeridianV2\s*\?\s*([0-9.]+)", gamemode_src)
     m_mb = re.search(r"CityBlendR\s*=\s*bUseMeridianV2\s*\?\s*([0-9.]+)", gamemode_src)
     meridian_flat_r = float(m_mf.group(1)) if m_mf else 0.0
     meridian_blend_w = float(m_mb.group(1)) if m_mb else 0.0

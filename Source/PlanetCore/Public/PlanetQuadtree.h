@@ -61,9 +61,20 @@ struct LodParams {
     bool horizonCulling = true;
 };
 
-// cameraPos is planet-local. cameraGroundHeightM is the terrain height directly below the
-// camera, so that detail follows height above ground and not height above sea level.
+// Optional second eye while spooling a jump. Select one non-overlapping
+// frontier that covers both views, including when their horizons intersect.
+struct ArrivalView {
+    Vec3d positionM;
+    double groundHeightM = 0.;
+};
+
+// Positions are planet-local. Ground height is measured directly under each
+// eye, so that detail follows height above ground and not height above sea level.
 PLANET_API void selectLeaves(const Vec3d& cameraPos, double cameraGroundHeightM, const LodParams& params,
-                             std::vector<NodeId>& outLeaves);
+                             std::vector<NodeId>& outLeaves, const ArrivalView* arrival = nullptr);
+
+// Follow just the radial camera ray. Useful for comparing the current
+// view against a stream request selected before the camera moved.
+PLANET_API NodeId eyeLeaf(const Vec3d& cameraDir, double altitudeM, const LodParams& params);
 
 } // namespace planet

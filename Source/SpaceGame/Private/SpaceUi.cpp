@@ -1,4 +1,5 @@
 #include "SpaceUi.h"
+#include "SpaceHudArt.h"
 
 namespace
 {
@@ -188,8 +189,45 @@ void SpaceUi::Panel(const FSpacePaint& Paint, const float X, const float Y, cons
 	Paint.Line(X, Y + H, X + Tick, Y + H, Bright, 2.4f);
 }
 
+namespace
+{
+	int32 MenuLooks = 0;
+}
+
+SpaceUi::FMenuLook::FMenuLook() { ++MenuLooks; }
+SpaceUi::FMenuLook::~FMenuLook() { --MenuLooks; }
+
+FString SpaceUi::Proper(const FString& Name)
+{
+	for (const TCHAR Letter : Name) { if (FChar::IsLower(Letter)) { return Name; } }
+	if (Name.Len() <= 3) { return Name; }
+	FString Out = Name;
+	bool bInside = false;
+	for (TCHAR& Letter : Out)
+	{
+		if (bInside) { Letter = FChar::ToLower(Letter); }
+		bInside = FChar::IsAlpha(Letter) || FChar::IsDigit(Letter) || Letter == TCHAR('\'') || Letter == TCHAR(0x2019);
+	}
+	return Out;
+}
+
+FString SpaceUi::Sentence(const FString& Words)
+{
+	FString Out = Words;
+	bool bSmall = false;
+	for (const TCHAR Letter : Words) { bSmall = bSmall || FChar::IsLower(Letter); }
+	if (!bSmall && Words.Len() > 4) { Out = Words.ToLower(); }
+	for (TCHAR& Letter : Out)
+	{
+		if (FChar::IsAlpha(Letter)) { Letter = FChar::ToUpper(Letter); break; }
+		if (FChar::IsDigit(Letter)) { break; }
+	}
+	return Out;
+}
+
 void SpaceUi::Card(const FSpacePaint& Paint, const float X, const float Y, const float W, const float H, const FLinearColor& Edge, const float Alpha)
 {
+	if (MenuLooks > 0) { SpaceHudArt::Round(Paint, X, Y, W, H, 14.f, FLinearColor(.80f, .90f, 1.f, .055f*Alpha)); return; }
 	Gradient(Paint, X, Y, W, H, Fade(Edge, 0.085f * Alpha), Fade(Edge, 0.025f * Alpha));
 	Paint.Frame(X, Y, W, H, Fade(Edge, 0.28f * Alpha), 1.f);
 	Paint.Rect(X, Y, 3.f, H, Fade(Edge, 0.8f * Alpha));
@@ -197,20 +235,36 @@ void SpaceUi::Card(const FSpacePaint& Paint, const float X, const float Y, const
 
 float SpaceUi::Key(const FSpacePaint& Paint, const FString& Legend, const FString& Words, const float X, const float Y, const float Alpha)
 {
+	if (MenuLooks > 0)
+	{
+		const float Cap = SpaceHudArt::Cap(Paint, Legend, X, Y+14.f, 25.f, .92f*Alpha);
+		if (Words.IsEmpty()) { return Cap; }
+		const FString Said = Sentence(Words);
+		SpaceHudArt::Words(Paint, Said, X+Cap+9.f, Y+3.f, 18.f, Fade(Ink, .82f*Alpha));
+		return Cap+9.f+Paint.Measure(Said, 18.f, FSpacePaint::Medium);
+	}
 	const float LegendWide = Paint.Measure(Legend, 17.f, FSpacePaint::Bold);
 	const float CapWide = FMath::Max(LegendWide + 16.f, 30.f);
+	const float WordsWide = Paint.Measure(Words, 19.f);
+	// A dark plate under the whole hint: over a bright sky or grass the words were gone.
+	Paint.Rect(X - 4.f, Y - 4.f, CapWide + WordsWide + (WordsWide > 0.f ? 22.f : 8.f), 36.f, FLinearColor(.004f, .014f, .02f, .5f * FMath::Min(1.f, Alpha * 1.25f)));
 	Paint.Rect(X, Y, CapWide, 28.f, Fade(Glass, 0.12f * Alpha));
 	Paint.Frame(X, Y, CapWide, 28.f, Fade(Glass, 0.55f * Alpha), 1.2f);
 	Paint.Rect(X, Y + 25.f, CapWide, 3.f, Fade(Glass, 0.4f * Alpha));
 	Paint.Text(Legend, X + CapWide * 0.5f, Y + 3.5f, 17.f, Fade(Ink, Alpha), FSpacePaint::Centre, FSpacePaint::Bold);
-	const float WordsWide = Paint.Measure(Words, 19.f);
-	Paint.Text(Words, X + CapWide + 9.f, Y + 2.5f, 19.f, Fade(InkDim, Alpha));
+	Paint.Text(Words, X + CapWide + 9.f, Y + 2.5f, 19.f, Fade(Ink, .86f * Alpha));
 	return CapWide + 9.f + WordsWide;
 }
 
 void SpaceUi::Meter(const FSpacePaint& Paint, const float X, const float Y, const float W, const float H, const double Share, const FLinearColor& Colour, const int32 Segments)
 {
 	const float Fill = static_cast<float>(FMath::Clamp(Share, 0.0, 1.0));
+	if (MenuLooks > 0)
+	{
+		SpaceHudArt::Round(Paint, X, Y, W, H, H*.5f, FLinearColor(.9f, .95f, 1.f, .13f*Colour.A));
+		if (Fill > .004f) { SpaceHudArt::Round(Paint, X, Y, FMath::Max(W*Fill, H), H, H*.5f, Colour); }
+		return;
+	}
 	if (Segments <= 1)
 	{
 		Paint.Rect(X, Y, W, H, Fade(Colour, 0.16f));
@@ -267,6 +321,7 @@ float SpaceUi::Wrapped(const FSpacePaint& Paint, const FString& Words, const flo
 
 float SpaceUi::Label(const FSpacePaint& Paint, const FString& Words, const float X, const float Y, const float Size, const FLinearColor& Colour, const FSpacePaint::EAlign Align)
 {
+	if (MenuLooks > 0) { return Paint.Text(Sentence(Words), X, Y-1.f, Size*1.12f, Colour, Align, FSpacePaint::Medium); }
 	return Paint.Text(Words.ToUpper(), X, Y, Size, Colour, Align, FSpacePaint::Bold, 140);
 }
 

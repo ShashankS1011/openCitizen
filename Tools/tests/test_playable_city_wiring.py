@@ -171,6 +171,9 @@ def audit_sidecar_elevators(sidecar_path: Path) -> dict[str, Any]:
         "sidecar": sidecar_path.name,
         "elevator_count": len(elevs),
         "full_shells": len(data.get("full_shells") or []),
+        "tall_shells": sum(1 for s in data.get("full_shells") or [] if int(s.get("floor_count") or 1) >= 3),
+        "tall_without_lift": [s.get("unit_id") for s in data.get("full_shells") or []
+                              if int(s.get("floor_count") or 1) >= 3 and not s.get("has_elevator")],
         "bad_elevators": bad,
     }
 
@@ -178,17 +181,19 @@ def audit_sidecar_elevators(sidecar_path: Path) -> dict[str, Any]:
 def audit_cpp_runtime_wiring(spacesite_text: str, interiors_text: str, gamemode_text: str) -> dict[str, Any]:
     # 1. Auto-arm sidecar in Build()
     auto_arms_sidecar = (
-        "FSpaceCityInteriorManifest::ResolveSidecarPath(Name)" in spacesite_text
-        and "LoadCityInteriorManifest(Name, bIsModularV2)" in spacesite_text
+        # (The slug is the place's own name, except where an older city plan stands in for it.)
+        'InteriorSlug = bApproachesMatched ? Name : ' in spacesite_text
+        and re.search(r"if \(!FSpaceCityInteriorManifest::ResolveSidecarPath\(InteriorSlug\)\.IsEmpty\(\)\)\s*\{\s*LoadCityInteriorManifest\(InteriorSlug, bIsModularV2", spacesite_text) is not None
     )
     resolves_meridian_v2 = 'Lower == TEXT("meridian_v2")' in interiors_text
     resolves_mos_karran_v2 = 'Lower == TEXT("mos_karran_v2")' in interiors_text
     legacy_meridian_aliased_to_v11 = 'Lower == TEXT("meridian")' in interiors_text and 'CanonicalSlug = TEXT("meridian_v11")' in interiors_text
 
     # 2. SetShown() tick preservation for bHasCityInteriorManifest
-    m_setshown = re.search(r"void ASpaceSite::SetShown\(const bool bShown\)\s*\{([^}]+)\}", spacesite_text)
+    m_setshown = re.search(r"void ASpaceSite::SetShown\([^)]*\)\s*\{(.*?)\n\}\n", spacesite_text, re.DOTALL)
     setshown_body = m_setshown.group(1) if m_setshown else ""
-    setshown_preserves_city_tick = "bHasCityInteriorManifest" in setshown_body
+    # (The whole body: it closes journeys and stalls before it comes to the tick. The flag must be in the tick's own condition.)
+    setshown_preserves_city_tick = re.search(r"SetActorTickEnabled\([^;]*bHasCityInteriorManifest[^;]*\);", setshown_body) is not None
 
     # 3. Sidecar elevators wired into BuildElevators / ElevatorRuntimes
     m_load = re.search(
@@ -270,7 +275,12 @@ class TestPlayableCityWiring(unittest.TestCase):
         mk_el = audit_sidecar_elevators(MOS_KARRAN_SIDECAR)
         self.assertGreaterEqual(mer_el["elevator_count"], 100)
         self.assertEqual(mer_el["bad_elevators"], [])
-        self.assertGreaterEqual(mk_el["elevator_count"], 40)
+        # The selection of 150 interiors is mostly low houses now: 30 of three floors or more. Not a round number but the rule is what
+        # counts: each of those has its lift, in both cities, and no lower house has one.
+        self.assertGreaterEqual(mk_el["elevator_count"], 30)
+        for city in (mer_el, mk_el):
+            self.assertEqual(city["tall_without_lift"], [], city["sidecar"])
+            self.assertEqual(city["elevator_count"], city["tall_shells"], city["sidecar"])
         self.assertEqual(mk_el["bad_elevators"], [])
 
     def test_04_mos_karran_v2_exterior_gameplay_schema_matches_spacesite_cpp(self) -> None:

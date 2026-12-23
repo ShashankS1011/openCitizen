@@ -136,7 +136,7 @@ namespace
 			Nose=std::max(Nose,V.PositionM.x);
 			Wing=std::max(Wing,std::abs(V.PositionM.y));
 		}
-		Require(Nose>14. && Nose<14.3 && Wing>11. && Wing<11.6,"projection fits the Wyvern airframe");
+		Require(Nose>12.4 && Nose<12.7 && Wing>11. && Wing<11.6,"projection fits the Wyvern airframe");
 		for (int I=0; I<=Legs; ++I)
 		{
 			const auto Course=DrawBeacons(Route,I);

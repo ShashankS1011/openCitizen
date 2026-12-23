@@ -66,7 +66,11 @@ class Relief(unittest.TestCase):
         for parameter in ('BiomeSurfD','BiomeSurfN','BiomeSurfORM','ScanOptics',
                           'LooseD','LooseN','LooseORM','LooseOptics'):
             self.assertIn(f'SetTextureParameterValue(TEXT("{parameter}")',src)
-        self.assertNotIn('ArdenFlightRelief',src)
+        # Old profiling graphs are reproducible in Tools but must never
+        # be loaded for a few frames by the runtime during an approach.
+        for flag in ('ArdenFlight','ArdenBand','ArdenWalk'):
+            self.assertNotIn(flag,src)
+        self.assertNotRegex(src, r'M_PlanetGround_Arden_(?:Air|Field|Walk|Plateau|Sward[A-Za-z])')
         for key in relief.SOURCES:
             self.assertNotIn(key[1:],src)
 

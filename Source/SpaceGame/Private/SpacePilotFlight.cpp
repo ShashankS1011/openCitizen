@@ -90,13 +90,19 @@ namespace spaceflight::pilot
 				* smoothstep(.08, .59, length(SkyUp));
 			const Vec3d Flat = UnitOr(SkyUp, MovedUp);
 			const double Error = std::atan2(dot(Craft.Forward, cross(MovedUp, Flat)), dot(MovedUp, Flat));
-			const double Correction = clampd(Error * 2.4, -1.25, 1.25) * Level * Dt;
+			// Upside down on purpose, nobody rights the ship until the roll is flown.
+			const double WasRolling = Stick.RollRadSec;
+			Stick.RollRadSec += (clampd(Goal.RollRadSec, -7., 7.) - Stick.RollRadSec) * -std::expm1(-9. * Dt);
+			if (Goal.RollRadSec == 0. && std::abs(Stick.RollRadSec) < 1.e-5) { Stick.RollRadSec = 0.; }
+			const double Roll = .5 * (WasRolling + Stick.RollRadSec) * Dt;
+			const double Hands = 1. - smoothstep(.15, 1.1, std::abs(Stick.RollRadSec));
+			const double Correction = clampd(Error * 2.4, -1.25, 1.25) * Level * Hands * Dt;
 			const double Lateral = dot(Stick.TurnRadSec, MovedUp);
 			const double BankLimit = Goal.Hauling ? .64 : lerpd(.49, 1.13, Wind);
 			const double Bank = std::tanh(Lateral * (Goal.Hauling ? 1.75 : 2.16)) * BankLimit * Pace;
 			const double ChangeRoll = (Bank - Stick.BankRad) * -std::expm1(-(Goal.Hauling ? 2.8 : 4.7) * Dt);
 			Stick.BankRad += clampd(ChangeRoll, -2.26 * Dt, 2.26 * Dt);
-			Craft.Up = Rotate(MovedUp, Craft.Forward * (Correction - Stick.BankRad));
+			Craft.Up = Rotate(MovedUp, Craft.Forward * (Correction + Roll - Stick.BankRad));
 		}
 
 		Vec3d Limited(const Vec3d& V, const double Max)
@@ -129,7 +135,9 @@ namespace spaceflight::pilot
 			const double MaxOverGround = 79. + .48 * std::max(Air.GroundM, 0.);
 			const double Limit = lerpd(Ordered, std::min(Ordered, MaxOverGround), Density);
 			const double Bleed = Density * (.23 * std::abs(Stick.BankRad) + .065 * smoothstep(280., 510., Ordered));
-			const Vec3d TargetVelocity = Goal.Joining ? Goal.MatchMps - Unspent : Craft.Forward * (Limit * (1. - Bleed)) + WindMps;
+			const double Loose = Goal.Joining ? 0. : saturate(Goal.Drift) * (1. - saturate(Density * 8.));
+			const Vec3d Powered = Craft.Forward * (Limit * (1. - Bleed)) + WindMps;
+			const Vec3d TargetVelocity = Goal.Joining ? Goal.MatchMps - Unspent : Powered * (1. - Loose) + Goal.DriftMps * Loose;
 			const Vec3d Error = TargetVelocity - Original;
 			const Vec3d Thrust = Craft.Forward * dot(Error, Craft.Forward);
 			const double Response = Goal.Joining ? 3.55 : Goal.Hauling ? 1.26 : 1.69;

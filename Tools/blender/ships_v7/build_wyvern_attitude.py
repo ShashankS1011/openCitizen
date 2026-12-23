@@ -13,11 +13,13 @@ from pathlib import Path
 import numpy as np
 
 if __package__:
+    from . import wyvern_panelwork as pw
     from .build_wyvern_refit import PALETTE, YARD, crest, mark, mfd_frame
     from .wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
     from .wyvern_ink import engrave
     from .wyvern_coaming import casing
 else:
+    import wyvern_panelwork as pw
     from build_wyvern_refit import PALETTE, YARD, crest, mark, mfd_frame
     from wyvern_refit_mesh import Glb, Mesh, disc, norm, ring
     from wyvern_ink import engrave
@@ -70,24 +72,28 @@ def _patch(m, x0, x1, y0, y1, paint, height=.00031):
 def _face_value(m, value, sign):
     """Project each corner of a numeral onto the enamel."""
     a = math.radians(value)
-    l = math.radians(23.5*sign)
+    l = math.radians(27.5*sign)
     x = -X*math.cos(l) + RIGHT*math.sin(l)
     axis = RIGHT*math.cos(l) + X*math.sin(l)
     normal = x*math.cos(a) + Z*math.sin(a)
     upright = Z*math.cos(a) - x*math.sin(a)
     digits = Mesh()
-    engrave(digits,str(int(abs(value))),normal*RADIUS,axis,upright,.0077,"Cool",17.,.155,2)
+    engrave(digits,str(int(abs(value))),normal*RADIUS,axis,upright,.0142,"Cool",18.,.17,2)
     for stroke in digits.groups["Cool"]:
-        m.face([norm(p)*(RADIUS+.00048) for p in stroke], "Cool", normal)
+        m.face([norm(p)*(RADIUS+.00085) for p in stroke], "Cool", normal)
 
 
 def globe():
     """Ball with a continuous horizon. The climb ladder is solid, the
     descent ladder broken. A second meridian carries the inverted horizon.
+
+    The ball is about 100 pixels across from the pilot's eye at 1080p, 1.6 mm
+    of enamel to a pixel. Figures every 20 degrees at 14 mm are legible there;
+    every 10 degrees at 8 mm they were specks.
     """
     m = Mesh()
     _sphere(m, RADIUS, 96, "Amber", "Drive")
-    _patch(m, -180., 180., -.93, .93, "Cool")
+    _patch(m, -180., 180., -1.2, 1.2, "Cool")
     for s in (-1., 1.):
         for side in (-1., 1.):
             # Turning over the pole brings the rear ladder into view.
@@ -98,20 +104,19 @@ def globe():
                     u = sorted((a*side, b*side))
                     _patch(m, *u, v0, v1, paint)
                 if major:
-                    begin, end = (4., 15.75) if angle <= 50 else (5., 25.)
+                    figure = angle % 20 == 0 and angle <= 60
+                    begin, end = (3., 15.) if figure else (3., 11.) if angle <= 50 else (5., 25.)
                     if s < 0:
-                        for offset in (0., .37, .74):
+                        for offset in (0., .58):
                             start = begin + offset*(end-begin)
-                            bar(start, start+.26*(end-begin), latitude-.58, latitude+.58, "Cool")
+                            bar(start, start+.42*(end-begin), latitude-.85, latitude+.85, "Cool")
                     else:
-                        bar(begin, end, latitude-.58, latitude+.58, "Cool")
-                    hook = sorted((latitude-s*.6, latitude-s*2.6))
-                    bar(end-1.3, end, *hook, "Cool")
-                    if angle <= 40:
+                        bar(begin, end, latitude-.85, latitude+.85, "Cool")
+                    if figure:
                         _face_value(m, latitude, side)
                     bar(162., 176., latitude-.46, latitude+.46, "Steel")
-                else:
-                    bar(3., 7.4, latitude-.41, latitude+.41, "Steel")
+                elif angle <= 15:
+                    bar(3., 6.5, latitude-.6, latitude+.6, "Steel")
             for latitude in (44.4, 59.4):
                 t = s*(latitude+.6)
                 bar(29., 46., t-.7, t+.7, "Lamp")
@@ -320,13 +325,14 @@ def _maker_plate(m):
     for s in (-1.,1.):
         for t in (-1.,1.):
             m.keeper(p(.217*s, .121*t,.0414),front,.0082,"Bronze",12)
-    # Stamped name, yard symbol and registry match the livery outside.
-    crest(m,p(-.131,.045,.042),right,Z,.129,"Ceramic","Copper")
-    mark(m,"TESSEL",p(-.13,-.024,.042),right,Z,.018,"Steel",.172,.20)
-    mark(m,"YARDS",p(-.13,-.056,.042),right,Z,.015,"Steel",.15,.25)
-    mark(m,"WYVERN",p(.067,.056,.042),right,Z,.038,"Ceramic",.143,.162)
-    mark(m,"V7-01",p(.042,.005,.042),right,Z,.025,"Copper",.156,.222)
-    mark(m,"COURIER",p(.067,-.05,.042),right,Z,.019,"Steel",.132,.223)
+    # The yard's wings, and beside them the ship in plan: outline, keel and the frames counted from the bow.
+    crest(m,p(-.131,.010,.042),right,Z,.118,"Steel","Copper")
+    plan = [(.190,.0),(.166,.017),(.110,.022),(.064,.036),(-.006,.066),(-.036,.066),(-.030,.030),(-.052,.026),
+            (-.052,-.026),(-.030,-.030),(-.036,-.066),(-.006,-.066),(.064,-.036),(.110,-.022),(.166,-.017)]
+    pw._line(m,lambda u,v: p(u,v+.004,.042),plan,.0022,"Steel",front,True)
+    pw._line(m,lambda u,v: p(u,v+.004,.042),[(-.046,0.),(.184,0.)],.0010,"Copper",front)
+    for u,h in ((-.028,.029),(.004,.026),(.036,.024),(.068,.031),(.104,.021),(.140,.018)):
+        pw._line(m,lambda a,v: p(a,v+.004,.042),[(u,-h),(u,h)],.0010,"Slate",front)
     for u in (-.19, -.045, .159):
         m.beam(p(u,-.089,.042),p(u+.026,-.089,.042),.004,.002,"Cool",front)
     m.beam(p(-.041,.09,.042),p(.185,.09,.042),.004,.002,"Wave",front)

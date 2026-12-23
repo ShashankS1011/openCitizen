@@ -54,10 +54,12 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets"))
 
 import bpy                                                      # noqa: E402
 from mathutils import Matrix, Vector                            # noqa: E402
 
+import strip_block_letters                                       # noqa: E402
 import fighter_kit as kit                                       # noqa: E402
 import fighter_checks as checks                                 # noqa: E402
 import fighter_cockpit as cockpit                               # noqa: E402
@@ -179,6 +181,7 @@ def export_glb(obj, path):
                               export_apply=True, export_image_format="NONE", export_yup=True, export_normals=True,
                               export_texcoords=True, export_materials="EXPORT", export_vertex_color="ACTIVE",
                               export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
+    strip_block_letters.finish(path)
 
 
 def main():

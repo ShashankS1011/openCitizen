@@ -485,6 +485,7 @@ void ASpaceGameMode::EnterStar(const int32 Star, const int32 FromStar)
 	KeepHelion();
 	ClearElsewhere();
 	Ship->ClearPads();
+	for (auto& Entry : ArdenManifestSites) { Entry.bPadsRegistered = false; }
 	const bool bWasHome = IsHomeSystem();
 	HereStar = Star;
 	if (Star == Sim.HomeStar())

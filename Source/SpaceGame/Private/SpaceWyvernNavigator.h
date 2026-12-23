@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "SpaceNavigatorChair.h"
 #include "SpaceNavigatorDuty.h"
+#include "SpaceSeatedLife.h"
 #include "SpaceWyvernWorkLight.h"
 
 class ASpaceShip;
@@ -43,6 +44,8 @@ private:
 	friend class ASpaceShip;
 	wyvern::navigator::Chair Runner;
 	wyvern::navigator::Duty Log;
+	SpaceSeatedLife::FLife Life;
+	SpaceSeatedLife::FPose Manner; // where their eyes are and how they sit, between keys
 	TWeakObjectPtr<ASpaceShip> Craft;
 	TWeakObjectPtr<UStaticMeshComponent> Mount;
 	TWeakObjectPtr<UStaticMeshComponent> Cushion;
@@ -59,6 +62,7 @@ private:
 	int32 Handle = INDEX_NONE;
 	int32 Slot = INDEX_NONE;
 	bool bLocal = false;
+	bool bCrew = false; // one of the ship's company, who holds the seat by their watch and not by a guest's ticket
 	FString Guest;
 	double LastYaw = -1.;
 	double LastY = -1.;

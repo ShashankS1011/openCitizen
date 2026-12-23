@@ -586,8 +586,8 @@ class TestV7ShrikeBastionCppParityElevatorAndWalkGraph(unittest.TestCase):
         self.assertTrue(rep["clearcoat_audit"]["zero_clearcoat_pass"])
         self.assertEqual(rep["cockpit_sightline_audit"]["clear_pct"], 100.0)
 
-        # Target fighter dimensions (~19.0 m L x 15.6 m W x 3.85 m H)
-        self.assertAlmostEqual(rep["length"], 19.0, delta=0.4)
+        # Target fighter dimensions (~16.5 m L x 15.6 m W x 3.85 m H; blunt jaws since 2026-12)
+        self.assertAlmostEqual(rep["length"], 16.5, delta=0.4)
         self.assertAlmostEqual(rep["width"], 15.6, delta=0.4)
         self.assertAlmostEqual(rep["height"], 3.85, delta=0.2)
 

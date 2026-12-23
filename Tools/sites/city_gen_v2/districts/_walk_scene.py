@@ -103,17 +103,31 @@ def rotation(row):
     return turn
 
 
-def retained(assets, removed, floors):
+def retained(assets, removed, floors, refits=(), fixtures=()):
     """Apply the same height corrections as signed replay. Keep absolute row labels."""
     city, active = assets.city(), assets.active()
     ground = city["counts"]["procedural_ground_chunks"]
     for i in removed:
         if not ground <= i < len(city["instances"]) or len(active[i][1]) < 6:
             raise ValueError(f"Invalid removal of original city row {i}")
+    moved = {}
+    if fixtures:
+        from .fixture_refits import corrections
+        moved = corrections(active, fixtures)
+        if (removed.intersection(moved) or
+                any(r[0] in moved for r in (*floors, *refits))):
+            raise ValueError("Cannot reassign an already changed street fixture")
+    changes = {}
+    if refits:
+        if removed.intersection(r[0] for r in refits):
+            raise ValueError("Cannot remove and realign the same bridge")
+        changes["span_refits"] = refits
     if floors:
         if removed.intersection(r[0] for r in floors):
             raise ValueError("Cannot remove and regrade the same station")
-        rows = iter(active_city({"concourse_floors": floors}, assets))
+        changes["concourse_floors"] = floors
+    if changes:
+        rows = iter(active_city(changes, assets))
     else:
         rows = None
     for i, (key, row) in enumerate(active):
@@ -121,6 +135,10 @@ def retained(assets, removed, floors):
             continue
         if rows is not None and i >= ground:
             key, row = next(rows)
+        if i in moved:
+            key, row = moved[i]
+            if not row:
+                continue
         if i not in removed:
             yield key, row, f"{'ground' if i < ground else 'base'}[{i}]"
 
@@ -128,7 +146,7 @@ def retained(assets, removed, floors):
 class District:
     """One immutable broad phase for all routes, including neighbouring new blocks."""
 
-    def __init__(self, folders, additions, removed, floors, base):
+    def __init__(self, folders, additions, removed, floors, base, *, refits=(), fixtures=()):
         assets = self.assets = Sources(folders)
         self.spec = {}
         self.kind = {}
@@ -137,9 +155,9 @@ class District:
         assets.watch(renewal.CATALOGUE)
         self.legacy = json.loads(renewal.CATALOGUE.read_bytes())
         scales = calibration(assets)
-        if not base and (removed or floors):
+        if not base and (removed or floors or refits or fixtures):
             raise ValueError("An isolated test cannot modify the base")
-        source = list(retained(assets, removed, floors)) if base else []
+        source = list(retained(assets, removed, floors, refits, fixtures)) if base else []
         source.extend(additions)
         self.rows = []
         self.roles = []
@@ -197,6 +215,14 @@ class District:
             raise FileNotFoundError(f"No GLB for {key}")
         if visual and proxy and proxy.parent != visual.parent:
             raise ValueError(f"Mixed exports for {key}. Supply the matching .glb and _c.glb together.")
+        # The installed transfer core collides on its full shell. The old
+        # five-metre box misses the projecting metre of steps and side piers.
+        # Select the mesh here so both the street index and final sweeps see
+        # its real footprint, including where it meets a sloping sidewalk.
+        if key == "sub_vertical_transfer_core_12m" and key in self.legacy:
+            if not visual:
+                raise FileNotFoundError(f"Missing original transfer core {key}.glb")
+            return visual, "legacy_complex"
         if key not in self.legacy and not key.startswith("meridian_next_chunk_"):
             spec = self.spec[key] = assets.contract(key, (visual or proxy).parent)
             if spec.get("glass") or spec.get("collision_triangles") == 0:

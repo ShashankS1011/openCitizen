@@ -57,7 +57,8 @@ struct FSpaceSettlementCraft
 		const FString Package=Mesh->GetOutermost()->GetName();
 		const bool bCase=Package.StartsWith(TEXT("/Game/Art/Modular/MeridianShops/SM_ms01_case_"));
 		const bool bHall=Package.StartsWith(TEXT("/Game/Art/Modular/MeridianShops/SM_ms01_hall_"));
-		const bool bType=Package.StartsWith(TEXT("/Game/Art/Modular/KharisType/"));
+		const bool bType=Package.StartsWith(TEXT("/Game/Art/Modular/KharisType/"))
+			|| Package.StartsWith(TEXT("/Game/Art/Modular/KharisQuiet/"));
 		const bool bKarris=bType || Package.StartsWith(TEXT("/Game/Art/Modular/KharisStreet/"))
 			|| Package.StartsWith(TEXT("/Game/Art/Modular/KharisFacades/"))
 			|| Package.StartsWith(TEXT("/Game/Art/Modular/KharisCraft/"))

@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cctype>
 #include <cmath>
+#include <memory>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -490,10 +491,26 @@ struct StampCandidate {
     uint32_t stampIndex = 0;
     Vec3d centre;
     double radiusM = 1.0;
-    double angleRad = 0.0;
+    Vec3d t1, t2;
     double flipU = 1.0;
     double wRad = 0.0;
 };
+
+struct StampCells {
+    uint64_t serial = 0, salt = 0;
+    const void* pool = nullptr;
+    double x = 0.0, y = 0.0, z = 0.0, radiusM = 0.0, spacingM = 0.0;
+    int count = 0;
+    StampCandidate places[27];
+};
+// (On the heap, with only a pointer in each thread: what a thread keeps in itself comes off its stack, and the engine starts threads
+// with 128 KB of it. The tables once made that block larger, no such thread could begin, and the game ended before its first line.)
+StampCells* stampCellsKept() {
+    static thread_local std::unique_ptr<StampCells[]> kept;
+    if (!kept) { kept.reset(new StampCells[16]); }
+    return kept.get();
+}
+std::atomic<uint64_t> stampSerials{0};
 
 } // namespace
 
@@ -684,6 +701,7 @@ bool StampBank::loadStampFile(const std::string& pstampPath, const std::string& 
     }
 
     Stamps.push_back(std::move(asset));
+    Serial = ++stampSerials;
     return true;
 }
 
@@ -776,6 +794,7 @@ bool StampBank::loadManifest(const std::string& manifestJsonPath) {
 }
 
 void StampBank::rebuildPools() {
+    Serial = ++stampSerials;
     DramaticPool.clear();
     AlpinePeakPool.clear();
     CoastCliffPool.clear();
@@ -851,8 +870,9 @@ StampSample StampBank::evaluateAt(
     uint32_t seed,
     double minWavelengthM,
     const StampEvalContext& ctx,
-    const StampPlacementParams& placement) const {
+    const StampPlacementParams& placement, double broadWavelengthM, double* broadHeightM) const {
     StampSample out;
+    if (broadHeightM) { *broadHeightM = 0.0; }
     if (Stamps.empty() || placement.strength <= 0.0 || planetRadiusM <= 0.0 || placement.cellSpacingM <= 1.0) {
         return out;
     }
@@ -977,7 +997,7 @@ StampSample StampBank::evaluateAt(
     const uint64_t seedMix = (static_cast<uint64_t>(seed) << 23) ^ static_cast<uint64_t>(placement.seedOffset);
 
     double sumW = 0.0;
-    double sumH = 0.0;
+    double sumH = 0.0, sumBroad = 0.0;
     double sumFlow = 0.0, sumFlowSq = 0.0;
     double sumTalus = 0.0, sumTalusSq = 0.0;
     double sumWear = 0.0, sumWearSq = 0.0;
@@ -995,93 +1015,111 @@ StampSample StampBank::evaluateAt(
         int topCount = 0;
         double wCut5 = 0.0;
 
-        for (int dz = -1; dz <= 1; ++dz) {
-            for (int dy = -1; dy <= 1; ++dy) {
-                for (int dx = -1; dx <= 1; ++dx) {
-                    const double cx = fx + static_cast<double>(dx);
-                    const double cy = fy + static_cast<double>(dy);
-                    const double cz = fz + static_cast<double>(dz);
+        // Which stamps stand in the 27 cells around is the same for thousands of neighbouring points, so each thread keeps the last few.
+        StampCells& near = stampCellsKept()[(static_cast<uint64_t>(static_cast<int64_t>(fx) * 73856093 ^ static_cast<int64_t>(fy) * 19349663 ^ static_cast<int64_t>(fz) * 83492791) ^ (poolSalt >> 5)) % 16u];
+        if (near.serial != Serial || near.pool != pool || near.x != fx || near.y != fy || near.z != fz || near.salt != seedMix + poolSalt
+            || near.radiusM != planetRadiusM || near.spacingM != cellSpacingM) {
+            near.serial = Serial; near.pool = pool; near.x = fx; near.y = fy; near.z = fz; near.salt = seedMix + poolSalt;
+            near.radiusM = planetRadiusM; near.spacingM = cellSpacingM; near.count = 0;
+            for (int dz = -1; dz <= 1; ++dz) {
+                for (int dy = -1; dy <= 1; ++dy) {
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        const double cx = fx + static_cast<double>(dx);
+                        const double cy = fy + static_cast<double>(dy);
+                        const double cz = fz + static_cast<double>(dz);
 
-                    // Fast sphere-shell early reject (~65% of the 27 cells miss the sphere shell entirely).
-                    const double mx = cx + 0.5;
-                    const double my = cy + 0.5;
-                    const double mz = cz + 0.5;
-                    const double mSq = mx * mx + my * my + mz * mz;
-                    if (mSq < shellMinSq || mSq > shellMaxSq) {
-                        continue;
-                    }
-
-                    uint64_t h = mix64(
-                        static_cast<uint64_t>(static_cast<int64_t>(cx)) * 0x9E3779B97F4A7C15ull +
-                        mix64(static_cast<uint64_t>(static_cast<int64_t>(cy)) * 0xC2B2AE3D27D4EB4Full +
-                              mix64(static_cast<uint64_t>(static_cast<int64_t>(cz)) + seedMix + poolSalt)));
-
-                    const double ox = 0.20 + 0.60 * hashToUnit(h);
-                    h = mix64(h);
-                    const double oy = 0.20 + 0.60 * hashToUnit(h);
-                    h = mix64(h);
-                    const double oz = 0.20 + 0.60 * hashToUnit(h);
-
-                    const Vec3d raw{cx + ox, cy + oy, cz + oz};
-                    const double rawLen = length(raw);
-                    if (rawLen < 1.0e-9) {
-                        continue;
-                    }
-                    const Vec3d centre = raw * (1.0 / rawLen);
-                    const Vec3d proj = centre * invSpacing;
-                    // Seam-free deduplication guard (identical to craterField / calderaField).
-                    if (std::floor(proj.x) != cx || std::floor(proj.y) != cy || std::floor(proj.z) != cz) {
-                        continue;
-                    }
-
-                    h = mix64(h);
-                    const uint32_t stampIdx = (*pool)[static_cast<size_t>(h % poolSize)];
-                    const StampAsset& asset = Stamps[stampIdx];
-
-                    h = mix64(h);
-                    const double scale =
-                        static_cast<double>(asset.minScale) +
-                        static_cast<double>(asset.maxScale - asset.minScale) * hashToUnit(h);
-                    double radiusM = 0.5 * static_cast<double>(asset.physicalSpanM) * scale;
-                    radiusM = clampd(radiusM, minCovRadiusM, maxSafeRadiusM);
-
-                    const Vec3d diffDir = unitDir - centre;
-                    const double maxChordUnit = 0.98 * radiusM * invRadius;
-                    const double chordUnitSq = dot(diffDir, diffDir);
-                    if (chordUnitSq >= maxChordUnit * maxChordUnit) {
-                        continue;
-                    }
-                    const double chordM = std::sqrt(chordUnitSq) * planetRadiusM;
-
-                    const double rNorm = chordM / radiusM;
-                    const double wRad = rNorm <= 0.68 ? 1.0 : (1.0 - quintic((rNorm - 0.68) / 0.30));
-                    if (wRad <= 1.0e-5) {
-                        continue;
-                    }
-
-                    h = mix64(h);
-                    const double angleRad = kTwoPi * hashToUnit(h);
-                    h = mix64(h);
-                    const double flipU = (h & 1ull) != 0ull ? -1.0 : 1.0;
-
-                    if (topCount < 4) {
-                        top4[topCount++] = StampCandidate{stampIdx, centre, radiusM, angleRad, flipU, wRad};
-                    } else {
-                        int minIdx = 0;
-                        for (int k = 1; k < 4; ++k) {
-                            if (top4[k].wRad < top4[minIdx].wRad) {
-                                minIdx = k;
-                            }
+                        // Fast sphere-shell early reject (~65% of the 27 cells miss the sphere shell entirely).
+                        const double mx = cx + 0.5;
+                        const double my = cy + 0.5;
+                        const double mz = cz + 0.5;
+                        const double mSq = mx * mx + my * my + mz * mz;
+                        if (mSq < shellMinSq || mSq > shellMaxSq) {
+                            continue;
                         }
-                        if (wRad > top4[minIdx].wRad) {
-                            if (top4[minIdx].wRad > wCut5) {
-                                wCut5 = top4[minIdx].wRad;
-                            }
-                            top4[minIdx] = StampCandidate{stampIdx, centre, radiusM, angleRad, flipU, wRad};
-                        } else if (wRad > wCut5) {
-                            wCut5 = wRad;
+
+                        uint64_t h = mix64(
+                            static_cast<uint64_t>(static_cast<int64_t>(cx)) * 0x9E3779B97F4A7C15ull +
+                            mix64(static_cast<uint64_t>(static_cast<int64_t>(cy)) * 0xC2B2AE3D27D4EB4Full +
+                                  mix64(static_cast<uint64_t>(static_cast<int64_t>(cz)) + seedMix + poolSalt)));
+
+                        const double ox = 0.20 + 0.60 * hashToUnit(h);
+                        h = mix64(h);
+                        const double oy = 0.20 + 0.60 * hashToUnit(h);
+                        h = mix64(h);
+                        const double oz = 0.20 + 0.60 * hashToUnit(h);
+
+                        const Vec3d raw{cx + ox, cy + oy, cz + oz};
+                        const double rawLen = length(raw);
+                        if (rawLen < 1.0e-9) {
+                            continue;
                         }
+                        const Vec3d centre = raw * (1.0 / rawLen);
+                        const Vec3d proj = centre * invSpacing;
+                        // Seam-free deduplication guard (identical to craterField / calderaField).
+                        if (std::floor(proj.x) != cx || std::floor(proj.y) != cy || std::floor(proj.z) != cz) {
+                            continue;
+                        }
+
+                        h = mix64(h);
+                        const uint32_t stampIdx = (*pool)[static_cast<size_t>(h % poolSize)];
+                        const StampAsset& asset = Stamps[stampIdx];
+
+                        h = mix64(h);
+                        const double scale =
+                            static_cast<double>(asset.minScale) +
+                            static_cast<double>(asset.maxScale - asset.minScale) * hashToUnit(h);
+                        double radiusM = 0.5 * static_cast<double>(asset.physicalSpanM) * scale;
+                        radiusM = clampd(radiusM, minCovRadiusM, maxSafeRadiusM);
+
+                        h = mix64(h);
+                        const double angleRad = kTwoPi * hashToUnit(h);
+                        h = mix64(h);
+                        const double flipU = (h & 1ull) != 0ull ? -1.0 : 1.0;
+
+                        // Fixed cell-local tangent frame around the centre (constant across the whole stamp -> zero polar seams).
+                        const Vec3d refAxis = std::fabs(centre.z) < 0.95 ? Vec3d(0.0, 0.0, 1.0) : Vec3d(1.0, 0.0, 0.0);
+                        const Vec3d baseT1 = normalized(cross(refAxis, centre));
+                        const Vec3d baseT2 = cross(centre, baseT1);
+                        const double cosA = std::cos(angleRad);
+                        const double sinA = std::sin(angleRad);
+                        near.places[near.count++] = StampCandidate{stampIdx, centre, radiusM, baseT1 * cosA + baseT2 * sinA, baseT2 * cosA - baseT1 * sinA, flipU, 0.0};
                     }
+                }
+            }
+        }
+        for (int which = 0; which < near.count; ++which) {
+            StampCandidate place = near.places[which];
+            const Vec3d diffDir = unitDir - place.centre;
+            const double maxChordUnit = 0.98 * place.radiusM * invRadius;
+            const double chordUnitSq = dot(diffDir, diffDir);
+            if (chordUnitSq >= maxChordUnit * maxChordUnit) {
+                continue;
+            }
+            const double chordM = std::sqrt(chordUnitSq) * planetRadiusM;
+
+            const double rNorm = chordM / place.radiusM;
+            const double wRad = rNorm <= 0.68 ? 1.0 : (1.0 - quintic((rNorm - 0.68) / 0.30));
+            if (wRad <= 1.0e-5) {
+                continue;
+            }
+            place.wRad = wRad;
+
+            if (topCount < 4) {
+                top4[topCount++] = place;
+            } else {
+                int minIdx = 0;
+                for (int k = 1; k < 4; ++k) {
+                    if (top4[k].wRad < top4[minIdx].wRad) {
+                        minIdx = k;
+                    }
+                }
+                if (wRad > top4[minIdx].wRad) {
+                    if (top4[minIdx].wRad > wCut5) {
+                        wCut5 = top4[minIdx].wRad;
+                    }
+                    top4[minIdx] = place;
+                } else if (wRad > wCut5) {
+                    wCut5 = wRad;
                 }
             }
         }
@@ -1094,18 +1132,9 @@ StampSample StampBank::evaluateAt(
             }
             const StampAsset& asset = Stamps[c.stampIndex];
 
-            // Fixed cell-local tangent frame around c.centre (constant across the whole stamp -> zero polar seams).
-            const Vec3d refAxis = std::fabs(c.centre.z) < 0.95 ? Vec3d(0.0, 0.0, 1.0) : Vec3d(1.0, 0.0, 0.0);
-            const Vec3d baseT1 = normalized(cross(refAxis, c.centre));
-            const Vec3d baseT2 = cross(c.centre, baseT1);
-            const double cosA = std::cos(c.angleRad);
-            const double sinA = std::sin(c.angleRad);
-            const Vec3d t1 = baseT1 * cosA + baseT2 * sinA;
-            const Vec3d t2 = baseT2 * cosA - baseT1 * sinA;
-
             const Vec3d offsetM = (unitDir - c.centre) * planetRadiusM;
-            const double localX = dot(offsetM, t1) * c.flipU;
-            const double localY = dot(offsetM, t2);
+            const double localX = dot(offsetM, c.t1) * c.flipU;
+            const double localY = dot(offsetM, c.t2);
             const double invDiam = 0.5 / c.radiusM;
             const double u = 0.5 + localX * invDiam;
             const double v = 0.5 + localY * invDiam;
@@ -1134,6 +1163,7 @@ StampSample StampBank::evaluateAt(
 
             sumW += w;
             sumH += w * smp.deltaHeightM * gain;
+            if (broadHeightM) { sumBroad += w * asset.sampleTrilinear(u, v, c.radiusM * 2.0, broadWavelengthM).deltaHeightM * gain; }
             sumFlow += w * fm;     sumFlowSq += w * fm * fm;
             sumTalus += w * tm;    sumTalusSq += w * tm * tm;
             sumWear += w * wm;     sumWearSq += w * wm * wm;
@@ -1155,17 +1185,21 @@ StampSample StampBank::evaluateAt(
     const double diff = sumW - kWeightFloor;
     const double denom = 0.5 * (kWeightFloor + sumW + std::sqrt(diff * diff + 0.04));
 
-    double deltaH = (sumH / denom) * placement.strength * landGate;
 
-    // On worlds with oceans, prevent strong negative stamp relief from punching dry inland
-    // coastal terrain deep below sea level.
-    if (ctx.hasOcean && ctx.baseHeightM > 1.5 && deltaH < 0.0) {
-        const double floorNeg = -0.82 * (ctx.baseHeightM - 1.5);
-        if (deltaH < floorNeg) {
-            const double over = floorNeg - deltaH;
-            deltaH = floorNeg - over / (1.0 + over * 0.25);
+    const auto relief = [&](double sum) {
+        double deltaH = (sum / denom) * placement.strength * landGate;
+        // On worlds with oceans, prevent strong negative stamp relief from punching dry inland
+        // coastal terrain deep below sea level.
+        if (ctx.hasOcean && ctx.baseHeightM > 1.5 && deltaH < 0.0) {
+            const double floorNeg = -0.82 * (ctx.baseHeightM - 1.5);
+            if (deltaH < floorNeg) {
+                const double over = floorNeg - deltaH;
+                deltaH = floorNeg - over / (1.0 + over * 0.25);
+            }
         }
-    }
+        return deltaH;
+    };
+    if (broadHeightM) { *broadHeightM = relief(sumBroad); }
 
     // Contrast-preserving C-infinity smooth mask aggregation (50% linear mean + 50% weighted RMS):
     // keeps main Lidar drainage channels, talus fans, worn ridges & strata crisp across overlaps
@@ -1184,7 +1218,7 @@ StampSample StampBank::evaluateAt(
         return clampf(static_cast<float>(soft), 0.0f, 1.0f);
     };
 
-    out.deltaHeightM = deltaH;
+    out.deltaHeightM = relief(sumH);
     out.flowMask   = combineMask(sumFlow,   sumFlowSq,   1.42);
     out.talusMask  = combineMask(sumTalus,  sumTalusSq,  1.32);
     out.wearMask   = combineMask(sumWear,   sumWearSq,   1.45);

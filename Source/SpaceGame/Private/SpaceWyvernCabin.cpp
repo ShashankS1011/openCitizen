@@ -3,9 +3,12 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/RectLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -14,6 +17,7 @@
 #include "Misc/Parse.h"
 #include "PlanetActor.h"
 #include "PlanetUnreal.h"
+#include "SpaceCanopyLight.h"
 #include "SpaceCharacter.h"
 #include "SpaceDiegeticScreen.h"
 #include "SpaceGameMode.h"
@@ -64,6 +68,9 @@ namespace
 		}
 	}
 
+	// The patch of pad under the hull that stands for all the sunlit ground around it, in cm.
+	constexpr float BellyWide = 1250.f, BellyLong = 1700.f;
+	constexpr float PodWide = 520.f, PodLong = 980.f;
 	const FLinearColor ReadingColour(1.f, .61f, .282f);
 	const FLinearColor TaskColour(.405f, .823f, 1.f);
 }
@@ -282,6 +289,161 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 		? Downlight(FVector(704.,0.,139.),FVector(1.,0.,-.29),122.f,14.f,44.f,77.f,1700.f)
 		: Downlight(FVector(704.,0.,119.),FVector(1.,0.,-.57),98.f,9.f,38.f,70.f,1700.f);
 	if (bPools) { HelmLamp->SetSpecularScale(.27f); }
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		auto* Lamp = MakeLamp(FVector(752., Side ? 98. : -98., 85.), FLinearColor(1.f,.83f,.62f), 900.f, 92.f);
+		Lamp->SetSourceRadius(3.f);
+		Lamp->SetSourceLength(52.f);
+		Lamp->SetRelativeRotation(FRotationMatrix::MakeFromZ(FVector::RightVector).Rotator());
+		Lamp->SetSpecularScale(.35f);
+		Lamp->SetVolumetricScatteringIntensity(0.f);
+		Lamp->SetAffectTranslucentLighting(false);
+		KneeLamps[Side] = Lamp;
+	}
+	if (!FParse::Param(FCommandLine::Get(),TEXT("NoCanopyLight")))
+	{
+		// Just inside the windscreen, facing aft and down over the panel
+		// hood. The displays sit below its horizon and stay free of glare.
+		auto* Glass = NewObject<URectLightComponent>(&Owner);
+		Mount(Glass,FVector(842.,0.,186.));
+		Glass->SetRelativeRotation(FVector(-1.,0.,-.42).Rotation());
+		Glass->SetIntensityUnits(ELightUnits::Lumens);
+		Glass->SetIntensity(0.f);
+		Glass->SetSourceWidth(168.f);
+		Glass->SetSourceHeight(74.f);
+		Glass->SetBarnDoorAngle(88.f);
+		Glass->SetAttenuationRadius(460.f);
+		Glass->SetSpecularScale(.22f);
+		Glass->SetIndirectLightingIntensity(.7f);
+		Glass->SetVolumetricScatteringIntensity(0.f);
+		Glass->SetAffectTranslucentLighting(false);
+		Glass->SetCastShadows(false);
+		Glass->SetVisibility(false);
+		Glass->MaxDrawDistance = 2600.f;
+		Glass->MaxDistanceFadeRange = 800.f;
+		Glass->RegisterComponent();
+		Canopy = Glass;
+		if (!FParse::Param(FCommandLine::Get(),TEXT("PriorCanopyLight")))
+		{
+			// What the floor and the side consoles send back: without it the bulkhead behind the
+			// seats is black while the coaming is in full sun. Low, wide and with next to no highlight.
+			// It comes from every surface at once, so it has no hot spot: its strength is in lux and
+			// fades evenly to the edge of its reach. (Outer faces of the hull look away from it.)
+			auto* Floor = NewObject<UPointLightComponent>(&Owner);
+			Mount(Floor,FVector(656.,4.,112.));
+			Floor->bUseInverseSquaredFalloff = false;
+			Floor->LightFalloffExponent = 1.6f;
+			Floor->SetIntensityUnits(ELightUnits::Unitless);
+			Floor->SetIntensity(0.f);
+			Floor->SetSourceRadius(34.f);
+			Floor->SetSoftSourceRadius(60.f);
+			Floor->SetAttenuationRadius(345.f);
+			Floor->SetSpecularScale(.06f);
+			Floor->SetIndirectLightingIntensity(.5f);
+			Floor->SetVolumetricScatteringIntensity(0.f);
+			Floor->SetAffectTranslucentLighting(false);
+			Floor->SetCastShadows(false);
+			Floor->SetVisibility(false);
+			Floor->MaxDrawDistance = 1500.f;
+			Floor->MaxDistanceFadeRange = 500.f;
+			Floor->RegisterComponent();
+			Bounce = Floor;
+		}
+	}
+	if (!FParse::Param(FCommandLine::Get(),TEXT("PriorHoldLight")))
+	{
+		// The hold with the ramp down. Its lamps are set for a closed ship: against a sunlit pad the way
+		// in was a black hole. A tall soft source in the opening faces in, and an even fill stands for
+		// the light that the deck and the racks pass on, dying away towards the inner door.
+		auto* Opening = NewObject<URectLightComponent>(&Owner);
+		Mount(Opening,FVector(-742.,0.,141.));
+		Opening->SetRelativeRotation(FVector(1.,0.,-.13).Rotation());
+		Opening->SetIntensityUnits(ELightUnits::Lumens);
+		Opening->SetIntensity(0.f);
+		Opening->SetSourceWidth(196.f);
+		Opening->SetSourceHeight(178.f);
+		Opening->SetBarnDoorAngle(88.f);
+		Opening->SetAttenuationRadius(640.f);
+		Opening->SetSpecularScale(.24f);
+		Opening->SetIndirectLightingIntensity(.7f);
+		Doorway = Opening;
+		auto* Fill = NewObject<UPointLightComponent>(&Owner);
+		// (It has to reach the inner door at -146: a hold that fades to black looks like a hole.)
+		Mount(Fill,FVector(-500.,0.,134.));
+		Fill->bUseInverseSquaredFalloff = false;
+		Fill->LightFalloffExponent = 1.15f;
+		Fill->SetIntensityUnits(ELightUnits::Unitless);
+		Fill->SetIntensity(0.f);
+		Fill->SetSourceRadius(40.f);
+		Fill->SetSoftSourceRadius(70.f);
+		Fill->SetAttenuationRadius(560.f);
+		Fill->SetSpecularScale(.06f);
+		Fill->SetIndirectLightingIntensity(.5f);
+		HoldBounce = Fill;
+		for (ULocalLightComponent* Light : {static_cast<ULocalLightComponent*>(Opening), static_cast<ULocalLightComponent*>(Fill)})
+		{
+			Light->SetVolumetricScatteringIntensity(0.f);
+			Light->SetAffectTranslucentLighting(false);
+			Light->SetCastShadows(false);
+			Light->SetVisibility(false);
+			Light->MaxDrawDistance = 5200.f;
+			Light->MaxDistanceFadeRange = 1400.f;
+			Light->RegisterComponent();
+		}
+	}
+	if (!FParse::Param(FCommandLine::Get(),TEXT("PriorBellyLight")))
+	{
+		// It lies on the pad and shines up, so it meets only what faces the ground.
+		for (int32 Which = 0; Which < 3; ++Which)
+		{
+			auto* Pad = NewObject<URectLightComponent>(&Owner);
+			Mount(Pad,Which == 0 ? FVector(-60.,0.,-138.) : FVector(-560.,Which == 1 ? -520. : 520.,-138.));
+			Pad->SetRelativeRotation(FRotationMatrix::MakeFromXZ(FVector::UpVector,FVector::ForwardVector).Rotator());
+			Pad->SetIntensityUnits(ELightUnits::Lumens);
+			Pad->SetIntensity(0.f);
+			Pad->SetSourceWidth(Which == 0 ? BellyWide : PodWide);
+			Pad->SetSourceHeight(Which == 0 ? BellyLong : PodLong);
+			Pad->SetBarnDoorAngle(88.f);
+			Pad->SetAttenuationRadius(520.f);
+			Pad->SetSpecularScale(.1f);
+			Pad->SetIndirectLightingIntensity(0.f);
+			Pad->SetVolumetricScatteringIntensity(0.f);
+			Pad->SetAffectTranslucentLighting(false);
+			Pad->SetCastShadows(false);
+			Pad->SetVisibility(false);
+			Pad->MaxDrawDistance = 9000.f;
+			Pad->MaxDistanceFadeRange = 2500.f;
+			Pad->RegisterComponent();
+			if (Which == 0) { BellyBounce = Pad; } else { PodBounce[Which-1] = Pad; }
+		}
+	}
+	if (!FParse::Param(FCommandLine::Get(),TEXT("PriorRampLamps")))
+	{
+		// The upright strips each side of the ramp glowed without lighting anything: the stern around them was black.
+		for (int32 i = 0; i < 2; ++i)
+		{
+			auto* Strip = NewObject<UPointLightComponent>(&Owner);
+			Mount(Strip,FVector(-812.,i ? 188. : -188.,138.));
+			Strip->SetIntensityUnits(ELightUnits::Lumens);
+			Strip->SetIntensity(0.f);
+			Strip->SetSourceRadius(6.f);
+			Strip->SetSourceLength(95.f);
+			Strip->SetSoftSourceRadius(24.f);
+			Strip->SetRelativeRotation(FRotator(90.,0.,0.));
+			Strip->SetAttenuationRadius(430.f);
+			Strip->SetLightColor(FLinearColor(1.f,.86f,.66f));
+			Strip->SetSpecularScale(.15f);
+			Strip->SetIndirectLightingIntensity(.4f);
+			Strip->SetVolumetricScatteringIntensity(0.f);
+			Strip->SetAffectTranslucentLighting(false);
+			Strip->SetCastShadows(false);
+			Strip->SetVisibility(false);
+			Strip->MaxDrawDistance = 7000.f;
+			Strip->MaxDistanceFadeRange = 2000.f;
+			Strip->RegisterComponent();
+			RampLamps[i] = Strip;
+		}
+	}
 	if (bFitted)
 	{
 		DeskLamp = Downlight(FVector(57.3,106.,114.5),FVector(0.,-.17,-1.),78.f,13.f,32.f,64.f,720.f);
@@ -359,6 +521,7 @@ void FSpaceWyvernCabin::BuildIndicators(
 	// centre. Here the wiring terminates at actual cabinet fronts. Keep the
 	// visible status strip and the player's service target at one location.
 	const FLinearColor Back(.009f,.017f,.024f);
+	int32 Guns = 0;
 	for (FSpaceBay& Bay : Ship->Machinery().Bays())
 	{
 		bool bRecessed = false;
@@ -382,6 +545,10 @@ void FSpaceWyvernCabin::BuildIndicators(
 			Bay.PanelM = FVector(-4.079,1.138,1.699);
 			bRecessed = true;
 			break;
+		case ESpaceBay::Gun: // four small lights beside the capacitor's own, in the order the guns fire
+			Bay.PanelM = FVector(-3.77+.1*Guns++,1.138,1.699);
+			bRecessed = true;
+			break;
 		case ESpaceBay::JumpDrive:
 			Bay.PanelM = FVector(-2.25,.913,1.428);
 			bRecessed = true;
@@ -400,7 +567,7 @@ void FSpaceWyvernCabin::BuildIndicators(
 			const double Depth = Bay.Kind == ESpaceBay::Turret ? .62 : Bay.Kind == ESpaceBay::CargoRack ? .39 : .19;
 			Plate(Bay.PanelM - Out*(Depth*.5),FVector(.163,Depth,.106),Back,false);
 		}
-		const FVector Lens = bRecessed ? FVector(.195,.006,.008) : FVector(.104,.012,.023);
+		const FVector Lens = Bay.Kind == ESpaceBay::Gun ? FVector(.066,.006,.008) : bRecessed ? FVector(.195,.006,.008) : FVector(.104,.012,.023);
 		Plate(Bay.PanelM + Out*.004,Lens,FLinearColor::Black,true);
 	}
 
@@ -453,6 +620,40 @@ void FSpaceWyvernCabin::MoveBerth()
 			Piece->SetRelativeLocation(InCabin(ShadeCentre(i, Shade.Ease())));
 		}
 	}
+}
+
+FVector FSpaceWyvernCabin::BenchStandM() const { return FVector(DeskX*.01, Desk.Open && Desk.Fraction > .97 ? .47 : .27, 0.); }
+FVector FSpaceWyvernCabin::BenchWorkM() { return FVector(DeskX*.01, (DeskY-27.)*.01, (DeskZ+1.6)*.01); }
+
+void FSpaceWyvernCabin::KeepBench(const double Dt)
+{
+	BenchLookIn -= Dt;
+	if (BenchLookIn > 0. || !Ship.IsValid()) { return; }
+	BenchLookIn = .2;
+	const FVector Bench(DeskX*.01, .27, 0.);
+	bool bWanted = false, bClear = true;
+	const auto InTheWay = [&](const FVector& FeetM, const double Radius) { return !DeskIsClear(CabinLocal(FeetM*100.), Radius); };
+	for (TActorIterator<ASpaceNpc> It(Ship->GetWorld()); It; ++It)
+	{
+		if (It->ShipAboard() != Ship.Get() || !It->IsUpright()) { continue; }
+		const FVector At = It->ShipPoint();
+		const ASpaceNpc::FDuty& Doing = It->Duty();
+		const bool bTheirs = Doing.Kind == ASpaceNpc::FDuty::EKind::Chore && !Doing.Tool.IsNone() && FVector::Dist2D(Doing.AtM, Bench) < .4;
+		bWanted |= bTheirs && FVector::Dist2D(At, Bench) < (Desk.Open ? 1.3 : .55);
+		bClear &= !InTheWay(At, Desk.Open ? 30. : 18.);
+	}
+	if (const ASpaceGameMode* Mode = Game())
+	{
+		const ASpaceCharacter* Captain = Mode->PlayerCharacter();
+		if (Captain && Captain->IsAboard()) { bClear &= !InTheWay(Ship->ToShipM(Captain->GetActorLocation()), Captain->GetCapsuleComponent()->GetScaledCapsuleRadius()); }
+	}
+	if (!Desk.Open) { bCrewLowered = false; }
+	const bool bPut = !Desk.Open && Desk.Fraction <= 0. && bWanted && bClear, bStow = Desk.Open && bCrewLowered && !bWanted && bClear;
+	if (!bPut && !bStow) { return; }
+	Desk.Open = bPut;
+	bCrewLowered = bPut;
+	MoveDesk();
+	SpaceMechAudio::PlayOneShot(Ship->GetWorld(), ESpaceMechSound::ShipHydraulicActuate, Ship->FromShipM(FVector(.57,1.,.72)), .38f, bPut ? 1.42f : 1.67f);
 }
 
 void FSpaceWyvernCabin::MoveDesk()
@@ -623,6 +824,161 @@ void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 			: bRed ? FLinearColor(1.f,.381f,.226f) : FLinearColor(.626f,.876f,1.f));
 		Lamp->SetIntensity(!bPowered ? 780.f : bNormal ? 13750.f : bRed ? 12550.f : 3260.f);
 	}
+	for (auto& Knee : KneeLamps)
+	{
+		if (auto* Lamp = Knee.Get())
+		{
+			Lamp->SetVisibility(bInstruments && bPowered);
+			Lamp->SetLightColor(bRed ? FLinearColor(1.f,.36f,.2f) : FLinearColor(1.f,.83f,.62f));
+			static const float Gain = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("KneeGain="), G); return G; }();
+			Lamp->SetIntensity(Gain * (bNormal ? 2600.f : bRed ? 1900.f : 700.f));
+		}
+	}
+}
+
+void FSpaceWyvernCabin::UpdateDoorway(const FVector& EyeCm)
+{
+	auto* Opening = Doorway.Get();
+	auto* Fill = HoldBounce.Get();
+	if (!Opening || !Fill) { return; }
+	double Lumens = 0.;
+	if (Sun.IsValid() && !Ship->IsHidden() && !Ship->IsRampShut() && FVector::DistSquared(EyeCm,Opening->GetComponentLocation()) < FMath::Square(5200.))
+	{
+		const APlanetActor* World = Ship->Body();
+		const FVector ToSun = -Sun->GetForwardVector();
+		const FVector Local = Ship->GetActorQuat().UnrotateVector(ToSun);
+		const FVector Up = IsValid(World) ? World->UpAt(Ship->GetActorLocation()) : Ship->GetActorUpVector();
+		const double Air = IsValid(World) ? 1.-FMath::SmoothStep(9000.,62000.,Ship->AltitudeM()) : 0.;
+		const auto Day = wyvern::canopy::Doorway(ToSun.Dot(Up),{Local.X,Local.Y,Local.Z},Air,Ship->RampState(),!Sun->IsVisible() || Sun->Intensity<1.f);
+		Lumens = Day.Lumens;
+		if (Lumens > 40. && FMath::Abs(DoorwayWas-Lumens) > .012*Lumens)
+		{
+			DoorwayWas = Lumens;
+			static const auto Gain = [](const TCHAR* Name, float Else) { FParse::Value(FCommandLine::Get(), Name, Else); return Else; };
+			static const double DoorGain = Gain(TEXT("HoldGain="), 2.2f), FillGain = Gain(TEXT("HoldFill="), .36f);
+			const FLinearColor Tint(static_cast<float>(Day.Tint.x),static_cast<float>(Day.Tint.y),static_cast<float>(Day.Tint.z));
+			Opening->SetIntensity(static_cast<float>(DoorGain*Lumens));
+			Opening->SetLightColor(Tint);
+			Fill->SetIntensity(static_cast<float>(FillGain*Lumens));
+			Fill->SetLightColor(FLinearColor(1.f,.94f,.87f)*.5f + Tint*.5f);
+			if (FMath::Abs(DoorwaySaid-Lumens) > .25*FMath::Max(Lumens, 1000.))
+			{
+				DoorwaySaid = Lumens;
+				UE_LOG(LogTemp, Display, TEXT("[hold light] %.0f lm of daylight at the ramp, x%.2f, fill %.0f lux"), Lumens, DoorGain, FillGain*Lumens);
+			}
+		}
+	}
+	const bool bLit = Lumens > 40.;
+	if (Opening->IsVisible() != bLit) { Opening->SetVisibility(bLit); }
+	if (Fill->IsVisible() != bLit) { Fill->SetVisibility(bLit); }
+}
+
+void FSpaceWyvernCabin::UpdateBelly(const FVector& EyeCm)
+{
+	auto* Pad = BellyBounce.Get();
+	if (!Pad) { return; }
+	double Lux = 0.;
+	// (There are no shadows to stop it at the deck, so it is out while the eye is inside.)
+	if (Sun.IsValid() && Ship->IsLanded() && !Ship->IsHidden() && !Ship->IsInCabin(EyeCm)
+		&& FVector::DistSquared(EyeCm,Pad->GetComponentLocation()) < FMath::Square(9000.))
+	{
+		const APlanetActor* World = Ship->Body();
+		const FVector Up = IsValid(World) ? World->UpAt(Ship->GetActorLocation()) : Ship->GetActorUpVector();
+		const auto Day = wyvern::canopy::Belly((-Sun->GetForwardVector()).Dot(Up),1.,!Sun->IsVisible() || Sun->Intensity<1.f);
+		Lux = Day.Lumens;
+		if (Lux > 20. && FMath::Abs(BellyWas-Lux) > .012*Lux)
+		{
+			BellyWas = Lux;
+			static const float Gain = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("BellyGain="), G); return G; }();
+			Pad->SetIntensity(static_cast<float>(Gain*Lux*BellyWide*BellyLong*1.e-4));
+			Pad->SetLightColor(FLinearColor(static_cast<float>(Day.Tint.x),static_cast<float>(Day.Tint.y),static_cast<float>(Day.Tint.z)));
+			for (const auto& Each : PodBounce)
+			{
+				if (auto* Side = Each.Get()) { Side->SetIntensity(static_cast<float>(Gain*Lux*PodWide*PodLong*1.e-4)); Side->SetLightColor(Pad->GetLightColor()); }
+			}
+		}
+	}
+	if (Pad->IsVisible() != (Lux > 20.)) { Pad->SetVisibility(Lux > 20.); }
+	for (const auto& Each : PodBounce) { if (auto* Side = Each.Get(); Side && Side->IsVisible() != (Lux > 20.)) { Side->SetVisibility(Lux > 20.); } }
+}
+
+double FSpaceWyvernCabin::Daylight() const
+{
+	if (!Sun.IsValid() || !Sun->IsVisible() || Sun->Intensity < 1.f) { return 0.; }
+	const APlanetActor* World = Ship->Body();
+	const FVector Up = IsValid(World) ? World->UpAt(Ship->GetActorLocation()) : Ship->GetActorUpVector();
+	return FMath::SmoothStep(-.02,.3,(-Sun->GetForwardVector()).Dot(Up));
+}
+
+void FSpaceWyvernCabin::UpdateRampLamps()
+{
+	// Lit while the ramp is down. By day they are run up, or the sun outside would leave nothing of them.
+	double Want = 0.;
+	if (Ship->IsLanded() && !Ship->IsHidden() && !Ship->IsWrecked() && Ship->RampState() > .02)
+	{
+		const double High = Daylight();
+		static const float Gain = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("RampGain="), G); return G; }();
+		Want = Gain*FMath::Lerp(1500.,30000.,High)*FMath::SmoothStep(0.,.5,Ship->RampState());
+	}
+	for (const auto& Lamp : RampLamps)
+	{
+		auto* Strip = Lamp.Get();
+		if (!Strip) { continue; }
+		if (Strip->IsVisible() != (Want > 0.)) { Strip->SetVisibility(Want > 0.); }
+		if (Want > 0. && FMath::Abs(Strip->Intensity-Want) > .01*Want) { Strip->SetIntensity(static_cast<float>(Want)); }
+	}
+}
+
+void FSpaceWyvernCabin::UpdateCanopy(const double Dt, const FVector& EyeCm)
+{
+	auto* Glass = Canopy.Get();
+	const APlanetActor* World = Ship->Body();
+	if ((!Glass && !Doorway.IsValid()) || (CanopySec -= Dt) > 0.) { return; }
+	CanopySec = .08;
+	if (!Sun.IsValid())
+	{
+		for (TActorIterator<ADirectionalLight> It(Ship->GetWorld()); It; ++It)
+		{
+			auto* Beam = Cast<UDirectionalLightComponent>(It->GetLightComponent());
+			if (Beam && Beam->IsUsedAsAtmosphereSunLight()) { Sun = Beam; break; }
+		}
+	}
+	UpdateDoorway(EyeCm);
+	UpdateBelly(EyeCm);
+	UpdateRampLamps();
+	if (!Glass) { return; }
+	const bool bShow = Sun.IsValid() && !Ship->IsHidden() && FVector::DistSquared(EyeCm,Glass->GetComponentLocation()) < FMath::Square(2600.);
+	double Lumens = 0.;
+	if (bShow)
+	{
+		const FVector ToSun = -Sun->GetForwardVector();
+		const FVector Local = Ship->GetActorQuat().UnrotateVector(ToSun);
+		const FVector Up = IsValid(World) ? World->UpAt(Ship->GetActorLocation()) : Ship->GetActorUpVector();
+		const double Air = IsValid(World) ? 1.-FMath::SmoothStep(9000.,62000.,Ship->AltitudeM()) : 0.;
+		const auto Day = wyvern::canopy::Through(ToSun.Dot(Up),{Local.X,Local.Y,Local.Z},Air,!Sun->IsVisible() || Sun->Intensity<1.f);
+		Lumens = Day.Lumens;
+		if (Lumens > 40. && FMath::Abs(CanopyWas-Lumens) > .012*Lumens)
+		{
+			CanopyWas = Lumens;
+			static const auto Gain = [](const TCHAR* Name, float Else) { FParse::Value(FCommandLine::Get(), Name, Else); return Else; };
+			static const double GlassGain = Gain(TEXT("CanopyGain="), 2.4f), FillGain = Gain(TEXT("CanopyFill="), .35f);
+			Glass->SetIntensity(static_cast<float>(GlassGain*Lumens));
+			if (FMath::Abs(CanopySaid-Lumens) > .25*FMath::Max(Lumens, 1000.))
+			{
+				CanopySaid = Lumens;
+				UE_LOG(LogTemp, Display, TEXT("[canopy] %.0f lm of daylight, glass x%.2f, fill %.0f lux"), Lumens, GlassGain, FillGain*Lumens);
+			}
+			Glass->SetLightColor(FLinearColor(static_cast<float>(Day.Tint.x),static_cast<float>(Day.Tint.y),static_cast<float>(Day.Tint.z)));
+			if (auto* Floor = Bounce.Get())
+			{
+				Floor->SetIntensity(static_cast<float>(FillGain*Lumens));
+				Floor->SetLightColor(FLinearColor(1.f,.93f,.85f)*.5f + FLinearColor(static_cast<float>(Day.Tint.x),static_cast<float>(Day.Tint.y),static_cast<float>(Day.Tint.z))*.5f);
+			}
+		}
+	}
+	const bool bLit = Lumens > 40.;
+	if (Glass->IsVisible() != bLit) { Glass->SetVisibility(bLit); }
+	if (auto* Floor = Bounce.Get(); Floor && Floor->IsVisible() != bLit) { Floor->SetVisibility(bLit); }
 }
 
 void FSpaceWyvernCabin::Tick(const double Dt, const FVector& EyeCm)
@@ -643,7 +999,8 @@ void FSpaceWyvernCabin::Tick(const double Dt, const FVector& EyeCm)
 		}
 	}
 	if (Courier) { Courier->Tick(bNear,bPowered); }
-	if (Desk.Step(Dt, .53)) { MoveDesk(); }
+	KeepBench(Dt);
+	if (Desk.Step(Dt, bCrewLowered ? 1.15 : .53)) { MoveDesk(); }
 	if (Shade.Step(Dt, 1.32)) { MoveBerth(); }
 	MoveDrawer(Dt,bNear);
 	SampleIn -= Dt;
@@ -664,6 +1021,7 @@ void FSpaceWyvernCabin::Tick(const double Dt, const FVector& EyeCm)
 		}
 	}
 	UpdateLighting(bPowered, bNear);
+	UpdateCanopy(Dt, EyeCm);
 	if (const USpaceDiegeticScreenComponent* Station = Bedside())
 	{
 		WeatherSampleSec -= Dt;

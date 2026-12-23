@@ -11,6 +11,8 @@ struct FSpaceMeadowFilm
 	double DeployM=-1., PreviousGear=0.;
 	double Recovery=0., FlightTime=0., LastTime=-1., MinAGL=1.e6, MinFov=360., MaxFov=0., MaxSpeed=0.;
 	double MaxEyeCm=0., LastAGL=0., LastPitch=0., StartWall=0., PreviousWall=0.;
+	double NextGroundSample=0.;
+	int32 MissingFloor=0, MissingAhead=0, AheadSamples=0;
 
 	void Unbind()
 	{
@@ -207,6 +209,41 @@ struct FSpaceMeadowFilm
 			Row->SetBoolField(TEXT("auto_gear"),Craft.bAutoGear);
 			Row->SetNumberField(TEXT("gear"),Craft.GearState());
 		}
+		// Probe only the continuous, powered leg. The selected mesh, ground
+		// under the hull, and the surface visible ahead can be very different.
+		static const bool bMeasure=FParse::Param(FCommandLine::Get(),TEXT("TraceFlightGround"));
+		static const bool bTextures=FParse::Param(FCommandLine::Get(),TEXT("ReviewTextureData"));
+		if (bMeasure)
+		{
+			const auto Here=Body.ToPlanetM(View.Location);
+			const int32 Depth=Body.TerrainDepthAt(Here);
+			MissingFloor+=int32(Depth==INDEX_NONE);
+			Row->SetNumberField(TEXT("ground_level"),Depth);
+			Row->SetNumberField(TEXT("ground_target"),Body.RequestedTerrainDepth(Here,AGL));
+			Row->SetNumberField(TEXT("trees"),Body.NumTrees());
+			Row->SetNumberField(TEXT("cover"),Body.NumCover());
+			if (AGL<3200. && (bGate || Wall>=NextGroundSample))
+			{
+				NextGroundSample=Wall+.1;
+				const auto Ray=meadow_approach::Sight(PlanetUnreal::ToPlanetPosition(Forward*100.),
+					PlanetUnreal::ToPlanetPosition(Up*100.),VerticalRadians);
+				const double Slant=meadow_approach::TerrainRange(Body.Terrain(),Here,Ray);
+				if (Slant>0.)
+				{
+					const auto Point=Here+Ray*Slant;
+					const auto* Surface=Body.VisibleSurfaceMaterial(Body.FromPlanetM(Point));
+					++AheadSamples;
+					MissingAhead+=int32(!Surface);
+					Row->SetNumberField(TEXT("ahead_m"),Slant);
+					Row->SetNumberField(TEXT("ahead_level"),Body.TerrainDepthAt(Point));
+					Row->SetStringField(TEXT("ahead_material"),Surface ? GetNameSafe(Surface->GetMaterial()) : TEXT("none"));
+					if (Surface && bTextures && bGate)
+					{
+						SpaceTextureReview::Capture(Gate+1,Run.Directory/TEXT("ground"),Surface);
+					}
+				}
+			}
+		}
 		if (bGate && bOrbit)
 		{
 			const double Target=orbital_approach::ShotsM[Gate];
@@ -255,6 +292,12 @@ struct FSpaceMeadowFilm
 
 	void Complete(FRaiderAirRun& Run)
 	{
+		if (FParse::Param(FCommandLine::Get(),TEXT("TraceFlightGround")))
+		{
+			Run.Check(MissingFloor==0 && AheadSamples>0 && MissingAhead==0,
+				FString::Printf(TEXT("powered approach missing ground in %d of %d frames, %d of %d windshield samples"),
+					MissingFloor,Frames,MissingAhead,AheadSamples));
+		}
 		Unbind();
 		Run.Check(Frames>90 && BadCabin==0 && BadCamera==0 && Run.CameraCuts==InitialCuts && LastTime>35.
 			&& (bOrbit ? Recovery>=4.2 : FlightTime>=meadow_approach::Duration),

@@ -35,6 +35,20 @@ and redistributed.
   > Textures by Solar System Scope (https://www.solarsystemscope.com/textures/), licensed under CC BY 4.0. (Some textures are recoloured in-material for fictional worlds such as Brannoch, Pale, and Cinder.)
 - **Provenance:** `SourceAssets/space/SOURCES.md`
 
+### Ways of Walking — The 100STYLE Dataset
+- **Source:** [100STYLE](https://zenodo.org/records/8127870) by Ian Mason, Sebastian Starke and Taku Komura ([project page](https://www.ianxmason.com/100style/))
+- **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+- **Required Attribution:**
+  > The 100STYLE Dataset - Ian Mason. Changed: fitted to the game's skeleton, cut to loops, steps widened, soles planted.
+- **Provenance:** `Content/Animation/MetaHuman/Retargeted/Locomotion/Manners/CREDITS.txt`; named in the game under Pause, Credits
+
+### Getting Up from the Ground — CMU Graphics Lab Motion Capture Database
+- **Source:** [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu), subjects 139 and 140
+- **License:** free for all uses, also in products that are sold; the data itself may not be resold, converted or not
+- **Attribution asked for:**
+  > The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- **Changed:** fitted to our people, cut, and kept as a small table in `Source/SpaceGame/Private/SpaceFightRiseData.h`
+
 ### PBR Material Scans — Poly Haven & AmbientCG
 - **Sources:** [Poly Haven](https://polyhaven.com) and [AmbientCG](https://ambientcg.com)
 - **License:** **CC0 1.0 Universal (Public Domain)**
@@ -48,6 +62,11 @@ and redistributed.
 ### Synthetic Resident Voice Pipeline — Kokoro-82M
 - **Tooling:** Offline synthesis via [Kokoro](https://github.com/hexgrad/kokoro) / [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0 model weights)
 - **Notes:** No human voice actor recordings are used, and neither Kokoro nor its weights are shipped in the game runtime. Only the generated `SVO2` PCM + viseme tracks (`Content/Data/Dialogue/local_0.svo`..`local_7.svo`) are read at runtime. See [`Tools/audio/README.md`](Tools/audio/README.md).
+
+### Footstep Recordings — Kenney
+- **Source:** "Impact Sounds (1.0)" by [Kenney](https://www.kenney.nl) (25 of its recordings: concrete, wood, grass, snow, medium metal), fetched from the public copy at [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets/tree/HEAD/kenney-impact-sounds)
+- **License:** **CC0 1.0 Universal (Public Domain)**; the pack's own text is kept in `Tools/footstep_bank_LICENSE.txt`
+- **Changed:** one channel, 24 kHz, trimmed, evened out in loudness; metal is laid over concrete. Packed by `Tools/footstep_bank.py` into `Source/SpaceGame/Private/SpaceFootfallBank.inl`.
 
 ---
 

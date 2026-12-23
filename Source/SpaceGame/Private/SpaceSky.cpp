@@ -5,7 +5,11 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/Texture2D.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "PlanetUnreal.h"
+#include "SpaceNightAir.h"
 #include "SpaceSystem.h"
 
 namespace
@@ -59,7 +63,10 @@ void ASpaceSky::Build()
 {
 	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Space/SM_sphere.SM_sphere"));
 	UStaticMesh* Card = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-	UMaterialInterface* Stars = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Stars.M_Stars"));
+	// (The same dome with the aurora in it, where it has been built.)
+	UMaterialInterface* Stars = SpaceNightAir::On() && FPackageName::DoesPackageExist(TEXT("/Game/Planet/M_StarsNight"))
+		? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Planet/M_StarsNight.M_StarsNight")) : nullptr;
+	if (!Stars) { Stars = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Stars.M_Stars")); }
 	UMaterialInterface* Sun = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Sun.M_Sun"));
 	UMaterialInterface* Glow = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Corona.M_Corona"));
 	if (!Sphere || !Card || !Stars || !Sun || !Glow)
@@ -78,7 +85,8 @@ void ASpaceSky::Build()
 	Corona->SetMaterial(0, CoronaLook);
 }
 
-void ASpaceSky::Update(const FVector& CameraCm, const FVector& SunCm, const double StarShow, const double Warp, const FVector& Ahead)
+void ASpaceSky::Update(const FVector& CameraCm, const FVector& SunCm, const double StarShow, const double Warp, const FVector& Ahead,
+	const double SunShown)
 {
 	if (!StarLook)
 	{
@@ -105,7 +113,7 @@ void ASpaceSky::Update(const FVector& CameraCm, const FVector& SunCm, const doub
 	// be stopped right down to see its surface: the nearer, the dimmer it is drawn.
 	const double Near = FMath::Clamp((SunRadiusCm / Distance - 0.01) / 0.12, 0.0, 1.0);
 	SunLook->SetScalarParameterValue(TEXT("Brightness"), static_cast<float>(FMath::Lerp(2.5e6, 4.0e4, FMath::Sqrt(Near))));
-	CoronaLook->SetScalarParameterValue(TEXT("Brightness"), static_cast<float>(FMath::Lerp(1.2e5, 1.6e4, FMath::Sqrt(Near))));
+	CoronaLook->SetScalarParameterValue(TEXT("Brightness"), static_cast<float>(FMath::Lerp(1.2e5, 1.6e4, FMath::Sqrt(Near)) * SunShown));
 }
 
 void ASpaceSky::ShowBody(const int32 Place, const bool bShown, const double RadiusM)

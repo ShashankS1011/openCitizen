@@ -4,6 +4,8 @@
 #pragma once
 
 #include "PlanetQuadtree.h"
+#include <cstddef>
+#include <functional>
 
 namespace planet {
 
@@ -12,42 +14,74 @@ struct PatchExchange {
     std::vector<uint64_t> retire;
 };
 
+// Also true for a merge over children that occupied only part of their
+// parent. A finished exchange or a split over a live parent needs no fill.
+PLANET_API bool fillsTerrainHole(const PatchExchange& change);
+
 // Both sets must be valid quadtree frontiers (no overlapping nodes in
 // either set). The order of desired is the priority order for streaming.
 // Leaves outside both views' intersection may be retired after the swap.
 PLANET_API std::vector<PatchExchange> planPatchExchanges(
     const std::vector<uint64_t>& visible, const std::vector<NodeId>& desired);
 
-// Once the near-field plan is staged, cover every large, empty
-// part of a new vista with one first surface. Their children can
-// replace them atomically. Returns both the temporary ancestors and
-// uncovered singleton leaves needed for a complete first surface.
-PLANET_API std::vector<NodeId> stageHorizon(std::vector<PatchExchange>& exchanges,
-                                         const std::vector<uint64_t>& visible, int level);
+// First return the leaf actually containing the eye. Nearest centre can
+// belong to a neighbouring level or even another cube face.
+PLANET_API void orderTerrainLeaves(std::vector<NodeId>& desired, const Vec3d& cameraDir, int maxLevel,
+                                    const ArrivalView* arrival = nullptr);
 
-// When nothing is drawn below a new landing site, group independent
-// patches under a few temporary, kilometre-scale tiles. Old overlapping
-// branches are left intact. Call before stageNearGround.
-PLANET_API std::vector<NodeId> stageLandingTiles(std::vector<PatchExchange>& exchanges,
-                                            const std::vector<uint64_t>& visible, int level);
+// The same sequence drives worker dispatch and game-thread publication.
+// The prefix through coverEnd fills every uncovered part of the horizon.
+// Subsequent work refines an already visible surface. A negative horizon
+// level requests the exact frontier directly (offline views).
+// nearCount: so many of the nearest patches come before all else, each as soon as it is made.
+// standsFor: a stand-in is at most so many levels coarser than what it stands for.
+struct TerrainPlan {
+    std::vector<PatchExchange> exchanges;
+    std::size_t coverEnd = 0;
+};
+PLANET_API TerrainPlan planTerrainStream(const std::vector<uint64_t>& visible,
+                                         const std::vector<NodeId>& nearestFirst, int horizonLevel,
+                                         std::size_t nearCount = 9, int standsFor = kMaxQuadtreeLevel);
 
-// A jump from orbit may put several hundred ground patches under one
-// visible parent. Expose the immediate walking area together with a small
-// frontier of temporary siblings, then refine those siblings independently.
-// Returns patches to enqueue first (including temporary ones). Dependencies
-// require each retirement to be visible before the exchange can run.
-PLANET_API std::vector<NodeId> stageNearGround(std::vector<PatchExchange>& exchanges,
-                                             const std::vector<NodeId>& nearestFirst);
+// An exchange consumes a single frame's budget atomically. A large ready
+// exchange at the head of the queue must be able to run by itself.
+template<class Visible, class Ready, class Publish>
+int publishTerrain(std::vector<PatchExchange>& changes, int budget,
+                   Visible visible, Ready ready, Publish publish) {
+    int count = 0;
+    for (auto& change : changes) {
+        if (change.reveal.empty()) continue;
+        bool complete = true;
+        for (auto k : change.retire) if (!visible(k)) { complete = false; break; }
+        if (!complete) continue;
+        for (auto k : change.reveal) if (!ready(k)) { complete = false; break; }
+        if (!complete) continue;
+        const auto cost = static_cast<int>(change.reveal.size()+change.retire.size());
+        if (count && cost > budget) break;
+        publish(change);
+        change.reveal.clear();
+        ++count;
+        budget -= cost;
+        if (budget <= 0) break;
+    }
+    return count;
+}
 
-// After the skyline and landing previews have been staged, schedule
-// every intermediate exchange needed to expose the nearest ground. The
-// bulk of a horizon branch can otherwise hold its first fine patch back.
-PLANET_API std::vector<NodeId> landingAccess(const std::vector<PatchExchange>& exchanges,
-                                          const std::vector<NodeId>& nearestFirst);
-
-// True for an actual jump to a new scene, not ordinary ground movement.
-// A newly requested set can reuse all overlapping jobs and uploaded meshes.
+// When the requested ground hasn't arrived yet, keep its jobs alive
+// twice as long, but bound drift by local cell size and flight altitude.
 PLANET_API bool shouldRetargetTerrain(const Vec3d& selectedCameraM, const Vec3d& cameraM,
-                                     double radiusM);
+                                     double groundRadiusM, double finestEdgeM, bool focusVisible);
+
+// A second selection along the flight path starts splits before crossing the
+// boundary. Keep its footprint close enough to overlap the current view.
+PLANET_API Vec3d projectTerrainEye(const Vec3d& cameraM, const Vec3d& velocityMps,
+                                  double groundRadiusM, double finestEdgeM);
+
+// Where a ship on its way down will touch the ground, as a second eye for the selection. Braking does not change the place, only the
+// turn of its path does: so the eye there stands a tenth of the way still to go above the ground, and sinks to it as the place
+// becomes sure. False when nothing says that it will land: level flight, a climb, or longer than forty seconds.
+// height: the ground (or water) in a direction, in metres.
+PLANET_API bool foreseenLanding(const Vec3d& cameraM, const Vec3d& velocityMps, double clearanceM, double radiusM,
+                                const std::function<double(const Vec3d&)>& height, ArrivalView& out);
 
 } // namespace planet

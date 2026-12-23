@@ -125,7 +125,7 @@ def civic(site, catalogue):
         if k == reserve.FOUNDRY:
             for g in reserve.thresholds([(k, row)]):
                 yield "hall_gate", g, row[4] - 0.2, row[4] + 2.45
-    net = StreetNetwork(site.world["chunks"])
+    net = StreetNetwork(site.world["chunks"], district_bridges=True)
     for road in survey.chunks(site.world, "streets"):
         left, right = net.halves(road)
         # Each outer corner is a measured miter. End caps on a centreline

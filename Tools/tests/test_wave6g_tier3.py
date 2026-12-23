@@ -17,6 +17,7 @@ import math
 import py_compile
 import sys
 import unittest
+import unittest.mock
 from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
@@ -575,6 +576,15 @@ class Wave6GSpatialBuilder(t6d.Wave6DSpatialBuilder):
             self._accum_box((x, y, z), (radius * 2.0, radius * 2.0, radius * 2.0))
 
 
+def _record_letters(rec: "Wave6GSpatialBuilder", name: str) -> None:
+    """Stand-in for site_letters.panels.applied_letters, which needs Blender's bmesh: the same inlays, only recorded."""
+    from Tools.site_letters.panels import alley_signs
+    for material, points, faces in alley_signs(name):
+        rec._record(material, "raw", sum(len(f) - 2 for f in faces))
+        for p in points:
+            rec._accum_pt(tuple(p))
+
+
 def _make_wave6g_recorder(kit_dir: str, pid: str) -> tuple[Any, Wave6GSpatialBuilder]:
     if kit_dir == "micro_kit":
         mod = importlib.import_module("loc_kit.micro_kit")
@@ -631,6 +641,16 @@ class TestWave6GTier3(unittest.TestCase):
                         return mu.Matrix.Identity(3)
                 vec_cls.to_track_quat = lambda self, track="-Z", up="Y": _QuatStub()
         cls.baselines = exp6g.load_baseline_footprints(REPO_ROOT)
+
+    def setUp(self) -> None:
+        # (The builders import the panels under either name.)
+        tools = str(REPO_ROOT / "Tools")
+        if tools not in sys.path:
+            sys.path.insert(0, tools)
+        for name in ("Tools.site_letters.panels", "site_letters.panels"):
+            patch = unittest.mock.patch.object(importlib.import_module(name), "applied_letters", _record_letters)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def test_01_py_compile_all_wave6g_files(self) -> None:
         for fpath in ALL_WAVE6G_FILES:

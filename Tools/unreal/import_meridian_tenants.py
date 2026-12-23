@@ -39,18 +39,25 @@ ENTRIES = {r["id"]: r for r in cat.pieces()}
 
 
 def validate(source=SOURCE, inventory=None):
+    return validate_shops(source, inventory, cat, ENTRIES)
+
+
+def validate_shops(source, inventory, catalogue, entries):
+    """Validate either tenant library against its own signed inventory."""
     rows = validate_kit(
-        source, cat.MANIFEST, cat.SCHEMA, cat.FOLDER, r"tn50_[a-z]+", ENTRIES.keys(), inventory
+        source, catalogue.MANIFEST, catalogue.SCHEMA, catalogue.FOLDER,
+        r"tn50_[a-z]+", entries.keys(), inventory
     )
-    if list(ENTRIES) != [r["id"] for r in rows]:
+    if list(entries) != [r["id"] for r in rows]:
         raise ValueError("Unexpected tenant list")
-    payload = json.loads((source / cat.MANIFEST).read_bytes())
+    payload = json.loads((source / catalogue.MANIFEST).read_bytes())
     data = (source / "inventory.json").read_bytes()
-    if payload["inventory_sha256"] != sha256(data).hexdigest() or json.loads(data) != cat.inventory(rows):
+    if (payload["inventory_sha256"] != sha256(data).hexdigest()
+            or json.loads(data) != catalogue.inventory(rows)):
         raise ValueError("Tenant inventory does not match the fitted rooms")
     for row in rows:
         key = row["id"]
-        unit = ENTRIES[key]
+        unit = entries[key]
         if (
             row["path"] != unit["path"]
             or row["family"] != unit["family"]
@@ -59,7 +66,7 @@ def validate(source=SOURCE, inventory=None):
             or not row.get("collision_triangles")
         ):
             raise ValueError("Missing tenant body or invalid identity " + key)
-        if len(row["lights"]) != 3:
+        if len(row["lights"]) != (3 if unit["doors"] else 2):
             raise ValueError("Incomplete practicals " + key)
         check_lights(key, row["lights"], unit)
         for field in ("bounds_min", "bounds_max"):
@@ -71,7 +78,7 @@ def validate(source=SOURCE, inventory=None):
     return rows
 
 
-def preflight(ue, rows):
+def preflight(ue, rows, *, stamp=STAMP):
     assets = ue.EditorAssetLibrary
     for name in sorted({s for row in rows for s in row["materials"]}):
         target = MI_ROOT + "/" + name
@@ -86,12 +93,12 @@ def preflight(ue, rows):
             if (
                 not isinstance(mesh, ue.StaticMesh)
                 or package(mesh) != target
-                or not str(assets.get_metadata_tag(mesh, "SourceStamp")).startswith(STAMP + "-")
+                or not str(assets.get_metadata_tag(mesh, "SourceStamp")).startswith(stamp + "-")
             ):
                 raise RuntimeError("Occupied tenant name " + target)
 
 
-def verify_installed(ue, rows):
+def verify_installed(ue, rows, *, stamp=STAMP, label="MeridianTenants"):
     assets = ue.EditorAssetLibrary
     for row in rows:
         path = row["path"].split(".", 1)[0]
@@ -99,7 +106,7 @@ def verify_installed(ue, rows):
             mesh = assets.load_asset(target)
             if (
                 package(mesh) != target
-                or str(assets.get_metadata_tag(mesh, "SourceStamp")) != STAMP + "-" + row["signature"]
+                or str(assets.get_metadata_tag(mesh, "SourceStamp")) != stamp + "-" + row["signature"]
             ):
                 raise RuntimeError("Missing or stale tenant " + target)
             settings = mesh.get_editor_property("nanite_settings")
@@ -121,7 +128,8 @@ def verify_installed(ue, rows):
                 != ue.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE
             ):
                 raise RuntimeError("Incorrect walkable body " + target)
-    ue.log(f"[MeridianTenants] verified {len(rows)} occupied shops and collision pairs")
+    family = "occupied shops" if all(r["family"] == "workshop" for r in rows) else "shop and service fronts"
+    ue.log(f"[{label}] verified {len(rows)} {family} and collision pairs")
 
 
 def run_editor(ue):

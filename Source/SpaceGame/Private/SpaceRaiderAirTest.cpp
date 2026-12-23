@@ -15,6 +15,7 @@
 // observe normal game ticks, including the AI, steering and weather.
 #include "SpaceGameMode.h"
 #include "SpaceReview.h"
+#include "SpaceTextureReview.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -888,8 +889,10 @@ void ASpaceGameMode::TickRaiderAirTest(const float DeltaSeconds)
 				if (Run.Timer<1.2 || Ship->IsSeatTransitioning()) { return; }
 				Film.Insert(*Ship,*Planet);
 				Run.Timer=0.;
-				return;
 			}
+			// -RaiderClips=1 records the real arrival before the existing
+			// warm-up. Phase 2 still follows the powered descent.
+			SpaceReview::Tick(1,Run.Timer,Run.Directory);
 			if (Run.Timer<5. || (!Planet->IsSettled() && Run.Timer<14.)) { return; }
 			Run.Check(Ship->HasWyvernRefit() && Ship->HasMovingControls() && Ship->HasWyvernFaceplate()
 				&& !Ship->IsDecoupled() && (Film.bOrbit ? Ship->AltitudeM()>149000. : Planet->VisibleSurfaceMaterial(Ship->GetActorLocation())!=nullptr),
@@ -2422,7 +2425,7 @@ void ASpaceGameMode::TickRaiderCabinTest(const float DeltaSeconds)
 			if (Key.Id != Name) { continue; }
 			const FVector2D UV = Key.RectUV.GetCenter();
 			const FVector2D Size = Screen->PhysicalSizeCm();
-			Aim(Screen->GetComponentTransform().TransformPositionNoScale(FVector(0., (.5-UV.X)*Size.X, (.5-UV.Y)*Size.Y)));
+			Aim(Screen->GetComponentTransform().TransformPosition(FVector(0., (.5-UV.X)*Size.X, (.5-UV.Y)*Size.Y)));
 			return;
 		}
 	};
@@ -3330,7 +3333,7 @@ void ASpaceGameMode::TickRaiderFitterTest(const float DeltaSeconds)
 			if (Key.Id!=TEXT("CALL FITTER")) { continue; }
 			const FVector2D UV=Key.RectUV.GetCenter();
 			const FVector2D Size=Display->PhysicalSizeCm();
-			Aim(Display->GetComponentTransform().TransformPositionNoScale(FVector(0.,(.5-UV.X)*Size.X,(.5-UV.Y)*Size.Y)));
+			Aim(Display->GetComponentTransform().TransformPosition(FVector(0.,(.5-UV.X)*Size.X,(.5-UV.Y)*Size.Y)));
 		}
 		if (T>1.11) { Sample(TEXT("01_call")); }
 		Use(TEXT("CALL FITTER"),1.6);
