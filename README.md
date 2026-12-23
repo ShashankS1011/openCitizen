@@ -4,7 +4,7 @@
 
 While AI made game demos have blown up, they are often just a tiny vertical slice/demo as its still solo development. If we truly want to create a massive scale space-sim that rivals Star Citizen (and we can!) we need dozens or even HUNDREDS of people working together on this, paired with their AI subscriptions (GPT Astra 6.3 is fantastic for graphics/game dev). I have loved projects like Star Citizen for a decade now with very slow results. It has become clear to me that with the current capabilities of the latest AI models (and the amazing high quality free assets available such as Quixels), and have a high attention to detail, we can build a complete game at the level of Star Citizen 1.0 in the next 6 months!
 
-To contribute, please send me a message (I need to give you the S3 bucket holding all the current game assets, which can't be in a public github repo for licensing reasons!)
+To contribute, please send me a message (I need to send you a private link to the current game assets, which can't be in a public github repo for licensing reasons!)
 
 This is a massive undertaking, as the project grows managing PRs and keeping a unified visual theme are the most important things to keep in mind. 
 
@@ -171,40 +171,17 @@ Or invoke `./Linux/SpaceGame.sh` (or `Windows\SpaceGame.exe`) directly with cust
 - **Windows:** 64-bit Windows 10/11, DirectX 12 SM6 GPU with **>= 12–16 GB VRAM** recommended
 - **Linux:** 64-bit Linux (Ubuntu 22.04/24.04 tested), Vulkan 1.3 SM6 GPU with **>= 12–16 GB VRAM** recommended, PulseAudio or PipeWire audio
 
-### Option C: Build From Source (Unreal Engine 5.8)
+### Option C: Work on the Game (Unreal Engine 5.8)
 
-1. **Clone the repo & install Unreal Engine 5.8:**
-   ```bash
-   git clone https://github.com/adamkutak/openCitizen.git
-   cd openCitizen
-   ```
-2. **Fetch open-licensed sky, star map, and CC0 PBR assets:**
-   ```bash
-   python3 Tools/assets/fetch_space.py
-   python3 Tools/assets/fetch_polyhaven.py
-   python3 Tools/assets/fetch_pbr_library.py
-   ```
-3. **Sync full Unreal `Content/` assets (Invite-Only Dev S3 Bucket or Fab):**
-   Because Unreal `.uasset` binaries, synthetic voice banks, and Epic/Fab ecosystem packs (Quixel Megascans, MetaHumans, Game Animation Sample) exceed GitHub LFS limits and carry separate Epic EULA terms (see [`CREDITS.md`](CREDITS.md)), they are kept out of the lightweight public Git repository:
-   - **Invited Collaborators:** Request access to the project's invite-only AWS S3 dev-content bucket and run:
-     ```bash
-     OPENCITIZEN_CONTENT_BUCKET=s3://<bucket-name> ./Tools/sync_dev_content.sh
-     ```
-   - **Independent Builders:** Install **Quixel Megascans**, **MetaHuman**, and **Game Animation Sample (GASP)** via Epic Fab / Unreal Engine, or contribute directly to the standalone C++20 `PlanetCore` / flight / procedural Python pipelines with zero Unreal content required.
-4. **Run local pre-flight C++ & config checks:**
-   ```bash
-   python3 Tools/build_v01_linux.py --check-only --strict-cpp
-   ```
-5. **Stage `SpaceViewShaders` (fixes UE 5.8 Lumen world-space precision on ocean worlds):**
-   ```bash
-   STAMP=$(python3 -B Tools/qa/stage_view_shaders.py /path/to/UnrealEngine/Engine gather probe reflection weights filter)
-   ```
-6. **Compile & Cook (Linux example):**
-   ```bash
-   /path/to/UnrealEngine/Engine/Build/BatchFiles/Linux/Build.sh SpaceGameEditor Linux Development -Project="$PWD/SpaceGame.uproject"
-   /path/to/UnrealEngine/Engine/Build/BatchFiles/Linux/Build.sh SpaceGame Linux Development -Project="$PWD/SpaceGame.uproject"
-   ```
-   When cooking with `RunUAT.sh BuildCookRun`, pass `-AdditionalCookerOptions=-SpaceViewShaders=$STAMP` to enable the view-space precision fix.
+The full steps for Windows and Linux are in **[Docs/SETUP.md](Docs/SETUP.md)**. In short:
+
+```bash
+git clone https://github.com/adamkutak/openCitizen.git && cd openCitizen
+python Tools/get_dev_content.py "<private link>"      # Unreal assets, about 45 GB
+```
+
+The assets include packs under the licences of Epic Games and Quixel, so they are not public. **Ask for a private link** by opening an
+issue. Then read [CONTRIBUTING.md](CONTRIBUTING.md): every piece of work gets its own branch and pull request.
 
 ---
 

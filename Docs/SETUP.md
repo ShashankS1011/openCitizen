@@ -1,0 +1,93 @@
+# Setting up a development machine
+
+For people who have been invited and hold a private asset link. Only want to play? See the packaged releases in the
+[README](../README.md#quick-start). Only want to work on planet or flight maths? `make test` needs no Unreal and no assets.
+
+## What you need
+
+| | |
+| --- | --- |
+| Engine | **Unreal Engine 5.8** (Epic Games Launcher on Windows and macOS, Epic's prebuilt download on Linux). You need an Epic account and must have accepted Epic's licence yourself. |
+| Graphics card | DirectX 12 or Vulkan 1.3 with Shader Model 6, 12 GB of memory or more. The target is 30 fps at 1080p on a card two to three times as fast as a Tesla T4. |
+| Disk | about 150 GB free on an SSD: 45 GB of assets, the rest for the engine and its shader cache |
+| Memory | 32 GB, better 64 GB |
+| Tools | Git, Python 3.9 or newer. **Windows:** Visual Studio 2022 with "Game development with C++". **Linux:** the toolchain that comes with the engine. |
+
+## 1. Get the code
+
+```bash
+git clone https://github.com/adamkutak/openCitizen.git
+cd openCitizen
+```
+
+## 2. Get the assets
+
+Unreal's binary assets are not on GitHub: many are under the licences of Epic Games and Quixel. You were sent a **private
+link**. Keep it in quotation marks:
+
+```bash
+python Tools/get_dev_content.py "<private link>"
+```
+
+- It fetches about 45 GB and can be stopped and started again at any time.
+- The link works for up to seven days. When it has expired, ask for a new one; only what has changed is fetched then.
+- Add `--sources` if you work on models (ships, clothes, buildings): it also fetches the source files for `Tools/blender`.
+- **Do not pass on the link or the files, and never commit them.** `.gitignore` keeps the usual kinds out; look at
+  `git status` before every commit all the same.
+
+## 3. Patch the engine, once
+
+Unreal 5.8 blurs or frays moving ships far from the centre of its world. Two small patches cure that and make the clouds
+finer. They come with the assets, because they contain lines of Epic's own shaders:
+
+```bash
+python Tools/engine/patch_nanite_velocity.py "<folder of UE 5.8>"
+python Tools/engine/patch_cloud_steps.py "<folder of UE 5.8>"
+```
+
+`--undo` puts the original back. Close the editor first. On Windows the folder is usually `C:\Program Files\Epic Games\UE_5.8`,
+and the terminal must run as administrator.
+
+## 4. Build and open
+
+**Windows**
+1. Right-click `SpaceGame.uproject`, "Generate Visual Studio project files".
+2. Open `SpaceGame.sln`, choose `Development Editor` and `Win64`, build.
+3. Open `SpaceGame.uproject`. The first start compiles shaders and can take an hour or more; later starts are quick.
+
+**Linux**
+```bash
+<UE 5.8>/Engine/Build/BatchFiles/Linux/Build.sh SpaceGameEditor Linux Development -Project="$PWD/SpaceGame.uproject"
+<UE 5.8>/Engine/Binaries/Linux/UnrealEditor "$PWD/SpaceGame.uproject"
+```
+
+The map in the editor is nearly empty, that is right: worlds, towns and people are made when the game starts. Press Play, or
+start the game without the editor's windows:
+
+```bash
+<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven
+```
+
+`-StartPort=` also takes `Meridian`, `MosKarris` and `Highport`. `-NoNpcs` leaves the people out on a slow card.
+
+## 5. Check that all is well
+
+```bash
+make test                                                        # planet library, needs make and clang++ or g++
+python3 Tools/build_v01_linux.py --check-only --strict-cpp       # settings, asset folders, common mistakes in C++
+```
+
+Then make a branch and read [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## If something goes wrong
+
+| You see | Do this |
+| --- | --- |
+| "The link has expired or is incomplete" | Quotation marks round the link, otherwise ask for a new one |
+| Grey chequered ground, people without clothes | Assets are missing: run `get_dev_content.py` again with `--check` |
+| "Missing modules … rebuild?" when opening the project | Build in Visual Studio (step 4) and read the first error there |
+| Frayed ships or doubled lettering in flight | The engine is not patched (step 3) |
+| The graphics card is lost on Linux after a jump | Start with `-rdgasynccompute=0` and tell us card and driver |
+
+> This guide has not yet been followed from start to end on a fresh Windows machine. If a step is wrong, please open a pull request
+> or an issue.
