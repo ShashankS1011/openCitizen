@@ -30,8 +30,8 @@ python Tools/get_dev_content.py "<private link>"
 ```
 
 - It fetches about 45 GB and can be stopped and started again at any time.
-- The link works for up to seven days. When it has expired, ask for a new one; only what has changed is fetched then.
-- Add `--sources` if you work on models (ships, clothes, buildings): it also fetches the source files for `Tools/blender`.
+- Run the same command again after `git pull`: it fetches only what has changed.
+- It does not include the source models for `Tools/blender` (ships, clothes, buildings). Ask for them if you need them.
 - **Do not pass on the link or the files, and never commit them.** `.gitignore` keeps the usual kinds out; look at
   `git status` before every commit all the same.
 
@@ -83,7 +83,7 @@ Then make a branch and read [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 | You see | Do this |
 | --- | --- |
-| "The link has expired or is incomplete" | Quotation marks round the link, otherwise ask for a new one |
+| "The link is incomplete or no longer valid" | Put quotation marks round the link, otherwise ask for a new one |
 | Grey chequered ground, people without clothes | Assets are missing: run `get_dev_content.py` again with `--check` |
 | "Missing modules … rebuild?" when opening the project | Build in Visual Studio (step 4) and read the first error there |
 | Frayed ships or doubled lettering in flight | The engine is not patched (step 3) |

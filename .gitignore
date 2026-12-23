@@ -43,7 +43,7 @@ Content/Data/World/meridian_seam_geometry.json
 Content/Animation/GASP/RawClips/staged_fab_manifest.json
 Content/Data/Planets/megascans_staged_inventory.json
 
-# Heavy binary SourceAssets (recreated by Tools/assets/fetch_*.py or fetched with get_dev_content.py --sources; attribution files kept)
+# Heavy binary SourceAssets (recreated by Tools/assets/fetch_*.py; attribution files kept)
 /SourceAssets/*
 !/SourceAssets/pbr_library/
 /SourceAssets/pbr_library/*

@@ -2,14 +2,13 @@
 """Download the project's Unreal assets with the private link you were sent.
 
     python Tools/get_dev_content.py "<private link>"             everything needed to build and play
-    python Tools/get_dev_content.py "<private link>" --sources   also the source models for the Blender tools
     python Tools/get_dev_content.py "<private link>" --check     only say what is missing or different
 
-Works on Windows, Linux and macOS with plain Python 3.9 or newer. Run it again after an interruption or when a new link
-arrives: it fetches only what is missing or has changed. Files of your own are never deleted; if you have changed a file
+Works on Windows, Linux and macOS with plain Python 3.9 or newer. Run it again after an interruption or to bring the assets
+up to date: it fetches only what is missing or has changed. Files of your own are never deleted; if you have changed a file
 yourself, it is kept and named at the end (--overwrite takes the project's version instead).
 
-The link is personal and works for up to seven days. The files behind it are under the licences of Epic Games and others
+The link is for invited people only. The files behind it are under the licences of Epic Games and others
 (see CREDITS.md): do not pass on the link or the files, and do not commit them.
 """
 import argparse
@@ -29,7 +28,6 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "Saved" / "dev_content_state.json"
 GAME = ("Content/", "Plugins/MetaHumanCrowdContent/", "Tools/engine/")
-SOURCES = ("SourceAssets/",)
 
 
 def safe(path):
@@ -37,7 +35,7 @@ def safe(path):
     parts = PurePosixPath(path).parts
     if not parts or path.startswith("/") or "\\" in path or ":" in path or any(p in ("..", ".") for p in parts):
         raise ValueError(f"The list names a path outside the project: {path!r}")
-    if not path.startswith(GAME + SOURCES):
+    if not path.startswith(GAME):
         raise ValueError(f"The list names a path outside the asset folders: {path!r}")
     return ROOT.joinpath(*parts)
 
@@ -93,7 +91,6 @@ def fetch(item, target, progress):
 def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("link", help="the private link, in quotation marks")
-    ask.add_argument("--sources", action="store_true", help="also the source models for the Blender tools")
     ask.add_argument("--check", action="store_true", help="only say what is missing or different")
     ask.add_argument("--overwrite", action="store_true", help="replace files that you have changed yourself")
     ask.add_argument("--jobs", type=int, default=8)
@@ -103,13 +100,13 @@ def main():
         with open_url(args.link) as reply:
             listing = json.loads(gzip.decompress(reply.read()))
     except urllib.error.HTTPError as problem:
-        sys.exit("The link has expired or is incomplete (keep it in quotation marks). Ask for a new one." if problem.code in (400, 403)
+        sys.exit("The link is incomplete or no longer valid. Copy it again, in quotation marks, or ask for a new one." if problem.code in (400, 403)
                  else f"The link does not answer: {problem}")
     except (OSError, ValueError) as problem:
         sys.exit(f"The link could not be read: {problem}")
 
     known = json.loads(STATE.read_text()) if STATE.exists() else {}
-    wanted = [i for i in listing["files"] if i["path"].startswith(GAME + (SOURCES if args.sources else ()))]
+    wanted = [i for i in listing["files"] if i["path"].startswith(GAME)]
     todo, mine = [], []
     for item in wanted:
         target = safe(item["path"])
@@ -168,7 +165,7 @@ def main():
     STATE.write_text(json.dumps(known))
     print()
     if expired:
-        sys.exit("The link expired on the way. Ask for a new one and run this again: what is here stays.")
+        sys.exit("A file was refused. Ask for a new link and run this again: what is here stays.")
     if failed:
         print("\n".join(failed[:20]))
         sys.exit(f"{len(failed)} files are missing. Run the same command again.")
