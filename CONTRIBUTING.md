@@ -1,6 +1,35 @@
 # Contributing to OpenCitizen
 
-Thanks for your interest in contributing to **OpenCitizen** (`SpaceGame`)! Because this project spans a standalone C++20 planet/flight simulation library, an Unreal Engine 5.8 runtime, procedural Blender/Python world builders, and an automated visual/telemetry QA suite, there are many ways to contribute — **including workflows that don't require Unreal Engine, S3 content access, or a heavy GPU at all.**
+Thanks for your interest in contributing to **OpenCitizen** (`SpaceGame`)! Because this project spans a standalone C++20 planet/flight simulation library, an Unreal Engine 5.8 runtime, procedural Blender/Python world builders, and an automated visual/telemetry QA suite, there are many ways to contribute — **including workflows that don't require Unreal Engine, private assets, or a heavy GPU at all.**
+
+---
+
+## How we work: one branch and one pull request per piece of work
+
+Set up your machine with [Docs/SETUP.md](Docs/SETUP.md) first.
+
+1. **Say what you take.** Open an issue, or comment on one, before larger work, so that two people do not build the same thing.
+2. **Branch from the newest `main`**, named after the area: `planets/river-width`, `cities/market-lamps`, `ships/kestrel-glass`,
+   `people/walks`, `combat/cover`, `ui/map`, `gameplay/trade`, `tools/…`, `docs/…`.
+   ```bash
+   git switch main && git pull
+   git switch -c planets/river-width
+   ```
+3. **Keep it to one subject** and as small as it can be. Large pieces go in as several pull requests that each leave the game working.
+   Something unfinished may go in if it is off by default.
+4. **Open the pull request early as a draft**, with pictures from the same view before and after for anything one can see.
+5. **`main` always builds.** Nobody pushes to it directly. A pull request is merged when the checks are green, it has been built in
+   Unreal by its author, and the owner has approved it. We squash on merging.
+6. Take in the newest `main` before asking for the review: `git fetch && git merge origin/main`.
+
+**Files that many people touch** (`SpaceGameMode.cpp`, `SpaceSite.cpp`, `SpaceAutoQA.cpp`, `PlanetActor.cpp`): put new things into files
+of their own and add only the call there. Do not reformat or move code you do not change.
+
+### Assets
+
+Unreal assets are not in Git, so a pull request cannot carry them. If your work needs new or changed ones, list them in the pull request
+(path, source, licence) and send the files to the owner privately. They are added to the private asset set first, then the pull request is
+merged, so that nobody gets code without its assets. Whatever scripts under `Tools/unreal` can build should be built by them.
 
 ---
 
@@ -31,7 +60,7 @@ Most of Port Meridian, Meridian NEXT, Mos Karris, planetary outposts, orbital st
 - Synthetic dialogue packs (Kokoro-82M `SVO2` pipeline): `Tools/audio/`
 
 ### 3. Unreal Engine 5.8 Runtime, Rendering & Gameplay
-Requires **Unreal Engine 5.8** (Linux Vulkan SM6 is the primary build target; Windows & macOS Editor builds are also supported for development) plus full `Content/` assets (invited collaborators can sync from the private S3 dev-content bucket using `./Tools/sync_dev_content.sh`):
+Requires **Unreal Engine 5.8** (Linux Vulkan SM6 is the primary build target; Windows & macOS Editor builds are also supported for development) plus the private assets ([Docs/SETUP.md](Docs/SETUP.md)):
 
 - Gameplay, ship controls, NPC daily routines, dialogue & interactions: `Source/SpaceGame/`
 - Project-local UE 5.8 view-space precision shader patches: `Source/SpaceViewShaders/` and `Tools/qa/stage_view_shaders.py`
