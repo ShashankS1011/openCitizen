@@ -39,7 +39,7 @@ merged, so that nobody gets code without its assets. Whatever scripts under `Too
 The fastest entry point. `Source/PlanetCore/` and `Source/SpaceGame/Private/SpaceFlightModel.cpp` compile with any standard C++20 compiler (`clang++` or `g++`) in seconds:
 
 ```bash
-# Run all 144 PlanetCore tests (5.6M+ deterministic checks: biomes, hydrology, terrain, weather, scatter, pavements)
+# Run all 165 PlanetCore tests (5.3M+ deterministic checks: biomes, hydrology, terrain, weather, scatter, pavements)
 make test
 
 # Run the orbital-to-surface Wyvern flight model tests (10-60 Hz & crosswinds)
