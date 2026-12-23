@@ -874,9 +874,6 @@ void SpaceCloudscape::Tick(UVolumetricCloudComponent& Clouds, UMaterialInstanceD
 	Clouds.SetShadowTracingDistance(4.5f);
 	SetNumber(TEXT("r.VolumetricCloud.ViewRaySampleMaxCount"), 1024.f);
 	SetNumber(TEXT("r.VolumetricCloud.DistanceToSampleMaxCount"), 15.f);
-	// A quarter of the shadow map drawn anew each picture, the rest carried over: 6 ms instead of 19 on a T4, and no more flicker in fast flight.
-	static const bool bWholeShadow = FParse::Param(FCommandLine::Get(), TEXT("PriorCloudShadow"));
-	if (!bWholeShadow) { SetNumber(TEXT("r.VolumetricCloud.ShadowMap.TemporalFiltering.NewFrameWeight"), .95f); }
 	FollowFlash(false);
 	All.March = Spaced < .5f ? 3.f : Fine == 1 ? 203.f + Light : Fine == 2 ? 303.f + Light : 103.f;
 	SetMarch();
