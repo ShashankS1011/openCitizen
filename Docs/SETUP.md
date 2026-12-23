@@ -37,8 +37,9 @@ python Tools/get_dev_content.py "<private link>"
 
 ## 3. Patch the engine, once
 
-Unreal 5.8 blurs or frays moving ships far from the centre of its world. Two small patches cure that and make the clouds
-finer. They come with the assets, because they contain lines of Epic's own shaders:
+**Do not skip this step.** Unreal 5.8 blurs or frays moving ships far from the centre of its world, and our clouds are drawn in a
+way that an unpatched engine misreads. Two small patches cure both. They come with the assets, because they contain lines of
+Epic's own shaders:
 
 ```bash
 python Tools/engine/patch_nanite_velocity.py "<folder of UE 5.8>"
@@ -90,6 +91,7 @@ Then make a branch and read [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Grey chequered ground, people without clothes | Assets are missing: run `get_dev_content.py` again with `--check` |
 | "Missing modules … rebuild?" when opening the project | Build in Visual Studio (step 4) and read the first error there |
 | Frayed ships or doubled lettering in flight | The engine is not patched (step 3) |
+| Torn or very dark clouds | The engine is not patched for clouds (step 3, second line) |
 | The graphics card is lost on Linux after a jump | Start with `-rdgasynccompute=0` and tell us card and driver |
 
 > This guide has not yet been followed from start to end on a fresh Windows machine. If a step is wrong, please open a pull request
