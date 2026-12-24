@@ -177,7 +177,7 @@ Or invoke `./Linux/SpaceGame.sh` (or `Windows\SpaceGame.exe`) directly with cust
   -StartPort=Meridian -MeridianNext \
   -ArdenGround -ArdenGrassLOD=1 -FieldCover=3 -GrassFraction=1 \
   -FullGrassM=158 -ForestStreamM=4500 \
-  -StrataLOD -StrataCliffs -BiomeShaders
+  -StrataLOD -StrataCliffs -BiomeShaders -RockSkin
 ```
 
 **Useful Launch Flags:**

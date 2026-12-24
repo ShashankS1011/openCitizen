@@ -66,8 +66,11 @@ The map in the editor is nearly empty, that is right: worlds, towns and people a
 start the game without the editor's windows:
 
 ```bash
-<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven
+<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven -MeridianNext -ArdenGround -ArdenGrassLOD=1 -GrassFraction=1 -FullGrassM=158 -StrataLOD -StrataCliffs -BiomeShaders -RockSkin
 ```
+
+Give the whole line. Without the switches after `-StartPort=` the game still draws the older, emptier land and the smaller Port
+Meridian; they will become the default. For Play inside the editor, put the same switches after the project file when you start the editor.
 
 `-StartPort=` also takes `Meridian`, `MosKarris` and `Highport`. `-NoNpcs` leaves the people out on a slow card.
 
