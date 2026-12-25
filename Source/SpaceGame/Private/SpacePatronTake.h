@@ -52,6 +52,7 @@ private:
 	static void Cut(const ASpaceSite& City);
 	bool FrameTable(const ASpaceSite& City, const ASpaceNpc& Who, const FVector& To, const FVector& Board);
 	FVector TableEye = FVector::ZeroVector, TableAim = FVector::ZeroVector;
+	double TableHid = 0.; // for how long somebody has stood before the lens there
 	int32 TableLap = 0, TableShots = 0, GuestsSeen = 0;
 	bool bAtTable = false;
 	/** 783, every frame: is the tray level, is it in the hands, is what stands on the table on the table, do they walk through a chair? */

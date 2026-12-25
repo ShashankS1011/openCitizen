@@ -3,6 +3,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "HAL/IConsoleManager.h"
+#include "SpaceSeatLevel.h"
 
 namespace
 {
@@ -84,9 +85,11 @@ void FSpaceWyvernWorkLight::Set(const FLinearColor& Color, const float Lumens)
 		return;
 	}
 	if (!Color.Equals(Tint,.011f)) { Tint=Color; Source->SetLightColor(Tint); }
-	if (Flux<=0.f || FMath::Abs(Flux-Value)>38.f)
+	const int32 Down = FSpaceSeatLevel::Step();
+	if (Flux<=0.f || FMath::Abs(Flux-Value)>38.f || Down!=Night)
 	{
-		Source->SetIntensity(Value);
+		Night = Down;
+		Source->SetIntensity(Value*FSpaceSeatLevel::Share());
 		if (Flux<=0.f) { Source->SetVisibility(true); }
 		Flux=Value;
 	}

@@ -1,6 +1,7 @@
 #include "SpaceWyvernAero.h"
 
 #include "SpaceWyvernConsole.h"
+#include "SpaceWyvernSecond.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -133,7 +134,7 @@ TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull,
 			Rig->Pointers[I] = Mount(Needle,false,true);
 			// Sill strips wash the return side of both pockets and edge of
 			// the pressure jamb. The central instrument lamps stop at y=.95.
-			Rig->Pocket[I].Build(Hull,wyvern::console::Placement().TransformPosition(FVector(746.,I ? 83. : -83.,112.)),8.2f,71.f,19.f);
+			Rig->Pocket[I].Build(Hull,wyvern::console::Placement(wyvern2::Chosen()).TransformPosition(FVector(746.,I ? 83. : -83.,112.)),8.2f,71.f,19.f);
 		}
 		const auto Axis = (VanePivotCm(I,0)+VanePivotCm(I,1))*.5;
 		Rig->Spill[I].Build(Hull,Axis-FVector(110.,0.,0.),27.f,138.f);
@@ -183,16 +184,14 @@ TSharedPtr<FSpaceWyvernAero> FSpaceWyvernAero::Build(UStaticMeshComponent& Hull,
 	{
 		for (auto& Link : Side) { Link->RegisterComponent(); }
 	}
-	if (Trim && (!Rig->Bind(Rig->Dash(),Scale,TEXT("MI_Wyv_Cool"))
-		|| !Rig->Bind(Rig->Dash(),Defog,TEXT("MI_Wyv_Amber"))
-		|| !Rig->Bind(Rig->Dash(),Cabin,TEXT("MI_Wyv_Lock"))
-		|| !Rig->Bind(Rig->Cursor(0),Scale,TEXT("MI_Wyv_Cool"))
-		|| !Rig->Bind(Rig->Cursor(1),Scale,TEXT("MI_Wyv_Cool"))
-		|| !Rig->Bind(Rig->Cursor(0),Tips,TEXT("MI_Wyv_Amber"))
-		|| !Rig->Bind(Rig->Cursor(1),Tips,TEXT("MI_Wyv_Amber"))))
+	if (Trim)
 	{
-		Rig->Remove();
-		return {};
+		// (It took the shutters of both engines with it before: see Bound.)
+		const struct { UStaticMeshComponent* Part; EChannel Light; const TCHAR *Says, *Paint; } Circuits[] = {
+			{Rig->Dash(), Scale, TEXT("scale"), TEXT("MI_Wyv_Cool")}, {Rig->Dash(), Defog, TEXT("demister"), TEXT("MI_Wyv_Amber")}, {Rig->Dash(), Cabin, TEXT("cabin"), TEXT("MI_Wyv_Lock")},
+			{Rig->Cursor(0), Scale, TEXT("port pointer"), TEXT("MI_Wyv_Cool")}, {Rig->Cursor(1), Scale, TEXT("starboard pointer"), TEXT("MI_Wyv_Cool")},
+			{Rig->Cursor(0), Tips, TEXT("port tip"), TEXT("MI_Wyv_Amber")}, {Rig->Cursor(1), Tips, TEXT("starboard tip"), TEXT("MI_Wyv_Amber")}};
+		for (const auto& Each : Circuits) { wyvern2::Bound(Rig->Bind(Each.Part,Each.Light,Each.Paint), TEXT("power and speed pointers"), Each.Says, Each.Paint); }
 	}
 	UE_LOG(LogTemp,Display,TEXT("[Wyvern] Swept airframe installed, exhaust shutters=4 flow indicators=%d"),
 		Trim ? 2 : 0);
@@ -266,7 +265,7 @@ void FSpaceWyvernAero::Illuminate(const ASpaceShip& Ship)
 	const FLinearColor Warm(1.f,.229f,.049f);
 	const FLinearColor White(.417f,.864f,1.f);
 	Emit(Scale,Mode==2 ? Warm : White,Mode==2 ? 1110.f : 1500.f);
-	Emit(Tips,{1.f,.456f,.049f},1980.f);
+	Emit(Tips,wyvern2::Calm() ? wyvern2::WarmWhite : FLinearColor(1.f,.456f,.049f),1980.f);
 	Emit(Cabin,Mode==2 ? Warm : FLinearColor(.059f,1.f,.581f),Mode==0 ? 0.f : 1960.f);
 	Emit(Defog,Warm,bHeater ? 2620.f : 0.f);
 }

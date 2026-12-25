@@ -37,8 +37,7 @@ footer{border-top:1px solid #344149;margin-top:34px;padding-top:20px}footer a:ho
 <header><strong>SpaceGame</strong><small>Review library &nbsp; / &nbsp; Linux gameplay captures</small></header>
 <main><a class="hero" href="@@HREF@@"><img src="@@IMAGE@@" alt=""><div><h1>@@TITLE@@</h1><span>Open comparison</span></div></a>
 <h2>Galleries and films</h2><section>@@TILES@@</section></main>
-<footer>Use the arrow keys in a gallery. Drag the divider to compare shots.
-<a href="@@MOVIE@@">Play the walking reel directly ↗</a></footer></html>
+<footer>Use the arrow keys in a gallery. Drag the divider to compare shots.@@MOVIE@@</footer></html>
 """
 
 
@@ -275,13 +274,13 @@ def build(root, feature):
         return html.escape(quote(name, safe="/#-_.?=&"))
     active_walk = flights["walk"].get("nowName", "Build 18").split()[-1]
     reel = f"Pilot-movement-{active_walk}.mp4"
-    if not (root / reel).is_file():
-        reel = "Pilot-movement-18.mp4"
+    # Old films are thinned out now and then: without this one the page simply has no link to it.
+    movie = f'\n<a href="{local(reel)}">Play the walking reel directly ↗</a>' if (root / reel).is_file() else ""
     tiles = []
     for title, note, href, src in entries:
         tiles.append(f'<article><a href="{local(href)}"><img src="{local(src)}" alt=""><strong>{html.escape(title)}</strong>'
                      f'<p>{html.escape(note)}</p></a></article>')
-    data = (TEMPLATE.replace("@@MOVIE@@", local(reel)).replace("@@HREF@@", local(feature_link))
+    data = (TEMPLATE.replace("@@MOVIE@@", movie).replace("@@HREF@@", local(feature_link))
             .replace("@@IMAGE@@", local(selected["now"])).replace("@@TITLE@@", html.escape(feature_title))
             .replace("@@TILES@@", "\n".join(tiles)))
     temp = root / "library.tmp.html"

@@ -7,6 +7,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SpacePlaceLayer.h"
+#include "UObject/StrongObjectPtr.h"
 
 namespace SpaceMeridianWindward
 {
@@ -129,6 +130,37 @@ namespace SpaceMeridianWindward
 		FitBays(Shapes);
 	}
 
+	// One material for all the glass, so that evening comes to the whole city at once.
+	static TStrongObjectPtr<UMaterialInstanceDynamic> Rooms;
+	static float RoomNits = 410.f, Evening = 0.f;
+
+	static void Show(UMaterialInstanceDynamic& Glazing)
+	{
+		Glazing.SetScalarParameterValue(TEXT("RoomRadiance"), RoomNits);
+		Glazing.SetScalarParameterValue(TEXT("Evening"), Evening);
+	}
+
+	static float Asked(const TCHAR* Name, float Else)
+	{
+		FParse::Value(FCommandLine::Get(), Name, Else);
+		return FMath::IsFinite(Else) ? FMath::Clamp(Else, 0.f, 2400.f) : 0.f;
+	}
+
+	void RoomsAt(const double SunDeg)
+	{
+		static const bool bSame = FParse::Param(FCommandLine::Get(), TEXT("PriorRooms"));
+		// -MeridianRoomNits=<cd/m2> by day, -MeridianNightNits= at night.
+		static const float Day = Asked(TEXT("MeridianRoomNits="), 410.f), Night = FMath::Min(Day, Asked(TEXT("MeridianNightNits="), 30.f));
+		const double Light = bSame ? 1. : FMath::SmoothStep(-10., 12., SunDeg);
+		const float Nits = Night <= 0.f ? Day * float(Light) : Night * FMath::Pow(Day / Night, float(Light));
+		if (FMath::Abs(Nits - RoomNits) <= .01f * RoomNits) { return; }
+		RoomNits = Nits;
+		// -EveningRooms: one room in three is lit at night, each in its own tone. Waits for its pictures.
+		static const bool bEvening = FParse::Param(FCommandLine::Get(), TEXT("EveningRooms"));
+		Evening = bEvening ? 1.f - float(Light) : 0.f;
+		if (Rooms) { Show(*Rooms); }
+	}
+
 	void FitBays(UHierarchicalInstancedStaticMeshComponent& Shapes)
 	{
 		if (FParse::Param(FCommandLine::Get(), TEXT("NoMeridianBays"))) { return; }
@@ -141,17 +173,12 @@ namespace SpaceMeridianWindward
 			if (!Source || Source->GetName() != Glass) { continue; }
 			if (auto* Bay = LoadObject<UMaterialInterface>(nullptr, Material))
 			{
-				float Radiance = 0.f;
-				if (FParse::Value(FCommandLine::Get(), TEXT("MeridianRoomNits="), Radiance)
-					&& FMath::IsFinite(Radiance))
+				if (!Rooms)
 				{
-					if (UMaterialInstanceDynamic* Instance = UMaterialInstanceDynamic::Create(Bay, &Shapes))
-					{
-						Instance->SetScalarParameterValue(TEXT("RoomRadiance"), FMath::Clamp(Radiance, 0.f, 2400.f));
-						Bay = Instance;
-					}
+					Rooms.Reset(UMaterialInstanceDynamic::Create(Bay, GetTransientPackage()));
+					if (Rooms) { Show(*Rooms); }
 				}
-				Shapes.SetMaterial(I, Bay);
+				Shapes.SetMaterial(I, Rooms ? Rooms.Get() : Bay);
 				return;
 			}
 			break;

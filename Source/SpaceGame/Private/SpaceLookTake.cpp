@@ -17,7 +17,10 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "GroomAsset.h"
+#include "GroomComponent.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
 
@@ -33,8 +36,6 @@ namespace
 		{{-10., -.8, 1.7}, {-6.6, 0., 1.55}, 60.f}, {{-1.6, -.2, 1.5}, {-4.2, .9, 1.}, 70.f}, {{-4.6, 0., 1.5}, {0., 0., 1.35}, 70.f},
 		{{.6, -.4, 1.5}, {3., 1.2, 1.4}, 72.f}, {{2.4, .6, 1.5}, {2.6, -1.4, 1.2}, 72.f}, {{.6, .5, 1.5}, {.6, -1.2, 1.2}, 72.f},
 		{{4.3, 0., 1.5}, {7.4, 0., 1.}, 72.f}, {{6.2, -.3, 1.3}, {7.3, 1.1, .7}, 74.f}};
-	const FView Pad[] = {
-		{{15., -13., 3.2}, {6., -9., -1.5}, 58.f}, {{-16., 9., 2.4}, {-9., 9.5, -1.5}, 58.f}, {{0., -15.5, 5.}, {0., -8., -1.5}, 60.f}, {{13., 12., .4}, {8., 7., -1.4}, 60.f}};
 	// The big ships hang beside the pad: the frigate, behind it the light carrier, behind that the fleet carrier.
 	const FView Fleet[] = {
 		{{80., 14., 18.}, {57., 60., 13.}, 55.f}, {{98., 78., 46.}, {36., 130., 33.}, 55.f}, {{14., 96., 37.}, {24., 118., 33.}, 55.f},
@@ -50,9 +51,26 @@ namespace
 		{{10.12, -3.8, 1.52}, {20.12, -3.8, -.2}, 78.f}, {{10.12, -3.8, 1.52}, {11.1, -3.8, .95}, 78.f}, {{7.22, -3.8, 1.76}, {17., -3.8, -.6}, 78.f}};
 	// The same ship on her wheels on the pad, seen by somebody who stands there; then from both seats.
 	const FView Parked[] = {
-		{{25., -13., .2}, {3., -1.2, 1.1}, 58.f}, {{1., -31., .2}, {.5, 0., 1.3}, 62.f}, {{-26., -12., .6}, {-3., 0., 1.4}, 58.f}, {{21.5, -7.5, .1}, {14., -3.6, .4}, 52.f},
+		{{25., -13., .2}, {3., -1.2, 1.1}, 58.f}, {{1., 31., 1.}, {.5, 0., 1.3}, 62.f}, {{-26., -12., .6}, {-3., 0., 1.4}, 58.f}, {{21.5, -7.5, .1}, {14., -3.6, .4}, 52.f},
 		{{20., 10.5, .1}, {11.5, 4.7, .5}, 55.f}, {{17., -9.5, -.4}, {8.5, -3.6, -.7}, 52.f},
 		{{10.12, -3.8, 1.52}, {20.12, -3.8, .6}, 78.f}, {{10.12, -3.8, 1.52}, {11.1, -3.8, .95}, 78.f}, {{7.22, -3.8, 1.76}, {17., -3.8, .3}, 78.f}};
+	// The Wyvern on her pad as somebody sees her who walks up from forty metres, goes round, under and aboard.
+	const FView Noon[] = {
+		{{33., -25., .3}, {.5, -.5, 1.}, 36.f}, {{-32., -25., .3}, {-.5, 0., 1.}, 36.f}, {{2., -20.5, .3}, {.2, 0., 1.1}, 68.f}, {{15.5, -8.5, .3}, {5.5, -1.2, .7}, 52.f},
+		{{-14., -10.5, .4}, {-4.6, -3., 1.2}, 52.f}, {{9.5, -11.5, 5.2}, {.5, -3.4, 1.6}, 40.f}, {{-.55, -6.75, 3.25}, {-2.05, -5., 1.95}, 38.f}, {{12.2, -2.2, .4}, {9.6, -.4, .2}, 46.f}, {{3.4, -5.6, .2}, {3., -2.8, .2}, 62.f},
+		{{-12.6, -6., 1.7}, {-9., -4.05, 1.5}, 42.f}, {{4.6, -5.8, -.35}, {-1.8, -.6, -.5}, 64.f}, {{-4.7, -4.6, -.5}, {-2.2, -3.15, -.95}, 50.f}, {{-12.5, 1.4, .3}, {-6., 0., .9}, 60.f},
+		{{5.62, 0., 1.56}, {9., 0., .9}, 72.f}, {{6.66, 0., 1.32}, {16.66, 0., .3}, 80.f}};
+	const FView Morning[] = {
+		{{33., -25., .3}, {.5, -.5, 1.}, 36.f}, {{15.5, -8.5, .3}, {5.5, -1.2, .7}, 52.f}, {{-14., -10.5, .4}, {-4.6, -3., 1.2}, 52.f}, {{-.55, -6.75, 3.25}, {-2.05, -5., 1.95}, 38.f},
+		// (From high enough that the world stands behind her.)
+		{{25., -20., 14.5}, {0., 0., .4}, 40.f}, {{-24., -18., 13.5}, {-.6, 0., .4}, 40.f}, {{9., -11., 6.4}, {.5, -3.2, 1.4}, 42.f},
+		// (And from below, where only the world's own light falls.)
+		{{22., -17., -12.}, {0., 0., .3}, 42.f}, {{-21., -17., -9.}, {-1., 0., .4}, 42.f},
+		// The Shrike, then the Kestrel.
+		{{15., -11., 8.}, {-.8, 0., .4}, 42.f}, {{-17., -10., 8.}, {-1., 0., .4}, 42.f}, {{32., -23., 17.}, {0., -2., 1.}, 42.f}, {{-34., -21., 17.}, {-1., -2., 1.}, 42.f},
+		// The white frigate: what the eye does to dark hulls must not burn her out.
+		{{66., -50., 40.}, {2., 0., 3.}, 46.f}, {{-68., -46., 38.}, {-2., 0., 3.}, 46.f}};
+	constexpr int32 FirstInSpace = 4, FirstSister = 9;
 	const FView Nightjar[] = {
 		{{33., -17., 7.}, {1.5, .5, 1.2}, 42.f}, {{0., -54., 3.}, {-.5, 0., 2.}, 44.f}, {{-38., -17., 10.}, {-1., 0., 1.4}, 42.f}, {{6., 8., 48.}, {-1., 0., 0.}, 50.f},
 		{{23., -8., 3.}, {13., -1., .9}, 46.f}, {{-23., -3.5, 1.4}, {-11., -.4, 1.3}, 58.f},
@@ -69,7 +87,7 @@ namespace
 
 	TConstArrayView<FView> Views(const int32 Id)
 	{
-		return Id == 907 ? TConstArrayView<FView>(Shrike) : Id == 910 ? TConstArrayView<FView>(Kestrel) : Id == 916 ? TConstArrayView<FView>(Parked) : Id == 911 ? TConstArrayView<FView>(Nightjar) : Id == 914 ? TConstArrayView<FView>(Halcyon) : Id == 905 ? TConstArrayView<FView>(Fleet) : Id == 900 ? TConstArrayView<FView>(Outside) : Id == 901 ? TConstArrayView<FView>(Inside) : TConstArrayView<FView>(Pad);
+		return Id == 918 ? TConstArrayView<FView>(Noon) : Id == 919 ? TConstArrayView<FView>(Morning) : Id == 907 ? TConstArrayView<FView>(Shrike) : Id == 910 ? TConstArrayView<FView>(Kestrel) : Id == 916 ? TConstArrayView<FView>(Parked) : Id == 911 ? TConstArrayView<FView>(Nightjar) : Id == 914 ? TConstArrayView<FView>(Halcyon) : Id == 905 ? TConstArrayView<FView>(Fleet) : Id == 900 ? TConstArrayView<FView>(Outside) : TConstArrayView<FView>(Inside);
 	}
 }
 
@@ -95,10 +113,17 @@ void FSpaceLookTake::Start(const int32 Id, ASpaceShip& Ship)
 		// (Her legs are a fifth of a metre longer than the Wyvern's, who was parked here.)
 		Changed = &Ship;
 		Ship.SetClass(TEXT("kestrel_v7"));
+		// (She hangs here rather than stands, and would burn as she does in flight.)
+		Ship.SetEnginesOnline(false);
 		Berth = FTransform(Ship.GetActorQuat(), Ship.GetActorLocation()+Ship.GetActorUpVector()*20.);
 		return;
 	}
-	Ship.SnapParts(1., Id == 902 ? 0. : 1.);
+	if (Id == 918 || Id == 919)
+	{
+		Ship.SetEnginesOnline(false);
+		Berth = FTransform(Ship.GetActorQuat(), Ship.GetActorLocation());
+	}
+	Ship.SnapParts(1., 1.);
 	if (Id != 900 && Id != 905) { return; }
 	// The other makers' hulls wear the same skins. They stand on the grass beside the pad.
 	for (const FGuest& Hull : Id == 905 ? TConstArrayView<FGuest>(Line) : TConstArrayView<FGuest>(Yard))
@@ -119,10 +144,17 @@ void FSpaceLookTake::Start(const int32 Id, ASpaceShip& Ship)
 }
 
 // Built ground at a level with its neighbours: a pad or a road, not meadow, whose plants stand in front of the people.
+// (A boulder is a thing of its own too: four people once stood inside one. From above it shows, whatever is inside it.)
 static bool Paved(const UWorld& World, const FVector& Spot, const FVector& Up)
 {
+	const auto Stone = [](const FHitResult& Hit)
+	{
+		const UStaticMeshComponent* Part = Cast<UStaticMeshComponent>(Hit.GetComponent());
+		return Part && GetNameSafe(Part->GetStaticMesh()).StartsWith(TEXT("SM_MS_"));
+	};
 	FHitResult Hit;
-	return World.LineTraceSingleByChannel(Hit, Spot+Up*160., Spot-Up*120., ECC_WorldStatic) && Hit.GetActor() && !Hit.GetActor()->IsA<APlanetActor>()
+	if (World.LineTraceSingleByChannel(Hit, Spot+Up*900., Spot-Up*120., ECC_WorldStatic) && Stone(Hit)) { return false; }
+	return World.LineTraceSingleByChannel(Hit, Spot+Up*160., Spot-Up*120., ECC_WorldStatic) && Hit.GetActor() && !Hit.GetActor()->IsA<APlanetActor>() && !Stone(Hit)
 		&& FMath::Abs((Hit.ImpactPoint-Spot)|Up) < 60.;
 }
 
@@ -132,6 +164,9 @@ static FVector PavedSpot(const UWorld& World, const FVector& At, const FVector& 
 	const FVector Side = Up^Ahead;
 	FVector Best = At;
 	double BestScore = -1.e9;
+	// (A parked ship stands in the way with all of her: somebody once stood with their head in the hull, where no ray before them met it.)
+	TArray<TPair<FTransform, FBox>> Hulls;
+	for (TActorIterator<ASpaceShip> It(&World); It; ++It) { Hulls.Emplace(It->GetActorTransform(), It->CalculateComponentsBoundingBoxInLocalSpace().ExpandBy(80.)); }
 	for (int32 Ring = 0; Ring <= 8; ++Ring)
 	{
 		for (int32 Turn = 0; Turn < (Ring ? 16 : 1); ++Turn)
@@ -143,6 +178,7 @@ static FVector PavedSpot(const UWorld& World, const FVector& At, const FVector& 
 				const FVector Foot = Middle+Side*(Step*Width/6.);
 				FHitResult Hit;
 				Score += Paved(World, Foot, Up) ? 1. : 0.;
+				for (const auto& [Place, Hull] : Hulls) { Score -= Hull.IsInsideOrOn(Place.InverseTransformPosition(Foot+Up*100.)) ? 3. : 0.; }
 				Score -= World.LineTraceSingleByChannel(Hit, Foot+Up*110.-Ahead*330., Foot+Up*110.+Ahead*330., ECC_Visibility) ? 2. : 0.;
 				for (const double Away : Lenses)
 				{
@@ -157,6 +193,9 @@ static FVector PavedSpot(const UWorld& World, const FVector& At, const FVector& 
 	return Best;
 }
 
+// Long and loose styles, to see that they hang downwards wherever on the world somebody stands.
+static const TCHAR* LooseHair[] = {TEXT("Hair_L_Straight"), TEXT("Hair_M_TwistedBraids"), TEXT("Hair_L_AfroCurly"), TEXT("Hair_S_LowPonytail"), TEXT("Hair_M_BobMessy"), TEXT("Hair_L_StraightBangs")};
+
 void FSpaceLookTake::StartPeople(const int32 Id, ASpaceSite& Site, const FVector& At, const FVector& Forward, const FVector& InUp)
 {
 	*this = FSpaceLookTake();
@@ -164,17 +203,28 @@ void FSpaceLookTake::StartPeople(const int32 Id, ASpaceSite& Site, const FVector
 	Ahead = FVector::VectorPlaneProject(Forward, Up).GetSafeNormal();
 	Side = Up^Ahead;
 	const TCHAR* Roles[] = {TEXT("worker"), TEXT("citizen"), TEXT("mechanic"), TEXT("traveller"), TEXT("trader"), TEXT("colonist"), TEXT("bartender"), TEXT("medbay_medic")};
+	if (Id == 915) { SpaceMetaHuman::AuditStreetFigures(); }
 	if (Id == 915) { Middle = PavedSpot(*Site.GetWorld(), At, Ahead, Up, 200., TArray<double>{150., 480.}); return; }
-	const int32 Count = Id == 903 ? 6 : 8;
-	const double Spacing = Id == 903 ? 230. : 120.;
+	const int32 Count = Id == 917 ? UE_ARRAY_COUNT(LooseHair) : 8;
+	const double Spacing = Id == 903 ? 220. : 120.;
 	const FVector Centre = PavedSpot(*Site.GetWorld(), At, Ahead, Up, Spacing*Count, Id == 903 ? TArray<double>{330., 1600.} : TArray<double>{150.});
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		const FVector Spot = Centre+Side*((Index-.5*(Count-1))*Spacing);
 		FHitResult Hit;
 		const FVector Floor = Site.GetWorld()->LineTraceSingleByChannel(Hit, Spot+Up*160., Spot-Up*260., ECC_WorldStatic) ? FVector(Hit.ImpactPoint) : Spot;
-		const FString Role = Roles[Index];
-		const uint32 Seed = 9103u+Id*131u+Index*1187u;
+		// (Beside their distant figures also the two whom a player looks at most: they had none.)
+		const FString Role = Id == 917 ? TEXT("citizen") : Id == 903 && Index == 2 ? TEXT("commander") : Id == 903 && Index == 3 ? TEXT("captain") : Roles[Index];
+		uint32 Seed = 9103u+Id*131u+Index*1187u;
+		// (Every other one with the second head of their build: there the distant figure used to be somebody else.)
+		for (int32 Try = 0; Id == 903 && Index%2 && Try < 400 && !SpaceMetaHuman::HeadOf(Role, static_cast<int32>(Seed)).Contains(TEXT("Head02")); ++Try) { Seed += 613u; }
+		if (Id == 917)
+		{
+			const TCHAR* Style = LooseHair[Index];
+			for (int32 Try = 0; Try < 4000 && !SpaceMetaHuman::HairOf(Role, static_cast<int32>(Seed)).Contains(Style); ++Try) { Seed += 613u; }
+			UE_LOG(LogTemp, Display, TEXT("[look] hair %d: asked for %s, %s on %s, seed %u; up is (%.2f, %.2f, %.2f)"), Index, Style, *FPaths::GetBaseFilename(SpaceMetaHuman::HairOf(Role, static_cast<int32>(Seed))),
+				*FPaths::GetBaseFilename(SpaceMetaHuman::HeadOf(Role, static_cast<int32>(Seed))), Seed, Up.X, Up.Y, Up.Z);
+		}
 		ASpaceNpc* Person = Site.GetWorld()->SpawnActor<ASpaceNpc>();
 		if (!Person) { continue; }
 		Person->Stand(Role, Seed, Floor, Ahead, Up);
@@ -194,7 +244,7 @@ void FSpaceLookTake::StartPeople(const int32 Id, ASpaceSite& Site, const FVector
 	}
 }
 
-void FSpaceLookTake::StartSkins(ASpaceSite& Site, ASpaceShip& Ship)
+void FSpaceLookTake::StartSkins(const int32 Id, ASpaceSite& Site, ASpaceShip& Ship, const FVector& SunTo)
 {
 	*this = FSpaceLookTake();
 	UWorld* World = Site.GetWorld();
@@ -208,6 +258,7 @@ void FSpaceLookTake::StartSkins(ASpaceSite& Site, ASpaceShip& Ship)
 		const auto* Light = It->GetLightComponent();
 		if (Light && Light->IsVisible() && Light->Intensity > Best) { Best = Light->Intensity; ToSun = -It->GetActorForwardVector(); }
 	}
+	if (!SunTo.IsZero()) { ToSun = SunTo; } // (The light itself follows only on the next frame.)
 	// Faces to the sun, a little turned so that they keep their shape. The far lens stands on the pad if any way allows it.
 	const FVector Sunward = FVector::VectorPlaneProject(ToSun, Up).GetSafeNormal(UE_SMALL_NUMBER, Ship.GetActorForwardVector());
 	const FVector Asked = Middle;
@@ -234,7 +285,7 @@ void FSpaceLookTake::StartSkins(ASpaceSite& Site, ASpaceShip& Ship)
 	Side = Up^Ahead;
 	// From the fairest to the darkest.
 	struct FWho { const TCHAR* Role; const TCHAR* Head; };
-	const FWho Four[] = {{TEXT("senate_aide"), TEXT("MHC_senate_aide")}, {TEXT("guard"), TEXT("TallMale_Head01")}, {TEXT("citizen"), TEXT("ShortFemale_Head0")}, {TEXT("citizen"), TEXT("TallFemale_Head0")}};
+	const FWho Four[] = {{TEXT("senate_aide"), TEXT("MHC_senate_aide")}, {TEXT("guard"), TEXT("TallMale_Head01")}, {Id == 902 ? TEXT("engineer") : TEXT("citizen"), Id == 902 ? TEXT("MHC_engineer") : TEXT("ShortFemale_Head0")}, {TEXT("citizen"), TEXT("TallFemale_Head0")}};
 	for (int32 Index = 0; Index < 8; ++Index)
 	{
 		const FWho& Who = Four[Index%4];
@@ -295,11 +346,13 @@ void FSpaceLookTake::StepSkins(ACameraActor& Camera, const FString& ShotDir, con
 	}
 }
 
+#include "SpaceEyeTake.inl"
+
 void FSpaceLookTake::StepPeople(const int32 Id, ACameraActor& Camera, const FString& ShotDir, const double Time, const double Duration)
 {
 	for (const auto& Who : Row) { if (Who.IsValid()) { Who->HoldForTake(false, true); } }
 	if (Row.IsEmpty()) { return; }
-	const int32 Each = Id == 903 ? 3 : 2, Count = Row.Num()*Each;
+	const int32 Each = Id == 903 ? 4 : Id == 917 ? 1 : 2, Count = Row.Num()*Each;
 	const double Span = Duration/Count;
 	const int32 Shot = Time <= 0. ? 0 : FMath::Clamp(static_cast<int32>(Time/Span), 0, Count-1);
 	const ASpaceNpc* Who = Row[Shot/Each].Get();
@@ -310,10 +363,10 @@ void FSpaceLookTake::StepPeople(const int32 Id, ACameraActor& Camera, const FStr
 	double Angle = 40.;
 	if (Id == 903)
 	{
-		// The two together from close by, at the distance of the switch through a long lens, and from behind.
-		Look = Pair+Up*98.;
-		Lens = Look+(Kind == 2 ? -Ahead*330. : Ahead*(Kind == 1 ? 1600. : 330.))+Up*22.;
-		Angle = Kind == 1 ? 11. : 52.;
+		// The two together from close by, at the distance of the switch through a long lens, from behind, and their faces.
+		Look = Pair+Up*(Kind == 3 ? 160.*Who->GetActorScale3D().Z : 98.);
+		Lens = Look+(Kind == 2 ? -Ahead*330. : Ahead*(Kind == 1 ? 1600. : Kind == 3 ? 380. : 330.))+Up*(Kind == 3 ? 4. : 22.);
+		Angle = Kind == 1 ? 11. : Kind == 3 ? 24. : 52.;
 	}
 	else if (Kind == 0)
 	{
@@ -321,6 +374,7 @@ void FSpaceLookTake::StepPeople(const int32 Id, ACameraActor& Camera, const FStr
 		Look = Body && Body->GetBoneIndex(TEXT("head")) != INDEX_NONE ? Body->GetBoneLocation(TEXT("head"))+Up*3. : Foot+Up*160.;
 		Lens = Look+Ahead*92.+Side*(Shot/Each%2 ? 34. : -34.)+Up*3.;
 		Angle = 30.;
+		if (Id == 917) { Look -= Up*8.; Lens = Look+Ahead*135.+Side*95.+Up*4.; Angle = 36.; }
 	}
 	else
 	{
@@ -480,23 +534,50 @@ void FSpaceLookTake::StepMakes(ASpaceShip& Ship, ACameraActor& Camera, const FSt
 void FSpaceLookTake::Step(const int32 Id, ASpaceShip& Ship, ACameraActor& Camera, const FString& ShotDir, const double Time, const double Duration)
 {
 	if (Id == 906) { StepSkins(Camera, ShotDir, Time, Duration); return; }
+	if (Id == 902) { StepEyes(Camera, ShotDir, Time, Duration); return; }
 	if (Id == 908) { StepMakes(Ship, Camera, ShotDir, Time, Duration); return; }
 	if (Id == 909) { StepCuts(Camera, ShotDir, Time, Duration); return; }
 	if (Id == 915) { StepHeads(Camera, ShotDir, Time, Duration); return; }
 	if (IsPeople(Id)) { StepPeople(Id, Camera, ShotDir, Time, Duration); return; }
 	const auto Shots = Views(Id);
 	const double Each = Duration/Shots.Num();
-	const int32 Shot = Time <= 0. ? 0 : FMath::Clamp(static_cast<int32>(Time/Each), 0, Shots.Num()-1);
+	// (When all are taken it goes back to the first one: the stage's own picture is made at the end.)
+	const int32 Shot = Time <= 0. || Stills >= Shots.Num() ? 0 : FMath::Clamp(static_cast<int32>(Time/Each), 0, Shots.Num()-1);
 	const FView& View = Shots[Shot];
 	if (Id == 907) { Ship.SetDrive(TEXT("service"), Shot >= 3 && Shot < 6 ? 1. : 0.); }
 	if (Id == 910 || Id == 911 || Id == 914 || Id == 916)
 	{
 		// (The ramps are down for the pictures of the sterns.)
 		Ship.SnapParts(Id == 916 ? 1. : 0., (Id == 911 || Id == 914) && Shot == 5 ? 1. : 0.);
-		Ship.SetActorLocationAndRotation(Berth.GetLocation(), Berth.GetRotation(), false, nullptr, ETeleportType::ResetPhysics);
+		// (The parked one is set down once and then left to herself: whether she stays on her feet is part of the test.)
+		if (Id != 916 || Time < 1.) { Ship.SetActorLocationAndRotation(Berth.GetLocation(), Berth.GetRotation(), false, nullptr, ETeleportType::ResetPhysics); }
+	}
+	if (Id == 919)
+	{
+		const bool bSpace = Shot >= FirstInSpace;
+		if (const int32 Turn = Shot < FirstSister ? 0 : 1+(Shot-FirstSister)/2, Want = Turn == 3 ? 4 : Turn; Want != FMath::Max(Make, 0))
+		{
+			Make = Want;
+			Changed = &Ship;
+			Ship.SetClass(Makes[Want]);
+		}
+		// (In space she flies: her drives glow and her lights are on.)
+		Ship.SetEnginesOnline(bSpace);
+		Ship.SnapParts(bSpace ? 0. : 1., bSpace ? 0. : 1.);
+		FTransform At = Berth;
+		if (const APlanetActor* World = Ship.Body(); bSpace && World)
+		{
+			// 90 km up and a third of a right angle further round towards the sun: it stands 48 degrees high there, some forty beside the lens.
+			// (Over the pad it stood at 13: the decks took a fifth of its light, and nothing else was in the picture.)
+			const FVector Pad = Berth.GetUnitAxis(EAxis::Z), Flat = (Berth.GetUnitAxis(EAxis::X)*.42-Berth.GetUnitAxis(EAxis::Y)*.9).GetSafeNormal();
+			const FQuat Round(FVector::CrossProduct(Pad, Flat).GetSafeNormal(), FMath::DegreesToRadians(35.));
+			const FVector Core = World->GetActorLocation();
+			At = FTransform(Round*Berth.GetRotation(), Core+Round.RotateVector(Berth.GetLocation()-Core)+Round.RotateVector(Pad)*9.e6);
+		}
+		Ship.SetActorLocationAndRotation(At.GetLocation(), At.GetRotation(), false, nullptr, ETeleportType::ResetPhysics);
 	}
 	// A little sideways travel shows how the light runs over the bevels.
-	const double Slide = Id >= 907 && Shot >= FirstInside ? 0. : FMath::Clamp(Time/Each-Shot, 0., 1.)-.5;
+	const double Slide = (Id >= 907 && Id < 918 && Shot >= FirstInside) || (Id == 918 && Shot >= 13) ? 0. : FMath::Clamp(Time/Each-Shot, 0., 1.)-.5;
 	const FVector Look = Ship.FromShipM(View.Look), Up = Ship.GetActorUpVector();
 	FVector Lens = Ship.FromShipM(View.Eye);
 	const FVector Way = (Look-Lens).GetSafeNormal();
@@ -513,7 +594,15 @@ void FSpaceLookTake::Step(const int32 Id, ASpaceShip& Ship, ACameraActor& Camera
 bool FSpaceLookTake::Finish(const int32 Id, FString& Note)
 {
 	const int32 Beside = Guests.Num();
-	if (Changed.IsValid()) { Changed->SetClass(TEXT("wyvern_v7")); }
+	if (Changed.IsValid())
+	{
+		if (Id == 916)
+		{
+			const FVector Gone = Changed->GetActorLocation()-Berth.GetLocation();
+			UE_LOG(LogTemp, Display, TEXT("[look] parked: moved %.0f cm up and %.0f cm sideways since she was set down"), Gone|Berth.GetUnitAxis(EAxis::Z), FVector::VectorPlaneProject(Gone, Berth.GetUnitAxis(EAxis::Z)).Size());
+		}
+		Changed->SetClass(TEXT("wyvern_v7"));
+	}
 	Changed.Reset();
 	for (const auto& Guest : Guests) { if (Guest.IsValid()) { Guest->Destroy(); } }
 	Guests.Reset();
@@ -527,7 +616,9 @@ bool FSpaceLookTake::Finish(const int32 Id, FString& Note)
 		if (Id == 915) { Note = FString::Printf(TEXT("%d faces in use of %d asked for"), Shown, UE_ARRAY_COUNT(FacesInUse)); return Shown >= 12 && Stills == 2*UE_ARRAY_COUNT(FacesInUse); }
 		if (Id == 909) { return People == 8 && Stills == 18; }
 		if (Id == 906) { return People == 8 && Far == 4 && Beside == 1 && Stills == 13; }
-		return Id == 903 ? Far == 6 && Stills == 18 : People == 8 && Stills == 16;
+		if (Id == 902) { if (Mirror.IsValid()) { Mirror->Destroy(); } return People == 8 && Stills == UE_ARRAY_COUNT(EyeShots); }
+		if (Id == 917) { return People == UE_ARRAY_COUNT(LooseHair) && Stills == People; }
+		return Id == 903 ? Far == 8 && Stills == 32 : People == 8 && Stills == 16;
 	}
 	Note = FString::Printf(TEXT("%d pictures, %d other hulls"), Stills, Beside);
 	if (Id == 908) { return Stills == UE_ARRAY_COUNT(Makes)*3; }

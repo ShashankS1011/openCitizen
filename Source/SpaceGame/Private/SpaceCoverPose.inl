@@ -34,11 +34,30 @@ FVector CoverAim(const FCover& C, const bool bLong)
 {
 	// (The body faces +Y with its right hand at -X.)
 	static const bool bPriorPistol = FParse::Param(FCommandLine::Get(), TEXT("PriorCoverPistol"));
+	// (And up beside the head, not in front of it: seen from ahead there was a rifle and no face.)
+	static const bool bPriorBeside = FParse::Param(FCommandLine::Get(), TEXT("PriorPinnedLow"));
 	// (A pistol lies level across the chest behind something low: upright it would stand right before their face.)
 	FVector Ready = C.bLow
 		? ((bLong ? FVector(.80, .16, .50) : bPriorPistol ? FVector(.86, .22, -.16) : PistolRests(true))+C.Normal*(bLong || bPriorPistol ? .16 : 0.)).GetSafeNormal()
 		// Held in close, the stock down by the ribs: well forward of upright, with the muzzle past the ear and not before the face.
-		: ((bLong || bPriorPistol ? FVector(-.05, .46, .86) : PistolRests(false))+C.Normal*.10).GetSafeNormal();
+		: ((bLong || bPriorPistol ? FVector(bPriorBeside ? -.05 : -.24, .46, .86) : PistolRests(false))+C.Normal*.10).GetSafeNormal();
+	// (Everybody waited with the rifle on end before their face, every time.)
+	if (!C.bLow && bLong && C.Down > .001) { Ready = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Ready, FVector(.34, .60, -.72).GetSafeNormal()), C.Down).RotateVector(Ready).GetSafeNormal(); }
+	if (C.bLow && C.bWall && bLong && SpaceCoverBody::LowAside())
+	{
+		// They kneel along the wall with a shoulder to it, and the rifle lies along it too, a little down: across them and then turned off the wall it stood on end before their face.
+		const FVector Goes = C.Along*(C.Along.Y < 0. ? -1. : 1.);
+		Ready = (Goes-FVector::UpVector*.16+C.Normal*.12).GetSafeNormal();
+		// (From over the wall straight to along it the barrel went through it, a third of a metre deep, each time they ducked back. Up first, and down along it once they are low.)
+		static const bool bPriorUpBy = FParse::Param(FCommandLine::Get(), TEXT("PriorUpByWall"));
+		if (const double Lifts = FMath::Max(FMath::SmoothStep(.06, .40, C.Out), FMath::SmoothStep(.1, .5, C.Blind)); !bPriorUpBy && Lifts > 0.)
+		{
+			// (No steeper than it takes to clear the top: on end it stood right before their face, both hands and all, at every second look out.)
+			static const bool bPriorSteep = FParse::Param(FCommandLine::Get(), TEXT("PriorLessSteep"));
+			const FVector High = (bPriorSteep ? Goes*.45+FVector::UpVector*.86+C.Normal*.22 : Goes*.76+FVector::UpVector*.60+C.Normal*.26).GetSafeNormal();
+			Ready = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Ready, High), Lifts).RotateVector(Ready).GetSafeNormal();
+		}
+	}
 	// However they are turned, never at the wall: along it, and a little away.
 	if (C.bWall && (bLong || bPriorPistol || !C.bLow)) { Ready = (Ready+C.Normal*FMath::Max(0., .14-(Ready | C.Normal))).GetSafeNormal(); }
 	const double Shown = CoverRaised(C);
@@ -55,7 +74,7 @@ void CoverLean(FCompactPose& Pose, const FVector& Toward, const double Radians)
 }
 
 /** How far below the shoulder's line the weapon waits. */
-double CoverLower(const FCover& C, const bool bLong) { return C.bLow ? (bLong ? 13. : 27.) : bLong ? 33. : 21.; }
+double CoverLower(const FCover& C, const bool bLong) { return C.bLow ? (bLong ? 13. : 27.) : bLong ? FMath::Lerp(33., 15., C.Down) : 21.; }
 
 /** Where the clip has the feet, noted before a fight lowers the hips. They hang from the hips: mixed in from where those had taken them, both
  * boots were 10 to 20 cm in the ground for as long as somebody went down on a knee or got up from it. */
@@ -89,7 +108,10 @@ void CoverHips(FCompactPose& Pose, const FCover& C)
 	const FCompactPoseBoneIndex L = FindCompactBone(Pose, TEXT("thigh_l")), R = FindCompactBone(Pose, TEXT("thigh_r"));
 	const FVector Toes = (C.Feet[0].Toe.GetSafeNormal2D()+C.Feet[1].Toe.GetSafeNormal2D())*.5;
 	if (bPrior || !L.IsValid() || !R.IsValid() || Toes.Size() < .35) { return; }
-	const FVector Way = Toes.GetSafeNormal(), Front = (FVector::UpVector^(GetBoneCompTransform(Pose, L).GetLocation()-GetBoneCompTransform(Pose, R).GetLocation())).GetSafeNormal2D();
+	// (And never further round than hips go from where the whole of them faces, wherever the boots were left.)
+	static const bool bPriorToes = FParse::Param(FCommandLine::Get(), TEXT("PriorKneelToes"));
+	const double Ahead = FMath::Atan2(Toes.X, Toes.Y), Held = bPriorToes ? Ahead : FMath::Clamp(Ahead, -1., 1.);
+	const FVector Way(FMath::Sin(Held), FMath::Cos(Held), 0.), Front = (FVector::UpVector^(GetBoneCompTransform(Pose, L).GetLocation()-GetBoneCompTransform(Pose, R).GetLocation())).GetSafeNormal2D();
 	const double Off = FMath::Atan2((Way^Front).Z, Way | Front), Over = (Off-FMath::Clamp(Off, -.32, .32))*C.Weight*FMath::SmoothStep(.35, .7, Toes.Size());
 	if (FMath::Abs(Over) < .01) { return; }
 	ApplyCompSpaceDeltaRotation(Pose, TEXT("pelvis"), FQuat(FVector::UpVector, -Over));
@@ -117,7 +139,7 @@ void CoverTrunk(FCompactPose& Pose, const FCover& C, const double Raised = 0.)
 		const double Fold = FMath::Clamp(FMath::Acos(FMath::Clamp((C.TopCm-2.-4.*C.Duck-Behind-(bPriorKnees ? 0. : Raised))/Tall, bPriorKnees ? .72 : .67, 1.)), .10, bPriorKnees ? .76 : .84);
 		// Coming up, the barrel decides the height; from the side they stay on the knee.
 		Drop = Now-FMath::Lerp(Behind, C.bOver ? 46. : 54., Out);
-		const double Bow = FMath::Lerp(Fold, .13, Out);
+		const double Bow = FMath::Lerp(Fold, .13+C.Bow, Out);
 		ApplyCompSpaceDeltaRotation(Pose, TEXT("pelvis"), FQuat(FVector::ForwardVector, -.55*Bow*W));
 		CoverLean(Pose, FVector(0., 1., 0.), .45*Bow*W);
 		if (!C.bOver) { CoverLean(Pose, C.Along, .30*Out*W); }
@@ -126,7 +148,7 @@ void CoverTrunk(FCompactPose& Pose, const FCover& C, const double Raised = 0.)
 	{
 		Drop = FMath::Lerp(4.+5.*C.Duck, 7., Out);
 		CoverLean(Pose, -C.Normal, .11*(1.-Out)*W);
-		CoverLean(Pose, FVector(0., 1., 0.), (.05*(1.-Out)+.13*Out+.12*C.Duck)*W);
+		CoverLean(Pose, FVector(0., 1., 0.), (.05*(1.-Out)+(.13+.6*C.Bow)*Out+.12*C.Duck)*W);
 		CoverLean(Pose, C.Along, (C.Side > 0. ? .20 : .27)*Out*W);
 	}
 	Pose[Hips].AddToTranslation(Pose.GetParentBoneIndex(Hips).IsValid()
@@ -257,7 +279,7 @@ bool OneHandOver(const FCover& C, const bool bLong)
 	return C.bLow && !bLong && !bPrior;
 }
 
-void CoverTuck(FCompactPose& Pose, const FCover& C, const bool bLong)
+void CoverTuck(FCompactPose& Pose, const FCover& C, const bool bLong, const double Held = 0.)
 {
 	static const bool bPriorOver = FParse::Param(FCommandLine::Get(), TEXT("PriorBlindOver"));
 	if (C.bLow && C.Blind > .05 && !bPriorOver)
@@ -275,10 +297,16 @@ void CoverTuck(FCompactPose& Pose, const FCover& C, const bool bLong)
 		}
 		return;
 	}
-	const double W = C.bLow ? 0. : FMath::SmoothStep(.05, .45, C.Blind)*C.Weight;
+	const double W = C.bLow ? 0. : FMath::SmoothStep(.05, .45, C.Blind)*C.Weight, WL = W*(1.-FMath::Clamp(Held, 0., 1.)); // (Held: on a wound already)
 	const FCompactPoseBoneIndex Chest = FindCompactBone(Pose, TEXT("spine_03"));
 	if (W < .001 || !Chest.IsValid()) { return; }
-	SolveTwoBoneLimbIK(Pose, FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")), GetBoneCompTransform(Pose, Chest).GetLocation()+FVector(1., 21., -9.), FVector(.25, -.25, -1.).GetSafeNormal(), static_cast<float>(W));
+	SolveTwoBoneLimbIK(Pose, FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")), GetBoneCompTransform(Pose, Chest).GetLocation()+FVector(1., 21., -9.), FVector(.25, -.25, -1.).GetSafeNormal(), static_cast<float>(WL));
+	if (const FCompactPoseBoneIndex Free = FindCompactBone(Pose, TEXT("hand_l")); Free.IsValid() && !SpaceCoverBody::PriorBlindRifle())
+	{
+		// (Flat on the chest, and not a loose fist in the air before it: fingers along +X, the palm to -Y.)
+		const FQuat Flat = FRotationMatrix::MakeFromXY(FVector(-.90, -.10, .40), FVector(-.10, 1., .02)).ToQuat();
+		SetBoneCompRotation(Pose, Free, FQuat::Slerp(GetBoneCompTransform(Pose, Free).GetRotation(), Flat, WL).GetNormalized());
+	}
 	const FCompactPoseBoneIndex Hand = FindCompactBone(Pose, TEXT("hand_r"));
 	if (!Hand.IsValid()) { return; }
 	const FTransform Holds = GetBoneCompTransform(Pose, Hand);
@@ -318,6 +346,7 @@ struct FCoverCarry
 	SpaceFightHold::FKneeAt Points[2];   // and which way each points
 	double Room = 0.;                    // how far the hips are held up for the legs under them, cm
 	double Elbows[2] = {0., 0.};         // and each elbow
+	FVector Barrel = FVector::ZeroVector; // how far the weapon is swung about its stock to be out of the wall, as a rotation vector
 	double Was = 0., Down = 0.;          // how far out they were the frame before, and how much they are on their way back in
 };
 
@@ -352,6 +381,7 @@ struct FFightCarry
 	FVector RawPalm = FVector::ZeroVector, ShownPalm = FVector::ZeroVector; // the hand from the chest
 	FVector At = FVector::ZeroVector, Goal = FVector::ZeroVector, Speed = FVector::ZeroVector;
 	bool bHas = false, bHips = false;
+	double Past = 0.; // for how long the fight has had no say in them, s
 
 	static FVector Between(const FQuat& From, const FQuat& To)
 	{
@@ -415,11 +445,111 @@ void CoverElbows(FCompactPose& Pose, const FCover& C, double (&Kept)[2], const b
 			if (Cost < Least) { Least = Cost; Best = Turn; }
 		}
 		Kept[S] = bFresh ? Best : FMath::FInterpTo(Kept[S], Best, Dt, 13.);
+		// (Forearms were still in the wall for a third of a second at a time, and which way out this had believed in nobody could tell.)
+		static const bool bTrace = FParse::Param(FCommandLine::Get(), TEXT("CoverTrace"));
+		if (bTrace)
+		{
+			const FVector At = Root+FQuat(Line, Kept[S]*C.Weight).RotateVector(Elbow-Root);
+			for (int32 I = 0; I < 2; ++I)
+			{
+				const FVector P = I ? (At+Hand.GetLocation())*.5 : At;
+				const double Deep = 4.-((P-C.WallCm) | C.Normal), Low = C.TopCm+C.WallCm.Z+4.-P.Z;
+				if (Deep <= 6. || (C.bLow && Low <= 6.)) { continue; }
+				UE_LOG(LogTemp, Display, TEXT("[elbow] frame %llu arm %d %s: %.0f cm into the wall, %.0f under its top, %.0f short of its end, turned %.2f of %.2f, weight %.2f, out %.2f blind %.2f"), static_cast<uint64>(GFrameCounter), S, I ? TEXT("half way") : TEXT("elbow"),
+					Deep, C.bLow ? Low : -1., 4.-((P-C.EdgeCm) | C.Along), Kept[S], Best, C.Weight, C.Out, C.Blind);
+			}
+		}
 		if (FMath::Abs(Kept[S]*C.Weight) < .01) { continue; }
 		const FVector Pole = FVector::VectorPlaneProject(FQuat(Line, Kept[S]*C.Weight).RotateVector(Elbow-Root), Line).GetSafeNormal();
 		if (Pole.IsZero()) { continue; }
 		SolveTwoBoneLimbIK(Pose, Arms[S][0], Arms[S][1], Arms[S][2], Hand.GetLocation(), Pole, 1.f);
 		SetBoneCompRotation(Pose, H, Hand.GetRotation());
+	}
+}
+
+/** An arm that does something as it was filmed, and was filmed with nothing in front of it. The nearer it comes to the wall the higher it goes, until it is over
+ * the top, or round the end of something tall. (Thrown from low behind a block, the whole forearm went through it and the hand came out at its end.) */
+void CoverHandsOut(FCompactPose& Pose, const FCover& C, const bool bLeftAlone, double (&Kept)[2], const bool bFresh, const double Dt)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorThrowWall"));
+	if (bPrior || !C.bWall || C.Weight < .01) { return; }
+	static const FName Arms[2][4] = {{FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l")), FName(TEXT("middle_01_l"))}, {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r")), FName(TEXT("hand_r")), FName(TEXT("middle_01_r"))}};
+	for (int32 S = 0; S < (bLeftAlone ? 1 : 2); ++S)
+	{
+		const FCompactPoseBoneIndex A = FindCompactBone(Pose, Arms[S][0]), E = FindCompactBone(Pose, Arms[S][1]), H = FindCompactBone(Pose, Arms[S][2]), M = FindCompactBone(Pose, Arms[S][3]);
+		if (!A.IsValid() || !E.IsValid() || !H.IsValid()) { continue; }
+		const FTransform Hand = GetBoneCompTransform(Pose, H);
+		const FVector P = Hand.GetLocation(), Q = M.IsValid() ? P+(GetBoneCompTransform(Pose, M).GetLocation()-P)*1.7 : P;
+		const double Before = FMath::Min((P-C.WallCm) | C.Normal, (Q-C.WallCm) | C.Normal), Near = 1.-FMath::SmoothStep(9., 36., Before);
+		const double Off = C.bLow ? C.TopCm+C.WallCm.Z+8.-FMath::Min(P.Z, Q.Z) : 7.-FMath::Min((P-C.EdgeCm) | C.Along, (Q-C.EdgeCm) | C.Along);
+		if (Near <= 0. || Off <= 0.) { continue; }
+		const FVector Root = GetBoneCompTransform(Pose, A).GetLocation();
+		FVector Goal = P+(C.bLow ? FVector::UpVector : C.Along)*(Off*Near*C.Weight);
+		// (Further than the arm is long there is no other side to get to: it stays on this one.)
+		const double Long = FVector::Dist(Root, GetBoneCompTransform(Pose, E).GetLocation())+FVector::Dist(GetBoneCompTransform(Pose, E).GetLocation(), P);
+		if (FVector::Dist(Goal, Root) > Long*.97)
+		{
+			Goal = Root+(Goal-Root).GetSafeNormal()*(Long*.97);
+			const double Still = C.bLow ? C.TopCm+C.WallCm.Z+4.-Goal.Z : 3.-((Goal-C.EdgeCm) | C.Along);
+			if (Still > 0.) { Goal += C.Normal*FMath::Max(0., 9.-((Goal-C.WallCm) | C.Normal))*FMath::SmoothStep(0., 5., Still)*C.Weight; }
+		}
+		const FVector Line = (Goal-Root).GetSafeNormal();
+		const FVector Pole = FVector::VectorPlaneProject(GetBoneCompTransform(Pose, E).GetLocation()-Root, Line).GetSafeNormal();
+		if (Pole.IsZero()) { continue; }
+		SolveTwoBoneLimbIK(Pose, Arms[S][0], Arms[S][1], Arms[S][2], Goal, Pole, 1.f);
+		SetBoneCompRotation(Pose, H, Hand.GetRotation());
+	}
+	CoverElbows(Pose, C, Kept, bFresh, Dt);
+}
+
+/** Whatever they do with it: a barrel that would be in the wall is swung out of it about its stock, the nearest way there is, and both hands go with
+ * it. (Following somebody who ran behind the corner, the muzzle was eight centimetres in the edge for a quarter of a second.) */
+void CoverBarrel(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FVector& Kept, const bool bFresh, const double Dt)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorBarrelOut"));
+	const FCover& C = Params.Cover;
+	const FCompactPoseBoneIndex Holds = FindCompactBone(Pose, TEXT("hand_r")), Other = FindCompactBone(Pose, TEXT("hand_l"));
+	if (bPrior || !C.bWall || !Params.bWeaponInHandR || !Holds.IsValid() || !Other.IsValid()) { Kept = FVector::ZeroVector; return; }
+	const FTransform Weapon = Params.WeaponInHandR*GetBoneCompTransform(Pose, Holds);
+	const FVector Butt = Weapon.TransformPosition(Params.ButtCm), Muzzle = Weapon.TransformPosition(FVector(C.MuzzleCm, 0., Params.ButtCm.Z)), Dir = (Muzzle-Butt).GetSafeNormal();
+	const double Long = FVector::Dist(Muzzle, Butt);
+	FVector Want = FVector::ZeroVector;
+	if (Long > 10. && C.Blind < .05)
+	{
+		const FVector Ways[3] = {C.Normal, FVector::UpVector, C.Along};
+		const bool bHas[3] = {true, C.bLow, C.bRound()};
+		double Turns[3] = {0., 0., 0.};
+		for (const double Share : {1., .8, .6})
+		{
+			const FVector At = Butt+Dir*(Long*Share);
+			const double In[3] = {3.-((At-C.WallCm) | C.Normal), C.TopCm+C.WallCm.Z+3.-At.Z, 3.-((At-C.EdgeCm) | C.Along)};
+			// (Out one way is out.)
+			if (In[0] <= 0. || (bHas[1] && In[1] <= 0.) || (bHas[2] && In[2] <= 0.)) { continue; }
+			for (int32 K = 0; K < 3; ++K) { if (bHas[K]) { Turns[K] = FMath::Max(Turns[K], In[K]/(Long*Share*FMath::Max(.3, FVector::VectorPlaneProject(Ways[K], Dir).Size()))); } }
+		}
+		int32 Least = 0;
+		for (int32 K = 1; K < 3; ++K) { if (bHas[K] && Turns[K] < Turns[Least]) { Least = K; } }
+		if (Turns[Least] > 0.) { Want = (Dir^Ways[Least]).GetSafeNormal()*FMath::Min(Turns[Least], .45); }
+	}
+	Kept = bFresh ? Want : FMath::VInterpTo(Kept, Want, Dt, Want.SizeSquared() > Kept.SizeSquared() ? 26. : 9.);
+	const FVector Swing = Kept*C.Weight;
+	const double Angle = Swing.Size();
+	if (Angle < .004) { return; }
+	const FQuat Turn(Swing/Angle, Angle);
+	static const FName Arms[2][3] = {{FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l"))}, {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r")), FName(TEXT("hand_r"))}};
+	// (The other hand only if it is on the weapon.)
+	const FVector Free = GetBoneCompTransform(Pose, Other).GetLocation();
+	const bool bBoth = FMath::PointDistToSegment(Free, Butt, Muzzle) < 15.;
+	for (int32 S = bBoth ? 0 : 1; S < 2; ++S)
+	{
+		const FCompactPoseBoneIndex A = FindCompactBone(Pose, Arms[S][0]), E = FindCompactBone(Pose, Arms[S][1]), H = S ? Holds : Other;
+		if (!A.IsValid() || !E.IsValid()) { continue; }
+		const FTransform Hand = GetBoneCompTransform(Pose, H);
+		const FVector Root = GetBoneCompTransform(Pose, A).GetLocation(), Goal = Butt+Turn.RotateVector(Hand.GetLocation()-Butt);
+		const FVector Pole = FVector::VectorPlaneProject(GetBoneCompTransform(Pose, E).GetLocation()-Root, (Goal-Root).GetSafeNormal()).GetSafeNormal();
+		if (Pole.IsZero()) { continue; }
+		SolveTwoBoneLimbIK(Pose, Arms[S][0], Arms[S][1], Arms[S][2], Goal, Pole, 1.f);
+		SetBoneCompRotation(Pose, H, (Turn*Hand.GetRotation()).GetNormalized());
 	}
 }
 
@@ -492,7 +622,13 @@ void CoverSettle(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FCove
 		{
 			// Where the line of fire will pass the plane of the face once the barrel is down, and again as deep as such things usually are.
 			// (Going by the barrel as it is now, still held up, they would rise too far and sink again.)
-			const FVector Line = C.Aim.GetSafeNormal(), Level = Butt+FVector(0., 0., CoverLower(C, Params.bWeaponShouldered)*(1.-CoverRaised(C)));
+			const FVector Line = C.Aim.GetSafeNormal();
+			FVector Level = Butt+FVector(0., 0., CoverLower(C, Params.bWeaponShouldered)*(1.-CoverRaised(C)));
+			// (With the barrel still up the butt hangs well below the shoulder and the forearms below that. Going by those they shot up by twenty centimetres more
+			// than it took and sank again, in a third of a second: three in four of all the bobs there were. It will lie where the shoulder is.)
+			static const bool bPriorStraight = FParse::Param(FCommandLine::Get(), TEXT("PriorStraightUp"));
+			const double Laid = bPriorStraight || !C.bOver ? 1. : CoverRaised(C);
+			if (Laid < 1.) { Level.Z = FMath::Lerp(Joint(TEXT("upperarm_r")).GetLocation().Z+1., Level.Z, Laid); }
 			const double Into = -(Line | C.Normal);
 			// (Faded in: nearly along the wall, that point is far off, and switching it on in one frame throws the whole body.)
 			const double First = FMath::Max(0., (Level-C.WallCm) | C.Normal)/FMath::Max(Into, .15)*FMath::SmoothStep(.08, .22, Into);
@@ -516,7 +652,9 @@ void CoverSettle(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FCove
 							Arm = FMath::Max(Arm, FMath::Lerp(-100., C.TopCm+4.5-(At.Z-Floor+CoverLower(C, Params.bWeaponShouldered)*(1.-CoverRaised(C))), Into1));
 						}
 					}
-					Lack = FMath::Max(Lack, FMath::Min(Arm, Lack+14.));
+					// (And with a barrel that points up at somebody, high over the top as it is: the arm under it still lay eleven centimetres in the stone, for as long as they fired.)
+					static const bool bPriorRest = FParse::Param(FCommandLine::Get(), TEXT("PriorArmRests"));
+					Lack = FMath::Lerp(Lack, FMath::Max(Lack, FMath::Min(Arm, bPriorRest ? Lack+14. : FMath::Max(Lack+14., 12.))), Laid);
 				}
 				Want.Z += FMath::Clamp(Lack, -30., 70.)*Out;
 			}
@@ -559,6 +697,7 @@ void CoverSettle(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FCove
 		Pose[Hips].AddToTranslation(Above.IsValid() ? GetBoneCompTransform(Pose, Above).InverseTransformVector(By) : By);
 	};
 	Move(Shift*W);
+	CoverBarrel(Pose, Params, Kept.Barrel, bFresh, Dt);
 	CoverElbows(Pose, C, Kept.Elbows, bFresh, Dt);
 
 	FCompactPoseBoneIndex Bones[2][4] = {{FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)},
@@ -601,17 +740,33 @@ void CoverSettle(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FCove
 	}
 	static const bool bPriorKnees = FParse::Param(FCommandLine::Get(), TEXT("PriorKneeRule"));
 	// Down until both legs reach the floor.
+	// (Upright at a tall wall, only so far for feet that are merely too far off: seen from a distance, where people are moved every few frames only, the feet
+	// stayed behind a side step and the hips went down to the knees and up again, 45 cm in a quarter of a second.)
+	static const bool bPriorPull = FParse::Param(FCommandLine::Get(), TEXT("PriorLegsPull"));
+	double Fell = 0.;
 	for (int32 Pass = 0; Pass < 4; ++Pass)
 	{
-		double Short = 0.;
+		double Short = 0., Under = 0.;
 		for (int32 L = 0; L < 2; ++L)
 		{
 			const FVector To = Ankles[L]-GetBoneCompTransform(Pose, Bones[L][0]).GetLocation();
 			const double Reach = (Upper[L]+Lower[L])*.985, Flat = FMath::Min(To.Size2D(), Reach*.98);
 			Short = FMath::Max(Short, -To.Z-FMath::Sqrt(Reach*Reach-Flat*Flat));
+			Under = FMath::Max(Under, -To.Z-Reach);
 		}
+		if (!C.bLow && !bPriorPull) { Short = FMath::Min(Short, FMath::Max(Under+.5, 12.-Fell)); }
 		if (Short < .05) { break; }
+		Fell += Short;
 		Move(FVector(0., 0., -Short));
+	}
+	if (!C.bLow && !bPriorPull)
+	{
+		for (int32 L = 0; L < 2; ++L)
+		{
+			const FVector To = Ankles[L]-GetBoneCompTransform(Pose, Bones[L][0]).GetLocation();
+			const double Reach = (Upper[L]+Lower[L])*.985, Deep = FMath::Min(FMath::Abs(To.Z), Reach), Flat = FMath::Sqrt(FMath::Max(0., Reach*Reach-Deep*Deep)), Is = To.Size2D();
+			if (Is > Flat+.5) { Ankles[L] -= FVector(To.X, To.Y, 0.)*(1.-Flat/Is); }
+		}
 	}
 	// Whatever asked for it, the body is not thrown from one frame to the next. (Before the legs are solved, so that the feet stay where they are.)
 	if (!bPriorSpring) { Move(Carry.Hips(GetBoneCompTransform(Pose, Hips).GetLocation(), Params.BodyToWorld, C.bWall ? C.Normal : FVector::ZeroVector, Dt)); }
@@ -628,6 +783,9 @@ void CoverSettle(FCompactPose& Pose, const FSmartObjectPoseParams& Params, FCove
 			{
 				const FVector H = GetBoneCompTransform(Pose, Bones[L][0]).GetLocation();
 				Lift = FMath::Max(Lift, SpaceFightHold::RoomUnder({H.X, H.Y, H.Z}, {Ankles[L].X, Ankles[L].Y, Ankles[L].Z}));
+				// (And on a kerb or a slab the foot is no higher than the seat: with an ankle above the hip the knee had only up and back to go, into the ribs.)
+				static const bool bPriorHigh = FParse::Param(FCommandLine::Get(), TEXT("PriorHighFoot"));
+				if (!bPriorHigh) { Lift = FMath::Max(Lift, (Ankles[L].Z+10.-H.Z)*FMath::SmoothStep(4., 10., C.Feet[L].AtCm.Z-Floor)); }
 			}
 			Kept.Room = bFresh ? Lift : FMath::FInterpTo(Kept.Room, Lift, static_cast<double>(Dt), 14.);
 			if (Kept.Room > .05) { Move(FVector(0., 0., Kept.Room*W)); }

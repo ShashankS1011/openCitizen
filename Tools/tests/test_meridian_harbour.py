@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 import json
 import math
+from pathlib import Path
 import unittest
 
 import numpy as np
@@ -66,7 +67,7 @@ class Harbour(unittest.TestCase):
         service = report["high_line"]
         del report
         added = read_layer()
-        self.assertEqual(set(added), {"schema", "blocks", "required", "block_part_ids", "lights", "instances"})
+        self.assertEqual(set(added), {"schema", "blocks", "required", "block_part_ids", "lights", "instances", "lanes"})
         names = added["block_part_ids"]
         self.assertEqual(names[:14], ["hp38_" + k for k in kit.MODULES])
         self.assertEqual(names[14:], ["cp36_plant_iris", "cp36_plant_rush", "cp36_plant_cascade"])
@@ -76,15 +77,22 @@ class Harbour(unittest.TestCase):
         self.assertEqual(len(rows), 48)
         self.assertEqual(sum(r[0] < 14 for r in rows), 25)
         self.assertTrue(all(len(r) == 6 and r[1] == 0 for r in rows))
-        expected = 0xA2623B58A8F1350D
-        self.assertEqual(kit.fingerprint(service, rows, added["lights"]), expected)
-        # A revision of either the fixed location or the sailing lane must
-        # be surveyed again before it is allowed through the runtime gate.
+        expected = 0x4068630440FBD122
+        self.assertEqual(kit.fingerprint(rows, added["lights"]), expected)
         changed = [[*r] for r in rows]
         changed[5][2] += 0.01
-        self.assertNotEqual(kit.fingerprint(service, changed, added["lights"]), expected)
-        service["scenic"]["departures"][1][104][1] += 0.01
-        self.assertNotEqual(kit.fingerprint(service, rows, added["lights"]), expected)
+        self.assertNotEqual(kit.fingerprint(changed, added["lights"]), expected)
+        # The lanes may rise and fall with the curve of a larger world, but a
+        # boat must not come nearer to the pieces.
+        source = (Path(__file__).resolve().parents[2] / "Source/SpaceGame/Private/SpaceMeridianHarbour.h").read_text()
+        self.assertIn(f"SideM = {kit.SIDE:.2f}".replace("0.", "."), source)
+        self.assertIn(f"HeightM = {kit.HEIGHT:.1f}".replace("0.", "."), source)
+        self.assertIn(f"0x{expected:016x}ULL", source)
+        side, height = kit.drift(service, added["lanes"])
+        self.assertLessEqual(side, kit.SIDE)
+        self.assertLessEqual(height, kit.HEIGHT)
+        service["scenic"]["departures"][1][104][1] += 0.1
+        self.assertGreater(kit.drift(service, added["lanes"])[0], kit.SIDE)
 
     def test_only_paired_shapes_and_real_scanned_surfaces(self):
         parts = importer.validate(kit.KIT)

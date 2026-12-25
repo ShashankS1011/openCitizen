@@ -101,16 +101,29 @@ LOOK = r"""
 {
     Sea.P1 = P1; Sea.Up = up; Sea.T = Time; Sea.Share = SeaShare.xyz;
     // A lake has no swell, and its waves have had less room to grow.
-    Sea.Tall = SeaTall.xyz*lerp(float3(1.,1.,1.),float3(0.,.34,.80),isFresh);
-    Sea.Sea = SeaTall.w; Sea.WindMps = length(WindSea)*lerp(1.,.8,isFresh);
+    Sea.Open = lerp(1.-saturate(Drift.y),1.,step(.02,Fresh));
+    Sea.Tall = SeaTall.xyz*lerp(float3(1.,1.,1.),float3(0.,.34,.80),max(isFresh,1.-Sea.Open));
+    Sea.Sea = SeaTall.w*lerp(.15,1.,Sea.Open); Sea.WindMps = length(WindSea)*lerp(1.,.8,isFresh);
     Sea.DepthM = lerp(shoreM,60.,isFresh);
     Sea.Along = Tone.At(P,21000.,61.); Sea.Torn = Tone.At(P,9500.,62.); Sea.Uneven = Tone.At(P,7000.,63.);
-    float BedM = lerp(bedNow,2.,isFresh), Rain = saturate(SurfaceWater.w), Storm = saturate(SurfaceState.z);
+    // (Laid over a triangle from the land into deep water the fine byte, which ends 1.27 m off the waterline, says shallow all the way. There the coarse one is right.)
+    float bedCoarse = Sounding*306.-51.;
+    bedNow = lerp(bedNow,bedCoarse,SeaCloudy.w*smoothstep(1.,2.,abs(bedCoarse-(BedStep*255.-128.)*.01)));
+    float BedM = lerp(bedNow,2.,isFresh), Rain = saturate(SurfaceWater.w), Storm = saturate(SurfaceState.z), Gloom = max(Storm,saturate(SurfaceState.w));
     float3 Swallow = SeaSwallow.xyz, Cloudy = SeaCloudy.xyz;
     float3 seaN, seaBase, seaScatter, seaAbsorb;
     float seaCover, seaRough;
     LOOK_TEXT
     float seaSpec = .25;
+    // On a flat of mud the plane of the water cuts the ground's triangles, some metres wide, and pools had corners. There it ends where the mud's own
+    // small relief comes through, a hand high; what it leaves bare is the wet ground below.
+    float flatMud = Silt.x*(1.-smoothstep(.15,.55,Sea.Open))*(1.-smoothstep(.5,1.6,BedM))*(1.-smoothstep(400.,1500.,Dist*.01));
+    [branch] if (flatMud > .01)
+    {
+        float humps = .15*Tone.At(P,2600.,171.)+.10*Tone.At(P,640.,172.)+.05*Tone.At(P,150.,173.);
+        float stays = lerp(1.,smoothstep(-.012,.018,BedM-humps),flatMud);
+        seaSpec *= stays; seaAbsorb *= stays; seaScatter *= stays; seaCover *= stays;
+    }
     [branch] if (ShelfBlend > .0001)
     {
         float roughOffshore = 0.;
@@ -124,6 +137,13 @@ LOOK = r"""
     Rough = lerp(Rough,seaRough,saturate(oceanWeight+calm));
     BaseCol = lerp(BaseCol,seaBase,oceanWeight);
     Opacity = lerp(Opacity,seaCover,oceanWeight);
+    // The engine lights the water's body with the sun as it stands above the air, by night too: shallow bays glowed turquoise in the dark.
+    // So the water scatters by the sun's height over this very place, reddish when it is low, and swallows what it no longer scatters.
+    float sunUp = dot(up,ResolvedView.AtmosphereLightDirection[0].xyz);
+    float3 byDay = lerp(float3(.62,.34,.16),1.,smoothstep(.02,.34,sunUp))*smoothstep(-.09,.10,sunUp)*(1.-.62*Gloom);
+    // (Under a thick deck the light is grey as well as weak, and so is what comes back out of the water.)
+    byDay *= lerp(1.,float3(1.,.80,.58),Gloom);
+    seaAbsorb += seaScatter*(1.-byDay); seaScatter *= byDay;
     Scatter = lerp(Scatter,seaScatter*.01,oceanWeight);
     Absorb = lerp(Absorb,seaAbsorb*.01,oceanWeight);
     Reflectivity = lerp(Reflectivity,seaSpec,oceanWeight);
@@ -142,7 +162,8 @@ else
 {
     FPlanetTone Tone;
     float3 P = P1*TILE_CM;
-    Sea.P1 = P1; Sea.Up = up; Sea.T = Time; Sea.Share = SeaShare.xyz; Sea.Tall = SeaTall.xyz; Sea.Sea = SeaTall.w;
+    Sea.P1 = P1; Sea.Up = up; Sea.T = Time; Sea.Share = SeaShare.xyz;
+    Sea.Open = 1.-saturate(Drift.y); Sea.Tall = SeaTall.xyz*lerp(float3(0.,.34,.80),float3(1.,1.,1.),Sea.Open); Sea.Sea = SeaTall.w*lerp(.15,1.,Sea.Open);
     Sea.WindMps = length(WindSea); Sea.DepthM = Drift.x;
     Sea.Along = Tone.At(P,21000.,61.); Sea.Torn = Tone.At(P,9500.,62.); Sea.Uneven = Tone.At(P,7000.,63.);
     move = Sea.Shape(MoveA,MoveB,MoveASampler,A1,A2,A3,A4,B1,B2,B3,B4,max(.9,Dist*.01/45.))*(1.-smoothstep(0.,.02,Fresh));
@@ -234,10 +255,10 @@ return water;
 PICTURES = HERE.parents[1] / "SourceAssets/generated/sea"
 SHEETS = "/Game/Megaplant_Library/SeaSheets"      # (a folder that is never cooked: only the volumes made of them go into the game)
 LOOPS = {"MoveA": "A_move", "MoveB": "B_move", "LeanA": "A_lean", "LeanB": "B_lean", "LeanC": "C_lean"}
-WAVES = [f"{size}{k}" for size in "ABC" for k in range(1, 5)]
+WAVES = [f"{size}{k}" for size in "ABC" for k in range(1, 5)] + ["Silt"]  # (Silt.x: how brown a sheltered shallow is; no wave, but handed over with them)
 # (the game sets these by wind and place: PlanetActor.cpp, SteerSea)
 WAVE_DEFAULTS = {"A1": (6, 0, 0), "A2": (0, 6, 0), "A3": (6, 4, 0), "A4": (-4, 6, 0), "B1": (32, 4, 0), "B2": (-4, 32, 0), "B3": (36, -20, 0), "B4": (20, 36, 0),
-                 "C1": (191, 19, 0), "C2": (-19, 191, 0), "C3": (178, -150, 0), "C4": (150, 178, 0)}
+                 "C1": (191, 19, 0), "C2": (-19, 191, 0), "C3": (178, -150, 0), "C4": (150, 178, 0), "Silt": (0, 0, 0)}
 
 
 def named(kind, name):
@@ -304,7 +325,7 @@ def open_sea_inputs(material, pictures, wanted, y):
             content.connect(square, "", part_of, "")
         else:
             default = {"SeaTall": (.55, .84, .86, 2.4), "SeaShare": (.5, .5, .5, 0.), "SeaSwallow": (.45, .11, .055, 0.), "SeaCloudy": (.008, .0105, .015, 0.)}[name]
-            add(name, unreal.MaterialExpressionVectorParameter, "RGBA" if name == "SeaTall" else "", parameter_name=name, default_value=unreal.LinearColor(*default))
+            add(name, unreal.MaterialExpressionVectorParameter, "RGBA" if name in ("SeaTall", "SeaCloudy") else "", parameter_name=name, default_value=unreal.LinearColor(*default))
     return rows
 
 

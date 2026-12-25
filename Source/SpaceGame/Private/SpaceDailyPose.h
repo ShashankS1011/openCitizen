@@ -14,6 +14,8 @@ struct FSpaceDailyPose
 	bool bUpOrDown = false;
 	/** Their hands have something to do, or are about to: no gesture of a whole body goes over it when they say a word. */
 	bool bBusy = false;
+	/** On their feet, and leaning on nothing. */
+	bool bUpright = false;
 	/** On one knee: how high above the soles the top of the thing on the ground is. Below 0: not measured. */
 	double GroundTop = -1.;
 	SpaceDaily::FVec Places[3];

@@ -23,7 +23,15 @@ struct FSpaceCarryErrand
 		const FTransform& From, const FTransform& To, const TArray<FVector>& There, const TArray<FVector>& Over);
 	/** On their own way with something, since before anybody looked. Whether by these two throws of the dice they have a load, and what. */
 	static bool Haul(ASpaceNpc& Who, double Whether, double What);
+	/** Of those within forty metres of there, enough carry something: one in seven. In a market everybody stood about with a crate. -PriorPorters */
+	static bool Enough(const class ASpaceSite& Site, const FVector& At);
 	bool Hauling() const { return Step == EStep::Haul; }
+	/** How far it reaches past the shoulder while they have it, cm. */
+	double Beyond() const;
+	/** How hard it is just now, 0 to 1: most while it comes up. */
+	double Strain() const;
+	/** Too much of a weight to stop for a word with. */
+	bool Weighs() const { return Hauling() && Kind != SpaceCarry::ELoad::Parcel && Kind != SpaceCarry::ELoad::Kit; }
 	/** A trunk for two (left and right of it, going its X way). The first of them says the word. */
 	static bool GiveTwo(ASpaceNpc& Left, ASpaceNpc& Right, USceneComponent* Part, USceneComponent* Base, const FTransform& From, const FTransform& To, const TArray<FVector>& Over);
 	/** Only on foot along these points against Base, with nothing in their hands: out of the way again. */

@@ -13,6 +13,10 @@ namespace SpaceHullShine
 {
 	/** How much light, in lux, falls on a surface turned straight to the ground. SunUp: sine of the sun's height under the ship. */
 	double GroundLux(double SunLux, double AltitudeM, double RadiusM, double SunUp, bool bClouds);
-	/** Called each frame. Up points from the world to the eye, Look is where the camera looks. All in the engine's axes. */
-	void Tick(UWorld& World, const FVector& Up, const FVector& Look, double SunLux, double AltitudeM, double RadiusM, double SunUp, bool bClouds);
+	/** -PlanetShine[=share]: the world's light on everything near it, stations too, with shadows, so that it stays out of rooms and cockpits.
+	 *  0 without it. Off until its pictures are won. */
+	double Whole();
+	/** Called each frame. Up points from the world to the eye, Look is where the camera looks. All in the engine's axes.
+	 *  EyeEV: how far the eye may open. The lamp behind the camera is made for an eye set for space; lower down by night it turned ships white. */
+	void Tick(UWorld& World, const FVector& Up, const FVector& Look, double SunLux, double AltitudeM, double RadiusM, double SunUp, bool bClouds, double EyeEV = 99.);
 }

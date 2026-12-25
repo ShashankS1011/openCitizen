@@ -2299,7 +2299,18 @@ void SpaceInstruments::Hud(const FSpacePaint& Paint, const ASpaceShip& Ship, con
 		Paint.Text(Ship.Notice(), CX, LineY, 22.f, Fade(Amber, Fresh), FP::Centre, FP::Bold, 40);
 		}
 	}
-	if (Ship.IsRefuelling())
+	// On the glass it shares the one line with the drives and the notices: lower down it lay across the dash screens.
+	if (Ship.IsRefuelling() && bOpen)
+	{
+		if (Ship.JumpState() != ASpaceShip::EJump::Spooling && !Ship.IsAutoLanding() && Ship.NoticeFresh() <= 0.0)
+		{
+			FCueLine Fuel(Paint);
+			Fuel.Say(TEXT("Taking on fuel"), SpaceUi::Ink);
+			Fuel.Say(FString::Printf(TEXT("%.0f%%"), Ship.JumpFuel() * 100.0), Glass);
+			Fuel.Draw(CX, LineY+12.f);
+		}
+	}
+	else if (Ship.IsRefuelling())
 	{
 		Paint.Text(FString::Printf(TEXT("TAKING ON FUEL  %.0f%%"), Ship.JumpFuel() * 100.0), CX, CY + 189.f, 20.f, Glass, FP::Centre);
 	}

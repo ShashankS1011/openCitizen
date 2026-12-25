@@ -34,6 +34,7 @@
 #include "SpaceGreybox.h"
 #include "SpaceSite.h"
 #include "SpaceShuttle.h"
+#include "SpaceMeridianChoice.h"
 
 namespace
 {
@@ -2267,6 +2268,7 @@ void ASpaceGameMode::SaveGame()
 	}
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetStringField(TEXT("books"), Economy.Save());
+	Root->SetStringField(TEXT("meridian"), SpaceMeridianChoice::Site());
 	SaveReception(Root);
 	FSpaceShuttle::Save(*this,Root);
 	Root->SetNumberField(TEXT("place"), SavedPlace);
@@ -2355,6 +2357,7 @@ void ASpaceGameMode::WriteTestSave()
 	}
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetStringField(TEXT("books"), Economy.Save());
+	Root->SetStringField(TEXT("meridian"), SpaceMeridianChoice::Site());
 	SaveReception(Root);
 	FSpaceShuttle::Save(*this,Root);
 	Root->SetNumberField(TEXT("place"), FSpaceSystem::Station);
@@ -2478,6 +2481,10 @@ bool ASpaceGameMode::LoadGame()
 	if (Root->TryGetObjectField(TEXT("factions"), Part))
 	{
 		Factions.Load(*Part);
+		// (Games from before the new city do not say which one they were kept in.)
+		FString Town = TEXT("meridian_v2");
+		Root->TryGetStringField(TEXT("meridian"), Town);
+		if (Town != SpaceMeridianChoice::Site()) { Factions.Rehouse(FSpaceSystem::Meridian); }
 	}
 	if (Root->TryGetObjectField(TEXT("world"), Part))
 	{
@@ -2490,6 +2497,8 @@ bool ASpaceGameMode::LoadGame()
 	if (Root->TryGetObjectField(TEXT("surveys"), Part))
 	{
 		SurveyBook.Load(*Part);
+		if (Planet) { SurveyBook.OntoTheLand(*Planet); }
+		for (const auto& World : LandableWorlds) { if (World.Value && World.Value != Planet) { SurveyBook.OntoTheLand(*World.Value); } }
 	}
 	else
 	{

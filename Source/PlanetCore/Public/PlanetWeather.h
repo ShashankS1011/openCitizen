@@ -23,7 +23,9 @@ struct WeatherClimate {
     Vec3d showerCentre = {}; // Optional unit vector for a local rain or snow override
     Vec3d lowCentre = {};    // Centre of a rotating low in the advected air mass
     bool outflow = false; // cold air runs out from under the storms of the map, ahead of their rain
+    double drizzleFrom = .60, drizzleFull = .86; // share of the sky covered: fine rain does not fall from blue gaps
     bool dusty = false;   // the storms of the map carry dust, not water
+    bool dustFoot = false; // its thin foot counts as well: the dust in the air begins where the wall is drawn
     Vec3d greatStorm = {};  // the great thunderstorm in play, in the axes of the map; its length is its strength, 0..1
     const CloudField* field = nullptr; // The planet's weather map, once worked out: cloud and rain are read from it (see PlanetCloudMap.h)
 };

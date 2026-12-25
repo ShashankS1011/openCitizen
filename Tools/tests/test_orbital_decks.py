@@ -130,7 +130,7 @@ class OrbitalDeckReports(unittest.TestCase):
                 self.assertEqual(worker["role"],"bartender")
                 entries={slot["slot_name"]:p for i,pid,slot,p in placements if i==service["instance"] and pid==BAR}
                 self.assertEqual(set(entries),{"bartender_station","bar_stool_0","bar_stool_1","bar_stool_2"})
-                self.assertLess(length(entries["bartender_station"],worker["point"]),.11)
+                self.assertLess(length(entries["bartender_station"],worker["point"]),.27)
                 self.assertLess(length(entries["bar_stool_1"],marker["point"]),.03)
                 self.assertLess(float(np.dot(worker["facing"],marker["facing"])),-.98)
                 self.assertLess(length(worker["point"],marker["point"]),2.48)

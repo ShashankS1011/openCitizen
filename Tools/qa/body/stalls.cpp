@@ -1,0 +1,5 @@
+// frames in which a walker's place stands still though it moved the frame before and after
+#include <algorithm>
+#include "tape.h"
+using namespace SpaceBody;
+int main(int n,char**a){ for(int k=1;k<n;++k){ FTape T; if(!T.Read(a[k])) continue; struct W{const FFrame*l=0;double p1=0,p2=0;}; std::map<unsigned,W> M; std::map<unsigned,int> C; std::map<std::string,int> L; double s=0; for(auto&F:T.Frames){ auto&w=M[F.Who]; if(w.l&&F.Frame==w.l->Frame+1){ FV d{F.In.World[0]-w.l->In.World[0],F.In.World[1]-w.l->In.World[1],F.In.World[2]-w.l->In.World[2]}; double p=d.Size()/F.In.Dt; s+=p>40?F.In.Dt:0; if(w.p2>60&&w.p1<2&&p>60){ C[F.Who]++; L[T.Words[F.Label]]++; } w.p2=w.p1; w.p1=p; } else w.p1=w.p2=0; w.l=&F; } int all=0,ev=0; for(auto&[q,c]:C) all+=c; printf("%d: %d stalls of one frame in %.0f s of moving;",T.Stage,all,s); for(auto&[q,c]:C) if(c>3) printf(" %u:%d",q,c); puts(""); std::vector<std::pair<int,std::string>> v; for(auto&[l,c]:L) v.push_back({-c,l}); std::sort(v.begin(),v.end()); for(size_t i=0;i<v.size()&&i<3;++i) printf("     %d %s\n",-v[i].first,v[i].second.c_str()); } }

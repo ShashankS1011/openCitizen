@@ -476,6 +476,7 @@ private:
 	void DrawScreenContents(const FSpacePaint* Paint, TArray<FSpaceScreenButton>& OutButtons);
 	void DrawCursorOverlay(const FSpacePaint& Paint) const;
 	void UpdateMaterialEmissive();
+	float SeatShare = 1.f;
 
 	ESpaceDiegeticScreenKind Kind = ESpaceDiegeticScreenKind::Custom;
 	FScreenPainter CustomPainter;

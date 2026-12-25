@@ -136,11 +136,14 @@ return wind;
 LEAF_CODE = """
 float h = saturate(Life.x);
 float shade = saturate(Life.z);
+// Between the blades of the scan's picture the open sky is painted black. In its small versions, a few dozen metres off, that black ran into the
+// blades: the grass lost all the light of the sky and stood as a dark patch round the walker. No blade is really shaded below this.
+float open = max(Packed.r,.80);
 float film = saturate(SurfaceWater.x);
 float dry = Life.y * (1.-.28*film);
 float browning = dry*dry;
 float root = smoothstep(.015,.66,h);
-float occlusion = lerp(.30,1.,root) * (1.-.33*shade) * lerp(.72,1.,Packed.r);
+float occlusion = lerp(.30,1.,root) * (1.-.33*shade) * lerp(.72,1.,open);
 float3 living = Albedo * Chlorophyll;
 float pigment = dot(living,float3(.26,.64,.10));
 float3 sap = lerp(float3(.85,.975,1.09),float3(1.26,.96,.67),dry);
@@ -148,14 +151,14 @@ float3 sap = lerp(float3(.85,.975,1.09),float3(1.26,.96,.67),dry);
 float3 leaf = lerp(living*sap,pigment*lerp(float3(1.4,.955,.486),float3(3.05,2.42,1.22),smoothstep(.35,.85,dry)),browning*.80);
 leaf = lerp(leaf,leaf*float3(.78,.93,.82),film)*occlusion;
 // The tips catch frost first. Keep veins and the darker underside visible.
-float ice = saturate(SurfaceWater.y) * smoothstep(.37,.89,h) * (.48+.45*Packed.r);
+float ice = saturate(SurfaceWater.y) * smoothstep(.37,.89,h) * (.48+.45*open);
 leaf = lerp(leaf,float3(.52,.60,.64)*(.77+min(.28,pigment)),ice);
 // The leaf atlas packs linear transmittance into B. Keep the original
 // dry-to-live ratio, root and ice response without tinting the front.
 Diffusion = leaf * saturate(Packed.b) * lerp(1.,.14/.27,dry) * (.64+.36*root) * (1.-.72*ice);
 Gloss = lerp(clamp(.12+.86*Packed.g,.39,.87),.305,.74*film*root);
 Gloss = lerp(Gloss,.78,ice);
-Ambient = saturate(Packed.r * (.49+.51*root));
+Ambient = saturate(open * (.49+.51*root));
 return leaf;
 """
 

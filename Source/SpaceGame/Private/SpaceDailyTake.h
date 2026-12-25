@@ -22,6 +22,12 @@ struct FSpaceDailyTake
 	void End();
 
 private:
+	/** -OnStairs with 775: the wide steps of the settlements, with people walking and running up and down them (SpaceStairsTake.cpp). */
+	bool OnStairs() const;
+	void BeginStairs(ASpaceSite& Site);
+	void StepStairs(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraActor& Camera, double Time, double Dt, double Duration);
+	bool FinishStairs(FString& Note) const;
+	double Deepest = 0., SunkFor = 0., OffFor = 0.; // a foot under the tread, cm and seconds; the person's own floor elsewhere than on a tread, seconds
 	struct FPlayer
 	{
 		TWeakObjectPtr<UPrimitiveComponent> Solid; // what they are to find by feeling for it

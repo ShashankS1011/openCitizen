@@ -71,6 +71,8 @@ struct FSpacePrecipitation
 	planet::precipitation::SurfaceWater Ground;
 	planet::storm::Land Land;
 	FSpaceGroundPressure Stems;
+	double DullAt[11] = {}, Dull = 0.; // how dull the day is at places round the viewer, and taken together
+	int32 DullNext = 0;
 	FLinearColor LastWater = FLinearColor::Black, LastState = FLinearColor::Black, LastBlow = FLinearColor::Black;
 	planet::Weather Air;
 	FVector LastEye = FVector::ZeroVector;
@@ -92,6 +94,8 @@ struct FSpacePrecipitation
 	TArray<FBlown> Blown;
 	double Sandy = 0.;
 	double Drifts = 0., AskDrifts = 0.; // loose snow underfoot, asked for once in a while
+	double WhiteLand = 0., AskWhite = 0.;
+	FVector WhiteAt = FVector::ZeroVector;
 
 	// Dust devils: thin whirls that wander over hot open ground by day, when the wind is light.
 	struct FDevil { FVector Foot = FVector::ZeroVector; double Age = 0., Life = 0., Tall = 0., Wide = 0., Seed = 0., Look = 0.; };
@@ -116,7 +120,7 @@ struct FSpacePrecipitation
 	double Swept = 0.;           // how far the bands have been driven, m
 	bool bKnowsPour = false;     // the material has the forms for it
 	planet::Vec3d EarthNow{1.447, .940, .488}, EarthWant{1.447, .940, .488};
-	double EarthAge = 0., EarthLow = 0.;
+	double EarthAge = 0., EarthLow = 0., DustGust = .5;
 	bool bKnowsVeil = false;     // and the one that takes away the sight
 	TWeakObjectPtr<UMaterialInstanceDynamic> Paint;
 	double WhereX = 0., WhereY = 0.; // the eye in the air that the wind carries along, m
@@ -213,7 +217,7 @@ struct FSpacePrecipitation
 		Paint->SetVectorParameterValue(TEXT("Axis"), FLinearColor(FVector4f(FVector3f(East), static_cast<float>(Up.Cross(East).Dot(North) < 0. ? -1. - High : 1. + High))));
 		// (Rain falls at some nine metres a second: at a height it is still upwind.)
 		Paint->SetVectorParameterValue(TEXT("Where"), FLinearColor(static_cast<float>(bSnowing ? Went.X : WhereX), static_cast<float>(bSnowing ? Went.Y : WhereY),
-			static_cast<float>(Wind.x * (bRain ? -.045 : bSnowing ? 1. : 0.)), static_cast<float>(Wind.y * (bRain ? -.045 : bSnowing ? 1. : 0.))));
+			static_cast<float>(Wind.x * (bRain ? -.045 : bSnowing ? 1. : .001)), static_cast<float>(Wind.y * (bRain ? -.045 : bSnowing ? 1. : .001)))); // (dust: only which way; so little is nothing to an older material)
 		FVector Across, Rise;
 		View.FindBestAxisVectors(Across, Rise);
 		Quad(View*.6, Across*3., Rise*3., bRain ? 80. : What == EVeil::Dust ? 81. : 82. + .87*FMath::Clamp(Flakes, 0., 1.), Opacity);
@@ -434,13 +438,16 @@ struct FSpacePrecipitation
 		const double Soft = FMath::SmoothStep(.025, .31, Gap) * Shell * Gain;
 		const FVector Sight = At / Range;
 		// Wind-projected rain needs a shorter shutter and lower per-pixel
-		// energy for long trails. Keep the slow tumbling flakes unchanged.
-		const double Exposure = bSnow ? .017 : .0114 + .020*Pour;
+		// energy for long trails. Flakes too: drawn out by the wind at full strength they were hard white lozenges, brighter than the snow
+		// on the ground. (-PriorFlakes: as they were.)
+		static const bool bOldFlakes = FParse::Param(FCommandLine::Get(), TEXT("PriorFlakes"));
+		const bool bSoftFlake = bSnow && !bOldFlakes;
+		const double Exposure = bSoftFlake ? .010 : bSnow ? .017 : .0114 + .020*Pour;
 		FVector Velocity = FromLocal(P.velocity) - MoveMps;
 		Velocity -= Sight * Sight.Dot(Velocity);
 		const double Streak = Velocity.Size() * .5 * Exposure;
 		const double AngularWidth = (bSnow ? .00084 : .00068) * Range;
-		const double Width = P.scale * (bSnow ? .0105 : .0023) + AngularWidth;
+		const double Width = P.scale * (bSoftFlake ? .0072 : bSnow ? .0105 : .0023) + AngularWidth;
 		const double Trail = FMath::Clamp(Streak, Width, bSnow ? .32 : .67 + .3*Pour);
 		const FVector Axis = Streak > .0001 ? Velocity.GetSafeNormal() : Wind;
 		FVector Across = Sight.Cross(Axis).GetSafeNormal();
@@ -449,8 +456,35 @@ struct FSpacePrecipitation
 		const double Glint = bSnow ? .76 + .22*FMath::Sin(Time*6.7 + P.phase)
 			: (.69 + .26*FMath::Sin(Time*4.34 + P.phase)) * (.64 + .36/(1. + 7.*Trail));
 		const double Sharp = bSnow ? (.47 + .14*P.speed) : (.155 + .115*P.speed) * (1. + 2.4*Pour);
-		const double Fade = Sharp * Glint * Weight * Soft * FMath::Clamp(1.42 - .047*Range, .43, 1.);
+		const double Fade = Sharp * Glint * Weight * Soft * FMath::Clamp(1.42 - .047*Range, .43, 1.)
+			* (bSoftFlake ? FMath::Pow(Width / Trail, .75) * FMath::Lerp(.25, .85, FMath::SmoothStep(.7, 2.4, Range)) : 1.); // (and one right before the eye is out of focus)
 		Quad(At, Across*Width, Along*Trail, bSnow ? 1. : 0., Fade);
+	}
+
+	// How much of the daylight the clouds take away over some twenty kilometres round the viewer: 0 under an open sky, 1 under a storm. The sea turns grey by
+	// it (SurfaceState.w). One place is asked in each frame, for the map is slow to change; high above the clouds it means nothing and fades out.
+	void Overcast(const UWorld& World, const APlanetActor* Body, const FVector& Eye, const double Dt, const bool bReset)
+	{
+		static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("PriorOvercast"));
+		if (bOff || !Body || Body->Visual().Archetype == EPlanetArchetype::Desert || !SpaceCloudscape::On()) { Dull = 0.; return; }
+		const planet::WeatherClimate Region = Body->Climate();
+		const planet::Vec3d P = Body->ToPlanetM(Eye), Over = planet::normalized(P);
+		const planet::Vec3d East = planet::normalized(planet::cross(FMath::Abs(Over.z) > .95 ? planet::Vec3d(1., 0., 0.) : planet::Vec3d(0., 0., 1.), Over)), North = planet::cross(Over, East);
+		constexpr int32 Places = UE_ARRAY_COUNT(DullAt);
+		const auto Ask = [&](const int32 I)
+		{
+			const int32 Ring = I == 0 ? 0 : I < 5 ? 4 : 6;
+			const double Turn = Ring == 0 ? 0. : UE_DOUBLE_TWO_PI * (I - (Ring == 4 ? 1 : 5) + .25) / Ring, AwayM = Ring == 0 ? 0. : Ring == 4 ? 5000. : 12000.;
+			const planet::Vec3d At = planet::normalized(Over + (East * FMath::Cos(Turn) + North * FMath::Sin(Turn)) * (AwayM / Region.radiusM)) * (Region.radiusM + 20.);
+			const planet::Weather There = planet::weatherAt(Region, At, SpaceCloudscape::Clock(&World));
+			DullAt[I] = FMath::SmoothStep(.42, .72, There.cloud) * FMath::Lerp(.45, 1., FMath::SmoothStep(.2, .6, There.lift)); // (a flat deck lets half of it through)
+		};
+		if (bReset) { for (int32 I = 0; I < Places; ++I) { Ask(I); } }
+		else { DullNext = (DullNext + 1) % Places; Ask(DullNext); }
+		double Sum = 0., Weight = 0.;
+		for (int32 I = 0; I < Places; ++I) { const double W = I == 0 ? 2. : I < 5 ? 1. : .6; Sum += W * DullAt[I]; Weight += W; }
+		const double Want = Sum / Weight * (1. - FMath::SmoothStep(1700., 4500., planet::length(P) - Region.radiusM));
+		Dull = bReset ? Want : FMath::Lerp(Want, Dull, FMath::Exp(-Dt / 3.));
 	}
 
 	void Wet(UWorld& World, double Day, double Dt, bool bReset, const bool bDusty)
@@ -483,7 +517,7 @@ struct FSpacePrecipitation
 			// For plants, puddles and dust: what lies on the land, and the wind with its gusts.
 			const FVector Wind = PlanetUnreal::Direction(Air.windMps);
 			const FLinearColor State(static_cast<float>(Land.puddle), static_cast<float>(Land.dust * (bDusty ? 1. : .15)), // (a green world has little dust to lose)
-				 static_cast<float>(SpaceDaylight::UnderStorm(Air.shower * (1. - Air.snowFraction))), 0.f);
+				 static_cast<float>(SpaceDaylight::UnderStorm(Air.shower * (1. - Air.snowFraction))), static_cast<float>(Dull));
 			const FLinearColor Blow(static_cast<float>(Wind.X), static_cast<float>(Wind.Y), static_cast<float>(Wind.Z), static_cast<float>(Air.gust));
 			if (!LastState.Equals(State, .004f) || !LastBlow.Equals(Blow, .02f) || bReset)
 			{
@@ -522,6 +556,20 @@ struct FSpacePrecipitation
 		return FMath::Max(Drifts, FMath::Min(1., Ground.frost)) * (1. - FMath::Min(1., Ground.film)) * FMath::SmoothStep(4.5, 13., planet::length(Air.windMps));
 	}
 
+	// How white the land under the viewer is, at any speed and height (Drifts knows only what lies underfoot).
+	double White(const APlanetActor* Body, const FVector& Eye, const double Dt)
+	{
+		if (!Body || Body->Visual().Archetype == EPlanetArchetype::Desert) { AskWhite = 0.; return WhiteLand = 0.; }
+		if ((AskWhite -= Dt) <= 0. || FVector::DistSquared(Eye, WhiteAt) > FMath::Square(100000.)) // (or after a jump)
+		{
+			AskWhite = 1.; WhiteAt = Eye;
+			const planet::Vec3d D = planet::normalized(Body->ToPlanetM(Eye));
+			const double GroundM = Body->Terrain().heightAt(D);
+			WhiteLand = planet::snowCoverAt(Body->Terrain(), D, GroundM, 8., Body->Terrain().climateAt(D, GroundM));
+		}
+		return FMath::Clamp(FMath::Max(WhiteLand, Ground.frost), 0., 1.) * (1. - FMath::Clamp(Ground.film, 0., 1.));
+	}
+
 	static double WhirlsOf(const planet::Weather& Air, const APlanetActor* Body, const double Sunlight)
 	{
 		static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("PriorSand"));
@@ -543,7 +591,10 @@ struct FSpacePrecipitation
 			const FVector Ahead = FVector::VectorPlaneProject(View, Up).GetSafeNormal();
 			const FVector Way = ((East * FMath::Cos(Turn) + North * FMath::Sin(Turn)) + Ahead * .6).GetSafeNormal();
 			D.Foot = Body.GroundUnder(Eye + Way * (Away * 100.));
-			D.Life = 70. + 190. * U(2); D.Tall = 60. + 260. * U(3) * U(3); D.Wide = 2.2 + 4.5 * U(4); D.Seed = U(5);
+			D.Life = 70. + 190. * U(2); D.Tall = 60. + 260. * U(3) * U(3); D.Seed = U(5);
+			// The tall ones are stout as well: of one width for all, a whirl of 300 m was a red hair.
+			static const bool bHair = FParse::Param(FCommandLine::Get(), TEXT("PriorDevilWidth"));
+			D.Wide = bHair ? 2.2 + 4.5 * U(4) : 1.5 + D.Tall * (.034 + .022 * U(4));
 			Devils.Add(D);
 			++DevilsMade;
 			NextDevil = 50. + 150. * U(6);
@@ -637,7 +688,11 @@ struct FSpacePrecipitation
 		if (Thick < .01) { Banks.Reset(); return; }
 		if (bKnowsVeil)
 		{
-			Shroud(EVeil::Dust, FMath::Lerp(420., 34., Thick), Wind, FMath::SmoothStep(0., .35, Thick)*Gain);
+			// It comes in gusts: now one sees a hundred and fifty metres, now a stone's throw.
+			static const bool bEven = FParse::Param(FCommandLine::Get(), TEXT("PriorDustFoot"));
+			DustGust = FMath::Lerp(FMath::Clamp(Air.gust, 0., 1.), DustGust, FMath::Exp(-Dt * 1.1));
+			const double Sight = bEven ? 34. : 32. * FMath::Lerp(1.6, .5, FMath::SmoothStep(.2, .85, DustGust));
+			Shroud(EVeil::Dust, FMath::Lerp(420., Sight, Thick), Wind, FMath::SmoothStep(0., .35, Thick)*Gain);
 			return;
 		}
 		if (Banks.IsEmpty())
@@ -761,7 +816,7 @@ struct FSpacePrecipitation
 				FVector V = Along * (Mps * Pace) - MoveMps;
 				V -= At / Range * (At / Range).Dot(V);
 				const FVector Tail = V * .006 + Along * .004;
-				Quad(At, FVector::CrossProduct(Tail, At / Range).GetSafeNormal() * (.0012 + .0006 * Range), Tail, Kind + 5., .5 * Shown * Gain);
+				Quad(At, FVector::CrossProduct(Tail, At / Range).GetSafeNormal() * (.0012 + .0006 * Range), Tail, Kind + 5., .5 * Shown * Gain * FMath::SmoothStep(.7, 1.8, Range)); // (one before the lens drew a long line)
 			}
 		}
 	}
@@ -810,6 +865,8 @@ struct FSpacePrecipitation
 		const double Day = FMath::SmoothStep(-.092, .38, Sunlight) * (.56 + .44*FMath::Clamp(Sunlight, 0., 1.));
 		Air = bWeather && Body ? Body->WeatherAt(Eye) : planet::Weather{};
 		SpaceCloudscape::Dusty(Air.dust, Dt, bArrival);
+		SpaceCloudscape::Stir(Air.shower, planet::length(Air.windMps), Dt, bArrival);
+		Overcast(World, bWeather ? Body : nullptr, Eye, Dt, bArrival);
 		Wet(World, Day, Dt, bArrival, !Body || Body->Visual().Archetype == EPlanetArchetype::Desert || Body->Visual().Archetype == EPlanetArchetype::Volcanic);
 		LastBody = Body;
 		LastEye = Eye;
@@ -938,6 +995,7 @@ double ASpaceGameMode::UpdatePrecipitation(const APlanetActor* Body, const FVect
 	Precipitation->Shimmer(*this, Body, Eye, ToSun, bCabin, FMath::Max(0., Dt));
 	SpaceStorm::Tick(*GetWorld(), Eye, FMath::Max(0., Dt), bCabin);
 	SpaceDailyRain::Falling = Precipitation->Air.shower;
+	SpaceDailyRain::SnowLies = Precipitation->White(Body, Eye, FMath::Max(0., Dt));
 	static double Told = 0.;
 	if ((Told -= Dt) <= 0. && Precipitation->Air.shower + Precipitation->Air.dust > .05)
 	{

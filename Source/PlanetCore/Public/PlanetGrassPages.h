@@ -17,6 +17,8 @@ namespace planet::grass {
 // Tiles of some 2.4 m, whatever the size of the world: 13 to a page of 31 m, or 10 to one of 24 m.
 inline constexpr int pageLevel = kArdenRadiusM > 830000. ? 16 : 15;
 inline constexpr int pageSide = pageLevel == 16 ? 10 : 13;
+// The land's finest tile is a quarter of a page at 640 km and a whole one at 1000 km; pages can be laid on either. (Asked for quarters only, the field stood empty on the larger world.)
+inline constexpr bool pagesFit(int finestLevel) { return finestLevel == pageLevel || finestLevel == pageLevel + 1; }
 
 // Copy these alongside the terrain vertex loop, before handing the patch
 // to a worker as a shared immutable object. Use meadowSiteAt for the first
@@ -27,6 +29,7 @@ struct PageVertex {
     float pasture = 0.f;
     float forest = 0.f;
     float flow = 0.f;
+    float fresh = 0.f;
 };
 
 struct PagePatch {
@@ -70,6 +73,8 @@ struct Page {
     std::vector<PageGroup> groups;
     uint32_t rootCount = 0;
     double requested = 0.; // expected count before stochastic rounding
+    const char* why = "";  // why the last build was refused
+    double miss = 0.;      // how far a plant fell outside the triangle under it at worst, in shares of the triangle
 };
 
 // Always emits all three strata together. Reuses out.groups capacity.

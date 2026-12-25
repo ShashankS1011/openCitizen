@@ -1,7 +1,7 @@
 {
   "schema": "mos_karran_medina_rain_v1",
   "site": "mos_karran_v2",
-  "interiors_sha1": "5934ac66efdb66c77e6bb13c52f0b7005c3b7c25",
+  "interiors_sha1": "b9fcb8049b08f34b6335257d8a7a0c32fcd9960f",
   "base_seed": 202612,
   "expected_staff": 130,
   "seeded_staff": 120,

@@ -118,6 +118,9 @@ def survey(src,station,verbose=False):
             if isinstance(desc,tuple):
                 _,clear,floor,wall = desc
                 allowed = clear>=.36 and floor!="-" and regions[plan.grid(*p[:2])] in public
+                # Whoever takes the bar's own place stands still behind the counter.
+                if slot["slot_name"]=="bartender_station":
+                    allowed = clear>=.25 and floor!="-"
             if verbose and (not allowed or pid==BAR):
                 print("+" if allowed else "x",key,i,pid,slot["slot_name"],p,desc)
             if not allowed:

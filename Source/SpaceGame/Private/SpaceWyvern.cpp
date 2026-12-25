@@ -12,6 +12,7 @@
 #include "PlanetActor.h"
 #include "SpaceEffects.h"
 #include "SpaceMechAudio.h"
+#include "SpaceSeatLevel.h"
 #include "SpaceWyvernConsole.h"
 #include "SpaceWyvernAero.h"
 #include "SpaceWyvernAttitude.h"
@@ -209,7 +210,7 @@ void ASpaceShip::BuildWyvernRefit()
 		WyvernConsole = NewObject<USceneComponent>(this);
 		WyvernConsole->SetupAttachment(Hull);
 		WyvernConsole->SetMobility(EComponentMobility::Movable);
-		WyvernConsole->SetRelativeTransform(wyvern::console::Placement());
+		WyvernConsole->SetRelativeTransform(wyvern::console::Placement(wyvern2::Chosen()));
 		WyvernConsole->RegisterComponent();
 	}
 	const auto Mount = [this](USceneComponent* Parent, const TCHAR* Suffix) -> UStaticMeshComponent*
@@ -367,7 +368,7 @@ void ASpaceShip::BuildWyvernRefit()
 		ServiceWorkLight->SetLightColor(FLinearColor(1.f,.862f,.673f));
 		ServiceWorkLight->SetIntensityUnits(ELightUnits::Lumens);
 		ServiceWorkLight->SetIntensity(0.f);
-		ServiceWorkLight->SetAttenuationRadius(118.f);
+		ServiceWorkLight->SetAttenuationRadius(FParse::Param(FCommandLine::Get(),TEXT("PriorRunningLights")) ? 118.f : 240.f);
 		ServiceWorkLight->SetOuterConeAngle(80.f);
 		ServiceWorkLight->SetInnerConeAngle(62.f);
 		ServiceWorkLight->SetSourceRadius(11.f);
@@ -398,7 +399,8 @@ void ASpaceShip::BuildWyvernRefit()
 	{
 		if (Kind.Parts[Index].Mesh.EndsWith(TEXT("SM_wyvern_v7_ramp_main")))
 		{
-			RampTrim = Mount(Moving[Index], TEXT("ramp"));
+			// The armoured ramp is one piece with its trim; it only has to share the lamps' circuit.
+			RampTrim = wyvern2::Armoured() ? Moving[Index].Get() : Mount(Moving[Index], TEXT("ramp"));
 			wyvern2::Repaint(RampTrim);
 			break;
 		}
@@ -465,6 +467,13 @@ void ASpaceShip::BuildWyvernRefit()
 			Couple(WyvernAero->PressureSkin(),WyLamp);
 			Couple(WyvernAero->PressureSkin(),WyDrive);
 		}
+	}
+	if (wyvern2::Calm())
+	{
+		// No orange inside: the small lamps of the rooms shine in the warm white of the light lines.
+		if (WyvernLights[WyAmber]) { WyvernLights[WyAmber]->SetVectorParameterValue(TEXT("EmissiveColor"), wyvern2::WarmWhite); }
+		// (Cold, what glows in the nozzles is dark metal, not a blue plate.)
+		if (WyvernLights[WyDrive]) { WyvernLights[WyDrive]->SetScalarParameterValue(TEXT("BaseColorScale"), .035f); }
 	}
 	WyvernFinish = FSpaceWyvernFinish::Build(*this);
 	WyvernLightMask = INDEX_NONE;
@@ -627,9 +636,13 @@ void ASpaceShip::TickWyvern(const double Dt)
 		WyvernLightMask = Mask;
 		// Match physical daytime exposure. The cockpit panels peak at 9500
 		// cd/m². Small signals can carry colour well below that luminance.
-		SetGlow(WyPort, bNav ? 3420.f : 0.f);
-		SetGlow(WyStarboard, bNav ? 2950.f : 0.f);
-		SetGlow(WyLamp, bLamp ? FMath::Lerp(1780.f, 15000.f, .25f*Day) : bNav ? 185.f : 0.f);
+		// (Seen from outside in the sun, on the ground or in space, her running lights keep up with it: at night's strength they were not there.)
+		static const bool bPriorRunning = FParse::Param(FCommandLine::Get(), TEXT("PriorRunningLights"));
+		const float Sunlit = bPriorRunning ? 0.f : .25f*Day;
+		SetGlow(WyPort, bNav ? FMath::Lerp(3420.f, 16000.f, Sunlit) : 0.f);
+		SetGlow(WyStarboard, bNav ? FMath::Lerp(2950.f, 14000.f, Sunlit) : 0.f);
+		// (In the plain rooms the lamps' faces are weaker and their light is stronger, so one sees the room and not the lamps.)
+		SetGlow(WyLamp, bLamp ? FMath::Lerp(wyvern2::Calm() ? 850.f : 1780.f, 15000.f, .25f*Day) : bNav ? (bPriorRunning || bInside ? 185.f : FMath::Lerp(420.f, 8000.f, Sunlit)) : 0.f);
 		SetGlow(WyPanel, bInterior || bNav ? 745.f : 0.f);
 		SetGlow(WyLock, bPower && !bCargo && (bNav || bInterior) ? 1440.f : 0.f);
 		SetGlow(WyAmber, bPower && bCargo && (bNav || bInterior) ? 2420.f : 0.f);
@@ -663,7 +676,7 @@ void ASpaceShip::DrawWyvernDrive(ASpaceEffects& Effects) const
 	const double Burn = Supply.Boost;
 	const double Level = Supply.Flow;
 	if (Level<.022) { return; }
-	const FLinearColor Tint = FMath::Lerp(FLinearColor(7200.f, 56500.f, 111000.f),
+	const FLinearColor Tint = FSpaceSeatLevel::Afar()*FMath::Lerp(FLinearColor(7200.f, 56500.f, 111000.f),
 		FLinearColor(46000.f, 107000.f, 184000.f), static_cast<float>(Burn));
 	for (const FVector4& Nozzle : Class().NozzlesM)
 	{
@@ -793,7 +806,10 @@ void ASpaceShip::TickServiceHatch(const double Dt)
 		// A low pool over the closed service plate remains legible under
 		// the wing while parked. Only the deployed drawer gets task light.
 		const bool bParked = bLanded && !bShell && !IsHidden() && !IsWrecked() && bPowerPlantOnline;
-		const float Courtesy = bParked && (CabinLights==1 || bNavLightsWant) ? 3960.f : 0.f;
+		// (Its lamp hangs over the bay, in the shadow of the cowl: by day it has the sun beside it to keep up with.)
+		static const bool bPriorCourtesy = FParse::Param(FCommandLine::Get(), TEXT("PriorRunningLights"));
+		const float High = !bPriorCourtesy && WyvernCabin.IsValid() ? static_cast<float>(FMath::RoundToInt(4.*WyvernCabin->Daylight()))*.25f : 0.f;
+		const float Courtesy = bParked && (CabinLights==1 || bNavLightsWant) ? FMath::Lerp(3960.f, 30000.f, High) : 0.f;
 		const float Open = bAccessible ? FMath::SmoothStep(.17f,.51f,static_cast<float>(ServiceAlpha)) : 0.f;
 		const float WorkLumens = FMath::Lerp(Courtesy,95000.f,Open)*FSpaceWyvernWorkLight::Gain();
 		if (ServiceWorkLight->IsVisible() != (WorkLumens>0.f)) { ServiceWorkLight->SetVisibility(WorkLumens>0.f); }

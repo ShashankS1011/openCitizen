@@ -11,6 +11,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SpaceAnimInstance.h"
+#include "SpaceDailyLife.h"
 #include "SpaceSite.h"
 
 namespace
@@ -111,7 +112,9 @@ void SpaceBodyThings::Write(UWorld& World)
 			if (Gap > 25. || (Gap < -6. && Gap > -40.)) { Out += FString::Printf(TEXT("A,%llu,%u,%.0f\n"), Frame, It->GetUniqueID(), Gap); }
 		}
 		const FTransform Own = Body->GetComponentTransform();
-		if (const FFocus* Focus = About.Find(It->GetUniqueID()); Focus && Focus->Frame+2 > GFrameCounter)
+		// (In a line they face the one before them, not what the line is for.)
+		const bool bInLine = It->DailyLife() && World.GetTimeSeconds() < It->DailyLife()->InLineTill;
+		if (const FFocus* Focus = About.Find(It->GetUniqueID()); !bInLine && Focus && Focus->Frame+2 > GFrameCounter)
 		{
 			const FVector To = Own.InverseTransformPosition(Focus->At);
 			Out += FString::Printf(TEXT("F,%llu,%u,%.1f,%.1f,%.1f,%s\n"), Frame, It->GetUniqueID(), To.X, To.Y, To.Z, Focus->bBack ? TEXT("back") : TEXT("front"));

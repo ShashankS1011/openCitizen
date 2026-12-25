@@ -8,7 +8,9 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "RHIShaderPlatform.h"
+#include "SpaceSeatLevel.h"
 #include "SpaceShip.h"
+#include "SpaceWyvernSecond.h"
 
 namespace
 {
@@ -87,15 +89,11 @@ TSharedPtr<FSpaceWyvernAttitude> FSpaceWyvernAttitude::Build(USceneComponent& Co
 		Rig->Meshes[I] = Part;
 	}
 
-	if (!Rig->Bind(Sky,Globe,TEXT("MI_Wyv_Drive")) || !Rig->Bind(Earth,Globe,TEXT("MI_Wyv_Amber"))
-		|| !Rig->Bind(Reference,Case,TEXT("MI_Wyv_Port")) || !Rig->Bind(Stencil,Globe,TEXT("MI_Wyv_Cool"))
-		|| !Rig->Bind(Incandescent,Case,TEXT("MI_Wyv_Lamp")) || !Rig->Bind(Hold,Brow,TEXT("MI_Wyv_Lock"))
-		|| !Rig->Bind(Terrain,Brow,TEXT("MI_Wyv_Port")) || !Rig->Bind(Gear,Brow,TEXT("MI_Wyv_Stbd"))
-		|| !Rig->Bind(Heat,Brow,TEXT("MI_Wyv_Amber")))
-	{
-		Rig->Remove();
-		return {};
-	}
+	const struct { ELight Light; EPart Part; const TCHAR *Says, *Paint; } Circuits[] = {
+		{Sky, Globe, TEXT("sky"), TEXT("MI_Wyv_Drive")}, {Earth, Globe, TEXT("ground"), TEXT("MI_Wyv_Amber")}, {Reference, Case, TEXT("aircraft index"), TEXT("MI_Wyv_Port")},
+		{Stencil, Globe, TEXT("pitch marks"), TEXT("MI_Wyv_Cool")}, {Incandescent, Case, TEXT("bank scale"), TEXT("MI_Wyv_Lamp")}, {Hold, Brow, TEXT("hold"), TEXT("MI_Wyv_Lock")},
+		{Terrain, Brow, TEXT("terrain"), TEXT("MI_Wyv_Port")}, {Gear, Brow, TEXT("gear"), TEXT("MI_Wyv_Stbd")}, {Heat, Brow, TEXT("heat"), TEXT("MI_Wyv_Amber")}};
+	for (const auto& Each : Circuits) { wyvern2::Bound(Rig->Bind(Each.Light,Each.Part,Each.Paint), TEXT("horizon"), Each.Says, Each.Paint); }
 	for (int32 Side=0; Side<2; ++Side)
 	{
 		auto* Lamp = NewObject<UPointLightComponent>(Console.GetOwner());
@@ -200,19 +198,19 @@ void FSpaceWyvernAttitude::Illuminate(const ASpaceShip& Ship)
 		// through a full roll. Amber picks out the fixed aircraft index.
 		Emit(Sky,{.018f,.368f,.78f},!bOn ? 0.f : bRed ? 153.f : 309.f);
 		Emit(Earth,{.035f,.132f,.253f},!bOn ? 0.f : bRed ? 54.f : 119.f);
-		Emit(Reference,{1.f,.385f,.057f},bOn ? 2450.f : 0.f);
+		Emit(Reference,wyvern2::Calm() ? wyvern2::WarmWhite : FLinearColor(1.f,.385f,.057f),bOn ? 2450.f : 0.f);
 		Emit(Stencil,bRed ? FLinearColor(1.f,.351f,.133f) : FLinearColor(.504f,.914f,1.f),bOn ? 1840.f : 0.f);
 		Emit(Incandescent,bRed ? FLinearColor(1.f,.484f,.176f) : FLinearColor(.715f,.945f,1.f),bOn ? 1810.f : 0.f);
 	}
 	const float Gain = FMath::Clamp(WyvernDashBounce.GetValueOnGameThread(),0.f,2.f);
-	const float Lumens = bOn ? Gain*(bRed ? 640.f : LightsMode == 0 ? 840.f : 2040.f) : 0.f;
+	const float Lumens = bOn ? FSpaceSeatLevel::Share()*Gain*(bRed ? 640.f : LightsMode == 0 ? 840.f : 2040.f) : 0.f;
 	if (bChange || Lumens != BounceLumens)
 	{
 		BounceLumens = Lumens;
 		for (const auto& Panel : Panels)
 		{
 			if (!Panel.IsValid()) { continue; }
-			Panel->SetLightColor(bRed ? FLinearColor(1.f,.12f,.066f) : FLinearColor(.474f,.806f,1.f));
+			Panel->SetLightColor(bRed ? FLinearColor(1.f,.12f,.066f) : wyvern2::Calm() ? FLinearColor(.80f,.92f,1.f) : FLinearColor(.474f,.806f,1.f));
 			Panel->SetIntensity(Lumens);
 			Panel->SetVisibility(Lumens > 0.f);
 		}

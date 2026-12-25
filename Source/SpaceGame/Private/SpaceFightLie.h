@@ -14,6 +14,9 @@ namespace SpaceFightLie
 
 	enum EKind : int { Back, Flung, Curled, Elbow, Slumped, Kinds };
 
+	/** False with -PriorSlump: leaning back at 24 degrees with the hips 31 cm from the wall, the back of the head was ten centimetres in it. */
+	inline bool& Sits() { static bool b = true; return b; }
+
 	struct FHow
 	{
 		int Kind = Back;
@@ -80,8 +83,8 @@ namespace SpaceFightLie
 		case Slumped:
 		{
 			// Sat against whatever is behind them, chin down, one leg out and one drawn in.
-			const double Y = -(How.Wall-.31);
-			P = Lay({0., Y, .125}, 24.+.9*Breath, 5., {{.17, Y+.44, .09}, {-.16, Y+.80-.05*Now, .085}}, {{.25+.05*Slow, .1, .95}, {-.45, .1, .4}},
+			const double Y = Sits() ? -(How.Wall/Scale-.33) : -(How.Wall-.31);
+			P = Lay({0., Y, .125}, (Sits() ? 13. : 24.)+.9*Breath, 5., {{.17, Y+.44, .09}, {-.16, Y+.80-.05*Now, .085}}, {{.25+.05*Slow, .1, .95}, {-.45, .1, .4}},
 				{{.27, .0, .20}, {-.28, -.03, .19}}, {{.05, .165, .12}, {-.33, .06, -.05}}, Scale);
 			break;
 		}

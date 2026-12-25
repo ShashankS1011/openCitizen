@@ -11,7 +11,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 FILES = (ROOT/"Content/Ships/V7/kestrel_v7_report.json", ROOT/"SourceAssets/generated/ships_v7/kestrel_v7/kestrel_v7_report.json")
-FEET = ((11.13, -3.80, .90), (8.23, -3.80, 1.14))
+# Two for each well, over the boots and under the edge of the dash.
+FEET = ((11.05, -3.95, .70), (11.05, -3.65, .70), (8.15, -3.95, .94), (8.15, -3.65, .94))
 
 
 def bring_up(doc, low, high):

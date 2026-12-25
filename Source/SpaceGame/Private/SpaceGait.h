@@ -76,6 +76,7 @@ namespace SpaceGait
 		double Wide = 0.;      // 0 for a turn of the foot alone, 1 for a long step
 		bool bQuick = false;   // keeps up with a body that is thrown round (a guard who hears something), not only with one that turns to look
 		double Placed = 0.;    // how far the raised foot has come to its new place
+		double Gives = 0.;     // so much the hips give before a foot has to follow, in a small turn (SpaceBodyLittle.h)
 
 		static double Ease(double T)
 		{
@@ -87,7 +88,7 @@ namespace SpaceGait
 		{
 			if (!(Dt > 0. && Dt < .102) || !std::isfinite(Delta) || std::abs(Delta) > (bQuick ? .9 : .57))
 			{
-				const bool bWas = bQuick; *this = FTurn{}; bQuick = bWas;
+				const bool bWas = bQuick; const double Gave = Gives; *this = FTurn{}; bQuick = bWas; Gives = Gave;
 				return;
 			}
 			const double Fastest = bQuick ? 11. : 3.5, Most = bQuick ? 1.25 : .79;
@@ -103,7 +104,7 @@ namespace SpaceGait
 				const double A = std::abs(Yaw[0])+Astray[0], B = std::abs(Yaw[1])+Astray[1];
 				const int Next = std::abs(A-B) > .055 ? (A > B ? 0 : 1) : (Last < 0 ? Lead : 1-Last);
 				const bool bChanging = std::abs(Rate) > .36;
-				if (std::max(A, B) >= (bChanging ? .071 : .158))
+				if (std::max(A, B) >= std::max(Gives, bChanging ? .071 : .158))
 				{
 					Swing = Next;
 					Clock = Placed = 0.;

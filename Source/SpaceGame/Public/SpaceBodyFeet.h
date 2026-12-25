@@ -11,7 +11,9 @@ namespace SpaceBody
 	{
 	public:
 		bool bFresh = true;
+		bool bLowStep = true;
 		bool bTold = false; // another motion has taken over in this frame: what does not carry on is a jump, however small
+		bool bTake = false; // a captured take of steps plays on by itself: however quick a foot is there, it is the performer's own step (-TakeFeet)
 		int Steps = 0; // (how often, for the log)
 
 		void Solve(FPose& P, const FInput& In)
@@ -36,7 +38,7 @@ namespace SpaceBody
 				const FV Move = Raw[S].T-L.Raw.T;
 				const double Pace = Move.Size()/Dt;
 				// Faster than a foot swings at this pace, and not simply gathering speed.
-				const bool bJump = Pace > 300.+3.1*In.Speed && Pace > L.Pace*2.2+90.;
+				const bool bJump = !(bTake && !bTold) && Pace > 300.+3.1*In.Speed && Pace > L.Pace*2.2+90.;
 				const bool bOff = bTold && Since > .5 && (Move-L.Went*Dt).Size() > 5.;
 				L.Went = bJump || bOff ? FV{} : Move*(1./Dt);
 				L.Pace = Pace; L.Raw = Raw[S];
@@ -46,6 +48,8 @@ namespace SpaceBody
 					L.Off = L.Off.Capped(75.);
 					L.Age = 0.; L.Long = std::clamp(.17+.0045*L.Off.Size(), .20, .44)*(1.-.35*Ease(40., 200., In.Speed));
 					L.High = std::min(8.5, 1.5+.24*L.Off.Across(Up).Size());
+					// (One that is up already goes on from there: lifted once more on top of it, it came to knee height.)
+					if (bLowStep) { L.High = std::max(.5, L.High-std::max(0., L.Off.Dot(Up))); }
 					++Steps; bStepped = true;
 				}
 			}

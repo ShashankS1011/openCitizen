@@ -1,5 +1,6 @@
 #include "SpaceShipSystems.h"
 
+#include "SpaceShrike.h"
 #include "SpaceWyvernSecond.h"
 #include "Algo/Sort.h"
 #include "Dom/JsonObject.h"
@@ -74,7 +75,7 @@ namespace
 			// A weak warm lamp at the pedals, below what the pilot looks over.
 			OutMeta.bCockpit = true;
 			OutMeta.RadiusM = 1.5f;
-			OutMeta.Lumens = 5200.f;
+			OutMeta.Lumens = 14000.f;
 			OutMeta.SourceRadiusCm = 5.f;
 			OutMeta.Color = FLinearColor(1.f, 0.74f, 0.48f);
 			return true;
@@ -664,12 +665,15 @@ namespace
 			Each->TryGetStringField(TEXT("category"), Part.Category);
 			Each->TryGetStringField(TEXT("collision_mode"), Part.CollisionMode);
 			Part.bRamp = Part.Drive == TEXT("ramp");
-			const TArray<TSharedPtr<FJsonValue>>& Window = List(Each, TEXT("window"));
+			// (The Shrike in fitted plates folds her legs in another way than the ship she replaces.)
+			const TSharedPtr<FJsonObject>* Fitted = nullptr;
+			const TSharedPtr<FJsonObject> Moves = Each->TryGetObjectField(TEXT("fitted"), Fitted) && shrike::ArmouredShrike() ? *Fitted : Each;
+			const TArray<TSharedPtr<FJsonValue>>& Window = List(Moves, TEXT("window"));
 			if (Window.Num() >= 2)
 			{
 				Part.Window = FVector2D(Window[0]->AsNumber(), Window[1]->AsNumber());
 			}
-			for (const TSharedPtr<FJsonValue>& TurnValue : List(Each, TEXT("turns")))
+			for (const TSharedPtr<FJsonValue>& TurnValue : List(Moves, TEXT("turns")))
 			{
 				const TSharedPtr<FJsonObject> TurnObj = TurnValue.IsValid() ? TurnValue->AsObject() : nullptr;
 				if (!TurnObj.IsValid())
@@ -682,7 +686,7 @@ namespace
 				Turn.Deg = TurnObj->GetNumberField(TEXT("deg"));
 				Part.Turns.Add(Turn);
 			}
-			Point(Each, TEXT("slide"), Part.SlideM);
+			Point(Moves, TEXT("slide"), Part.SlideM);
 			if (Point(Each, TEXT("stow_scale"), Part.StowScale))
 			{
 				Part.StowScale.X = FMath::Clamp(Part.StowScale.X, 0.05, 4.0);

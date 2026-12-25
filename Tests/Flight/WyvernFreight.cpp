@@ -7,14 +7,32 @@
 
 using namespace wyvern::cabin;
 
+namespace deck = wyvern::deck;
+
+// A ceiling lamp as SpaceWyvernCabin.cpp mounts it: the first ship takes the first nine as they stand,
+// the armoured one all twenty with her own gain, tint and broader cones.
+static int Lamps(const bool Calm) { return Calm ? deck::Count : deck::Feet; }
+static deck::Fixture Lit(const int i, const bool Calm)
+{
+	auto Lamp = deck::Strip[i];
+	if (Calm)
+	{
+		Lamp.Lumens *= deck::CalmGain[i];
+		Lamp.Tint = deck::CalmTint;
+		if (i < deck::Pilot) { Lamp.OuterDeg = deck::CalmOuterDeg; Lamp.InnerDeg = deck::CalmInnerDeg; }
+	}
+	return Lamp;
+}
+
 // Direct component of the short cabin fixtures at a matte sample.
 // The game adds the Lumen result, material response, shadows and the
 // individually switched task lights. Those are checked in the cabin run.
-static double Direct(planet::Vec3d AtCm, planet::Vec3d Normal)
+static double Direct(const bool Calm, planet::Vec3d AtCm, planet::Vec3d Normal)
 {
 	double Out = 0.;
-	for (const auto& Lamp : wyvern::deck::Strip)
+	for (int i = 0; i < Lamps(Calm); ++i)
 	{
+		const auto Lamp = Lit(i, Calm);
 		const auto Gap = AtCm-Lamp.At;
 		const double D = planet::length(Gap);
 		if (D > Lamp.ReachCm || D <= .01) { continue; }
@@ -45,44 +63,55 @@ int main()
 		assert(Condition);
 		++Checks;
 	};
-	int Spots = 0;
-	double Volume = 0.;
-	double Lumens = 0.;
-	for (const auto& Lamp : wyvern::deck::Strip)
+	for (const bool Calm : {false, true})
 	{
-		if (Lamp.OuterDeg > 0.f)
+		int Spots = 0;
+		double Volume = 0.;
+		double Lumens = 0.;
+		for (int i = 0; i < Lamps(Calm); ++i)
 		{
-			Require(Lamp.Target.z<Lamp.At.z && Lamp.InnerDeg < Lamp.OuterDeg);
-			Require(planet::length(Lamp.Target-Lamp.At)<Lamp.ReachCm);
-			++Spots;
-		}
-		Volume += std::pow(Lamp.ReachCm,3.);
-		Lumens += Lamp.Lumens;
-	}
-	Require(Spots == 7 && Lumens < 340000.);
-	// Bound overlapping influence volumes, conservatively treating spots
-	// as full spheres. Four 11.5 m cabin lights and one 6 m pilot before.
-	Require(Volume<.08*(4.*std::pow(1150.,3.)+std::pow(600.,3.)));
-	double Low = 1.e9;
-	double High = 0.;
-	for (double X=-650.; X<=660.; X+=5.)
-	{
-		for (double Y : {-50.,0.,50.})
-		{
-			const double Aisle = Direct({X,Y,3.},{0.,0.,1.});
-			Require(Aisle>200. && Aisle<3350.);
-			if (Y==0.)
+			const auto Lamp = Lit(i, Calm);
+			if (Lamp.OuterDeg > 0.f)
 			{
-				Low=std::min(Low,Aisle);
-				High=std::max(High,Aisle);
+				// Only the two low lamps behind the seats shine upwards: weak, and aft, away from the windscreen.
+				if (i == deck::SeatsPort || i == deck::SeatsStbd) { Require(Lamp.Target.z>Lamp.At.z && Lamp.Target.x<Lamp.At.x-40. && Lamp.Lumens<7000.f); }
+				else { Require(Lamp.Target.z<Lamp.At.z); }
+				Require(Lamp.InnerDeg < Lamp.OuterDeg);
+				Require(planet::length(Lamp.Target-Lamp.At)<Lamp.ReachCm);
+				++Spots;
+			}
+			Volume += std::pow(Lamp.ReachCm,3.);
+			Lumens += Lamp.Lumens;
+		}
+		Require(Spots == (Calm ? 18 : 7) && Lumens < (Calm ? 2750000. : 340000.));
+		// Bound overlapping influence volumes, conservatively treating spots
+		// as full spheres. Four 11.5 m cabin lights and one 6 m pilot before.
+		Require(Volume<.08*(4.*std::pow(1150.,3.)+std::pow(600.,3.)));
+		double Low = 1.e9;
+		double High = 0.;
+		for (double X=-650.; X<=660.; X+=5.)
+		{
+			for (double Y : {-50.,0.,50.})
+			{
+				const double Aisle = Direct(Calm,{X,Y,3.},{0.,0.,1.});
+				Require(Aisle>(Calm ? 1000. : 200.) && Aisle<(Calm ? 22000. : 3350.));
+				if (Y==0.)
+				{
+					Low=std::min(Low,Aisle);
+					High=std::max(High,Aisle);
+				}
 			}
 		}
+		Require(High>Low*3. && Low>(Calm ? 1300. : 470.));
+		Require(Direct(Calm,{57.3,113.4,143.2},{0.,-1.,0.})>325.);
+		Require(Direct(Calm,{-403.9,-94.5,163.4},{0.,1.,0.})>1300.);
+		Require(Direct(Calm,{570.,-76.,131.},{1.,0.,0.})>1400.);
+		Require(Direct(Calm,{686.,0.,134.},{0.,0.,1.})>5700.);
+		// Every crate in the rack shows its face.
+		for (int i = 0; i < CaseCount; ++i) { Require(Direct(Calm,{ShelfX(i),-69.7,ShelfZ(i)},{0.,1.,0.})>(Calm ? 3000. : 500.)); }
 	}
-	Require(High>Low*3. && Low>470.);
-	Require(Direct({57.3,113.4,143.2},{0.,-1.,0.})>325.);
-	Require(Direct({-403.9,-94.5,163.4},{0.,1.,0.})>1300.);
-	Require(Direct({570.,-76.,131.},{1.,0.,0.})>1400.);
-	Require(Direct({686.,0.,134.},{0.,0.,1.})>5700.);
+	// What the armoured cabin adds round the cockpit leaves the windscreen black.
+	for (const int i : {deck::SeatsBack, deck::SeatsPort, deck::SeatsStbd}) { Require(Lit(i,true).Target.x < Lit(i,true).At.x-40.); }
 	for (int Dry = 0; Dry <= 7; ++Dry)
 	{
 		for (int Cold = 0; Cold <= 7; ++Cold)

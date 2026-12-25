@@ -22,6 +22,7 @@ Contorted joints, legs, jumps, other people, loads, furniture, facing and people
 - `joints.cpp` learns joint ranges from clips that pass this check.
 
 `SpaceBodyHold.h` is the cure, run last on every body in the game (`-PriorBodyHold` turns it off).
+People on the ground go past all of that; `SpaceBodyLies.h` lays their arms beside their legs (`-PriorArmsLie`).
 After a new outfit: `garments.py`, then `bake.py`.
 
 Two more, both on tapes (build lines at the top of each file):
@@ -49,3 +50,21 @@ A cure can bring in a fault that no limit knows. `python3 Tools/qa/body/posture.
 The first approved set (23 December) is the poses of acts3, carry3, day1 and body5 with the solves of that day, run without the game. Fights are not in it yet.
 - `held off` (faults.cpp): a sitter with the arm out straight to what it holds, for more than two seconds. SpaceBodyReach.h brings the trunk along.
 - Switches of the replay (environment, with `--solve`): `NOHEFT`, `NOREACH`, `NOMANNER`, `NOSTANCE`, `NOSEAT`, `NOSTRAIGHT` leave out the weight of a load, the lean to far things, everybody's own carriage, the steps of standers, the legs of sitters, the straight leg of a stander; `AS=<number>` gives everybody another carriage.
+
+## Two things on the tape since 23 December, late
+
+- **At the change**: when the simple body somebody has from afar gives way to the one in full, the last pose of the simple one goes onto the tape as a frame of its own (label `as before|`). `tape.h` keeps these in `Changes`, apart from `Frames`, so no other tool meets them; `faults.cpp` counts what leaps in the first .4 s as `at the change`, a fault. A pose less than .15 s out goes through, a quarter of a step does not. Not measured: the height of the hips and the face.
+- **Laid down**: people thrown or shot down are on the tape too (label `laid down|`). They were missing before, so counts of fights from before cannot be compared with later ones.
+
+`cornerdip` counts slowings in mid-walk by how far the way turned (LIST=1 names them), `way <tape> <person> <from> <to>` prints pace and direction frame by
+frame, `lodpace` compares the pace the legs are told with the way made (only for rounds at a fixed 30 frames a second).
+- `draw_at.py out.jpg tape.bin frame:person`: one person at one moment, as the game had them and with the solves of the source tree. A number is not enough: a hand lifted off a wound into the air measured well and looked wrong.
+- `hops.cpp`: people who stand and in the next frame go at walking pace. The leaps of `body_check.py` are leaps of joints; a body that hops as a whole is only seen here. Also dashes: standing, over 180 cm/s and standing again within .7 s.
+- `stalls.cpp`: a walker whose place stands still for one frame while the legs go on. Seen as a jerk.
+- `swing.cpp`: the same swings one by one, each with its cause: somebody near whom they go round, a stop or a start, or nobody.
+- `zigzag.cpp`: walkers whose whole body swings over 12 degrees one way and back within 1.2 s.
+- `hipway.cpp`: how far the hips are turned for each way of going against the facing, clip by clip.
+- `cadence.cpp`: steps a minute and the length of a step at each pace beside what people take (`SpaceBodyStep.h`), the bend of the knee that carries them, the rise of the hips.
+- `lunge.cpp`: how far apart the feet land for each leg length, on the walking loops and in the captured takes. About .8 to .87 of the leg looks like a walk, over .9 like a lunge.
+- `crowd.cpp`: how near people pass one another (middle to middle), how many different walks one sees in each minute and for how much of the time walked, and whether two side by side ever go in step.
+- `captured/`: everyday acts of real people (CMU) made into clips for ours; its own README says how.

@@ -3,6 +3,6 @@
 // Written by quarters.publish.
 namespace SpaceQuarterStamp
 {
-	static constexpr const TCHAR* Parent = TEXT("34f858f45af3756253c07281a372760ac3705f47");
-	static constexpr const TCHAR* Layout = TEXT("1275908d9dd78d9c7705410598b556f080ecc878");
+	static constexpr const TCHAR* Parent = TEXT("a3506fe01c52b002f5523969b69272383b66ad54");
+	static constexpr const TCHAR* Layout = TEXT("1a1939f8c2bc2b97999d57c8b97a4f706d7acc67");
 }

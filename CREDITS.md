@@ -39,15 +39,19 @@ and redistributed.
 - **Source:** [100STYLE](https://zenodo.org/records/8127870) by Ian Mason, Sebastian Starke and Taku Komura ([project page](https://www.ianxmason.com/100style/))
 - **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 - **Required Attribution:**
-  > The 100STYLE Dataset - Ian Mason. Changed: fitted to the game's skeleton, cut to loops, steps widened, soles planted.
+  > The 100STYLE Dataset - Ian Mason. Changed: fitted to the game's skeleton, cut to loops, steps widened, soles planted; quiet stretches of its standing takes joined into waits.
 - **Provenance:** `Content/Animation/MetaHuman/Retargeted/Locomotion/Manners/CREDITS.txt`; named in the game under Pause, Credits
 
-### Getting Up from the Ground — CMU Graphics Lab Motion Capture Database
-- **Source:** [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu), subjects 139 and 140
+### Falling, Getting Up and Hauling the Wounded — CMU Graphics Lab Motion Capture Database
+- **Source:** [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu), subjects 75, 81, 90, 104, 111, 113, 139 and 140
 - **License:** free for all uses, also in products that are sold; the data itself may not be resold, converted or not
 - **Attribution asked for:**
   > The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-- **Changed:** fitted to our people, cut, and kept as a small table in `Source/SpaceGame/Private/SpaceFightRiseData.h`
+- **Changed:** fitted to our people, cut, and kept as a small table in `Source/SpaceGame/Private/SpaceFightRiseData.h` and `SpaceFightFallData.h`
+
+### Everyday Acts (waiting, talking, telling, drinking, sweeping, mopping, wiping, carrying, stairs, single steps aside) — CMU Graphics Lab Motion Capture Database
+- **Source, license and attribution:** as above
+- **Changed:** cleaned, cut, joined to loops, feet planted, fitted to our skeleton (`Tools/qa/body/captured/`); the clips come with the asset package, not with this repository
 
 ### PBR Material Scans — Poly Haven & AmbientCG
 - **Sources:** [Poly Haven](https://polyhaven.com) and [AmbientCG](https://ambientcg.com)

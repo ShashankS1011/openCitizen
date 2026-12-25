@@ -1,4 +1,5 @@
 #include "SpaceFightSteps.h"
+#include "SpaceFightCost.h"
 #include "SpaceAnimInstance.h"
 #include "SpaceBodyTakes.h"
 #include "SpaceBodyTape.h"
@@ -175,6 +176,7 @@ bool FSpaceFightSteps::Turns(FVector& Facing, const FVector& Toward, const FWho&
 
 bool FSpaceFightSteps::SetsOff(const FVector& Facing, const FVector& Way, const FVector& Faces, const double Pace, const FWho& Who)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::SetsOff);
 	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFightStarts"));
 	Drop();
 	if (bPrior || !On() || !Who.Pose || Way.IsNearlyZero() || Faces.IsNearlyZero()) { return false; }
@@ -259,6 +261,7 @@ bool FSpaceFightSteps::Strikes(const FWho& Who)
 
 void FSpaceFightSteps::Look(const FWho& Who, const double Dt)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Look);
 	const USkeletalMeshComponent* Mesh = Who.Pose ? Who.Pose->GetSkelMeshComponent() : nullptr;
 	if (!Mesh || Seen == GFrameCounter) { return; }
 	static const FName Names[2] = {TEXT("foot_l"), TEXT("foot_r")};
@@ -319,6 +322,7 @@ void FSpaceFightSteps::Walks(const FVector& Facing, const FVector& Went, const F
 
 bool FSpaceFightSteps::Stops(const FVector& Facing, const FVector& To, const FVector& Faces, const double Speed, const FWho& Who, const double Most, const bool bDown)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Stops);
 	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFightStops"));
 	if (bPrior || !On() || !Who.Pose || Seen+1 < GFrameCounter || Faces.IsNearlyZero()) { return false; }
 	if (bDown && !Low()) { return false; }
@@ -341,6 +345,7 @@ bool FSpaceFightSteps::Stops(const FVector& Facing, const FVector& To, const FVe
 
 bool FSpaceFightSteps::Goes(FVector& Facing, const FVector& Way, const FVector& Faces, const FWho& Who, const double Dt, FVector& Out)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Goes);
 	if (!Stride.On() || bTurn || !Who.Pose || Dt <= 0. || Dt > .1 || Who.bPistol != bWithPistol || (Moved && !Playing())) { Drop(); return false; }
 	// Round people and off walls: the last of the turn goes a little further, or less far, than it was going to.
 	const FVector Ends = FQuat(Who.Up, Left).RotateVector(Facing);

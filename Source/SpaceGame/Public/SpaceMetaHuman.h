@@ -79,9 +79,11 @@ struct SPACEGAME_API FSpaceMetaHumanAppearanceSpec
 
 	// Subtle natural skin melanin, warmth & roughness variation
 	FLinearColor SkinTint = FLinearColor(1.0f, 1.0f, 1.0f, 1.0f);
+	float SkinTintMost = 1.f;	// how far that may brighten a channel
 	float SkinMelaninShift = 0.0f;      // [-0.14, +0.14]
 	float SkinRoughnessOffset = 0.0f;   // [-0.08, +0.08]
 	float SkinRednessOffset = 0.0f;     // [-0.06, +0.06]
+	FLinearColor SkinSeen = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f); // the face as one colour (alpha 0: not known); shirts keep away from it
 
 	// Natural hair / eyebrow / beard melanin, warmth, greying & roughness variation
 	FLinearColor HairTint = FLinearColor(0.18f, 0.14f, 0.11f, 1.0f);
@@ -93,6 +95,7 @@ struct SPACEGAME_API FSpaceMetaHumanAppearanceSpec
 	// Natural height variation & accessory hint
 	float BodyHeightScale = 1.0f;       // [0.95, 1.05]
 	bool bPreferHelmetOrHeadgear = false;
+	bool bFemale = false;               // of the head worn: which lashes suit it
 };
 
 /**
@@ -227,8 +230,14 @@ namespace SpaceMetaHuman
 	/** Poll package loading and deferred card data without blocking on either. */
 	/** The light mesh of the same person in the same clothes, for a distance. Empty where none was built. */
 	SPACEGAME_API FString StreetFigure(const FString& Role, int32 Seed, const FString& RegionHint);
+	/** Asks for thousands of people the game can make and compares each with their figure for the distance: body, sex, head, skin and hair. Returns how many differ; the log says who. */
+	SPACEGAME_API int32 AuditStreetFigures();
+	/** Every trade the game gives to somebody, for checks. */
+	SPACEGAME_API TConstArrayView<const TCHAR*> Trades();
 	/** Which head this person has (the path of its face mesh). */
 	SPACEGAME_API FString HeadOf(const FString& Role, int32 Seed);
+	/** The hairstyle on that head (its path), empty for whoever wears something over it. */
+	SPACEGAME_API FString HairOf(const FString& Role, int32 Seed);
 	/** How much larger or smaller than their body was made somebody stands: all grown up, whoever carries a weapon a little taller. */
 	SPACEGAME_API double BodyScale(const FString& Role, int32 Seed);
 	/** Skin, hair colour and haircut of the same person, for the material of that mesh. */

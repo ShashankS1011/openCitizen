@@ -7,6 +7,7 @@
 #include "SpaceDogfight.h"
 #include "SpacePilotFlight.h"
 #include "SpaceShipExterior.h"
+#include "SpaceRaiderPilot.h"
 #include "UObject/Interface.h"
 #include "SpaceBattle.generated.h"
 
@@ -235,6 +236,7 @@ protected:
 	double TurnFor = 0.0;
 	int32 WaitLane = 0;
 	FSpaceShipExterior Exterior;
+	FSpaceRaiderPilot Flyer;
 	spaceflight::pilot::Controls FlightStick;
 	spaceflight::pilot::Wing WingState;
 	spaceflight::pilot::Sky LocalSky;

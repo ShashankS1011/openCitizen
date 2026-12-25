@@ -55,6 +55,7 @@ namespace SpaceMeridianWear
 	{
 		int32 Key;
 		ECondition State = ECondition::Original;
+		int32 Coat = 0;   // which paint of its kind
 	};
 
 	class FCollection
@@ -68,11 +69,13 @@ namespace SpaceMeridianWear
 		void Report() const;
 
 	private:
+		FGroup Ward(int32 Kind, int32 Block, const FRow& Instance) const;
 		enum class EScope : uint8 { None, Building, Paving, Shared };
 		struct FRule
 		{
 			EScope Scope = EScope::None;
 			ECondition Fixed = ECondition::Original;
+			int32 Coats = 1;
 		};
 		struct FStock
 		{

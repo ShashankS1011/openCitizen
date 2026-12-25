@@ -5,13 +5,13 @@
 #include "Misc/Parse.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpaceCityInteriors.h"
 #include "SpaceFacadeKit.h"
 #include "SpaceKharisSigns.h"
 #include "SpacePlaceLayer.h"
+#include "SpacePlaceSum.h"
 
 namespace MedinaCraft
 {
@@ -41,13 +41,11 @@ namespace MedinaCraft
 		FString Known;
 		if (Report->TryGetStringField(TEXT("medina_interiors_sha1"), Known))
 		{
-			return Known.Equals(Expected, ESearchCase::IgnoreCase);
+			return SpacePlaceSum::Agrees(ExpectedSchema, FPaths::GetCleanFilename(Manifest), Expected, Known);
 		}
 		TArray<uint8> Bytes;
 		if (!FFileHelper::LoadFileToArray(Bytes, *Manifest)) { return false; }
-		FSHAHash Actual;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Actual.Hash);
-		return Actual.ToString().Equals(Expected, ESearchCase::IgnoreCase);
+		return SpacePlaceSum::Same(ExpectedSchema, FPaths::GetCleanFilename(Manifest), Bytes, Expected);
 	}
 
 	static bool CheckKit(const FDoc& Report, const FDoc& Plan, TArray<FString>& Parts, int32 Count = Pieces,
@@ -795,9 +793,7 @@ namespace MedinaCraft
 		{
 			return false;
 		}
-		FSHAHash Actual;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Actual.Hash);
-		if (!Actual.ToString().Equals(Expected, ESearchCase::IgnoreCase)) { return false; }
+		if (!SpacePlaceSum::Same(TEXT("the edge of Mos Karris"), TEXT("Caravan.json"), Bytes, Expected)) { return false; }
 		for (const auto& Package : Plan->GetArrayField(TEXT("required")))
 		{
 			if (!FPackageName::DoesPackageExist(Package->AsString() + TEXT("_c"))) { return false; }

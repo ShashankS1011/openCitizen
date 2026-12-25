@@ -29,9 +29,22 @@ class TestResidentFits(unittest.TestCase):
         men, women = block.split("Women = Make(")
         self.assertEqual(tuple(re.findall(r'TEXT\("(Hair_\w+)"\)', men)), crowns.MEN)
         self.assertEqual(tuple(re.findall(r'TEXT\("(Hair_\w+)"\)', women)), crowns.WOMEN)
+        for name in ("BROWS_MEN", "BROWS_WOMEN", "BEARDS", "MUSTACHES"):      # (by their places too: a beard goes with its moustache)
+            function = source[source.index("static bool CrownB"+("rows" if "BROWS" in name else "eard")):]
+            array = {"BROWS_MEN": "Men[]", "BROWS_WOMEN": "Women[]", "BEARDS": "Beards[]", "MUSTACHES": "Mustaches[]"}[name]
+            block = function[function.index(array):]
+            self.assertEqual(tuple(re.findall(r'TEXT\("(\w+)"\)', block[:block.index(";")])), getattr(crowns, name))
+        self.assertEqual([b.split("_", 1)[1] for b in crowns.BEARDS], [m.split("_", 1)[1] for m in crowns.MUSTACHES])
         heads = list(crowns.heads(MANIFESTS))
         self.assertEqual(len({h[0] for h in heads}), len(heads))
         self.assertGreater(len(heads), 12)
+
+    def test_lashes(self):
+        source = (MANIFESTS.parents[1]/"Source/SpaceGame/Private/SpaceMetaHuman.cpp").read_text()
+        block = source[source.index("static bool GiveLashes("):source.index("int32 SpaceMetaHuman::ApplyAppearanceOverrides(")]
+        worn = set(re.findall(r'TEXT\("([SL]_\w+)"\)', block))
+        self.assertGreaterEqual(len(worn), 3)
+        self.assertLessEqual(worn, set(crowns.LASHES))      # (one that was never copied would leave the lids bare again)
 
     def test_selection_by_head_and_style(self):
         manifest = json.loads((MANIFESTS/"crowd_sample_manifest.json").read_bytes())

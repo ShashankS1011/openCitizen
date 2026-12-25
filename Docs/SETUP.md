@@ -29,7 +29,7 @@ link**. Keep it in quotation marks:
 python Tools/get_dev_content.py "<private link>"
 ```
 
-- It fetches about 45 GB and can be stopped and started again at any time.
+- It fetches about 55 GB and can be stopped and started again at any time.
 - Run the same command again after `git pull`: it fetches only what has changed.
 - It does not include the source models for `Tools/blender` (ships, clothes, buildings). Ask for them if you need them.
 - **Do not pass on the link or the files, and never commit them.** `.gitignore` keeps the usual kinds out; look at
@@ -44,6 +44,13 @@ Epic's own shaders:
 ```bash
 python Tools/engine/patch_nanite_velocity.py "<folder of UE 5.8>"
 python Tools/engine/patch_cloud_steps.py "<folder of UE 5.8>"
+```
+
+**When you update an older copy:** the cloud patch has changed. If the build stops with "The cloud patch in this engine has number …",
+fetch the assets again (step 2), run this line once, and build:
+
+```bash
+python Tools/engine/patch_cloud_steps.py "<folder of UE 5.8>" --again
 ```
 
 `--undo` puts the original back. Close the editor first. On Windows the folder is usually `C:\Program Files\Epic Games\UE_5.8`,
@@ -66,11 +73,10 @@ The map in the editor is nearly empty, that is right: worlds, towns and people a
 start the game without the editor's windows:
 
 ```bash
-<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven -MeridianNext -ArdenGround -ArdenGrassLOD=1 -GrassFraction=1 -FullGrassM=158 -StrataLOD -StrataCliffs -BiomeShaders -RockSkin
+<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven
 ```
 
-Give the whole line. Without the switches after `-StartPort=` the game still draws the older, emptier land and the smaller Port
-Meridian; they will become the default. For Play inside the editor, put the same switches after the project file when you start the editor.
+The new land and the full Port Meridian are the default now, the long line of switches from before is no longer needed. It does no harm.
 
 `-StartPort=` also takes `Meridian`, `MosKarris` and `Highport`. `-NoNpcs` leaves the people out on a slow card.
 

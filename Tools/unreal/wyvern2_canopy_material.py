@@ -31,6 +31,8 @@ float edge = frame;
     change("// The 16 mm centre laminate", "float day = Sky.z;", "")
     change("    // A narrow pair of copper contacts", "    float3 colour = lerp(", "")
     change("    float3 bus = ", "    glass = coat/", "")
+    # What the pane mirrors is on a skin of its own now (ship_shell_material.py). Left here: rain, frost, the shade and the dark rim.
+    change("    alpha = .061+.075*facing", "    alpha = lerp(alpha,.86", "    alpha = .014;\n")
     for name in ("width", "rail", "sl", "bus", "gap"):
         if re.search(rf"\b{name}\b", code):
             raise ValueError(f"{name} is still used in the canopy's code")

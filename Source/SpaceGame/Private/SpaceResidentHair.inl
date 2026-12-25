@@ -90,9 +90,11 @@ class FResidentHair
 		auto& Read = Seen.Add(Asset);
 		auto* Binding = Cast<UGroomBindingAsset>(Asset);
 		auto* Groom = Binding ? Binding->GetGroom() : Cast<UGroomAsset>(Asset);
-		// Only the optimized card builds. Leave strand streaming and its partial
-		// requests entirely under the control of HairStrandsCore.
-		if (!IsValid(Groom) || (Binding && !Binding->IsValid()) || GroomAssetHasUsableStrands(Groom)) { return true; }
+		// Only what is worn as cards. Leave strand streaming and its partial
+		// requests entirely under the control of HairStrandsCore. (The crowd's own
+		// styles have single hairs too, but everybody starts with their cards.)
+		if (!IsValid(Groom) || (Binding && !Binding->IsValid())
+			|| (GroomAssetHasUsableStrands(Groom) && !Groom->GetPathName().Contains(TEXT("/MHC_crown/")))) { return true; }
 		const int32 Lod = FirstValidCardsLodIndex(Groom);
 		if (Lod == INDEX_NONE) { return true; }
 

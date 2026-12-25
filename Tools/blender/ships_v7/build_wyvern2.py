@@ -17,9 +17,9 @@ OUT = ROOT/"SourceAssets/generated/ships_v7/wyvern_mk2"
 # Two tones and one colour: warm pale plates, a blue-black hull under them, burnt orange in four places.
 PALETTE = {
     "Ash": ("918e85", .56, .06), "Stone": ("b4b0a4", .60, .04), "Graphite": ("343a41", .54, .14), "Slate": ("50565b", .55, .12), "Ember": ("a8471d", .52, .06),
-    "Cover": ("565b5d", .80, .02), "Liner": ("5f605d", .78, .02), "Pad": ("7b756b", .82, .02), "Straw": ("7d6a49", .38, .78), "Blued": ("3d4660", .36, .80), "Drive": ("46a9dc", .40, .0), "Rose": ("ffb070", .40, .10),
+    "Cover": ("565b5d", .80, .02), "Liner": ("5f605d", .78, .02), "Pad": ("7b756b", .82, .02), "Shade": ("212325", .94, .0), "Straw": ("7d6a49", .38, .78), "Blued": ("3d4660", .36, .80), "Drive": ("46a9dc", .40, .0), "Rose": ("ffb070", .40, .10),
     "Scorched": ("5b514b", .52, .55), "Worn": ("7f8488", .40, .55), "Seal": ("14171a", .72, .05), "Carbon": ("1f2428", .50, .15), "Steel": ("8c9399", .34, .80),
-    "Gun": ("2b2f33", .36, .72), "Fastener": ("5d6266", .45, .55), "Optic": ("0d1720", .12, .20), "Lamp": ("ffeac1", .40, .10), "Lock": ("8dffc0", .40, .10), "Amber": ("ff9951", .35, .10), "Port": ("fb4020", .26, .10), "Stbd": ("34edbc", .26, .10), "Cool": ("8ff4ff", .40, .10), "Glass": ("0c1a22", .05, .0),
+    "Gun": ("2b2f33", .36, .72), "Fastener": ("5d6266", .45, .55), "Optic": ("0d1720", .12, .20), "Lamp": ("ffeac1", .40, .10), "Lock": ("8dffc0", .40, .10), "Amber": ("ff9951", .35, .10), "Port": ("fb4020", .26, .10), "Stbd": ("34edbc", .26, .10), "Cool": ("8ff4ff", .40, .10), "Glass": ("0c1a22", .05, .0), "Shell": ("0c1a22", .05, .0),
 }
 
 
@@ -28,8 +28,8 @@ OUTSIDE = ("wyvern_v7_airframe", "wyv7_bespoke_", "wyv7_pylon_")
 OLD_DASH = "wyv7_pilot_mfd_wrap"
 
 
-def rooms():
-    """The first ship's rooms with everything later put into them, and nothing of its outside."""
+def rooms(place=None, tones=(("hull_slate", "TYW_Cover"), ("hull_gunmetal", "TYW_Graphite"), ("trim_carbon", "TYW_Carbon"))):
+    """The first ship's rooms with everything later put into them, and nothing of its outside. `place(hull)` lays another dash."""
     hull = Glb(first.BLUEPRINT/"wyvern_v7_hull_static.glb")
     first.restore_airframe(hull, first.BLUEPRINT/"wyvern_v7.glb")
     first.expose_baked_wear(hull)
@@ -50,20 +50,23 @@ def rooms():
     m.add_to(hull, "wyvern2_rooms", first.PALETTE)
     cabin.strip(hull)
     cabin.build().add_to(hull, "wyvern2_cabin", PALETTE, prefix="TYW_")
-    dash.build().add_to(hull, "wyvern2_dash", PALETTE, prefix="TYW_")
-    retone(hull)
+    if place:
+        place(hull)
+    else:
+        dash.build().add_to(hull, "wyvern2_dash", PALETTE, prefix="TYW_")
+    retone(hull, tones)
     return hull
 
 
-def retone(doc):
+def retone(doc, tones):
     """The consoles of the stick and the throttles stay as they are and take the tones of the dash above them."""
     names = [m["name"] for m in doc.doc["materials"]]
     node = next(n for n in doc.doc["nodes"] if n.get("name") == "wyv7_pilot_hotas" and "mesh" in n)
     done = 0
     for part in doc.doc["meshes"][node["mesh"]]["primitives"]:
-        new = next((tone for old, tone in (("hull_slate", "Cover"), ("hull_gunmetal", "Graphite"), ("trim_carbon", "Carbon")) if names[part["material"]].endswith(old)), None)
+        new = next((tone for old, tone in tones if names[part["material"]].endswith(old)), None)
         if new:
-            part["material"] = names.index("TYW_"+new)
+            part["material"] = names.index(new)
             done += 1
     if done != 3:
         raise ValueError(f"The pilot's consoles have changed: {done} parts found")

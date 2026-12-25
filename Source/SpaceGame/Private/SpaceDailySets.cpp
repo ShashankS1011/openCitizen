@@ -155,6 +155,120 @@ void SpaceDailySets::Panel(AActor& Set, USceneComponent* Root, const FTransform&
 	for (const double S : {-1., 1.}) { B.Slab(FVector(Face, 0., OpenHigh+S*(.5*HoleH+.6)), FVector(2.2, HoleW+3., 1.6), Steel, .8f, .35f); B.Slab(FVector(Face, S*(.5*HoleW+.6), OpenHigh), FVector(2.2, 1.6, HoleH+3.), Steel, .8f, .35f); }
 }
 
+void SpaceDailySets::Trade(AActor& Set, USceneComponent* Root, const FTransform& Foot, const double WorkHigh, const ETrade What)
+{
+	const FBuild B{Set, Root, Foot};
+	constexpr double Face = -7.;
+	const FRotator Across(0., 0., 90.), Along(90., 0., 0.);
+	const FLinearColor Bright(.46f,.46f,.45f), Rust(.085f,.05f,.032f), Teal(.028f,.15f,.16f), Primer(.34f,.33f,.30f);
+	// Two posts on long feet, braced from behind.
+	const auto Easel = [&](const double Wide, const double High)
+	{
+		for (const double S : {-1., 1.})
+		{
+			const double Y = S*(.5*Wide-9.);
+			B.Slab(FVector(Face+6., Y, .5*High), FVector(5., 5., High), Orange, .4f, .5f);
+			B.Slab(FVector(Face+16., Y, 2.5), FVector(58., 6., 5.), Orange, .4f, .5f);
+			B.Add(TEXT("Cylinder"), FVector(Face+27., Y, .30*High), FVector(3.2, 3.2, .62*High), Steel, .7f, .42f, FRotator(20., 0., 0.));
+		}
+		B.Slab(FVector(Face+7., 0., .24*High), FVector(4., Wide-18., 5.), Orange, .4f, .5f);
+	};
+	switch (What)
+	{
+	case ETrade::Grind:
+	{
+		Easel(112., 172.);
+		B.Slab(FVector(Face+1.7, 0., WorkHigh), FVector(2.6, 112., 78.), Rust, .55f, .62f);
+		// The seam across it: raw beads on one side, ground bright on the other.
+		for (int32 I = 0; I < 17; ++I) { B.Add(TEXT("Sphere"), FVector(Face+.5, -53.+3.*I, WorkHigh), FVector(2.2, 3.8, 3.2), Steel*.7f, .6f, .6f); }
+		B.Slab(FVector(Face+.22, 25., WorkHigh), FVector(.3, 58., 8.5), Bright, .95f, .24f);
+		B.Slab(FVector(Face+.34, 29., WorkHigh+1.), FVector(.3, 46., 15.), Bright*.62f, .9f, .34f);
+		for (const double S : {-1., 1.}) { B.Slab(FVector(Face+2., S*47., WorkHigh+38.), FVector(8., 6., 9.), Orange*1.3f, .4f, .4f); }
+		// The next one, leaning against the feet.
+		B.Add(TEXT("Cube"), FVector(Face+40., 18., 31.), FVector(2.4, 74., 64.), Rust*1.3f, .55f, .6f, FRotator(14., 0., 0.));
+		break;
+	}
+	case ETrade::Weld:
+	{
+		// A pipe lying across two stands, a branch going down from it, and the joint between them still hot.
+		B.Add(TEXT("Cylinder"), FVector(Face+8., 0., WorkHigh), FVector(16., 16., 86.), Steel*1.25f, .8f, .36f, Across);
+		B.Add(TEXT("Cylinder"), FVector(Face+8., 0., .5*WorkHigh+4.), FVector(13., 13., WorkHigh-14.), Steel*1.1f, .8f, .4f);
+		B.Add(TEXT("Cylinder"), FVector(Face+8., 0., 4.), FVector(27., 27., 3.), Steel, .8f, .4f);
+		for (const double S : {-1., 1.})
+		{
+			B.Add(TEXT("Cylinder"), FVector(Face+8., S*43.5, WorkHigh), FVector(20., 20., 3.), Bright*.7f, .9f, .32f, Across);
+			B.Add(TEXT("Cylinder"), FVector(Face+8., S*30., .5*WorkHigh-5.), FVector(4.4, 4.4, WorkHigh-10.), Orange, .4f, .5f);
+			B.Slab(FVector(Face+8., S*30., WorkHigh-9.), FVector(20., 5., 3.), Orange, .4f, .5f);
+			B.Slab(FVector(Face+13., S*30., 2.), FVector(44., 7., 4.), Orange, .4f, .5f);
+		}
+		B.Add(TEXT("Cylinder"), FVector(Face+8., 0., WorkHigh), FVector(16.8, 16.8, 3.4), Steel*.6f, .5f, .6f, Across);
+		B.Add(TEXT("Cylinder"), FVector(Face+8., 0., WorkHigh), FVector(17.1, 17.1, 1.3), FLinearColor(.5f,.12f,.02f), .1f, .5f, Across, FLinearColor(5.f,1.1f,.12f));
+		// Two bottles on their cart, and the hose to the torch along the floor.
+		B.Slab(FVector(20., 84., 6.), FVector(30., 48., 3.), Under_, .4f, .5f);
+		for (const double S : {-1., 1.})
+		{
+			const FLinearColor Paint = S < 0. ? FLinearColor(.26f,.05f,.025f) : FLinearColor(.045f,.10f,.15f);
+			B.Add(TEXT("Cylinder"), FVector(20., 84.+S*11.5, 58.), FVector(20., 20., 101.), Paint, .4f, .38f);
+			B.Add(TEXT("Sphere"), FVector(20., 84.+S*11.5, 108.), FVector(20., 20., 18.), Paint, .4f, .38f);
+			B.Add(TEXT("Cylinder"), FVector(20., 84.+S*11.5, 120.), FVector(5., 5., 9.), Bright, .9f, .3f);
+			B.Add(TEXT("Cylinder"), FVector(33., 84.+S*25., 8.), FVector(16., 16., 4.), Under_, .1f, .7f, Across);
+		}
+		B.Slab(FVector(31., 84., 74.), FVector(3., 50., 4.), Under_, .4f, .5f);
+		B.Add(TEXT("Cylinder"), FVector(-14., 62., 1.1), FVector(2., 2., 76.), FLinearColor(.16f,.03f,.02f), 0.f, .6f, FRotator(90., 58., 0.));
+		break;
+	}
+	case ETrade::Bolt:
+	{
+		// (One bolt is just where the wrench goes: down and to the left of the middle.)
+		const double Y = 6., Z = WorkHigh+2.;
+		const FLinearColor Coat(.07f,.125f,.10f);
+		B.Add(TEXT("Cylinder"), FVector(Face+4.5, Y, Z), FVector(62., 62., 5.), Coat, .45f, .42f, Along);
+		B.Add(TEXT("Cylinder"), FVector(Face+11., Y, Z), FVector(62., 62., 5.), Coat*.8f, .45f, .42f, Along);
+		B.Add(TEXT("Cylinder"), FVector(Face+7.7, Y, Z), FVector(56., 56., 2.), Under_, .1f, .8f, Along);
+		B.Add(TEXT("Cylinder"), FVector(Face+2.6, Y, Z), FVector(24., 24., 4.), Coat*1.5f, .45f, .4f, Along);
+		for (int32 I = 0; I < 8; ++I)
+		{
+			const double A = I*UE_DOUBLE_PI/4., Out = I == 5 ? -1.6 : 0.; // (the stuck one stands out a little)
+			B.Add(TEXT("Cylinder"), FVector(Face+1.2+Out, Y+21.2*FMath::Cos(A), Z+21.2*FMath::Sin(A)), FVector(6.6, 6.6, 3.6), Bright, .95f, .28f, Along);
+		}
+		B.Add(TEXT("Cylinder"), FVector(Face+50., Y, Z), FVector(42., 42., 76.), Coat*1.15f, .4f, .45f, Along);
+		B.Add(TEXT("Cylinder"), FVector(Face+88., Y, Z), FVector(62., 62., 6.), Coat, .45f, .42f, Along);
+		for (const double X : {Face+28., Face+70.})
+		{
+			B.Slab(FVector(X, Y, .5*(Z-14.)), FVector(7., 44., Z-14.), Steel, .7f, .45f);
+			B.Slab(FVector(X, Y, 2.), FVector(16., 58., 4.), Deck, .5f, .5f);
+		}
+		// A hand wheel on its neck, and what runs out of it caught in a tray.
+		B.Add(TEXT("Cylinder"), FVector(Face+49., Y, Z+32.), FVector(9., 9., 26.), Steel, .8f, .38f);
+		B.Add(TEXT("Cylinder"), FVector(Face+49., Y, Z+46.), FVector(34., 34., 2.6), FLinearColor(.30f,.035f,.02f), .4f, .4f);
+		B.Slab(FVector(Face+6., Y, 2.5), FVector(30., 58., 5.), Under_, .5f, .4f);
+		B.Slab(FVector(Face+6., Y, 4.7), FVector(26., 54., .9), FLinearColor(.012f,.010f,.008f), .1f, .06f);
+		break;
+	}
+	case ETrade::Paint:
+	{
+		Easel(112., 186.);
+		B.Slab(FVector(Face+1.7, 0., WorkHigh-4.), FVector(2.6, 112., 118.), Primer, .05f, .8f);
+		// As far as they have come: one stripe beside the other from the top, each to its own length, the last ones still wet.
+		const double Down[] = {108., 101., 88., 70., 51., 30.};
+		for (int32 I = 0; I < 6; ++I)
+		{
+			const double Long = Down[I];
+			B.Slab(FVector(Face+.32, 47.-15.6*I, WorkHigh+53.-.5*Long), FVector(.3, 16.2, Long), Teal*(I > 3 ? .8f : 1.f), .05f, I > 3 ? .12f : .34f);
+		}
+		B.Slab(FVector(Face+.2, 0., WorkHigh+54.), FVector(.4, 112., 3.), FLinearColor(.42f,.34f,.10f), 0.f, .8f);
+		// A sheet under it with drops on it, the pot, and the tray for the roller.
+		B.Slab(FVector(-2., 8., .4), FVector(74., 150., .8), FLinearColor(.36f,.35f,.32f), 0.f, .9f);
+		for (int32 I = 0; I < 9; ++I) { B.Add(TEXT("Cylinder"), FVector(-30.+FMath::Fmod(I*17.3, 30.), -40.+FMath::Fmod(I*41.7, 100.), .85), FVector(2.+I%3, 2.6+I%2, .3), Teal, .05f, .3f); }
+		B.Add(TEXT("Cylinder"), FVector(-2., 70., 14.8), FVector(26., 26., 28.), Bright*.7f, .8f, .4f);
+		B.Add(TEXT("Cylinder"), FVector(-2., 70., 28.4), FVector(23.5, 23.5, 1.2), Teal, .05f, .1f);
+		B.Slab(FVector(-8., 44., 2.6), FVector(34., 24., 3.6), Under_, .3f, .5f);
+		B.Slab(FVector(-4., 44., 4.6), FVector(22., 21., .5), Teal, .05f, .1f);
+		break;
+	}
+	}
+}
+
 double SpaceDailySets::Gap(const UWorld& World, const FVector& At, const FVector& Up, const AActor* Not)
 {
 	constexpr double Over = 5., Deep = 60.;

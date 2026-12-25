@@ -2,6 +2,7 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -76,7 +77,7 @@ namespace
 		{779, TEXT("colonist"), EKind::Counter, 61., -74., -40., {EAct::BarPoint, EAct::BarMug, EAct::BarLean}},
 
 		{780, TEXT("mechanic"), EKind::Panel, -300., 0., 105., {EAct::PanelDriver, EAct::PanelScan, EAct::PanelThink}},
-		{780, TEXT("mechanic"), EKind::Panel, -120., 0., 105., {EAct::PanelWeld, EAct::PanelPress, EAct::PanelWipe}},
+		{780, TEXT("mechanic"), EKind::Panel, -120., 0., 105., {EAct::PanelShield, EAct::PanelPress, EAct::PanelWipe}},
 		{780, TEXT("mechanic"), EKind::Panel, 70., 0., 105., {EAct::PanelWrench, EAct::PanelLamp, EAct::PanelList}},
 		{780, TEXT("mechanic"), EKind::Stand, 230., 0., -15., {EAct::Sweep, EAct::CheckList, EAct::CountCrates}},
 		{780, TEXT("mechanic"), EKind::Stand, 350., 0., -40., {EAct::CountCrates, EAct::PadReport, EAct::RollShoulder}},
@@ -93,10 +94,11 @@ namespace
 		{782, TEXT("mechanic"), EKind::Talk, 205., 0., -75., {EAct::TalkPocket, EAct::TalkHands, EAct::TalkCrossed}, 2},
 
 		// Trades: noisy, heavy and wet.
-		{831, TEXT("mechanic"), EKind::Panel, -290., 0., 105., {EAct::PanelGrind, EAct::PanelBuff}},
-		{831, TEXT("mechanic"), EKind::Panel, -110., 0., 105., {EAct::PanelHeave, EAct::PanelShield}},
-		{831, TEXT("mechanic"), EKind::Panel, 70., 0., 105., {EAct::PanelShield, EAct::PanelGrind}},
-		{831, TEXT("mechanic"), EKind::Panel, 250., 0., 105., {EAct::PanelPaint, EAct::PanelHeave}},
+		// (Each at their own work, and turned so that one sees the tool on it: from behind it was four backs.)
+		{831, TEXT("mechanic"), EKind::Panel, -300., 0., 84., {EAct::PanelGrind, EAct::PanelBuff}, 0},
+		{831, TEXT("mechanic"), EKind::Panel, -90., 0., 100., {EAct::PanelHeave, EAct::PanelWrench}, 2},
+		{831, TEXT("mechanic"), EKind::Panel, 60., 0., 112., {EAct::PanelShield}, 1},
+		{831, TEXT("mechanic"), EKind::Panel, 270., 0., 86., {EAct::PanelPaint}, 3},
 
 		{832, TEXT("mechanic"), EKind::Stand, -230., 0., 15., {EAct::Mop}},
 		{832, TEXT("mechanic"), EKind::Stand, -90., 0., -15., {EAct::StretchUp, EAct::StretchTwist}},
@@ -199,6 +201,7 @@ void FSpaceDailyTake::Begin(const int32 Id, ASpaceSite& Site, const FVector& Flo
 	Root->RegisterComponent();
 	Root->SetWorldTransform(Base);
 	Set = Stand;
+	if (OnStairs()) { BeginStairs(Site); return; }
 	for (int32 I = 0; I < UE_ARRAY_COUNT(Casts); ++I)
 	{
 		const FCast& Cast = Casts[I];
@@ -230,6 +233,7 @@ void FSpaceDailyTake::End()
 
 void FSpaceDailyTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraActor& Camera, const double Time, const double Dt, const double Duration)
 {
+	if (OnStairs()) { StepStairs(Site, Walker, Camera, Time, Dt, Duration); return; }
 	const FVector Up = Base.GetUnitAxis(EAxis::Z), Front = Base.GetUnitAxis(EAxis::X);
 	const double Half = FMath::Max(Duration, 1.)*.5;
 	const int32 Shot = Time < Half ? 0 : 1;
@@ -263,7 +267,18 @@ void FSpaceDailyTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 				return ::Cast<UPrimitiveComponent>(Part);
 			};
 			// (What they are to find for themselves has to be there for a trace.)
-			const auto Solid = [&](const FVector& Middle, const FVector& Size) { UPrimitiveComponent* Part = Box(Middle, Size, Frame); Part->SetCollisionProfileName(TEXT("BlockAll")); Part->SetVisibility(false); Player.Solid = Part; };
+			// (An unseen cube did not stop a ray through the world, only one cast at it alone: two people stood before a wall for minutes and found nothing to lean on.)
+			const auto Solid = [&](const FVector& Middle, const FVector& Size)
+			{
+				UBoxComponent* Part = NewObject<UBoxComponent>(Set.Get());
+				Part->SetMobility(EComponentMobility::Movable);
+				Part->SetBoxExtent(Size*.5, false);
+				Part->SetCollisionProfileName(TEXT("BlockAll"));
+				Part->SetWorldLocationAndRotation(Ground+Face*Middle.X+Right*Middle.Y+Up*Middle.Z, FRotationMatrix::MakeFromXZ(Face, Up).ToQuat());
+				Part->RegisterComponent();
+				Part->AttachToComponent(Set->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
+				Player.Solid = Part;
+			};
 			USceneComponent* Root = Set->GetRootComponent();
 			const auto Foot = [&](const double Ahead) { return FTransform(FRotationMatrix::MakeFromXZ(Face, Up).ToQuat(), Ground+Face*Ahead).GetRelativeTransform(Root->GetComponentTransform()); };
 			switch (Cast.Kind)
@@ -291,7 +306,10 @@ void FSpaceDailyTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 			}
 			case EKind::Counter: SpaceDailySets::Counter(*Set, Root, Foot(52.), 60., 115.4, BarTop); Solid({53., 0., BarTop*.5}, {54., 114., BarTop-2.}); Job(36., BarTop); break;
 			case EKind::Staff: SpaceDailySets::Counter(*Set, Root, Foot(52.), 60., 138., StaffTop); Solid({53., 0., StaffTop*.5}, {54., 136., StaffTop-2.}); Job(36., StaffTop); break;
-			case EKind::Panel: SpaceDailySets::Panel(*Set, Root, Foot(58.), 14., 92., 224., 127.); Job(50., 127.); break;
+			case EKind::Panel:
+				if (Cast.Peer >= 0 && !FParse::Param(FCommandLine::Get(), TEXT("PriorTradeSets"))) { SpaceDailySets::Trade(*Set, Root, Foot(58.), 127., static_cast<SpaceDailySets::ETrade>(Cast.Peer)); }
+				else { SpaceDailySets::Panel(*Set, Root, Foot(58.), 14., 92., 224., 127.); }
+				Job(50., 127.); break;
 			case EKind::Wall: Solid({-150., 0., 118.}, {14., 150., 236.}); SpaceDailySets::Panel(*Set, Root, FTransform(FRotator(0., 180., 0.))*Foot(-150.), 14., 150., 236., 198.); break;
 			case EKind::Rail: Solid({126., 0., 50.}, {4., 128., 92.}); Solid({126., 0., 101.}, {8., 134., 6.}); SpaceDailySets::Rail(*Set, Root, Foot(126.), 134., 104.); break;
 			case EKind::Edge: Solid({-160., 0., Cast.High*.5}, {74., 104., Cast.High}); SpaceDailySets::Under(*Set, Root, Foot(-160.), 74., 104., Cast.High, static_cast<uint32>(Player.Cast)); break;
@@ -372,7 +390,10 @@ void FSpaceDailyTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 			while (Casts[First].Stage != Stage || Casts[First].Kind != EKind::Ring) { ++First; }
 			const auto Of = [&](const int32 I) { const FPlayer* One = Company.FindByPredicate([&](const FPlayer& P) { return P.Cast == First+I; }); return One ? One->Who.Get() : nullptr; };
 			const int32 Me = Player.Cast-First;
-			if (!Player.bSent && Into > (Me == 2 ? 2.6 : .1) && Of(0) && Of(1) && Of(0)->HasAppearance() && Of(1)->HasAppearance())
+			// (-TalkAlone: only two, so that they have time for one of the captured talks.)
+			static const bool bAlone = FParse::Param(FCommandLine::Get(), TEXT("TalkAlone"));
+			if (bAlone && !Player.bSent) { Person->Daily->bPlain = true; } // (with nothing in their hands)
+			if (!Player.bSent && Into > (Me == 2 ? bAlone ? 1.e6 : 2.6 : .1) && Of(0) && Of(1) && Of(0)->HasAppearance() && Of(1)->HasAppearance())
 			{
 				Player.bSent = Me == 1 || (Me == 0 ? FSpaceDailyStreet::Gather(*Of(0), *Of(1), Half-1.) : FSpaceDailyStreet::JoinIn(*Person, *Of(0), 5.));
 				if (Me == 2 && Player.bSent) { ++Rested; }
@@ -514,6 +535,7 @@ bool FSpaceDailyTake::Finish(const FString& ShotDir, FString& Note)
 {
 	IFileManager::Get().MakeDirectory(*ShotDir, true);
 	FFileHelper::SaveStringToFile(Csv, *(ShotDir / FString::Printf(TEXT("daily_%d.csv"), Stage)));
+	if (OnStairs()) { return FinishStairs(Note); }
 	if (!Feet.IsEmpty()) { FFileHelper::SaveStringToFile(TEXT("time,cast,armed,stood,yaw,lx,ly,lz,rx,ry,rz,fx,fy\n")+Feet, *(ShotDir / FString::Printf(TEXT("turnfeet_%d.csv"), Stage))); }
 	TSet<uint8> Wanted;
 	for (const FCast& Cast : Casts) { if (Shows(Cast, Stage)) { for (const EAct Act : Cast.Acts) { if (Act != EAct::None) { Wanted.Add(static_cast<uint8>(Act)); } } } }

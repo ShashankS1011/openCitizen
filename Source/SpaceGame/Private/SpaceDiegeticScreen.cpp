@@ -18,6 +18,7 @@
 #include "SpaceMenu.h"
 #include "SpacePaint.h"
 #include "SpacePanelAim.h"
+#include "SpaceSeatLevel.h"
 #include "SpaceShip.h"
 #include "SpaceUi.h"
 
@@ -647,6 +648,7 @@ void USpaceDiegeticScreenComponent::TickScreen(const double DeltaSeconds, const 
 		return;
 	}
 
+	if (bHasPoolLease && Cast<ASpaceShip>(GetOwner()) && FMath::Abs(FSpaceSeatLevel::Share()/SeatShare-1.f) > .03f) { UpdateMaterialEmissive(); }
 	const int32 Priority = (NewTier == ESpaceScreenRefreshTier::FocusedOrCockpit) ? 100 : 50;
 	UTextureRenderTarget2D* LeasedRT = nullptr;
 	bHasPoolLease = FSpaceDiegeticScreenPool::Get().Acquire(this, ResolutionPx.X, ResolutionPx.Y, Priority, LeasedRT);
@@ -1203,11 +1205,13 @@ void USpaceDiegeticScreenComponent::UpdateMaterialEmissive()
 	// "SYSTEM OFFLINE // NO POWER" diagnostics remain subtly readable beside powered terminals.
 	// Powered cockpit ShipMFDs use sunlight-readable avionics luminance (9500 nits) so telemetry
 	// remains razor-sharp in bright daylight cockpits as well as dark/interior bays.
-	const float Nits = !bHasPoolLease
+	// (Those on a ship go down with the light outside: SpaceSeatLevel.h.)
+	SeatShare = bHasPoolLease && Cast<ASpaceShip>(GetOwner()) ? FSpaceSeatLevel::Share() : 1.f;
+	const float Nits = SeatShare * (!bHasPoolLease
 		? 0.0f
 		: (!bPowered
 			? 950.f
-			: (Kind == ESpaceDiegeticScreenKind::ShipMfd ? 9500.f : 2200.f));
+			: (Kind == ESpaceDiegeticScreenKind::ShipMfd ? 9500.f : 2200.f)));
 	ScreenMaterial->SetScalarParameterValue(TEXT("Brightness"), Nits);
 	if (ActiveRT)
 	{

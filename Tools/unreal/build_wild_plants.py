@@ -15,16 +15,27 @@ from build_precipitation import water_node
 HOME = "/Game/Planet/Wild"
 lib, edit = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary
 # Per kind: tint and light let through; bend of the whole plant, sway of twigs and leaves in cm; moss; usual height in m.
+# (Tints: leaves in the scans are yellower and lighter than leaves that hang in the air: measured over the cut-out leaf, linear, hazel .072 .089 .012, where a
+# summer leaf gives back about .040 .070 .025, twice as much green as red. In a wood under cloud whole crowns shone neon yellow by it. The tint makes up the difference.)
 KINDS = {
-    "Spruce": dict(Height=24.0, Tint=(.90, 1.0, 1.0, .55), Bend=.030, Twig=5., Leaf=.12, Moss=.45),
-    "Conifer": dict(Height=16.0, Tint=(.92, 1.0, .98, .55), Bend=.030, Twig=5., Leaf=.12, Moss=.35),
-    "Oak": dict(Height=15.0, Tint=(1.0, .97, .95, .85), Bend=.018, Twig=5., Leaf=.7, Moss=.75),
-    "Hornbeam": dict(Height=14.0, Tint=(1.0, .97, .95, .9), Bend=.024, Twig=6., Leaf=.7, Moss=.65),
-    "Hazel": dict(Height=5.0, Tint=(1.0, .97, .95, .9), Bend=.040, Twig=5., Leaf=.8, Moss=.4),
-    "Juniper": dict(Height=6.0, Tint=(1.0, 1.0, 1.0, .4), Bend=.014, Twig=2.5, Leaf=.1, Moss=.0),
+    # (Bark first, or it would take the green of its leaves. That of the hazels and hornbeams came out orange beside the other trunks: a little greyer.)
+    "Hazel_Bark": dict(Height=5.0, Tint=(.76, .78, .80, .84), FarShade=.74, Bend=.040, Twig=5., Leaf=.8, Moss=.4),
+    "Hornbeam_01_Bark": dict(Height=14.0, Tint=(.84, .84, .82, .82), FarShade=.70, Bend=.024, Twig=6., Leaf=.7, Moss=.65),
+    "Oak_Bark": dict(Height=15.0, Tint=(.90, .86, .84, .78), FarShade=.64, Bend=.018, Twig=5., Leaf=.7, Moss=.75),
+    "Spruce": dict(Height=24.0, Tint=(.80, .90, .93, .50), FarShade=.56, Bend=.030, Twig=5., Leaf=.12, Moss=.45),
+    "Conifer": dict(Height=16.0, Tint=(.84, .92, .92, .50), FarShade=.58, Bend=.030, Twig=5., Leaf=.12, Moss=.35),
+    "Oak": dict(Height=15.0, Tint=(.38, .50, .60, .70), FarShade=.64, Bend=.018, Twig=5., Leaf=.7, Moss=.75),
+    "Hornbeam": dict(Height=14.0, Tint=(.53, .70, 1.0, .72), FarShade=.70, Bend=.024, Twig=6., Leaf=.7, Moss=.65),
+    "Hazel": dict(Height=5.0, Tint=(.54, .73, 1.25, .72), FarShade=.74, Bend=.040, Twig=5., Leaf=.8, Moss=.4),
+    "Beech_Leaf": dict(Height=18.0, Tint=(.86, 1.12, 1.35, .70), FarShade=.62, Bend=.018, Twig=5., Leaf=.7, Moss=.65),
+    "Beech": dict(Height=18.0, Tint=(.86, .86, .82, .78), FarShade=.62, Bend=.018, Twig=5., Leaf=.7, Moss=.65),
+    "Juniper": dict(Height=6.0, Tint=(.95, .97, .97, .4), FarShade=.66, Bend=.014, Twig=2.5, Leaf=.1, Moss=.0),
     "Greasewood": dict(Height=1.6, Tint=(1.0, 1.0, 1.0, .5), Bend=.05, Twig=2.5, Leaf=.3, Moss=.0),
-    "Heather": dict(Height=0.5, Tint=(1.0, 1.0, 1.0, .5), Bend=.10, Twig=1.2, Leaf=.15, Moss=.0),
-    "Fern": dict(Height=1.0, Tint=(1.0, 1.0, 1.0, .95), Bend=.16, Twig=2., Leaf=.4, Moss=.0),
+    "Heather": dict(Height=0.5, Tint=(.56, .60, .60, .50), Bend=.10, Twig=1.2, Leaf=.15, Moss=.0),
+    "Fern": dict(Height=1.0, Tint=(.32, .44, .25, .60),  # (the scan is of a sunlit frond: beside the other ferns it stood there almost white)
+                  Bend=.16, Twig=2., Leaf=.4, Moss=.0),
+    "Bilberry": dict(Height=0.35, Tint=(.33, .44, .85, .45), Bend=.05, Twig=1., Leaf=.3, Moss=.0),  # (lit through at full it shone from under the trees)
+    "Verbena": dict(Height=0.5, Tint=(.50, .56, .55, .60), Bend=.05, Twig=2., Leaf=.4, Moss=.0),
     "": dict(Height=0.5, Tint=(1.0, 1.0, 1.0, .75), Bend=.05, Twig=2., Leaf=.4, Moss=.0),
 }
 
@@ -47,10 +58,14 @@ def code(part, leafy):
     return "\n".join(kept)
 
 
-def master(leafy, colour, packed):
-    name, mp, out = "M_WildLeaf" if leafy else "M_WildBark", unreal.MaterialProperty, unreal.CustomMaterialOutputType
+def master(leafy, colour, packed, cut=False):
+    """cut: leaves (or lichen) that are painted on cards and cut out by the picture's alpha, as the beech has them."""
+    name, mp, out = ("M_WildLeaf" if leafy else "M_WildBark") + ("Cut" if cut else ""), unreal.MaterialProperty, unreal.CustomMaterialOutputType
     m, path = content.material_asset(HOME, name)
     m.set_editor_property("two_sided", leafy)
+    if cut:
+        m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        m.set_editor_property("opacity_mask_clip_value", .38)
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE if leafy else unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
     y = [0]
 
@@ -89,6 +104,9 @@ def master(leafy, colour, packed):
     numbers = {}
     for key, value in dict(NormalForce=1., FarShade=.80, Bend=.03, Twig=4., Leaf=.5, Moss=0., Height=8.).items():
         numbers[key] = node(unreal.MaterialExpressionScalarParameter, parameter_name=key, default_value=value)
+    # (Metres from foot to tip of the mesh itself, set by the game for each kind of tree; nothing set reads as nought, and Height stands in.)
+    tall_here = node(unreal.MaterialExpressionScalarParameter, parameter_name="TallHere", default_value=0., use_custom_primitive_data=True, primitive_data_index=0)
+    still = node(unreal.MaterialExpressionScalarParameter, parameter_name="StillVoxels", default_value=0., use_custom_primitive_data=True, primitive_data_index=1)
     tint = node(unreal.MaterialExpressionVectorParameter, parameter_name="Tint", default_value=unreal.LinearColor(1., 1., 1., .75))
     facing = node(unreal.MaterialExpressionVertexNormalWS)
 
@@ -96,16 +114,20 @@ def master(leafy, colour, packed):
                                [("Colour", picture, "RGB"), ("Packed", pack, "RGBA"), ("Rand", rand, ""), ("Seat", seat, ""), ("Rise", place, "Up"),
                                 ("High", place, ""), ("Facing", facing, ""), ("Dist", away, ""), ("Tint", tint, "RGBA"),
                                 ("NormalForce", numbers["NormalForce"], ""), ("FarShade", numbers["FarShade"], ""), ("Moss", numbers["Moss"], ""),
+                                ("WP", world, ""), ("Grown", place, "Scale"), ("Height", numbers["Height"], ""), ("TallHere", tall_here, ""), ("StillVoxels", still, ""),
                                 ("SurfaceWater", weather["SurfaceWater"], ""), ("SurfaceState", weather["SurfaceState"], "")], -300, 0,
                                extra_outputs=(("Normal", out.CMOT_FLOAT3), ("Through", out.CMOT_FLOAT3), ("Rough", out.CMOT_FLOAT1), ("AO", out.CMOT_FLOAT1)))
     sway = content.custom_node(m, code("wind", leafy), out.CMOT_FLOAT3,
                                [("WP", world, ""), ("Seat", seat, ""), ("Rise", place, "Up"), ("High", place, ""), ("Grown", place, "Scale"), ("Height", numbers["Height"], ""),
                                 ("Rand", rand, ""), ("Time", node(unreal.MaterialExpressionTime), ""), ("SurfaceWind", weather["SurfaceWind"], ""),
-                                ("Bend", numbers["Bend"], ""), ("Twig", numbers["Twig"], ""), ("Leaf", numbers["Leaf"], "")], -300, 900)
+                                ("Bend", numbers["Bend"], ""), ("Twig", numbers["Twig"], ""), ("Leaf", numbers["Leaf"], ""),
+                                ("StillVoxels", still, ""), ("SurfaceWater", weather["SurfaceWater"], ""), ("Flat", node(unreal.MaterialExpressionVertexColor), "A")], -300, 900)
     for pin, channel in (("", mp.MP_BASE_COLOR), ("Normal", mp.MP_NORMAL), ("Rough", mp.MP_ROUGHNESS), ("AO", mp.MP_AMBIENT_OCCLUSION)):
         content.connect_property(look, pin, channel)
     if leafy:
         content.connect_property(look, "Through", mp.MP_SUBSURFACE_COLOR)
+    if cut:
+        content.connect_property(picture, "A", mp.MP_OPACITY_MASK)
     content.connect_property(content.constant(m, .28, 1200), "", mp.MP_SPECULAR)
     content.connect_property(sway, "", mp.MP_WORLD_POSITION_OFFSET)
     for use in ("MATUSAGE_INSTANCED_STATIC_MESHES", "MATUSAGE_NANITE", "MATUSAGE_VOXELS"):

@@ -26,6 +26,7 @@ struct CragPiece {
     Vec3d up, out;      // unit; out is where its front looks
     double scale = 1.0;
     int form = 0;       // index into cragForms
+    Vec3d asks;         // where the ground is asked what it wears, when not at its own place: the pieces of one outcrop are one rock
 };
 
 // All pieces whose wall belongs to this node, the same every time. The slabs of walls from 18 m up are a set of their own (great),
@@ -35,7 +36,7 @@ constexpr double kCragNodeM = 128.0, kGreatCragNodeM = 512.0; // the node that h
 
 // Rock on open slopes, too gentle for a wall and too steep or too stony for a meadow: beds that stand out as ledges along the
 // contour, blocks strewn below them, scree in the hollows of steep ground, boulders lying in fields. The same land says where.
-enum class FieldRock : uint8_t { Ledge, Outcrop, Block }; // open behind; open below; whole from all sides
+enum class FieldRock : uint8_t { Ledge, Outcrop, Block, Pillar, Body, Bank }; // open behind; open below; whole from all sides; the like, fallen from an outcrop; the outcrop itself; earth and chips at its foot
 struct FieldForm {
     double widthM, heightM;
     double frontM, backM; // from its origin along the way it looks
@@ -47,15 +48,20 @@ struct FieldForm {
 };
 PLANET_API const std::vector<FieldForm>& fieldForms(bool desert);
 
-// By size, because each is drawn as far as it can be seen: great ones from 4 m, middle ones from 1.5 m, small ones.
-enum class FieldSize : uint8_t { Great, Middle, Small };
+// By size, because each is drawn as far as it can be seen: great ones from 4 m, middle ones from 1.5 m, small ones; and whole outcrops.
+enum class FieldSize : uint8_t { Great, Middle, Small, Body };
 PLANET_API double fieldNodeEdgeM(FieldSize size); // the node that holds one cell of them
+// Where outcrops are drawn by lot: one lot to each tile of this level. A band of rock crosses the more tiles the narrower they are, so the chance goes with their width, and a
+// kilometre of it has as many on a world of any size (OutcropSites tests). even false: as it was, the tile next to 170 m whatever that comes to.
+struct OutcropSites { int level = 0; double often = 1.0; };
+PLANET_API OutcropSites outcropSites(double radiusM, bool even = true);
 PLANET_API void scatterFieldRocks(const TerrainModel& terrain, const NodeId& node, FieldSize size, std::vector<CragPiece>& pieces);
 
 // What the ground carries where a placed rock stands, and so what the rock has to carry: moss, sand and snow, each 0..1. The same questions
 // that colour the ground, at the same place, slope and height: bare rock stands on bare rock.
-struct RockCover { double moss = 0.0, sand = 0.0, snow = 0.0; };
-PLANET_API RockCover rockCoverAt(const TerrainModel& terrain, const Vec3d& unitDir);
+struct RockCover { double moss = 0.0, sand = 0.0, snow = 0.0; Vec3d stone; bool bare = false; }; // (stone: the ground's own colour there, where it is rock)
+// ofWall: a piece set into a wall or fallen from it (scatterCrags). In a desert with carved walls it is of the wall's rock, whatever the ground below it is.
+PLANET_API RockCover rockCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const CragPiece* ofWall = nullptr);
 
 // What the wind has dropped behind such a rock: sand in a desert, snow in the cold. A long low back, highest at the rock and running
 // out to a point down the wind. False where none would lie: behind small or buried rocks, on steep ground, in water, in warm country.

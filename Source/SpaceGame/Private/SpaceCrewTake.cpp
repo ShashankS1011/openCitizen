@@ -72,8 +72,17 @@ void FSpaceCrewTake::StepClip(const int32 Id, ASpaceNpc& Who, ACameraActor& Came
 	}
 	if (Id == 738 || Id == 739)
 	{
-		// (From wherever they can be seen: there may be a planter, or a shelf, in front of them.)
-		Shot.Step(Camera, Who, 1./30., 250., 380., 54.f);
+		// Whoever is at such a place now. (Nobody was at the bench when it began, and the film followed a mechanic across the yard.)
+		const uint32 Place = Id == 738 ? ESpaceSmartSlotKind::StandWorkbenchRepair : ESpaceSmartSlotKind::StandVendorCounter;
+		const auto At = [Place](const ASpaceNpc* One) { return One && !One->IsDead() && !One->IsHidden() && One->IsArrivedAtSmartSlot() && (One->GetActiveSmartClaim().SlotKindMask & Place); };
+		if (!At(AtWork.Get()))
+		{
+			AtWork = At(&Who) ? &Who : nullptr;
+			for (TActorIterator<ASpaceNpc> It(Who.GetWorld()); It && !AtWork.IsValid(); ++It) { if (At(*It)) { AtWork = *It; } }
+		}
+		// (From wherever they and their hands can be seen: there may be a planter, or a shelf, in front of them.)
+		Shot.bStays = Shot.bHands = true;
+		Shot.Step(Camera, AtWork.IsValid() ? *AtWork : Who, 1./30., 250., 380., 54.f);
 		Still(Id, ShotDir, Time, Duration/8.);
 		return;
 	}

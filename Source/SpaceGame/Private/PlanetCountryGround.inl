@@ -56,6 +56,12 @@ namespace CountryGround
 		Keep(Country.layers, Patch.LayerMips);
 	}
 
+	// Every picture made for a patch, until it is given back (APlanetActor::GiveBackPictures).
+	struct FPicture { TWeakObjectPtr<UTexture2D> Texture; double Since = 0.; int32 Missed = 0; };
+	TArray<FPicture>& MadePictures() { static TArray<FPicture> All; return All; }
+	int32& PicturesMade() { static int32 Count = 0; return Count; }
+	void Keep(UTexture2D* Texture) { MadePictures().Add({Texture, FPlatformTime::Seconds(), 0}); ++PicturesMade(); }
+
 	UTexture2D* Picture(const TArray<TArray<uint8>>& Mips, int32 Size)
 	{
 		UTexture2D* Texture = UTexture2D::CreateTransient(Size, Size, PF_B8G8R8A8);
@@ -74,6 +80,7 @@ namespace CountryGround
 			Bulk.Unlock();
 		}
 		Texture->UpdateResource();
+		Keep(Texture);
 		return Texture;
 	}
 
@@ -122,7 +129,10 @@ namespace CountryGround
 	// Where the last standing grass ends.
 	double GrassM()
 	{
-		static const double Reach = []() { double M = 158.; FParse::Value(FCommandLine::Get(), TEXT("FullGrassM="), M); return FMath::Clamp(M, 20., 600.); }();
+		static const double Reach = []() { double M = 158.; FParse::Value(FCommandLine::Get(), TEXT("FullGrassM="), M);
+			// (The field's groups go down between .62 and .97 of their end, PlanetFieldStream.cpp.)
+			if (!FParse::Param(FCommandLine::Get(), TEXT("PriorFieldGrass")) && !FParse::Param(FCommandLine::Get(), TEXT("NativeGrass"))) { double End = 480.; FParse::Value(FCommandLine::Get(), TEXT("FieldEndM="), End); M = FMath::Max(M, .85 * FMath::Clamp(End, 120., 960.)); }
+			 return FMath::Clamp(M, 20., 820.); }();
 		return Reach;
 	}
 
@@ -176,15 +186,28 @@ namespace CountryGround
 		Ground->GetScalarParameterValue(FMaterialParameterInfo(TEXT("CountryTexels")), Past.CountryTexels);
 		return Past;
 	}
-	void GoOver(UMaterialInstanceDynamic* Ground, const FPast& Past)
+	void GoOver(UMaterialInstanceDynamic* Ground, const FPast& Past, const FLinearColor& Window = FLinearColor(0.f, 0.f, 1.f))
 	{
 		if (!Ground || !Past.Pictures[0] || !Past.Pictures[1] || !Past.Pictures[2]) { return; }
 		for (int32 K = 0; K < 3; ++K) { Ground->SetTextureParameterValue(PastNames[K][1], Past.Pictures[K]); }
 		Ground->SetScalarParameterValue(TEXT("TexelsOld"), Past.Texels);
 		Ground->SetScalarParameterValue(TEXT("CountryTexelsOld"), Past.CountryTexels);
+		Ground->SetVectorParameterValue(TEXT("OldWindow"), Window);
 		Ground->SetScalarParameterValue(TEXT("Blend"), 0.f);
 		Fading().RemoveAll([Ground](const FFading& One) { return One.Ground == Ground; });
 		Fading().Add({Ground, FPlatformTime::Seconds()});
+	}
+	// Where one large patch gives way to finer ones, each of them begins with its part of the large one's pictures: whole rock faces
+	// changed their pattern between two frames, the most seen jump in a fast flight. (-PriorSplits: at once, as before)
+	void FromLarger(UProceduralMeshComponent* Fine, const planet::NodeId& Node, const UProceduralMeshComponent* Large, const planet::NodeId& Over)
+	{
+		UMaterialInstanceDynamic* Ground = Fine ? Cast<UMaterialInstanceDynamic>(Fine->GetMaterial(0)) : nullptr;
+		FLinearColor Any;
+		if (!Ground || !Large || !Ground->GetVectorParameterValue(FMaterialParameterInfo(TEXT("OldWindow")), Any)) { return; } // (an older material)
+		const int32 Steps = int32(Node.level) - int32(Over.level);
+		if (Steps <= 0 || Steps > 16 || Node.face != Over.face || (Node.x >> Steps) != Over.x || (Node.y >> Steps) != Over.y) { return; }
+		const uint32 Many = 1u << Steps;
+		GoOver(Ground, PastOf(Large->GetMaterial(0)), FLinearColor(float(Node.x & (Many - 1u)) / Many, float(Node.y & (Many - 1u)) / Many, 1.f / Many));
 	}
 	void StepFading()
 	{
@@ -203,6 +226,82 @@ namespace CountryGround
 		}
 	}
 
+	// The far view (-WholeView): the ground shows the wood wherever no trees stand yet, and takes it away as they arrive.
+	bool WholeView()
+	{
+		static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("WholeView"));
+		return bOn;
+	}
+	// In the open country the land itself says where trees and bushes grow, and the ground is coloured to match. The older map of biomes
+	// (planet_biomes.json) only says which kinds; it struck out a fifth of Arden's wood. Round settlements it is still obeyed. (-PriorWoodMap = everywhere)
+	bool LandDecides(const planet::TerrainModel& Terrain, const planet::Vec3d& Dir)
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorWoodMap"));
+		return !bPrior && Terrain.nature() && Terrain.wildAt(Dir) >= 1.;
+	}
+	// Which cells of the wood stand, one point to a cell, 64 x 64 of them laid over each face again and again: far wider than trees reach.
+	struct FStanding
+	{
+		static constexpr int32 Side = 64;
+		TStrongObjectPtr<UTexture2D> Map;
+		TStaticArray<float, Side * Side> Share{InPlace, 0.f};
+		double Last = 0.;
+		static int32 At(const planet::NodeId& Cell) { return ((int32(Cell.x) + Cell.face * 11) & (Side - 1)) + Side * (int32(Cell.y) & (Side - 1)); }
+	};
+	static FStanding& StandingOf(const void* World)
+	{
+		static TMap<const void*, TUniquePtr<FStanding>> All;
+		TUniquePtr<FStanding>& One = All.FindOrAdd(World);
+		if (!One)
+		{
+			One = MakeUnique<FStanding>();
+			UTexture2D* Map = UTexture2D::CreateTransient(FStanding::Side, FStanding::Side, PF_G8);
+			Map->SRGB = false;
+			Map->Filter = TF_Nearest;
+			Map->NeverStream = true;
+			void* Bytes = Map->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+			FMemory::Memzero(Bytes, FStanding::Side * FStanding::Side);
+			Map->GetPlatformData()->Mips[0].BulkData.Unlock();
+			Map->UpdateResource();
+			One->Map.Reset(Map);
+		}
+		return *One;
+	}
+	template <typename FCells> void StepStanding(const void* World, const FCells& Cells, const TFunctionRef<void(TBitArray<>&)>& More)
+	{
+		if (!WholeView()) { return; }
+		FStanding& Here = StandingOf(World);
+		const double Now = FPlatformTime::Seconds();
+		const float Step = float(FMath::Clamp(Now - Here.Last, 0., .1) / .5);
+		Here.Last = Now;
+		TBitArray<> Stands(false, FStanding::Side * FStanding::Side);
+		for (const auto& Cell : Cells) { Stands[FStanding::At(planet::unpackNodeId(Cell.Key))] = true; }
+		More(Stands);
+		bool bChanged = false;
+		for (int32 I = 0; I < FStanding::Side * FStanding::Side; ++I)
+		{
+			const float To = Stands[I] ? 1.f : 0.f;
+			if (Here.Share[I] != To) { Here.Share[I] = FMath::FInterpConstantTo(Here.Share[I], To, 1.f, Step); bChanged = true; }
+		}
+		if (!bChanged) { return; }
+		uint8* Bytes = static_cast<uint8*>(FMemory::Malloc(FStanding::Side * FStanding::Side));
+		for (int32 I = 0; I < FStanding::Side * FStanding::Side; ++I) { Bytes[I] = uint8(FMath::RoundToInt32(FMath::SmoothStep(0.f, 1.f, Here.Share[I]) * 255.f)); }
+		FUpdateTextureRegion2D* Whole = new FUpdateTextureRegion2D(0, 0, 0, 0, FStanding::Side, FStanding::Side);
+		Here.Map->UpdateTextureRegions(0, 1, Whole, FStanding::Side, 1, Bytes, [](uint8* Data, const FUpdateTextureRegion2D* Region) { FMemory::Free(Data); delete Region; });
+	}
+	void BindStanding(UMaterialInstanceDynamic* Ground, const void* World, const int32 Level, const planet::NodeId& Node)
+	{
+		if (!WholeView()) { return; }
+		Ground->SetScalarParameterValue(TEXT("StandOn"), 1.f);
+		if (Level <= 0) { return; } // (a world without trees)
+		const FStanding& Here = StandingOf(World);
+		const planet::NodeBounds Box = planet::nodeBounds(Node);
+		const double Across = double(uint64(1) << Level) / FStanding::Side;
+		Ground->SetTextureParameterValue(TEXT("Standing"), Here.Map.Get());
+		Ground->SetVectorParameterValue(TEXT("StandGrid"), FLinearColor(float(FMath::Frac((Box.u0 + 1.) * .5 * Across + Node.face * 11. / FStanding::Side)),
+			float(FMath::Frac((Box.v0 + 1.) * .5 * Across)), float(Box.size * .5 * Across), 0.f));
+	}
+
 	void Bind(UMaterialInstanceDynamic* Ground, const FPlanetPatch& Patch, const EPlanetArchetype World, const double RadiusM, const double GrassM, const double TreesM)
 	{
 		Ground->SetTextureParameterValue(TEXT("Country"), Picture(Patch.CountryMips, Patch.CountrySize));
@@ -219,7 +318,7 @@ namespace CountryGround
 		if (bFirst) { KeepWhole(Ground); }
 		static const bool bRunning = FParse::Param(FCommandLine::Get(), TEXT("RunningWater")); // (rain running off the slopes and pools that grow)
 		Ground->SetScalarParameterValue(TEXT("Running"), bRunning ? 1.f : 0.f);
-		static const bool bWoods = FParse::Param(FCommandLine::Get(), TEXT("OpenWoods")); // (humus, needles and moss under the trees, on whatever ground they stand)
+		static const bool bWoods = !FParse::Param(FCommandLine::Get(), TEXT("PriorWoodFloor")); // (humus, needles and moss under the trees, on whatever ground they stand)
 		Ground->SetScalarParameterValue(TEXT("Humus"), bWoods ? 1.f : 0.f);
 		Ground->SetScalarParameterValue(TEXT("CountryTexels"), float(Patch.CountrySize));
 		Ground->SetScalarParameterValue(TEXT("Arid"), World == EPlanetArchetype::Desert ? 1.f : 0.f);
@@ -237,6 +336,79 @@ namespace CountryGround
 		const auto Along = [&](const planet::Vec3d& To) { const planet::Vec3d D = To - Mid; return PlanetUnreal::Direction(planet::normalized(D - Mid * planet::dot(D, Mid))); };
 		Ground->SetVectorParameterValue(TEXT("AxisU"), FLinearColor(Along(planet::faceUvToDirection(Node.face, Mu + Step, Mv))));
 		Ground->SetVectorParameterValue(TEXT("AxisV"), FLinearColor(Along(planet::faceUvToDirection(Node.face, Mu, Mv + Step))));
-		Ground->SetVectorParameterValue(TEXT("Reach"), FLinearColor(float(GrassM), float(TreesM), 0.f));
+		// (-FarEarly: the painted wood stands whole where the first trees go, not where the last one ends. Not judged yet.)
+		static const float Early = FParse::Param(FCommandLine::Get(), TEXT("FarEarly")) ? .76f : 0.f;
+		Ground->SetVectorParameterValue(TEXT("Reach"), FLinearColor(float(GrassM), float(TreesM), Early));
+		// (The open country behind the last blade: how light it begins there and how far its tufts stand out, measured against the drawn grass by
+		// Tools/planet_lab/field_paint.py. Only with -FieldLook, or -FieldTone=light,depth, until judged by itself; 0: as before.)
+		static const FLinearColor Tone = []()
+		{
+			FString Text; TArray<FString> Parts;
+			const float Dry = FParse::Param(FCommandLine::Get(), TEXT("DrySoil")) ? 1.f : 0.f; // (straw, small stones and ragged crusts between the plants of dry land)
+			if (FParse::Value(FCommandLine::Get(), TEXT("FieldTone="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 2) { return FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), Dry); }
+			return FParse::Param(FCommandLine::Get(), TEXT("FieldLook")) ? FLinearColor(.35f, 1.f, Dry) : FLinearColor(0.f, 0.f, Dry);
+		}();
+		Ground->SetVectorParameterValue(TEXT("FieldTone"), Tone);
+		// The painted wood past the last tree, seen from above and seen flat, and its grain: measured against real trees at the same points, 25 December.
+		// (-FarPaint=r,g,b,grain and -FarPaintFlat=r,g,b: other values. -PriorFarPaint: greyer and smooth, as before)
+		static const TPair<FLinearColor, FLinearColor> Paint = []()
+		{
+			TPair<FLinearColor, FLinearColor> V(FLinearColor(1.19f, 2.02f, 2.75f, 1.f), FLinearColor(1.5f, 2.25f, 3.12f, 0.f));
+			FString Text; TArray<FString> Parts;
+			if (FParse::Param(FCommandLine::Get(), TEXT("PriorFarPaint"))) { return TPair<FLinearColor, FLinearColor>(FLinearColor(1.f, 1.f, 1.f, 0.f), FLinearColor(1.f, 1.f, 1.f, 0.f)); }
+			if (FParse::Value(FCommandLine::Get(), TEXT("-FarPaint="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 4)
+			{
+				V.Key = FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2]), FCString::Atof(*Parts[3])); V.Value = V.Key;
+			}
+			if (FParse::Value(FCommandLine::Get(), TEXT("-FarPaintFlat="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 3) { V.Value = FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2])); }
+			return V;
+		}();
+		Ground->SetVectorParameterValue(TEXT("FarTone"), Paint.Key);
+		Ground->SetVectorParameterValue(TEXT("FarFlat"), Paint.Value);
+		// (-FarShape: the painted crowns stand up, and leave the rivers and their banks open. Until judged by itself.)
+		// (Its third part: ripples, pools and torn weed on tidal flats, with -TrueShores.)
+		static const float Tides = FParse::Param(FCommandLine::Get(), TEXT("TrueShores")) ? 1.f : 0.f;
+		static const FLinearColor Shape = FParse::Param(FCommandLine::Get(), TEXT("FarShape")) ? FLinearColor(1.f, 2.5f, Tides) : FLinearColor(0.f, 0.f, Tides);
+		Ground->SetVectorParameterValue(TEXT("FarShape"), Shape);
+		// (-FarMix=fine,wide,cut: shares of its fine and its wide grain, and how much finer than a point of the screen a size may be. 1,1,1 is the game.)
+		static const FLinearColor Mix = []()
+		{
+			FString Text; TArray<FString> Parts;
+			if (FParse::Value(FCommandLine::Get(), TEXT("-FarMix="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 3) { return FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FMath::Max(.1f, FCString::Atof(*Parts[2]))); }
+			return FLinearColor(1.f, 1.f, 1.f);
+		}();
+		Ground->SetVectorParameterValue(TEXT("FarMix"), Mix);
+		// (-FarTufts=from,to: past the drawn blades single tufts in the paint, Tools/planet/far_tufts.hlsl. Off until filmed. The two colours, foot and
+		// top of a blade, only matter by how far they lie apart. -FarTuftColours=r,g,b,r,g,b)
+		static const TTuple<FLinearColor, FLinearColor, FLinearColor> Tufts = []()
+		{
+			TTuple<FLinearColor, FLinearColor, FLinearColor> V(FLinearColor(0.f, 0.f, 0.f), FLinearColor(.05f, .055f, .02f), FLinearColor(.21f, .20f, .08f));
+			FString Text; TArray<FString> Parts;
+			if (FParse::Value(FCommandLine::Get(), TEXT("-FarTufts="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 2) { V.Get<0>() = FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), .44f); }
+			if (FParse::Value(FCommandLine::Get(), TEXT("-FarTuftColours="), Text, false) && Text.ParseIntoArray(Parts, TEXT(",")) == 6)
+			{
+				V.Get<1>() = FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]), FCString::Atof(*Parts[2])); V.Get<2>() = FLinearColor(FCString::Atof(*Parts[3]), FCString::Atof(*Parts[4]), FCString::Atof(*Parts[5]));
+			}
+			return V;
+		}();
+		Ground->SetVectorParameterValue(TEXT("FarTuft"), Tufts.Get<0>()); Ground->SetVectorParameterValue(TEXT("TuftLow"), Tufts.Get<1>()); Ground->SetVectorParameterValue(TEXT("TuftHigh"), Tufts.Get<2>());
+		// (-FieldGrain=spread,size: the speckle of the drawn grass goes on in the paint behind it, Tools/planet/field_grain.hlsl; .80,.75 is meant. -GrainHue=red,blue,share: the colour
+		// of that grass against its green, and how far the paint takes it on; .885,1.02,1 with the grain, unless said. Off until filmed.)
+		static FLinearColor GrainSun(0.f, 4.f, 0.f); // (-GrainSun=toward,narrow,away: light on the far grass by the angle to the sun; to be measured on the drawn grass first)
+		static const TPair<FLinearColor, FLinearColor> Grain = []()
+		{
+			auto Three = [](const TCHAR* Name, FLinearColor Or)
+			{
+				FString Text; TArray<FString> Parts;
+				if (FParse::Value(FCommandLine::Get(), Name, Text, false)) { Text.ParseIntoArray(Parts, TEXT(",")); for (int32 k = 0; k < FMath::Min(Parts.Num(), 3); ++k) { Or.Component(k) = FCString::Atof(*Parts[k]); } }
+				return Or;
+			};
+			float End = 480.f; FParse::Value(FCommandLine::Get(), TEXT("-FieldEndM="), End);
+			FLinearColor V = Three(TEXT("-FieldGrain="), FLinearColor(0.f, .75f, End)); V.B = End;
+			GrainSun = Three(TEXT("-GrainSun="), FLinearColor(0.f, 4.f, 0.f));
+			return TPair<FLinearColor, FLinearColor>(V, Three(TEXT("-GrainHue="), FLinearColor(.885f, 1.02f, 1.f)));
+		}();
+		Ground->SetVectorParameterValue(TEXT("FieldGrain"), Grain.Key); Ground->SetVectorParameterValue(TEXT("GrainHue"), Grain.Value); Ground->SetVectorParameterValue(TEXT("GrainSun"), GrainSun);
+		Ground->SetScalarParameterValue(TEXT("FarGrain"), Paint.Key.A);
 	}
 }

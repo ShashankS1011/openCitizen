@@ -21,6 +21,7 @@ namespace SpaceResidentStride
 		bool Left=true, LongStep=false;
 		int Kind=-1; // a manner of their own (SpaceWalks.h), instead of either
 		int Own=-1;  // the one that is theirs: another may be on for a while (in a call)
+		double HandsFree=9.; // seconds since their hands were last wanted for something
 
 		static FWalk Choose(std::uint32_t Seed)
 		{

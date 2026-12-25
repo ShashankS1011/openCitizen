@@ -1,8 +1,10 @@
-"""Brings more of the hairstyles that come with MetaHuman Creator into the game and fits them to the residents' heads.
+"""Brings more of the hair, brows and beards that come with MetaHuman Creator into the game and fits them to the residents' heads.
 
-The plugin is there in the editor only, so a style is copied with its cards and textures. The copies keep cards at every
-distance, like the cast's own hair, and share one set of hair materials. SpaceMetaHuman::SharedCrown finds a style by the
-binding made here for the head: PopulationFits/GB_<head>_crown_<style>. The two lists below are repeated there.
+The plugin is there in the editor only, so a style is copied with its cards and textures. The first step of detail stays
+single hairs, which the game shows on the few nearest people; it wears the cards of the same step on everybody else, and
+all further steps are cards. All share one set of hair materials. SpaceMetaHuman.cpp finds a style by the binding made
+here for the head: PopulationFits/GB_<head>_crown_<style>. The lists below are repeated there. The assembled cast came
+with cards only, so each of them gets its own styles once more, with their hairs.
 
   import_hair_styles.py [style ...]
 """
@@ -19,6 +21,30 @@ MEN = ("Hair_S_Casual", "Hair_S_Clean", "Hair_S_Messy", "Hair_S_SlickBack", "Hai
        "Hair_S_RecedeMessy", "Hair_S_SideSweptFringe", "Hair_S_AfroFade", "Hair_M_TwistedBraids")
 WOMEN = ("Hair_S_Pixie", "Hair_S_LowPonytail", "Hair_S_Updo", "Hair_S_UpdoBuns", "Hair_M_BobMessy", "Hair_M_BobCurly",
          "Hair_M_BobSlick", "Hair_L_Straight", "Hair_L_AfroCurly", "Hair_M_TwistedBraids")
+# Six styles of the cast also go to strangers, as cards only: at arm's length a curly fade ended in black tufts on bare skin. With a fit to
+# the stranger's head they come with their hairs. (WithHairs in SpaceMetaHuman.cpp finds them; no list to repeat there.)
+CAST_MEN = ("Hair_S_CurlyFade", "Hair_M_Layered", "Hair_M_SideSweptFringe")
+CAST_WOMEN = ("Hair_S_Coil", "Hair_S_BobLayered", "Hair_L_StraightBangs")
+# (Left out: the thinnest pair, of which nothing is left on cards, and the one with a shaved slit.)
+BROWS_MEN = ("Eyebrows_M_Natural", "Eyebrows_M_Full", "Eyebrows_M_Messy", "Eyebrows_M_FlatThick", "Eyebrows_M_Thick",
+             "Eyebrows_M_Unruly", "Eyebrows_M_Dense", "Eyebrows_M_Wide")
+BROWS_WOMEN = ("Eyebrows_M_Natural", "Eyebrows_M_Full", "Eyebrows_M_Fine", "Eyebrows_M_SlightArch", "Eyebrows_M_Swept",
+               "Eyebrows_M_Shaded", "Eyebrows_S_Shaded", "Eyebrows_L_Shaded")
+# A beard goes with the moustache on the same place of the other list.
+BEARDS = ("Beard_S_Stubble", "Beard_M_Stubble", "Beard_S_Full", "Beard_S_Uneven", "Beard_S_Curly", "Beard_L_Full")
+MUSTACHES = ("Mustache_S_Stubble", "Mustache_M_Stubble", "Mustache_S_Full", "Mustache_S_Uneven", "Mustache_S_Curly", "Mustache_L_Full")
+# Kind of a style by its first word: the plugin's folder, and the materials of the cast that all copies of it share.
+KINDS = {
+    "Hair": ("Hair", SHARED, SHARED+"_Cards", SHARED+"_Helmet"),
+    "Eyebrows": ("Eyebrows", "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Hair",
+                 "/Game/MetaHumans/MHC_mechanic/Grooms/MI_WI_Eyebrows_M_SlightArch_Facial_Hair", ""),
+}
+for _word, _folder in (("Beard", "Beards"), ("Goatee", "Beards"), ("Mustache", "Mustaches")):
+    KINDS[_word] = (_folder, "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Hair",
+                    "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Beard_S_PencilThin_Facial_Hair",
+                    "/Game/MetaHumans/MHC_dock_master/Grooms/MI_WI_Mustache_S_Curly_Hair_Helmet")
+# The masks for the cards of the lashes: each head came with an empty one. (GiveLashes in SpaceMetaHuman.cpp.)
+LASHES = ("S_Sparse", "S_Thin", "S_Fine", "L_SlightCurl")
 SKIP = ("Heavyset",)       # nobody is that build any more
 
 
@@ -27,17 +53,26 @@ def heads(manifests):
     for one in json.loads((manifests/"crowd_sample_manifest.json").read_bytes())["characters"]:
         if not one["folder"].startswith(SKIP):
             name = one["face"].split(".")[-1].removeprefix("SKM_MHC_").removesuffix("_FaceMesh")
-            yield name, one["face"].split(".")[0], WOMEN if one["gender"] == "female" else MEN
+            yield name, one["face"].split(".")[0], (WOMEN+CAST_WOMEN+BROWS_WOMEN if one["gender"] == "female" else MEN+CAST_MEN+BROWS_MEN+BEARDS+MUSTACHES)
     cast = json.loads((manifests/"cast.json").read_bytes())["roles"]
-    for role in ("trader", "merchant"):
-        yield role, cast[role]["face"].split(".")[0], WOMEN
+    # (Who has a close-up portrait has the hairs already.)
+    portraits = json.loads((manifests.parent/"Data/Portraits.json").read_bytes())
+    for role, one in cast.items():
+        if one.get("face") and role not in portraits:
+            own = tuple(g["groom"].split(".")[-1] for g in one["grooms"])
+            # (The two merchants came without a style and with that thinnest pair of brows.)
+            yield role, one["face"].split(".")[0], WOMEN+CAST_WOMEN+BROWS_WOMEN if role in ("trader", "merchant") else own
+
+
+def styles_worn(manifests):
+    return sorted({style for _, _, styles in heads(manifests) for style in styles})
 
 
 def main():
     import unreal
     assets = unreal.EditorAssetLibrary
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
-    registry.scan_paths_synchronous([PLUGIN], True)
+    registry.scan_paths_synchronous([PLUGIN, "/MetaHumanCharacter/Textures/Eyelashes"], True)
 
     def copy(package, folder):
         """(The editor's advanced copy refuses everything that comes with the engine, so each file is copied alone.)"""
@@ -89,14 +124,19 @@ def main():
         path = f"{CROWN}/Grooms/{style}"
         if assets.does_asset_exist(path):
             return assets.load_asset(path)
-        folder, parts = f"{PLUGIN}/GroomAssets/Hair/{style}", {}
+        folder, parts = f"{PLUGIN}/GroomAssets/{KINDS[style.split('_')[0]][0]}/{style}", {}
         for found in registry.get_assets_by_path(folder, recursive=False):
             package = str(found.package_name)
             parts[package] = copy(package, CROWN+"/Grooms")
         groom = parts.pop(f"{folder}/{style}")
 
         def mine(old):
-            return None if old is None else parts.get(old.get_path_name().split(".")[0], old)
+            if old is None:
+                return None
+            package = old.get_path_name().split(".")[0]
+            if package not in parts and package.startswith(PLUGIN):     # (a part lent by another style)
+                parts[package] = copy(package, CROWN+"/Grooms")
+            return parts.get(package, old)
         for name in ("hair_groups_cards", "hair_groups_meshes"):
             pieces = list(groom.get_editor_property(name))
             for piece in pieces:
@@ -109,12 +149,16 @@ def main():
             save(part)
         return groom
 
+    for lash in LASHES:
+        name = f"T_Eyelashes_{lash}_Coverage"
+        if not assets.does_asset_exist(f"{CROWN}/Lashes/{name}"):
+            save(copy(f"/MetaHumanCharacter/Textures/Eyelashes/{name}", CROWN+"/Lashes"))
     manifests = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()))/"MetaHumans"
-    wanted = sys.argv[1:] or sorted({*MEN, *WOMEN})
+    wanted = sys.argv[1:] or styles_worn(manifests)
     failed, made = [], 0
     for style in wanted:
         try:
-            fits = [f"{PLUGIN}/Bindings/Hair/{style}{end}" for end in ("_Binding", "")]      # (two of them go without the ending)
+            fits = [f"{PLUGIN}/Bindings/{KINDS[style.split('_')[0]][0]}/{style}{end}" for end in ("_Binding", "")]      # (two of them go without the ending)
             binding = assets.load_asset(next(f for f in fits if assets.does_asset_exist(f)))
             source = head_for(binding.get_editor_property("source_skeletal_mesh").get_path_name().split(".")[0])
             path = f"{CROWN}/Grooms/{style}"
@@ -122,8 +166,9 @@ def main():
             slots = list(groom.get_editor_property("hair_groups_materials"))
             for slot in slots:
                 name = f"{slot.get_editor_property('slot_name')} {slot.get_editor_property('material').get_name()}"
-                kind = "_Cards" if "Card" in name else "_Helmet" if "Helmet" in name or "Mesh" in name else ""
-                slot.set_editor_property("material", assets.load_asset(SHARED+kind))
+                _, hairs, cards, helmet = KINDS[style.split("_")[0]]
+                look = cards if "Card" in name or "Facial" in name else helmet if "Helmet" in name or "Mesh" in name else hairs
+                slot.set_editor_property("material", assets.load_asset(look or cards))
             groom.set_editor_property("hair_groups_materials", slots)
             carded = {(c.get_editor_property("group_index"), c.get_editor_property("lod_index")) for c in groom.get_editor_property("hair_groups_cards")}
             helmets = {(c.get_editor_property("group_index"), c.get_editor_property("lod_index")) for c in groom.get_editor_property("hair_groups_meshes")}
@@ -133,10 +178,15 @@ def main():
             for index, group in enumerate(groups):
                 lods = list(group.get_editor_property("lods"))
                 for lod, detail in enumerate(lods):
+                    if lod == 0:        # single hairs, for whoever stands close
+                        detail.set_editor_property("geometry_type", unreal.GroomGeometryType.STRANDS)
+                        detail.set_editor_property("visible", True)
+                        continue
                     if detail.get_editor_property("geometry_type") == unreal.GroomGeometryType.STRANDS:
                         if (index, lod) not in carded:
                             # Down and flyaway hairs come as strands only. The game draws cards: that group stays off, the other carries the style.
-                            if lod not in covered:
+                            # (Stubble has none anywhere: there is nothing of it left to see further off.)
+                            if covered and lod not in covered:
                                 raise RuntimeError(f"no cards at all at step {lod}")
                             detail.set_editor_property("visible", False)
                             hidden += 1
@@ -146,14 +196,15 @@ def main():
             groom.set_editor_property("hair_groups_lod", groups)
             save(groom)
             own(path)
-            unreal.log(f"[hair] {style}: {len(slots)} materials, {len(groups)} groups, {hidden} steps of strands left off, from {source.get_name()}")
+            unreal.log(f"[hair] {style}: {len(slots)} materials, {len(groups)} groups, hairs near, {hidden} further steps of them left off, cards {sorted(lod for _, lod in carded)}, from {source.get_name()}")
 
             for head, face, styles in heads(manifests):
                 if style not in styles:
                     continue
                 fit = f"{FITS}/GB_{head}_crown_{style}"
+                # (Cooking fits it anew to a groom that has changed. Deleted and made again it came back as "<fit>1", which nobody looks for.)
                 if assets.does_asset_exist(fit):
-                    assets.delete_asset(fit)
+                    continue
                 target = assets.load_asset(face)
                 bound = unreal.GroomLibrary.create_new_groom_binding_asset_with_path(fit, groom, target, 100, source, 0)
                 if not bound or bound.get_editor_property("target_skeletal_mesh") != target or not assets.save_loaded_asset(bound, only_if_is_dirty=False):
@@ -166,7 +217,7 @@ def main():
                 raise
         unreal.SystemLibrary.collect_garbage()
     unreal.log(f"[hair] {len(wanted)-len(failed)} of {len(wanted)} styles, {made} bindings, left out: {failed}")
-    if len(failed) == len(wanted):
+    if failed and len(failed) == len(wanted):
         raise RuntimeError("no hairstyle came through")
 
 

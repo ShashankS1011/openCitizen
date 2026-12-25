@@ -11,7 +11,7 @@ namespace SpaceBody
 {
 	struct FBearing
 	{
-		bool bFresh = true;
+		bool bFresh = true, bRoom = true; // bRoom: a clip that leans already is not bent further forward
 		// Radians. Stoop: forward, over the upper back. Chin: down. Roll: shoulders forward. Drop: shoulders down. Lopsided: the left one lower than the right. Toes: out, left and right.
 		double Stoop = 0., Chin = 0., Roll = 0., Drop = 0., Lopsided = 0., Toes[2] = {0., 0.};
 
@@ -40,6 +40,8 @@ namespace SpaceBody
 			if (Back >= .002)
 			{
 				const FV Tall = (Raw.B[Neck1].T-Raw.B[Spine2].T).Unit(), Left = (Raw.B[Of(Upper, 0)].T-Raw.B[Of(Upper, 1)].T).Across(Tall).Unit({1., 0., 0.}), Front = Tall.Cross(Left);
+				// (Setting off round a corner the captured body dips and leans thirteen degrees; a round back on top of that crept along like somebody hiding.)
+				const FV Up = Raw.B[Neck1].T-Raw.B[Pelvis].T; const double Leans = std::atan2(Up.Y, std::max(1., Up.Z))*57.29578, Stoop = this->Stoop > 0. && bRoom ? this->Stoop*(1.-Ease(5., 14., Leans)) : this->Stoop;
 				static const double Share[9] = {0., 0., .12, .38, .7, 1., .62, .3, 0.}; // (the neck takes it back again: people look ahead of them whatever their back is like)
 				const auto Bend = [&](double A) { return FQ::Of(Left*-A); };
 				for (int I = Spine1; I <= Head; ++I)

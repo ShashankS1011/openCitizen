@@ -23,10 +23,12 @@
 #include "SpaceGameMode.h"
 #include "SpaceMechAudio.h"
 #include "SpacePaint.h"
+#include "SpaceSeatLevel.h"
 #include "SpaceShip.h"
 #include "SpaceSite.h"
 #include "SpaceWyvernDeckLight.h"
 #include "SpaceWyvernFitter.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceWyvernWorkLight.h"
 
 namespace
@@ -71,13 +73,13 @@ namespace
 	// The patch of pad under the hull that stands for all the sunlit ground around it, in cm.
 	constexpr float BellyWide = 1250.f, BellyLong = 1700.f;
 	constexpr float PodWide = 520.f, PodLong = 980.f;
-	const FLinearColor ReadingColour(1.f, .61f, .282f);
+	const FLinearColor WarmReading(1.f, .61f, .282f), BedsideWarm(1.f, .66f, .36f); // (The one warm lamp in her plain rooms: somebody sleeps here.)
 	const FLinearColor TaskColour(.405f, .823f, 1.f);
 }
 
 int32 FSpaceWyvernCabin::FixtureCount() const
 {
-	return bPools ? static_cast<int32>(wyvern::deck::Strip.size()) : 0;
+	return bPools ? static_cast<int32>(wyvern2::Calm() ? wyvern::deck::Count : wyvern::deck::Feet) : 0;
 }
 
 UPointLightComponent* FSpaceWyvernCabin::MountFixture(int32 Index, float& Lumens, FLinearColor& Color)
@@ -91,8 +93,9 @@ UPointLightComponent* FSpaceWyvernCabin::MountFixture(int32 Index, float& Lumens
 	if (Spot)
 	{
 		Spot->SetRelativeRotation(InCabin(Rig.Target-Rig.At).Rotation());
-		Spot->SetOuterConeAngle(Rig.OuterDeg);
-		Spot->SetInnerConeAngle(Rig.InnerDeg);
+		const bool bBroad = wyvern2::Calm() && Index < wyvern::deck::Pilot;
+		Spot->SetOuterConeAngle(bBroad ? wyvern::deck::CalmOuterDeg : Rig.OuterDeg);
+		Spot->SetInnerConeAngle(bBroad ? wyvern::deck::CalmInnerDeg : Rig.InnerDeg);
 		if (Index == wyvern::deck::Berth)
 		{
 			BerthKey = Spot;
@@ -101,8 +104,10 @@ UPointLightComponent* FSpaceWyvernCabin::MountFixture(int32 Index, float& Lumens
 			Spot->ContactShadowCastingIntensity = .54f;
 		}
 	}
-	Lumens = Rig.Lumens;
-	Color = FLinearColor(static_cast<float>(Rig.Tint.x),static_cast<float>(Rig.Tint.y),static_cast<float>(Rig.Tint.z));
+	const bool bCalm = wyvern2::Calm();
+	const planet::Vec3d& Tint = bCalm ? wyvern::deck::CalmTint : Rig.Tint;
+	Lumens = Rig.Lumens*(bCalm ? wyvern::deck::CalmGain[Index] : 1.f);
+	Color = FLinearColor(static_cast<float>(Tint.x),static_cast<float>(Tint.y),static_cast<float>(Tint.z));
 	Emitter->SetIntensityUnits(ELightUnits::Lumens);
 	Emitter->SetIntensity(Lumens);
 	Emitter->SetLightColor(Color);
@@ -147,6 +152,12 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 		CaseAssets[i].Reset(Load(Names[i]));
 		if (!CaseAssets[i].IsValid()) { return false; }
 	}
+	const TCHAR* Loose[] = {TEXT("stow_case"), TEXT("stow_roll"), TEXT("stow_cans")};
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Loose) && wyvern2::Calm(); ++i)
+	{
+		const FString Path = FString(wyvern2::Third)+Loose[i];
+		if (FPackageName::DoesPackageExist(Path)) { Sundries[i].Reset(LoadObject<UStaticMesh>(nullptr, *(Path+TEXT(".")+FPackageName::GetShortName(Path)))); }
+	}
 	if (!Leaf || !Worktop) { return false; }
 	Ship = &Owner;
 	const auto Mount = [this, Parent](USceneComponent* Piece, const FVector& At)
@@ -162,6 +173,7 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 		UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(&Owner);
 		Mount(Mesh, At);
 		Mesh->SetStaticMesh(Asset);
+		wyvern2::Inside(Mesh);
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mesh->SetGenerateOverlapEvents(false);
 		Mesh->RegisterComponent();
@@ -194,7 +206,12 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 	}
 	if (UMaterialInstanceDynamic* Reading = Lamps[static_cast<int32>(ELamp::Reading)].Get())
 	{
-		Reading->SetVectorParameterValue(TEXT("EmissiveColor"), ReadingColour);
+		Reading->SetVectorParameterValue(TEXT("EmissiveColor"), wyvern2::Calm() ? BedsideWarm : WarmReading);
+	}
+	if (UMaterialInstanceDynamic* Amber = wyvern2::Calm() ? Lamps[static_cast<int32>(ELamp::Count)-1].Get() : nullptr)
+	{
+		Amber->SetVectorParameterValue(TEXT("EmissiveColor"), wyvern2::WarmWhite);
+		if (UMaterialInstanceDynamic* Cool = Lamps[static_cast<int32>(ELamp::Cool)].Get()) { Cool->SetVectorParameterValue(TEXT("EmissiveColor"), wyvern2::WarmWhite); }
 	}
 	Blocker(FVector(-338.,-89.,62.5), FVector(136.5,26.,62.5));
 	// The original simplified hull lets the camera and capsule overlap the
@@ -214,7 +231,7 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 	}
 	for (int32 i = 0; i < CaseCount; ++i)
 	{
-		Cases[i] = Model(nullptr, FVector(ShelfX(i), -90.8, ShelfZ(i)));
+		Cases[i] = Model(LooseIn(i), FVector(ShelfX(i), -90.8, ShelfZ(i)));
 	}
 	for (auto& Panel : Leaves) { Panel = Model(Leaf, FVector::ZeroVector); }
 	MoveBerth();
@@ -237,7 +254,7 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 		Lamp->RegisterComponent();
 		return Lamp;
 	};
-	BerthLight = MakeLamp(FVector(300., 141., 133.), ReadingColour, bPools ? 7210.f : bFitted ? 12450.f : 21500.f, 121.f);
+	BerthLight = MakeLamp(FVector(300., 141., 133.), wyvern2::Calm() ? BedsideWarm : WarmReading, bPools ? (wyvern2::Calm() ? 14000.f : 7210.f) : bFitted ? 12450.f : 21500.f, 121.f);
 	if (bFitted) { BerthLight->SetSpecularScale(.31f); }
 	const auto Downlight = [&Owner, &Mount](const FVector& At, const FVector& Direction, float Radius,
 		float Width, float CoreDeg, float ConeDeg, float Distance)
@@ -261,7 +278,7 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 	if (bPools)
 	{
 		TaskLight = Downlight(FVector(-334.,-42.,217.),FVector(-.02,-.36,-1.51),219.f,16.f,28.f,57.f,1200.f);
-		TaskLight->SetLightColor(TaskColour);
+		TaskLight->SetLightColor(wyvern2::Calm() ? FLinearColor(1.f,.90f,.78f) : TaskColour);
 		TaskLight->SetIntensity(7350.f);
 		TaskLight->SetSpecularScale(.29f);
 	}
@@ -443,6 +460,12 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 			Strip->RegisterComponent();
 			RampLamps[i] = Strip;
 		}
+		// Over the ramp head, looking in: by day the first metres of the hold were a black hole. It casts shadows, or it would shine through the deck onto the pad.
+		EntryLamp = Downlight(FVector(-750.,0.,230.),FVector(.8,0.,-.6),640.f,14.f,34.f,66.f,4500.f);
+		EntryLamp->SetLightColor(FLinearColor(1.f,.93f,.84f));
+		EntryLamp->SetSpecularScale(.3f);
+		EntryLamp->SetVolumetricScatteringIntensity(0.f);
+		EntryLamp->SetCastShadows(true);
 	}
 	if (bFitted)
 	{
@@ -451,8 +474,8 @@ bool FSpaceWyvernCabin::Install(ASpaceShip& Owner, UStaticMeshComponent* Parent,
 		DeskLamp->SetIntensity(bPools ? 2400.f : 3680.f);
 		DeskLamp->SetSpecularScale(.3f);
 		BedLamp = Downlight(FVector(241.3,157.,146.5),FVector(0.,.08,-1.),128.f,16.f,29.f,59.f,740.f);
-		BedLamp->SetLightColor(FLinearColor(1.f,.678f,.409f));
-		BedLamp->SetIntensity(bPools ? 4870.f : 6710.f);
+		BedLamp->SetLightColor(wyvern2::Calm() ? BedsideWarm : FLinearColor(1.f,.678f,.409f));
+		BedLamp->SetIntensity(wyvern2::Calm() ? 24000.f : bPools ? 4870.f : 6710.f); // (Against the lamp over the passage, which is four times what it was.)
 		BedLamp->SetSpecularScale(.22f);
 		if (bPools)
 		{
@@ -601,12 +624,17 @@ USpaceDiegeticScreenComponent* FSpaceWyvernCabin::Bedside() const
 	return Readers[2].Get();
 }
 
+UStaticMesh* FSpaceWyvernCabin::LooseIn(const int32 Bay) const
+{
+	return Sundries[(Bay+Bay/3)%UE_ARRAY_COUNT(Sundries)].Get();
+}
+
 int32 FSpaceWyvernCabin::CasesLoaded() const
 {
 	int32 Count = 0;
-	for (const auto& Piece : Cases)
+	for (int32 i = 0; i < CaseCount; ++i)
 	{
-		if (Piece.IsValid() && Piece->GetStaticMesh()) { ++Count; }
+		if (Arrangement[i] != Freight::Empty && Cases[i].IsValid() && Cases[i]->GetStaticMesh()) { ++Count; }
 	}
 	return Count;
 }
@@ -752,10 +780,11 @@ void FSpaceWyvernCabin::RefreshFreight(const ASpaceGameMode& Mode)
 		Chill[i].Reset();
 		if (Next[i] == Freight::Empty)
 		{
-			Unit->SetStaticMesh(nullptr);
+			Unit->SetStaticMesh(LooseIn(i));
 			continue;
 		}
 		Unit->SetStaticMesh(CaseAssets[static_cast<int32>(Next[i])].Get());
+		wyvern2::Inside(Unit);
 		Locks[i] = CabinEmitter(Unit, TEXT("MI_Wyv_Lock"));
 		Chill[i] = CabinEmitter(Unit, TEXT("MI_Wyv_Cool"));
 	}
@@ -775,7 +804,7 @@ bool FSpaceWyvernCabin::RampIsLit() const
 void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 {
 	const bool bRamp = !Ship->IsRampShut();
-	const bool bNormal = Ship->CabinLightMode() == 1 && !Ship->IsAlarmed();
+	const bool bNormal = Ship->CabinLightMode() == 1 && (!Ship->IsAlarmed() || wyvern2::Calm());
 	const bool bBed = bPowered && bNormal && bReadingLight && Shade.Fraction > .1;
 	const bool bBench = bPowered && bNormal && Desk.Fraction > .56;
 	const bool bTask = bPowered && bNormal && bWorkLight;
@@ -784,15 +813,16 @@ void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 	if (auto* Plate = RegistryLamp.Get())
 	{
 		const float Flux = bPowered && Ship->IsLanded() && !Ship->IsHidden() && (bNormal || bLoading)
-			? (bLoading ? 8100.f : 3200.f)*FSpaceWyvernWorkLight::Gain() : 0.f;
+			? (bLoading ? 8100.f : 3200.f)*FSpaceSeatLevel::Afar()*FSpaceWyvernWorkLight::Gain() : 0.f;
 		if (Plate->IsVisible()!=(Flux>0.f)) { Plate->SetVisibility(Flux>0.f); }
 		if (Flux>0.f && Plate->Intensity!=Flux) { Plate->SetIntensity(Flux); }
 	}
 	const bool bInstruments = !Ship->IsHidden() && (Ship->HasPilot() || (bPowered && bNear));
-	const bool bRed = Ship->CabinLightMode()==2 || Ship->IsAlarmed();
+	const bool bRed = Ship->CabinLightMode()==2 || (Ship->IsAlarmed() && !wyvern2::Calm());
 	const int32 Mask = (bPowered ? 1 : 0) | (bNear ? 2 : 0) | (bRamp ? 4 : 0) | (bNormal ? 8 : 0)
 		| (bBed ? 16 : 0) | (bTask ? 32 : 0) | (bSelected ? (Selected+1)*64 : 0)
-		| (bLoading ? 512 : 0) | (bInstruments ? 1024 : 0) | (bRed ? 2048 : 0) | (bBench ? 4096 : 0);
+		| (bLoading ? 512 : 0) | (bInstruments ? 1024 : 0) | (bRed ? 2048 : 0) | (bBench ? 4096 : 0)
+		| (FSpaceSeatLevel::Step() << 13);
 	if (Mask == Lighting) { return; }
 	Lighting = Mask;
 	const auto Set = [bPowered](const TWeakObjectPtr<UMaterialInstanceDynamic>& MID, const float Value)
@@ -812,6 +842,16 @@ void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 		Set(Locks[i], bSelected && Selected == i ? 2750.f : bNormal ? 391.f : 42.f);
 		Set(Chill[i], bNormal ? 356.f : 23.f);
 	}
+	{
+		const float Room = FSpaceSeatLevel::Share(), Door = FSpaceSeatLevel::Afar();
+		UPointLightComponent* Fixed[] = {BerthLight.Get(), TaskLight.Get(), DeskLamp.Get(), BedLamp.Get(), DoorLamp.Get()};
+		for (int32 I = 0; I < 5; ++I)
+		{
+			const float Change = I < 4 ? Room/RoomGiven : Door/DoorGiven;
+			if (Fixed[I] && Change != 1.f) { Fixed[I]->SetIntensity(Fixed[I]->Intensity*Change); }
+		}
+		RoomGiven = Room; DoorGiven = Door;
+	}
 	if (auto* Lamp = TaskLight.Get()) { Lamp->SetVisibility(bNear && bTask); }
 	if (auto* Lamp = BerthLight.Get()) { Lamp->SetVisibility(bNear && bBed); }
 	if (auto* Lamp = BedLamp.Get()) { Lamp->SetVisibility(bNear && bBed); }
@@ -821,8 +861,8 @@ void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 	{
 		Lamp->SetVisibility(bInstruments);
 		Lamp->SetLightColor(!bPowered ? FLinearColor(1.f,.42f,.15f)
-			: bRed ? FLinearColor(1.f,.381f,.226f) : FLinearColor(.626f,.876f,1.f));
-		Lamp->SetIntensity(!bPowered ? 780.f : bNormal ? 13750.f : bRed ? 12550.f : 3260.f);
+			: bRed ? FLinearColor(1.f,.381f,.226f) : wyvern2::Calm() ? FLinearColor(1.f,.93f,.84f) : FLinearColor(.626f,.876f,1.f));
+		Lamp->SetIntensity(FSpaceSeatLevel::Share() * (!bPowered ? 780.f : bNormal ? 13750.f : bRed ? 12550.f : 3260.f));
 	}
 	for (auto& Knee : KneeLamps)
 	{
@@ -831,7 +871,7 @@ void FSpaceWyvernCabin::UpdateLighting(const bool bPowered, const bool bNear)
 			Lamp->SetVisibility(bInstruments && bPowered);
 			Lamp->SetLightColor(bRed ? FLinearColor(1.f,.36f,.2f) : FLinearColor(1.f,.83f,.62f));
 			static const float Gain = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("KneeGain="), G); return G; }();
-			Lamp->SetIntensity(Gain * (bNormal ? 2600.f : bRed ? 1900.f : 700.f));
+			Lamp->SetIntensity(FSpaceSeatLevel::Share() * Gain * (bNormal ? 2600.f : bRed ? 1900.f : 700.f));
 		}
 	}
 }
@@ -910,15 +950,27 @@ double FSpaceWyvernCabin::Daylight() const
 	return FMath::SmoothStep(-.02,.3,(-Sun->GetForwardVector()).Dot(Up));
 }
 
-void FSpaceWyvernCabin::UpdateRampLamps()
+void FSpaceWyvernCabin::UpdateRampLamps(const FVector& EyeCm)
 {
 	// Lit while the ramp is down. By day they are run up, or the sun outside would leave nothing of them.
-	double Want = 0.;
+	double Want = 0., Inside = 0.;
 	if (Ship->IsLanded() && !Ship->IsHidden() && !Ship->IsWrecked() && Ship->RampState() > .02)
 	{
 		const double High = Daylight();
 		static const float Gain = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("RampGain="), G); return G; }();
-		Want = Gain*FMath::Lerp(1500.,30000.,High)*FMath::SmoothStep(0.,.5,Ship->RampState());
+		Want = Gain*FSpaceSeatLevel::Afar()*FMath::Lerp(1500.,30000.,High)*FMath::SmoothStep(0.,.5,Ship->RampState());
+		static const float Entry = [] { float G = 1.f; FParse::Value(FCommandLine::Get(), TEXT("EntryGain="), G); return G; }();
+		Inside = Ship->IsPowerPlantOnline() ? Entry*FSpaceSeatLevel::Share()*FMath::Lerp(7000.,46000.,High)*FMath::SmoothStep(0.,.5,Ship->RampState()) : 0.;
+	}
+	// It is there for those who look in from the sun. Aboard the eye opens, and full on from behind it takes every shadow out of the hold.
+	const FVector Eye = Ship->GetActorTransform().InverseTransformPosition(EyeCm);
+	const double Aboard = FMath::Abs(Eye.Y) < 230. && Eye.Z > -60. && Eye.Z < 330. && Eye.X < 900. ? FMath::SmoothStep(-1000.,-760.,Eye.X) : 0.;
+	EntryAboard += (Aboard-EntryAboard)*.075;		// (every .08 s: about a second)
+	Inside *= FMath::Lerp(1.,.28,EntryAboard);
+	if (auto* Lamp = EntryLamp.Get())
+	{
+		if (Lamp->IsVisible() != (Inside > 0.)) { Lamp->SetVisibility(Inside > 0.); }
+		if (Inside > 0. && FMath::Abs(Lamp->Intensity-Inside) > .01*Inside) { Lamp->SetIntensity(static_cast<float>(Inside)); }
 	}
 	for (const auto& Lamp : RampLamps)
 	{
@@ -945,7 +997,7 @@ void FSpaceWyvernCabin::UpdateCanopy(const double Dt, const FVector& EyeCm)
 	}
 	UpdateDoorway(EyeCm);
 	UpdateBelly(EyeCm);
-	UpdateRampLamps();
+	UpdateRampLamps(EyeCm);
 	if (!Glass) { return; }
 	const bool bShow = Sun.IsValid() && !Ship->IsHidden() && FVector::DistSquared(EyeCm,Glass->GetComponentLocation()) < FMath::Square(2600.);
 	double Lumens = 0.;

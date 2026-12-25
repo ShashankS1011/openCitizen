@@ -5,6 +5,7 @@
 #include "SpaceGameMode.h"
 
 #include "SpaceOptions.h"
+#include "SpacePadTest.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -13,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "PlanetActor.h"
+#include "Algo/AnyOf.h"
 #include "PlanetUnreal.h"
 #include "SpaceCharacter.h"
 #include "SpaceShip.h"
@@ -25,6 +27,47 @@
 #include "RHIStats.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogSpaceCity, Display, All);
+
+namespace
+{
+	/**
+	 * Every upper floor of an open house needs a way up: a lift, or stairs built into the house.
+	 * The stairs were walked on the shapes themselves (step up to 45 cm, 1.8 m of headroom).
+	 * In three kinds nobody gets up: the stairs of the market hall and of the viewing lounge
+	 * end under the floor above, which has no opening, and the den has only a steep climb.
+	 * They are counted, so that their number cannot grow unseen. Set it to 0 once they are cured.
+	 */
+	template <typename TCheck>
+	void CheckUpperFloors(const FSpaceCityInteriorManifest& City, const TCheck& Check)
+	{
+		static const TCHAR* const Stairs[] = {
+			TEXT("cdi_interior_apartment_lobby_stairs_16m"), TEXT("cdi_sawtooth_workshop_lofts_32m"),
+			TEXT("cdi3_interior_walkin_apartment_block_18m"), TEXT("cdi3_interior_corner_cafe_bakery_16m"),
+			TEXT("cdi2_interior_bounty_armory_guild_16m"), TEXT("cdi_interior_city_cantina_bar_16m"),
+			TEXT("cdi3_interior_concord_security_precinct_20m"), TEXT("cdi3_interior_civic_data_archive_library_22m"),
+			TEXT("cdi2_interior_luxury_hotel_lobby_20m"), TEXT("cdi3_elevated_tram_maglev_transfer_hub_32m"),
+			TEXT("cdi2_interior_starport_customs_lounge_24m"), TEXT("cdi_interior_transit_skybridge_hall_24m"),
+			TEXT("ap01_markethall"), TEXT("th01_house")};
+		static const TCHAR* const Closed[] = {
+			TEXT("cdi2_interior_covered_market_bazaar_24m"), TEXT("cdi3_interior_starport_observation_lounge_24m"),
+			TEXT("cdi3_interior_blackmarket_smuggler_den_18m")};
+		constexpr int32 KnownClosed = 30 + 16 + 105;
+		int32 WithUpper = 0, NoWayUp = 0;
+		TSet<FString> Unknown;
+		for (const FSpaceCityBuildingInterior& House : City.Buildings)
+		{
+			if (!House.Rooms.ContainsByPredicate([](const FSpaceCityInteriorRoom& Room) { return Room.FloorIndex > 0; })) { continue; }
+			++WithUpper;
+			const auto Is = [&House](const TCHAR* Kind) { return House.ShellPartId == Kind; };
+			if (House.Elevators.Num() > 0 || Algo::AnyOf(Stairs, Is)) { continue; }
+			++NoWayUp;
+			if (!Algo::AnyOf(Closed, Is)) { Unknown.Add(House.ShellPartId); }
+		}
+		Check(WithUpper > 0 && Unknown.IsEmpty() && NoWayUp <= KnownClosed,
+			FString::Printf(TEXT("%d open houses have upper floors, %d of them without a way up (known: %d)%s%s"), WithUpper, NoWayUp,
+				KnownClosed, Unknown.IsEmpty() ? TEXT("") : TEXT(", kinds never looked at: "), *FString::Join(Unknown.Array(), TEXT(", "))));
+	}
+}
 
 void ASpaceGameMode::TickCityTest(const float DeltaSeconds)
 {
@@ -68,8 +111,15 @@ void ASpaceGameMode::TickCityTest(const float DeltaSeconds)
 				|| City->PlayerSpot(TEXT("arrivals"), SpotAt, SpotFacing);
 			const int32 Units = City->CityInteriors().TotalUnits;
 			const int32 ElevCount = City->Elevators().Num();
-			Check(bHasSpot && Units >= 1000 && ElevCount >= 100,
-				FString::Printf(TEXT("Port Meridian V11 interiors & elevators armed: %d units, %d physicalized elevators"), Units, ElevCount));
+			// The hundred lifts belong to the first Meridian, whose towers were entered by lift.
+			// In the city of today the open houses have stairs, and its two lifts serve the rest.
+			const bool bStairCity = City->CityInteriors().CityId == TEXT("meridian_next_v2");
+			Check(bHasSpot && Units >= 1000 && ElevCount >= (bStairCity ? 2 : 100),
+				FString::Printf(TEXT("Port Meridian interiors and lifts: %d units, %d lifts"), Units, ElevCount));
+			if (bStairCity)
+			{
+				CheckUpperFloors(City->CityInteriors(), Check);
+			}
 		}
 		else
 		{
@@ -119,7 +169,14 @@ void ASpaceGameMode::TickCityTest(const float DeltaSeconds)
 			Check(DockedPlace() == FSpaceSystem::Meridian, TEXT("standing there, she is in port at Meridian (its services are open to her)"));
 			Next();
 			TestLow = 0.0;
+			if (SpacePadTest::Asked()) { TestPhase = 90; }
 		}
+	}
+	else if (TestPhase == 90)
+	{
+		// -CityLanding: the player's own ship off the pad and down on it again, instead of the look round.
+		if (SpacePadTest::Tick({Planet, City, Ship, Walker, Camera, ShotDir, Check}, DeltaSeconds)) { return; }
+		Next();
 	}
 	else if (TestPhase == 2)
 	{
@@ -151,9 +208,17 @@ void ASpaceGameMode::TickCityTest(const float DeltaSeconds)
 			{TEXT("3_promenade"), FVector(313.0, 370.3, 5.15), FVector(120.0, 360.0, 36.0), 64.f},
 			{TEXT("4_plaza"), FVector(28.0, 308.0, 5.2), FVector(0.0, 430.0, 68.0), 64.f},
 		};
+		// Today's town: from over the sea, over pad 1, and through the eyes of somebody at two of the places where a player arrives.
+		static const FView NextViews[] = {
+			{TEXT("1_approach"), FVector(-440.0, -600.0, 220.0), FVector(100.0, 500.0, 60.0), 58.f},
+			{TEXT("2_port"), FVector(150.0, 120.0, 26.0), FVector(213.0, 214.0, 8.0), 64.f},
+			{TEXT("3_promenade"), FVector(195.7, 246.8, 8.0), FVector(151.1, 269.4, 11.0), 72.f},
+			{TEXT("4_plaza"), FVector(206.8, 274.1, 6.6), FVector(160.5, 292.5, 12.0), 72.f},
+		};
+		const bool bNext = City->SiteName() == TEXT("meridian_next_v2");
 		const bool bIsV2City = City->HasCityInteriorManifest();
-		const FView* ActiveViews = bIsV2City ? MeridianV2Views : LegacyViews;
-		const int32 ActiveViewCount = bIsV2City ? UE_ARRAY_COUNT(MeridianV2Views) : UE_ARRAY_COUNT(LegacyViews);
+		const FView* ActiveViews = bNext ? NextViews : bIsV2City ? MeridianV2Views : LegacyViews;
+		const int32 ActiveViewCount = bNext ? UE_ARRAY_COUNT(NextViews) : bIsV2City ? UE_ARRAY_COUNT(MeridianV2Views) : UE_ARRAY_COUNT(LegacyViews);
 		const int32 Index = FMath::FloorToInt32(T / 3.2);
 		// (How fast it all draws, people and towers together: counted over the whole look round.)
 		TestLow += DeltaSeconds;

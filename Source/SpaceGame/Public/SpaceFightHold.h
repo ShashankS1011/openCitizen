@@ -66,6 +66,51 @@ namespace SpaceFightHold
 		return Wrist;
 	}
 
+	/** Where the left elbow points when the hand is on a wound and the thighs are up: as wished, or turned outward about the line from shoulder to
+	 * wrist until upper arm and forearm are clear of both thighs. Down is where an elbow hangs, and in a squat that is inside the thigh. */
+	inline FV ElbowAside(const FV& Shoulder, const FV& Wrist, const FV& Wish, double Upper, double Fore, const FV (&Hip)[2], const FV (&Knee)[2], double Room = 12.5)
+	{
+		const FV Line = (Wrist-Shoulder).Unit({0., 1., 0.}), From = Wish.Across(Line).Unit({1., 0., 0.});
+		const double D = std::clamp((Wrist-Shoulder).Size(), std::abs(Upper-Fore)+1., Upper+Fore-.5), Along = (Upper*Upper-Fore*Fore+D*D)/(2.*D), Off = std::sqrt(std::max(0., Upper*Upper-Along*Along));
+		const FV Round = Line.Cross(From);
+		const double Way = Round.Dot({1., -.15, .25}) >= 0. ? 1. : -1.;
+		FV Best = From; double Least = 1.e9, Before = 0.;
+		for (int K = 0; K <= 12; ++K)
+		{
+			const double A = K*.1745;
+			const FV Out = From*std::cos(A)+Round*(Way*std::sin(A)), Elbow = Shoulder+Line*Along+Out*Off;
+			double In = K == 0 ? 0. : std::max(0., Shoulder.X-4.-Elbow.X); // (never over to the ribs)
+			for (int L = 0; L < 2; ++L)
+			{
+				const FV Thigh = Knee[L]-Hip[L];
+				for (const double T : {.4, .7, 1., 1.3, 1.6, 1.85})
+				{
+					const FV At = T <= 1. ? SpaceBody::Mix(Shoulder, Elbow, T) : SpaceBody::Mix(Elbow, Wrist, T-1.);
+					const double J = std::clamp((At-Hip[L]).Dot(Thigh)/std::max(1., Thigh.Dot(Thigh)), 0., 1.);
+					In = std::max(In, Room-(At-(Hip[L]+Thigh*J)).Size());
+				}
+			}
+			if (In < .3)
+			{
+				// (Between the last that was in and this one: it slides from frame to frame instead of stepping.)
+				if (K == 0) { return Out; }
+				const double B = A-.1745*std::clamp((.3-In)/std::max(.05, Before-In), 0., 1.);
+				return From*std::cos(B)+Round*(Way*std::sin(B));
+			}
+			if (In < Least-.2) { Least = In; Best = Out; }
+			Before = In;
+		}
+		return Best;
+	}
+
+	/** The elbow of the hand that supports a weapon. With the hand up beside the face the usual hint, down and back, lies along the line from
+	 * shoulder to hand, and what is left of it points across the chest: out to the side then. */
+	inline FV SupportElbow(const FV& Shoulder, const FV& Wrist, const FV& Wish)
+	{
+		const FV Way = Wish.Unit({0., 0., -1.});
+		return SpaceBody::Mix(Way, FV{1., -.1, -.6}.Unit(), SpaceBody::Ease(.70, .90, std::abs((Wrist-Shoulder).Unit({0., 1., 0.}).Dot(Way)))).Unit(Way);
+	}
+
 	/** How far a hip has to come up for the leg to have room under it: heel against the seat is as far as a leg folds. Nearer than that, the
 	 * joint was level with the ankle and right before it, "knee ahead" meant nothing, and the knee swung about from frame to frame. */
 	inline double RoomUnder(const FV& Hip, const FV& Ankle, double Least = 25.)

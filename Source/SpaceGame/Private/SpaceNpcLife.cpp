@@ -474,6 +474,9 @@ namespace SpaceNpcSystemsBridge
 			InOutBridge.LayerSpec = SavedLayerSpec;
 			InOutBridge.HeldPropId = SavedHeldProp;
 		}
+		// (The day's plan has a cup in it: whoever ran from the shots ran with a hand closed round one that was not there.)
+		static const bool bPriorCup = FParse::Param(FCommandLine::Get(), TEXT("PriorCupKept"));
+		if (bHasAlert && !bPriorCup) { InOutBridge.HeldPropId = SavedHeldProp; }
 		if (!bHasAlert)
 		{
 			InOutBridge.LayerSpec = SavedLayerSpec;
@@ -1400,6 +1403,7 @@ void ASpaceNpc::NextErrand()
 		AwayFor = Seconds;
 		Begin(EErrand::Leave, Site->Gate(), 1.0);
 	};
+	static const bool bPriorDutyChat = FParse::Param(FCommandLine::Get(), TEXT("PriorDutyChat"));
 	const auto TryChat = [&]()
 	{
 		const auto* GuestHalls=Site->TernHouse();
@@ -1412,6 +1416,8 @@ void ASpaceNpc::NextErrand()
 			ASpaceNpc* Other = Cast<ASpaceNpc>(Each);
 			if (Other && Other != this && !Other->IsDead() && !Other->bAway && Other->Mood == EMood::Calm && Other->bThere && !Other->ChatWith.IsValid()
 				&& !Other->InFocus() && !Other->InStreetTalk() && !Other->OnNeighbourWalk()
+				// (A waiter was kept standing at the table for forty seconds by somebody on the way over for a word.)
+				&& (bPriorDutyChat || !Other->Daily || !Other->Daily->OnDuty())
 				// A conversation stands 1.2 m in front of its host. At a narrow
 				// service desk that's the player's one interaction position.
 				&& !(Spots.IsValidIndex(Other->MySpot) && Spots[Other->MySpot].Pose==TEXT("serve_side"))
@@ -2239,7 +2245,7 @@ void ASpaceNpc::TickLife(const double Dt)
 	}
 
 	// A word with whoever they meet, a look at a shop front, or somebody to walk with.
-	if (!bThere && !bSeat && !bSmartSeat && FSpaceDailyStreet::Tick(*this, Dt, !bTransit, Speed, Look))
+	if (!bSeat && !bSmartSeat && (!bThere || FSpaceDailyStreet::Leans(*this, Dt)) && FSpaceDailyStreet::Tick(*this, Dt, !bTransit, Speed, Look))
 	{
 		Present(Dt, Speed, Speed > 0. ? MoveDir : FVector::ZeroVector, Look, false);
 		return;
@@ -2263,6 +2269,7 @@ void ASpaceNpc::TickLife(const double Dt)
 		&& Sitting <= 0.05
 		&& !ChatWith.IsValid()
 		&& Errand != EErrand::Leave
+		&& !(Daily && Daily->OnDuty())
 		&& FSpaceDailyLife::SeenCm(*this) < 14000.0
 		&& !BehaviorDir.IsNpcOnEncounterCooldown(SmartClaimantId, WorldTimeSec)
 		&& BehaviorDir.ActiveMicroEncounterCount() < BehaviorDir.GetMaxActiveEncounterPairs()
@@ -2300,7 +2307,7 @@ void ASpaceNpc::TickLife(const double Dt)
 			if (OtherNpc->IsDead()
 				|| OtherNpc->bAway
 				|| OtherNpc->Mood != EMood::Calm
-				|| OtherNpc->bThere || OtherNpc->OnNeighbourWalk() || (OtherNpc->Daily && OtherNpc->Daily->Company())
+				|| OtherNpc->bThere || OtherNpc->OnNeighbourWalk() || (OtherNpc->Daily && (OtherNpc->Daily->Company() || OtherNpc->Daily->OnDuty()))
 				|| OtherNpc->bHasSmartClaim
 				|| OtherNpc->Sitting > 0.05
 				|| OtherNpc->bFighter
@@ -2391,6 +2398,7 @@ void ASpaceNpc::TickLife(const double Dt)
 				&& !InFocus() && !InStreetTalk() && !OnNeighbourWalk()
 				&& !Way.IsEmpty() && Way.Last().Equals(ErrandAt, 6.) && !FSpaceBodySteps::SetsOff(*this);
 			FSpaceDailyLife::Beside(*this);
+			const FVector Before = FloorAt;
 			const bool bWalking = bStreet ? WalkPavement(Dt, Speed, Look) : FollowRoute(Speed, Dt);
 			if (!bWalking)
 			{
@@ -2401,7 +2409,13 @@ void ASpaceNpc::TickLife(const double Dt)
 				}
 				Speed = 0.0;
 			}
-			if (!bStreet) { Look = MoveDir; }
+			else if (Daily && !FSpaceBodySteps::SetsOff(*this)) { Speed = Daily->Shown(Speed, FVector::Dist(Before, FloorAt), Dt); }
+			if (!bStreet)
+			{
+				Look = MoveDir;
+				static const bool bPriorKeepsAhead = FParse::Param(FCommandLine::Get(), TEXT("PriorKeepsAhead"));
+				if (!bPriorKeepsAhead && Daily && bIsMetaHumanBody && Mood == EMood::Calm) { Look = FQuat(Up, -SpacePassBy::KeepsAhead(Daily->Slants())).RotateVector(MoveDir); }
+			}
 		}
 	}
 	if (!bInMicroEncounter && bThere)
@@ -2455,7 +2469,11 @@ void ASpaceNpc::TickLife(const double Dt)
 			}
 			if (FVector::DistSquared(FloorAt, ActiveSmartClaim.EntryStandWorldCm) < FMath::Square(180.0))
 			{
-				FloorAt = FMath::VInterpTo(FloorAt, ActiveSmartClaim.EntryStandWorldCm, Dt, 6.0);
+				// (The last of the way at the pace of a step: from 40 cm off it was 240 cm/s, one jerk and the feet flying after.)
+				static const bool bPriorPull = FParse::Param(FCommandLine::Get(), TEXT("PriorSlotPull"));
+				const FVector Off = ActiveSmartClaim.EntryStandWorldCm-FloorAt;
+				if (bPriorPull || bSmartSeat || Off.SizeSquared() < 1.) { FloorAt = FMath::VInterpTo(FloorAt, ActiveSmartClaim.EntryStandWorldCm, Dt, 6.0); }
+				else { FloorAt += Off*FMath::Min(1., FMath::Min(6., 68./Off.Size())*Dt); }
 			}
 			SmartHandIKBlend = FMath::FInterpConstantTo(
 				SmartHandIKBlend,
@@ -2645,7 +2663,7 @@ void ASpaceNpc::TickLife(const double Dt)
 		&& bHasLivingOut
 		&& (LivingOut.SocialCue.bInSocialPair || LivingOut.bHasVendorSession);
 	static const bool bPriorSocialTurn = FParse::Param(FCommandLine::Get(), TEXT("PriorSeatTurn"));
-	if (bLivingSocialActive && bThere && (bPriorSocialTurn || (!bSeat && !bSmartSeat)) && Speed < 1.0 && !LivingOut.SocialCue.FacingDirectionWorld.IsNearlyZero())
+	if (bLivingSocialActive && bThere && (bPriorSocialTurn || (!bSeat && !bSmartSeat)) && Speed < 1.0 && !LivingOut.SocialCue.FacingDirectionWorld.IsNearlyZero() && !(Daily && Daily->Taken(*this)))
 	{
 		Look = LivingOut.SocialCue.FacingDirectionWorld;
 	}
@@ -2711,7 +2729,8 @@ void ASpaceNpc::TickLife(const double Dt)
 			AwarenessInput.BaselineMood = RoutineProfile.Personality.BaselineMood;
 
 			const FSpacePlayerAwarenessResult AwarenessResult = BehaviorDir.EvaluatePlayerAwareness(AwarenessInput, WorldTimeSec);
-			if (AwarenessResult.bTrackPlayerGaze)
+			const bool bLooksAtPlayer = AwarenessResult.bTrackPlayerGaze && (!Daily || Daily->MeetsEye(*this, WorldTimeSec));
+			if (bLooksAtPlayer)
 			{
 				AnimInst->Bridge.LookAtWorldCm = AwarenessResult.LookAtWorldCm;
 				AnimInst->Bridge.bHasLookAtTarget = true;
@@ -2750,7 +2769,11 @@ void ASpaceNpc::TickLife(const double Dt)
 
 				AnimInst->Bridge.Gesture = FidgetState.Gesture;
 				AnimInst->Bridge.FacialWeights = FidgetState.FacialWeights;
-				if (!AwarenessResult.bTrackPlayerGaze && FidgetState.bHasLookAtOffset)
+				// (The points it has them look at are made up: a wrist with nothing on it, ships that are not there. For six seconds somebody with both hands on their hips
+				// stared at the empty sky, over a captured stand with a head of its own. Ships that do come over have an act of their own. -PriorGlances has
+				// them again.)
+				static const bool bPriorGlances = FParse::Param(FCommandLine::Get(), TEXT("PriorGlances"));
+				if (!bLooksAtPlayer && FidgetState.bHasLookAtOffset && !(!bPriorGlances && Daily && bIsMetaHumanBody))
 				{
 					AnimInst->Bridge.LookAtWorldCm = FidgetState.LookAtWorldCm;
 					AnimInst->Bridge.bHasLookAtTarget = true;

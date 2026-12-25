@@ -59,6 +59,10 @@ public:
 	bool bUseDialogueShapes = false;
 	float EyeConvergence = 0.f;
 	bool bFocused = false;
+	bool bTense = false; // a weapon up, a fight: a mood is worn in full
+	float Glare = 0.f; double SunAsked = -9.; bool bSunlit = false; // the sun in their eyes, 0 to 1 (-PriorSunSquint)
+	float Glad = 0.f, Cross = 0.f; // what their hands are at gives the face a reason (SpaceDailyFeel.h)
+	bool bWarm = false; uint8 Reason = 0; float ReasonSize = 0.f; // and one that is neither a smile nor a scowl (SpaceFaceReason.h)
 	// Snapshot the world target here. The face proxy resolves it against
 	// the same animated skull it copies onto the face later in the frame.
 	FVector FocusWorldCm = FVector::ZeroVector;

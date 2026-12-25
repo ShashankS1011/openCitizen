@@ -6,7 +6,7 @@ underlying knit sleeves and the trousers handle the full arm and leg swing.
 """
 from __future__ import annotations
 
-from math import cos, exp, pi, sin, sqrt, tau
+from math import atan2, cos, exp, hypot, pi, sin, sqrt, tau
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
 
@@ -129,7 +129,8 @@ class Street:
             # Bias pulls radiate from the lower fastening. The heavy
             # collar is eased into the body instead of following the belt.
             warp = smooth(t,.02,.179)*(1.-smooth(t,.48,.771))
-            cross = t*56. + 5.*sin(angle*2.1+t) - 1.4*sin(1.8+angle*3.-t*9.)
+            # (Whole turns only: with 2.1 the two ends of the ring missed each other and the back stood open.)
+            cross = t*56. + 5.*sin(angle*2.+t) - 1.4*sin(1.8+angle*3.-t*9.)
             folds += warp*(.366*sin(cross)+.089*sin(cross*2.+.81))*smooth(abs(angle),.06,1.29)
         return center + direction*(r + s*(offset + folds + gather))
 
@@ -137,8 +138,21 @@ class Street:
         # Keep the side seam on the trunk when the nearer triangle is a
         # sleeve. At the hem the cloth follows the pelvis, not the legs.
         g = self.g
-        t = (p.z-g.org.z)/g.span
+        t, close = (p.z-g.org.z)/g.span, None
+        if -.04 < t < .90:
+            # Every layer goes with the cloth right below it. Taken where each lies, straps and belts sank into the coat when somebody bent.
+            d = p-g.org.lerp(g.neck, t)
+            if abs(d.x)+abs(d.y) > 2.*self.s:
+                q = self.torso(t, atan2(d.x, -d.y), 1.17)
+                far = hypot(d.x, d.y)-hypot(q.x-p.x+d.x, q.y-p.y+d.y)
+                if -4.*self.s < far < 12.*self.s:
+                    p, close = q, (t, atan2(d.x, -d.y))
         body = self.knit.skin(p)
+        if close:
+            # Taken from the cloth around the point too: where the nearest thread changed from hip to back, a sash tore in steps.
+            h, a = close
+            near = [self.knit.skin(self.torso(h+i, a+j, 1.17)) for i, j in ((-.035, 0.), (.035, 0.), (0., -.13), (0., .13))]
+            body = mix(body, mix(mix(near[0], near[1], .5), mix(near[2], near[3], .5), .5), .75)
         side = smooth(abs(p.x), 9.*self.w, 15.5*self.w)*(1.-smooth(t,.51,.88))
         low = 1.-smooth(t,.09,.29)
         spine = mix({"spine_03":1.}, {"spine_04":1.}, smooth(t,.44,.70))
@@ -228,7 +242,7 @@ class Street:
 
         # Split rear yoke and a stitched side seam, visible from behind when a character leans over a counter or reaches for a panel.
         for side in (-1.,1.):
-            lo,hi = sorted((1.78*side, (pi-.018)*side))
+            lo,hi = sorted((1.78*side, (pi+.03)*side))      # (the halves lap at the back)
             g.segment(self.torso,.54,.835,1.66,contrast,self.binding,thick=.91,
                       u0=lo,u1=hi,cols=14,rows=7,
                       bias=lambda t,a,u,v:(t+.09*(1.-v)*smooth(abs(a),pi,2.),a))

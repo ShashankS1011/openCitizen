@@ -20,7 +20,7 @@ namespace
 	{
 		// Of the line of airglow: its colour and strength, its height and half its width.
 		FLinearColor Glow = FLinearColor(.42f, .90f, .36f);
-		float GlowPower = .8f, GlowKm = 62.f, GlowWideKm = 2.6f;
+		float GlowPower = .5f, GlowKm = 62.f, GlowWideKm = 2.f;
 		// Of the aurora: strength (0 where no field leads it to the poles), the foot of the curtains and how high they stand.
 		float Aurora = 0.f, FootKm = 70.f, TallKm = 26.f;
 		FLinearColor Fire = FLinearColor(.17f, 1.f, .43f), Crown = FLinearColor(.62f, .12f, .38f);
@@ -44,13 +44,29 @@ namespace
 
 	double Space(const double AltM) { return SpaceLunar::Ramp(AltM, 20000., 60000.); } // (the exposure's own climb)
 
-	TWeakObjectPtr<AStaticMeshActor> Card;
+	// As on real worlds the aurora is a faint green oval nearly all the time, seen on the second look. About one hour in eight it wakes up.
+	// 0 asleep, 1 at its strongest. (-AuroraStir=0..1 holds it, for a picture.)
+	double Stir(const double Seconds, const int32 Place)
+	{
+		static const double Held = [] { double V = -1.; FParse::Value(FCommandLine::Get(), TEXT("AuroraStir="), V); return V; }();
+		if (Held >= 0.) { return FMath::Min(Held, 1.); }
+		const double X = FMath::Frac(Seconds / 28800. + .37 + .618 * (Place + 2));
+		return SpaceLunar::Ramp(X, 0., .06) * (1. - SpaceLunar::Ramp(X, .07, .14));
+	}
+
+	TWeakObjectPtr<AStaticMeshActor> Card, Screen;
 	TWeakObjectPtr<UMaterialInstanceDynamic> Paint;
 }
 
 bool SpaceNightAir::On()
 {
 	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("NightSide")) && !FParse::Param(FCommandLine::Get(), TEXT("PriorNight"));
+	return bOn;
+}
+
+bool SpaceNightAir::Hulls()
+{
+	static const bool bOn = !FParse::Param(FCommandLine::Get(), TEXT("PriorNightHulls"));
 	return bOn;
 }
 
@@ -69,17 +85,73 @@ SpaceNightAir::FMoon SpaceNightAir::Moon(const double LowLux, const FVector& ToM
 	// Low down it is night when the sun is under the viewer's horizon; from high up the dark side shows long before that.
 	const double Dark = 1. - SpaceLunar::Ramp(SunUp, FMath::Lerp(-.085, .55, Out), FMath::Lerp(.03, .80, Out));
 	const double Phase = ToMoon.IsNearlyZero() ? 0. : SpaceLunar::Phase(-ToMoon.Dot(ToSun));
-	const double Above = FMath::Lerp(SpaceLunar::Ramp(MoonUp, 0., .18), 1., Out);
+	// (From high up the whole dark face is seen: a moon behind the world lights none of it.)
+	const double Above = FMath::Lerp(SpaceLunar::Ramp(MoonUp, 0., .18), SpaceLunar::Ramp(MoonUp, -.10, .45), Out);
 	const double Whole = SpaceLunar::FullMoonLux * Lift(AltM) * Dark * Up;
-	M.Lux += Whole * Above * FMath::Lerp(Phase, SpaceLunar::Ramp(Phase, .16, .60), Out);
-	// A new moon, or none: the light of the other worlds, from away from the sun, so that the dark side keeps its shape.
-	const double Other = Whole * Out * .40 * (1. - SpaceLunar::Ramp(Phase, .10, .24));
-	if (Other > M.Lux)
-	{
-		M.Toward = (-ToSun + .8 * ToSun.Cross(FVector::ZAxisVector).GetSafeNormal(UE_SMALL_NUMBER, FVector::XAxisVector)).GetSafeNormal();
-		M.Lux = Other;
-	}
+	const double Share = Above * FMath::Lerp(Phase, SpaceLunar::Ramp(Phase, .16, .60), Out);
+	// A thin moon, or none in sight: the light of the other worlds, from away from the sun, so that the dark side keeps its shape.
+	// The one takes over from the other by turning the lamp, never by a jump.
+	const double Other = Out * .40 * (1. - SpaceLunar::Ramp(Share, .10, .45));
+	const FVector Away = (-ToSun + .4 * ToSun.Cross(FVector::ZAxisVector).GetSafeNormal(UE_SMALL_NUMBER, FVector::XAxisVector)).GetSafeNormal();
+	M.Toward = (ToMoon * Share + Away * Other).GetSafeNormal(UE_SMALL_NUMBER, Out > 0. ? Away : ToMoon);
+	M.Lux += Whole * FMath::Max(Share, Other);
 	return M;
+}
+
+double SpaceNightAir::FromBelow(const double SunUp, const double AltM, const double RadiusM)
+{
+	if (!On() || RadiusM <= 0.) { return 1.; }
+	const double Reach = .10 + .30 * (1. - RadiusM / (RadiusM + FMath::Max(AltM, 0.))); // part of the day side is seen from beyond its edge
+	return FMath::Lerp(SpaceLunar::Ramp(SunUp, -Reach, .15), 1., SpaceLunar::Ramp(AltM, 2. * RadiusM, 6. * RadiusM));
+}
+
+bool SpaceNightAir::Stars()
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStarGain"));
+	return Hulls() && !bPrior;
+}
+
+double SpaceNightAir::StarGain(const double NightEV, const double AltM)
+{
+	// (Nine tenths of the way: a night under open sky may have more stars than the window of a ship.)
+	return FMath::Pow(2., .9 * FMath::Min(FMath::Lerp(NightEV, 11.8, Space(AltM)) - 11.8, 0.));
+}
+
+void SpaceNightAir::Shade(const APlanetActor& World, const FVector& ViewCm, const FVector& Up, const FVector& ToSun, const double AltM)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorWorldShade"));
+	UWorld* Level = World.GetWorld();
+	const double RadiusM = World.Terrain().radiusM();
+	const FVector Down = -FVector::VectorPlaneProject(Up, ToSun).GetSafeNormal();
+	// How far the sun stands under the limb, as an angle.
+	const double Deep = RadiusM > 0. ? -FMath::Asin(FMath::Clamp(ToSun.Dot(Up), -1., 1.)) - FMath::Acos(FMath::Clamp(RadiusM / (RadiusM + FMath::Max(AltM, 0.)), 0., 1.)) : -1.;
+	const bool bStands = Hulls() && !bPrior && Level && AltM > 18000. && AltM < 7. * RadiusM && Deep > -.02 && !Down.IsNearlyZero();
+	if (!bStands)
+	{
+		if (AStaticMeshActor* Old = Screen.Get()) { Old->GetStaticMeshComponent()->SetVisibility(false); }
+		return;
+	}
+	if (!Screen.IsValid() || Screen->GetWorld() != Level)
+	{
+		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		AStaticMeshActor* Made = Plane ? Level->SpawnActor<AStaticMeshActor>() : nullptr;
+		if (!Made) { return; }
+		UStaticMeshComponent* Body = Made->GetStaticMeshComponent();
+		Body->SetMobility(EComponentMobility::Movable);
+		Body->SetStaticMesh(Plane);
+		Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Body->SetHiddenInGame(true);
+		Body->bCastHiddenShadow = true;
+		Body->bCastShadowAsTwoSided = true;
+		Body->bAffectDynamicIndirectLighting = Body->bAffectDistanceFieldLighting = false;
+		Body->bVisibleInReflectionCaptures = Body->bVisibleInRealTimeSkyCaptures = Body->bVisibleInRayTracing = false;
+		Body->MarkRenderStateDirty();
+		Screen = Made;
+	}
+	Screen->GetStaticMeshComponent()->SetVisibility(true);
+	constexpr double FarCm = 200000., HalfCm = 400000.;
+	Screen->SetActorLocationAndRotation(ViewCm + ToSun * FarCm + Down * (HalfCm - FarCm * FMath::Tan(FMath::Clamp(Deep, -.05, 1.))), FRotationMatrix::MakeFromZX(ToSun, Down).Rotator());
+	Screen->SetActorScale3D(FVector(2. * HalfCm / 100.)); // (the plane is a metre wide)
 }
 
 void SpaceNightAir::Show(const APlanetActor& World, const FVector& ViewCm, const FVector& Ahead, const FVector& ToSun, const double AltM, UMaterialInstanceDynamic* Dome)
@@ -98,7 +170,8 @@ void SpaceNightAir::Show(const APlanetActor& World, const FVector& ViewCm, const
 		Give(TEXT("EyeKm"), Eye, RadiusM * .001);
 		Give(TEXT("SunDir"), ToSun);
 		Give(TEXT("Pole"), PlanetUnreal::Direction(planet::normalized(planet::Vec3d(.157, .05, 1.))));
-		Give(TEXT("Lights"), FVector(L.GlowPower * Same, L.Aurora * Same, Seconds), .5 + .35 * FMath::Sin(Seconds * .0021) + .15 * FMath::Sin(Seconds * .0093));
+		const double Awake = Stir(SpaceCloudscape::Clock(Level), World.SystemPlace);
+		Give(TEXT("Lights"), FVector(L.GlowPower * Same, L.Aurora * Same * FMath::Lerp(.23, .60, Awake), Seconds), Awake);
 		Give(TEXT("Layer"), FVector(L.GlowKm, L.GlowWideKm, L.FootKm), L.TallKm);
 		To.SetVectorParameterValue(TEXT("GlowTint"), L.Glow);
 		To.SetVectorParameterValue(TEXT("FireTint"), L.Fire);

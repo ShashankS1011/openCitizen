@@ -15,22 +15,42 @@
 #include "SpaceDailySolve.h"
 #include "SpaceGait.h"
 #include "SpaceBodyTape.h"
+#include "SpaceDailyCapture.h"
 #include "SpaceWalks.h"
+#include "SpaceBodyWaits.h"
 #include "SpaceBodyHands.h"
 #include "SpaceBodyHold.h"
 #include "SpaceFightHold.h"
+#include "SpaceFightNet.h"
+#include "SpaceFightSling.h"
+#include "SpaceFightLegs.h"
+#include "SpaceFightArmsDown.h"
+#include "SpaceBodyGuard.h"
+#include "SpaceBodySink.h"
+#include "SpaceFightCost.h"
+#include "SpaceFightFall.h"
 #include "SpaceBodyEase.h"
 #include "SpaceBodyFeet.h"
+#include "SpaceBodyAhead.h"
 #include "SpaceBodyRest.h"
 #include "SpaceBodyBlend.h"
 #include "SpaceBodyLegs.h"
 #include "SpaceBodyDescend.h"
+#include "SpaceBodyStairs.h"
 #include "SpaceBodyLevel.h"
 #include "SpaceBodyHinge.h"
 #include "SpaceBodyPace.h"
 #include "SpaceBodyWrist.h"
+#include "SpaceBodyRise.h"
+#include "SpaceBodyGun.h"
+#include "SpaceBodyOwn.h"
+#include "SpaceBodyLies.h"
+#include "SpaceBodySlack.h"
+#include "SpaceBodyUpright.h"
+#include "SpaceBodyPalm.h"
 #include "SpaceBodyKnee.h"
 #include "SpaceBodyNeck.h"
+#include "SpaceBodyChin.h"
 #include "SpaceBodyRound.h"
 #include "SpaceBodyBearing.h"
 #include "SpaceBodySwivel.h"
@@ -38,7 +58,9 @@
 #include "SpaceBodyReach.h"
 #include "SpaceBodyManner.h"
 #include "SpaceBodyStance.h"
+#include "SpaceBodyStep.h"
 #include "SpaceBodySeat.h"
+#include "SpaceBodySteps.h"
 #include "SpacePlayerStride.h"
 #include "SpacePlayerCrouch.h"
 #include "SpaceGroundProfile.h"
@@ -109,6 +131,8 @@ bool SpacePlayerCrouch::Enabled()
 	static const bool bEnabled = !FParse::Param(FCommandLine::Get(), TEXT("LegacyPilotCrouch"));
 	return bEnabled && SpacePlayerStride::Enabled();
 }
+
+namespace { bool HandsWanted(const ASpaceNpc* Who, bool bAct, bool bHeld, bool bBagsMay = false); } // (further down)
 
 namespace
 {
@@ -213,6 +237,7 @@ namespace
 				}
 				return SpaceGround::FEdge{.5*(A+B),0.};
 			};
+			static const bool bPriorBevel = SpaceGround::bPriorBevel = FParse::Param(FCommandLine::Get(),TEXT("PriorBevel"));
 			Surface.Trace(Vertical,Riser,Flight,Survey!=nullptr);
 			if (Flight.Run>0. && !Surface.Valid) { Surface.FollowStairs(Vertical,Riser,Flight); }
 			if (Survey)
@@ -514,6 +539,15 @@ namespace
 			const FVector Want = (Toward - Now.GetLocation()).GetSafeNormal();
 			if (!Along.IsNearlyZero() && !Want.IsNearlyZero())
 			{
+				// (combat) A thigh goes by way of straight ahead. The shortest turn from hanging down to pointing up is any of them: the legs of people
+				// thrown through the air rolled over by 170 degrees in one frame, five frames running.
+				static const bool bPriorRoll = FParse::Param(FCommandLine::Get(), TEXT("PriorThrownRoll"));
+				if (!bPriorRoll && Ride.bThrown && BoneName.StartsWith(TEXT("thigh")))
+				{
+					const FVector Ahead(0., 1., 0.);
+					Turn(Bone, FQuat::FindBetweenNormals(Ahead, Want) * FQuat::FindBetweenNormals(Along, Ahead) * Now.GetRotation());
+					return;
+				}
 				Turn(Bone, FQuat::FindBetweenNormals(Along, Want) * Now.GetRotation());
 			}
 		};
@@ -744,7 +778,11 @@ namespace
 		FTransform EyeGun = FTransform::Identity;
 		FVector GazeComp = FVector::ZeroVector; // where the head is turned, if not along the weapon
 		bool bOwnEyes = false; // drawn from inside this head
+		double EyesAhead = 0.; // how far from the middle of the body, cm
 		double ReloadAt = -1.; // fraction of a magazine change, negative when none is going on
+		const UAnimSequence* SwapClip = nullptr; // one weapon put away and the other drawn: the arms alone
+		double SwapTime = 0., SwapWeight = 0.;
+		bool bSwapThrows = false; // the left arm alone, and the trunk after it
 		float LeftHandIKAlpha = 0.0f;
 		float SeatPelvisOffsetZ = 0.0f;
 		float PilotSitting = 1.f;
@@ -765,6 +803,9 @@ namespace
 		bool bResidentStride = false; // the same measured walk, but somebody else's
 		const UAnimSequence* OwnArms = nullptr; // through a captured turn or stop the hands stay in the pockets, or folded, or behind the back
 		float OwnArmsAt = 0.f, OwnArmsShare = 0.f;
+		bool bOwnNeck = false; // and the neck and the head with them
+		float StepSize = 1.f, StepWalks = 0.f, StepWay = 0.f; // the clip's step at their pace, how far they walk at all, and which way (radians to their right): SpaceBodyStep.h
+		float Waits = 0.f; // how much a captured stand has them: it breathes and shifts its weight itself
 		float ArmsOnBody = 0.f; // how much a captured walk has them folded, in the pockets, behind the back
 		bool bLevelWalk = false;
 		bool bEaseToeOff = false;
@@ -775,11 +816,11 @@ namespace
 		SpacePlayerCrouch::FFrame Posture;
 		SpacePlayerStride::FSample Transition;
 		bool bGiven = false; // by a take that moves them itself: nothing turns or steps on top of that
+		double HipsGive = 0.; // so far round over feet that stay, rad (SpaceBodyLittle.h)
 		const UAnimSequence* FightTake = nullptr; // and with a weapon in hand, which (SpaceFightSteps.h): how far into it, how far still to come round, and the ankles
 		const UAnimSequence* FightArms = nullptr; // (filmed with empty hands: the arms are this one's, which has the weapon in them)
 		float FightTakeTime = 0.f, FightTakeLeft = 0.f;
 		FVector FightFeet[2] = {FVector::ZeroVector, FVector::ZeroVector};
-		FVector StreetFeet[2] = {FVector::ZeroVector, FVector::ZeroVector}; // (the same for somebody with nothing in hand, round a corner and into a stop)
 		const FPilotGround* Ground = nullptr;
 		FVector LeftFootNormalComp = FVector::UpVector;
 		FVector RightFootNormalComp = FVector::UpVector;
@@ -1017,6 +1058,52 @@ namespace
 		{
 			Pose[RootBone].SetRotation(FQuat::Slerp(SavedRootLocal, Pose[RootBone].GetRotation(), Alpha).GetNormalized());
 			Pose[MidBone].SetRotation(FQuat::Slerp(SavedMidLocal, Pose[MidBone].GetRotation(), Alpha).GetNormalized());
+		}
+	}
+
+	/** The clip's step made as long as anybody's is at their pace, the hips as high as the legs that carry them allow (SpaceBodyStep.h). Before the feet are held to the ground. */
+	void FitStep(FCompactPose& Pose, SpaceBody::FStep& Step, const float Size, const float Walks, const float Way, const float ArmsFree, const float Dt)
+	{
+		if (Walks < .001f && Size > .999f) { Step.Low = 0.; return; }
+		static const FName Names[2][4] = {{FName(TEXT("thigh_l")), FName(TEXT("calf_l")), FName(TEXT("foot_l")), FName(TEXT("ball_l"))}, {FName(TEXT("thigh_r")), FName(TEXT("calf_r")), FName(TEXT("foot_r")), FName(TEXT("ball_r"))}};
+		SpaceBody::FStep::FLeg Leg[2]; FTransform Was[2]; FVector Pole[2];
+		const auto Of = [](const FVector& V) { return SpaceBody::FV{V.X, V.Y, V.Z}; };
+		const FCompactPoseBoneIndex Hips = FindCompactBone(Pose, TEXT("pelvis"));
+		if (!Hips.IsValid()) { return; }
+		for (int32 S = 0; S < 2; ++S)
+		{
+			FVector At[4];
+			for (int32 J = 0; J < 4; ++J)
+			{
+				const FCompactPoseBoneIndex Bone = FindCompactBone(Pose, Names[S][J]);
+				if (!Bone.IsValid()) { return; }
+				const FTransform X = GetBoneCompTransform(Pose, Bone); At[J] = X.GetLocation();
+				if (J == 2) { Was[S] = X; }
+			}
+			Leg[S] = {Of(At[0]), Of(At[1]), Of(At[2]), Of(At[3])};
+			// (The knee goes on pointing where it did.)
+			const FVector Line = (At[2]-At[0]).GetSafeNormal(), Bend = At[1]-At[0]-Line*((At[1]-At[0]) | Line);
+			Pole[S] = Bend.Size() > .5 ? Bend.GetSafeNormal() : FVector(0., 1., 0.);
+		}
+		SpaceBody::FV Foot[2];
+		const double Rise = Step.Fit(Leg, Size, {-FMath::Sin(static_cast<double>(Way)), FMath::Cos(static_cast<double>(Way)), 0.}, Walks, Dt, Foot);
+		const FCompactPoseBoneIndex Above = Pose.GetParentBoneIndex(Hips);
+		const FVector Up(0., 0., Rise);
+		Pose[Hips].AddToTranslation(Above.IsValid() ? GetBoneCompTransform(Pose, Above).InverseTransformVector(Up) : Up);
+		for (int32 S = 0; S < 2; ++S)
+		{
+			SolveTwoBoneLimbIK(Pose, Names[S][0], Names[S][1], Names[S][2], FVector(Foot[S].X, Foot[S].Y, Foot[S].Z), Pole[S], 1.f);
+			SetBoneCompRotation(Pose, FindCompactBone(Pose, Names[S][2]), Was[S].GetRotation());
+		}
+		if (Size > .995f || ArmsFree < .01f) { return; }
+		static const FName Arms[2][2] = {{FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l"))}, {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r"))}};
+		for (int32 S = 0; S < 2; ++S)
+		{
+			const FCompactPoseBoneIndex Upper = FindCompactBone(Pose, Arms[S][0]), Lower = FindCompactBone(Pose, Arms[S][1]);
+			if (!Upper.IsValid() || !Lower.IsValid()) { continue; }
+			const FTransform Is = GetBoneCompTransform(Pose, Upper);
+			const double Turn = SpaceBody::ArmFor(Of(GetBoneCompTransform(Pose, Lower).GetLocation()-Is.GetLocation()), Size)*ArmsFree;
+			SetBoneCompRotation(Pose, Upper, (FQuat(FVector::ForwardVector, Turn)*Is.GetRotation()).GetNormalized());
 		}
 	}
 
@@ -2327,6 +2414,7 @@ namespace
 				const bool bWas = Turn.bTurning;
 				static const bool bPriorQuick = FParse::Param(FCommandLine::Get(), TEXT("PriorQuickTurn"));
 				Turn.bQuick = !bPriorQuick;
+				Turn.Gives = Params.HipsGive;
 				Turn.Advance(Dt, Delta);
 				if (!bPriorPrints && (!Params.bPlayerStride || Params.bResidentStride) && Turn.bTurning && !bWas && bLastAnkle)
 				{
@@ -2527,10 +2615,14 @@ namespace
 			const bool bFlat = Params.bEaseToeOff && Params.bLevelWalk && bSame && !bBalance
 				&& !bStable && Params.GroundSpeedCm>60. && (!Params.Ground ||
 					(!Params.Ground->Surface.Stairs() && FMath::Abs(Params.Ground->Surface.MotionGrade())<.075
-						&& FMath::Abs(Params.Ground->Source.Blend)<.01));
+						&& FMath::Abs(Params.Ground->Source.Blend)+FMath::Abs(Params.Ground->Source.Steps)<.01));
 			auto& Release=Anchors.Release[I];
+			// (That was for whoever walks dead straight at a fair pace only. A little off it, or slower, what held the boot was gone in one frame, and the boot stood still in the air.)
+			static const bool bPriorRuns=FParse::Param(FCommandLine::Get(),TEXT("PriorToeRun"));
+			const bool bRuns = !bPriorRuns && Params.bEaseToeOff && bSame && !bBalance && !bStable && Params.GroundSpeedCm>25. && (!Params.Ground ||
+				(!Params.Ground->Surface.Stairs() && FMath::Abs(Params.Ground->Surface.MotionGrade())<.35));
 			static const bool bPriorLet=FParse::Param(FCommandLine::Get(),TEXT("PriorToeLet"));
-			if (double GoalX=0.,GoalY=0.; !bPriorLet && Release.Let(ContactDt,bFlat,Anchor.Contact.bPlanted ? Anchor.Contact.Full : 0.,Params.GroundSpeedCm,Hold.X,Hold.Y,GoalX,GoalY))
+			if (double GoalX=0.,GoalY=0.; !bPriorLet && Release.Let(ContactDt,bFlat || bRuns,Anchor.Contact.bPlanted ? Anchor.Contact.Full : 0.,Params.GroundSpeedCm,Hold.X,Hold.Y,GoalX,GoalY))
 			{
 				// (Not back faster than half of what the boot goes forward meanwhile.)
 				const FVector Carry(GoalX-Hold.X,FMath::Max(GoalY-Hold.Y,-.45*FMath::Max(0.,BallAt.Y-Prior.Y)),0.);
@@ -2574,7 +2666,7 @@ namespace
 					BallAt.Z-2.44-Ground->Source.SourceHeight(RawY+FromAnkle.Y,true));
 				const auto Place = SpaceGround::FPlacement::Resolve(Ground->Surface,{At.X,At.Y,At.Z},
 					{BallAt.X,BallAt.Y,BallAt.Z},Gap,Clearance,bBrake ? &Anchors.Catch[I] : nullptr,
-					bStable || (!bBalance && Anchor.Contact.bPlanted) ? &Anchor.Tread : nullptr,bStable,ContactDt);
+					bStable || (!bBalance && Anchor.Contact.bPlanted) ? &Anchor.Tread : nullptr,bStable,ContactDt,FMath::Abs(Ground->Source.Steps));
 				Load[I] = Place.Load;
 				const FVector Axis = (Offset ^ FVector::UpVector).GetSafeNormal(UE_SMALL_NUMBER,FVector::ForwardVector);
 				SurfaceTilt[I] = FQuat(Axis,Place.Pitch);
@@ -3680,6 +3772,49 @@ namespace
 	 * strictly above spine_01 / spine_02 (spine_01=0.35, spine_02=0.70, spine_03+/clavicles/arms/neck/head=1.0)
 	 * so players & NPCs can reload, equip, react to hits, and gesture while walking, running, or crouching.
 	 */
+	/** (combat) Both arms through the change of weapons as Epic's people make it, on whatever the trunk is doing: behind something as well, where nothing of it was seen. */
+	void SwapWeapons(FCompactPose& Pose, const FBlendedCurve& Curve, const FSmartObjectPoseParams& Params)
+	{
+		const FBoneContainer& Bones = Pose.GetBoneContainer();
+		if (!Params.SwapClip || !IsClipCompatible(Params.SwapClip, Bones)) { return; }
+		FCompactPose Made;
+		FBlendedCurve Lines;
+		UE::Anim::FStackAttributeContainer Extra;
+		Made.SetBoneContainer(&Bones);
+		Made.ResetToRefPose();
+		Lines.InitFrom(Curve);
+		FAnimationPoseData Data(Made, Lines, Extra);
+		Params.SwapClip->GetAnimationPose(Data, FAnimExtractContext(FMath::Clamp(Params.SwapTime, 0., static_cast<double>(Params.SwapClip->GetPlayLength())), true));
+		Made.NormalizeRotations();
+		if (Params.bSwapThrows)
+		{
+			// What the back does in it from where it began, on top of how they are bent behind whatever it is.
+			FCompactPose First;
+			First.SetBoneContainer(&Bones);
+			First.ResetToRefPose();
+			FAnimationPoseData Begins(First, Lines, Extra);
+			Params.SwapClip->GetAnimationPose(Begins, FAnimExtractContext(0., true));
+			for (const TCHAR* Name : {TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05")})
+			{
+				const FCompactPoseBoneIndex Bone = FindCompactBone(Pose, FName(Name));
+				if (!Bone.IsValid()) { continue; }
+				const FQuat Goes = (First[Bone].GetRotation().Inverse()*Made[Bone].GetRotation()).GetNormalized();
+				Pose[Bone].SetRotation((Pose[Bone].GetRotation()*FQuat::Slerp(FQuat::Identity, Goes, Params.SwapWeight)).GetNormalized());
+			}
+		}
+		const FCompactPoseBoneIndex Collar[2] = {FindCompactBone(Pose, FName(TEXT("clavicle_l"))), FindCompactBone(Pose, FName(TEXT("clavicle_r")))};
+		TArray<bool, TInlineAllocator<512>> InArm;
+		InArm.Init(false, Pose.GetNumBones());
+		for (const FCompactPoseBoneIndex Bone : Pose.ForEachBoneIndex())
+		{
+			const FCompactPoseBoneIndex Above = Bones.GetParentBoneIndex(Bone);
+			InArm[Bone.GetInt()] = Bone == Collar[0] || Bone == Collar[1] || (Above.IsValid() && InArm[Above.GetInt()]);
+			if (!InArm[Bone.GetInt()]) { continue; }
+			if (Params.bSwapThrows && Bone == Collar[1]) { InArm[Bone.GetInt()] = false; continue; }
+			Pose[Bone].SetRotation(FQuat::Slerp(Pose[Bone].GetRotation(), Made[Bone].GetRotation(), Params.SwapWeight).GetNormalized());
+		}
+	}
+
 	void ApplyUpperBodyBoneMaskedLayer(
 		FCompactPose& BasePose,
 		const FBlendedCurve& BaseCurve,
@@ -3869,7 +4004,19 @@ namespace
 		{
 #include "SpaceStrideLibrary.inl"
 		};
-		return Sequence ? Table.Find(Sequence->GetFName()) : nullptr;
+		if (!Sequence) { return nullptr; }
+		if (const SpaceGait::FCycle* Found = Table.Find(Sequence->GetFName())) { return Found; }
+		// The simple bodies far off walk on the clips these were made from, step for step the same. (Unmeasured, a loop of two strides passed for one and began
+		// with the other foot: at the change to the finer body the legs changed places. -PriorFarSteps)
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFarSteps"));
+		static const TMap<FName, const SpaceGait::FCycle*> Twins = []
+		{
+			TMap<FName, const SpaceGait::FCycle*> All;
+			for (const auto& Each : Table) { const FString Name = Each.Key.ToString(); if (Name.StartsWith(TEXT("MH_MF_")) || Name.StartsWith(TEXT("MH_MM_"))) { All.Add(FName(*Name.RightChop(3)), &Each.Value); } }
+			return All;
+		}();
+		const SpaceGait::FCycle* const* Twin = bPrior ? nullptr : Twins.Find(Sequence->GetFName());
+		return Twin ? *Twin : nullptr;
 	}
 
 	// Adjacent clips share a physical stride clock regardless of their
@@ -4281,11 +4428,12 @@ namespace
 		}
 	}
 
-	/** Hands laced behind the head, elbows wide, eyes on the floor a little way ahead. */
-	void HandsBehindHead(FCompactPose& Pose, const float Weight)
+	/** Hands laced behind the head, elbows wide, eyes on the floor a little way ahead; before that (Clasp 0) up beside it, open, for everybody to see. */
+	double YieldGlance = 0.; // (they do look up and about now and then: held to one spot by the hands, they were a statue for half a minute)
+	void HandsBehindHead(FCompactPose& Pose, const float Weight, const float Clasp)
 	{
 		if (Weight <= .001f) { return; }
-		FaceAlong(Pose, FVector(0., .95, -.30), Weight*.8f, 0.);
+		FaceAlong(Pose, FVector(FMath::Sin(YieldGlance)*.95, FMath::Cos(YieldGlance)*.95, -.30*Clasp+.38*FMath::Min(1., FMath::Abs(YieldGlance)/.3)), Weight*.8f, 0.);
 		FQuat Turn; FVector Eyes;
 		const FCompactPoseBoneIndex Skull = FindCompactBone(Pose, FName(TEXT("head")));
 		if (!Skull.IsValid() || !FindFace(Pose, Turn, Eyes)) { return; }
@@ -4299,11 +4447,14 @@ namespace
 			const FName Hand(bRight ? TEXT("hand_r") : TEXT("hand_l"));
 			// The way there goes round the shoulder and not through the face.
 			const double Way = FMath::Sin(UE_DOUBLE_PI*Weight);
-			const FVector Wrist = Nape + Aside*(Out*(12.5+13.*Way)) + Crown*(bRight ? 1.5 : 0.) + Ahead*(2.5+9.*Way);
+			const double Swing = FMath::Sin(UE_DOUBLE_PI*Clasp); // (and from beside the head to behind it round the ear)
+			const FVector Open = Nape + Aside*(Out*(bRight ? 33. : 36.)) + Crown*(bRight ? -5. : -1.) + Ahead*21.;
+			const FVector Laced = Nape + Aside*(Out*(12.5+13.*Way)) + Crown*(bRight ? 1.5 : 0.) + Ahead*(2.5+9.*Way);
+			const FVector Wrist = FMath::Lerp(Open, Laced, static_cast<double>(Clasp)) + Aside*(Out*7.*Swing);
 			SolveTwoBoneLimbIK(Pose, Upper, Lower, Hand, Wrist, FVector(Out, .18, -.42).GetSafeNormal(), Weight);
 			const FCompactPoseBoneIndex Palm = FindCompactBone(Pose, Hand);
 			if (!Palm.IsValid()) { continue; }
-			const FVector Fingers = (Aside*(-Out*.88) - Ahead*.40 + Crown*.22).GetSafeNormal();
+			const FVector Fingers = FMath::Lerp(Aside*(Out*.12) - Ahead*.10 + Crown*.98, Aside*(-Out*.88) - Ahead*.40 + Crown*.22, static_cast<double>(Clasp)).GetSafeNormal();
 			const FVector Inward = FVector::VectorPlaneProject(Ahead, Fingers).GetSafeNormal();
 			if (Inward.IsNearlyZero()) { continue; }
 			const FQuat Goal = FRotationMatrix::MakeFromXY(bRight ? -Fingers : Fingers, bRight ? Inward : -Inward).ToQuat();
@@ -4704,7 +4855,10 @@ namespace
 				Target.AddToTranslation(Back * FMath::Clamp(Step, 0., double(Slide)));
 			}
 		}
-		SolveTwoBoneLimbIK(Pose, Upper, Lower, Hand, Target.GetLocation(), Elbow.GetSafeNormal(), Weight);
+		static const bool bPriorAside = FParse::Param(FCommandLine::Get(), TEXT("PriorElbowAside"));
+		const FVector Joint1 = GetBoneCompTransform(Pose, UpperIdx).GetLocation(), To1 = Target.GetLocation();
+		const SpaceBody::FV Out = SpaceFightHold::SupportElbow({Joint1.X, Joint1.Y, Joint1.Z}, {To1.X, To1.Y, To1.Z}, {Elbow.X, Elbow.Y, Elbow.Z});
+		SolveTwoBoneLimbIK(Pose, Upper, Lower, Hand, To1, bPriorAside ? Elbow.GetSafeNormal() : FVector(Out.X, Out.Y, Out.Z), Weight);
 		const FQuat Now = GetBoneCompTransform(Pose, HandIdx).GetRotation();
 		SetBoneCompRotation(Pose, HandIdx, FQuat::Slerp(Now, Target.GetRotation(), static_cast<double>(Weight)).GetNormalized());
 		return static_cast<float>(FVector::Dist(GetBoneCompTransform(Pose, HandIdx).GetLocation(), Target.GetLocation()));
@@ -4799,14 +4953,30 @@ namespace
 		// the next one comes off the front of the vest.)
 		static const bool bPriorVest = FParse::Param(FCommandLine::Get(), TEXT("PriorVestReload"));
 		FVector Pouch = GetBoneCompTransform(Pose, PelvisIdx).GetLocation();
+		double Aside = 0.;
 		if (const FCompactPoseBoneIndex ChestIdx = FindCompactBone(Pose, FName(TEXT("spine_04"))); !bPriorVest && Params.bNotPlayer && ChestIdx.IsValid())
 		{
 			const FVector Trunk = (GetBoneCompTransform(Pose, ChestIdx).GetLocation()-Pouch).GetSafeNormal(1.e-4, FVector::UpVector);
 			const FVector Ahead = FVector::VectorPlaneProject(FVector(0., 1., 0.), Trunk).GetSafeNormal(1.e-4, FVector(0., 1., 0.));
-			Pouch += (Trunk*27.+Ahead*17.+FVector(3., 0., 0.))*(1.-FMath::SmoothStep(48., 74., Pouch.Z));
+			const double Low = 1.-FMath::SmoothStep(48., 74., Pouch.Z);
+			Pouch += (Trunk*27.+Ahead*17.+FVector(3., 0., 0.))*Low;
+			// (Up there the wrist came within a forearm of its own shoulder, and the elbow had nowhere to go but through the ribs. Now it is reached beside the hip.)
+			static const bool bPriorSide = FParse::Param(FCommandLine::Get(), TEXT("PriorPouchSide"));
+			const FCompactPoseBoneIndex Near = FindCompactBone(Pose, FName(TEXT("upperarm_l"))), Far = FindCompactBone(Pose, FName(TEXT("upperarm_r")));
+			if (!bPriorSide && Low > 0. && Near.IsValid() && Far.IsValid())
+			{
+				const FVector Joint = GetBoneCompTransform(Pose, Near).GetLocation();
+				const FVector Left = FVector::VectorPlaneProject(Joint-GetBoneCompTransform(Pose, Far).GetLocation(), Trunk).GetSafeNormal(1.e-4, FVector::XAxisVector);
+				const bool bPistol = !Params.bWeaponShouldered;
+				const double Swap = SpaceReload::Beats(bPistol).Swap, Off = FMath::Abs(Params.ReloadAt-Swap);
+				const FVector Wrist = SpaceReload::Reach(bPistol, Swap, FTransform::Identity, FTransform::Identity, FVector::ZeroVector).Hand.GetLocation();
+				Pouch = FMath::Lerp(Pouch, Joint+Left*18.+(Trunk^Left)*12.-Trunk*32.-Wrist, Low);
+				Aside = Low*(1.-FMath::SmoothStep(.05, .16, Off));
+			}
 		}
-		const SpaceReload::FReach Reach = SpaceReload::Reach(!Params.bWeaponShouldered, Params.ReloadAt, Params.WeaponInHandR*Firing,
+		SpaceReload::FReach Reach = SpaceReload::Reach(!Params.bWeaponShouldered, Params.ReloadAt, Params.WeaponInHandR*Firing,
 			Params.SupportInHandR*Firing, Pouch);
+		Reach.Elbow = FMath::Lerp(Reach.Elbow, FVector(.78, -.1, -.62), Aside);
 		if (Reach.Weight <= .001) { return; }
 		const FTransform Now = GetBoneCompTransform(Pose, HandIdx);
 		FTransform Goal;
@@ -4973,7 +5143,11 @@ namespace
 				const int32 Mine=SpaceWalks::Choose(Walker->GetUniqueID(),Walker->GaitSeed(),Walker->GetActorLocation(),Walker->GetWorld()->GetTimeSeconds());
 				if (Mine>=0) { ResidentWalk.LongStep=SpaceWalks::Kind(Mine).bLong; }
 				// (They walk so from far off already: no arms that dive into the pockets as they come near.)
-				if (SpaceWalks::Clip(Mine)) { ResidentWalk.Kind=ResidentWalk.Own=Mine; ResidentWalk.Blend=1.; }
+				if (SpaceWalks::Clip(Mine))
+				{
+					if (HandsWanted(Walker,Daily.bOn,!Owner.Bridge.HeldPropId.IsNone())) { ResidentWalk.HandsFree=0.; }
+					ResidentWalk.Own=Mine; ResidentWalk.Kind=ResidentWalk.HandsFree>0. ? Mine : SpaceWalks::WithHandsFull(Mine); ResidentWalk.Blend=1.;
+				}
 				else if (Mine>=0 && ResidentWalk.LongStep) { ResidentWalk.Blend=1.; }
 			}
 			else if (ResidentWalk.Kind>=0) { SpaceWalks::Here(Walker->GetUniqueID(),Walker->GetActorLocation(),Walker->GetWorld()->GetTimeSeconds()); }
@@ -4981,7 +5155,10 @@ namespace
 			const FTransform& Support = SmartParams.MeshInSupport;
 			const FVector Facing = Support.GetUnitAxis(EAxis::Y);
 			const FVector& Prev = PilotTravel.PreviousFacing;
-			const FVector Step = Support.InverseTransformVector(Support.GetLocation()-PilotTravel.PreviousOrigin);
+			// (Who only makes room goes on standing: FSpaceBodySteps::Over.)
+			const FVector Step = Support.InverseTransformVector(Support.GetLocation()-PilotTravel.PreviousOrigin-Owner.OverWent);
+			if (Owner.OverFrame && GFrameCounter-Owner.OverFrame<5) { Velocity=FVector2D::ZeroVector; }
+			Owner.OverWent=FVector::ZeroVector;
 			const double Yaw = bFollowing ? FMath::Atan2((Prev^Facing).Dot(Support.GetUnitAxis(EAxis::Z)),Prev.Dot(Facing)) : 0.;
 			const double Scale = FMath::Max(.5,FMath::Abs(Support.GetScale3D().Y));
 			static const bool bStops = SpaceResidentStride::bStopsThrough = !FParse::Param(FCommandLine::Get(), TEXT("PriorStopCut"));
@@ -4990,6 +5167,11 @@ namespace
 				100.*Velocity.X/Scale,100.*Velocity.Y/Scale,bFollowing);
 			Velocity=FVector2D(ResidentMotion.ForwardCm,ResidentMotion.RightCm)*.01;
 			PilotTravel.Frame=ResidentMotion.Frame;
+			Owner.Little.Advance(Dt, Owner.RoundFrame+2>=GFrameCounter ? Owner.RoundLeft : -1., Yaw/Dt);
+			PilotTravel.Frame.FeetStay=Owner.Little.Small();
+			Owner.StoodFor=PilotTravel.Frame.Speed>25. ? 0. : FMath::Min(Owner.StoodFor+Dt,9.);
+			if (Owner.Little.Known()) { PilotTravel.Frame.StopHolds=SpaceBody::FLittle::Stood; }
+			SmartParams.HipsGive=Owner.Little.Small() ? SpaceBody::FLittle::Little : 0.;
 			PilotTravel.PreviousFacing=Facing;
 			PilotTravel.PreviousOrigin=Support.GetLocation();
 			PilotTravel.bGrounded=true;
@@ -5016,6 +5198,11 @@ namespace
 				Footing.Sample(*Walker,Mesh->GetComponentTransform(),Flight,&ResidentSurvey);
 			}
 			const auto& Ground = Footing.Surface;
+			if (SpaceStairs::On() && Ground.Stairs())
+			{
+				Owner.FlightFrame=GFrameCounter;
+				Owner.FlightPaceCm=Scale*SpaceGround::FGrade::Pace(Ground,double(Walker->GaitSeed()*2654435769u>>16)/32767.5-1.);
+			}
 			if (Ground.Valid)
 			{
 				const double Across = Ground.Stairs() ? -Ground.Edges[0].Lateral*Ground.MotionGrade() : Ground.Bank(0.);
@@ -5026,10 +5213,10 @@ namespace
 			PilotTravel.Grade.Advance(Ground,PilotTravel.Frame.Dt,PilotTravel.Frame.Forward,PilotTravel.Frame.Speed,true);
 			const auto& Floor = Ground.Samples[SpaceGround::FProfile::Radius];
 			const bool bRollingOff = ResidentSurvey.OnLanding(Ground,Dt,bContinuous);
-			Footing.bLanding = bRollingOff || (!Ground.Valid && PilotTravel.Grade.Blend!=0.
+			Footing.bLanding = bRollingOff || (!Ground.Valid && PilotTravel.Grade.On()
 				&& Floor.Hit && Floor.Flat() && FMath::Abs(Floor.Z)<1.);
 			Footing.Source={};
-			if (Ground.Valid || PilotTravel.Grade.Blend!=0. || Footing.bLanding) { SmartParams.Ground=&Footing; }
+			if (Ground.Valid || PilotTravel.Grade.On() || Footing.bLanding) { SmartParams.Ground=&Footing; }
 			else if (bContinuous && ResidentSurvey.Support==SpaceResidentStride::ESupport::Level)
 			{
 				SmartParams.bLevelWalk=ResidentMotion.WalkingForward();
@@ -5062,7 +5249,7 @@ namespace
 			DesiredVelLocalCm = Owner.GetDesiredGroundVelLocalCm();
 			bInAirProxy = SmartParams.bInAir = Owner.bInAir;
 			SmartParams.GroundSpeedCm = Owner.BpGroundSpeedCmPerSec;
-			SmartParams.bBlendingGaits = Owner.IsBlendingGaits();
+			SmartParams.bBlendingGaits = Owner.IsBlendingGaits() || Owner.StandsAsCaptured();
 			SmartParams.bHasCrouchMocapBase = Owner.HasCrouchMocapBase();
 			SmartParams.bHasSeatedMocapBase = Owner.HasSeatedMocapBase();
 			SmartParams.EffectiveStance = Owner.GetEffectiveStance();
@@ -5104,6 +5291,7 @@ namespace
 			{
 				const double AtSeconds = InAnimInstance->GetWorld() ? InAnimInstance->GetWorld()->GetTimeSeconds() : 0.;
 				if (AtSeconds-LookedAt > .8) { Looks = 0; }
+				{ const USkeletalMeshComponent* Drawn = InAnimInstance->GetSkelMeshComponent(); BodyLast.bLoose = Drawn && Drawn->IsAnySimulatingPhysics(); } // (the tape and the net both ask)
 				LookedAt = NowSeconds = AtSeconds;
 				// What to play is chosen after this, for the next frame. Somebody just come into sight has nothing chosen yet, or something from
 				// long ago: people at a table were shown standing, sunk to the height of the seat, for one frame. So it is chosen here once more.
@@ -5119,6 +5307,7 @@ namespace
 			UpperBody = Owner->UpperBodySample;
 			IdleBreak = Owner->IdleBreakSample;
 			Ride = Owner->Ride;
+			if (LooseSerial != Owner->LooseSerial) { LooseSerial = Owner->LooseSerial; LooseLocal = Owner->LooseLocal; LooseHips = Owner->LooseHips; }
 			HeadYaw = Owner->HeadYawRad;
 			HeadPitch = Owner->HeadPitchRad;
 			bMetaHumanActive = Owner->Bridge.bMetaHumanPipelineActive;
@@ -5167,6 +5356,8 @@ namespace
 
 			SmartParams = FSmartObjectPoseParams();
 			Owner->BarrelOffDeg = static_cast<float>(FMath::RadiansToDegrees(FMath::Abs(BodyLast.Hold.Swung.At)));
+			Owner->HipsThere = static_cast<float>(BodyLast.Sink.There());
+			BodyLast.Over = Owner->OverFrame+1 >= GFrameCounter ? Owner->OverLeft : FVector::ZeroVector;
 			BodyLast.Who = Owner->GetOwningActor() ? Owner->GetOwningActor()->GetUniqueID() : 0u;
 			if (const ASpaceNpc* Someone = Cast<ASpaceNpc>(Owner->GetOwningActor())) { BodyLast.Self = Someone->GaitSeed() ? Someone->GaitSeed() : 1u; }
 			Shoulders.Capture(Owner->GetSkelMeshComponent(),bMetaHumanActive,
@@ -5207,7 +5398,7 @@ namespace
 			SmartParams.MeleeStrikeAlpha = Owner->BpMeleeStrikeAlpha;
 			SmartParams.bHasSeatedMocapBase = Owner->HasSeatedMocapBase();
 			SmartParams.bHasCrouchMocapBase = Owner->HasCrouchMocapBase();
-			SmartParams.bBlendingGaits = Owner->IsBlendingGaits() || Owner->IsAtWork();
+			SmartParams.bBlendingGaits = Owner->IsBlendingGaits() || Owner->IsAtWork() || Owner->StandsAsCaptured();
 			SmartParams.bHasMeleeMocapBase = Owner->HasMeleeMocapBase();
 			SmartParams.bHasArmedMocapBase = Owner->HasArmedMocapBase();
 			SmartParams.LeftHandIKAlpha = FMath::Clamp(Owner->LeftHandIKAlpha, 0.0f, 1.0f);
@@ -5246,13 +5437,22 @@ namespace
 				// has to be somewhere gets up a good deal faster than they got down.
 				const bool bBody = bMetaHumanActive && !bIsDeadProxy && !Owner->bIsPlayerControlled;
 				const bool bGoing = Owner->BpGroundSpeedCmPerSec > 25.f;
-				const bool bKneelNow = bBody && (Owner->bKneelToJob || Owner->bYielding) && !bGoing, bHuddleNow = bBody && Owner->bHuddled && !bGoing;
-				if (!bBody) { Kneeling = Huddling = 0.f; }
+				// (Knocked down from a knee they came up again minutes later and were on it for one frame, hips and all.)
+				static const bool bPriorKneeLaid = FParse::Param(FCommandLine::Get(), TEXT("PriorKneeLaid"));
+				const bool bLain = !bPriorKneeLaid && Owner->Ride.bOn && Owner->Ride.bThrown;
+				static const bool bPriorRushed = FParse::Param(FCommandLine::Get(), TEXT("PriorRushedYield"));
+				const bool bKneelNow = bBody && !bLain && (Owner->bKneelToJob || (Owner->bYielding && (bPriorRushed || YieldFor > 1.15 || Kneeling > 0.f))) && !bGoing, bHuddleNow = bBody && !bLain && Owner->bHuddled && !bGoing;
+				if (!bBody || bLain) { Kneeling = Huddling = 0.f; }
+				// (A body made anew stood in the first frame and went down again: somebody cowering for a minute shot up and huddled four times over.)
+				static const bool bPriorDownAnew = FParse::Param(FCommandLine::Get(), TEXT("PriorDownAnew"));
+				if (!bPriorDownAnew && Looks < 1 && bBody) { Kneeling = bKneelNow && !bHuddleNow ? 1.f : 0.f; Huddling = bHuddleNow ? 1.f : 0.f; Yielding = Clasping = bBody && Owner->bYielding ? 1.f : 0.f; YieldFor = Yielding > 0.f ? 5. : 0.; }
 				Kneeling = FMath::FInterpConstantTo(Kneeling, bKneelNow && Huddling <= 0.f ? 1.f : 0.f, DeltaSeconds, bGoing || bHuddleNow ? 1.f/.55f : 1.f/1.5f);
 				Huddling = FMath::FInterpConstantTo(Huddling, bHuddleNow && Kneeling <= 0.f ? 1.f : 0.f, DeltaSeconds, bHuddleNow ? 1.f/.62f : 1.f/(bGoing ? .45f : .9f));
 				Yielding = bBody ? FMath::FInterpConstantTo(Yielding, Owner->bYielding ? 1.f : 0.f, DeltaSeconds, 1.f/.8f) : 0.f;
 				YieldFor = Yielding > 0.f ? YieldFor+DeltaSeconds : 0.;
 				YieldPhase = (Who%97u)*.13;
+				// (Weapon down, up, hands behind the head and onto the knees in one go took them a second and a bit: a drill, not somebody who has had enough.)
+				Clasping = bPriorRushed ? 1.f : FMath::FInterpConstantTo(Clasping, bBody && Owner->bYielding && YieldFor > 1.3+.12*(Who%5u) ? 1.f : 0.f, DeltaSeconds, 1.f/.7f);
 				{
 					const bool bSat = SmartParams.bHasSeatedMocapBase || Owner->IsShipErgonomicPoseActive()
 						|| (Now.bInSmartObjectSlot && (Now.bHasSeatHipTarget || IsSeatedSlotKind(Now.ActiveSlotKind)));
@@ -5415,6 +5615,7 @@ namespace
 					&& FindSupportInHandR(*SkelComp, SmartParams.HeldPropId, SmartParams.SupportInHandR, SmartParams.WeaponInHandR, SmartParams.ButtCm, SmartParams.SightCm);
 				static const bool bPriorWeaponAim = FParse::Param(FCommandLine::Get(), TEXT("PriorWeaponAim"));
 				SmartParams.bWeaponInHandR = SmartParams.bSupportInHandR && !bPriorWeaponAim;
+				if (SmartParams.bWeaponInHandR) { LaidBarrel = SmartParams.WeaponInHandR.GetUnitAxis(EAxis::X); } // (kept for when they lie there with it)
 				ReadDaily(Daily, bIsDeadProxy ? nullptr : Owner->Daily.Get(), CompToWorld, SmartParams.WeaponInHandR, SmartParams.bWeaponInHandR,
 					Owner->BpGroundSpeedCmPerSec > 18.f, SmartParams.bHasSeatedMocapBase || (Owner->Bridge.bInSmartObjectSlot && Owner->Bridge.bHasSeatHipTarget));
 				if (Owner->Daily) { for (int32 Side = 0; Side < 2; ++Side) { Owner->Daily->Short[Side] = DailyShort[Side]; Owner->Daily->Bent[Side] = DailyBent[Side]; } }
@@ -5428,7 +5629,7 @@ namespace
 				if (const ASpaceCharacter* Shooter = Cast<ASpaceCharacter>(SkelComp->GetOwner()))
 				{
 					SmartParams.AimComp = CompToWorld.InverseTransformVectorNoScale(Shooter->LookDirection());
-					SmartParams.bOwnEyes = Shooter->ViewBlendAlpha() < .5f;
+					SmartParams.bOwnEyes = Shooter->ViewBlendAlpha() < .5f; SmartParams.EyesAhead = Shooter->OwnEyesAheadCm();
 					SmartParams.bTakesAim |= Shooter->IsAiming();
 					static const bool bPriorEyeHold = FParse::Param(FCommandLine::Get(), TEXT("PriorEyeHold"));
 					FTransform Held;
@@ -5441,7 +5642,11 @@ namespace
 				}
 				SmartParams.BodyToWorld = CompToWorld;
 				SmartParams.bFighting = bMetaHumanActive && !bIsDeadProxy && !Owner->bIsPlayerControlled && GFrameCounter <= Owner->Cover.LiveFrame+2;
-				if (Owner->Cover.Weight > .001f && bMetaHumanActive && !bIsDeadProxy && !Owner->bIsPlayerControlled)
+				if (Owner->PutFrame > 0 && GFrameCounter <= Owner->PutFrame+1) { BodyLast.Net.Drop(); BodyLast.Guard.Drop(); }
+				// (Nor is anybody held by feet that were set somewhere else, or never: got up from the ground, two of fifteen were gone for a third of a second, at the middle of the world.)
+				static const bool bPriorCoverHere = FParse::Param(FCommandLine::Get(), TEXT("PriorCoverHere"));
+				const bool bElsewhere = !bPriorCoverHere && Owner->Cover.Weight > .001f && (FVector::Dist(Owner->Cover.Feet[0].AtCm, CompToWorld.GetLocation()) > 400. || FVector::Dist(Owner->Cover.WallCm, CompToWorld.GetLocation()) > 1500.);
+				if (Owner->Cover.Weight > .001f && !bElsewhere && bMetaHumanActive && !bIsDeadProxy && !Owner->bIsPlayerControlled)
 				{
 					SmartParams.Cover = CoverInBody(Owner->Cover, CompToWorld);
 					const FVector Plain = SmartParams.AimComp.GetSafeNormal(UE_SMALL_NUMBER, SmartParams.Cover.Aim), Held = CoverAim(SmartParams.Cover, !SmartParams.ButtCm.IsNearlyZero());
@@ -5461,15 +5666,38 @@ namespace
 					if (SmartParams.Fight.Low > .001 && !SmartParams.AimComp.IsNearlyZero())
 					{
 						// The weapon let down in the one hand, muzzle at the floor ahead of the other foot; the eyes stay on the fight.
-						const FVector Mark = SmartParams.AimComp.GetSafeNormal(), Down = FVector(.16, .60, -.78).GetSafeNormal();
+						static const bool bPriorOverPistol = FParse::Param(FCommandLine::Get(), TEXT("PriorOverPistol"));
+						// (Going over something they tip onto the left hand. A pistol sent down to their left went through the chest then: out on the right, away from it.)
+						const double Out = bPriorOverPistol || !SmartParams.ButtCm.IsNearlyZero() ? 0. : FMath::SmoothStep(0., .6, SmartParams.Fight.Over);
+						const FVector Mark = SmartParams.AimComp.GetSafeNormal(), Down = FMath::Lerp(FVector(.16, .60, -.78), FVector(-.46, .50, -.73), Out).GetSafeNormal();
 						if (SmartParams.Cover.Weight <= .001f) { SmartParams.GazeComp = Mark; }
 						SmartParams.AimComp = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Mark, Down), SmartParams.Fight.Low).RotateVector(Mark);
 					}
 				}
-				if (!SmartParams.AimComp.IsNearlyZero() && SmartParams.RecoilPitchDeg > .01f)
+				// (People in a fight have the kick of it on springs: SpaceFightPose.inl. Turned into the aim as well it was smoothed until nothing was left.)
+				static const bool bPriorRecoil = FParse::Param(FCommandLine::Get(), TEXT("PriorRecoil"));
+				if (!SmartParams.AimComp.IsNearlyZero() && SmartParams.RecoilPitchDeg > .01f && (bPriorRecoil || !SmartParams.bNotPlayer || !SmartParams.Fight.bOn))
 				{
 					const FVector Side = FVector::CrossProduct(SmartParams.AimComp, FVector::UpVector).GetSafeNormal();
 					SmartParams.AimComp = FQuat(Side, -FMath::DegreesToRadians(SmartParams.RecoilPitchDeg)).RotateVector(SmartParams.AimComp);
+				}
+				SmartParams.SwapWeight = 0.;
+				SmartParams.bSwapThrows = false;
+				if (bMetaHumanActive && !bIsDeadProxy && Owner->FightThrows()) { SmartParams.bWeaponInHandR = SmartParams.bSupportInHandR = false; } // (it goes with the hand, and the hand with the clip)
+				else if (bMetaHumanActive && !bIsDeadProxy && SmartParams.Fight.Throws == FSpaceFightThrow::TossArm)
+				{
+					SmartParams.SwapClip = FSpaceFightThrow::Clip(FSpaceFightThrow::TossArm);
+					SmartParams.SwapTime = SmartParams.Fight.ThrowAt;
+					SmartParams.bSwapThrows = true;
+					SmartParams.SwapWeight = SmartParams.SwapClip ? SpaceFightSling::Ease(SmartParams.Fight.ThrowAt, 0., .08)*SpaceFightSling::Ease(SmartParams.Fight.ThrowLeft, 0., .28) : 0.;
+				}
+				if (Owner->SwapFor >= 0.f && bMetaHumanActive && !bIsDeadProxy && !SmartParams.bSwapThrows)
+				{
+					using namespace SpaceFightSling;
+					const double T = Owner->SwapFor*Rate, Whole = Beats(Owner->bSwapToSide).Whole;
+					SmartParams.SwapClip = Owner->SwapClip(Owner->bSwapToSide);
+					SmartParams.SwapTime = T;
+					SmartParams.SwapWeight = SmartParams.SwapClip ? Ease(T, 0., .14)*(1.-Ease(T, Whole-.26, .26)) : 0.;
 				}
 				static const bool bPriorReload = FParse::Param(FCommandLine::Get(), TEXT("PriorReload"));
 				SmartParams.ReloadAt = Owner->bPlayingReload && !bPriorReload && SmartParams.bWeaponInHandR ? Owner->ReloadNormalizedTime : -1.;
@@ -5596,7 +5824,9 @@ namespace
 			// (What went by since they were last posed. The time told is lost when they come nearer or go further and are looked at more or less often:
 			// two or three frames then counted as one, and every spring and limit of a body was that much too slow.)
 			static const bool bPriorTrueStep = FParse::Param(FCommandLine::Get(), TEXT("PriorTrueStep"));
-			if (!bPriorTrueStep && PosedAt > 0. && NowSeconds > PosedAt) { TrueDeltaSeconds = FMath::Clamp(static_cast<float>(NowSeconds-PosedAt), TrueDeltaSeconds, .35f); }
+			// (And never more than went by: told one step and then three, for three in all, they were four on.)
+			static const bool bPriorTold = FParse::Param(FCommandLine::Get(), TEXT("PriorToldStep"));
+			if (!bPriorTrueStep && PosedAt > 0. && NowSeconds > PosedAt) { TrueDeltaSeconds = FMath::Clamp(static_cast<float>(NowSeconds-PosedAt), bPriorTold ? TrueDeltaSeconds : 0.f, .35f); }
 			PosedAt = NowSeconds;
 			Output.ResetToRefPose();
 			const FBoneContainer& TargetBones = Output.Pose.GetBoneContainer();
@@ -5620,12 +5850,34 @@ namespace
 				}
 				SitAstride(Output.Pose, Laid);
 				Output.Pose.NormalizeRotations();
+				if (Ride.bThrown && Ride.Clip && Ride.ClipWeight > .001f && IsClipCompatible(Ride.Clip, TargetBones)) { WearFall(Output, Ride, SmartParams.BodyToWorld); }
 				if (Ride.bThrown)
 				{
-					LaidJoin.Apply(Output.Pose, SmartParams.BodyToWorld, 1, TrueDeltaSeconds, &Ride.HipsCm);
+					const bool bOffWeight = LooseLocal.Num() > 0;
+					if (LooseLocal.Num()) { LaidJoin.From(Output.Pose, LooseLocal, LooseHips); LooseLocal.Reset(); BodyLast.Net.Drop(); BodyLast.Guard.Drop(); } // (from how their weight left them, not from the clip that went on underneath)
+					// (Off the end of the filmed fall into how they lie, both arms were elsewhere from one frame to the next: that is joined as well.)
+					static const bool bPriorEnds = FParse::Param(FCommandLine::Get(), TEXT("PriorClipEnds"));
+					LaidJoin.Apply(Output.Pose, SmartParams.BodyToWorld, bPriorEnds || (Ride.Clip && Ride.ClipWeight > .5f) ? 1 : 3, TrueDeltaSeconds, &Ride.HipsCm);
 					LimbsOnFloor(Output.Pose, SmartParams.BodyToWorld, Ride);
 					static const bool bPriorAnew = FParse::Param(FCommandLine::Get(), TEXT("PriorUpAnew"));
 					if (!bPriorAnew) { BodyLast.Anew(); FightCarry.bHas = FightCarry.bHips = false; }
+					static const bool bPriorOldJoin = FParse::Param(FCommandLine::Get(), TEXT("PriorKneelToes"));
+					if (!bPriorOldJoin) { Join.Last.Reset(); RunJoin.bHas = false; } // (nor from how they stood before they were hit)
+					FBodyLast::FNow Lies; Lies.Dt = TrueDeltaSeconds; Lies.bOther = true; Lies.bDead = bIsDeadProxy; Lies.Garment = Shoulders.Mesh;
+					if (GFrameCounter > LegsFrame+8) { LegsOff.bFresh = true; }
+					LegsFrame = GFrameCounter;
+					const bool bLegsLaid = LegsBeside(Output.Pose, SmartParams.BodyToWorld, Ride, LegsOff, TrueDeltaSeconds);
+					// (While their weight carried them nothing was laid aside, but how far it had been was still known, and went back on in one frame: a shoulder
+					// turned 55 degrees in it. Down anew, or out of their weight, the arms lie where they lie.)
+					static const bool bPriorLies = FParse::Param(FCommandLine::Get(), TEXT("PriorLiesAnew"));
+					if (!bPriorLies && (bOffWeight || BodyLast.Lies.bFresh)) { BodyLast.Lies = SpaceBody::FLies(); }
+					const bool bArmsDown = ArmsFallOn(Output.Pose, LaidJoin.Age <= 0.f || GFrameCounter > ArmsFrame+8);
+					ArmsFrame = GFrameCounter;
+					const bool bArmsLaid = BodyLast.Lay(Output.Pose, SmartParams, Ride, Lies);
+					LaidGunDown(Output.Pose, SmartParams.BodyToWorld, Ride, LaidBarrel);
+					const bool bCaught = SmartParams.bNotPlayer && BodyLast.CaughtLaid(Output.Pose, SmartParams.BodyToWorld, TrueDeltaSeconds, Ride.Clip, Ride.FloorUp);
+					if (bLegsLaid || bArmsDown || bArmsLaid || bCaught || Ride.bGun) { LaidJoin.Drawn(Output.Pose, SmartParams.BodyToWorld); } // (and they get up from there)
+					BodyLast.TapeLaid(Output.Pose, SmartParams, Daily, Lies);
 				}
 				return true;
 			}
@@ -6067,7 +6319,6 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 				}
 			}
 
-			if (SmartParams.Transition.Take == SpacePlayerStride::ETake::None && Total > 0.f && !bIsDeadProxy) { PutFightFeet(Output.Pose, SmartParams.StreetFeet); }
 			// Running out of a sprint over less ground than the performer had: shorter steps, and the foot on the ground stays there. (Or the other way about.)
 			if (const auto& Runs = SmartParams.Transition; Runs.RunsOut && FMath::Abs(Runs.Steps-1.) > .01 && Total > 0.f && !bIsDeadProxy)
 			{
@@ -6097,11 +6348,12 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 				FAnimationPoseData HeldData(Held, HeldCurve, HeldAttributes);
 				Arms->GetAnimationPose(HeldData, FAnimExtractContext(static_cast<double>(SmartParams.OwnArmsAt), true));
 				const FCompactPoseBoneIndex Collar[2] = {FindCompactBone(Output.Pose, FName(TEXT("clavicle_l"))), FindCompactBone(Output.Pose, FName(TEXT("clavicle_r")))};
+				const FCompactPoseBoneIndex Nape = SmartParams.bOwnNeck ? FindCompactBone(Output.Pose, FName(TEXT("neck_01"))) : FCompactPoseBoneIndex(INDEX_NONE);
 				TArray<bool, TInlineAllocator<512>> InArm; InArm.Init(false, Output.Pose.GetNumBones());
 				for (const FCompactPoseBoneIndex Bone : Output.Pose.ForEachBoneIndex())
 				{
 					const FCompactPoseBoneIndex Above = TargetBones.GetParentBoneIndex(Bone);
-					InArm[Bone.GetInt()] = Bone == Collar[0] || Bone == Collar[1] || (Above.IsValid() && InArm[Above.GetInt()]);
+					InArm[Bone.GetInt()] = Bone == Collar[0] || Bone == Collar[1] || (Nape.IsValid() && Bone == Nape) || (Above.IsValid() && InArm[Above.GetInt()]);
 					if (InArm[Bone.GetInt()]) { Output.Pose[Bone].SetRotation(FQuat::Slerp(Output.Pose[Bone].GetRotation(), Held[Bone].GetRotation(), SmartParams.OwnArmsShare).GetNormalized()); }
 				}
 			}
@@ -6336,13 +6588,17 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 			}
 			if (bStreetMotion)
 			{
+				// The jacket first, and what the hands are at after it, as on the body in full. The other way round it took the hands
+				// for free and let them swing: boxes floated before people whose arms hung down.
+				static const bool bPriorPlainHands = FParse::Param(FCommandLine::Get(), TEXT("PriorPlainHands"));
+				if (!bPriorPlainHands) { FitJacket(Output.Pose,Shoulders,EffectiveSmartParams); }
 				if (!bMetaHumanActive)
 				{
 					CarryKept.bLoad = false;
 					if (Daily.Carry.On()) { ApplyCarry(Output.Pose, Daily, CarryKept, LastDeltaSeconds, DailyShort, DailyBent); }
 					else { ApplyDaily(Output.Pose, Daily, false, DailyShort, DailyBent); }
 				}
-				FitJacket(Output.Pose,Shoulders,EffectiveSmartParams);
+				if (bPriorPlainHands) { FitJacket(Output.Pose,Shoulders,EffectiveSmartParams); }
 				Output.Pose.NormalizeRotations();
 			}
 			// AAA Upgrade 3C: Pose-Snapshot Mode-Transition Crossfade (0.20s SmoothStep)
@@ -6395,17 +6651,27 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 				static const bool bPriorFound = FParse::Param(FCommandLine::Get(), TEXT("PriorFound"));
 				const bool bFound = !bPriorFound && SmartParams.bNotPlayer && Looks < 3;
 				if (LastDeltaSeconds > 0.f && Looks < 3) { ++Looks; }
+				if (!bFound) { BodyLast.bTook = false; }
 				// (And so with whatever fades in: aim, gaze and the hand on the weapon began at nothing, and the arms leapt into the hold at the second look.)
 				static const bool bPriorFoundAim = FParse::Param(FCommandLine::Get(), TEXT("PriorFoundAim"));
 				const bool bFoundAim = bFound && !bPriorFoundAim;
-				if (bFound)
+				// (Only the first look may show anything at all. What changes at the second or third is seen to change: whoever took fright as one turned to them was standing in one frame and crouching in the next.)
+				static const bool bPriorFirstLook = FParse::Param(FCommandLine::Get(), TEXT("PriorFirstLook"));
+				const bool bKnown = !bPriorFirstLook && bFound && Looks > 1 && CarriesOn() && OnFeet(LastPoseBranch) && OnFeet(CurrentBranch);
+				// (combat) On the way to the ground and up from it, or in a slide, motions are not joined in the end. One aiming stance gave way to the other there and the hips turned by thirty degrees in one frame.
+				static const bool bPriorLowSwap = FParse::Param(FCommandLine::Get(), TEXT("PriorLowSwap"));
+				const bool bLowSwap = !bPriorLowSwap && !bFound && SmartParams.bNotPlayer && (SmartParams.Fight.Prone > .001 || SmartParams.Fight.Slide > .001 || SmartParams.Fight.Over > .001)
+					&& LastShownClip.IsValid() && LastShownClip != CurrentMatchedClip && LastEvaluatedPoseLocal.Num() == NumBones;
+				if (bLowSwap) { ModeFadeSnapshotLocal = LastEvaluatedPoseLocal; ModeFadeElapsedSec = 0.f; ModeFadeLength = .26f; }
+				if (bFound && !bKnown)
 				{
-					ModeFadeElapsedSec = ModeFadeLength; bMotionCut = false;
-					BodyLast.Anew();
+					ModeFadeElapsedSec = ModeFadeLength; bMotionCut = BodyLast.bTook;
+					// (Whoever goes on from the simpler body they had is not found: begun anew at each of these looks, the join was gone after one frame.)
+					if (!BodyLast.bTook) { BodyLast.Anew(); }
 				}
 				else if (CarriesOn() && OnFeet(LastPoseBranch) && OnFeet(CurrentBranch))
 				{
-					bMotionCut |= LastPoseBranch != CurrentBranch || PilotFade > 0.f || SmartParams.Posture.Started;
+					bMotionCut |= bKnown || LastPoseBranch != CurrentBranch || PilotFade > 0.f || SmartParams.Posture.Started;
 				}
 				else if (LastPoseBranch != ESpacePoseBranch::None
 					&& (LastPoseBranch != CurrentBranch || PilotFade > 0.f || SmartParams.Posture.Started)
@@ -6465,7 +6731,16 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 				// boot as soon as the pose source changes at a stop or reversal.
 				if (!bIsDeadProxy && !Ride.bOn)
 				{
+					if (bMetaHumanActive && CurrentBranch == ESpacePoseBranch::FallbackLocomotion) { FitStep(Output.Pose, PaceStep, SmartParams.StepSize, SmartParams.StepWalks, SmartParams.StepWay, 1.f-SmartParams.ArmsOnBody, LastDeltaSeconds); }
+					static const bool bFeetCost = FParse::Param(FCommandLine::Get(), TEXT("FeetCost"));
+					const uint64 FeetFrom = bFeetCost ? FPlatformTime::Cycles64() : 0;
 					ApplyUniversalFootLockIK(Output.Pose, EffectiveSmartParams, SmoothedFootPelvisDropCm, StrideAnchors, LastDeltaSeconds);
+					if (bFeetCost)
+					{
+						static std::atomic<uint64> Spent{0}; static std::atomic<int32> Times{0};
+						Spent += FPlatformTime::Cycles64()-FeetFrom;
+						if (const int32 N = ++Times; N % 3000 == 0) { UE_LOG(LogTemp, Display, TEXT("[feet cost] %.1f us a person (%d)"), FPlatformTime::ToMilliseconds64(Spent.exchange(0))*1000./3000., N); }
+					}
 					static const bool bTellFeet = FParse::Param(FCommandLine::Get(), TEXT("TurnFeet"));
 					if (bTellFeet && LastDeltaSeconds > 0.f && SmartParams.GroundSpeedCm < 40.f)
 					{
@@ -6477,6 +6752,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 							At.X, At.Y, At.Z, SmartParams.GroundSpeedCm, SmartParams.ContactDeltaSeconds, A.Delta0, A.Turn.bTurning, A.bActive, A.Turn.Swing, A.Turn.Yaw[0], A.Turn.Yaw[1], A.Shift[0].Size2D(), A.Shift[1].Size2D(),
 							A.Transfer.Active, A.FirstPlant, int32(SmartParams.Transition.Take), SmartParams.bResidentStride, SmartParams.bEnableFootLock, StandJoin.Age, *GetNameSafe(CurrentMatchedClip.Get()), Lp.X, Lp.Y, Lp.Z, Rp.X, Rp.Y, Rp.Z);
 					}
+					BodyLast.ArmsWere(Output.Pose);
 					FitJacket(Output.Pose,Shoulders,EffectiveSmartParams,UpperBody.bSpeakingGesture ? UpperBody.Weight : 0.f,
 						Total>0.f ? FMath::Max(UpperBody.Weight,IdleBreak.Weight) : 1.f);
 					if (CurrentBranch==ESpacePoseBranch::Seated && Total>0.f && EffectiveSmartParams.bHasSeatedMocapBase
@@ -6542,12 +6818,34 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 							Wanted = FMath::Clamp(Goal-TrunkLean(Output.Pose,Ahead),-.03,.33)*Standing*Hands*(1.-Cover.Weight);
 						}
 						Brace = bFoundAim ? static_cast<float>(Wanted) : FMath::FInterpTo(Brace,static_cast<float>(Wanted),LastDeltaSeconds,7.f);
-						if (!Ahead.IsZero()) { BraceForward(Output.Pose,Ahead,Brace); }
+						// (With somebody behind them all at once, the lean they had went along with the line of aim: bent backwards in one frame, face to the sky.)
+						static const bool bPriorLeanWay = FParse::Param(FCommandLine::Get(), TEXT("PriorLeanWay"));
+						if (bPriorLeanWay || !SmartParams.bNotPlayer) { if (!Ahead.IsZero()) { BraceForward(Output.Pose,Ahead,Brace); } }
+						else
+						{
+							BraceLean = bFoundAim ? Ahead*Wanted : FMath::VInterpTo(BraceLean,Ahead*Wanted,LastDeltaSeconds,7.f);
+							const double Much = BraceLean.Size2D();
+							if (Much > .002) { const bool bBack = (BraceLean | Ahead) < 0. && Wanted < 0.; const FVector Way = BraceLean.GetSafeNormal2D(); BraceForward(Output.Pose,bBack ? -Way : Way,bBack ? -Much : Much); }
+						}
 					}
 					static const bool bPriorGaze = FParse::Param(FCommandLine::Get(), TEXT("PriorGaze"));
 					GazeWeight = FMath::FInterpTo(GazeWeight, bArmed && !bPriorGaze && !SmartParams.AimComp.IsNearlyZero() ? Line*(bPointing ? 1.f : .85f) : 0.f,
 						bFoundAim ? 10.f : LastDeltaSeconds, 9.f);
-					if (GazeWeight > .01f) { FaceAlong(Output.Pose, SmartParams.GazeComp.IsZero() ? SmartParams.AimComp : SmartParams.GazeComp, GazeWeight, SmartParams.bWeaponShouldered ? 5.*AimWeight*Sighted : 0.); }
+					FVector Looks = SmartParams.GazeComp.IsZero() ? SmartParams.AimComp : SmartParams.GazeComp;
+					static const bool bPriorNeckPace = FParse::Param(FCommandLine::Get(), TEXT("PriorLeanWay"));
+					if (SmartParams.bNotPlayer && !bPriorNeckPace && !Looks.IsNearlyZero())
+					{
+						// Round by the side and no faster than a neck goes. (The far way about behind them: whichever shoulder they look over already.)
+						double Yaw = FMath::Atan2(-Looks.X, Looks.Y); const double Pitch = FMath::Atan2(Looks.Z, Looks.Size2D());
+						if (FMath::Abs(Yaw) > 2.4 && bNeckKnown && NeckYaw*Yaw < 0.) { Yaw = -Yaw; }
+						Yaw = FMath::Clamp(Yaw, -1.13, 1.13);
+						const double Most = FMath::DegreesToRadians(430.)*TrueDeltaSeconds, Part = 1.-FMath::Exp(-16.*TrueDeltaSeconds);
+						if (!bNeckKnown || bFoundAim || GazeWeight < .05f) { NeckYaw = Yaw; NeckPitch = Pitch; bNeckKnown = true; }
+						else { NeckYaw += FMath::Clamp((Yaw-NeckYaw)*Part, -Most, Most); NeckPitch += FMath::Clamp((Pitch-NeckPitch)*Part, -Most, Most); }
+						Looks = FVector(-FMath::Sin(NeckYaw)*FMath::Cos(NeckPitch), FMath::Cos(NeckYaw)*FMath::Cos(NeckPitch), FMath::Sin(NeckPitch));
+					}
+					else { bNeckKnown = false; }
+					if (GazeWeight > .01f) { FaceAlong(Output.Pose, Looks, GazeWeight, SmartParams.bWeaponShouldered ? 5.*AimWeight*Sighted : 0.); }
 					AimWeight = FMath::FInterpTo(AimWeight, bPointing ? Line : 0.f, LastDeltaSeconds, 14.f);
 					// (Up from the ground they come into the finished stance: LaidJoin leads there. Faded in on top of that, the grip went after a rifle that still
 					// hung, and for six frames the left arm swung round behind their back.)
@@ -6595,7 +6893,11 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 					LeanEyes(Output.Pose, EyeLean, 24.);
 					if (SmartParams.EyeHold > .001 && SmartParams.bWeaponInHandR) { HoldToEye(Output.Pose, SmartParams); }
 					static const bool bPriorCarry = FParse::Param(FCommandLine::Get(), TEXT("PriorFightCarry"));
-					const bool bCarried = SmartParams.bFighting && !bPriorCarry;
+					// (And for a second beyond it. Let go of in the same moment as a vault or a run began, the hips sprang up by a foot in one frame.)
+					static const bool bPriorCarriesOn = FParse::Param(FCommandLine::Get(), TEXT("PriorCarriesOn"));
+					FightCarry.Past = SmartParams.bFighting ? 0. : FightCarry.Past+TrueDeltaSeconds;
+					const bool bCarried = !bPriorCarry && (SmartParams.bFighting || (!bPriorCarriesOn && FightCarry.bHips && FightCarry.Past < 1.2 && bMetaHumanActive && !SmartParams.bOwnEyes));
+					if (SmartParams.Fight.bOn && SmartParams.Fight.Up > .001) { FightUp(Output.Pose, SmartParams.Fight, SmartParams); }
 					if (bCarried) { CarryOver(Output.Pose, FightCarry, SmartParams, TrueDeltaSeconds); }
 					else { FightCarry.bHas = FightCarry.bHips = false; }
 					if (SmartParams.Fight.bOn) { FightGive(Output.Pose, Give, SmartParams.Fight, SmartParams, TrueDeltaSeconds); }
@@ -6624,10 +6926,15 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 							GetBoneCompTransform(Output.Pose, Other).GetLocation()) : 100.;
 						LowHold = FMath::Max(PistolRun, 1.f-FMath::SmoothStep(10.f, 19.f, static_cast<float>(Gap)));
 					}
-					const float SupportWanted = (1.f-Daily.Weight)*LowHold*(1.f-static_cast<float>(FMath::Clamp(SmartParams.Fight.ProneUp, 0., 1.)))*(1.f-static_cast<float>(FMath::SmoothStep(0., .35, SmartParams.Fight.HandWeight)))*(SmartParams.bSupportInHandR && !bTraversalActiveProxy
+					const float SupportWanted = (1.f-Daily.Weight)*LowHold*(1.f-static_cast<float>(FMath::Clamp(SmartParams.Fight.ProneUp, 0., 1.)))*(1.f-static_cast<float>(FMath::SmoothStep(0., .35, SmartParams.Fight.HandWeight)))*(1.f-static_cast<float>(SmartParams.SwapWeight))*(SmartParams.bSupportInHandR && !bTraversalActiveProxy
 						&& (SmartParams.CombatEval.bUseTwoHandGrip || (bLowPistol && LowHold > .5f)) && !SmartParams.CombatEval.bIsCrateCarry && !SmartParams.CombatEval.bIsHandToHandGuard
 						? Hands : 0.f)*(Cover.bLow && !OneHandOver(Cover, SmartParams.bWeaponShouldered) ? 1.f : 1.f-static_cast<float>(FMath::SmoothStep(.1, .5, Cover.Blind)*Cover.Weight));
-					SupportWeight = bUpAgain || bFoundAim ? SupportWanted : FMath::FInterpTo(SupportWeight, SupportWanted, LastDeltaSeconds, 16.f);
+					// (combat) Back to the weapon the hand takes its third of a second. (Half of the way in one frame: from the chest or a wound it was flung round behind the hip and up to the fore-end.)
+					static const bool bPriorHandBack = FParse::Param(FCommandLine::Get(), TEXT("PriorHandBack"));
+					const bool bEases = !bPriorHandBack && SmartParams.Fight.bOn && SmartParams.bNotPlayer && !bUpAgain && !bFoundAim && SupportWanted > SupportWeight;
+					// (How far along it is, from what it has: smooth step, the other way about.)
+					const float SupportBack = .5f-FMath::Sin(FMath::Asin(FMath::Clamp(1.f-2.f*SupportWeight, -1.f, 1.f))/3.f)+LastDeltaSeconds*3.2f;
+					SupportWeight = bUpAgain || bFoundAim ? SupportWanted : bEases ? FMath::Min(SupportWanted, FMath::SmoothStep(0.f, 1.f, SupportBack)) : FMath::FInterpTo(SupportWeight, SupportWanted, LastDeltaSeconds, 16.f);
 					if (SupportWeight > .01f && SmartParams.bSupportInHandR)
 					{
 						const float Error = SeatSupportHand(Output.Pose, SmartParams.SupportInHandR,
@@ -6640,7 +6947,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 					static const bool bPriorWound = FParse::Param(FCommandLine::Get(), TEXT("PriorWoundHand"));
 					const bool bHandLate = !bPriorWound && SmartParams.Fight.Hand == SpaceFightBody::EHand::Wound && SmartParams.ReloadAt < 0.;
 					if (SmartParams.ReloadAt < 0. && SmartParams.Fight.HandWeight > .001 && !bHandLate) { FightHand(Output.Pose, SmartParams.Fight, SmartParams.Cover); }
-					if (Cover.Weight > .001f) { CoverTuck(Output.Pose, Cover, SmartParams.bWeaponShouldered); CoverSettle(Output.Pose, SmartParams, CoverKept, FightCarry, Clip, !bCoverHeld, TrueDeltaSeconds); }
+					if (Cover.Weight > .001f) { CoverTuck(Output.Pose, Cover, SmartParams.bWeaponShouldered, SmartParams.Fight.Hand == SpaceFightBody::EHand::Wound ? SmartParams.Fight.HandWeight : 0.); CoverSettle(Output.Pose, SmartParams, CoverKept, FightCarry, Clip, !bCoverHeld, TrueDeltaSeconds); }
 					else if (bCarried)
 					{
 						const FCompactPoseBoneIndex Hips = FindCompactBone(Output.Pose, FName(TEXT("pelvis")));
@@ -6652,11 +6959,17 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 						}
 					}
 					bCoverHeld = Cover.Weight > .001f;
+					if (SmartParams.SwapWeight > .001)
+					{
+						SwapWeapons(Output.Pose, Output.Curve, SmartParams);
+						if (Cover.Weight > .001f) { CoverHandsOut(Output.Pose, SmartParams.Cover, SmartParams.bSwapThrows, SwapElbows, GFrameCounter > SwapElbowsFrame+8, TrueDeltaSeconds); SwapElbowsFrame = GFrameCounter; }
+					}
 					if (SmartParams.Fight.Slide > .001) { FightSlide(Output.Pose, SmartParams.Fight); }
 					if (FMath::Max(SmartParams.Fight.Over, SmartParams.Fight.OverLegs) > .001) { FightOverLegs(Output.Pose, SmartParams.Fight, Cover.Weight > .001f ? nullptr : &Clip); }
 					if (SmartParams.Fight.Prone > .001) { FightProneLegs(Output.Pose, SmartParams.Fight, Cover.Weight > .001f ? nullptr : &Clip); }
 					if (SmartParams.Fight.ProneUp > .001) { FightProneHand(Output.Pose, SmartParams.Fight); }
 					if (bHandLate && SmartParams.Fight.HandWeight > .001) { FightHand(Output.Pose, SmartParams.Fight, SmartParams.Cover); }
+					if (SmartParams.Fight.Prone > .3) { FreeHandOnFloor(Output.Pose); }
 					static const bool bPriorCower = FParse::Param(FCommandLine::Get(), TEXT("PriorCower"));
 					ApplySeaLegs(Output.Pose, Sea, SeaStanding, SeaHands);
 					if (Kneeling > 0.f)
@@ -6676,6 +6989,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 								Bent.Turn += Yielding*.07*FMath::Sin(T*.31+Phase*1.7);
 								Bent.Glance += Yielding*.38*FMath::Sign(Look)*FMath::SmoothStep(.55, 1.25, FMath::Abs(Look));
 								Bent.Nod += Yielding*(.10+.05*FMath::Sin(T*.23+Phase));
+								YieldGlance = .38*FMath::Sign(Look)*FMath::SmoothStep(.55, 1.25, FMath::Abs(Look));
 							}
 						}
 						else if (Daily.bOn) { const SpaceDaily::FBody& B = Daily.Shown.Body; const double W = Daily.Weight; Bent.Lean = B.Lean*W; Bent.Turn = B.Turn*W; Bent.Side = B.Side*W; Bent.Glance = B.Glance*W; Bent.Nod = B.Nod*W; }
@@ -6683,7 +6997,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 						ApplyGroundHands(Output.Pose, FloorWork.Now(), Kneeling*(1.f-Daily.Weight), SmartParams.HeldPropId != NAME_None);
 					}
 					else if (Huddling > 0.f) { ApplyGroundLegs(Output.Pose, false, Huddling, {}); }
-					if (Yielding > 0.f) { HandsBehindHead(Output.Pose, FMath::SmoothStep(0.f, 1.f, Yielding)); }
+					if (Yielding > 0.f) { HandsBehindHead(Output.Pose, FMath::SmoothStep(0.f, 1.f, Yielding), FMath::SmoothStep(0.f, 1.f, Clasping)); }
 					CoverHead(Output.Pose, bPriorCower ? 0.f : FMath::SmoothStep(.12f, 1.f, Huddling));
 					{
 						// Nobody waits about on bent knees, busy or not. (With a weapon up they do.)
@@ -6740,7 +7054,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 				{
 					static const bool bPriorFidgets = FParse::Param(FCommandLine::Get(), TEXT("PriorFidgets"));
 					FBodyLast::FNow Now;
-					Now.Dt = TrueDeltaSeconds; Now.Aim = AimWeight; Now.Support = SupportWeight; Now.Kneel = FMath::Max(Kneeling, Huddling); Now.Seated = CurrentBranch == ESpacePoseBranch::Seated ? 1.f : 0.f; Now.Ahead = TurnAhead; Now.Fidget = IdleBreak.Clip != nullptr && !bPriorFidgets ? FMath::Clamp(IdleBreak.Weight, 0.f, 1.f) : 0.f;
+					Now.Dt = TrueDeltaSeconds; Now.Aim = AimWeight; Now.Support = SupportWeight; Now.Kneel = FMath::Max(Kneeling, Huddling); Now.Seated = CurrentBranch == ESpacePoseBranch::Seated ? 1.f : 0.f; Now.Ahead = TurnAhead; Now.Fidget = IdleBreak.Clip != nullptr && !bPriorFidgets ? FMath::Clamp(IdleBreak.Weight, 0.f, 1.f) : 0.f; Now.Fidget = FMath::Max(Now.Fidget, SmartParams.Waits); Now.bOwnNeck = SmartParams.bOwnNeck && SmartParams.OwnArmsShare > .5f;
 					static const bool bPriorFloorHands = FParse::Param(FCommandLine::Get(), TEXT("PriorFloorHands"));
 					if (const auto& Work = FloorWork.Now(); !bPriorFloorHands && Kneeling > 0.f && Yielding <= 0.f && Work.On())
 					{
@@ -6749,11 +7063,13 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 						Now.Floor[0] = static_cast<float>(There*Work.Left.On*(1.-SpaceGroundPose::Ease((Work.Left.Z-9.)/11.)));
 						Now.Floor[1] = static_cast<float>(There*Work.Right.On);
 					}
-					Now.bGivesUp = Yielding > .5f; Now.bDead = bIsDeadProxy; Now.bAir = bInAirProxy; Now.bOther = ShipErgonomicProxy.bActive || bTraversalActiveProxy || Ride.bOn || bMeleeStrikeOverride || SmartParams.Fight.Slide > .001 || SmartParams.Fight.Over > .001 || SmartParams.Fight.Prone > .001;
+					Now.bGivesUp = Yielding > .5f && Clasping > .5f; Now.bDead = bIsDeadProxy; Now.bAir = bInAirProxy; Now.bOther = ShipErgonomicProxy.bActive || bTraversalActiveProxy || Ride.bOn || bMeleeStrikeOverride || SmartParams.Fight.Slide > .001 || SmartParams.Fight.Over > .001 || SmartParams.Fight.Prone > .001;
+					Now.Righted = bMetaHumanActive && SmartParams.bNotPlayer ? LaidJoin.Righted() : 1.f;
 					Now.Clip = CurrentMatchedClip.Get();
 					if (!Now.Clip) { float Most = 0.f; for (const auto& Each : Base) { if (Each.Weight > Most) { Most = Each.Weight; Now.Clip = Each.Clip; } } } // (the one that shows)
 					Now.Upper = UpperBody.Weight > .01f ? UpperBody.Clip : nullptr; Now.Garment = Shoulders.Mesh;
 					const uint32 Manner = static_cast<uint32>(SmartParams.Overlay) | static_cast<uint32>(SmartParams.EffectiveStance) << 8 | (SmartParams.bWeaponInHandR ? 1u : 0u) << 16 | (Kneeling > .5f ? 1u : 0u) << 17;
+					Now.LooksUp = FMath::Max(bHasLookTarget ? FMath::RadiansToDegrees(DampedPitch) : 0.f, Daily.bOn && Daily.Shown.Act == SpaceDaily::EAct::WatchSky ? 30.f*static_cast<float>(Daily.Weight) : 0.f); // (they watch the sky for a ship that is there)
 					Now.bCarriesOn = CarriesOn(); Now.bCut = bMotionCut || Manner != LastManner || LastShownClip != CurrentMatchedClip;
 					LastManner = Manner; LastShownClip = CurrentMatchedClip; bMotionCut = false;
 					BodyLast.Apply(Output.Pose, EffectiveSmartParams, Daily, Now);
@@ -6770,6 +7086,9 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		USpaceAnimInstance::FSample UpperBody;
 		USpaceAnimInstance::FSample IdleBreak;
 		FSpaceRidePose Ride;
+		TArray<FTransform> LooseLocal;
+		FTransform LooseHips;
+		uint32 LooseSerial = 0;
 		float HeadYaw = 0.f;
 		float HeadPitch = 0.f;
 		bool bMetaHumanActive = false;
@@ -6810,7 +7129,10 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		// AAA Universal Foot-Lock, Finger Grip & 0.20s Mode-Transition Crossfade Proxy State
 		float SmoothedFootPelvisDropCm = 0.0f;
 		FStrideAnchors StrideAnchors;
+		SpaceBody::FStep PaceStep;
 		float SupportWeight = 0.f;
+		FVector BraceLean = FVector::ZeroVector; // the lean into the weapon, and which way
+		double NeckYaw = 0., NeckPitch = 0.; bool bNeckKnown = false; // where the face is turned with a weapon up
 		float PistolRun = 0.f; // how far a pistol is in both hands, close and low, for a run
 		float AimWeight = 0.f;
 		int32 SettleFor = 0; // frames after getting up from the ground in which the hold is there at once
@@ -6827,17 +7149,47 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		FPoseJoin Join;
 		FFallJoin FallJoin;
 		FLaidJoin LaidJoin;
+		double SwapElbows[2] = {0., 0.}; uint64 SwapElbowsFrame = 0; // the elbows of whoever throws or changes weapons behind something
+		SpaceBody::FLegsOff LegsOff; uint64 LegsFrame = 0; // the shins of those on the ground, beside each other
+		SpaceBody::FArmsDown ArmsDown; SpaceBody::FShape ArmsShape; FName ArmsGarment; uint64 ArmsFrame = 0; // and their arms, which go on falling
+
+		/** Laid still while an arm was on its way, they lay with the forearm and the rifle standing up from the elbow until they got up. */
+		bool ArmsFallOn(FCompactPose& Pose, const bool bAnew)
+		{
+			static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorArmsUp"));
+			// (Joined to how they were last drawn, that is in it already.)
+			if (bAnew) { ArmsDown.Drop(); }
+			SpaceBody::FPose Is;
+			if (bPrior || Ride.FloorUp.IsNearlyZero() || !FBodyLast::Read(Pose, Is)) { return false; }
+			if (ArmsGarment != Shoulders.Mesh || !ArmsShape.bKnown) { ArmsGarment = Shoulders.Mesh; ArmsShape = SpaceBody::ShapeOf(TCHAR_TO_ANSI(*ArmsGarment.ToString())); ArmsShape.bKnown = true; }
+			const FTransform& World = SmartParams.BodyToWorld;
+			const FVector High = World.InverseTransformVectorNoScale(Ride.FloorUp).GetSafeNormal(), Floor = World.InverseTransformPosition(Ride.FloorCm);
+			if (!ArmsDown.Solve(Is, ArmsShape, {High.X, High.Y, High.Z}, High | Floor, Ride.bStill, TrueDeltaSeconds)) { return false; }
+			for (int32 Side = 0; Side < 2; ++Side) for (const int32 Part : {SpaceBody::Upper, SpaceBody::Lower, SpaceBody::Hand})
+			{
+				const SpaceBody::FQ& Q = Is.B[SpaceBody::Of(Part, Side)].R;
+				SetBoneCompRotation(Pose, FBodyLast::Joint(Pose, SpaceBody::Of(Part, Side)), FQuat(Q.X, Q.Y, Q.Z, Q.W));
+			}
+			Pose.NormalizeRotations();
+			return true;
+		}
+		FVector LaidBarrel = FVector::ZeroVector; // which way the weapon points, in the right hand
 		FAimKeep AimKept;
 		float SupportErrorCm = -1.f;
 		float TriggerWeight = 0.f;
 		float Kneeling = 0.f, Huddling = 0.f; // how far down they are, evenly in time
-		float Yielding = 0.f;
+		float Yielding = 0.f, Clasping = 0.f; // hands up, and then behind the head
 		double YieldFor = 0., YieldPhase = 0., BreathAt = 0.; // how long they have been on their knees, and how they breathe there
 		FDailyIn Daily;
 		FCarryKept CarryKept;
 		FBodyLast BodyLast;
-		/** One motion runs into the next in one place, at the very end (SpaceBodyBlend.h), and not in five by five rules. Not before the player's own eyes. */
-		bool CarriesOn() const { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorDeadBlend")); return !bPrior && bMetaHumanActive && !SmartParams.bOwnEyes; }
+		/** One motion runs into the next in one place, at the very end (SpaceBodyBlend.h), and not in five by five rules. */
+		bool CarriesOn() const { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorDeadBlend")); 
+			// (Through their own eyes a weapon has to be where it is pointed at once. With none the camera asks nothing of the pose, and the shadow and the legs below it jumped at every start.)
+			static const bool bPriorOwn = FParse::Param(FCommandLine::Get(), TEXT("PriorOwnEyesJoin"));
+			static const bool bPriorGun = FParse::Param(FCommandLine::Get(), TEXT("PriorOwnGun")); // (SpaceBodyGun.h)
+			return !bPrior && bMetaHumanActive && !(SmartParams.bOwnEyes && (bPriorOwn || (bPriorGun && SmartParams.bWeaponInHandR)));
+		}
 		bool bMotionCut = false;
 		const UAnimSequence* LastGiven = nullptr;
 		void TakeGiven(const UAnimSequence* Clip) { SmartParams.bGiven = Clip != nullptr; if (Clip != LastGiven) { LastGiven = Clip; bMotionCut = true; } }
@@ -7521,7 +7873,7 @@ namespace
 {
 	/** Coming near, people get a finer body, with an animation of its own that knew nothing of the other: runners stood for a moment, and their feet leapt by
 	 * a hand's breadth or two. What the old one was at goes over to the new one. (-PriorNewBody: each begins from standing.) */
-	struct FBodyBefore { uint64 Frame; double Stride; float Move, Low, Air, Overlay, Idle, StandBlend; int32 StandKind; };
+	struct FBodyBefore { uint64 Frame; double Stride; float Move, Low, Air, Overlay, Idle, StandBlend; int32 StandKind; TArray<FQuat4f> Turns; int32 Wait = INDEX_NONE; float WaitAt = 0.f, WaitFor = 0.f, Under = 0.f; }; // (Turns: as SpaceBody::EBone; empty when nobody saw it)
 	TMap<uint32, FBodyBefore> BodiesBefore;
 	bool HandsOver() { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorNewBody")); return !bPrior; }
 }
@@ -7529,8 +7881,9 @@ namespace
 double USpaceAnimInstance::RunOutCm(const double Speed)
 {
 	const auto& Travel = GetProxyOnGameThread<FSpaceAnimProxy>().PilotTravel;
-	if (!SpacePlayerStride::Enabled() || !Travel.bGrounded || bInAir || MoveBlend < .9f || Travel.Frame.Speed < 456. || Travel.Frame.Forward < .9 || Travel.State.Playing != SpacePlayerStride::ETake::None
-		|| Travel.Footing.Surface.Stairs() || !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::SprintStopL)) || !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::SprintStopR))) { return 0.; }
+	if (!SpacePlayerStride::Enabled() || !Travel.bGrounded || bInAir || MoveBlend < .9f || Travel.Frame.Speed < 218. || Travel.Frame.Forward < .9 || Travel.State.Playing != SpacePlayerStride::ETake::None
+		|| Travel.Footing.Surface.Stairs() || !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::SprintStopL)) || !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::SprintStopR))
+		|| !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::RunStopL)) || !Library.FindRef(PilotStrideTake(SpacePlayerStride::ETake::RunStopR))) { return 0.; }
 	return SpacePlayerStride::FRunOut::Way(StrideStep-FMath::FloorToDouble(StrideStep), Speed);
 }
 
@@ -7540,7 +7893,16 @@ void USpaceAnimInstance::NativeUninitializeAnimation()
 	if (Who && !bNewBody && IsInGameThread() && HandsOver())
 	{
 		if (BodiesBefore.Num() > 128) { BodiesBefore.Reset(); }
-		BodiesBefore.Add(Who->GetUniqueID(), {GFrameCounter, StrideStep, MoveBlend, LowBlend, AirBlend, OverlayClipTime, IdleTime, OwnStandBlend, OwnStandKind});
+		BodiesBefore.Add(Who->GetUniqueID(), {GFrameCounter, StrideStep, MoveBlend, LowBlend, AirBlend, OverlayClipTime, IdleTime, OwnStandBlend, OwnStandKind, {}, OwnWait, OwnWaitAt, OwnWaitFor, WaitUnder});
+		// (And how it stood: SpaceBodyBlend.h takes the new one from there.)
+		static const bool bPriorSwap = FParse::Param(FCommandLine::Get(), TEXT("PriorSwapJoin"));
+		if (const USkeletalMeshComponent* Mesh = GetSkelMeshComponent(); (!bPriorSwap || SpaceBodyTape::On()) && Mesh && Mesh->GetSkeletalMeshAsset() && Mesh->WasRecentlyRendered(.25f))
+		{
+			const TArray<FTransform>& Now = Mesh->GetComponentSpaceTransforms();
+			TArray<FQuat4f>& Turns = BodiesBefore[Who->GetUniqueID()].Turns;
+			Turns.Init(FQuat4f(0.f, 0.f, 0.f, 0.f), SpaceBody::Count);
+			for (int32 I = 0; I < SpaceBody::Count; ++I) { if (const int32 Bone = Mesh->GetBoneIndex(FName(SpaceBody::BoneName(I))); Now.IsValidIndex(Bone)) { Turns[I] = FQuat4f(Now[Bone].GetRotation()); } }
+		}
 	}
 	Super::NativeUninitializeAnimation();
 }
@@ -7564,6 +7926,19 @@ void USpaceAnimInstance::NativeInitializeAnimation()
 	if (const auto* Walker=Cast<ASpaceNpc>(GetOwningActor()); Walker && SpaceResidentStride::IndividualWalks())
 	{
 		StrideStep=SpaceResidentStride::FWalk::Choose(Walker->GaitSeed()).Phase;
+	}
+	if (const AActor* Who = GetOwningActor(); Who && IsInGameThread() && Cast<ASpaceNpc>(Who))
+	{
+		FSpaceBodySteps::Before();
+		auto& Had = GetProxyOnGameThread<FSpaceAnimProxy>().BodyLast.Had;
+		Had.bOn = false; GetProxyOnGameThread<FSpaceAnimProxy>().BodyLast.bTook = false;
+		if (const FBodyBefore* Was = BodiesBefore.Find(Who->GetUniqueID()); Was && Was->Turns.Num() == SpaceBody::Count && GFrameCounter <= Was->Frame+3)
+		{
+			for (int32 I = 0; I < SpaceBody::Count; ++I) { const FQuat4f& Q = Was->Turns[I]; Had.Has[I] = Q.SizeSquared() > .5f; Had.Turn[I] = {Q.X, Q.Y, Q.Z, Q.W}; }
+			static const bool bPriorSwap = FParse::Param(FCommandLine::Get(), TEXT("PriorSwapJoin"));
+			Had.bJoin = !bPriorSwap;
+			Had.bOn = Had.Has[SpaceBody::Pelvis] && Had.Has[SpaceBody::Of(SpaceBody::Thigh, 0)];
+		}
 	}
 	NextIdleBreakCooldownSec = 6.0f + SeedFrac * 12.0f;
 	IdleBreakCursor = static_cast<int32>(InstHash % 17u);
@@ -7929,7 +8304,9 @@ void USpaceAnimInstance::NativeInitializeAnimation()
 		Unarmed.Walk[3] = FindFirst({TEXT("MH_M_Relaxed_Walk_Loop_BR"), TEXT("MH_M_Neutral_Walk_Loop_BR"), TEXT("MF_Unarmed_Walk_Bwd_Right")});
 		Unarmed.Walk[4] = FindFirst({TEXT("MH_M_Relaxed_Walk_Loop_B"), TEXT("MH_M_Neutral_Walk_Loop_B"), TEXT("MH_MF_Unarmed_Walk_Bwd"), TEXT("MH_MM_Unarmed_Walk_Bwd"), TEXT("MF_Unarmed_Walk_Bwd")});
 		Unarmed.Walk[5] = FindFirst({TEXT("MH_M_Relaxed_Walk_Loop_BL"), TEXT("MH_M_Neutral_Walk_Loop_BL"), TEXT("MF_Unarmed_Walk_Bwd_Left")});
-		Unarmed.Walk[6] = FindFirst({TEXT("MH_M_Relaxed_Walk_Loop_LL"), TEXT("MH_M_Relaxed_Walk_Loop_LR_offset"), TEXT("MH_M_Neutral_Walk_Loop_LL"), TEXT("MH_M_Neutral_Walk_Loop_LR"), TEXT("MH_M_Relaxed_Walk_Loop_L"), TEXT("MH_M_Neutral_Walk_Loop_L"), TEXT("MH_MF_Unarmed_Walk_Left"), TEXT("MH_MM_Unarmed_Walk_Left"), TEXT("MF_Unarmed_Walk_Left")});
+		// (To the left with the hips turned that way, as to the right: in "LL" they point backwards, and coming round while walking swung them through 90 degrees and back.)
+		static const bool bPriorLeftStep = FParse::Param(FCommandLine::Get(), TEXT("PriorLeftStep"));
+		Unarmed.Walk[6] = FindFirst({bPriorLeftStep ? TEXT("MH_M_Relaxed_Walk_Loop_LL") : TEXT("MH_M_Neutral_Walk_Loop_LR"), TEXT("MH_M_Relaxed_Walk_Loop_LL"), TEXT("MH_M_Relaxed_Walk_Loop_LR_offset"), TEXT("MH_M_Neutral_Walk_Loop_LL"), TEXT("MH_M_Neutral_Walk_Loop_LR"), TEXT("MH_M_Relaxed_Walk_Loop_L"), TEXT("MH_M_Neutral_Walk_Loop_L"), TEXT("MH_MF_Unarmed_Walk_Left"), TEXT("MH_MM_Unarmed_Walk_Left"), TEXT("MF_Unarmed_Walk_Left")});
 		Unarmed.Walk[7] = FindFirst({TEXT("MH_M_Relaxed_Walk_Loop_FL"), TEXT("MH_M_Neutral_Walk_Loop_FL"), TEXT("MF_Unarmed_Walk_Fwd_Left")});
 		FillMissingDiagonalsFromCardinals(Unarmed.Walk);
 
@@ -7939,7 +8316,7 @@ void USpaceAnimInstance::NativeInitializeAnimation()
 		Unarmed.Jog[3] = FindFirst({TEXT("MH_M_Relaxed_Run_Loop_BR"), TEXT("MH_M_Neutral_Run_Loop_BR"), TEXT("MF_Unarmed_Jog_Bwd_Right")});
 		Unarmed.Jog[4] = FindFirst({TEXT("MH_M_Relaxed_Run_Loop_B"), TEXT("MH_M_Neutral_Run_Loop_B"), TEXT("MH_MF_Unarmed_Jog_Bwd"), TEXT("MH_MM_Unarmed_Jog_Bwd"), TEXT("MF_Unarmed_Jog_Bwd")});
 		Unarmed.Jog[5] = FindFirst({TEXT("MH_M_Relaxed_Run_Loop_BL"), TEXT("MH_M_Neutral_Run_Loop_BL"), TEXT("MF_Unarmed_Jog_Bwd_Left")});
-		Unarmed.Jog[6] = FindFirst({TEXT("MH_M_Relaxed_Run_Loop_LL"), TEXT("MH_M_Neutral_Run_Loop_LL"), TEXT("MH_M_Neutral_Run_Loop_LR"), TEXT("MH_M_Relaxed_Run_Loop_LR_offset"), TEXT("MH_M_Relaxed_Run_Loop_L"), TEXT("MH_M_Neutral_Run_Loop_L"), TEXT("MH_MF_Unarmed_Jog_Left"), TEXT("MH_MM_Unarmed_Jog_Left"), TEXT("MF_Unarmed_Jog_Left")});
+		Unarmed.Jog[6] = FindFirst({bPriorLeftStep ? TEXT("MH_M_Relaxed_Run_Loop_LL") : TEXT("MH_M_Neutral_Run_Loop_LR"), TEXT("MH_M_Relaxed_Run_Loop_LL"), TEXT("MH_M_Neutral_Run_Loop_LL"), TEXT("MH_M_Neutral_Run_Loop_LR"), TEXT("MH_M_Relaxed_Run_Loop_LR_offset"), TEXT("MH_M_Relaxed_Run_Loop_L"), TEXT("MH_M_Neutral_Run_Loop_L"), TEXT("MH_MF_Unarmed_Jog_Left"), TEXT("MH_MM_Unarmed_Jog_Left"), TEXT("MF_Unarmed_Jog_Left")});
 		Unarmed.Jog[7] = FindFirst({TEXT("MH_M_Relaxed_Run_Loop_FL"), TEXT("MH_M_Neutral_Run_Loop_FL"), TEXT("MF_Unarmed_Jog_Fwd_Left")});
 		FillMissingDiagonalsFromCardinals(Unarmed.Jog);
 
@@ -8635,21 +9012,23 @@ void USpaceAnimInstance::NativePostEvaluateAnimation()
 namespace
 {
 	/** Nobody walks with folded arms, or hands in the pockets, who has something in them, backs away or is at work. */
-	bool HandsWanted(const ASpaceNpc* Who, const bool bAct, const bool bHeld)
+	bool HandsWanted(const ASpaceNpc* Who, const bool bAct, const bool bHeld, const bool bBagsMay)
 	{
 		const FSpaceDailyLife* Life = Who ? Who->DailyLife() : nullptr;
-		return bAct || bHeld || (Life && (Life->Laden() || Life->Shy > 0. || Life->AtWork()));
+		return bAct || bHeld || (Life && ((Life->Laden() && !(bBagsMay && Life->Act() == SpaceDaily::EAct::BagsTwo)) || Life->Shy > 0. || Life->AtWork()));
 	}
-	/** The walk of somebody who is in a call; INDEX_NONE for the others. */
+	/** The walk of somebody who is in a call; INDEX_NONE for the others. (Only with -PriorCallWalk: the hand is at the ear for two seconds now and then, and the arm finds its way there by itself.) */
 	int32 CallWalk(const ASpaceNpc* Who)
 	{
 		const FSpaceDailyLife* Life = Who && SpaceWalks::On() ? Who->DailyLife() : nullptr;
-		return !Life || Life->Act() != SpaceDaily::EAct::CallEar ? INDEX_NONE : Life->Shown().Shown.Mirrored ? SpaceWalks::CallLeft : SpaceWalks::CallRight;
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCallWalk"));
+		return !bPrior || !Life || Life->Act() != SpaceDaily::EAct::CallEar ? INDEX_NONE : Life->Shown().Shown.Mirrored ? SpaceWalks::CallLeft : SpaceWalks::CallRight;
 	}
 }
 
 void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Anim);
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceMotion);
 	Super::NativeUpdateAnimation(DeltaSeconds);
 	ShowMagazine(DeltaSeconds);
@@ -8875,7 +9254,11 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	else if (!bIsPlayerControlled && Bridge.bMetaHumanPipelineActive && SpaceResidentStride::Enabled())
 	{
 		FSpaceAnimProxy& Proxy = GetProxyOnGameThread<FSpaceAnimProxy>();
-		if (Proxy.ReadResidentTravel(*this,DeltaSeconds,StrideVelocity)) { PilotProxy=&Proxy; }
+		// (Not somebody who hauls or throws by a filmed clip. With the weapon away they counted as anybody walking down the street, as soon as one was near
+		// enough to see it: hauling looked as it was filmed from afar only, and close by they stooped to the wrists by the formula and never reached them.)
+		static const bool bPriorNear = FParse::Param(FCommandLine::Get(), TEXT("PriorNearHaul"));
+		const bool bByClip = !bPriorNear && Fight.bOn && (Fight.Haul > 0 || FightThrows()) && GFrameCounter <= Fight.LiveFrame+2;
+		if (!bByClip && Proxy.ReadResidentTravel(*this,DeltaSeconds,StrideVelocity)) { PilotProxy=&Proxy; }
 	}
 	const FStanceClips& Set = Clips[static_cast<int32>(EffectiveStance)];
 	const float Speed = static_cast<float>(StrideVelocity.Size());
@@ -8896,6 +9279,12 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 		{
 			StrideStep = Was.Stride; MoveBlend = Was.Move; LowBlend = Was.Low; AirBlend = Was.Air;
 			OverlayClipTime = Was.Overlay; IdleTime = Was.Idle; OwnStandBlend = Was.StandBlend; OwnStandKind = Was.StandKind;
+			// (And who waited goes on waiting, from the same moment of it. -PriorWaitKept: a new body began another wait, or none.)
+			static const bool bPriorKept = FParse::Param(FCommandLine::Get(), TEXT("PriorWaitKept"));
+			if (!bPriorKept && Was.Wait >= 0 && Was.StandBlend > 0.f && SpaceWaits::On() && SpaceWaits::Clip(Was.Wait))
+			{
+				OwnWait = Was.Wait; OwnWaitAt = Was.WaitAt; OwnWaitFor = Was.WaitFor; WaitUnder = Was.Under; OwnStand = SpaceWaits::Clip(OwnWait); bWaitDrawn = true; bWaitOver = false;
+			}
 		}
 	}
 	MoveBlend = FMath::FInterpTo(MoveBlend, FMath::Clamp(Speed / WalkFull, 0.f, 1.f), DeltaSeconds, 10.f);
@@ -8926,21 +9315,33 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	if (PilotProxy && !bIsPlayerControlled && (PilotProxy->ResidentWalk.LongStep || PilotProxy->ResidentWalk.Kind>=0 || CallWalk(Cast<ASpaceNpc>(GetOwningActor()))>=0))
 	{
 		const auto& Travel=PilotProxy->PilotTravel;
-		const bool bGrade=Travel.Footing.Surface.Valid || FMath::Abs(Travel.Grade.Blend)>.05;
 		auto& Walk=PilotProxy->ResidentWalk;
+		// (Every slope that can be measured took it from them, and almost nothing outside is level. A gentle one is walked as one walks.)
+		static const bool bPriorGentle=FParse::Param(FCommandLine::Get(),TEXT("PriorGentleSlope"));
+		const double Gentle=Walk.Blend>.5 ? .115 : .085;
+		const bool bGrade=bPriorGentle ? Travel.Footing.Surface.Valid || FMath::Abs(Travel.Grade.Blend)>.05
+			: Travel.Footing.Surface.Stairs() || (Travel.Footing.Surface.Valid && FMath::Abs(Travel.Footing.Surface.MotionGrade())>Gentle) || FMath::Abs(Travel.Grade.Blend)>Gentle/.57735;
 		// (Into the manner of a call and out of it by way of the ordinary walk: both begin and end on the way.)
-		const int32 InCall=CallWalk(Cast<ASpaceNpc>(GetOwningActor())), Want=InCall>=0 ? InCall : Walk.Own;
+		const int32 InCall=CallWalk(Cast<ASpaceNpc>(GetOwningActor()));
+		Walk.HandsFree=HandsWanted(Cast<ASpaceNpc>(GetOwningActor()),PilotProxy->Daily.bOn,
+			!Bridge.HeldPropId.IsNone() || PilotProxy->SmartParams.CombatEval.bCombatOrCarryActive) ? 0. : FMath::Min(9.,Walk.HandsFree+DeltaSeconds);
+		const bool bFull=InCall<0 && Walk.HandsFree<4.; // (for a glance at the wrist nobody changes their walk twice)
+		const int32 Want=InCall>=0 ? InCall : bFull && Walk.Own>=0 ? SpaceWalks::WithHandsFull(Walk.Own) : Walk.Own;
 		if (Walk.Kind!=Want && Walk.Blend<=0.) { Walk.Kind=Want; }
 		const int32 Mine=Walk.Kind;
 		OwnWalk=Mine>=0 ? SpaceWalks::Clip(Mine) : Library.FindRef(ResidentWalkTake()).Get();
+		// (An act that was captured on foot brings its own walk, by way of the ordinary one like any other.)
+		const UAnimSequence* ActWants=Daily.IsValid() ? SpaceDailyCapture::Walk(*Daily) : nullptr;
+		if (ActWalk!=ActWants && Walk.Blend<=0.) { ActWalk=ActWants; }
+		if (ActWalk) { OwnWalk=ActWalk; }
 		// (Nobody folds their arms round what they carry.)
-		const bool bBusy=Mine!=Want || (Mine>=0 && SpaceWalks::Kind(Mine).bArms && HandsWanted(Cast<ASpaceNpc>(GetOwningActor()),PilotProxy->Daily.bOn && InCall<0,
+		const bool bBusy=ActWalk || ActWants ? ActWalk!=ActWants : Mine!=Want || (Mine>=0 && SpaceWalks::Kind(Mine).bArms && HandsWanted(Cast<ASpaceNpc>(GetOwningActor()),PilotProxy->Daily.bOn && InCall<0,
 			!Bridge.HeldPropId.IsNone() || PilotProxy->SmartParams.CombatEval.bCombatOrCarryActive));
 		const double Mix=PilotProxy->ResidentWalk.Advance(DeltaSeconds,bGrade || bBusy);
 		if (Mix>.0001)
 		{
-			ResidentShare=WalkLane.VaryForward(Set.Walk[0],OwnWalk,Mix,Direction);
-			if (Mine>=0 && SpaceWalks::Kind(Mine).bOnBody) { PilotProxy->SmartParams.ArmsOnBody=static_cast<float>(ResidentShare)*MoveBlend; }
+			ResidentShare=WalkLane.VaryForward(Set.Walk[0],OwnWalk,Mix*(Mine>=0 && !ActWalk ? SpaceWalks::Kind(Mine).Most : 1.),Direction);
+			if (ActWalk ? Daily.IsValid() && SpaceDailyCapture::OnBody(*Daily) : Mine>=0 && SpaceWalks::Kind(Mine).bOnBody) { PilotProxy->SmartParams.ArmsOnBody=static_cast<float>(ResidentShare)*MoveBlend; }
 		}
 	}
 	if (!PilotProxy && !bIsPlayerControlled && SpaceWalks::On() && Bridge.bMetaHumanPipelineActive && EffectiveStance == ESpaceStance::Unarmed && !bInAir && !Bridge.bInSmartObjectSlot)
@@ -8955,7 +9356,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			const bool bBusy = Kind.bArms && HandsWanted(Walker, Proxy.Daily.bOn, !Bridge.HeldPropId.IsNone() || Proxy.SmartParams.CombatEval.bCombatOrCarryActive);
 			if (OwnWalk && !bBusy)
 			{
-				ResidentShare = WalkLane.VaryForward(Set.Walk[0], OwnWalk, 1., Direction);
+				ResidentShare = WalkLane.VaryForward(Set.Walk[0], OwnWalk, Kind.Most, Direction);
 				if (Kind.bOnBody) { Proxy.SmartParams.ArmsOnBody = static_cast<float>(ResidentShare)*MoveBlend; }
 			}
 		}
@@ -8971,9 +9372,9 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	if (PilotProxy && PilotProxy->SmartParams.Ground && LowShare<.001f && AirBlend<.03f)
 	{
 		const auto& Travel = PilotProxy->PilotTravel;
-		if (Travel.Grade.Blend!=0.)
+		if (Travel.Grade.On())
 		{
-			const bool bUp = Travel.Grade.Blend>0.;
+			const bool bUp = Travel.Grade.Blend+Travel.Grade.Steps>0.;
 			GradeWalk = Library.FindRef(PilotGradeTake(bUp,false)).Get();
 			GradeRun = Library.FindRef(PilotGradeTake(bUp,true)).Get();
 			if (GradeWalk && GradeRun)
@@ -8982,15 +9383,38 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			}
 		}
 	}
+	// (Their own legs, not those of the clip: SpaceWalks.h.)
+	const double StepShare = !bIsPlayerControlled && Bridge.bMetaHumanPipelineActive ? SpaceWalks::StepShare(GetSkelMeshComponent()) : 1.;
+	StrideTravel *= StepShare;
+	// (And at their pace: SpaceBodyStep.h.)
+	static const bool bPriorPaceStep = FParse::Param(FCommandLine::Get(), TEXT("PriorPaceStep"));
+	const bool bPaceStep = !bPriorPaceStep && !bIsPlayerControlled && Bridge.bMetaHumanPipelineActive && EffectiveStance == ESpaceStance::Unarmed && !bInAir && !Bridge.bInSmartObjectSlot;
+	if (bPaceStep)
+	{
+		const bool bLevel = !PilotProxy || (!PilotProxy->PilotTravel.Footing.Surface.Stairs() && FMath::Abs(PilotProxy->PilotTravel.Grade.Blend)+FMath::Abs(PilotProxy->PilotTravel.Grade.Steps) < .05);
+		StepPace.Advance(Speed*100., .5*StrideTravel*FMath::Max(.60f, MoveBlend), SpaceWalks::LegShare(GetSkelMeshComponent()), MoveBlend, (1.f-JogShare)*(1.f-LowShare),
+			bLevel, StepTakes < .01f && !Stepping.On(), bJustMet, DeltaSeconds);
+		StrideTravel *= StepPace.Size;
+	}
+	else { StepPace = {}; }
 	const UAnimSequence* TransitionClip = nullptr;
 	float TransitionShare = 0.f;
+	float LoadArms = 0.f; // how far the arms alone are those of somebody with their load
 	if (!bInAir && (!Bridge.bInSmartObjectSlot || bWantsLowPose))
 	{
 		// A short shuffle blends the stride with idle, reducing travel
 		// through the same factor. Use actual tangent speed on moving decks.
 		const double StepDt = PilotProxy ? PilotProxy->PilotTravel.Frame.Dt : DeltaSeconds;
 		const double TravelSpeed = PilotProxy ? PilotProxy->PilotTravel.Frame.Travel/StepDt : Speed*100.;
-		StrideStep = SpaceGait::Advance(StrideStep, TravelSpeed, StrideTravel * FMath::Max(.60f, MoveBlend), StepDt);
+		double StrideGoes = StrideTravel * FMath::Max(.60f, MoveBlend);
+		if (PilotProxy && SpaceStairs::On() && !bIsPlayerControlled)
+		{
+			const auto& Travel = PilotProxy->PilotTravel;
+			StrideGoes = Travel.Grade.Pair(StrideGoes, Travel.Footing.Surface);
+			StrideStep = SpaceGait::Advance(StrideStep, TravelSpeed, StrideGoes, StepDt);
+			StrideStep = Travel.Grade.Meet(StrideStep, Travel.Footing.Surface, TravelSpeed*StepDt, StrideGoes);
+		}
+		else { StrideStep = SpaceGait::Advance(StrideStep, TravelSpeed, StrideGoes, StepDt); }
 		if (PilotProxy && LowShare < .001f && AirBlend < .03f)
 		{
 			auto& Pilot = PilotProxy->PilotTravel;
@@ -8998,7 +9422,6 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			// A take that moves them is all there is to see, from the moment it has them at; the walk goes on from its last step.
 			const bool bGiven = !bIsPlayerControlled && Stepping.On();
 			PilotProxy->TakeGiven(bGiven ? Stepping.Clip : nullptr);
-			for (int32 S = 0; S < 2; ++S) { PilotProxy->SmartParams.StreetFeet[S] = bGiven ? Stepping.Feet[S] : FVector::ZeroVector; }
 			if (bGiven)
 			{
 				Pilot.State = {};
@@ -9018,7 +9441,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			else if (TransitionClip && Sample.Time <= TransitionClip->GetPlayLength())
 			{
 				TransitionShare = static_cast<float>(Sample.Weight);
-				StrideStep = Phase + SpaceResidentStride::FWalk::LaunchBias(Sample,Pilot.State.Distance,ResidentShare,WalkLane.Cycle ? WalkLane.Cycle->Distance : 185.25);
+				StrideStep = Phase + SpaceResidentStride::FWalk::LaunchBias(Sample,Pilot.State.Distance,ResidentShare,StepShare*(WalkLane.Cycle ? WalkLane.Cycle->Distance : 185.25));
 				PilotProxy->SmartParams.Transition = Sample;
 			}
 			else if (Sample.Take == SpacePlayerStride::ETake::None)
@@ -9027,13 +9450,27 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			}
 		}
 	}
+	StepTakes = TransitionShare;
+	if (bPaceStep)
+	{
+		auto& Params = GetProxyOnGameThread<FSpaceAnimProxy>().SmartParams;
+		Params.StepSize = static_cast<float>(FMath::Lerp(StepPace.Size, 1., static_cast<double>(TransitionShare)));
+		Params.StepWalks = static_cast<float>(StepPace.Walks)*(1.f-TransitionShare); Params.StepWay = Direction;
+	}
 	if (!PilotProxy && !bIsPlayerControlled && Bridge.bMetaHumanPipelineActive)
 	{
 		// Somebody with a weapon who is turning to somebody: the take is what the legs, the hips and the back do; the aim goes on top of it as ever.
 		FSpaceAnimProxy& Proxy = GetProxyOnGameThread<FSpaceAnimProxy>();
 		const bool bTakes = Stepping.On() && Stepping.bArmed && !bInAir;
-		Proxy.TakeGiven(bTakes ? Stepping.Clip : nullptr);
-		Proxy.SmartParams.FightTake = bTakes ? Stepping.Clip : nullptr;
+		// (Or hauling somebody who is down: that whole body was filmed.)
+		const UAnimSequence* Hauls = !bTakes && !bInAir && Fight.bOn && Fight.Haul > 0 && GFrameCounter <= Fight.LiveFrame+2 ? FSpaceFightHaul::Clip(Fight.Haul == 2) : !bTakes && FightThrows() ? FSpaceFightThrow::Clip(Fight.Throws) : nullptr;
+		Proxy.TakeGiven(bTakes ? Stepping.Clip : Hauls);
+		Proxy.SmartParams.FightTake = bTakes ? Stepping.Clip : Hauls;
+		if (Hauls)
+		{
+			Proxy.SmartParams.FightTakeTime = static_cast<float>(Fight.Haul > 0 ? Fight.HaulAt : Fight.ThrowAt); Proxy.SmartParams.FightTakeLeft = 1.f; Proxy.SmartParams.FightArms = nullptr;
+			for (FVector& Foot : Proxy.SmartParams.FightFeet) { Foot = FVector::ZeroVector; }
+		}
 		if (bTakes)
 		{
 			Proxy.SmartParams.FightTakeTime = Stepping.Time; Proxy.SmartParams.FightTakeLeft = Stepping.Left;
@@ -9067,6 +9504,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	bHasCrouchMocapBase = false;
 	bHasMeleeMocapBase = false;
 	bHasArmedMocapBase = false;
+	bStandsAsCaptured = false;
 
 	const bool bIsSeatedSlot = Bridge.bMetaHumanPipelineActive
 		&& Bridge.bInSmartObjectSlot
@@ -9151,13 +9589,58 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 				const int32 Walks = PilotProxy ? PilotProxy->ResidentWalk.Kind : INDEX_NONE;
 				if (Walks >= 0) { OwnStandKind = Walks; }
 				else if (OwnStandKind == INDEX_NONE) { OwnStandKind = SpaceWalks::Choose(Someone->GetUniqueID(), Someone->GaitSeed(), Someone->GetActorLocation(), Someone->GetWorld()->GetTimeSeconds()); }
-				if (OwnStandBlend <= 0.f || !OwnStand) { OwnStand = SpaceWalks::StandClip(OwnStandKind); }
-				const bool bFree = OwnStand && OwnStand == SpaceWalks::StandClip(OwnStandKind) && Bridge.bMetaHumanPipelineActive && EffectiveStance == ESpaceStance::Unarmed && !bAtSomething && !bAttending
-					&& !Bridge.bSpeakingToPlayer && !Bridge.bInStreetTalk && !Bridge.bInSmartObjectSlot && Bridge.HeldPropId.IsNone() && !(Daily.IsValid() && Daily->bBusy)
-					&& !HandsWanted(SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bArms ? Someone : nullptr, false, CachedCombatEval.bCombatOrCarryActive);
+				// (Somebody who waited, really: another one at every stop, come into where that person stood plainly. Whoever has their arms folded or their hands in their pockets keeps to that.)
+				if (MoveBlend > .999f || OwnStandBlend <= 0.f) { bWaitDrawn = bWaitOver = false; }
+				const bool bCompany = Bridge.bInStreetTalk;
+				if (SpaceWaits::On() && !bWaitDrawn && !SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bOnBody)
+				{
+					bWaitDrawn = true;
+					OwnWait = SpaceWaits::Choose(Someone->GetUniqueID(), Someone->GaitSeed(), Someone->GetActorLocation(), Someone->GetWorld()->GetTimeSeconds(), OwnWait, bCompany);
+					OwnWaitFor = 0.f;
+					OwnWaitAt = SpaceWaits::Enter(OwnWait, Someone->GetUniqueID()+static_cast<uint32>(OwnWait));
+					OwnStand = SpaceWaits::Clip(OwnWait);
+				}
+				else if ((SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bOnBody || !SpaceWaits::On()) && (OwnStandBlend <= 0.f || !OwnStand || (OwnWait >= 0 && MoveBlend > .999f))) { OwnWait = INDEX_NONE; OwnStand = SpaceWalks::StandClip(OwnStandKind); }
+				if (OwnWait >= 0 && MoveBlend < .5f) { OwnWaitAt += SafeBreakDt*SpaceWaits::Rate(Someone->GaitSeed()); OwnWaitFor += SafeBreakDt; SpaceWaits::Here(Someone->GetUniqueID(), OwnWait, Someone->GetActorLocation(), Someone->GetWorld()->GetTimeSeconds()); }
+				// (After a minute or so of the same, at a moment when they stand plainly; and when company comes or goes.)
+				if (OwnWait >= 0 && ((OwnWaitFor > 110.f+static_cast<float>(Someone->GaitSeed()%90u) && SpaceWaits::Plain(OwnWait, WrapClipTime(OwnStand, OwnWaitAt))) || !SpaceWaits::Fits(OwnWait, bCompany))) { bWaitOver = true; }
+				const bool bUnder = OwnWait >= 0 && Daily.IsValid() && !bInFight && !bDown && !Daily->Carry.On() && SpaceWaits::Under(*Daily, bTalkEnds);
+				WaitUnder = FMath::FInterpConstantTo(WaitUnder, bUnder ? 1.f : 0.f, SafeBreakDt, 1.5f);
+				// (A bag in each hand counted as a load, and whoever had two never stood like anybody who waits.)
+				static const bool bPriorBags = FParse::Param(FCommandLine::Get(), TEXT("PriorBagWaits"));
+				const bool bFree = OwnStand && !(OwnWait >= 0 && bWaitOver) && (OwnWait >= 0 || OwnStand == SpaceWalks::StandClip(OwnStandKind)) && Bridge.bMetaHumanPipelineActive && EffectiveStance == ESpaceStance::Unarmed && (!bAtSomething || bUnder) && !bAttending
+					&& !Bridge.bSpeakingToPlayer && (OwnWait >= 0 || !Bridge.bInStreetTalk) && !Bridge.bInSmartObjectSlot && Bridge.HeldPropId.IsNone() && !(Daily.IsValid() && Daily->bBusy && !bUnder)
+					&& !HandsWanted(OwnWait >= 0 || SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bArms ? Someone : nullptr, false, CachedCombatEval.bCombatOrCarryActive, OwnWait >= 0 && !bPriorBags);
+				// (How long it lasted, and what put an end to it: for a while no film of these had one in it that lasted two seconds, and nobody noticed. -WaitTrace.)
+				static const bool bWaitTrace = FParse::Param(FCommandLine::Get(), TEXT("WaitTrace"));
+				if (bWaitTrace && OwnWait >= 0)
+				{
+					if (bFree) { WaitRan += SafeBreakDt; }
+					else if (WaitRan > 0.f)
+					{
+						UE_LOG(LogTemp, Display, TEXT("[waits] %u: %s for %.1f s, ended by%s%s%s%s%s%s%s%s%s, %s"), Someone->GetUniqueID(), *GetNameSafe(OwnStand), WaitRan, MoveBlend > .05f ? TEXT(" walking") : TEXT(""), bWaitOver ? TEXT(" its time or company") : TEXT(""),
+							bAtSomething && !bUnder ? TEXT(" an act") : TEXT(""), bTalkEnds ? TEXT(" speech") : TEXT(""), bAttending ? TEXT(" looking at somebody") : TEXT(""), Bridge.bInSmartObjectSlot ? TEXT(" a place") : TEXT(""), !Bridge.HeldPropId.IsNone() ? TEXT(" a thing held") : TEXT(""),
+							Daily.IsValid() && Daily->bBusy && !bUnder ? TEXT(" busy hands") : TEXT(""), HandsWanted(Someone, false, false) ? TEXT(" work or a load") : TEXT(""), Daily.IsValid() ? ANSI_TO_TCHAR(SpaceDaily::ActOf(Daily->Shown.Act).Words) : TEXT("-"));
+						WaitRan = 0.f;
+					}
+				}
+				// (Whoever stands about without one of them, and why: -WaitTrace, every five seconds.)
+				if (bWaitTrace && SpaceWaits::On())
+				{
+					const bool bLacks = MoveBlend < .05f && !(bFree && OwnWait >= 0);
+					WaitLacks = bLacks ? WaitLacks+SafeBreakDt : 0.f;
+					if (WaitLacks > 5.f)
+					{
+						WaitLacks = .001f;
+						UE_LOG(LogTemp, Display, TEXT("[waits] %u stands without: wait %d, over %d, kind %d (on body %d), clip %s, stance %d, at something %d, under %d, attending %d, to you %d, in talk %d, place %d, held %s, busy %d, wants hands %d, break %s, base %s, %s"), Someone->GetUniqueID(), OwnWait, int32(bWaitOver), OwnStandKind,
+							int32(SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bOnBody), *GetNameSafe(OwnStand), static_cast<int32>(EffectiveStance), int32(bAtSomething), int32(bUnder), int32(bAttending), int32(Bridge.bSpeakingToPlayer), int32(bCompany), int32(Bridge.bInSmartObjectSlot), *Bridge.HeldPropId.ToString(), int32(Daily.IsValid() && Daily->bBusy),
+							int32(HandsWanted(Someone, false, CachedCombatEval.bCombatOrCarryActive)), *GetNameSafe(ActiveIdleBreakClip), Bridge.bMetaHumanPipelineActive ? TEXT("ours") : TEXT("not ours"), Daily.IsValid() ? ANSI_TO_TCHAR(SpaceDaily::ActOf(Daily->Shown.Act).Words) : TEXT("-"));
+					}
+				}
 				// (On the way they walk so already: they stop with their hands where they are.)
-				OwnStandBlend = MoveBlend > .95f ? float(bFree) : FMath::Clamp(OwnStandBlend+(bFree ? SafeBreakDt : -SafeBreakDt)/.7f, 0.f, 1.f);
-				bArmsAtRest = OwnStandBlend > .05f && SpaceWalks::Kind(OwnStandKind).bOnBody;
+				OwnStandBlend = MoveBlend > .95f ? float(bFree) : FMath::Clamp(OwnStandBlend+(bFree ? SafeBreakDt : -SafeBreakDt)/(OwnWait >= 0 ? 1.1f : .7f), 0.f, 1.f);
+				if (bJustMet && bFree && OwnWait >= 0 && OwnWaitFor <= SafeBreakDt*1.5f) { OwnStandBlend = 1.f; OwnWaitAt = static_cast<float>(Someone->GetUniqueID()%977u)*.0307f; } // (in the middle of it)
+				bArmsAtRest = OwnStandBlend > .05f && OwnWait < 0 && SpaceWalks::Kind(OwnStandKind).bOnBody;
 				if (bArmsAtRest)
 				{
 					float& On = GetProxyOnGameThread<FSpaceAnimProxy>().SmartParams.ArmsOnBody;
@@ -9190,7 +9673,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 				else { ActiveIdleBreakClip = nullptr; IdleBreakElapsedSec = IdleBreakYield = 0.0f; }
 			}
 		}
-		else if (!bAtSomething && !bArmsAtRest)
+		else if (!bAtSomething && !bArmsAtRest && !(OwnWait >= 0 && OwnStandBlend > .05f)) // (who waits moves by themselves)
 		{
 			IdleBreakYield = 0.0f;
 			NextIdleBreakCooldownSec -= SafeBreakDt;
@@ -9348,6 +9831,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 		const float Grounded = 1.f - AirBlend;
 		const UAnimSequence* ActiveIdle = Set.Idle;
 		static const bool bPriorTalkBase = FParse::Param(FCommandLine::Get(), TEXT("PriorTalkBase"));
+		static const bool bPriorPassingTalk = FParse::Param(FCommandLine::Get(), TEXT("PriorPassingTalk"));
 		if (Bridge.bMetaHumanPipelineActive)
 		{
 			if (Bridge.LayerSpec.Overlay == ESpaceLocomotionOverlay::ArmedPatrolRifleLow && Set.IdleHipfire != nullptr)
@@ -9358,6 +9842,7 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 				&& Bridge.bIsSpeaking
 				&& !Bridge.bSpeakingToPlayer && !Bridge.bInStreetTalk
 				&& !Bridge.bInSmartObjectSlot
+				&& (bPriorPassingTalk || bIsPlayerControlled) // (a word in passing is said over whatever way they stand: the arms alone, further down)
 				&& !(Daily && (Daily->bBusy || (Daily->Shown.On() && !bPriorTalkBase))) // (the gesture turns the whole trunk: under chopping it put the shoulder into the ribs)
 				&& MoveBlend < 0.15f)
 			{
@@ -9380,13 +9865,39 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 		if (ActiveIdle)
 		{
 			float IdleBaseWeight = Grounded * (1.f - MoveBlend);
+			if (Daily.IsValid() && !bIsSeatedSlot && Bridge.bMetaHumanPipelineActive && EffectiveStance == ESpaceStance::Unarmed)
+			{
+				// Somebody who really did it; the hands are brought to what they touch afterwards (ApplyDaily).
+				for (const bool bOld : {false, true})
+				{
+					float Share = 0.f, At = 0.f;
+					const UAnimSequence* Taken = SpaceDailyCapture::Stand(*Daily, Share, At, bOld);
+					if (!Taken) { continue; }
+					BaseSamples.Add({Taken, WrapClipTime(Taken, At), IdleBaseWeight*Share});
+					// (Of five people side by side three swept with a broom that stood still.)
+					static const bool bPriorSearch = FParse::Param(FCommandLine::Get(), TEXT("PriorCaptureSearch"));
+					bStandsAsCaptured |= !bPriorSearch && IdleBaseWeight > .01f;
+					IdleBaseWeight *= 1.f-Share;
+					if (SpaceDailyCapture::OnBody(*Daily)) { float& On = GetProxyOnGameThread<FSpaceAnimProxy>().SmartParams.ArmsOnBody; On = FMath::Max(On, Share*(1.f-MoveBlend)); }
+				}
+			}
 			if (OwnStand && OwnStandBlend > 0.f)
 			{
 				const float Broken = IdleBreakSample.Clip != nullptr && !bIsSeatedSlot ? IdleBreakSample.Weight : 0.f;
-				const float Mine = FMath::SmoothStep(0.f, 1.f, OwnStandBlend)*(1.f-Broken);
+				const float Mine = FMath::SmoothStep(0.f, 1.f, OwnStandBlend)*(1.f-Broken)*(OwnWait >= 0 ? 1.f : static_cast<float>(SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).Most));
 				if (Mine > .001f)
 				{
-					BaseSamples.Add({OwnStand, WrapClipTime(OwnStand, OverlayClipTime), IdleBaseWeight*Mine});
+					BaseSamples.Add({OwnStand, WrapClipTime(OwnStand, OwnWait >= 0 ? OwnWaitAt : OverlayClipTime), IdleBaseWeight*Mine});
+					// (The search put its plain way to stand over these too: of 35 s that one person waited by the log, a film showed 5.)
+					static const bool bPriorWaitSearch = FParse::Param(FCommandLine::Get(), TEXT("PriorWaitSearch"));
+					bStandsAsCaptured |= !bPriorWaitSearch && IdleBaseWeight*Mine > .01f;
+					if (OwnWait >= 0) { GetProxyOnGameThread<FSpaceAnimProxy>().SmartParams.Waits = Mine*IdleBaseWeight; }
+					if (OwnWait >= 0 && WaitUnder > .001f && ActiveIdle)
+					{
+						// (Hips, legs and back wait on; the arms, the neck and the head begin where the act was planned from.)
+						auto& Params = GetProxyOnGameThread<FSpaceAnimProxy>().SmartParams;
+						Params.OwnArms = ActiveIdle; Params.OwnArmsAt = WrapClipTime(ActiveIdle, OverlayClipTime); Params.OwnArmsShare = FMath::SmoothStep(0.f, 1.f, WaitUnder)*(1.f-MoveBlend); Params.bOwnNeck = true;
+					}
 					IdleBreakSample.Weight = Mine < .999f ? Broken/(1.f-Mine) : 0.f;
 					IdleBaseWeight *= 1.f-Mine;
 				}
@@ -9426,7 +9937,13 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			auto& Travel = PilotProxy->PilotTravel;
 			const bool bUp = Travel.Grade.Blend>0.;
 			const float Share = static_cast<float>(FMath::Abs(Travel.Grade.Blend));
-			for (FSample& Part : BaseSamples) { Part.Weight *= 1.f-Share; }
+			const float Steps = static_cast<float>(FMath::Abs(Travel.Grade.Steps));
+			for (FSample& Part : BaseSamples) { Part.Weight *= FMath::Max(0.f,1.f-Share-Steps); }
+			if (const UAnimSequence* Flight = Steps>.0001f ? SpaceStairs::Clip(Travel.Grade.Steps>0.) : nullptr)
+			{
+				const double Time = SpaceGait::FCycle{1,StrideTravel,Travel.Grade.Steps>0. ? .927 : .381,0.}.NormalTime(StrideStep);
+				BaseSamples.Add({Flight,static_cast<float>(Time*Flight->GetPlayLength()),Steps});
+			}
 			const auto AddGrade = [&](const UAnimSequence* Clip, double Lead, double Weight)
 			{
 				if (Weight<=.0001) { return; }
@@ -9438,12 +9955,23 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			AddGrade(GradeRun,bUp ? .00479 : -.17177,Share*Travel.Grade.RunShare);
 			Travel.Footing.Source = Travel.Grade;
 			Travel.Footing.Source.Blend *= 1.-TransitionShare;
+			Travel.Footing.Source.Steps *= 1.-TransitionShare;
 		}
-		if (TransitionShare > 0.f && OwnStand && OwnStandBlend > 0.f && !bIsPlayerControlled && SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bOnBody)
+		float TakenShare = 0.f, TakenAt = 0.f;
+		const UAnimSequence* Taken = TransitionShare > 0.f && Daily.IsValid() && !bIsPlayerControlled ? SpaceDailyCapture::Stand(*Daily, TakenShare, TakenAt) : nullptr;
+		if (Taken)
+		{
+			// (They stop and set off with their arms as the act has them.)
+			auto& Params = PilotProxy->SmartParams;
+			Params.OwnArms = Taken; Params.OwnArmsAt = WrapClipTime(Taken, TakenAt); Params.OwnArmsShare = TransitionShare*TakenShare; Params.bOwnNeck = false;
+			if (SpaceDailyCapture::OfLoad(*Daily, Taken)) { LoadArms = Params.OwnArmsShare; }
+			if (SpaceDailyCapture::OnBody(*Daily)) { Params.ArmsOnBody = FMath::Max(Params.ArmsOnBody, Params.OwnArmsShare); }
+		}
+		else if (TransitionShare > 0.f && OwnStand && OwnStandBlend > 0.f && !bIsPlayerControlled && SpaceWalks::Kind(FMath::Max(0, OwnStandKind)).bOnBody)
 		{
 			auto& Params = PilotProxy->SmartParams;
 			Params.OwnArms = OwnStand; Params.OwnArmsAt = WrapClipTime(OwnStand, OverlayClipTime);
-			Params.OwnArmsShare = TransitionShare*FMath::SmoothStep(0.f, 1.f, OwnStandBlend);
+			Params.OwnArmsShare = TransitionShare*FMath::SmoothStep(0.f, 1.f, OwnStandBlend); Params.bOwnNeck = false;
 			Params.ArmsOnBody = FMath::Max(Params.ArmsOnBody, Params.OwnArmsShare);
 		}
 		if (TransitionShare > 0.f)
@@ -9480,6 +10008,15 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	{
 		WorkClip = nullptr;
 		WorkPath.Reset();
+	}
+
+	if (!bIsPlayerControlled && Daily.IsValid())
+	{
+		// How much of the body is somebody who really had such a load: only so far does it go by their hands.
+		double Theirs = 0., All = 0.;
+		for (const FSample& Part : BaseSamples) { All += Part.Weight; if (SpaceDailyCapture::OfLoad(*Daily, Part.Clip)) { Theirs += Part.Weight; } }
+		GetProxyOnGameThread<FSpaceAnimProxy>().CarryKept.Captured = All > .01 ? Theirs/All : 0.;
+		GetProxyOnGameThread<FSpaceAnimProxy>().CarryKept.ArmsTheirs = All > .01 ? FMath::Min(1., Theirs/All+LoadArms) : 0.;
 	}
 
 	// A manual crouch has an authored descent and rise. The two loops
@@ -9653,7 +10190,17 @@ void USpaceAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 			&& EffectiveStance == ESpaceStance::Unarmed && !CachedCombatEval.bIsCrateCarry;
 		UpperBodyGestureBlend = DeliveryCue.bConversation ? 0.f :
 			FMath::FInterpTo(UpperBodyGestureBlend, bWantConvoGestureLayer ? 1.0f : 0.0f, FMath::Max(DeltaSeconds, 0.0f), 7.0f);
-		if (DeliveryCue.bConversation && bCanGesture)
+		// Two who have a word in passing (SpaceBodyTalk.h). -PriorPassingTalk: they wave each other in, on and on, from wherever the clip happens to be.
+		static const bool bPriorPassing = FParse::Param(FCommandLine::Get(), TEXT("PriorPassingTalk"));
+		const bool bPassing = !bPriorPassing && !bIsPlayerControlled && !bIsSeatedSlot && !DeliveryCue.bConversation && !Bridge.bSpeakingToPlayer && !Bridge.bInStreetTalk && StandingConvoAgreeClip && StandingConvoDisagreeClip;
+		PassingHands.Step(bPassing && bWantConvoGestureLayer, Bridge.Gesture == ESpaceConversationGesture::CrossArmsDefensive || Bridge.Gesture == ESpaceConversationGesture::PointArgumentAngry,
+			StandingConvoAgreeClip ? StandingConvoAgreeClip->GetPlayLength() : 3.f, StandingConvoDisagreeClip ? StandingConvoDisagreeClip->GetPlayLength() : 3.f, GetOwningActor() ? GetOwningActor()->GetUniqueID() : 1u, FMath::Clamp(DeltaSeconds, 0.f, .1f));
+		if (!bPriorPassing && !bUpperResolved && !bIsSeatedSlot && PassingHands.Weight > .001f && PassingHands.Which > 0 && StandingConvoAgreeClip && StandingConvoDisagreeClip)
+		{
+			UpperBodySample = {PassingHands.Which == 2 ? StandingConvoDisagreeClip : StandingConvoAgreeClip, PassingHands.Time, PassingHands.Weight, true};
+		}
+		else if (bPassing) {}
+		else if (DeliveryCue.bConversation && bCanGesture)
 		{
 			// Sample the actual accent of the take on a stressed vowel.
 			// The speech clock owns both attack and release, including cutoffs.

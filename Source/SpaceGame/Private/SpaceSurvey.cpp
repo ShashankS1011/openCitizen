@@ -26,23 +26,61 @@ namespace SpaceSurvey
 			return Value;
 		}
 
-		/** Games kept while the worlds were smaller hold positions that would now lie far under the ground: those go straight up
-			to the same height over the larger world. True if it was such a one. */
-		bool OntoTheWorldAsItIs(FSite& Site)
+		/** Games kept while the worlds were smaller hold positions that would now lie far under the ground. Found here by their level,
+			brought over when the land is there (FBook::OntoTheLand); until then they are kept as they were read. */
+		void NoteFormerWorld(FSite& Site)
 		{
 			constexpr double Were[] = {640000., 380000., 510000., 210000., 260000.}, Are[] = {planet::kArdenRadiusM, planet::kKharisRadiusM,
 				planet::kPelagosRadiusM, planet::kVesperRadiusM, planet::kCinderRadiusM};
-			const double Out = Site.PositionM.Size(), Level = Out - Site.ElevationM;
+			const double Level = Site.PositionM.Size() - Site.ElevationM;
 			for (int32 World = 0; World < 5; ++World)
 			{
 				// (The ground of a dry world is built up to 2.5 km under its listed radius.)
-				if (Were[World] != Are[World] && Level < Were[World] + 1000. && Level > Were[World] - 3500.)
+				if (Were[World] != Are[World] && Level < Were[World] + 1000. && Level > Were[World] - 3500.) { Site.WasM = Were[World]; }
+			}
+		}
+
+		/** Beside: another reading it must keep away from. */
+		void BringOver(const APlanetActor& Body, FSite& Site, const FSite* Beside)
+		{
+			const planet::TerrainModel& Land = Body.Terrain();
+			const double Radius = Land.radiusM();
+			const auto Unit = [](const FVector& At) { return planet::normalized(planet::Vec3d(At.X, At.Y, At.Z)); };
+			const planet::Vec3d Was = Unit(Site.PositionM), Home = Land.carried(Was), Shift = Home - Was;
+			const bool bCarried = planet::dot(Shift, Shift) > 0.; // (near a settlement: its country came over as it was)
+			const auto Put = [&](const planet::Vec3d& Dir)
+			{
+				const planet::Vec3d At = Dir * (Radius + Land.heightAt(Dir));
+				return FVector(At.x, At.y, At.z);
+			};
+			// 0 nothing to stand on, 1 dry ground, 2 the same kind of ground as well
+			const auto Worth = [&](const planet::Vec3d& Dir)
+			{
+				const planet::TerrainSample There = Land.sampleAt(Dir);
+				if (Body.Visual().bHasWater && (There.heightM < 1. || There.underWater())) { return 0; }
+				const FVector At = Put(Dir);
+				if (Beside && FVector::Distance(Beside->PositionM, At) < TransectM + 1.) { return 0; }
+				return Body.GetActiveBiomeIdAtWorldPos(Body.FromPlanetM(planet::Vec3d(At.X, At.Y, At.Z))) == Site.Biome ? 2 : Land.slopeDegAt(Dir) > 30. ? 0 : 1;
+			};
+			planet::Vec3d Best = Home;
+			int32 Found = Worth(Home);
+			if (Found == 1 && bCarried) { Found = 2; } // (what was read there is there still)
+			const planet::Vec3d East = planet::normalized(planet::cross(FMath::Abs(Home.z) < .96 ? planet::Vec3d(0., 0., 1.) : planet::Vec3d(1., 0., 0.), Home)),
+				North = planet::cross(Home, East);
+			for (double Out = 200.; Found < 2 && Out < 400000.; Out *= 1.25)
+			{
+				for (int32 I = 0; I < 24 && Found < 2; ++I)
 				{
-					Site.PositionM *= (Out + Are[World] - Were[World]) / Out;
-					return true;
+					const double Phi = I * (UE_DOUBLE_PI / 12.) + Out * .00183, Arc = Out / Radius;
+					const planet::Vec3d Dir = planet::normalized(Home * FMath::Cos(Arc) + (East * FMath::Cos(Phi) + North * FMath::Sin(Phi)) * FMath::Sin(Arc));
+					if (const int32 Is = Worth(Dir); Is > Found) { Found = Is; Best = Dir; }
 				}
 			}
-			return false;
+			Site.PositionM = Put(Best);
+			Site.ElevationM = Land.heightAt(Best);
+			Site.WasM = 0.;
+			UE_LOG(LogTemp, Display, TEXT("[survey] %s of a smaller world: %s, now %s, %.1f m up"), *Site.Biome, Found == 0 ? TEXT("NO DRY GROUND FOUND")
+				: Found == 1 ? TEXT("other ground near by") : bCarried ? TEXT("carried with its country") : TEXT("the same kind of ground"), *Site.Coordinates(), Site.ElevationM);
 		}
 
 		bool ReadSite(const TSharedPtr<FJsonObject>& Value, FSite& Site)
@@ -211,6 +249,18 @@ namespace SpaceSurvey
 		return Document;
 	}
 
+	int32 FBook::OntoTheLand(const APlanetActor& Body)
+	{
+		int32 Moved = 0;
+		for (FEntry& Row : Records)
+		{
+			if (Row.First.Seed != Body.Terrain().params().seed) { continue; }
+			if (Row.First.WasM > 0.) { BringOver(Body, Row.First, nullptr); ++Moved; }
+			if (Row.Second && Row.Second->WasM > 0.) { BringOver(Body, *Row.Second, &Row.First); ++Moved; }
+		}
+		return Moved;
+	}
+
 	void FBook::Load(const TSharedPtr<FJsonObject>& Object)
 	{
 		Records.Reset();
@@ -227,8 +277,8 @@ namespace SpaceSurvey
 			const TSharedPtr<FJsonObject>* Pair = nullptr;
 			FSite Other;
 			const bool bPair = Row->TryGetObjectField(TEXT("pair"), Pair) && ReadSite(*Pair,Other);
-			OntoTheWorldAsItIs(Candidate.First);
-			if (bPair) { OntoTheWorldAsItIs(Other); }
+			NoteFormerWorld(Candidate.First);
+			if (bPair) { NoteFormerWorld(Other); }
 			if (bPair
 				&& Other.Seed == Candidate.First.Seed && Other.Biome == Candidate.First.Biome &&
 				IsNewReading(1,FVector::Distance(Candidate.First.PositionM,Other.PositionM))) { Candidate.Second = Other; }
@@ -237,7 +287,7 @@ namespace SpaceSurvey
 		const TSharedPtr<FJsonObject>* Bearing = nullptr;
 		FSite Mark;
 		if (Object->TryGetObjectField(TEXT("bearing"), Bearing) && ReadSite(*Bearing,Mark)
-			&& !OntoTheWorldAsItIs(Mark)) // (the land there is another one now: a new bearing is given instead)
+			&& (NoteFormerWorld(Mark), Mark.WasM == 0.)) // (the way there is another one now: a new bearing is given instead)
 		{
 			const FEntry* Existing = Find(Mark);
 			if (!Existing || IsNewReading(Existing->Count(),FVector::Dist(Existing->First.PositionM,Mark.PositionM)))

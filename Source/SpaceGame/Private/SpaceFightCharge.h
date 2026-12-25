@@ -36,4 +36,6 @@ namespace SpaceFightCharge
 	void Step(UWorld& World, double Dt);
 	/** For a test: how many have gone off. */
 	int32 GoneOff();
+	/** Whatever was dropped and lies about is taken away: between two scenes of a film. */
+	void Sweep();
 }

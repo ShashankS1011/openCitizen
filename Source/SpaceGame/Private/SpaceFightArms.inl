@@ -2,6 +2,7 @@
 // out. It goes away again when there is time for it. Part of SpaceNpcMind.cpp, before SpaceCoverFight.inl.
 
 static constexpr double SwapSec = .86, SwapAt = .40;
+static void KnowFighter(FNpcCombatRuntimeState& State, uint32 Seed, bool bDrilled, bool bWild);
 
 /** Asked when the weapon in hand is empty, or nearly so. True when they are going for the other one instead of a fresh pack. */
 bool ASpaceNpc::SwapArms(const AActor* Target, const bool bPacks)
@@ -32,9 +33,21 @@ void ASpaceNpc::TickSwap(const double Dt)
 {
 	FSpaceFightActs& Mine = Acts();
 	if (Mine.SwapFor < 0.) { return; }
+	const bool bShows = SpaceFightSling::Shows();
+	const SpaceFightSling::FBeats Beat = SpaceFightSling::Beats(Mine.bSwapToSide);
+	const double HalfWay = bShows ? SpaceFightSling::Turns/SpaceFightSling::Rate : SwapAt, Whole = bShows ? Beat.Whole/SpaceFightSling::Rate : SwapSec;
+	Mine.SwapFrame = GFrameCounter;
+	if (bShows && Mine.bFloored)
+	{
+		// Struck down in the middle of it: whichever they had by then.
+		if (Mine.SwapFor < HalfWay) { SlingLong(Mine.bSideOut); }
+		Mine.bHandEmpty = false;
+		Mine.SwapFor = -1.;
+		return;
+	}
 	const double Was = Mine.SwapFor;
 	Mine.SwapFor += Dt;
-	if (Was < SwapAt && Mine.SwapFor >= SwapAt)
+	if (Was < HalfWay && Mine.SwapFor >= HalfWay)
 	{
 		FSpaceFightActs::FArm Now{GunBite, GunEvery, GunReach, GunBurst, GunMag, Mag};
 		if (Mine.bSwapToSide)
@@ -44,10 +57,73 @@ void ASpaceNpc::TickSwap(const double Dt)
 		}
 		else { GunBite = Mine.Long.Bite; GunEvery = Mine.Long.Every; GunReach = Mine.Long.Reach; GunBurst = Mine.Long.Burst; GunMag = Mine.Long.Whole; Mag = Mine.Long.Left; }
 		Mine.bSideOut = Mine.bSwapToSide;
-		SlingLong(Mine.bSideOut);
+		if (!bShows) { SlingLong(Mine.bSideOut); }
 		ShowGun(true);
 	}
-	if (Mine.SwapFor >= SwapSec) { Mine.SwapFor = -1.; }
+	if (bShows && Body)
+	{
+		// Out of the hand where Epic's movement lets go of it, and across to its place; then the hand is empty until it has the other.
+		// (The one vanished and the other was there, in one frame, both hands before the belly.)
+		using namespace SpaceFightSling;
+		const FRig& Rig = Of(Body);
+		const double T = Mine.SwapFor*Rate;
+		if (Was*Rate < Beat.Lets && T >= Beat.Lets) { Mine.SwapFrom = InHand(*Body, HeldPropMeshComp, Mine.bSwapToSide ? Rig.Long : Rig.Side); }
+		const double Gone = 1.-Ease(T, Beat.Lets, Beat.Away), Has = Mine.SwapFor < HalfWay ? 0. : Ease(T, Beat.Takes, Beat.Comes);
+		const FVector Off(0., 4., 0.);
+		Mine.bHandEmpty = T >= Beat.Lets && Has < 1.;
+		UStaticMeshComponent* Side = Mine.Holstered.Get();
+		if (T >= Beat.Lets && (Mine.bSwapToSide || Has < 1.)) { SlingLong(true); }
+		if (!Mine.bSwapToSide && Has >= 1.) { SlingLong(false); }
+		UStaticMeshComponent* Long = Mine.Slung.Get();
+		if (Mine.bSwapToSide)
+		{
+			if (Long && Rig.bHas) { PutRound(*Long, Rig.Long, Rig.Flank, Mine.SwapFrom, Gone); }
+			if (Side) { Put(*Side, Rig.Side, InHand(*Body, HeldPropMeshComp, Rig.Side), Has, Off); Side->SetVisibility(Has < 1.); }
+		}
+		else
+		{
+			if (Side) { Put(*Side, Rig.Side, Mine.SwapFrom, T < Beat.Lets ? 0. : Gone, Off); Side->SetVisibility(T >= Beat.Lets); }
+			if (Long && Rig.bHas) { PutRound(*Long, Rig.Long, Rig.Flank, InHand(*Body, HeldPropMeshComp, Rig.Long), Has); }
+		}
+		if (bGunShown && HeldPropMeshComp) { HeldPropMeshComp->SetVisibility(!Mine.bHandEmpty); }
+	}
+	if (Mine.SwapFor >= Whole) { Mine.SwapFor = -1.; Mine.bHandEmpty = false; }
+}
+
+/** The belt with the holster on it, on everybody who has a second weapon, from when they are first met: nobody grows one in the middle of a fight. */
+void ASpaceNpc::WearHarness()
+{
+	if (!SpaceFightSling::Shows() || !FightActsOn() || Berth || !bIsMetaHumanBody || !Body || !bFighter || GunBite <= 0. || bLaidDown) { return; }
+	FNpcCombatRuntimeState& State = GetNpcCombatState(this);
+	FSpaceFightActs& Mine = State.Acts;
+	if (!Mine.bKnown)
+	{
+		if (!State.Cover.bKnown) { State.Cover.Know(AppearanceSeed ^ static_cast<uint32>(PersonId*7919+GetUniqueID()), Skill); }
+		const bool bWildSide = RawRole == TEXT("raider") || bLeavesWhenBroken || SideCache == static_cast<int32>(ESpaceFaction::Kites);
+		KnowFighter(State, AppearanceSeed+static_cast<uint32>(PersonId), !bWildSide && (RawRole == TEXT("guard") || bCrew || Skill >= 2), bWildSide);
+	}
+	if (!Mine.bSidearm || (GunReach < 9000. && !Mine.bSideOut)) { return; }
+	const USkeletalMeshComponent* On = Body;
+	if (USceneComponent* Had = Mine.Harness.Get(); Had && Had->GetAttachParent() != On)
+	{
+		// (Somebody else's body by now.)
+		Had->DestroyComponent();
+		if (Mine.Holstered.IsValid()) { Mine.Holstered->DestroyComponent(); }
+		Mine.Harness = nullptr;
+		Mine.Holstered = nullptr;
+	}
+	if (!Mine.Harness.IsValid())
+	{
+		Mine.Harness = SpaceFightSling::Harness(*this, Body);
+		if (!Mine.Harness.IsValid()) { return; }
+		Mine.Holstered = SpaceFightSling::Hang(*this, Body, TEXT("weapon_pistol_holstered"));
+		if (Mine.Holstered.IsValid()) { Mine.Holstered->SetRelativeTransform(SpaceFightSling::Of(Body).Side); Mine.Holstered->SetCullDistance(9000.f); }
+	}
+	if (UStaticMeshComponent* Side = Mine.Holstered.Get(); Side && !Mine.InSwap())
+	{
+		const bool bThere = !Mine.bSideOut && ActiveHeldPropId != TEXT("weapon_pistol");
+		if (Side->IsVisible() != bThere) { Side->SetVisibility(bThere); Side->SetRelativeTransform(SpaceFightSling::Of(Body).Side); }
+	}
 }
 
 /** The rifle across the back while the other is in the hand. */
@@ -66,8 +142,10 @@ void ASpaceNpc::SlingLong(const bool bSlung)
 	Part->SetCanEverAffectNavigation(false);
 	Part->SetGenerateOverlapEvents(false);
 	Part->SetStaticMesh(Shape);
-	Part->SetupAttachment(Body, Socket);
-	Part->SetRelativeTransform(Lies);
+	const SpaceFightSling::FRig* Rig = SpaceFightSling::Close() ? &SpaceFightSling::Of(Body) : nullptr;
+	const bool bClose = Rig && Rig->bHas;
+	Part->SetupAttachment(Body, bClose ? SpaceFightSling::Bone() : Socket);
+	Part->SetRelativeTransform(bClose ? Rig->Long : Lies);
 	Part->RegisterComponent();
 	Mine.Slung = Part;
 }

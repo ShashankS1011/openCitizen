@@ -1009,8 +1009,10 @@ class Atelier:
             if self.line != "frontier":
                 self.match_seams()
             self.lose_waist()
-            if self.role.startswith(("rigger_", "drifter_", "broker_", "aid_")):
-                self.lose_lining()      # (the older coats have open seams with the shirt behind them)
+            if self.role.startswith(("rigger_", "drifter_", "broker_", "aid_", "tabard_")):
+                self.lose_lining()      # (the other old coats have open seams with the shirt behind them)
+            elif "female" in self.role and self.role.startswith(("transit_", "caravan_", "packet_", "folio_", "quay_", "shop_", "host_", "exchange_")):
+                self.lose_lining(sink=True)
             return self
         self.thorax()
         self.mantle()
@@ -1041,7 +1043,7 @@ class Atelier:
                 if near is not None:
                     self.mat[i] = self.mat[solid[near]]
 
-    def lose_lining(self):
+    def lose_lining(self, sink=False):
         """Leave out the shirt where a coat or vest lies over it.
 
         The two are skinned alike but not identically, and folds move them by more
@@ -1111,6 +1113,7 @@ class Atelier:
             if len(patch) < 90:
                 for k in patch:
                     del open_at[k]
+        bare = set(open_at)
         # How far each covered point is from the nearest bare one, along the cloth.
         queue = [(d, i) for i, d in open_at.items()]
         heapify(queue)
@@ -1129,8 +1132,23 @@ class Atelier:
         def stays(i):
             if max(sum(f for b, f in self.w[v].items() if b.startswith("upperarm")) for v in self.f[i]) > .12:
                 return True
+            # (And the flank to a hand below the armhole: under a lifted arm one saw the cut edge and black behind it.)
+            arm = self.j["upperarm_l"]
+            if all(abs(self.p[v].x) > .62*abs(arm.x) and arm.z-25.*self.s < self.p[v].z < arm.z for v in self.f[i]):
+                return True
             return max(self.p[v].z for v in self.f[i]) > self.neck.z-3.4*self.s and max(abs(self.p[v].x) for v in self.f[i]) < 11.*self.s
         gone = {i for i in gone if not stays(i)}
+        # What is left behind an armhole goes with the arm when it reaches forward and then lay as a scrap on the back of the
+        # coat. Under the coat it can lie deeper; the depth grows over three points from the edge.
+        ring, deep = set(bare), {}
+        for step in (.35, .7, 1.):
+            ring = {j for i in ring for j in around[i] if j not in bare and j not in deep}
+            deep.update((i, step) for i in ring)
+        if sink:
+            for i, n in normal.items():
+                arm = sum(f for b, f in self.w[i].items() if b.startswith("upperarm"))
+                if i not in bare and self.p[i].y > self.org.y:
+                    self.p[i] = self.p[i]-unit(n)*1.5*self.s*deep.get(i, 1.)*max(0., 1.-max(0., arm-.08)/.26)
         self.leave_out(gone)
         self.follow()
         print(f"[Atelier] {self.role}: {len(gone)} of {len(shirt)} shirt and trouser faces lie under a coat", flush=True)

@@ -46,6 +46,7 @@ def materials():
             name, TARGET, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         edit.set_material_instance_parent(mi, parent)
         colours = dict(zip(("Drill", "Shell", "Accent", "Second", "Signal", "Trouser", "Hide"), (*dyes, trouser, hide)))
+        colours["Piping"] = colours["Shell"]          # (the clothing material asks for it; no hat has any)
         for key in tailor.PARAMETERS:
             edit.set_material_instance_vector_parameter_value(mi, tailor.colour_name(key), unreal.LinearColor(*fabrics.linear(colours[key]), 1.))
         edit.set_material_instance_vector_parameter_value(mi, "YarnFinish", unreal.LinearColor(2. if style == "wrap" else 3., 1., .24, 1.))

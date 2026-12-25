@@ -9,12 +9,12 @@
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpaceSite.h"
 #include "UObject/StrongObjectPtr.h"
+#include "SpacePlaceSum.h"
 
 namespace SpaceFrontierWorks
 {
@@ -33,9 +33,7 @@ namespace SpaceFrontierWorks
 	{
 		TArray<uint8> Bytes;
 		if (!FFileHelper::LoadFileToArray(Bytes, *Path) || Bytes.IsEmpty()) { return false; }
-		FSHAHash Actual;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Actual.Hash);
-		return Actual.ToString().Equals(Expected, ESearchCase::IgnoreCase);
+		return SpacePlaceSum::Same(TEXT("the frontier works"), FPaths::GetCleanFilename(Path), Bytes, Expected);
 	}
 
 	static bool Read(const FString& Name, const FDoc& Report, FRows& Kept, TArray<FBatch>& Batches)

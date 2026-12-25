@@ -11,10 +11,12 @@ Besides that, each its own kind in the one ranked list:
   twisted      an elbow stuck out behind at the height of the shoulder; a knee bent the wrong way for the hips above it; neck or back past what people do (degrees)
   rolled       skin wrung round an arm or a leg that is where it should be: hardly seen, so only with --fine or --only rolled
   jump         a joint that turns faster than anybody's, if only for a frame (degrees a second)
+  at the change  the same, as somebody's simple body from afar gives way to the one in full
   stretched    a limb that is not its own length (cm);  raised: an elbow over the shoulder, an arm flung up, or a hand held out from a rifle at rest, with nothing that asks for it
   person, load a limb in somebody else; what is carried in its bearer or in others (cm3)
   through      a limb in furniture, a wall, the ground (cm);  turned away: chest or back off what the act is about (degrees)
   whirled      the whole body turned about faster than anybody turns (degrees in one go)
+  flipped      the hips turned by over 60 degrees from one frame to the next, lying down too; every time on its own row (degrees)
   held off     sitting back with the arm out straight to what it holds, for over two seconds (% of the arm's length)
   gets nowhere legs under way while the body stays on one spot (seconds)
   skates       along at a run with a knee on the ground (cm a second)
@@ -67,9 +69,9 @@ def tapes(paths):
     return found
 
 
-UNIT = {"inside": "cm3", "twisted": "deg", "rolled": "deg", "in the air": "cm", "off the floor": "cm", "whirled": "deg", "found standing": "cm", "to and fro": "deg", "gets nowhere": "s", "skates": "cm/s", "jump": "d/s", "just found": "d/s", "stretched": "cm", "raised": "cm", "held off": "%", "person": "cm3", "load": "cm3", "through": "cm", "turned away": "deg"}
-WEIGHT = {"inside": 1.2, "twisted": 1., "rolled": .3, "in the air": 1.5, "off the floor": 1.5, "whirled": 1.2, "found standing": 1.2, "to and fro": 1.2, "gets nowhere": 1.3, "skates": 1.2, "jump": .5, "just found": .3, "stretched": .6, "raised": .8, "held off": .8, "person": 1., "load": .7, "through": .8, "turned away": 1.}
-LEAST = {"jump": 0., "just found": 0., "whirled": 0., "found standing": 0., "to and fro": 0., "gets nowhere": 0., "turned away": .5, "held off": 2., "stretched": .1, "off the floor": 1.}  # seconds in a row; the others --for
+UNIT = {"flipped": "deg", "inside": "cm3", "twisted": "deg", "head": "deg", "rolled": "deg", "in the air": "cm", "off the floor": "cm", "whirled": "deg", "found standing": "cm", "to and fro": "deg", "gets nowhere": "s", "skates": "cm/s", "jump": "d/s", "just found": "d/s", "at the change": "d/s", "stretched": "cm", "raised": "cm", "held off": "%", "person": "cm3", "load": "cm3", "through": "cm", "turned away": "deg"}
+WEIGHT = {"flipped": 1.5, "inside": 1.2, "twisted": 1., "head": 1.2, "rolled": .3, "in the air": 1.5, "off the floor": 1.5, "whirled": 1.2, "found standing": 1.2, "to and fro": 1.2, "gets nowhere": 1.3, "skates": 1.2, "jump": .5, "just found": .3, "at the change": .8, "stretched": .6, "raised": .8, "held off": .8, "person": 1., "load": .7, "through": .8, "turned away": 1.}
+LEAST = {"flipped": 0., "jump": 0., "just found": 0., "at the change": 0., "whirled": 0., "found standing": 0., "to and fro": 0., "gets nowhere": 0., "turned away": .5, "head": .4, "held off": 2., "stretched": .1, "off the floor": 1.}  # seconds in a row; the others --for
 
 
 def lasting(seconds):
@@ -227,6 +229,8 @@ def skins(names):
     folder.mkdir(exist_ok=True)
     want = [n.replace("SKM_Orbital_", "").replace("SK_StreetWear_", "") for n in names]
     want = [n for n in want if not (folder / f"SKM_Orbital_{n}.skin").exists()]
+    # (somebody with no outfit of ours on has nothing to be drawn from: left out, not the end of the whole check)
+    want = [n for n in want if (HERE.parents[2] / f"SourceAssets/generated/orbital_workwear/SKM_Orbital_{n}.fbx").exists()]
     if want:
         subprocess.run([sys.executable, str(HERE / "garments.py"), str(folder), *want], check=True, stdout=subprocess.DEVNULL)
     return folder
@@ -236,6 +240,7 @@ def draw(exe, bad, out, env, before=""):
     """out: a sheet with one row for each: from in front, from their left, from their right, from behind."""
     from PIL import Image
     folder = skins({s[3][3] for _, _, s, *_ in bad})
+    bad = [b for b in bad if (folder / f"SKM_Orbital_{b[2][3][3].replace('SKM_Orbital_', '').replace('SK_StreetWear_', '')}.skin").exists()]
     pictures = []
     for _, _, s, *_ in bad:
         tape, frame, who = s[3][:3]

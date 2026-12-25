@@ -19,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kestrel_report as rounded      # noqa: E402
 import kestrel_square_hull as hull      # noqa: E402
 
-LAPS = ((10.88, -3.80, 1.02), (7.98, -3.80, 1.26))
+LAPS = ((10.77, -3.80, .94), (7.87, -3.80, 1.18))
+SILLS = [[x, -3.80+y, z] for x, z in ((10.54, 1.26), (7.64, 1.50)) for y in (-.62, .62)]
 FOLDER = rounded.ROOT/"SourceAssets/generated/ships_v7/kestrel_square"
 
 
@@ -40,6 +41,8 @@ def bring_up(doc):
         nozzle["radius"] = r
     # A second weak lamp for each seat, at the strip under its displays: over the lap, the consoles and the pedals.
     doc["lights"] += [{"kind": "footwell", "point": list(p)} for p in LAPS]
+    # Under the sills, over the consoles: at night the labels, the stick and the throttle can still be found.
+    doc["lights"] += [{"kind": "footwell", "point": p} for p in SILLS]
     return doc
 
 

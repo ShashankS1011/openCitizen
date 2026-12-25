@@ -18,6 +18,7 @@ namespace SpaceSurvey
 		double Slope = 0.;
 		double WindMps = 0.;
 		int32 Day = 0;
+		double WasM = 0.; // read on a world of this radius that is larger today: still to be brought onto its land (FBook::OntoTheLand)
 
 		bool Valid() const;
 		FString Region() const;
@@ -52,6 +53,9 @@ namespace SpaceSurvey
 		TSharedRef<FJsonObject> Save() const;
 		void Load(const TSharedPtr<FJsonObject>& Object);
 		const TArray<FEntry>& Entries() const { return Records; }
+		/** Sites of a game kept while the worlds were smaller, brought onto the land of this one: with the country they lie in, where that
+		 * was carried over (it keeps its distances and directions), or else onto dry ground of the same kind near by. Returns how many. */
+		int32 OntoTheLand(const APlanetActor& Body);
 
 	private:
 		TArray<FEntry> Records;

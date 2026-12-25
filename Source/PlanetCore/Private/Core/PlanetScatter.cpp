@@ -1,4 +1,5 @@
 #include "PlanetScatter.h"
+#include "PlanetStands.h"
 
 #include "PlanetCubeSphere.h"
 #include "PlanetForest.h"
@@ -76,7 +77,8 @@ static double builtForestCover(const TerrainModel& terrain, const Vec3d& unitDir
 // shade of slopes turned from the sun, less for steep, thin or cold ground. Chance (fire, wind, grazing)
 // only moves the edge, by the same share at every size, so edges are ragged rather than round.
 // Seen coarsely (fineM), patches too small to show give the share they cover instead of a speckle.
-double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSample& sample, double slopeDeg, const Climate& climate, double fineM) {
+double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSample& sample, double slopeDeg, const Climate& climate, double fineM, double* lean) {
+    if (lean) { *lean = -1.0; }
     const double r = terrain.radiusM();
     const uint32_t seed = terrain.params().seed + 7300u;
     const NatureSample land = terrain.natureAt(dir, 400.0);
@@ -90,18 +92,7 @@ double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSam
                 + 0.35 * (1.0 - smoothstep(10.0, 155.0, sample.bankM()));
     if (site < -0.75) { return 0.0; }
     const Landform form = terrain.landformAt(dir, std::max(fineM, 30.0)); // (young lava has no soil for a tree)
-    site -= 1.6 * form.lava * (0.35 + 0.65 * form.fresh) + (terrain.nature()->mosaic > 0.0 ? 0.25 * form.cone + 1.2 * form.cinders : 1.2 * form.cone);
-    if (terrain.nature()->mosaic > 0.0) {
-        // A wet valley floor is meadow and reed: trees keep to the dry banks between the old beds, and to the swells of a plain.
-        const double floor = smoothstep(0.45, 0.80, land.alluvium) * (1.0 - smoothstep(0.03, 0.10, steep));
-        const double beds = valleyBeds(terrain, dir, sample, steep, fineM);
-        site -= 0.40 * floor * smoothstep(0.35, 0.65, land.flow);
-        // However good the ground, some of it is always open: wind, fire and age see to that.
-        if (site > 0.02) { site = 0.02 + 0.19 * (1.0 - std::exp(-(site - 0.02) / 0.19)); }
-        // The wet floor has more meadow still, and salt wind keeps low open coasts bare but for the dips.
-        site -= 0.16 * floor + 0.22 * (1.0 - smoothstep(8.0, 45.0, land.heightM)) * (1.0 - smoothstep(6.0, 30.0, sample.heightM)) * smoothstep(-0.5, 0.3, form.rise + 0.4);
-        site += 0.16 * form.rise + (0.16 + 0.10 * floor) * beds;
-    }
+    site -= 1.6 * form.lava * (0.35 + 0.65 * form.fresh) + 1.2 * form.cone;
     // Bend the ground a little before asking chance, larger patches bending the smaller ones.
     const auto seen = [fineM](double wide) { return smoothstep(1.0, 2.5, wide / std::max(fineM, 0.01)); };
     const double s1 = seen(4100.0), s2 = seen(1300.0);
@@ -119,6 +110,19 @@ double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSam
     }
     const double blur = 0.42 * std::sqrt(hidden);
     double cover = smoothstep(-0.10 - blur, 0.16 + blur, site + 0.95 * chance);
+    if (lean) { *lean = site + 0.95 * chance; }
+    // However good the ground, a wood has clearings, from a few trees' width to a kilometre: wind, fire and old age see to that.
+    // (Without them the wettest country is one even roof to the horizon.)
+    if (cover > 0.0) {
+        double fell = 0.0, part = 0.66, across = 1500.0, first = seen(across), lost = 0.0;
+        for (uint32_t i = 0; i < 5u; ++i) {
+            const double s = seen(across);
+            if (s > 0.0) { fell += s * part * gradientNoise3(bent * (r / across), seed + 11u + i); }
+            lost += part * part * (1.0 - s); part *= 0.72; across *= 0.38;
+        }
+        const double soft = 0.05 + 0.3 * std::sqrt(lost);
+        cover *= 1.0 - lerpd(0.07, 0.82 * smoothstep(0.25 - soft, 0.25 + soft, fell), first);
+    }
     // Rubble that still moves carries no trees, nor do raw crests.
     cover *= 1.0 - 0.85 * smoothstep(0.35, 0.75, static_cast<double>(sample.talusMask)) * smoothstep(0.30, 0.55, steep);
     cover *= 1.0 - 0.7 * smoothstep(0.62, 0.90, static_cast<double>(sample.wearMask)) * smoothstep(0.25, 0.55, steep);
@@ -128,7 +132,7 @@ double wildWoods(const TerrainModel& terrain, const Vec3d& dir, const TerrainSam
 
 static double forestCover(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
                           double slopeDeg, double woodlandSlopeDeg, const Climate* knownClimate = nullptr,
-                          const BiomeSample* knownBiome = nullptr) {
+                          const BiomeSample* knownBiome = nullptr, double fineM = 0.0) {
     if (isInsideExcavatedPit(terrain, unitDir)) {
         return 0.0;
     }
@@ -139,7 +143,7 @@ static double forestCover(const TerrainModel& terrain, const Vec3d& unitDir, con
     const double wild = terrain.nature() ? terrain.wildAt(unitDir) : 0.0;
     if (wild > 0.0) {
         const Climate here = knownClimate ? *knownClimate : terrain.climateAt(unitDir, sample.heightM);
-        const double woods = wildWoods(terrain, unitDir, sample, slopeDeg, here, 0.0);
+        const double woods = wildWoods(terrain, unitDir, sample, slopeDeg, here, fineM);
         if (wild >= 1.0) { return woods; }
         return lerpd(builtForestCover(terrain, unitDir, sample, slopeDeg, woodlandSlopeDeg, &here, knownBiome), woods, wild);
     }
@@ -218,8 +222,8 @@ double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const Te
 }
 
 double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
-                     double slopeDeg, const Climate& climate, const BiomeSample& biome) {
-    return forestCover(terrain, unitDir, sample, slopeDeg, slopeDeg, &climate, &biome);
+                     double slopeDeg, const Climate& climate, const BiomeSample& biome, double fineM) {
+    return forestCover(terrain, unitDir, sample, slopeDeg, slopeDeg, &climate, &biome, fineM);
 }
 
 // An upper bound before spending two more full terrain queries on the slope.
@@ -275,8 +279,11 @@ double wildSnow(const TerrainModel& terrain, const Vec3d& unitDir, const Terrain
     if (terrain.params().terrainKind == EPlanetTerrainKind::Desert || climate.temperatureC > 5.0) { return 0.0; }
     const double r = terrain.radiusM();
     // Patches from some kilometres down to a few steps. What is too fine to be drawn widens the edge instead.
+    const bool formed = terrain.nature() && terrain.nature()->snowfields > 0.0;
     double fold = 0.0, lost = 0.0, much = 0.34, wide = 4200.0;
     for (int i = 0; i < 6; ++i) {
+        // (Below some hundred metres the land itself shapes a snowfield. Noise of that size cut it into round spots, like a cow's hide.)
+        if (formed && i == 3) { much *= 0.35; }
         const double seen = smoothstep(1.0, 2.5, wide / std::max(fineM, 1.0e-6));
         if (seen > 0.0) { fold += much * seen * gradientNoise3(unitDir * (r / wide), terrain.params().seed + 5200u + static_cast<uint32_t>(i)); }
         lost += much * (1.0 - seen);
@@ -284,6 +291,21 @@ double wildSnow(const TerrainModel& terrain, const Vec3d& unitDir, const Terrain
         wide *= 0.32;
     }
     const double hollow = smoothstep(0.30, 0.70, static_cast<double>(sample.flowMask)), rib = static_cast<double>(sample.wearMask);
+    if (formed) {
+        const double warm = climate.temperatureC + 3.0 * (1.0 - smoothstep(0.12, 0.42, climate.moisture)) - 5.0 * shade + 5.0 * fold - 2.0 * hollow + 1.6 * rib;
+        // (A face holds less the steeper it is; the last of it lies thin, in the cracks.)
+        const double steep = slopeDeg + 5.0 * fold + 6.0 * rib - 5.0 * hollow, least = -4.4 - 2.2 * lost, most = -0.9 + 2.2 * lost, holds = 31.0 - 4.0 * lost, sheds = 51.0 + 5.0 * lost;
+        // How far a place stands out of the land about it, at two sizes: the wind strips the ribs and fills the gullies and the lee of every step.
+        // (Asked for only where it can change the answer: it is half the work.)
+        const double wideM = std::max(420.0, 2.5 * fineM), coarse = smoothstep(420.0, 150.0, fineM), close = fineM < 60.0 ? 0.55 : 0.0;
+        if (warm - 2.6 * (coarse + close) >= most || steep - 11.0 * coarse >= sheds) { return 0.0; }
+        if (warm + 2.6 * (coarse + close) <= least && steep + 11.0 * coarse <= holds) { return 1.0; }
+        const double nearM = close > 0.0 ? terrain.heightAt(unitDir, 110.0) : sample.heightM;
+        const double out = coarse > 0.0 ? coarse * clampd((nearM - terrain.heightAt(unitDir, wideM)) / 22.0, -1.0, 1.0) : 0.0;
+        // (Small steps only thin it: when they also decided what slides off, every second corner of a wide grid lay bare, a comb of teeth.)
+        const double small = close * clampd((sample.heightM - nearM) / 8.0, -1.0, 1.0);
+        return (1.0 - smoothstep(least, most, warm + 2.6 * (out + small))) * (1.0 - smoothstep(holds, sheds, steep + 11.0 * out));
+    }
     double t = climate.temperatureC + 3.0 * (1.0 - smoothstep(0.12, 0.42, climate.moisture)); // (dry cold lands hold little of it)
     t += 5.5 * fold - 5.0 * shade - 3.0 * hollow + 2.4 * rib;
     const double lies = 1.0 - smoothstep(-3.4 - 2.2 * lost, -1.8 + 2.2 * lost, t);
@@ -418,6 +440,9 @@ static void scatterGrid(const TerrainModel& terrain, const NodeId& node, const S
             const double u = bounds.u0 + cellUv * (static_cast<double>(cx) + jitterU);
             const double v = bounds.v0 + cellUv * (static_cast<double>(cy) + jitterV);
             const Vec3d dir = faceUvToDirection(node.face, u, v);
+            if (layer.yields && standsRule(terrain, dir)) {
+                continue;
+            }
 
             const TerrainSample sample = terrain.sampleAt(dir);
             const double height = sample.heightM;

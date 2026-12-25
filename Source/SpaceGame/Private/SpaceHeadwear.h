@@ -57,6 +57,18 @@ namespace SpaceHeadwear
 		return FPackageName::DoesPackageExist(Package(Hat)) ? Hat : FString();
 	}
 
+	struct FDye { FColor Cloth, Second; };
+	/** The colour of it, for the figure in the distance too (SpaceFarCrowd.cpp). */
+	inline const FDye& DyeOf(const int32 Seed)
+	{
+		// (None in a hue and lightness that skin has: a close cap in such a dye looks like a bare skull.)
+		static const FDye Dyes[] = {
+			{FColor(141, 128, 104), FColor(162, 147, 122)}, {FColor(92, 40, 38), FColor(118, 62, 56)}, {FColor(77, 90, 102), FColor(102, 117, 127)},
+			{FColor(95, 97, 72), FColor(122, 122, 92)}, {FColor(112, 100, 56), FColor(138, 126, 80)}, {FColor(62, 41, 60), FColor(88, 64, 84)},
+			{FColor(176, 166, 146), FColor(196, 187, 168)}, {FColor(66, 69, 73), FColor(90, 93, 97)}, {FColor(62, 92, 90), FColor(92, 120, 116)}};
+		return Dyes[Mix(static_cast<uint32>(Seed)^0x5EA7u)%UE_ARRAY_COUNT(Dyes)];
+	}
+
 	inline UStaticMeshComponent* PutOn(USkeletalMeshComponent* On, AActor* Owner, const FString& Hat, const int32 Seed, const double Grow = 1.)
 	{
 		static const FName Bone(TEXT("head"));
@@ -80,14 +92,9 @@ namespace SpaceHeadwear
 		Part->ComponentTags.Add(TEXT("Headwear"));
 		Part->SetCastShadow(On->CastShadow);
 		Part->SetCullDistance(On->LDMaxDrawDistance);
-		struct FDye { FColor Cloth, Second; };
-		static const FDye Dyes[] = {
-			{FColor(141, 128, 104), FColor(162, 147, 122)}, {FColor(132, 80, 58), FColor(156, 106, 80)}, {FColor(77, 90, 102), FColor(102, 117, 127)},
-			{FColor(95, 97, 72), FColor(122, 122, 92)}, {FColor(124, 103, 74), FColor(148, 127, 98)}, {FColor(91, 70, 80), FColor(117, 96, 106)},
-			{FColor(176, 166, 146), FColor(196, 187, 168)}, {FColor(66, 69, 73), FColor(90, 93, 97)}, {FColor(62, 92, 90), FColor(92, 120, 116)}};
 		if (UMaterialInstanceDynamic* Cloth = Part->CreateDynamicMaterialInstance(0))
 		{
-			const FDye& Dye = Dyes[Mix(static_cast<uint32>(Seed)^0x5EA7u)%UE_ARRAY_COUNT(Dyes)];
+			const FDye& Dye = DyeOf(Seed);
 			const FLinearColor Main(Dye.Cloth);
 			Cloth->SetVectorParameterValue(TEXT("FabricDrill"), Main);
 			Cloth->SetVectorParameterValue(TEXT("FabricSecond"), FLinearColor(Dye.Second));

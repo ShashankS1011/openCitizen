@@ -526,6 +526,7 @@ void ASpaceShip::PlaceParts()
 				Pose.AddToTranslation(FVector(0.0, 0.0, GearSuspension.StrokeM * 100.0));
 			}
 			Mesh->SetRelativeTransform(Pose);
+			if (Kind.Parts[Index].Category == TEXT("gear_strut")) { Mesh->SetHiddenInGame(shrike::HidesLeg(Kind.Id, Kind.Parts[Index].Category, GearNow)); }
 		}
 	}
 }

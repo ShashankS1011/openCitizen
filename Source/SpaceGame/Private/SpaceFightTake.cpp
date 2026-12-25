@@ -18,6 +18,8 @@
 #include "SpaceCharacter.h"
 #include "SpaceCoverGround.h"
 #include "SpaceCoverMind.h"
+#include "SpaceFightCharge.h"
+#include "SpaceFightCost.h"
 #include "SpaceFactions.h"
 #include "SpaceGameMode.h"
 #include "SpaceReviewCamera.h"
@@ -133,7 +135,7 @@ ASpaceNpc* FSpaceFightTake::Put(ASpaceGameMode& Game, ASpaceBattle* Battle, APla
 {
 	ASpaceNpc* Npc = Game.GetWorld()->SpawnActor<ASpaceNpc>();
 	const TCHAR* Looks[] = {TEXT("guard"), TEXT("worker"), TEXT("traveller")};
-	const TCHAR* Look = Looks[Seed%3];
+	const TCHAR* Look = Looks[!bSides ? Seed%3 : AheadCm < 0. ? 0 : 1+Seed%2];
 	// Not in the middle of a railing: the nearest place with room for them.
 	Npc->Up = Upright;
 	Npc->NearCm = 300.; // (from afar the floor is the bare land)
@@ -154,11 +156,23 @@ ASpaceNpc* FSpaceFightTake::Put(ASpaceGameMode& Game, ASpaceBattle* Battle, APla
 	return Npc;
 }
 
+void FSpaceFightTake::OverLand(AActor& Lens, const FVector& Up)
+{
+	// (It takes its height from whom it films, and stood under the meadow with somebody who had sunk into it.)
+	const ASpaceGameMode* Game = Lens.GetWorld() ? Lens.GetWorld()->GetAuthGameMode<ASpaceGameMode>() : nullptr;
+	const FVector Eye = Lens.GetActorLocation();
+	const APlanetActor* Planet = Game ? Game->BodyAt(Eye) : nullptr;
+	const double Under = Planet ? 30.-((Eye-Planet->GroundUnder(Eye)) | Up) : 0.;
+	if (Under > 0. && Under < 600.) { Lens.SetActorLocation(Eye+Up*Under); }
+}
+
 void FSpaceFightTake::Clear()
 {
 	for (auto& Each : Walls) { if (Each.IsValid()) { Each->Destroy(); } }
 	for (auto* List : {&Ours, &Theirs}) { for (auto& Each : *List) { if (Each.IsValid()) { Each->Destroy(); } } }
 	Walls.Reset(); Ours.Reset(); Theirs.Reset();
+	SpaceFightCharge::Sweep();
+	SpaceCoverNotHere() = FVector::ZeroVector;
 }
 
 void FSpaceFightTake::Start(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* Battle, APlanetActor* Planet, ASpaceCharacter& Walker, const int32 Owner,
@@ -183,12 +197,14 @@ void FSpaceFightTake::Start(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* 
 	// The player has to be about for anybody to be drawn close to, but nobody is to see them: in a box of their own.
 	const double BoothA = Id == Town ? -1900. : 0., BoothR = Id == Town ? 0. : -1500.;
 	const FVector Booth = At(BoothA, BoothR);
+	SpaceCoverNotHere() = Booth;
 	for (int32 Side = 0; Side < 4; ++Side)
 	{
 		Wall(World, BoothA+(Side == 0 ? 90. : Side == 1 ? -90. : 0.), BoothR+(Side < 2 ? 0. : Side == 2 ? 90. : -90.), Side < 2 ? 200. : 12., Side < 2 ? 12. : 200., 260., 0., Id != Town);
 	}
 	Walker.PlaceOnFloor(Planet, Booth, Fore);
 	Walker.GetRootComponent()->SetHiddenInGame(true, true);
+	Guns = Battle; Ball = Planet; Sent = 0; GoneAt = -1.;
 	const auto We = [&](const uint32 Seed, const double A, const double R) { Ours.Add(Put(Game, Battle, Planet, Owner, Seed, A, R)); };
 	const auto They = [&](const uint32 Seed, const double A, const double R) { Theirs.Add(Put(Game, Battle, Planet, Raiders, Seed, A, R)); };
 	if (Id == Town)
@@ -216,7 +232,7 @@ void FSpaceFightTake::Start(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* 
 		for (int32 I = 0; I < 4; ++I) { We(9120+I*7, -1250., -450.+300.*I); They(9220+I*5, 1250., -450.+300.*I); }
 	}
 	else { Wall(World, -500., 0., 260., 42., 104.); Wall(World, -960., 260., 230., 30., 230.); Wall(World, 800., -40., 240., 40., 230.); We(9116, -760., 40.); They(9205, 1000., 0.); }
-	Csv = TEXT("frame,time,phase,out,blind,weight,stress,low,round_side,speed,shots,mag,clear,foot_slide_l,foot_slide_r,wall_gap,sink,through,muzzle_past,head_over,turn,reload,part,neck,snap,pace,against,over,hipsnap\n");
+	Csv = TEXT("frame,time,phase,out,blind,weight,stress,low,round_side,speed,shots,mag,clear,foot_slide_l,foot_slide_r,wall_gap,sink,through,muzzle_past,head_over,turn,reload,part,neck,snap,pace,against,over,hipsnap,tape\n");
 }
 
 bool FSpaceFightTake::Beside(ACameraActor& Lens, const ASpaceNpc& Who, const double Dt)
@@ -255,9 +271,22 @@ bool FSpaceFightTake::Beside(ACameraActor& Lens, const ASpaceNpc& Who, const dou
 
 void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& ShotDir, const double Time, const double Dt, const double Duration)
 {
+	const FSpaceFightCost::FScope Timed(FSpaceFightCost::Test);
 	ASpaceNpc* Star = nullptr;
 	for (const auto& Each : Ours) { if (Each.IsValid() && !Each->IsDead()) { Star = Each.Get(); break; } }
 	if (!Star) { return; }
+	// With the last of the others out of it, one more comes from behind where they were: the scene is about a fight, and one of them was over after nine of its thirty seconds.
+	{
+		int32 Up1 = 0;
+		for (const auto& Each : Theirs) { Up1 += Each.IsValid() && !Each->IsOutOfIt() && !Each->HasGivenUp(); }
+		GoneAt = Up1 > 0 || Time <= 0. ? -1. : GoneAt < 0. ? Time : GoneAt;
+		ASpaceGameMode* Game = Star->GetWorld()->GetAuthGameMode<ASpaceGameMode>();
+		if (GoneAt >= 0. && Time-GoneAt > 1.5 && Sent < 3 && Duration-Time > 5. && Game && Ball.IsValid())
+		{
+			Theirs.Add(Put(*Game, Guns.Get(), Ball.Get(), static_cast<int32>(ESpaceFaction::Kites), 9260+Sent*7, 1900., 120.-160.*Sent));
+			++Sent; GoneAt = -1.;
+		}
+	}
 	// They know of one another from the start.
 	for (int32 Team = 0; Team < 2; ++Team)
 	{
@@ -269,7 +298,8 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 			ASpaceNpc* Best = nullptr;
 			for (const auto& Other : Team ? Ours : Theirs)
 			{
-				if (Other.IsValid() && !Other->IsDead() && (!Best || FVector::Dist(Other->FloorAt, Each->FloorAt) < FVector::Dist(Best->FloorAt, Each->FloorAt))) { Best = Other.Get(); }
+				// (Nor who has given up or lies wounded. Set on them anew in every frame, four winners stood with raised rifles for twenty seconds, and it passed.)
+				if (Other.IsValid() && !Other->IsDead() && !Other->IsOutOfIt() && (!Best || FVector::Dist(Other->FloorAt, Each->FloorAt) < FVector::Dist(Best->FloorAt, Each->FloorAt))) { Best = Other.Get(); }
 			}
 			if (!Best || Time <= 0.) { continue; }
 			Each->Foe = Best;
@@ -288,7 +318,7 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 		for (const auto& Who : *Each)
 		{
 			FSpaceCoverMind* Mind = Who.IsValid() ? const_cast<FSpaceCoverMind*>(Who->CoverMind()) : nullptr;
-			if (Mind && Mind->On()) { Mind->PlanIn = FMath::Max(Mind->PlanIn, 3.); }
+			if (Mind && Mind->On() && Mind->Blocked < 2) { Mind->PlanIn = FMath::Max(Mind->PlanIn, 3.); }
 		}
 	}
 	const double Share = Duration > 0. ? FMath::Clamp(Time/Duration, 0., .999) : 0.;
@@ -305,6 +335,7 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 			Shot.Toward = bBoth ? Subject.Foe->GetActorLocation() : FVector::ZeroVector;
 			Shot.Upright = Upright; Shot.bByBody = true;
 			Shot.Step(Lens, Subject, Dt, 300., 400., 50.f);
+			OverLand(Lens, Upright);
 			return;
 		}
 		const FVector Up = Upright;
@@ -385,16 +416,23 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 	++Phases[Phase];
 	Changes += Phase != Last;
 	Last = Phase;
-	if (Rounds >= 0 && Star->Mag < Rounds) { Shots += Rounds-Star->Mag; }
+	// (Nothing here lets off more than three in a frame. More gone at once is another magazine: a pistol drawn behind the wall had counted as nine rounds at nobody.)
+	if (Rounds >= 0 && Star->Mag < Rounds && Rounds-Star->Mag <= 3) { Shots += Rounds-Star->Mag; }
 	Rounds = Star->Mag;
+	// (When the one it looks at falls, it goes on with the next: what lies between the two of them is no leap of anybody's.)
+	if (StarWas != Star->GetUniqueID()) { StarWas = Star->GetUniqueID(); StarFrame = Frames; FootDown[0] = FootDown[1] = 0; }
+	const bool bSame = Frames-StarFrame > 3;
 	double Slide[2] = {0., 0.};
 	static const FName Balls[2] = {FName(TEXT("ball_l")), FName(TEXT("ball_r"))};
 	for (int32 I = 0; I < 2; ++I)
 	{
 		const FVector Now = Body->GetSocketLocation(Balls[I]);
 		const bool bDown = Mind->Weight >= 1. && Mind->Feet.Foot[I].Lift <= 0.;
-		if (bDown && bFootDown[I]) { Slide[I] = FVector::VectorPlaneProject(Now-LastFoot[I], Upright).Size(); PeakSlide = FMath::Max(PeakSlide, Slide[I]); }
-		bFootDown[I] = bDown;
+		// (The drawn foot comes down a frame or two after the plan has it down: the end of a step is not a slide.)
+		const double Over1 = (Now-Mind->Feet.Foot[I].AtCm) | Upright;
+		FootLow[I] = bDown && FootDown[I] > 0 ? FMath::Min(FootLow[I], Over1) : Over1;
+		if (bDown && FootDown[I] > 3 && Over1 < FootLow[I]+.7) { Slide[I] = FVector::VectorPlaneProject(Now-LastFoot[I], Upright).Size(); PeakSlide = FMath::Max(PeakSlide, Slide[I]); }
+		FootDown[I] = bDown ? FootDown[I]+1 : 0;
 		LastFoot[I] = Now;
 	}
 	// The face is a part of its own that copies the body. Where the two heads are not in one place, it has come off the collar.
@@ -425,9 +463,9 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 	{
 		const FVector Now = Body->GetSocketLocation(TEXT("head"));
 		// (Swinging over a wall the head and hips do move like that: watched frame by frame, it is as it should be.)
-		if (Frames > 3 && !Star->IsDead() && !Star->GoingOver()) { Snap = (HeadWas[0]-(HeadWas[1]+Now)*.5).Size(); }
+		if (bSame && !Star->IsDead() && !Star->GoingOver()) { Snap = (HeadWas[0]-(HeadWas[1]+Now)*.5).Size(); }
 		const FVector Hips = Body->GetSocketLocation(TEXT("pelvis"));
-		if (Frames > 3 && !Star->IsDead()) { HipSnap = (HipsWas[0]-(HipsWas[1]+Hips)*.5).Size(); }
+		if (bSame && !Star->IsDead()) { HipSnap = (HipsWas[0]-(HipsWas[1]+Hips)*.5).Size(); }
 		HipsWas[1] = HipsWas[0];
 		HipsWas[0] = Hips;
 		HeadWas[1] = HeadWas[0];
@@ -444,7 +482,7 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 	double Pace = 0., Against = 0., Over = 0.;
 	{
 		const FVector Now = Star->GetActorLocation();
-		if (Frames > 3 && Dt > 0. && !Star->IsDead())
+		if (bSame && Dt > 0. && !Star->IsDead())
 		{
 			const FVector Going = FVector::VectorPlaneProject(Now-WasAt, Upright)/Dt;
 			Pace = Going.Size();
@@ -505,8 +543,8 @@ void FSpaceFightTake::Step(const int32 Id, ACameraActor& Camera, const FString& 
 	const double Turned = LastFace.IsZero() || Dt <= 0. ? 0. : FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(LastFace | Star->GetActorForwardVector(), -1., 1.)))/Dt;
 	LastFace = Star->GetActorForwardVector();
 	PeakTurn = FMath::Max(PeakTurn, Turned);
-	Csv += FString::Printf(TEXT("%d,%.3f,%d,%.2f,%.2f,%.2f,%.2f,%d,%.0f,%.0f,%d,%d,%d,%.2f,%.2f,%.1f,%.1f,%d,%.1f,%.1f,%.0f,%.2f,%s,%.2f,%.1f,%.0f,%.0f,%.0f,%.1f\n"), Frames, Time, Phase, Mind->Out, Mind->Blind, Mind->Weight, Mind->Stress,
-		static_cast<int32>(Mind->Spot.bLow), Mind->Spot.Side, Mind->Speed, Shots, Star->Mag, static_cast<int32>(Mind->bMuzzleClear), Slide[0], Slide[1], Gap, Sink, static_cast<int32>(bThrough), Past, HeadOver, Turned, Star->ReloadFor, Worst, Neck, Snap, Pace, Against, Over, HipSnap);
+	Csv += FString::Printf(TEXT("%d,%.3f,%d,%.2f,%.2f,%.2f,%.2f,%d,%.0f,%.0f,%d,%d,%d,%.2f,%.2f,%.1f,%.1f,%d,%.1f,%.1f,%.0f,%.2f,%s,%.2f,%.1f,%.0f,%.0f,%.0f,%.1f,%u\n"), Frames, Time, Phase, Mind->Out, Mind->Blind, Mind->Weight, Mind->Stress,
+		static_cast<int32>(Mind->Spot.bLow), Mind->Spot.Side, Mind->Speed, Shots, Star->Mag, static_cast<int32>(Mind->bMuzzleClear), Slide[0], Slide[1], Gap, Sink, static_cast<int32>(bThrough), Past, HeadOver, Turned, Star->ReloadFor, Worst, Neck, Snap, Pace, Against, Over, HipSnap, Star->GetUniqueID());
 	if (HeroAt < 0. && ((Mind && Mind->Out > .97 && Shots > 0 && Mind->On()) || Time > Duration*.6)) { HeroAt = Time; }
 	if (!bHero && HeroAt >= 0. && !HeroFile.IsEmpty() && !FScreenshotRequest::IsScreenshotRequested())
 	{

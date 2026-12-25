@@ -1,12 +1,15 @@
 #include "PlanetHydrology.h"
 
 #include <algorithm>
+#include <cmath>
 #include <queue>
 
 #include "PlanetCubeSphere.h"
 #include "PlanetNoise.h"
 
 namespace planet {
+
+double riverCarried(double halfWidthM, double minWavelengthM) { return 1.0 - smoothstep(0.9, 1.45, 0.5 * minWavelengthM / (halfWidthM > 0.8 ? halfWidthM : 0.8)); }
 
 namespace {
 
@@ -80,6 +83,36 @@ void Hydrology::configure(const HydrologyParams& params) {
     CellSizeM = Params.radiusM * (kPi / 2.0) / static_cast<double>(Params.cellsPerFace);
 }
 
+// One number for a place on the ball, the same for all pieces that meet there.
+static uint64_t placeOf(const float* at) {
+    uint64_t h = 0;
+    // (Rounded half away from zero by hand: a call of lround for six numbers of each of four million pieces is a second of loading.)
+    for (int i = 0; i < 3; ++i) { const double v = static_cast<double>(at[i]) * 4.0e6; h = mix64(h ^ static_cast<uint32_t>(static_cast<int64_t>(v + (v < 0.0 ? -0.5 : 0.5)))); }
+    return h;
+}
+
+// What begins or ends at a place. The places are well mixed numbers already, so their low bits say where to look; sorted lists of millions of them took most of the time of laying the rivers.
+class PlaceTable {
+public:
+    static constexpr uint32_t kNone = 0xffffffffu;
+    explicit PlaceTable(size_t most) { size_t n = 16; while (n < most * 2) { n *= 2; } Rows.resize(n); }
+    // The value kept there, for reading and changing; what is new there begins as `first`.
+    uint32_t& at(uint64_t place, uint32_t first) {
+        size_t k = static_cast<size_t>(place) & (Rows.size() - 1);
+        while (Rows[k].value != kNone && Rows[k].place != place) { k = (k + 1) & (Rows.size() - 1); }
+        if (Rows[k].value == kNone) { Rows[k].place = place; Rows[k].value = first; }
+        return Rows[k].value;
+    }
+    uint32_t find(uint64_t place) const {
+        size_t k = static_cast<size_t>(place) & (Rows.size() - 1);
+        while (Rows[k].value != kNone && Rows[k].place != place) { k = (k + 1) & (Rows.size() - 1); }
+        return Rows[k].value;
+    }
+private:
+    struct Row { uint64_t place = 0; uint32_t value = kNone; };
+    std::vector<Row> Rows;
+};
+
 void Hydrology::binSegments(const std::vector<int>& segmentCell) {
     const int count = cellCount();
     // For every cell, the segments that pass close enough to shape any point in it.
@@ -92,30 +125,57 @@ void Hydrology::binSegments(const std::vector<int>& segmentCell) {
     const bool natural = Params.naturalCellM > 0.;
     const int spread = natural ? static_cast<int>(std::ceil(1300.0 / CellSizeM)) + 1
                                : static_cast<int>(std::ceil(reachM / CellSizeM)) + (Params.meanders ? 3 : 2);
+    Vec3d mid, right, above; // the frame of the last piece's cell: the pieces of one river follow each other, most of them in the same cell
+    Vec3d acrossRight, acrossAbove; // looking along the rows and along the columns of cells, so that whole ones can be passed over
+    double stepRight = 0.0, stepAbove = 0.0;
+    int framed = -1;
+    std::vector<Vec3d> centres(static_cast<size_t>((2 * spread + 1) * (2 * spread + 1))); // of the cells about it, in metres
+    std::vector<int> cells(centres.size());
+    if (natural) { pairs.reserve(Segments.size() * 7); }
     for (size_t s = 0; s < Segments.size(); ++s) {
         const Segment& segment = Segments[s];
-        const int home = Params.meanders ? cellIndex(segment.a * (1. / Params.radiusM)) : segmentCell[s];
+        const double swung = segment.swing >= 0 ? 1.3 * static_cast<double>(std::max(Swings[static_cast<size_t>(segment.swing)].ampA, Swings[static_cast<size_t>(segment.swing)].ampB)) : 0.0;
+        const int home = Params.meanders && !natural ? cellIndex(segment.a * (1. / Params.radiusM)) : segmentCell[s];
         // Most of these cells are too far off, and a flat reckoning of where they lie says so at a fraction of the cost.
         const int n = Params.cellsPerFace, i = home % n, j = home / n % n;
         const bool inside = natural && i >= spread && j >= spread && i < n - spread && j < n - spread;
-        Vec3d mid, right, above;
-        if (inside) {
+        if (inside && home != framed) {
+            framed = home;
             mid = cellCenter(home) * Params.radiusM;
             right = (cellCenter(home + 1) - cellCenter(home - 1)) * (0.5 * Params.radiusM);
             above = (cellCenter(home + n) - cellCenter(home - n)) * (0.5 * Params.radiusM);
+            const Vec3d up = cross(right, above);
+            acrossRight = normalized(cross(above, up)); acrossAbove = normalized(cross(up, right));
+            stepRight = dot(right, acrossRight); stepAbove = dot(above, acrossAbove);
+            std::fill(cells.begin(), cells.end(), -1);
         }
         const double flatError = 3.0 * spread * spread * CellSizeM * CellSizeM / Params.radiusM + 1.0;
-        for (int dj = -spread; dj <= spread; ++dj) {
-            for (int di = -spread; di <= spread; ++di) {
+        const double most = CellSizeM * 0.78 + swung + std::min(1300.0, 22.0 * std::max(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB)) + 140.0);
+        int i0 = -spread, i1 = spread, j0 = -spread, j1 = spread;
+        if (inside) {
+            const auto narrow = [&](const Vec3d& along, double step, int& lo, int& hi) {
+                const double a = dot(segment.a - mid, along), b = dot(segment.b - mid, along), room = most + flatError;
+                lo = std::max(lo, static_cast<int>(std::ceil((std::min(a, b) - room) / step - 1.0e-6)));
+                hi = std::min(hi, static_cast<int>(std::floor((std::max(a, b) + room) / step + 1.0e-6)));
+            };
+            narrow(acrossRight, stepRight, i0, i1); narrow(acrossAbove, stepAbove, j0, j1);
+        }
+        for (int dj = j0; dj <= j1; ++dj) {
+            for (int di = i0; di <= i1; ++di) {
                 double t = 0.0;
                 if (inside) {
-                    const double most = CellSizeM * 0.78 + std::min(1300.0, 22.0 * std::max(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB)) + 140.0);
                     if (distanceToSegmentM(mid + right * di + above * dj, segment.a, segment.b, t) > most + flatError) { continue; }
                 }
-                const int cell = neighbor(home, di, dj);
+                int cell = -1;
+                Vec3d centre;
+                if (inside) {
+                    const size_t one = static_cast<size_t>((dj + spread) * (2 * spread + 1) + di + spread);
+                    if (cells[one] < 0) { cells[one] = home + di + dj * n; centres[one] = cellCenter(cells[one]) * Params.radiusM; }
+                    cell = cells[one]; centre = centres[one];
+                } else { cell = neighbor(home, di, dj); centre = cellCenter(cell) * Params.radiusM; }
                 // Baked rivers are looked up by the bent point itself, so only their own banks count.
-                const double near = natural ? CellSizeM * 0.78 + std::min(1300.0, 22.0 * std::max(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB)) + 140.0) : reachM;
-                if (distanceToSegmentM(cellCenter(cell) * Params.radiusM, segment.a, segment.b, t) <= near) {
+                const double near = natural ? most : reachM;
+                if (distanceToSegmentM(centre, segment.a, segment.b, t) <= near) {
                     pairs.emplace_back(static_cast<uint32_t>(cell), static_cast<uint32_t>(s));
                 }
             }
@@ -138,7 +198,223 @@ void Hydrology::binSegments(const std::vector<int>& segmentCell) {
     }
 }
 
-void Hydrology::restore(const std::vector<RiverReach>& reaches) {
+// The map lays a river down in straight pieces, one or two to a cell, and the bend through which it is read (natureBend) is too wide to hide their
+// corners. So each corner is cut: a curve runs from the middle of one piece to the middle of the next, and a brook glides into the river it feeds.
+static std::vector<RiverReach> roundedCourse(const std::vector<RiverReach>& reaches, double radiusM) {
+    // Only where it shows: a river ten metres wide or more, whose corner lies off the curve by a fair part of its width.
+    constexpr float kLeastHalfM = 5.0f;
+    const auto at = [](const float* v) { return Vec3d(static_cast<double>(v[0]), static_cast<double>(v[1]), static_cast<double>(v[2])); };
+    const auto put = [](const Vec3d& v, float* out) { out[0] = static_cast<float>(v.x); out[1] = static_cast<float>(v.y); out[2] = static_cast<float>(v.z); };
+    size_t wide = 0;
+    for (const RiverReach& reach : reaches) { wide += reach.halfWidthB >= kLeastHalfM; }
+    PlaceTable onward(wide); // the reach that leaves a place, the widest if there are several
+    for (size_t i = 0; i < reaches.size(); ++i) {
+        if (reaches[i].halfWidthB < kLeastHalfM) { continue; }
+        uint32_t& kept = onward.at(placeOf(reaches[i].a), static_cast<uint32_t>(i));
+        if (reaches[kept].halfWidthA < reaches[i].halfWidthA) { kept = static_cast<uint32_t>(i); }
+    }
+    std::vector<uint32_t> follows(reaches.size()); // (looked up once for both rounds)
+    for (size_t i = 0; i < reaches.size(); ++i) { follows[i] = onward.find(placeOf(reaches[i].b)); }
+    std::vector<uint32_t> next(reaches.size(), static_cast<uint32_t>(reaches.size()));
+    std::vector<uint8_t> met(reaches.size(), 0); // 1: a curve from above already covers its first half
+    // (The river itself first; whatever else ends at a corner that was cut must be led into the curve, or it would end beside the water.)
+    for (const bool river : {true, false}) {
+        for (size_t i = 0; i < reaches.size(); ++i) {
+            if (next[i] < reaches.size() || (river && reaches[i].halfWidthB < kLeastHalfM)) { continue; }
+            const uint32_t then = follows[i];
+            if (then == PlaceTable::kNone || then == i) { continue; }
+            const RiverReach& to = reaches[then];
+            if (std::fabs(to.waterA - reaches[i].waterB) > 0.05f || placeOf(to.b) == placeOf(reaches[i].a)) { continue; } // (a fall or a lake's outlet stays where it is)
+            const bool sharp = length(at(reaches[i].a) - at(reaches[i].b) * 2.0 + at(to.b)) * radiusM / 8.0 > 1.5 + 0.20 * static_cast<double>(to.halfWidthA);
+            if (!met[then] && (!river || !sharp || reaches[i].halfWidthA < 0.7f * to.halfWidthA)) { continue; }
+            next[i] = then; met[then] = 1;
+        }
+    }
+    std::vector<RiverReach> out;
+    out.reserve(reaches.size() * 5 / 4);
+    for (size_t i = 0; i < reaches.size(); ++i) {
+        const RiverReach& q = reaches[i];
+        const Vec3d a = at(q.a), b = at(q.b);
+        RiverReach middle = q; // (its a: where the half ends that is still to be laid)
+        const bool curved = next[i] < reaches.size();
+        if (!met[i] || !curved) {
+            RiverReach piece = q;
+            if (met[i]) { put((a + b) * 0.5, piece.a); piece.waterA = 0.5f * (q.waterA + q.waterB); piece.halfWidthA = 0.5f * (q.halfWidthA + q.halfWidthB); }
+            if (curved) {
+                put((a + b) * 0.5, piece.b); piece.waterB = 0.5f * (q.waterA + q.waterB);
+                piece.halfWidthB = q.halfWidthA < 0.7f * reaches[next[i]].halfWidthA ? q.halfWidthA : 0.5f * (q.halfWidthA + q.halfWidthB);
+            }
+            out.push_back(piece);
+        }
+        if (!curved) { continue; }
+        const RiverReach& to = reaches[next[i]];
+        const Vec3d from = (a + b) * 0.5, end = (at(to.a) + at(to.b)) * 0.5;
+        const float w0 = 0.5f * (q.waterA + q.waterB), w1 = q.waterB, w2 = 0.5f * (to.waterA + to.waterB);
+        // (A brook keeps its own width until it is in the river; the map lets its last piece widen to that river's.)
+        const bool brook = q.halfWidthA < 0.7f * to.halfWidthA;
+        const float h0 = brook ? q.halfWidthA : 0.5f * (q.halfWidthA + q.halfWidthB), h1 = brook ? h0 : q.halfWidthB, h2 = brook ? h0 : 0.5f * (to.halfWidthA + to.halfWidthB);
+        const double off = 1.5 + 0.12 * static_cast<double>(std::max(h1, h2)); // from the true curve, at most
+        const int parts = std::clamp(static_cast<int>(std::ceil(std::sqrt(length(from - b * 2.0 + end) * radiusM / (4.0 * off)))), 1, 6);
+        middle.a[0] = static_cast<float>(from.x); middle.a[1] = static_cast<float>(from.y); middle.a[2] = static_cast<float>(from.z);
+        middle.waterA = w0; middle.halfWidthA = h0;
+        for (int k = 1; k <= parts; ++k) {
+            const double x = static_cast<double>(k) / parts, y = 1.0 - x;
+            const float fx = static_cast<float>(x), fy = static_cast<float>(y);
+            put(from * (y * y) + b * (2.0 * x * y) + end * (x * x), middle.b);
+            middle.waterB = w0 * fy * fy + w1 * 2.0f * fx * fy + w2 * fx * fx;
+            middle.halfWidthB = h0 * fy * fy + h1 * 2.0f * fx * fy + h2 * fx * fx;
+            out.push_back(middle);
+            std::copy(middle.b, middle.b + 3, middle.a);
+            middle.waterA = middle.waterB; middle.halfWidthA = middle.halfWidthB;
+        }
+    }
+    return out;
+}
+
+// Where the river lies at a point of its course, as shares of its swing: to the side, and on along it. No two loops are alike: some long, some short, now and
+// then a calm stretch. The shift along it draws the neck of a loop together, as the water does that eats at the outer bank.
+struct Loop { double side, along; };
+static Loop loopAt(double phase) {
+    const double q = 2.0 * kPi * phase, a = q + 1.5 * std::sin(0.21875 * q + 0.7) + 0.55 * std::sin(0.40625 * q); // (all of it comes round again after 4096)
+    const double lively = 0.66 + 0.44 * std::sin(0.171875 * q + 1.0), up = std::sin(a), on = std::cos(a);
+    return {up * lively + 0.18 * std::sin(0.53125 * q + 2.1), -0.58 * lively * lively * up * on};
+}
+
+double Hydrology::distanceToCourseM(const Vec3d& p, const Segment& segment, double& outT, Vec3d* outWay, Side* turning) const {
+    const double plain = distanceToSegmentM(p, segment.a, segment.b, outT);
+    if (segment.swing < 0) { if (turning) { turning->add(plain * plain, 0.0); } return plain; }
+    const Swing& w = Swings[static_cast<size_t>(segment.swing)];
+    const double most = 1.3 * static_cast<double>(std::max(w.ampA, w.ampB));
+    // (Far off it is all one where in its valley a river lies, and the loops cost time.)
+    const double far = smoothstep(2.5 * most, 4.0 * most, plain);
+    if (far >= 1.0) { if (turning) { turning->add(plain * plain, 0.0); } return plain; }
+    const Vec3d chord = segment.b - segment.a;
+    const double long1 = length(chord);
+    if (long1 < 0.01) { return plain; }
+    const Vec3d way = chord * (1.0 / long1), side = normalized(cross(segment.a, way)), off = p - segment.a;
+    const double px = dot(off, way), py = dot(off, side), turns = static_cast<double>(w.phaseB - w.phaseA);
+    const int parts = std::clamp(static_cast<int>(std::ceil(turns * 36.0)), 1, 160);
+    const double strong = (1.0 - far) * smoothstep(3.0, 7.0, 0.5 * static_cast<double>(segment.halfWidthA + segment.halfWidthB)); // (a brook builds no bars)
+    double best = 1.0e30, bestT = outT, wx = 1.0, wy = 0.0, lastX = 0.0, lastY = 0.0, bow = 0.0;
+    for (int k = 0; k <= parts; ++k) {
+        const double t = static_cast<double>(k) / parts, lean = lerpd(static_cast<double>(w.leanA), static_cast<double>(w.leanB), t);
+        const Loop loop = loopAt(lerpd(static_cast<double>(w.phaseA), static_cast<double>(w.phaseB), t));
+        const double unit = lerpd(static_cast<double>(w.ampA), static_cast<double>(w.ampB), t) / std::sqrt(1.0 + lean * lean);
+        const double X = t * long1 + (loop.side * lean + loop.along) * unit, Y = (loop.side - loop.along * lean) * unit;
+        if (k > 0) {
+            const double dx = X - lastX, dy = Y - lastY, l2 = dx * dx + dy * dy, u = l2 > 0.0 ? clampd(((px - lastX) * dx + (py - lastY) * dy) / l2, 0.0, 1.0) : 0.0;
+            const double ex = px - lastX - u * dx, ey = py - lastY - u * dy, d2 = ex * ex + ey * ey;
+            if (d2 < best) { best = d2; bestT = (k - 1 + u) / parts; wx = dx; wy = dy; }
+            // (At the top of a swing to the left the course turns right, and its inside lies right of it.)
+            if (turning) { const double left = (dx * ey - dy * ex) / std::max(1.0e-6, std::sqrt(l2)); turning->add(d2, clampd(-0.625 * (bow + loop.side), -1.0, 1.0) * left / (std::fabs(left) + 2.0) * strong); }
+        }
+        lastX = X; lastY = Y; bow = loop.side;
+    }
+    const double down = dot(off, normalized(segment.a)); // (the ball falls away under the chord's plane)
+    const double exact = std::sqrt(best + down * down);
+    outT = lerpd(bestT, outT, far);
+    if (outWay && (wx != 0.0 || wy != 0.0)) { *outWay = normalized(way * wx + side * wy); }
+    return lerpd(exact, plain, far);
+}
+
+void Hydrology::swingRivers(const std::vector<RiverReach>& reaches, const std::vector<uint64_t>& ends) {
+    Swings.clear();
+    if (Params.loops <= 0.0 || Params.squareCourse) { return; }
+    // Who swings: from five metres wide, where the land is flat enough. (Below that it is a brook, which the wander of the map bends well enough.)
+    std::vector<uint32_t> of; // their segments
+    for (size_t i = 0; i < Segments.size(); ++i) { if (std::max(Segments[i].halfWidthA, Segments[i].halfWidthB) >= 2.5f && length(Segments[i].b - Segments[i].a) > 0.5) { of.push_back(static_cast<uint32_t>(i)); } }
+    const size_t n = of.size();
+    constexpr uint32_t kNone = PlaceTable::kNone;
+    std::vector<uint64_t> headAt(n);
+    PlaceTable heads(n); // the first piece that begins at a place, and after each the next one there
+    std::vector<uint32_t> alike(n, kNone), next(n, kNone), before(n, kNone);
+    for (size_t k = n; k-- > 0;) {
+        headAt[k] = placeOf(reaches[of[k]].a);
+        uint32_t& first = heads.at(headAt[k], static_cast<uint32_t>(k));
+        if (first != k) { alike[k] = first; first = static_cast<uint32_t>(k); }
+    }
+    const auto seg = [&](size_t k) -> Segment& { return Segments[of[k]]; };
+    for (size_t k = 0; k < n; ++k) {
+        for (uint32_t to = heads.find(ends[of[k]]); to != kNone; to = alike[to]) {
+            if (to == k || std::fabs(seg(to).waterA - seg(k).waterB) > 0.3f) { continue; }
+            if (next[k] == kNone || seg(to).halfWidthA > seg(next[k]).halfWidthA) { next[k] = to; }
+        }
+    }
+    // Of all that flow in at a place the widest is the river itself; the others end there.
+    for (size_t k = 0; k < n; ++k) { if (next[k] != kNone) { uint32_t& b = before[next[k]]; if (b == kNone || seg(k).halfWidthB > seg(b).halfWidthB) { b = static_cast<uint32_t>(k); } } }
+    for (size_t k = 0; k < n; ++k) { if (next[k] != kNone && before[next[k]] != k) { next[k] = kNone; } }
+    Swings.resize(n);
+    std::vector<uint32_t> run;
+    std::vector<double> amp, lay, span;
+    for (size_t first = 0; first < n; ++first) {
+        if (before[first] != kNone) { continue; }
+        run.clear();
+        for (uint32_t k = static_cast<uint32_t>(first); k != kNone; k = next[k]) { run.push_back(k); }
+        const size_t m = run.size();
+        amp.assign(m + 1, 0.0); lay.assign(m, 0.0); span.resize(m);
+        for (size_t q = 0; q < m; ++q) { const Segment& s = seg(run[q]); span[q] = length(s.b - s.a); }
+        double phase = 16.0 * hashToUnit(mix64(headAt[first] ^ 0x51f0u));
+        // (The fall over a good stretch, not of each small piece.)
+        for (size_t q = 0; q < m; ++q) {
+            size_t lo = q, hi = q; double far = span[q];
+            while (far < 700.0 && (lo > 0 || hi + 1 < m)) {
+                if (lo > 0) { --lo; far += span[lo]; }
+                if (hi + 1 < m) { ++hi; far += span[hi]; }
+            }
+            const double fall = static_cast<double>(seg(run[lo]).waterA - seg(run[hi]).waterB) / std::max(far, 50.0);
+            lay[q] = 1.0 - smoothstep(0.0016, 0.0050, fall);
+        }
+        for (size_t q = 1; q < m; ++q) { // (both its ends are fixed)
+            const Segment& s = seg(run[q]);
+            const double wide = 2.0 * static_cast<double>(s.halfWidthA);
+            amp[q] = Params.loops * std::min(lay[q - 1], lay[q]) * smoothstep(4.5, 9.0, wide) * std::min(2.5 * wide, 210.0);
+        }
+        // Swelling and dying away over a loop or so, never at once.
+        for (size_t q = 1; q <= m; ++q) { amp[q] = std::min(amp[q], amp[q - 1] + 0.16 * span[q - 1]); }
+        for (size_t q = m; q-- > 0;) { amp[q] = std::min(amp[q], amp[q + 1] + 0.16 * span[q]); }
+        for (size_t q = 0; q < m; ++q) {
+            const Segment& s = seg(run[q]);
+            Swing& w = Swings[run[q]];
+            const double long1 = span[q], wide = static_cast<double>(s.halfWidthA + s.halfWidthB);
+            w.phaseA = static_cast<float>(phase); phase += long1 / (11.0 * std::clamp(wide, 5.0, 85.0)); w.phaseB = static_cast<float>(phase);
+            w.ampA = static_cast<float>(amp[q]); w.ampB = static_cast<float>(amp[q + 1]);
+            if (phase > 4096.0) { phase -= 4096.0; } // (a float holds some centimetres up to here)
+            if (q + 1 < m) {
+                const Segment& t = seg(run[q + 1]);
+                const Vec3d one = normalized(s.b - s.a), two = normalized(t.b - t.a), up = normalized(s.b), na = normalized(cross(up, one)), nb = normalized(cross(up, two));
+                Vec3d both = na + nb;
+                if (length(both) > 0.5) {
+                    both = normalized(both);
+                    w.leanB = static_cast<float>(clampd(dot(both, one) / std::max(0.2, dot(both, na)), -1.5, 1.5));
+                    Swings[run[q + 1]].leanA = static_cast<float>(clampd(dot(both, two) / std::max(0.2, dot(both, nb)), -1.5, 1.5));
+                }
+            }
+        }
+    }
+    // What flows in ends where the river now is.
+    PlaceTable moved(n);
+    bool any = false;
+    for (size_t k = 0; k < n; ++k) { const Swing& w = Swings[k]; if (std::max(w.ampA, w.ampB) > 0.01f) { seg(k).swing = static_cast<int32_t>(k); if (w.ampA > 0.3f) { moved.at(headAt[k], static_cast<uint32_t>(k)); any = true; } } }
+    std::vector<uint8_t> passes(Segments.size(), 0); // (the river itself goes through)
+    for (size_t k = 0; k < n; ++k) { if (next[k] != kNone) { passes[of[k]] = 1; } }
+    if (any) {
+        for (size_t i = 0; i < Segments.size(); ++i) {
+            if (passes[i]) { continue; }
+            const uint32_t into = moved.find(ends[i]);
+            if (into == kNone) { continue; }
+            const Segment& river = seg(into);
+            const Swing& w = Swings[into];
+            const Vec3d way = normalized(river.b - river.a), side = normalized(cross(river.a, way));
+            const double lean = static_cast<double>(w.leanA);
+            const Loop loop = loopAt(static_cast<double>(w.phaseA));
+            Segments[i].b = Segments[i].b + (side * (loop.side - loop.along * lean) + way * (loop.side * lean + loop.along)) * (static_cast<double>(w.ampA) / std::sqrt(1.0 + lean * lean));
+        }
+    }
+}
+
+void Hydrology::restore(const std::vector<RiverReach>& stored) {
+    const std::vector<RiverReach> curved = Params.squareCourse ? std::vector<RiverReach>() : roundedCourse(stored, Params.radiusM);
+    const std::vector<RiverReach>& reaches = Params.squareCourse ? stored : curved;
     Segments.clear();
     Segments.reserve(reaches.size());
     std::vector<int> home;
@@ -154,6 +430,19 @@ void Hydrology::restore(const std::vector<RiverReach>& reaches) {
         home.push_back(cellIndex(s.a * (1.0 / Params.radiusM)));
         Segments.push_back(s);
     }
+    // A stream begins as a trickle, not cut off square at its full width: where nothing flows in and it is no wider than springs are.
+    // (Broader ones without a reach above them come out of a lake.)
+    float least = 1.0e9f;
+    for (const RiverReach& reach : reaches) { least = std::min(least, reach.halfWidthA); }
+    std::vector<uint64_t> ends(reaches.size()); // the place where each piece ends
+    size_t small = 0;
+    for (size_t s = 0; s < reaches.size(); ++s) { ends[s] = placeOf(reaches[s].b); small += reaches[s].halfWidthA <= 4.0f * least; }
+    PlaceTable fed(small); // (what ends where a trickle begins is itself little wider)
+    for (size_t s = 0; s < reaches.size(); ++s) { if (reaches[s].halfWidthA <= 4.0f * least) { fed.at(ends[s], 0u); } }
+    for (size_t s = 0; s < reaches.size(); ++s) {
+        if (reaches[s].halfWidthA <= 1.6f * least && fed.find(placeOf(reaches[s].a)) == PlaceTable::kNone) { Segments[s].halfWidthA = 0.12f * least; }
+    }
+    swingRivers(reaches, ends);
     binSegments(home);
 }
 
@@ -697,12 +986,16 @@ RiverSample Hydrology::riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3
 
     double alongReach = 0.;
     const Segment* reach = nullptr;
-    double best = 1.0e30, floor = -1.0e9, clear = 1.0;
+    // (Known before the nearest is chosen: chosen by its plain width a brook beside a broad river in a gorge took over while the river's bank was still
+    // below, and the wall jumped by its whole height.)
+    if (Params.naturalCellM > 0.0 && !Params.squareCourse && CellFirst[cell] != CellFirst[cell + 1]) { result.widen = 1.0 + 0.26 * gradientNoise3(unitDir * (Params.radiusM / 240.0), Params.seed + 8710u) + 0.12 * gradientNoise3(unitDir * (Params.radiusM / 75.0), Params.seed + 8720u); }
+    double best = 1.0e30, bestCut = 1.0e30, floor = -1.0e9, bank = -1.0e9, lay = 0.0, clear = 1.0;
     RiverSample shape;
+    Side turning;
     for (uint32_t k = CellFirst[cell]; k < CellFirst[cell + 1]; ++k) {
         const Segment& segment = Segments[CellSegments[k]];
         double t = 0.0;
-        const double distance = distanceToSegmentM(p, segment.a, segment.b, t);
+        const double distance = distanceToCourseM(p, segment, t, nullptr, &turning);
         const double halfWidth = lerpd(static_cast<double>(segment.halfWidthA), static_cast<double>(segment.halfWidthB), t);
         // Nearest bank, not nearest centre line, so a broad river wins over a brook beside it.
         const double score = distance - halfWidth;
@@ -710,8 +1003,11 @@ RiverSample Hydrology::riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3
             const double plain = std::min(1300.0, 2.2 * halfWidth + 70.0);
             // (Where it has become the sea it builds no banks.)
             const double level = lerpd(static_cast<double>(segment.waterA), static_cast<double>(segment.waterB), t);
-            floor = std::max(floor, level - 9.0 * (1.0 - smoothstep(0.05, 1.2, level)) + 0.12 + 0.022 * clampd(score, 0.0, plain) - 0.25 * std::max(0.0, score - plain));
             const double reachM = std::min(1300.0, 22.0 * halfWidth + 140.0);
+            floor = std::max(floor, level - 9.0 * (1.0 - smoothstep(0.05, 1.2, level)) + 0.12 + 0.022 * clampd(score, 0.0, plain) - 0.25 * std::max(0.0, score - plain));
+            bank = std::max(bank, level + 0.12 - 0.65 * std::max(0.0, score - 10.0) - 1.5 * std::max(0.0, distance - 0.6 * reachM));
+            lay = std::max(lay, 14.0 * (1.0 - smoothstep(0.45 * reachM, 0.92 * reachM, distance)));
+            result.clear = std::min(result.clear, smoothstep(1.5 * halfWidth + 12.0, 0.94 * reachM, distance));
             if (halfWidth > 3.0) {
                 shape.benchShare = std::max(shape.benchShare, smoothstep(3.0, 14.0, halfWidth) * (1.0 - smoothstep(0.5 * reachM, 0.92 * reachM, distance)));
                 shape.benchAt = std::min(shape.benchAt, distance / (2.4 * halfWidth + 60.0));
@@ -731,8 +1027,13 @@ RiverSample Hydrology::riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3
                 }
             }
         }
-        if (score < best) {
-            best = score;
+        const double drawn = result.widen == 1.0 ? score : distance - std::max(0.8, halfWidth * result.widen);
+        if (gorges) {
+            const double asked = drawn + 150.0 * (1.0 - riverCarried(halfWidth, gorges->waveM));
+            if (asked < bestCut) { bestCut = asked; result.cutDistanceM = distance; result.cutHalfM = halfWidth; result.cutWaterM = lerpd(static_cast<double>(segment.waterA), static_cast<double>(segment.waterB), t); }
+        }
+        if (drawn < best) {
+            best = drawn;
             reach = &segment;
             alongReach = t;
             result.distanceM = distance;
@@ -744,25 +1045,31 @@ RiverSample Hydrology::riverAtBent(const Vec3d& unitDir, const Vec3d& bent, Vec3
         return result;
     }
     result.floorM = floor;
+    result.bankM = bank;
+    result.layM = lay;
     result.benchAt = shape.benchAt;
     result.benchShare = shape.benchShare * clear;
     result.rimM = shape.rimM;
     result.slot = shape.slot;
     result.gorge = shape.gorge;
     result.corridorM = Params.naturalCellM > 0. ? std::min(1300.0, 22.0 * result.halfWidthM + 140.0) : clampd(8.0 * result.halfWidthM + 300.0, 300.0, kMaxCorridorM);
-    if (result.distanceM >= result.corridorM || result.halfWidthM <= 0.05) {
+    if ((result.distanceM >= result.corridorM || result.halfWidthM <= 0.05) && !(result.cutDistanceM < std::min(1300.0, 22.0 * result.cutHalfM + 140.0))) {
         RiverSample none = shape;
         none.benchShare = result.benchShare;
         none.floorM = floor;
+        none.bankM = bank;
+        none.layM = lay;
         return none;
     }
     result.depthM = 0.5 + 0.22 * std::pow(2.0 * result.halfWidthM, 0.75);
+    result.inner = turning.weight > 0.0 ? turning.inner / turning.weight : 0.0;
     result.found = true;
     if ((driftMps || surfaceNormal) && reach && result.distanceM < result.halfWidthM + 3.) {
         // The nearest reach lives in a warped coordinate system. Find
         // the tangent in physical space by following a constant lateral
         // offset in that system. A direct reach heading cuts across bends.
-        const Vec3d chord = reach->b - reach->a;
+        Vec3d chord = reach->b - reach->a;
+        if (reach->swing >= 0) { Vec3d way = normalized(chord); double t = 0.0; distanceToCourseM(p, *reach, t, &way); chord = way * length(chord); }
         const Vec3d along = normalized(chord-unitDir*dot(unitDir,chord));
         const Vec3d across = cross(unitDir,along);
         const Vec3d transverse = normalized(cross(bent,chord));
@@ -805,9 +1112,18 @@ double Hydrology::fillAt(const Vec3d& unitDir) const {
     double sum = 0.0;
     double total = 0.0;
     const double reach = CellSizeM / Params.radiusM;
+    // (Only three cells meet at a corner of the cube. The fourth asked for there is one of them again, another one from each side: counted
+    // twice, it made a step of 20 cm in the land.)
+    const int n = Params.cellsPerFace, column = home % n, row = home / n % n;
+    const bool corner = (column == 0 || column == n - 1) && (row == 0 || row == n - 1);
+    int seen[9], many = 0;
     for (int dj = -1; dj <= 1; ++dj) {
         for (int di = -1; di <= 1; ++di) {
             const int cell = neighbor(home, di, dj);
+            if (corner) {
+                if (std::find(seen, seen + many, cell) != seen + many) { continue; }
+                seen[many++] = cell;
+            }
             const double apart = length(cellCenter(cell) - unitDir) / reach;
             if (apart < 1.0) {
                 const double falloff = 1.0 - apart * apart;

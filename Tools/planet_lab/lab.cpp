@@ -14,6 +14,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 #include <cstdlib>
 #include <cstring>
 #include <functional>
@@ -30,6 +31,7 @@
 #include "PlanetNature.h"
 #include "PlanetNoise.h"
 #include "PlanetPreview.h"
+#include "PlanetMeadow.h"
 #include "PlanetScatter.h"
 #include "PlanetStamps.h"
 #include "PlanetChunkMesh.h"
@@ -37,9 +39,13 @@
 #include "PlanetStands.h"
 #include "PlanetSurface.h"
 #include "PlanetUndergrowth.h"
+#include "PlanetWoodland.h"
 #include "PlanetTerrain.h"
 
 using namespace planet;
+
+// Time this thread has worked, in nanoseconds.
+static double threadNs() { timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return 1e9 * double(t.tv_sec) + double(t.tv_nsec); }
 
 namespace {
 constexpr double kDeg = kPi / 180.0;
@@ -89,6 +95,10 @@ Frame frameAt(const Vec3d& up) {
 }
 
 std::string gPaint = "new";
+// LAB_WOOD: 1 the wood as the ground shader painted it until 23 December, 2 as it does now, 3 the trees really planted (LAB_TREES metres far) and painted beyond.
+int woodWay() { static const int way = std::getenv("LAB_WOOD") ? std::atoi(std::getenv("LAB_WOOD")) : 0; return way; }
+const double gTreesM = std::getenv("LAB_TREES") ? std::atof(std::getenv("LAB_TREES")) : 4500.0;
+thread_local double gAslant = 1.0, gFarM = 0.0; // of the point being painted: metres across for each metre down, and how far
 
 // Linear-light colour of the ground at one point, before lighting.
 Vec3d paint(const TerrainModel& t, const Vec3d& dir, const TerrainSample& s, double stepM) {
@@ -107,7 +117,40 @@ Vec3d paint(const TerrainModel& t, const Vec3d& dir, const TerrainSample& s, dou
     }
     if (gPaint != "old") {
         const SurfaceColour k = surfaceColourAt(t, dir, s, slope, stepM * 2.0);
-        { return mix(k.albedo, Vec3d(0.82, 0.85, 0.89), g.snow); }
+        Vec3d c = k.albedo;
+        if (const int wood = woodWay(); wood > 0) {
+            // As the ground shader paints it: what the trees hide of the floor, crowns apart while they are wide enough to be seen.
+            const Vec3d m = dir * t.radiusM(); const auto noise = [&](double wide, uint32_t salt) { return wide > 1.6 * stepM ? gradientNoise3(m * (1.0 / wide), salt) : 0.0; };
+            const double sum = 0.30 * (noise(17.0, 91u) + noise(41.0, 92u) + noise(100.0, 93u) + noise(240.0, 94u));
+            const Vec3d litter = woodFloor(k.ground, std::min(1.6 * k.canopy, 1.0) * saturate(1.0 - k.rock - k.sand - k.stones), sum);
+            c = wood == 1 ? k.ground : litter;
+            if (wood == 1) { // (until 23 December)
+                static const Vec3d dark[] = {{0.016, 0.030, 0.014}, {0.026, 0.052, 0.013}, {0.017, 0.044, 0.009}}, pale[] = {{0.030, 0.045, 0.018}, {0.056, 0.084, 0.022}, {0.034, 0.066, 0.014}};
+                const double q = saturate(k.tone) * 2.0; const int i = q < 1.0 ? 0 : 1; const double tops = 0.5 + 0.8 * noise(52.0, 42u) + noise(11.5, 41u), closed = smoothstep(0.30, 0.62, k.canopy * 0.8 + 0.45 * (tops - 0.5) + 0.12);
+                c = mix(c, mix(mix(dark[i], dark[i + 1], q - i), mix(pale[i], pale[i + 1], q - i), saturate(tops)), closed * smoothstep(0.0, 0.02, k.canopy));
+            } else if (wood == 2 || gFarM > gTreesM) {
+                const double roof = woodRoof(k.canopy * clampd(1.0 + 2.2 * sum, 0.15, 2.0), gAslant), seenOne = 1.0 - smoothstep(3.0, 8.0, stepM);
+                const double cut = roof > 0.002 && roof < 0.998 ? -0.24 * std::log(roof / (1.0 - roof)) / 1.7 : roof < 0.5 ? 2.0 : -2.0, w = noise(11.5, 41u), single = smoothstep(cut - 0.08, cut + 0.08, w);
+                c = mix(c, canopyColour(k.tone, 0.5 + 0.9 * w + 0.8 * sum), lerpd(roof, single, seenOne));
+            }
+        }
+        if (static const bool rocky = std::getenv("LAB_ROCK") != nullptr; rocky && k.rock > 0.02 && gFarM > 130.0) {
+            // The far rock of country_ground.hlsl, its leaning shown as light and dark.
+            const Vec3d m = dir * t.radiusM(); const auto noise = [&](const Vec3d& at, double wide, uint32_t salt) { return 0.8 * gradientNoise3(at * (1.0 / wide), salt); };
+            const double much = k.rock * smoothstep(130.0, 420.0, gFarM), level = std::cos(slope * kDeg), steep = smoothstep(0.93, 0.72, level);
+            const double bedM = s.heightM + 240.0 * noise(m, 2100.0, 121u) + 34.0 * noise(m, 310.0, 122u), thick[3] = {8.0, 24.0, 75.0}, apart[3] = {14.0, 38.0, 110.0};
+            const Vec3d column = m + dir * (0.16 * s.heightM);
+            double bed = 0.0, cut = 0.0;
+            for (uint32_t q = 0; q < 3; ++q) {
+                const double point = gFarM * 0.0011, seenBed = 1.0 - smoothstep(0.16, 0.45, point / thick[q]), seenCut = 1.0 - smoothstep(0.16, 0.45, point / apart[q]);
+                bed += seenBed * (smoothstep(-0.20, 0.20, noise(Vec3d(bedM, 0.37 * thick[q], 0.61 * thick[q]), thick[q], 123u + q)) - 0.5) * (q == 1 ? 0.42 : 0.34);
+                cut += seenCut * (1.0 - smoothstep(0.0, 0.20, std::fabs(noise(column, apart[q], 127u + q)))) * (q == 0 ? 0.30 : 0.42);
+            }
+            c = c * lerpd(1.0, (1.0 + 0.90 * bed * lerpd(0.55, 1.0, steep)) * (1.0 - 0.40 * saturate(cut) * steep), much);
+            const double holds = smoothstep(0.60, 0.78, level + 0.30 * bed + 0.12 * saturate(cut)) * smoothstep(0.20, 0.42, 0.9 * k.plants + 0.9 * (k.ground.y / k.ground.x - 0.72)) * (1.0 - smoothstep(1100.0, 1900.0, s.heightM));
+            c = mix(c, Vec3d(0.046, 0.056, 0.021), 0.80 * much * holds);
+        }
+        return mix(c, Vec3d(0.82, 0.85, 0.89), g.snow);
     }
     const bool sandy = t.params().terrainKind == EPlanetTerrainKind::Desert;
     const Vec3d grass = sandy ? Vec3d(0.42, 0.24, 0.11) : mix(Vec3d(0.10, 0.17, 0.04), Vec3d(0.30, 0.26, 0.11), g.dryness);
@@ -174,6 +217,13 @@ void view(const TerrainModel& t, const char* out, int w, double lat, double lon,
     const double botEl = std::max(-1.55, pitchDeg * kDeg - std::atan2(std::hypot(0.5 * h, 0.0), focal) - 0.12);
     const int pw = static_cast<int>(2.0 * halfAz / perPx) + 1, ph = static_cast<int>((topEl - botEl) / perPx) + 1;
     std::vector<Vec3d> pano(static_cast<size_t>(pw) * static_cast<size_t>(ph));
+    std::vector<float> deep(pano.size(), 1.0e9f);
+    const char* const dist = std::getenv("LAB_DIST"); // how far each point of the picture is, and how much wood stands there (for Tools/qa/far_edge.py)
+    std::vector<float> woods(dist ? pano.size() : 0, 0.0f);
+    // LAB_PLACES=<file>: what the ground's shader is told at every point of the picture, 16 numbers (Tools/planet_lab/field_paint.py draws with them), and four of the
+    // grass planted there: share of tall kinds, how much of the ground it covers, how tall it is for its width, moisture. (LAB_TALL=, LAB_THICK=: tallMeadow and thickTurf.)
+    const char* const places = std::getenv("LAB_PLACES"); constexpr size_t kTold = 20;
+    std::vector<float> told(places ? pano.size() * kTold : 0, 0.0f);
     const double sunAz = (headingDeg + sunSideDeg) * kDeg, sunEl = sunDeg * kDeg;
     const Vec3d sun = normalized((f.north * std::cos(sunAz) + f.east * std::sin(sunAz)) * std::cos(sunEl) + f.up * std::sin(sunEl));
     const double warm = smoothstep(0.0, 25.0, sunDeg);
@@ -212,7 +262,8 @@ void view(const TerrainModel& t, const char* out, int w, double lat, double lon,
                 n = normalized(dir - here.east * ((he - g.heightM) / d) - here.north * ((hn - g.heightM) / d));
             }
             double light = saturate(dot(n, sun));
-            if (light > 0.0) {
+            static const bool unshadowed = std::getenv("LAB_NO_SHADOWS") != nullptr;
+            if (light > 0.0 && !unshadowed) {
                 const double up = dot(sun, dir);
                 const Vec3d flat = normalized(sun - dir * up);
                 const double rise = up / std::sqrt(std::max(1e-6, 1.0 - up * up));
@@ -222,19 +273,106 @@ void view(const TerrainModel& t, const char* out, int w, double lat, double lon,
                     if (over > 0.0) { light *= 1.0 - saturate(over / (q * 0.02 + 0.2)); if (light <= 0.0) { break; } }
                 }
             }
+            { const double down = saturate(std::fabs(eyeR * std::cos(a) - top) / std::max(far, 0.1)); gAslant = std::sqrt(1.0 - down * down) / std::max(down, 0.02); gFarM = far; }
             Vec3d base = paint(t, dir, g, fine);
+            const float wood = dist ? static_cast<float>(g.underWater() ? -1.0 : wildWoods(t, dir, g, std::acos(std::min(1.0, dot(n, dir))) / kDeg, t.climateAt(dir, g.heightM), 0.0)) : 0.0f;
             lit = times(base, sunLight * light + skyLight * (0.5 + 0.5 * dot(n, dir)));
             if (g.underWater()) { lit = lit + skyAt(0.2) * 0.12; }
             const double thick = 1.0 - std::exp(-far / 60000.0 * std::min(1.0, 9000.0 / std::max(9000.0, eyeM)));
             lit = mix(lit, haze, thick * 0.85);
-            for (int y = row; y < filled; ++y) { pano[static_cast<size_t>(y) * static_cast<size_t>(pw) + static_cast<size_t>(x)] = lit; }
+            if (places && !g.underWater()) {
+                const SurfaceColour k = surfaceColourAt(t, dir, g, t.slopeDegAt(dir, std::max(4.0, fine)), 2.0 * fine); const Vec3d m = dir * top; const auto wrap = [](double v) { return static_cast<float>(v - 24576.0 * std::floor(v / 24576.0)); };
+                const MeadowSite grown = meadowSiteAt(t, nullptr, dir, g, t.slopeDegAt(dir, std::max(4.0, fine)), fine); const MeadowFootprint patch = meadowFootprintAt(t, nullptr, dir, g, t.slopeDegAt(dir, std::max(4.0, fine)), k.canopy, fine);
+                const float all[kTold] = {wrap(m.x), wrap(-m.y), wrap(m.z), static_cast<float>(std::fabs(eyeR * std::cos(a) - top) / std::max(far, 0.1)), static_cast<float>(k.ground.x), static_cast<float>(k.ground.y), static_cast<float>(k.ground.z), static_cast<float>(k.plants), static_cast<float>(k.rock), static_cast<float>(k.sand), static_cast<float>(k.canopy), static_cast<float>(light), static_cast<float>(far),
+                    static_cast<float>(dot(n, normalized(f.up * eyeR - m))), static_cast<float>(-dot(ahead, f.east)), static_cast<float>(-dot(ahead, f.north)),
+                    static_cast<float>(grown.pasture), static_cast<float>(patch.projectedDensity), static_cast<float>(patch.aspect), static_cast<float>(t.climateAt(dir, g.heightM).moisture)}; // (last: how squarely the ground faces the eye, and the way to the eye)
+                for (int y = row; y < filled; ++y) { std::copy(all, all + kTold, told.begin() + static_cast<std::ptrdiff_t>((static_cast<size_t>(y) * static_cast<size_t>(pw) + static_cast<size_t>(x)) * kTold)); }
+            }
+            for (int y = row; y < filled; ++y) { const size_t at = static_cast<size_t>(y) * static_cast<size_t>(pw) + static_cast<size_t>(x); pano[at] = lit; deep[at] = static_cast<float>(far); if (dist) { woods[at] = wood; } }
             filled = row;
         }
         for (int y = 0; y < filled; ++y) {
             pano[static_cast<size_t>(y) * static_cast<size_t>(pw) + static_cast<size_t>(x)] = skyAt(topEl - (y + 0.5) * perPx);
         }
     });
+    if (woodWay() == 3) {
+        // The planted trees, each an egg of its true size with a light and a dark side, and the shade it throws.
+        const int level = levelForEdgeLength(r, kStandNodeM); std::vector<NodeId> nodes; std::vector<uint64_t> known;
+        for (double q = 0.0; q < gTreesM; q += 150.0) { for (double az = -halfAz; az <= halfAz; az += std::max(0.02, 120.0 / std::max(q, 200.0))) {
+            const Vec3d ahead = f.north * std::cos(headingDeg * kDeg + az) + f.east * std::sin(headingDeg * kDeg + az); const NodeId n = nodeContaining(normalized(f.up * r + ahead * q), level);
+            if (std::find(known.begin(), known.end(), packNodeId(n)) == known.end()) { known.push_back(packNodeId(n)); nodes.push_back(n); }
+        } }
+        std::vector<std::vector<StandTree>> stands(nodes.size()); parallel(static_cast<int>(nodes.size()), [&](int i) { scatterStands(t, nodes[static_cast<size_t>(i)], stands[static_cast<size_t>(i)]); });
+        const auto place = [&](const Vec3d& p, double& x, double& y, double& far) { const Vec3d q = p - f.up * eyeR; const double e = dot(q, f.east), n = dot(q, f.north), u = dot(q, f.up); const double az = std::remainder(std::atan2(e, n) - headingDeg * kDeg, 2.0 * kPi); far = length(q); x = (az + halfAz) / perPx; y = (topEl - std::atan2(u, std::hypot(e, n))) / perPx; };
+        size_t drawn = 0; std::vector<Vec3d> shaded(pano);
+        for (int pass = 0; pass < 2; ++pass) { for (const auto& stand : stands) { for (const StandTree& one : stand) { const ScatterInstance& tree = one.at;
+            const double lot = hashToUnit(mix64(tree.variant * 7919ull + static_cast<uint64_t>(std::fabs(static_cast<double>(tree.yawRad)) * 1.0e6))), tall = static_cast<double>(one.heightM), wide = habitOf(one.wood).crownShare * tall * 1.1, deepM = 0.31 * tall;
+            const Vec3d up = normalized(tree.position), foot = tree.position; double x = 0, y = 0, far = 0;
+            const double lie = dot(sun, up); const Vec3d away = normalized(up * lie - sun); const double reach = 0.64 * tall * std::sqrt(1.0 - lie * lie) / std::max(lie, 0.12);
+            place(pass == 0 ? foot + away * reach : foot + up * (tall - deepM), x, y, far); if (far > gTreesM || far < 4.0) { continue; }
+            const double down = saturate(dot(f.up * eyeR - foot, up) / far), rx = wide / far / perPx, ry = (pass == 0 ? wide * down : std::hypot(wide * down, deepM * std::sqrt(1.0 - down * down))) / far / perPx; if (pass == 1) { ++drawn; }
+            static const Vec3d kKinds[] = {{0.62, 0.80, 0.95}, {1.25, 1.16, 0.80}, {1.05, 1.16, 0.80}, {1.25, 1.28, 0.85}, {0.95, 1.00, 1.10}}; const Vec3d crown = times(canopyColour(0.5, 0.5), kKinds[static_cast<int>(one.wood)]) * (2.05 * (0.72 + 0.56 * lot));
+            const double area = std::min(1.0, rx * ry * kPi); const int x0 = static_cast<int>(std::floor(x - rx)), x1 = static_cast<int>(std::floor(x + rx)), y0 = static_cast<int>(std::floor(y - ry)), y1 = static_cast<int>(std::floor(y + ry));
+            for (int j = y0; j <= y1; ++j) { for (int i = x0; i <= x1; ++i) {
+                if (i < 0 || j < 0 || i >= pw || j >= ph) { continue; } const size_t at = static_cast<size_t>(j) * static_cast<size_t>(pw) + static_cast<size_t>(i); const double u = (i + 0.5 - x) / std::max(rx, 0.71), v = (j + 0.5 - y) / std::max(ry, 0.71), q = u * u + v * v;
+                if (q > 1.0 || (pass == 1 && static_cast<double>(deep[at]) < far - 1.5 * wide)) { continue; }
+                const double much = rx < 0.71 || ry < 0.71 ? area : 1.0;
+                if (pass == 0) { shaded[at] = mix(shaded[at], shaded[at] * 0.34, 0.75 * much); }
+                else { const double side = std::sin(sunSideDeg * kDeg), glow = clampd(0.62 - 0.55 * v + 0.40 * u * side, 0.12, 1.5); shaded[at] = mix(shaded[at], times(crown, sunLight * (0.75 * glow) + skyLight * 0.5), 0.92 * much); if (much > 0.6) { deep[at] = static_cast<float>(far); } }
+            } }
+        } } }
+        pano = shaded; std::printf("%zu trees drawn out to %.0f m\n", drawn, gTreesM);
+    }
+    if (std::getenv("LAB_PLANTS")) {
+        // For scale: grey figures of 1.8 m at 6 and 20 m, and simple tufts where the game's own rules put its plants, with a carpet of grass between them.
+        struct Blade { double x0, y0, x1, y1, far, wide; Vec3d c; };
+        std::vector<Blade> blades;
+        const auto place = [&](const Vec3d& p, double& x, double& y, double& far) { const Vec3d q = p - f.up * eyeR; const double e = dot(q, f.east), n = dot(q, f.north), u = dot(q, f.up); const double az = std::remainder(std::atan2(e, n) - headingDeg * kDeg, 2.0 * kPi);
+            x = (az + halfAz) / perPx; y = (topEl - std::atan2(u, std::hypot(e, n))) / perPx; far = length(q); };
+        const auto tuft = [&](const Vec3d& foot, double tall, double broad, int many, const Vec3d& colour, uint64_t id) {
+            const Frame here = frameAt(normalized(foot));
+            for (int k = 0; k < many; ++k) {
+                const uint64_t lot = mix64(id + 977ull * static_cast<uint64_t>(k)); const double a = 2.0 * kPi * hashToUnit(lot), o = broad * std::sqrt(hashToUnit(mix64(lot + 1u))), grown = tall * (0.45 + 0.55 * hashToUnit(mix64(lot + 2u)));
+                const Vec3d side = here.east * std::cos(a) + here.north * std::sin(a), root = foot + side * (0.45 * o), tip = foot + side * (1.1 * o) + here.up * grown; Blade b; double ft = 0;
+                place(root, b.x0, b.y0, b.far); place(tip, b.x1, b.y1, ft); b.wide = std::max(1.0, 0.007 / b.far / perPx);
+                const double lit = 0.55 + 0.75 * hashToUnit(mix64(lot + 3u)); b.c = times(colour * lit, sunLight * 0.62 + skyLight * 0.7); blades.push_back(b);
+            }
+        };
+        const double rain = t.natureAt(f.up, 0.0).rain, dry = 1.0 - smoothstep(0.28, 0.46, rain);
+        for (double s = 1.2; s < 60.0; s += 0.10 + 0.020 * s) { for (double az = -halfAz; az < halfAz; az += (0.10 + 0.020 * s) / s) {
+            const uint64_t id = mix64(static_cast<uint64_t>(s * 1000.0) * 7919ull + static_cast<uint64_t>((az + 7.0) * 100000.0)); if (hashToUnit(id) < 0.72 * dry) { continue; }
+            const double at = s * (1.0 + 0.06 * (hashToUnit(mix64(id + 5u)) - 0.5)), way = headingDeg * kDeg + az + 0.05 * (hashToUnit(mix64(id + 6u)) - 0.5);
+            const Vec3d dir = normalized(f.up * r + (f.north * std::cos(way) + f.east * std::sin(way)) * at); const TerrainSample g = t.sampleAt(dir); if (g.underWater()) { continue; }
+            const double kind = 0.5 + 0.5 * gradientNoise3(dir * (r / 7.0), 4711u);
+            tuft(dir * (r + g.heightM), lerpd(0.13, 0.17, dry) * (0.6 + 0.8 * kind) * (rain < 0.55 ? 0.8 : 1.0), 0.10 + 0.012 * s, 6, mix(mix(Vec3d(0.075, 0.115, 0.030), Vec3d(0.150, 0.150, 0.050), kind), Vec3d(0.26, 0.21, 0.11), dry), id);
+        } }
+        for (int kind = 0; kind < static_cast<int>(MeadowPlant::Count); ++kind) {
+            const MeadowPlant plant = static_cast<MeadowPlant>(kind); const MeadowPlantHabit& habit = habitOf(plant); std::vector<NodeId> nodes; nodesWithinRange(f.up, r, levelForEdgeLength(r, habit.nodeEdgeM), 70.0, nodes);
+            static const Vec3d kTone[] = {{0.10, 0.12, 0.035}, {0.06, 0.10, 0.03}, {0.07, 0.11, 0.035}, {0.22, 0.17, 0.10}, {0.17, 0.14, 0.06}, {0.05, 0.075, 0.025}, {0.05, 0.085, 0.025}, {0.25, 0.20, 0.10}, {0.13, 0.12, 0.06}, {0.16, 0.15, 0.07}, {0.12, 0.09, 0.06}};
+            for (const NodeId& n : nodes) { std::vector<ScatterInstance> all; scatterMeadow(t, n, plant, all); for (const ScatterInstance& one : all) { const double tall = static_cast<double>(one.scale); if (length(one.position - f.up * eyeR) < 1.5) { continue; }
+                tuft(one.position, tall, 0.34 * tall, plant == MeadowPlant::Shrub || plant == MeadowPlant::DryShrub || plant == MeadowPlant::Young ? 90 : 26, kTone[kind], one.variant * 131ull + static_cast<uint64_t>(std::fabs(one.position.x) * 100.0)); } }
+        }
+        std::sort(blades.begin(), blades.end(), [](const Blade& a, const Blade& b) { return a.far > b.far; });
+        const auto spot = [&](int x, int y, double far, const Vec3d& c, double much) { if (x < 0 || y < 0 || x >= pw || y >= ph) { return; } const size_t at = static_cast<size_t>(y) * static_cast<size_t>(pw) + static_cast<size_t>(x); if (static_cast<double>(deep[at]) < far - 0.35 - 0.02 * far) { return; } pano[at] = mix(pano[at], c, much); };
+        const auto person = [&](double away, double aside) {
+            const Vec3d ahead = f.north * std::cos(headingDeg * kDeg + aside) + f.east * std::sin(headingDeg * kDeg + aside), dir = normalized(f.up * r + ahead * away); double x = 0, y = 0, far = 0;
+            place(dir * (r + t.sampleAt(dir).heightM), x, y, far); const double m = 1.0 / far / perPx;
+            for (int j = static_cast<int>(y - 1.85 * m); j <= static_cast<int>(y); ++j) { for (int i = static_cast<int>(x - 0.4 * m); i <= static_cast<int>(x + 0.4 * m); ++i) {
+                const double u = (i + 0.5 - x) / m, v = (y - j - 0.5) / m; double half = 0.0, mid = 0.0;
+                if (v > 1.55) { half = 0.10 * std::sqrt(std::max(0.0, 1.0 - std::pow((v - 1.675) / 0.125, 2.0))); } else if (v > 1.48) { half = 0.06; } else if (v > 0.85) { half = lerpd(0.17, 0.235, smoothstep(0.95, 1.40, v)); } else { mid = u < 0.0 ? -0.10 : 0.10; half = 0.075; }
+                if (std::fabs(u - mid) < half) { const double round = 0.55 + 0.45 * (u - mid) / half * (std::sin(sunSideDeg * kDeg) >= 0.0 ? 1.0 : -1.0); spot(i, j, far, Vec3d(0.36, 0.36, 0.37) * (0.45 + 1.0 * round), 1.0); }
+            } }
+        };
+        bool near = false, wide = false;
+        for (size_t k = 0; k <= blades.size(); ++k) {
+            const double far = k < blades.size() ? blades[k].far : 0.0; if (!wide && far < 20.0) { wide = true; person(20.0, -0.16); } if (!near && far < 6.0) { near = true; person(6.0, 0.24); } if (k == blades.size()) { break; }
+            const Blade& b = blades[k]; const int steps = std::max(1, static_cast<int>(std::max(std::fabs(b.x1 - b.x0), std::fabs(b.y1 - b.y0)))); if (steps > 4000) { continue; }
+            for (int q = 0; q <= steps; ++q) { const double w1 = static_cast<double>(q) / steps, wide1 = std::max(1.0, b.wide * (1.0 - 0.8 * w1)); const double x = lerpd(b.x0, b.x1, w1); for (int i = 0; i < static_cast<int>(wide1 + 0.5); ++i) { spot(static_cast<int>(x + i - 0.5 * wide1), static_cast<int>(lerpd(b.y0, b.y1, w1)), b.far, b.c * (0.45 + 0.65 * w1), 0.85); } }
+        }
+    }
     std::vector<Vec3d> image(static_cast<size_t>(w * h));
+    std::vector<float> farther(dist ? static_cast<size_t>(w * h) * 2 : 0);
+    std::vector<float> seen(places ? static_cast<size_t>(w * h) * kTold : 0);
     const double cp = std::cos(pitchDeg * kDeg), sp = std::sin(pitchDeg * kDeg);
     for (int y = 0; y < h; ++y) {
         for (int x = 0; x < w; ++x) {
@@ -245,9 +383,13 @@ void view(const TerrainModel& t, const char* out, int w, double lat, double lon,
             const Vec3d c = px >= 0 && px < pw && py >= 0 && py < ph ? pano[static_cast<size_t>(py) * static_cast<size_t>(pw) + static_cast<size_t>(px)] : Vec3d(0, 0, 0);
             const auto film = [](double v) { v *= 0.62; return v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14); };
             image[static_cast<size_t>(y * w + x)] = Vec3d(film(c.x), film(c.y), film(c.z));
+            if (places && px >= 0 && px < pw && py >= 0 && py < ph) { const auto from = told.begin() + static_cast<std::ptrdiff_t>((static_cast<size_t>(py) * static_cast<size_t>(pw) + static_cast<size_t>(px)) * kTold); std::copy(from, from + kTold, seen.begin() + static_cast<std::ptrdiff_t>(static_cast<size_t>(y * w + x) * kTold)); }
+            if (dist && px >= 0 && px < pw && py >= 0 && py < ph) { const size_t at = static_cast<size_t>(py) * static_cast<size_t>(pw) + static_cast<size_t>(px); farther[static_cast<size_t>(y * w + x) * 2] = deep[at]; farther[static_cast<size_t>(y * w + x) * 2 + 1] = woods[at]; }
         }
     }
     write(out, w, h, image);
+    if (places) { if (std::FILE* file = std::fopen(places, "wb")) { const int size[2] = {w, h}; std::fwrite(size, sizeof(int), 2, file); std::fwrite(seen.data(), sizeof(float), seen.size(), file); std::fclose(file); } }
+    if (dist) { if (std::FILE* file = std::fopen(dist, "wb")) { const int size[2] = {w, h}; std::fwrite(size, sizeof(int), 2, file); std::fwrite(farther.data(), sizeof(float), farther.size(), file); std::fclose(file); } }
 }
 } // namespace
 
@@ -278,7 +420,7 @@ void meshView(const TerrainModel& t, const char* out, int w, double lat, double 
     parallel(static_cast<int>(leaves.size()), [&](int i) {
         const size_t k = static_cast<size_t>(i);
         ChunkMeshParams plan = strataLandscape(t, leaves[k]);
-        plan.calmEdge = !std::getenv("LAB_STAIRS");
+        plan.calmEdge = !std::getenv("LAB_STAIRS"); plan.sharedEdge = !std::getenv("LAB_PRIOR_EDGES");
         buildChunkMesh(t, leaves[k], plan, meshes[k]);
         if (!plan.calmEdge) { meshes[k].broad.clear(); }
         buildChunkDetail(t, leaves[k], chunkDetailResolution(leaves[k], r, plan), details[k], &meshes[k]);
@@ -427,6 +569,9 @@ int bakedMap(int argc, char** argv) {
 // (LAB_CANYONS=.2: a landform that is still being shaped and sleeps in the game's own numbers.)
 static bool natureFor(const std::string& name, NatureParams& p) {
     if (!natureOf(name, p)) { return false; }
+    if (std::getenv("LAB_PRIOR_BUMPS")) { p.bumps = 0.0; }
+    if (std::getenv("LAB_SHORES")) { p.shores = 1.0; } // (as -TrueShores)
+    if (const char* v = std::getenv("LAB_NO")) { const std::string no = v; const auto off = [&](const char* w, double& x) { if (no.find(w) != std::string::npos) { x = 0.0; } }; off("loops", p.riverLoops); off("spurs", p.gorgeLedges); off("snowfields", p.snowfields); off("ledges", p.greenLedges); off("dunes", p.greatDunes); off("hills", p.hills); off("draws", p.draws); off("edges", p.woodEdges); off("crops", p.outcrops); off("gorges", p.gorges); off("strata", p.strata); off("craters", p.craters); off("lava", p.lava); off("cones", p.cones); off("yardangs", p.yardangs); off("terraces", p.terraces); off("flats", p.flats); off("crest", p.crestM); off("sand", p.sand); }
     if (const char* v = std::getenv("LAB_CANYONS")) { p.canyons = std::atof(v); }
     if (const char* v = std::getenv("LAB_CREST")) { p.crestM = std::atof(v); }
     if (const char* v = std::getenv("LAB_GULLY")) { p.gullyDepth = std::atof(v); }
@@ -445,6 +590,8 @@ int main(int argc, char** argv) {
         if (map->load("Content/Terrain/Stamps/" + name + "/" + natureFile(name))) { 
             NatureParams p = name == "kharis" ? kharisNature() : ardenNature();
             natureFor(name, p);
+            if (const char* much = std::getenv("LAB_TALL")) { p.tallMeadow = std::atof(much); }
+            if (const char* much = std::getenv("LAB_THICK")) { p.thickTurf = std::atof(much); }
             if (std::getenv("LAB_STAIRS")) { p.strataBroken = p.strataLowOnly = p.strataFinest = 0.0; } // the ledges as they were in the fifth round
             t.setNature(map, p);
         }
@@ -637,7 +784,8 @@ int main(int argc, char** argv) {
             q[3] = now(); buildChunkCountry(t, n, size / 2, country, &mesh, &detail);
             q[4] = now();
             double sum = 0.0;
-            for (size_t v = 0; v < mesh.positions.size(); ++v) {
+            static const bool oldMix = std::getenv("LAB_OLDMIX") != nullptr; // (the open country does not ask for it any more)
+            for (size_t v = 0; oldMix && v < mesh.positions.size(); ++v) {
                 TerrainSample at; at.heightM = double(mesh.heights[v]); at.waterHeightM = double(mesh.waters[v]); mesh.masks[v].applyToGround(at);
                 sum += groundMixAt(t, normalized(mesh.origin + toDouble(mesh.positions[v])), at, 10.0).rock;
             }
@@ -764,25 +912,34 @@ int main(int argc, char** argv) {
     }
     if (mode == "jumps") {
         // Is the land in one piece? Straight walks over the mountains in steps of a metre, asked for coarsely, so that no real cliff
-        // is that steep: whatever rises more in one step is a tear. jumps [wave=60]
+        // is that steep: whatever rises more in one step is a tear. jumps [wave=60] [the greatest break allowed] [how many breaks] [1: hillsides only]
+        // (A real cliff, 30 m in a metre on Kharis' scarps, is no fault and only reported; what fails is ground that ends and goes on higher.)
         const double wave = num(3, 60);
-        size_t steps = 0, tears = 0; double worst = 0.0;
+        size_t steps = 0, tears = 0, breaks = 0; double worst = 0.0, broken = 0.0;
         std::map<int, int> sizes;
         for (uint64_t k = 0; k < 400000 && steps < 1500000; ++k) {
             const double z = hashToUnit(mix64(k * 2 + 71)) * 1.8 - 0.9, lon = hashToUnit(mix64(k * 2 + 72)) * 2.0 * kPi, ring = std::sqrt(1.0 - z * z);
             const Frame f = frameAt(Vec3d(ring * std::cos(lon), ring * std::sin(lon), z));
-            if (t.wildAt(f.up) < 1.0 || t.natureAt(f.up, 0.0).rugged < 0.14) { continue; }
+            // [steep only: 1] short walks on hillsides alone, where a river laid up beside the slope once ended as a wall of 160 m
+            const bool hillside = num(6, 0) > 0.0;
+            const NatureSample land = t.natureAt(f.up, 0.0);
+            if (t.wildAt(f.up) < 1.0 || land.rugged < 0.14 || (hillside && length(land.uphill) < 0.30)) { continue; }
             double last = t.heightAt(f.up, wave);
-            for (int i = 1; i <= 3000; ++i, ++steps) {
+            for (int i = 1; i <= (hillside ? 700 : 3000); ++i, ++steps) {
                 const Vec3d dir = normalized(f.up * r + f.east * i);
-                const double h = t.heightAt(dir, wave), rise = std::fabs(h - last);
+                const double h = t.heightAt(dir, wave), rise = std::fabs(h - last), was = last;
                 last = h;
-                if (rise > 3.0) { ++tears; ++sizes[int(std::log2(rise))]; if (rise > worst) { worst = rise; std::printf("%.1f m at %.5f %.5f\n", rise, 90.0 - std::acos(dir.z) / kDeg, std::atan2(dir.y, dir.x) / kDeg); } }
+                if (rise > 3.0) {
+                    // A cliff grows gentler the closer one looks; a break in the ground stays as high within a centimetre.
+                    double lo = i - 1.0, hi = i, atLo = was, atHi = h;
+                    for (int q = 0; q < 7; ++q) { const double mid = 0.5 * (lo + hi), at = t.heightAt(normalized(f.up * r + f.east * mid), wave); if (std::fabs(at - atLo) > std::fabs(atHi - at)) { hi = mid; atHi = at; } else { lo = mid; atLo = at; } }
+                    if (const double left = std::fabs(atHi - atLo); left > 1.5) { ++breaks; broken = std::max(broken, left); std::printf("BREAK of %.1f m at %.5f %.5f\n", left, 90.0 - std::acos(dir.z) / kDeg, std::atan2(dir.y, dir.x) / kDeg); }
+                    ++tears; ++sizes[int(std::log2(rise))]; if (rise > 16.0 || rise > worst) { worst = std::max(worst, rise); std::printf("%.1f m at %.5f %.5f\n", rise, 90.0 - std::acos(dir.z) / kDeg, std::atan2(dir.y, dir.x) / kDeg); } }
             }
         }
-        std::printf("%zu tears in %zu km, the worst %.1f m\n", tears, steps / 1000, worst);
+        std::printf("%zu steep metres in %zu km, the worst %.1f m; %zu breaks\n", tears, steps / 1000, worst, breaks);
         for (const auto& s : sizes) { std::printf("  over %d m: %d\n", 1 << s.first, s.second); }
-        return worst > num(4, 1.0e9) ? 1 : 0;
+        return broken > num(4, 1.0e9) || static_cast<double>(breaks) > num(5, 1.0e9) ? 1 : 0;
     }
     if (mode == "tear" && argc >= 5) {
         const Frame f = frameAt(direction(std::atof(argv[3]), std::atof(argv[4])));
@@ -1361,7 +1518,7 @@ int main(int argc, char** argv) {
             const int size = chunkDetailResolution(n, r, plan), cells = plan.resolution;
             const NodeBounds b = nodeBounds(n);
             const double texel = nodeEdgeLengthM(n, r) / (size - 1), cell = nodeEdgeLengthM(n, r) / cells;
-            const auto clockMs = [] { return 1e-6 * double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)); };
+            const auto clockMs = [] { return 1e-6 * threadNs(); };
             Sum mine; mine.mesh = cells; mine.size = size;
             const double t0 = clockMs();
             const int wide = size + 2; std::vector<double> h(static_cast<size_t>(wide * wide));
@@ -1418,7 +1575,7 @@ int main(int argc, char** argv) {
         struct Sum { double n = 0, mesh = 0, slopes = 0, colours = 0; }; std::map<int, Sum> byLevel; std::mutex lock;
         parallel(static_cast<int>(fresh.size()), [&](int at) {
             const NodeId n = fresh[static_cast<size_t>(at)]; const ChunkMeshParams plan = strataLandscape(t, n);
-            const auto ms = [] { return 1e-6 * double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)); };
+            const auto ms = [] { return 1e-6 * threadNs(); };
             ChunkMesh mesh; ChunkDetail detail; ChunkCountry country; detail.keepGround = true; mesh.keepSamples = true;
             const double a = ms(); buildChunkMesh(t, n, plan, mesh);
             const int size = mesh.samples.empty() ? 64 : chunkDetailResolution(n, r, plan);
@@ -1444,7 +1601,7 @@ int main(int argc, char** argv) {
         parallel(static_cast<int>(leaves.size()), [&](int k) {
             const NodeId n = leaves[static_cast<size_t>(k)]; if (n.level < 7) { return; }
             const int cells = strataLandscape(t, n).resolution, W = cells + 1; const NodeBounds b = nodeBounds(n); const double cell = nodeEdgeLengthM(n, r) / cells;
-            const auto ms = [] { return 1e-6 * double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)); };
+            const auto ms = [] { return 1e-6 * threadNs(); };
             Sum mine; mine.cells = cells; mine.cell = cell; const Vec3d mid = nodeCenterDirection(n);
             mine.pixel = 0.00094 * std::max(eye, length(mid * (r + t.heightAt(mid, cell)) - at) - 0.7 * cell * cells); // (84 degrees across 1920)
             std::vector<double> h[4];

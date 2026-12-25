@@ -439,7 +439,7 @@ bool FSpacePatronTake::Step(const int32 Id, ASpaceSite& City, ACameraActor& Came
 			{
 				for (const auto& Slot : Place.Slots) { if (Slot.Use == FSpaceQuarterActivity::EUse::Seat && FVector::DistSquared(Slot.Point, MiddleM) < 6.3 && Seats.Num() < 8) { Seats.AddUnique(Slot.Point); } }
 			}
-			for (const FVector& Seat : Seats) { if (Subject = City.Patrons()->Bring(City, Seat, 20.); Subject.IsValid()) { break; } }
+			for (const FVector& Seat : Seats) { if (Subject = City.Patrons()->Bring(City, Seat, FSpaceDailyLife::CupToSeat() ? 40. : 20.); Subject.IsValid()) { break; } }
 		}
 		if (Subject.IsValid() && Track.IsEmpty())
 		{
@@ -570,6 +570,21 @@ void FSpacePatronTake::Chase(const int32 Id, ASpaceSite& City, ACameraActor& Cam
 		const double Off = bPlan ? FVector::Dist(Who->FloorPoint(), To) : 1.e6;
 		// (Cut to it a moment before they get there.)
 		if (bPlan && TableLap != Laps && Off < 260.) { TableLap = Laps; bAtTable = FrameTable(City, *Who, To, Board); TableShots += bAtTable; if (bAtTable) { Cut(City); } }
+		// (Somebody stepped before the lens, and a whole serving went on behind a straw hat: then from another side.)
+		if (bAtTable && bPlan)
+		{
+			const FVector Chest = Who->FloorPoint()+City.GetActorUpVector()*125.-TableEye;
+			bool bHid = !FSpaceChaseShot::Open(*City.GetWorld(), TableEye, TableEye+Chest, Who);
+			for (TActorIterator<ASpaceNpc> It(City.GetWorld()); It && !bHid; ++It)
+			{
+				if (*It == Who || !It->BodyMesh() || FVector::DistSquared(It->FloorPoint(), TableEye) > 500.*500.) { continue; }
+				const FVector Head = It->BodyMesh()->GetSocketLocation(TEXT("head"))-TableEye, Goes = Chest.GetSafeNormal();
+				const double On = Head.Dot(Goes);
+				bHid = On > 0. && On < Chest.Size()-45. && (FVector::VectorPlaneProject(Head-Goes*On, City.GetActorUpVector()).Size() < 24.) && (Head-Goes*On).Dot(City.GetActorUpVector()) > -20.;
+			}
+			TableHid = bHid ? TableHid+Dt : FMath::Max(0., TableHid-Dt);
+			if (TableHid > .6) { TableHid = -3.; const FVector Was = TableEye; if (FrameTable(City, *Who, To, Board) && FVector::DistSquared(Was, TableEye) > 80.*80.) { Cut(City); } }
+		}
 		if (bAtTable && Off > 300.) { bAtTable = false; Shot = {}; Shot.bFromAhead = true; }
 		Shot.bStays = Id == 783;
 		if (bAtTable)
@@ -611,13 +626,16 @@ bool FSpacePatronTake::FrameTable(const ASpaceSite& City, const ASpaceNpc& Who, 
 	const FVector Floor = Board-Up*FVector::DotProduct(Board-To, Up);
 	TableAim = .55*Floor+.45*To+Up*110.;
 	double Most = -1.; int32 Faces = 0;
-	for (int32 I = 0; I < 24; ++I) for (const double Reach : {290., 350., 420.}) for (const double High : {125., 165., 205.})
+	// (Into the light, waiter and guests were black figures before a white street.)
+	FVector Sun = FVector::ZeroVector;
+	if (TActorIterator<ADirectionalLight> It(City.GetWorld()); It) { Sun = FVector::VectorPlaneProject(It->GetActorForwardVector(), Up).GetSafeNormal(); }
+	for (int32 I = 0; I < 24; ++I) for (const double Reach : {185., 235., 290., 350., 420.}) for (const double High : {125., 165., 205.})
 	{
 		const FVector Out = In.RotateAngleAxis(I*15., Up), Eye = Floor+Out*Reach+Up*High;
 		if (World.OverlapBlockingTestByChannel(Eye, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(28.f), FCollisionQueryParams(TEXT("PatronShot"), true))) { continue; }
 		double Score = (FSpaceChaseShot::Open(World, Eye, Board+Up*8., &Who) ? 3. : 0.)+(FSpaceChaseShot::Open(World, Eye, To+Up*158., &Who) ? 2.5 : 0.)+(FSpaceChaseShot::Open(World, Eye, To+Up*112., &Who) ? 1.5 : 0.);
 		// (The waiter faces the board: from the guests' side of it, over their shoulders if need be, and far enough off for the waiter's head to be in the picture.)
-		Score += 4.*In.Dot(Out)-(Reach < 300. ? .8 : 0.)-(High > 180. ? .5 : 0.);
+		Score += 6.5*In.Dot(Out)-1.6*Out.Dot(Sun)-(Reach < 200. ? 2. : Reach < 300. ? .8 : 0.)-(High > 180. ? .5 : 0.);
 		int32 Seen = 0;
 		for (const ASpaceNpc* Guest : Guests)
 		{
@@ -634,8 +652,10 @@ bool FSpacePatronTake::FrameTable(const ASpaceSite& City, const ASpaceNpc& Who, 
 			const FVector To_ = It->BodyMesh()->GetSocketLocation(TEXT("head"))-Eye;
 			const double Off = To_.Dot(Look), Wide = FVector::VectorPlaneProject(To_, Look).Size();
 			if (Off > -20. && Off < 210. && Wide < 30.+Off*.75) { Score -= 5.; }
+			// (Two stood talking beside the table and had a third of the picture.)
+			else if (!It->IsSeated() && Off > 0. && Off < Reach && Wide < 30.+Off*.62) { Score -= 2.5; }
 		}
-		if (Score > Most) { Most = Score; TableEye = Eye; Faces = Seen; }
+		if (Score > Most && !FSpaceChaseShot::Amid(World, Eye)) { Most = Score; TableEye = Eye; Faces = Seen; }
 	}
 	GuestsSeen = FMath::Max(GuestsSeen, Faces);
 	UE_LOG(LogTemp, Display, TEXT("[patrons] #783 at the table: %d guests, %d faces to the lens, score %.1f"), Guests.Num(), Faces, Most);
@@ -652,12 +672,36 @@ bool FSpacePatronTake::FrameRound(const ASpaceSite& City)
 	if (Along.Size() > 1100.) { UE_LOG(LogTemp, Display, TEXT("[patrons] #783 counter and table %.1f m apart: followed"), Along.Size()*.01); bFramed = false; return false; }
 	const FVector Centre = (From+To)*.5+Up*95., Way = Along.GetSafeNormal();
 	const double Off = FMath::Max(380., (Along.Size()+190.)/1.1);
-	double Most = -1.;
-	for (const double Turn : {90., -90., 70., -70., 110., -110., 50., -50., 130., -130., 25., -25., 155., -155.}) for (const double High : {60., 110., 170.})
+	// Where a waiter may walk, to any table they serve from this counter: the lens stood in the doorway of the second trip, and they behind it. -PriorRoundEye
+	static const bool bPriorEye = FParse::Param(FCommandLine::Get(), TEXT("PriorRoundEye"));
+	TArray<TArray<FVector>> Trips;
+	if (!bPriorEye)
 	{
-		const FVector Eye = Centre+Way.RotateAngleAxis(Turn, Up)*Off+Up*High;
+		for (const auto& Place : City.PassageWalks()->Activity.Places())
+		{
+			for (const auto& Slot : Place.Slots)
+			{
+				if (Slot.Use != FSpaceQuarterActivity::EUse::Seat || Trips.Num() > 24) { continue; }
+				const FVector Seat = City.ToWorld(Slot.Point);
+				if (FVector::DistSquared(Seat, From) < 1500.*1500.) { Trips.Add(City.Patrons()->RouteTo(City, From, Seat)); Trips.Last().Insert(From, 0); Trips.Last().Add(Seat); }
+				break;
+			}
+		}
+		Trips.Add({From, To});
+	}
+	const auto InTheirWay = [&](const FVector& Eye)
+	{
+		const FVector Low = Eye-Up*(Eye-From).Dot(Up);
+		for (const TArray<FVector>& Trip : Trips) { for (int32 I = 1; I < Trip.Num(); ++I) { if (FMath::PointDistToSegment(Low, Trip[I-1], Trip[I]) < 170.) { return true; } } }
+		return false;
+	};
+	double Most = -1.;
+	for (const double Turn : {90., -90., 70., -70., 110., -110., 50., -50., 130., -130., 25., -25., 155., -155.}) for (const double High : {60., 110., 170.}) for (const double Further : {0., 160., 320.})
+	{
+		const FVector Eye = Centre+Way.RotateAngleAxis(Turn, Up)*(Off+Further)+Up*High;
 		if (City.GetWorld()->OverlapBlockingTestByChannel(Eye, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(30.f), FCollisionQueryParams(TEXT("PatronShot"), true))) { continue; }
-		double Score = High > 150. ? 0. : .4;
+		if (InTheirWay(Eye)) { continue; }
+		double Score = (High > 150. ? 0. : .4)-Further*.004;
 		for (const double Share : {0., .25, .5, .75, 1.}) for (const double Level : {150., 105., 45.})
 		{
 			if (FSpaceChaseShot::Open(*City.GetWorld(), Eye, FMath::Lerp(From, To, Share)+Up*Level, nullptr, 25.)) { Score += Level > 100. ? 1.2 : .5; }
@@ -669,7 +713,7 @@ bool FSpacePatronTake::FrameRound(const ASpaceSite& City)
 	Middle = Centre-Up*10.;
 	FHitResult Met;
 	Stand = City.GetWorld()->LineTraceSingleByChannel(Met, Lens, Lens-Up*360., ECC_Visibility, FCollisionQueryParams(TEXT("PatronShot"), true)) ? Met.ImpactPoint : Lens-Up*180.;
-	UE_LOG(LogTemp, Display, TEXT("[patrons] #783 counter and table %.1f m apart, seen from %.1f m, %.1f of 16.9 clear"), Along.Size()*.01, Off*.01, Most);
+	UE_LOG(LogTemp, Display, TEXT("[patrons] #783 counter and table %.1f m apart, seen from %.1f m, %.1f of 16.9 clear, off %d ways to tables"), Along.Size()*.01, .01*FVector::Dist(Lens, Centre), Most, Trips.Num());
 	return true;
 }
 

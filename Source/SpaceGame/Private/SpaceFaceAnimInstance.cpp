@@ -1,4 +1,6 @@
 #include "SpaceFaceAnimInstance.h"
+#include "SpaceRestFace.h"
+#include "SpaceFaceReason.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "AnimNode_RigLogic.h"
@@ -12,6 +14,14 @@
 #include "Misc/Parse.h"
 #include "ReferenceSkeleton.h"
 #include "SpaceAnimInstance.h"
+#include "SpaceBodyWaits.h"
+#include "SpaceDailyLife.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
+#include "SpaceCloudscape.h"
 #include "SpaceEyeContact.h"
 #include "SpaceMetaHuman.h"
 #include "SpaceSpokenFaces.h"
@@ -285,6 +295,7 @@ namespace
 				NextBlinkCountdownSec = RandRange01(PrngState, 0.6f, 4.2f);
 				NextSaccadeCountdownSec = RandRange01(PrngState, 0.3f, 1.8f);
 				SpeechPhaseOffset = RandRange01(PrngState, 0.0f, UE_TWO_PI);
+				RestSmile.Begin(PrngState); Idle.Begin(PrngState); Worked.Begin(PrngState);
 			}
 
 			// Snapshot live mood, gaze, and speech parameters on the Game Thread.
@@ -295,6 +306,8 @@ namespace
 			bIsSpeaking = FaceOwner->bIsSpeaking;
 			bUseDialogueShapes = FaceOwner->bUseDialogueShapes;
 			bFocused = FaceOwner->bFocused;
+			bTense = FaceOwner->bTense; Glad = FaceOwner->Glad; Cross = FaceOwner->Cross; Reason = FaceOwner->Reason; ReasonSize = FaceOwner->ReasonSize; bWarm = FaceOwner->bWarm;
+			SunIn += (FaceOwner->Glare-SunIn)*(1.f-FMath::Exp(-StepDt*(FaceOwner->Glare > SunIn ? 3.2f : 1.1f))); // (screwed up in a moment, let go slowly)
 			Brow = FaceOwner->AccentBrow;
 			Articulation = FaceOwner->DialogueArticulation;
 			Form = FaceOwner->DialogueForm;
@@ -385,7 +398,13 @@ namespace
 			Contact.Follow(bSolved,Correction,StepDt);
 			Convergence = FMath::Lerp(Convergence, DesiredConvergence, 1.f - FMath::Exp(-20.f * StepDt));
 			const bool bSpokenFaces = SpaceSpokenFaces::Enabled() && Cast<ASpaceNpc>(FaceOwner->GetOwningActor()) != nullptr;
+			BlinkOnATurn(FaceComp, StepDt);
 			StepAutonomousFacialState(StepDt, bSpokenFaces, DeltaSeconds);
+			LayOwnFace(BodyComp, FaceOwner->PersonalitySeed, StepDt);
+			LayReason(StepDt);
+			LaySun();
+			KeepEyesOpen(StepDt);
+			Trace(FaceOwner->GetOwningActor());
 			FaceOwner->bCurrentHeadSolved = bSolved;
 			FaceOwner->BpMoodName = MoodToName(Mood);
 			FaceOwner->BpBlinkAlpha = LastBlinkAlpha;
@@ -555,6 +574,148 @@ namespace
 			}
 		}
 
+		/** -FaceTrace: what the faces do, ten times a second, into faces.csv beside the pictures (Tools/qa/body/faces.py). */
+		void Trace(const AActor* Person)
+		{
+			static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("FaceTrace"));
+			if (!bOn || !Person || !IsInGameThread() || FaceClockSec < TracedAt+.1f) { return; }
+			TracedAt = FaceClockSec;
+			static TUniquePtr<FArchive> File = [] { FString Folder; if (!FParse::Value(FCommandLine::Get(), TEXT("AutoQAShotDir="), Folder)) { Folder = FPaths::ProjectSavedDir(); } return TUniquePtr<FArchive>(IFileManager::Get().CreateFileWriter(*(Folder/TEXT("faces.csv")))); }();
+			if (!File) { return; }
+			static const FName Smile[] = {TEXT("CTRL_expressions_mouthCornerPullL"), TEXT("CTRL_expressions_mouthCornerPullR")}, Lid(TEXT("CTRL_expressions_eyeBlinkL")), Cheek(TEXT("CTRL_expressions_eyeCheekRaiseL")), Squint(TEXT("CTRL_expressions_eyeSquintInnerL")), Brow1(TEXT("CTRL_expressions_browDownL")),
+				Right(TEXT("CTRL_expressions_eyeLookRightL")), Left(TEXT("CTRL_expressions_eyeLookLeftL")), Upper(TEXT("CTRL_expressions_eyeLookUpL")), Lower(TEXT("CTRL_expressions_eyeLookDownL"));
+			const auto Of = [this](const FName K) { float V = 0.f; for (const TPair<FName, float>& E : LiveCurveFrame) { if (E.Key == K) { V = E.Value; } } return V; };
+			const auto Line = StringCast<ANSICHAR>(*FString::Printf(TEXT("%.2f,%u,%d,%d,%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.1f,%.2f,%.3f,%.2f,%d,%.2f\n"), FApp::GetCurrentTime(), Person->GetUniqueID(), static_cast<int32>(ConversationToNpcMood(Mood)), int32(bUseDialogueShapes), int32(bIsSpeaking), int32(bFocused),
+				Of(Smile[0]), Of(Smile[1]), Of(Lid), Of(Cheek), Of(Squint), Of(Brow1), Of(Right)-Of(Left), Of(Upper)-Of(Lower), HeadFast, SunIn, Of(TEXT("CTRL_expressions_jawOpen")), RestSmile.Mood, int32(Reason), ReasonSize));
+			File->Serialize(const_cast<ANSICHAR*>(Line.Get()), Line.Length());
+			static int32 Lines = 0; if (++Lines % 200 == 0) { File->Flush(); }
+		}
+
+		/** Whoever turns the head quickly to something else mostly blinks as they set out: the more surely, the faster. One throw of the dice for each turn. */
+		void BlinkOnATurn(const USkeletalMeshComponent* FaceComp, const float StepDt)
+		{
+			static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHeadBlink"));
+			SinceBlink = bBlinkActive ? 0.f : SinceBlink+StepDt;
+			HeadTurns = FVector2f::ZeroVector;
+			if (!FaceComp || StepDt <= 1.e-4f || !bHasValidBodySnapshot || !CachedBodyCompSpaceTransforms.IsValidIndex(EyeRig.HeadIndex)) { bHeadKnown = false; return; }
+			const FQuat Now = FaceComp->GetComponentQuat()*CachedBodyCompSpaceTransforms[EyeRig.HeadIndex].GetRotation();
+			const float Fast = bHeadKnown ? FMath::RadiansToDegrees(static_cast<float>(HeadWas.AngularDistance(Now)))/StepDt : 0.f;
+			if (bHeadKnown && Fast < 900.f)
+			{
+				// (To the right, and up, as the head sees it: the body looks along +Y with +X on its left.)
+				const FVector By = (Now*HeadWas.Inverse()).GetNormalized().ToRotationVector()/StepDt; const FQuat As = FaceComp->GetComponentQuat();
+				HeadTurns = FVector2f(static_cast<float>(By | As.GetAxisZ()), static_cast<float>(By | As.GetAxisX()));
+			}
+			HeadWas = Now; bHeadKnown = true;
+			if (bPrior) { return; }
+			// (Faster than any head: a cut.)
+			HeadFast = Fast > 900.f ? 0.f : FMath::FInterpTo(HeadFast, Fast, StepDt, 25.f);
+			if (HeadFast < 30.f) { bTurnThrown = false; }
+			else if (HeadFast > 70.f && !bTurnThrown)
+			{
+				bTurnThrown = true;
+				if (SinceBlink > .7f && !bBlinkActive && RandRange01(PrngState, 0.f, 1.f) < FMath::GetMappedRangeValueClamped(FVector2f(60.f, 190.f), FVector2f(.35f, .95f), HeadFast)) { bPendingDoubleBlink = false; NextBlinkCountdownSec = 0.f; }
+			}
+		}
+
+		/** -PriorGrin: whoever is of a cheerful kind grins with their eyes screwed up for as long as they live, by themselves as well, and others scowl. */
+		static bool Rests() { static const bool bOn = !FParse::Param(FCommandLine::Get(), TEXT("PriorGrin")); return bOn; }
+		static SpaceRestFace::EKind KindOf(const ESpaceNpcMood Is) { return Is == ESpaceNpcMood::Cheerful ? SpaceRestFace::EKind::Cheerful : Is == ESpaceNpcMood::Defensive ? SpaceRestFace::EKind::Guarded : Is == ESpaceNpcMood::Angry ? SpaceRestFace::EKind::Angry : SpaceRestFace::EKind::Plain; }
+		/** What the day gives the face a reason for, over whatever else it does; the words keep the mouth. */
+		void LayReason(const float StepDt)
+		{
+			static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorReasonFace"));
+			if (bPrior || !Rests()) { return; }
+			Worked.Step(bTense ? SpaceDaily::EFeel::None : static_cast<SpaceDaily::EFeel>(Reason), ReasonSize, FMath::Max(SpeechBlend, bIsSpeaking ? 1.f : 0.f), FMath::Max(LaughNow, PainNow), StepDt);
+			if (!Worked.Any()) { return; }
+			static const FName Names[SpaceFaceReason::Parts][2] = {
+				{TEXT("CTRL_expressions_browDownL"), TEXT("CTRL_expressions_browDownR")}, {TEXT("CTRL_expressions_browRaiseInL"), TEXT("CTRL_expressions_browRaiseInR")}, {TEXT("CTRL_expressions_browRaiseOuterL"), TEXT("CTRL_expressions_browRaiseOuterR")},
+				{TEXT("CTRL_expressions_eyeWidenL"), TEXT("CTRL_expressions_eyeWidenR")}, {TEXT("CTRL_expressions_eyeSquintInnerL"), TEXT("CTRL_expressions_eyeSquintInnerR")}, {TEXT("CTRL_expressions_eyeCheekRaiseL"), TEXT("CTRL_expressions_eyeCheekRaiseR")},
+				{TEXT("CTRL_expressions_eyeBlinkL"), TEXT("CTRL_expressions_eyeBlinkR")}, {TEXT("CTRL_expressions_noseWrinkleL"), TEXT("CTRL_expressions_noseWrinkleR")}, {TEXT("CTRL_expressions_mouthCornerDepressL"), TEXT("CTRL_expressions_mouthCornerDepressR")},
+				{TEXT("CTRL_expressions_mouthStretchL"), TEXT("CTRL_expressions_mouthStretchR")}, {TEXT("CTRL_expressions_mouthLipsPressL"), TEXT("CTRL_expressions_mouthLipsPressR")}, {TEXT("CTRL_expressions_jawOpen"), NAME_None}};
+			for (int32 P = 0; P < SpaceFaceReason::Parts; ++P)
+			{
+				for (int32 S = 0; S < 2; ++S)
+				{
+					const float V = Worked.Now[P][S];
+					if (V < .004f || Names[P][S].IsNone()) { continue; }
+					bool bHas = false;
+					for (TPair<FName, float>& Each : LiveCurveFrame) { if (Each.Key == Names[P][S]) { Each.Value = FMath::Max(Each.Value, V); bHas = true; } }
+					if (!bHas) { LiveCurveFrame.Add({Names[P][S], V}); }
+				}
+			}
+		}
+
+		/** The sun in their eyes: lids and brows, over whatever else the face does. */
+		void LaySun()
+		{
+			if (SunIn < .01f) { return; }
+			static const TPair<FName, float> Parts[] = {{TEXT("CTRL_expressions_eyeSquintInnerL"), .40f}, {TEXT("CTRL_expressions_eyeSquintInnerR"), .40f}, {TEXT("CTRL_expressions_eyeCheekRaiseL"), .15f},
+				{TEXT("CTRL_expressions_eyeCheekRaiseR"), .15f}, {TEXT("CTRL_expressions_browDownL"), .20f}, {TEXT("CTRL_expressions_browDownR"), .20f}};
+			for (const TPair<FName, float>& Part : Parts)
+			{
+				bool bHas = false;
+				for (TPair<FName, float>& Each : LiveCurveFrame) { if (Each.Key == Part.Key) { Each.Value = FMath::Max(Each.Value, Part.Value*SunIn); bHas = true; } }
+				if (!bHas) { LiveCurveFrame.Add({Part.Key, Part.Value*SunIn}); }
+			}
+		}
+
+		/** With a weapon up nobody shuts their eyes: the sun, the ache of a wound and the scowl over it each took a share of the lids, and between them
+		 * somebody ran and took aim for three seconds with nothing left open. Only right after a hit are they screwed up. */
+		void KeepEyesOpen(const float StepDt)
+		{
+			static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorOpenEyes"));
+			WideNow += ((bTense && !bPrior && Drowse < .05f && FacialWeights.Pain < .7f ? 1.f : 0.f)-WideNow)*(1.f-FMath::Exp(-StepDt*7.f));
+			if (WideNow < .01f) { return; }
+			static const TPair<FName, float> Most[] = {{TEXT("CTRL_expressions_eyeSquintInnerL"), .22f}, {TEXT("CTRL_expressions_eyeSquintInnerR"), .22f}, {TEXT("CTRL_expressions_eyeCheekRaiseL"), .16f},
+				{TEXT("CTRL_expressions_eyeCheekRaiseR"), .16f}, {TEXT("CTRL_expressions_eyeLidPressL"), .08f}, {TEXT("CTRL_expressions_eyeLidPressR"), .08f}, {TEXT("CTRL_expressions_eyeBlinkL"), .10f}, {TEXT("CTRL_expressions_eyeBlinkR"), .10f}};
+			for (TPair<FName, float>& Each : LiveCurveFrame)
+			{
+				for (int32 I = 0; I < UE_ARRAY_COUNT(Most); ++I)
+				{
+					if (Each.Key != Most[I].Key) { continue; }
+					const float Top = I < 6 ? Most[I].Value : FMath::Max(Most[I].Value, LastBlinkAlpha); // (a blink is a blink)
+					Each.Value = FMath::Lerp(Each.Value, FMath::Min(Each.Value, Top), WideNow);
+				}
+			}
+		}
+
+		/** What of a mood's curve is in the face just now. */
+		float Worn(const ESpaceNpcMood Is, const FName Curve, const float Full) const
+		{
+			static const FName Smile[] = {TEXT("CTRL_expressions_mouthCornerPullL"), TEXT("CTRL_expressions_mouthCornerPullR")}, Cheek[] = {TEXT("CTRL_expressions_eyeCheekRaiseL"), TEXT("CTRL_expressions_eyeCheekRaiseR")},
+				Squint[] = {TEXT("CTRL_expressions_eyeSquintInnerL"), TEXT("CTRL_expressions_eyeSquintInnerR")}, Raise[] = {TEXT("CTRL_expressions_browRaiseInL"), TEXT("CTRL_expressions_browRaiseInR")};
+			const bool bDark = Is == ESpaceNpcMood::Defensive || Is == ESpaceNpcMood::Angry;
+			for (int32 S = 0; S < 2; ++S)
+			{
+				if (Curve == Smile[S]) { return RestSmile.Rest[S]+.68f*RestSmile.Side[S]; }
+				if (Curve == Cheek[S]) { return .34f*RestSmile.Eyes+(bDark ? Full*RestSmile.Mood : 0.f); }
+				if (Curve == Squint[S]) { return .08f*RestSmile.Eyes+(bDark ? Full*RestSmile.Mood : 0.f); }
+				if (Curve == Raise[S]) { return .04f+RestSmile.Brow[S]+.10f*RestSmile.Eyes; }
+			}
+			return bDark ? Full*RestSmile.Mood : Full*.5f;
+		}
+
+		/** A calm face as somebody really had it who stood waiting: with that same stand the whole of it, eyes too; with any other body brows, cheeks and
+		 * mouth from another second of it, for half of the people in a mirror. Never while they talk, laugh, hurt, sleep or are in a mood. */
+		void LayOwnFace(const USkeletalMeshComponent* BodyComp, const uint32 Seed, const float StepDt)
+		{
+			if (!SpaceWaits::HasFace()) { return; }
+			const USpaceAnimInstance* Body = BodyComp ? Cast<USpaceAnimInstance>(BodyComp->GetAnimInstance()) : nullptr;
+			int32 Wait = INDEX_NONE; float At = 0.f;
+			const float Stand = Body ? Body->WaitShown(Wait, At) : 0.f;
+			const bool bTheirs = Wait == SpaceWaits::Own && Stand > .3f;
+			const bool bFree = Body && !bIsSpeaking && !bUseDialogueShapes && SpeechBlend < .05f && Drowse < .05f && LaughNow < .05f && PainNow < .05f && TurnTail <= 0.f
+				&& (Rests() ? !bTense && RestSmile.Mood < .3f && RestSmile.Eyes < .02f : ConversationToNpcMood(Mood) == ESpaceNpcMood::Neutral) && !(bTheirs && bFocused);
+			const uint32 Key = Seed*2654435761u;
+			TakenClock += StepDt*(.95f+.1f*static_cast<float>((Key>>9)&255u)/255.f);
+			// (From the one to the other only by way of their own.)
+			const float Goal = bFree && (bTheirs == bTakenTheirs || TakenShare <= 0.f) ? (bTheirs ? 1.f : .8f) : 0.f;
+			if (TakenShare <= 0.f) { bTakenTheirs = bTheirs; }
+			TakenShare = FMath::FInterpConstantTo(TakenShare, Goal, StepDt, 2.2f);
+			SpaceWaits::Face(LiveCurveFrame, bTakenTheirs ? At : TakenClock+(Key>>17)*.0021f, FMath::SmoothStep(0.f, 1.f, TakenShare), bTakenTheirs, !bTakenTheirs && (Key&64u) != 0u);
+		}
+
 		void StepAutonomousFacialState(const float StepDt, bool bSpokenFaces, float Elapsed)
 		{
 			const ESpaceNpcMood NpcMood = ConversationToNpcMood(Mood);
@@ -631,8 +792,15 @@ namespace
 			SmoothedSaccadeYawRad += (TargetSaccadeYawRad - SmoothedSaccadeYawRad) * SaccadeAlpha;
 			SmoothedSaccadePitchRad += (TargetSaccadePitchRad - SmoothedSaccadePitchRad) * SaccadeAlpha;
 
-			const float FinalYawRad = SmoothedLookYawRad + SmoothedSaccadeYawRad;
-			const float FinalPitchRad = SmoothedLookPitchRad + SmoothedSaccadePitchRad;
+			// (Eyes that nobody holds rest here and there, and are ahead of the head wherever it turns. They only ever trembled by a degree or two: -PriorIdleGaze.)
+			static const bool bPriorGaze = FParse::Param(FCommandLine::Get(), TEXT("PriorIdleGaze"));
+			if (!bPriorGaze)
+			{
+				Idle.Step(HeadTurns.X, HeadTurns.Y, bFocused || bUseDialogueShapes || FMath::Abs(TargetLookYawRad)+FMath::Abs(TargetLookPitchRad) > .03f || Drowse > .1f, StepDt);
+				if (Idle.bBlinks && SinceBlink > .9f && !bBlinkActive) { bPendingDoubleBlink = false; NextBlinkCountdownSec = 0.f; }
+			}
+			const float FinalYawRad = SmoothedLookYawRad + SmoothedSaccadeYawRad + (bPriorGaze ? 0.f : Idle.Yaw);
+			const float FinalPitchRad = SmoothedLookPitchRad + SmoothedSaccadePitchRad + (bPriorGaze ? 0.f : Idle.Pitch);
 
 			const auto Eyes = Contact.Pose(FinalYawRad,FinalPitchRad,Convergence,BlinkVal);
 			const float LeftEye = Eyes.Left.Side;
@@ -770,11 +938,22 @@ namespace
 			static const FName SquintR(TEXT("CTRL_expressions_eyeSquintInnerR"));
 			static const FName PressU(TEXT("CTRL_expressions_mouthPressU"));
 
+			// (A mood is no mask: a smile answers something and goes again, SpaceRestFace.h.)
+			const bool bRests = Rests();
+			if (bRests)
+			{
+				SpaceRestFace::FSees Sees; Sees.Kind = bWarm && NpcMood == ESpaceNpcMood::Neutral ? SpaceRestFace::EKind::Cheerful : KindOf(NpcMood);
+				Sees.bCompany = bUseDialogueShapes; Sees.bSpeaks = bIsSpeaking; Sees.bMeets = bFocused; Sees.bTense = bTense; Sees.Glad = Glad; Sees.Cross = Cross;
+				RestSmile.Step(Sees, StepDt);
+			}
+			const float Quick = 1.f-FMath::Exp(-StepDt*16.f);
+
 			// 1. All 13 official mood DNA curves scaled by MoodWeight.
 			for (const TPair<FName, float>& Entry : MoodFrame.Curves)
 			{
 				float& Current = Expression[CurveIndex++];
-				Current += (Entry.Value*MoodWeight-Current)*Response;
+				if (bRests) { Current += (Worn(NpcMood, Entry.Key, Entry.Value)*MoodWeight-Current)*Quick; }
+				else { Current += (Entry.Value*MoodWeight-Current)*Response; }
 				float Value = Current*Express;
 				if (Entry.Key == PressU)
 				{
@@ -961,6 +1140,8 @@ namespace
 		float BlinkAsymmetry = 0.0f;
 		float LastBlinkAlpha = 0.0f;
 		float Drowse = 0.f;
+		SpaceRestFace::FSmile RestSmile; SpaceRestFace::FGaze Idle; FVector2f HeadTurns = FVector2f::ZeroVector; bool bTense = false; float Glad = 0.f, Cross = 0.f, SunIn = 0.f;
+		SpaceFaceReason::FFace Worked; uint8 Reason = 0; float ReasonSize = 0.f; bool bWarm = false; // a heavy load, a fright, a yawn (-PriorReasonFace)
 
 		float NextSaccadeCountdownSec = 1.2f;
 		float TargetSaccadeYawRad = 0.0f;
@@ -991,13 +1172,16 @@ namespace
 		SpaceRespiration::FPose Breath;
 		float SpeechBlend = 0.0f;
 		float LastJawOpenAlpha = 0.0f;
-		float LaughNow = 0.f, LaughClock = 0.f, PainNow = 0.f, PainClock = 0.f;
+		float LaughNow = 0.f, LaughClock = 0.f, PainNow = 0.f, PainClock = 0.f, WideNow = 0.f;
 		SpaceSpokenFaces::FRelease LipRelease;
 		bool bFocused = false;
 		TArray<float,TInlineAllocator<16>> Expression;
 		FSpaceConversationFacialWeights FacialWeights;
 
 		TArray<TPair<FName, float>> LiveCurveFrame;
+		FQuat HeadWas = FQuat::Identity; float HeadFast = 0.f, SinceBlink = 9.f; bool bHeadKnown = false, bTurnThrown = false;
+		float TakenShare = 0.f, TakenClock = 0.f; bool bTakenTheirs = false; // (SpaceBodyWaits.h)
+		float TracedAt = -1.f;
 	};
 
 	void FSpaceFaceSourceNode::Evaluate_AnyThread(FPoseContext& Output)
@@ -1011,6 +1195,19 @@ namespace
 			Output.ResetToRefPose();
 		}
 	}
+}
+
+/** How much of the sun gets through the weather about the viewer: 1 under an open sky, 0 under a closed one, in a storm or in thick dust. Asked twice a second for all. */
+static float SunGetsThrough(UWorld& World, const double Now)
+{
+	static TWeakObjectPtr<UMaterialParameterCollection> Weather; static double Asked = -9.; static float Through = 1.f;
+	if (FMath::Abs(Now-Asked) < .5) { return Through; }
+	Asked = Now;
+	// (Only found, never loaded: the weather does that, and without it the sky is open.)
+	if (!Weather.IsValid()) { Weather = FindObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Planet/Weather/MPC_Precipitation.MPC_Precipitation")); }
+	FLinearColor State(0.f, 0.f, 0.f, 0.f);
+	if (Weather.IsValid()) { if (UMaterialParameterCollectionInstance* Values = World.GetParameterCollectionInstance(Weather.Get())) { Values->GetVectorParameterValue(TEXT("SurfaceState"), State); } }
+	return Through = (1.f-FMath::SmoothStep(.10f, .40f, State.A))*FMath::SmoothStep(.70f, .90f, SpaceCloudscape::DustLight());
 }
 
 void USpaceFaceAnimInstance::ApplyBridgeState(
@@ -1034,6 +1231,44 @@ void USpaceFaceAnimInstance::ApplyBridgeState(
 	EyeConvergence = 0.f;
 	AccentBrow = bUseDialogueShapes ? InBridge.SpeechCue.Brow : 0.f;
 	bFocused = (bUseDialogueShapes || InBridge.Attention > .01f) && InBridge.bHasLookAtTarget;
+	const ESpaceLocomotionOverlay With = InBridge.LayerSpec.Overlay;
+	bTense = With == ESpaceLocomotionOverlay::ArmedAimRifle || With == ESpaceLocomotionOverlay::ArmedPatrolRifleLow || With == ESpaceLocomotionOverlay::CombatCoverLow || With == ESpaceLocomotionOverlay::CombatCoverHigh || With == ESpaceLocomotionOverlay::HandToHandGuard
+		|| InBridge.WeaponForegripIKAlpha > .35f || InBridge.MeleeActionId > 0u;
+	Glad = Cross = ReasonSize = 0.f; Reason = 0;
+	bWarm = false;
+	if (const ASpaceNpc* Person = Cast<ASpaceNpc>(GetOwningActor()))
+	{
+		// (A talk gives the mood of the line that is spoken, mostly none: whoever is of a cheerful kind is so while they listen and greet as well.)
+		static const bool bPriorNature = FParse::Param(FCommandLine::Get(), TEXT("PriorNatureInTalk"));
+		bWarm = !bPriorNature && Person->GetRoutineProfile().Personality.BaselineMood == ESpaceConversationMood::Cheerful;
+		// The sun against the way the face looks, and one look every second and a half at whether something stands between. Only from near.
+		static const bool bPriorSun = FParse::Param(FCommandLine::Get(), TEXT("PriorSunSquint"));
+		static TWeakObjectPtr<ADirectionalLight> Sun; static double Looked = -9.;
+		UWorld* World = Person->GetWorld(); const double Now = World ? World->GetTimeSeconds() : 0.;
+		if (!Sun.IsValid() && World && FMath::Abs(Now-Looked) > 2.) { Looked = Now; if (TActorIterator<ADirectionalLight> It(World); It) { Sun = *It; } }
+		Glare = 0.f;
+		if (!bPriorSun && World && Sun.IsValid() && InParentBodyMesh && InBridge.ViewerDistanceCm < 1500.f)
+		{
+			static const FName Skull(TEXT("head"));
+			const FVector ToSun = -Sun->GetActorForwardVector(), Face = InParentBodyMesh->GetSocketQuaternion(Skull).GetAxisY();
+			const float Into = ToSun.Dot(Person->GetActorUpVector()) > .04 ? static_cast<float>(FMath::SmoothStep(.1, .8, Face.Dot(ToSun))) : 0.f;
+			if (Into > .01f && FMath::Abs(Now-SunAsked) > 1.3+.05*(Person->GetUniqueID()%9))
+			{
+				SunAsked = Now;
+				FCollisionQueryParams Query(FName(TEXT("SunInTheEyes")), false, Person);
+				const FVector Eye = InParentBodyMesh->GetSocketLocation(Skull);
+				bSunlit = !World->LineTraceTestByChannel(Eye, Eye+ToSun*30000., ECC_Visibility, Query);
+			}
+			if (bSunlit) { Glare = Into*SunGetsThrough(*World, Now)*(.7f+.05f*static_cast<float>((Person->GetUniqueID()*2654435761u)>>29)); }
+		}
+		if (const FSpaceDailyLife* Life = FSpaceDailyLife::Of(*Person))
+		{
+			const SpaceDaily::FFeel Has = Life->Feeling();
+			if (Has.Kind == SpaceDaily::EFeel::Cross) { Cross = static_cast<float>(Has.Strength); }
+			else if (Has.Kind == SpaceDaily::EFeel::Smile) { Glad = static_cast<float>(Has.Strength); }
+			else { Reason = static_cast<uint8>(Has.Kind); ReasonSize = static_cast<float>(Has.Strength); }
+		}
+	}
 	FocusWorldCm = InBridge.LookAtWorldCm + InBridge.FixationOffsetCm;
 	FocusRelease = bUseDialogueShapes ? InBridge.SpeechCue.Glance : 0.f;
 	static const bool bLegacyGaze = FParse::Param(FCommandLine::Get(), TEXT("LegacyEyeContact"));

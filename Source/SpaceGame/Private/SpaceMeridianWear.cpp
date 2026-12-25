@@ -74,7 +74,7 @@ namespace SpaceMeridianWear
 	{
 		// Original kind = 1000 * block + palette, including virtual topiary
 		// blocks. Only a shared storefront needs additional HISM groups.
-		if (Wards.IsEmpty() || ExtraKinds < 0 || Paths.Num() + int64(ExtraKinds) > MAX_int32 / 4000) { return; }
+		if (Wards.IsEmpty() || ExtraKinds < 0 || Paths.Num() + int64(ExtraKinds) > MAX_int32 / 32000) { return; }
 		Districts = &Wards;
 		Stone.Load();
 		bStreetFinish = bUseStreetFinish;
@@ -86,6 +86,8 @@ namespace SpaceMeridianWear
 			if (!Paths[I]) { continue; }
 			const FString Path = Paths[I]->AsString();
 			auto& Rule = Rules[I];
+			const int32 Coats = Stone.Coats(Path);
+			ON_SCOPE_EXIT { Rule.Coats = Coats; };
 			if (const auto* Lot = Wards.Surface(Path))
 			{
 				// Paving groups have one signed representative. The pivot
@@ -101,6 +103,17 @@ namespace SpaceMeridianWear
 	}
 
 	FGroup FCollection::Group(int32 Kind, int32 Block, const FRow& Instance) const
+	{
+		FGroup Out = Ward(Kind, Block, Instance);
+		if (Rules.IsValidIndex(Block) && Rules[Block].Coats > 1 && Instance.Num() >= 5 && Kind >= 0 && Kind < Stride)
+		{
+			Out.Coat = SpaceMeridianStone::CoatAt(Instance[2]->AsNumber(), Instance[3]->AsNumber(), Rules[Block].Coats);
+			Out.Key += Stride * 4 * Out.Coat;
+		}
+		return Out;
+	}
+
+	FGroup FCollection::Ward(int32 Kind, int32 Block, const FRow& Instance) const
 	{
 		if (!Rules.IsValidIndex(Block) || Instance.Num() < 5 || Kind < 0 || Kind >= Stride) { return { Kind }; }
 		const FRule& Rule = Rules[Block];
@@ -225,7 +238,7 @@ namespace SpaceMeridianWear
 	void FCollection::Apply(UHierarchicalInstancedStaticMeshComponent& Shapes, FGroup Batch)
 	{
 		// Last of all, whatever the wear has set: the finish of this building, where a table names one.
-		ON_SCOPE_EXIT { Stone.Fit(Shapes); };
+		ON_SCOPE_EXIT { Stone.Fit(Shapes, Batch.Coat); };
 		const bool bPlaced = Batch.State != ECondition::Original;
 		if (!Districts || (!bPlaced && !bCleanMetals) || !Shapes.GetStaticMesh()) { return; }
 		const int32 Band = bPlaced ? static_cast<int32>(Batch.State) - 1 : 3;

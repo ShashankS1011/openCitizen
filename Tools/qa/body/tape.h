@@ -24,6 +24,7 @@ struct FTape
 	int Stage = 0;
 	std::vector<std::string> Words;
 	std::vector<FFrame> Frames;
+	std::vector<FFrame> Changes; // how somebody last stood in the simple body people have from afar, a frame before their first one here
 
 	static void Pose(const unsigned char*& P, SpaceBody::FPose& Out)
 	{
@@ -68,7 +69,7 @@ struct FTape
 				if (Cut != InSize) { R.In.Butt = -22.f; std::memcpy(reinterpret_cast<unsigned char*>(&R.In)+Cut+4, P+Cut, InSize-Cut); }
 				P += InSize;
 				Pose(P, R.Before); Pose(P, R.After); R.Garment = G; R.Label = W;
-				Frames.push_back(R);
+				(Words[W].rfind("as before|", 0) == 0 ? Changes : Frames).push_back(R);
 			}
 			else { std::fprintf(stderr, "%s: lost at byte %ld\n", Path, long(P-All.data())); break; }
 		}

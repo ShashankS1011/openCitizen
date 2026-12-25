@@ -1,6 +1,7 @@
 """Builds /Game/Planet/M_Cloudscape, the cloud material that reads a planet's weather map (SpaceCloudscape.cpp makes the map and
 the noise volumes at start-up, so there are no textures to import). The shader text is in Tools/sky, shared with the offline renderer.
-M_CloudForm is the same with the newer detail and march (cloudform_*.hlsl, --form); M_Cloudscape stays for comparison (-PriorCloudForm).
+M_CloudForm is the same with the newer detail and march (cloudform_*.hlsl); M_CloudLight, M_NightAir and M_StarsNight come with it.
+One run makes all five (--form: all but the first); M_Cloudscape stays for comparison (-PriorCloudForm).
 M_Circulation stays as it is, for comparison (-PriorSky).
 """
 
@@ -11,7 +12,7 @@ import unreal
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from build_content import EDIT, expr, material_asset, connect_property, connect, custom_node, finish  # noqa: E402
+from build_content import EDIT, expr, material_asset, connect_property, connect, custom_node, finish, GIANT_CODE  # noqa: E402
 
 FRAME = r"""
 #define SKY_VOLUME(T, uv, lod) Texture3DSampleLevel(T, T##Sampler, uv, lod)
@@ -22,6 +23,10 @@ bool bSky = ResolvedView.SkyPlanetTranslatedWorldCenterAndViewHeight.w > 0.;
 float3 PlaceM = (bSky ? Parameters.WorldPosition_CamRelative - Centre : RelativeCm) * float3(.01, -.01, .01);
 float3 EyeM = (bSky ? ResolvedView.TranslatedWorldCameraOrigin - Centre : CameraRelativeCm) * float3(.01, -.01, .01);
 float LightM = max(0., MaterialExpressionVolumeSampleShadowSampleDistance(Parameters) * .01);
+#if SHADER_SHADOW_PS
+// For the shade on the land the engine counts from the top of the whole layer: taken as a light ray's length, that blurred every low cloud away.
+if (LandShade > .5) LightM = 300.;
+#endif
 float2 MapTurn;
 sincos(AirTime * WindMps / max(1000., SeaM), MapTurn.y, MapTurn.x);
 """
@@ -60,7 +65,11 @@ if (Ask < 0.)
 """
 
 # The sky light is gathered over many frames: a flash caught in it would go on lighting the land for seconds, without a shadow.
-STILL = "\nGlow *= 1. - ResolvedView.RealTimeReflectionCapture * (1. - FlashInSky);"
+# The sun behind thin cloud is a blaze in the sky's picture, and that light has no direction left: it falls through every crown (GlareInSky: 1 all of it, 0 no more than 35 degrees off).
+STILL = """
+Glow *= 1. - ResolvedView.RealTimeReflectionCapture * (1. - FlashInSky);
+float Blaze = .4375 / (12.566 * pow(max(1.e-4, 1.5625 - 1.5 * dot(normalize(PlaceM - EyeM), SunDir)), 1.5));
+CloudAlbedo *= lerp(1., min(1., .18 / Blaze), ResolvedView.RealTimeReflectionCapture * (1. - GlareInSky));"""
 
 SCALARS = {
     "SeaM": 1000000., "WindMps": 13., "CloudBaseM": 1700., "CloudFairM": 1150., "CloudTowerM": 7600., "CloudTopM": 11500., "IceM": 8900.,
@@ -71,12 +80,19 @@ SCALARS = {
     "SpacedMarch": 0.,
     # Clear air is told in metres per missing part of cover; 0 tells nothing (cloudform_weather.hlsl).
     "ClearM": 400.,
+    # Above 0 while a finer weather map takes over from a rough one, in steps of its size.
+    "MapSoft": 0.,
+    # 1: clouds shade the land under them.
+    "LandShade": 1.,
     # The ice sheet that spreads out over storm towers, per metre.
     "AnvilThick": .003,
     "AirAhead": 0.,
     "FlashInSky": 0.,
+    "GlareInSky": 1., "PaleMist": 0.,
+    # 1: small clouds under the ice of the great storm lie in its shade (cloudform_density.hlsl, at the end).
+    "ShieldShade": 1.,
 }
-VECTORS = {"PlanetCenter": (0., 0., 0.), "PlanetCenterLow": (0., 0., 0.), "ShowerCentre": (0., 0., 0.), "FlashA": (0., 0., 0.), "FlashB": (0., 0., 0.), "Hero": (0., 0., 0.), "Cyclone": (0., 0., 0.),
+VECTORS = {"PlanetCenter": (0., 0., 0.), "PlanetCenterLow": (0., 0., 0.), "ShowerCentre": (0., 0., 0.), "FlashA": (0., 0., 0.), "FlashB": (0., 0., 0.), "FlashDeep": (0., 0., 0.), "Hero": (0., 0., 0.), "Cyclone": (0., 0., 0.),
            "CloudTint": (1., 1., 1.), "ShaftTint": (.90, .92, .94)}
 
 
@@ -147,6 +163,43 @@ def night_material():
     unreal.log(f"[Weather] Saved {dome}")
 
 
+def giant_material():
+    """M_GiantNight: the giant with rings as M_Giant has it, but carrying its own sunlight times Dim (SpaceSky.cpp). By night the sun's lamp is
+    all but out for the eye on the ground: only the haze round the giant's edge was left, a thousand times too bright, and it burned white."""
+    material, path = material_asset("/Game/Planet", "M_GiantNight", fresh=True)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    middle = expr(material, unreal.MaterialExpressionSubtract, -900, 700)
+    connect(expr(material, unreal.MaterialExpressionWorldPosition, -1200, 650), "", middle, "A")
+    connect(expr(material, unreal.MaterialExpressionObjectPositionWS, -1200, 780), "", middle, "B")
+    sources = [("UV", expr(material, unreal.MaterialExpressionTextureCoordinate, -900, 0), ""), ("Rel", middle, ""),
+               ("N", expr(material, unreal.MaterialExpressionVertexNormalWS, -900, 850), ""), ("V", expr(material, unreal.MaterialExpressionCameraVectorWS, -900, 950), "")]
+    for i, (name, asset) in enumerate((("TGiant", "/Game/Space/T_Giant"), ("TRing", "/Game/Space/T_Ring"))):
+        node = expr(material, unreal.MaterialExpressionTextureObject, -900, 150 + 100 * i)
+        node.set_editor_property("texture", unreal.load_asset(asset))
+        node.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR if node.get_editor_property("texture").get_editor_property("srgb")
+                                 else unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        sources.append((name, node, ""))
+    for i, (name, value) in enumerate((("Radius", 6.4e8), ("Dim", 1.), ("SunLux", 100000.))):
+        node = expr(material, unreal.MaterialExpressionScalarParameter, -900, 350 + 80 * i)
+        node.set_editor_property("parameter_name", name)
+        node.set_editor_property("default_value", value)
+        sources.append((name, node, ""))
+    for i, (name, value) in enumerate((("Sun", (1., 0., 0., 0.)), ("Axis", (0., 0., 1., 0.)))):
+        node = expr(material, unreal.MaterialExpressionVectorParameter, -1200, 350 + 180 * i)
+        node.set_editor_property("parameter_name", name)
+        node.set_editor_property("default_value", unreal.LinearColor(*value))
+        sources.append((name, node, ""))
+    code = GIANT_CODE.rstrip()
+    last = "return c * (1.0 - 0.35 * edge);"
+    if not code.endswith(last) or "Haze = " not in code:
+        raise RuntimeError("the giant's shader in build_content.py has changed: look at giant_material")
+    code = code[:-len(last)].replace("Haze = ", "float3 Haze = ").replace("Brightness", "1.0")
+    code += "return (c * (1.0 - 0.35 * edge) * saturate(dot(normalize(N), s)) * SunLux / 3.14159 + Haze) * Dim;"
+    connect_property(custom_node(material, code, unreal.CustomMaterialOutputType.CMOT_FLOAT3, sources, -300, 100), "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    finish(material, path)
+    unreal.log(f"[Weather] Saved {path}")
+
+
 def night_light(material, before):
     """The node that draws the light; before: in front of the scene, so it asks how far off that is."""
     toward = expr(material, unreal.MaterialExpressionCameraVectorWS, -900, 1200)
@@ -215,11 +268,33 @@ return exp(-.1 * Depth);
 """
 
 
+KEPT = {}
+
+
+def keep_all(root):
+    """Engine shaders and cloud materials belong together: when this job fails half way, all of them go back to what they were."""
+    content = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())) / "Planet"
+    files = [root / "Engine/Shaders" / f for f in ("Private/VolumetricCloud.usf", "Private/VolumetricRenderTarget.usf", "Private/SkyAtmosphere.usf", "Shared/SpaceGameClouds.h")]
+    KEPT.update({f: f.read_bytes() for f in files + sorted(content.glob("M_Cloud*.u*")) + sorted(content.glob("M_StarsNight.u*")) + sorted(content.glob("M_NightAir.u*")) if f.exists()})
+
+
 def main():
+    try:
+        work()
+    except BaseException:
+        for f, was in KEPT.items():
+            if not f.exists() or f.read_bytes() != was:
+                f.write_bytes(was)
+                unreal.log_warning(f"[Weather] put back {f}")
+        raise
+
+
+def work():
     if "--patch-engine" in sys.argv:
         # Our own change to one shader of this engine (kept beside it as .orig, --undo takes it back). The cook that follows compiles it.
         import subprocess
         root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.engine_dir())).parent
+        keep_all(root)
         done = subprocess.run(["python3", str(HERE.parent / "engine" / "patch_cloud_steps.py"), str(root), "--again"], capture_output=True, text=True)
         unreal.log(f"[Weather] {done.stdout.strip()} {done.stderr.strip()}")
         if done.returncode:
@@ -227,7 +302,13 @@ def main():
     shader = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.engine_dir())) / "Shaders/Private/VolumetricCloud.usf"
     SCALARS["SpacedMarch"] = 1. if "SpacedMarch" in shader.read_text() else 0.
     unreal.log(f"[Weather] spaced march {SCALARS['SpacedMarch']:.0f}")
-    form = "--form" in sys.argv
+    # The whole sky is one job: the plain clouds, then the storm form with its light, the night air and the stars. (--form: only the second part.)
+    if "--form" not in sys.argv:
+        build(False)
+    build(True)
+
+
+def build(form):
     if form:
         SCALARS.update(StrideM=2., StrideRad=.0009)  # its march steps finely enough to show finer noise
     code = {name: (HERE.parent / "sky" / f"{'cloudform' if form else 'cloud'}_{name}.hlsl").read_text() for name in ("weather", "density")}
@@ -263,6 +344,7 @@ def main():
     if form:
         light_material(code)
         night_material()
+        giant_material()
         for i, (name, value) in enumerate((("LightSpanM", 40000.), ("LightTopM", 17000.))):
             nodes[name] = expr(material, unreal.MaterialExpressionScalarParameter, -1000, -1500 + i * 90)
             nodes[name].set_editor_property("parameter_name", name)
@@ -298,7 +380,7 @@ def main():
         return [(n, nodes[n], "RGBA" if n == "LightGrid" else "") for n in names]
 
     frame = ["RelativeCm", "CameraRelativeCm", "AirTime", "WindMps", "SeaM", "ShapeMap", "PixelRad", "CloudBaseM", "CloudFairM", "CloudTowerM",
-             "CloudTopM", "IceM", "ShaftOn", "ShaftTopM", "MistTopM", "MistThick"]
+             "CloudTopM", "IceM", "ShaftOn", "ShaftTopM", "MistTopM", "MistThick", "MapSoft", "LandShade"]
     kinds = unreal.CustomMaterialOutputType
     weather = custom_node(material, FRAME + (ASK if form else "") + "float4 Found;\n" + code["weather"] + "\nreturn Found;", kinds.CMOT_FLOAT4,
                           inputs(frame + ["WeatherMap", "StormOverride", "ShowerCentre", "CoverScale"] + (["StrideM", "StrideRad", "ClearM", "DustOn", "Hero", "Cyclone", "LightMap", "LightMid", "LightGrid", "LightSpanM", "LightTopM"] if form else [])), -350, -600)
@@ -306,7 +388,7 @@ def main():
     density = custom_node(material, FRAME + SUN + code["density"] + STILL + "\nreturn Extinction;", kinds.CMOT_FLOAT1,
                           inputs(frame + ["DetailMap", "CloudErode", "CloudEdge", "CloudThick", "CloudIce", "RainThick", "SkyFoot", "StrideM", "StrideRad",
                                           "CloudTint",
-                                          "ShaftTint", "DustOn", "ShaftFootM", "SkyWide", "FlashA", "FlashB", "FlashInSky"] + (["WeatherMap", "AnvilThick", "Hero", "Cyclone", "PlainMap"] if form else [])) + [("Found", found, "ConservativeDensity as Float4")], -300, 0,
+                                          "ShaftTint", "DustOn", "ShaftFootM", "SkyWide", "FlashA", "FlashB", "FlashInSky", "GlareInSky", "PaleMist"] + (["WeatherMap", "AnvilThick", "Hero", "Cyclone", "PlainMap", "ShieldShade", "FlashDeep"] if form else [])) + [("Found", found, "ConservativeDensity as Float4")], -300, 0,
                           extra_outputs=[("CloudAlbedo", kinds.CMOT_FLOAT3), ("SkyOpen", kinds.CMOT_FLOAT1), ("Glow", kinds.CMOT_FLOAT3)])
     connect_property(density, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
     connect_property(density, "CloudAlbedo", unreal.MaterialProperty.MP_BASE_COLOR)
@@ -315,9 +397,10 @@ def main():
 
     output = expr(material, unreal.MaterialExpressionVolumetricAdvancedMaterialOutput, 100, 300)
     connect(weather, "", output, "ConservativeDensity")
+    # A thick cloud throws back some two thirds of the sunlight and more. (.77 and .45 made it .45: storms looked grey from orbit.)
     for prop, value in (("const_phase_g", .75), ("const_phase_g2", -.20), ("const_phase_blend", .30),
-                        ("multi_scattering_approximation_octave_count", 2), ("const_multi_scattering_contribution", .77),
-                        ("const_multi_scattering_occlusion", .45), ("const_multi_scattering_eccentricity", .50),
+                        ("multi_scattering_approximation_octave_count", 2), ("const_multi_scattering_contribution", 1.),
+                        ("const_multi_scattering_occlusion", .50), ("const_multi_scattering_eccentricity", .50),
                         ("ground_contribution", False)):
         output.set_editor_property(prop, value)
     EDIT.set_base_material_usage(material, unreal.MaterialUsage.MATUSAGE_VOLUMETRIC_CLOUD, True)

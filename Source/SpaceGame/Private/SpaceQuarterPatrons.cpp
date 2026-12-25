@@ -55,6 +55,14 @@ namespace SpaceQuarterPatrons
 	}
 }
 
+/** Something to stand on, right there. */
+static bool OnFloor(const ASpaceSite& Site, const FVector& At)
+{
+	const FVector Up = Site.GetActorUpVector();
+	FHitResult Hit;
+	return Site.GetWorld()->LineTraceSingleByChannel(Hit, At+Up*45., At-Up*25., ECC_Pawn, FCollisionQueryParams(SCENE_QUERY_STAT(PatronFloor), true)) && Hit.ImpactNormal.Dot(Up) > .8;
+}
+
 FName FSpaceQuarterPatrons::Holds(const FString& Kind, const bool bSeat, const uint32 Seed)
 {
 	const double Which = SpaceQuarterPatrons::Roll(Seed ^ 0x51F2u);
@@ -75,8 +83,10 @@ void FSpaceQuarterPatrons::Open(ASpaceSite& Site)
 	Here.Reset();
 	Shut.Reset();
 	Rounds.Reset(); Neighbours.Reset(); NoRound.Reset();
+	Lines.Reset(); LineAt = 0.;
 	LastEye.Reset();
-	Plan = Site.PassageWalks() ? &Site.PassageWalks()->Activity : nullptr;
+	Plan = nullptr;
+	if (!bOff && Site.PassageWalks()) { Known.Take(Site, Site.PassageWalks()->Activity); Plan = &Known; }
 	if (bOff || !Plan || !Site.EnsureSmartObjectDefinitionsLoaded()) { return; }
 	const FVector Up = Site.GetActorUpVector();
 	int32 Missed = 0;
@@ -167,6 +177,19 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 	const double Now = Site.GetWorld()->GetTimeSeconds();
 	LastEye = Eye;
 	int32 Serving = 0, Guests = 0, Close = 0;
+	// (Whoever looks at goods or works on a machine is counted apart: a street full of windows is not a full cafe.)
+	int32 Lookers = 0, Workers = 0;
+	// (Everybody at a stall is one less who walks: with sixteen sellers and twelve others the street before them stood empty, eight people instead of twenty-six.
+	// So few are put there, only on this floor and close by; whoever comes past turns aside to look by themselves.)
+	// (-MoreSellers, off until filmed: in a straight row every stall is in plain sight long before it is 32 m off, so nobody could be put there any more
+	// and half the row stood without a seller. They are at their stalls from as far off as anybody is put anywhere, and there may be twelve.)
+	static const bool bMoreSellers = FParse::Param(FCommandLine::Get(), TEXT("MoreSellers"));
+	constexpr int32 MostLook = 3, MostWork = 2;
+	const int32 MostSell = bMoreSellers ? 12 : 7;
+	constexpr double FrontsM = 32., FrontsGoneCm = 4200.;
+	const double SellersM = bMoreSellers ? SeenM : FrontsM;
+	const auto OnThisFloor = [&](const FVector& AtM) { return FMath::Abs((Site.ToWorld(AtM)-Eye).Dot(Site.GetActorUpVector())) < 330.; };
+	const auto Counts = [&](const int32 Place) -> int32* { return !Plan->Ours(Place) ? nullptr : Plan->Places()[Place].Kind == TEXT("repair") ? &Workers : &Lookers; };
 	for (int32 I = Here.Num()-1; I >= 0; --I)
 	{
 		ASpaceNpc* Person = Here[I].Get();
@@ -187,10 +210,22 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 			continue;
 		}
 		const double Off = FVector::Dist(Eye, Person->Feet());
+		// (Left behind at a stall: their goods are out of sight, and somebody else could be walking here instead.)
+		if (const int32* Stall = Off > FrontsGoneCm && Person->bHasSmartClaim && Person->Mood == ASpaceNpc::EMood::Calm && !Person->InFocus() && !Person->InStreetTalk() && !Person->IsAway() ? PlaceOf.Find(Person->ActiveSmartClaim.SlotId) : nullptr;
+			Stall && Plan->Ours(*Stall) && (Person->Feet()-Eye).GetSafeNormal().Dot(Ahead) < .3)
+		{
+			Person->ReleaseActiveSmartClaim();
+			Site.People.RemoveSingle(Person);
+			Here.RemoveAtSwap(I);
+			Person->Destroy();
+			continue;
+		}
 		// (Those left behind on the way here take nobody's room.)
 		if (!bPriorCap && Off > (SeenM+12.)*100.) { continue; }
 		Serving += Person->VisitPost != INDEX_NONE;
-		Guests += Person->VisitPost == INDEX_NONE;
+		const int32* Which = Person->bHasSmartClaim ? PlaceOf.Find(Person->ActiveSmartClaim.SlotId) : nullptr;
+		if (int32* Sort = Which && Person->VisitPost == INDEX_NONE ? Counts(*Which) : nullptr) { ++*Sort; }
+		else { Guests += Person->VisitPost == INDEX_NONE; }
 		Close += Off < 1400.;
 	}
 	struct FNearby { double Rank; int32 Stop; };
@@ -199,32 +234,48 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 	TArray<int32> Places;
 	Plan->Nearby(ASpaceSite::SiteMetersFromLocalCm(Site.GetActorTransform().InverseTransformPositionNoScale(Eye), Site.bIsModularV2), SeenM+2.5, Places);
 	double Lively = 0., Open = 0.;
+	int32 Fronts = 0;
 	for (const int32 P : Places)
 	{
 		if (!StopsOf.IsValidIndex(P) || StopsOf[P].IsEmpty()) { continue; }
+		if (Plan->Ours(P))
+		{
+			const FVector& AtM = Stops[StopsOf[P][0]].EntryM;
+			Fronts += Plan->Places()[P].Kind == TEXT("stall") && OnThisFloor(AtM) && FVector::DistSquared(Site.ToWorld(AtM), Eye) < FMath::Square(SellersM*100.);
+			continue;
+		}
 		const double Level = Busy(Site, P);
 		int32 Room = 0, Counters = 0;
 		for (const int32 I : StopsOf[P]) { Counters += Stops[I].Use == EUse::Staff; Room += Stops[I].Use != EUse::Staff && Stops[I].Use != EUse::Queue; }
 		Lively += Level*Room; Open += Counters > 0 ? FMath::Min(1., .35+Level) : 0.;
 	}
-	const FRoom Most = RoomFor(Lively, Open);
+	FRoom Most = RoomFor(Lively, Open);
+	Lent.RemoveAll([Now](const double Until) { return Now > Until; });
+	Most.Guests = FMath::Max(4, Most.Guests-Lent.Num());
+	// By day nobody leaves their goods alone.
+	const double Hour = Site.GetSiteTimeOfDayHours();
+	const bool bDay = Hour > 7. && Hour < 21.;
+	if (Fronts > 0) { Most.Staffed += FMath::Min(bDay ? Fronts : Fronts/4, bDay ? MostSell : 2); }
 	for (const int32 P : Places) for (const int32 I : StopsOf.IsValidIndex(P) ? StopsOf[P] : TArray<int32>())
 	{
 		const FStop& Stop = Stops[I];
 		const FVector Ray = Site.ToWorld(Stop.EntryM)-Eye;
 		const double Metres = Ray.Size()*.01;
 		if (Metres > SeenM || Metres < (bArrived ? 2.2 : 5.)) { continue; }
+		if (Plan->Ours(Stop.Place) && (Metres > (Stop.Use == EUse::Staff ? SellersM : FrontsM) || !OnThisFloor(Stop.EntryM))) { continue; }
 		const double Facing = FVector::DotProduct(Ray.GetSafeNormal(), Ahead);
 		if (bPriorCap && !bArrived && Metres < 34. && Facing > .3) { continue; }
 		if (const double* When = Shut.Find(Stop.Slot); When && Now < *When) { continue; }
 		const bool bStaff = Stop.Use == EUse::Staff;
-		if (bStaff ? Serving >= Most.Staffed : Guests >= Most.Guests) { continue; }
-		if (!bStaff && Metres < 14. && Close >= Most.Close) { continue; }
+		const int32* Sort = bStaff ? nullptr : Counts(Stop.Place);
+		if (bStaff ? Serving >= Most.Staffed : Sort ? *Sort >= (Sort == &Workers ? MostWork : MostLook) : Guests >= Most.Guests) { continue; }
+		if (!bStaff && Metres < 14. && Close >= Most.Close+(Sort ? 3 : 0)) { continue; }
 		// A place is lively or it is not, so that people sit together rather than one to a table.
 		const double Level = Busy(Site, Stop.Place);
 		if (!bStaff && (Roll(GetTypeHash(Stop.Place)+Spell*977u) > Level || (Plan->Places()[Stop.Place].Kind != TEXT("chatting") && Roll(static_cast<uint32>(Stop.Slot)*31u+Spell) > .78))) { continue; }
 		if (Stop.Use == EUse::Queue && Roll(static_cast<uint32>(Stop.Slot)+Spell*7u) > .45) { continue; }
 		if (!Free(Site, Stop) || !Served(Site, Stop)) { continue; }
+		if (Lines.ContainsByPredicate([I](const FLine& Each) { return Each.Stop == I && !Each.In.IsEmpty(); })) { continue; } // (the next in line has it)
 		Nearby.Add({FMath::Abs(16.-Metres)-Facing*15.-(bStaff ? 8. : 0.), I});
 	}
 	Nearby.Sort([](const FNearby& A, const FNearby& B) { return A.Rank < B.Rank; });
@@ -234,12 +285,17 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 		if (Allow <= 0 || ++Tried > (bArrived ? 24 : 12)) { break; }
 		const FStop& Stop = Stops[Next.Stop];
 		const bool bStaff = Stop.Use == EUse::Staff;
-		if (bStaff ? Serving >= Most.Staffed : Guests >= Most.Guests) { continue; }
+		int32* Sort = bStaff ? nullptr : Counts(Stop.Place);
+		if (bStaff ? Serving >= Most.Staffed : Sort ? *Sort >= (Sort == &Workers ? MostWork : MostLook) : Guests >= Most.Guests) { continue; }
 		FSpaceSmartObjectClaim Info;
 		if (!Site.SmartObjects().GetSlotInfo(Stop.Slot, Info) || Info.ClaimHandle != INDEX_NONE) { continue; }
 		const FVector Spot = Info.bHasSeatHip ? Info.SeatHipWorldCm : Info.EntryStandWorldCm;
 		const double Off = FVector::Dist(Eye, Spot);
-		if (!bStaff && Off < 1400. && Close >= Most.Close) { continue; }
+		if (!bStaff && Off < 1400. && Close >= Most.Close+(Sort ? 3 : 0)) { continue; }
+		// (A model may hang on a wall with nothing to stand on before it.)
+		if (Plan->Ours(Stop.Place) && !OnFloor(Site, Info.EntryStandWorldCm)) { Shut.Add(Stop.Slot, Now+(Off < 3000. ? 900. : 5.)); continue; }
+		// (The cart before a shop is that shop's: one of them sees to both.)
+		if (bStaff && Plan->Ours(Stop.Place) && Here.ContainsByPredicate([&](const TWeakObjectPtr<ASpaceNpc>& Each) { return Each.IsValid() && Each->VisitPost != INDEX_NONE && FVector::DistSquared(Each->FloorAt, Spot) < 340.*340.; })) { continue; }
 		// Nobody appears in plain sight. Behind a wall is not in sight.
 		if (!bPriorCap && !bArrived && Off < 3400. && FVector::DotProduct((Spot-Eye).GetSafeNormal(), Ahead) > .3)
 		{
@@ -267,7 +323,7 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 		const bool bWork = !bPriorCap && (Kind == TEXT("haul") || Kind == TEXT("repair"));
 		Person->Stand(bStaff ? TEXT("merchant") : bWork ? Hands[Looks%UE_ARRAY_COUNT(Hands)] : Roles[Looks%UE_ARRAY_COUNT(Roles)], Looks, Info.EntryStandWorldCm, Info.FacingWorld, Site.GetActorUpVector(), -1, true);
 		Person->Settle(&Site, -1, true);
-		if (!Person->OccupySmartSlotImmediate(Stop.Slot, bStaff ? 900. : 40.+Person->Chance()*150.))
+		if (!Person->OccupySmartSlotImmediate(Stop.Slot, bStaff ? 900. : Sort == &Lookers ? 16.+Person->Chance()*40. : 40.+Person->Chance()*150.))
 		{
 			UE_LOG(LogTemp, Display, TEXT("[patrons] no room at %s for %s"), *Plan->Places()[Stop.Place].Id, bStaff ? TEXT("staff") : Info.bHasSeatHip ? TEXT("a seat") : TEXT("a customer"));
 			Shut.Add(Stop.Slot, Now+600.);
@@ -278,7 +334,8 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 		Person->ActiveScheduleDecision.SuggestedHeldProp = bPriorHolds ? Holds(Plan->Places()[Stop.Place].Kind, Info.bHasSeatHip, Looks) : NAME_None;
 		Person->VisitPost = bStaff ? Stop.Slot : INDEX_NONE;
 		Person->bOnWalks = !bStaff;
-		Serving += bStaff; Guests += !bStaff; Close += Off < 1400.;
+		Serving += bStaff; Close += Off < 1400.;
+		if (Sort) { ++*Sort; } else { Guests += !bStaff; }
 		Site.People.Add(Person);
 		Here.Add(Person);
 		--Allow;
@@ -286,9 +343,33 @@ void FSpaceQuarterPatrons::Update(ASpaceSite& Site)
 	if (!bPriorCap && (bJust || Now > SaidAt+30.))
 	{
 		SaidAt = Now;
-		UE_LOG(LogTemp, Display, TEXT("[patrons] %d places near, liveliness %.1f: %d of %d guests, %d of %d staff, %d close"), Places.Num(), Lively, Guests, Most.Guests, Serving, Most.Staffed, Close);
+		UE_LOG(LogTemp, Display, TEXT("[patrons] %d places near, liveliness %.1f: %d of %d guests, %d of %d staff, %d close; %d at the goods, %d at work, %d stalls"), Places.Num(), Lively, Guests, Most.Guests, Serving, Most.Staffed, Close, Lookers, Workers, Fronts);
 	}
 	UpdateRounds(Site, Eye, Ahead, bArrived);
+	UpdateLines(Site, Eye, Ahead, bArrived);
+}
+
+bool FSpaceQuarterPatrons::Lend(ASpaceSite& Site, const FVector& Eye, TFunctionRef<bool(const FVector&)> Unseen)
+{
+	// (Twenty sat and stood in rooms nobody looked into, and there was nobody left to send into the street.)
+	if (!Site.GetWorld() || Lent.Num() >= 12) { return false; }
+	int32 Which = INDEX_NONE;
+	double Far = 1000.*1000.;
+	for (int32 I = 0; I < Here.Num(); ++I)
+	{
+		const ASpaceNpc* Who = Here[I].Get();
+		if (!Who || Who->VisitPost != INDEX_NONE || Who->bCrew || Who->Mood != ASpaceNpc::EMood::Calm || Who->IsOutOfIt() || Who->IsAway() || Who->bInDialogue || Who->InFocus() || Who->InStreetTalk() || Who->OnNeighbourWalk()
+			|| (Who->Daily && (Who->Daily->Company() || Who->Daily->Errand)) || InLine(*Who) || Rounds.ContainsByPredicate([&](const FRound& Each) { return Each.Who.Get() == Who; })) { continue; }
+		if (const double D = FVector::DistSquared(Who->Feet(), Eye); D > Far && Unseen(Who->Feet())) { Far = D; Which = I; }
+	}
+	if (Which == INDEX_NONE) { return false; }
+	ASpaceNpc* Who = Here[Which].Get();
+	Who->ReleaseActiveSmartClaim();
+	Site.People.RemoveSingle(Who);
+	Here.RemoveAtSwap(Which);
+	Who->Destroy();
+	Lent.Add(Site.GetWorld()->GetTimeSeconds()+45.);
+	return true;
 }
 
 bool FSpaceQuarterPatrons::Resume(ASpaceNpc& Person)
@@ -320,20 +401,31 @@ void FSpaceQuarterPatrons::Divert(ASpaceNpc& Person) const
 	const FVector Up = Person.Up.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 	struct FChoice { const FStop* Stop; FNear On; };
 	TArray<FChoice> Choices;
-	for (const FStop& Stop : Stops)
+	TArray<int32> Around;
+	Plan->Nearby(ASpaceSite::SiteMetersFromLocalCm(Site->GetActorTransform().InverseTransformPositionNoScale(Person.FloorAt), Site->bIsModularV2), 88., Around);
+	for (const int32 P : Around) for (const int32 I : StopsOf.IsValidIndex(P) ? StopsOf[P] : TArray<int32>())
 	{
+		const FStop& Stop = Stops[I];
 		if (Stop.Use == EUse::Staff) { continue; }
+		// (Nor out of turn, where others wait in line.)
+		if (Lines.ContainsByPredicate([&](const FLine& Each) { return Stops[Each.Stop].Place == Stop.Place; })) { continue; }
 		if (Stop.Use == EUse::Seat && Person.Daily && Person.Daily->Laden()) { continue; }
 		const FVector To = Site->ToWorld(Stop.EntryM);
 		if (FVector::DistSquared(To, Person.FloorAt) > 8600.*8600.) { continue; }
 		const FNear On = Nearest(Person.FloorAt, Person.Way, To);
-		if (On.Gap > 135. || On.Along < 350. || FMath::Abs((To-On.At).Dot(Up)) > 25. || !Free(*Site, Stop) || !Served(*Site, Stop)) { continue; }
+		// (To a window or a cart it is a few steps across; and a machine is for those whose trade it is.)
+		const bool bOurs = Plan->Ours(Stop.Place);
+		if (bOurs && Plan->Places()[Stop.Place].Kind == TEXT("repair") && Person.RawRole != TEXT("mechanic") && Person.RawRole != TEXT("worker") && Person.RawRole != TEXT("engineer")) { continue; }
+		if (On.Gap > (bOurs ? 420. : 135.) || On.Along < 350. || FMath::Abs((To-On.At).Dot(Up)) > 25. || !Free(*Site, Stop) || !Served(*Site, Stop)) { continue; }
 		if (Person.Chance() > Busy(*Site, Stop.Place)) { continue; }
 		if (Stop.Use == EUse::Seat && SpaceDailyRain::Falls() && !SpaceDailyRain::Roofed(*Site->GetWorld(), To, Up)) { continue; }
 		Choices.Add({&Stop, On});
 	}
 	if (Choices.IsEmpty()) { return; }
+	// (Whoever goes about with a cup would rather sit down with it.)
+	if (FSpaceDailyLife::CupToSeat() && Person.Daily && Person.Daily->WithCup() && Choices.ContainsByPredicate([](const FChoice& Each) { return Each.Stop->Use == EUse::Seat; })) { Choices.RemoveAll([](const FChoice& Each) { return Each.Stop->Use != EUse::Seat; }); }
 	const FChoice& Pick = Choices[FMath::Min(Choices.Num()-1, static_cast<int32>(Person.Chance()*Choices.Num()))];
+	if (Plan->Ours(Pick.Stop->Place) && !OnFloor(*Site, Site->ToWorld(Pick.Stop->EntryM))) { return; }
 	FSpaceSmartObjectClaim Claim;
 	if (!Site->SmartObjects().ClaimSlotById(Pick.Stop->Slot, Person.SmartClaimantId, Claim, false)) { return; }
 	// From the walk to the place itself: a step or two, with nothing standing in it.

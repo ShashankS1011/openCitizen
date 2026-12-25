@@ -192,6 +192,8 @@ public:
 	// (bInSight: what a ridge hides may still be missing.)
 	bool IsViewSettled(const planet::Vec3d& EyeM, const FVector& Look, bool bInSight = false) const;
 	bool IsNearSettled(const planet::Vec3d& AtM, double WithinM, double EyeM) const;
+	/** Every cell of plants, stones and litter wanted within some metres of a place stands there. (The grass has its own pages.) */
+	bool IsNearPlanted(const planet::Vec3d& AtM, double WithinM) const;
 	// Of the ground around a place, the shares (0..1) that are still missing and that stand with a coarse mesh only.
 	void NearShares(const planet::Vec3d& AtM, double WithinM, double EyeM, double& Missing, double& Coarse) const;
 	// How long patches stood coarse until their fine mesh came, since the last call: how many, mean and longest in seconds.
@@ -381,7 +383,9 @@ private:
 	void PumpTerrainQueue(int32 MaxInFlightChunks = 4);
 	void PromoteReadyTerrainChunks(bool bRetargeted = false);
 	void UpdateLayers(const planet::Vec3d& CameraPlanetM, double GroundHeightM);
+	void StepFarWoods(); // PlanetFarWoods.inl
 	void PumpBackgroundQueues();
+	void GiveBackPictures();
 	void ShowFinishedWork();
 	void UpdateMeadowResidency(const planet::Vec3d& CameraPlanetM);
 	// A page follows its stable cube-face site as the terrain refines. The
@@ -482,6 +486,11 @@ private:
 	/** One set of scan textures and wind uniforms per species. */
 	UPROPERTY(Transient)
 	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> Understory;
+
+	/** -TrueLeaves: the wild plants' materials with the leaves' measured colours, one for each. */
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<UMaterialInterface>, TObjectPtr<UMaterialInstanceDynamic>> TrueLeaves;
+	void ShowTrueLeaves(UStaticMeshComponent& On);
 	double LastBreezeTime = -1.;
 	FVector LastBreeze = FVector::ZeroVector;
 	void UpdateUnderstory(const planet::Vec3d& CameraPlanetM);

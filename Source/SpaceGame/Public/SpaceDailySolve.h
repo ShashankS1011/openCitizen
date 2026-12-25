@@ -74,15 +74,21 @@ namespace SpaceDaily
 		double Foot = 0.;                          // the right one up behind them, its sole on a wall
 	};
 
+	/** Whoever reaches a little lower bends the back and leaves the knees all but straight; only for what is well down do the knees do it. */
+	inline bool& BackFirst() { static bool bBack = true; return bBack; }
+
 	inline FTrunk TrunkOf(const FBody& B, double Weight, bool bFeetFree)
 	{
 		const double W = Ease(Weight);
 		FTrunk Out;
 		const double Stoop = bFeetFree ? 0. : B.Stoop;
-		Out.Lean = (B.Lean+.38*Stoop)*W; Out.Turn = B.Turn*W; Out.Side = B.Side*W;
+		// (A painter and somebody with a hand scanner stood in half a knee bend, 18 cm down, before a board at the height of the chest.)
+		const double Low = std::clamp((Stoop-.45)/.35, 0., 1.), Knees = BackFirst() ? .35+.65*Low*Low*(3.-2.*Low) : 1.;
+		const double Bow = B.Lean+(.38+.45*(1.-Knees))*Stoop;
+		Out.Lean = Bow*W; Out.Turn = B.Turn*W; Out.Side = B.Side*W;
 		// (Somebody bent over still looks ahead, but for what the act asks.)
-		Out.Nod = (B.Nod-.42*(B.Lean+.38*Stoop))*W; Out.Look = B.Glance*W; Out.Tilt = B.Tilt*W;
-		Out.Drop = 42.*Stoop*W; Out.Back = 24.*Stoop*W; Out.Foot = bFeetFree ? 0. : B.Foot*W;
+		Out.Nod = (B.Nod-.42*Bow)*W; Out.Look = B.Glance*W; Out.Tilt = B.Tilt*W;
+		Out.Drop = 42.*Stoop*Knees*W; Out.Back = 24.*Stoop*Knees*W; Out.Foot = bFeetFree ? 0. : B.Foot*W;
 		return Out;
 	}
 
@@ -121,8 +127,11 @@ namespace SpaceDaily
 		{
 			const bool bLeftLast = Leans(0);
 			for (int I = 0; I < 2; ++I) { const int Side = bLeftLast ? 1-I : I; Arms[Side] = One(Side); }
+			if (Shown.Clip.Of && Shown.Clip.Of->bStick && Shown.Clip.Share > 0.) { OneStick(); }
 		}
 		const FArm& Arm(int Side) const { return Arms[Side]; }
+		/** How firmly the fingers have hold of something while the arm goes by a captured clip. */
+		double Held(int Side) const { return Shown.Item[Side] != EItem::None ? Ease(std::min(Shown.Clip.Share, Shown.Weight)) : 0.; }
 
 	private:
 		bool Leans(int Side) const { return Shown.Hand[Side].To.In == EFrame::Other || Shown.Hand[Side].From.In == EFrame::Other; }
@@ -318,6 +327,47 @@ namespace SpaceDaily
 			}
 			Out.Palm = Palm; Out.Hand = Hand;
 			return Out;
+		}
+
+		/** Both hands of a clip on one long thing: it passes through the hand that has it, its head stands on the ground, and the lower hand comes to it. */
+		void OneStick()
+		{
+			const int Top = Shown.Item[1] != EItem::None ? 1 : 0, Low = 1-Top;
+			const double Share = Ease(std::min(Shown.Clip.Share, Shown.Weight));
+			if (Shown.Item[Top] == EItem::None || !Arms[Top].bFree || !Arms[Low].bFree || Share <= .0005) { return; }
+			const FGrip& Grip = Bones.Grip(Shown.Item[Top]);
+			const double Long = -Grip.At.Z; // from the hand to the head
+			const FVec Up = Arms[Top].Palm, Other = Arms[Low].Palm;
+			// (It lies as theirs lay; ours has another length, so both hands go up or down with it by what that leaves.)
+			FVec Down = (FVec{Other.X-Up.X, Other.Y-Up.Y, std::min(Other.Z-Up.Z, -12.)}+Bones.Hip.Y*2.).Unit({0.,.4,-.9});
+			const double Lift = std::clamp(Long*-Down.Z+1.-Up.Z, -11., 11.), Steep = std::clamp((Up.Z+Lift-1.)/Long, .45, .999), Flat = std::sqrt(1.-Steep*Steep);
+			const FVec Way = FVec{Down.X, Down.Y, 0.}.Unit({0.,1.,0.});
+			Down = {Way.X*Flat, Way.Y*Flat, -Steep};
+			const auto Hold = [&](int Side, const FVec& Palm, const FVec& Along)
+			{
+				FArm& Arm = Arms[Side];
+				const FTurn& Is = Arm.Hand;
+				// The fist turns no further than it must to have the stick through it.
+				const FVec Axis = Is.F*Along.X+Is.P*Along.Y+Is.T*Along.Z, To = Side == Top || Axis.Dot(Down) < 0. ? Down*-1. : Down, Round = Axis.Cross(To);
+				const double Angle = std::atan2(Round.Size(), Axis.Dot(To))*Share;
+				const FTurn Hand = Turned(Is, {std::cos(.5*Angle), Round.Unit()*std::sin(.5*Angle)});
+				const FVec At = Mix(Arm.Palm, Palm, Share), Middle = (Bones.Shoulder[Side]+Bones.Wrist[Side])*.5;
+				const FVec Pole = (Bones.Elbow[Side]-Middle).Unit();
+				Arm.Wrist = At-(Hand.F*PalmAhead+Hand.P*PalmOut)*Bones.Span;
+				Arm.Elbow = ElbowOf(Side, Arm.Wrist, Pole, Arm.Short);
+				Arm.Palm = Arm.Wrist+(Hand.F*PalmAhead+Hand.P*PalmOut)*Bones.Span; Arm.Hand = Hand;
+				Arm.Bent = std::acos(std::clamp((Arm.Wrist-Arm.Elbow).Unit().Dot(Hand.F), -1., 1.))*57.29578;
+				Arm.bFree = false; Arm.Share = Share; Arm.Close = Arm.Index = Grip.Close;
+			};
+			Hold(Top, Up+FVec{0.,0.,Lift}, Grip.Z);
+			// (Where that arm would not reach it, further up; not so far that the fists meet.)
+			double At = std::clamp((Other-Up).Dot(Down), 16., 62.);
+			for (int Pass = 0; Pass < 4; ++Pass)
+			{
+				const FVec To = Arms[Top].Palm+Down*At+(Bones.Wrist[Low]-Other)-Bones.Shoulder[Low];
+				At = std::max(14., At-std::max(0., To.Size()-.985*(Bones.Upper+Bones.Fore)));
+			}
+			Hold(Low, Arms[Top].Palm+Down*At, {0.,0.,1.});
 		}
 
 		/** Free, 0 to 1: what is only carried along need not be where it was asked for to the centimetre. Near the end of its reach such an

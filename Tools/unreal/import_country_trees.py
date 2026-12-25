@@ -7,6 +7,7 @@ Needs r.Nanite.AllowAssemblies and r.Nanite.AllowVoxels in the editor, in the co
 shader's key). Without them this job stops before it makes anything. Everything a plant uses (pictures, materials, twigs) is
 copied below /Game/Planet/Wild, and the job fails, before any cook, if something there still needs a thing that is not cooked."""
 from pathlib import Path
+import os
 import re
 import sys
 import time
@@ -142,7 +143,14 @@ for home in (LIBRARY, SAMPLES):
             found[name] = path
 need(all(p in found for p in PROOF), "the plants of the proof are missing")
 order = list(PROOF) + ([] if TRIAL else sorted(set(found) - set(PROOF)))
+# (TREES_ONLY: a pattern for the names; TREES_RESUME: what an interrupted run has finished stays, on a machine that may be taken away.)
+only, resume = os.environ.get("TREES_ONLY", ""), bool(os.environ.get("TREES_RESUME"))
+order = [n for n in order if n in PROOF or re.search(only, n)]
+unreal.log(f"[trees] {len(order)} plants asked for: {', '.join(order)}")
 for i, name in enumerate(order):
+    if resume and lib.does_asset_exist(f"{HOME}/SM_{name}"):
+        unreal.log(f"[trees] {name} is there already")
+        continue
     make(found[name])
     if i + 1 == len(PROOF):
         unreal.log("[trees] PROOF passed: assemblies are built")

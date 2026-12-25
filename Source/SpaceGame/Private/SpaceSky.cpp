@@ -116,6 +116,14 @@ void ASpaceSky::Update(const FVector& CameraCm, const FVector& SunCm, const doub
 	CoronaLook->SetScalarParameterValue(TEXT("Brightness"), static_cast<float>(FMath::Lerp(1.2e5, 1.6e4, FMath::Sqrt(Near)) * SunShown));
 }
 
+void ASpaceSky::DimGiant(const double Dim)
+{
+	if (BodyLooks.IsValidIndex(GiantLookAt) && BodyLooks[GiantLookAt])
+	{
+		BodyLooks[GiantLookAt]->SetScalarParameterValue(TEXT("Dim"), static_cast<float>(FMath::Clamp(Dim, 0., 1.)));
+	}
+}
+
 void ASpaceSky::ShowBody(const int32 Place, const bool bShown, const double RadiusM)
 {
 	if (TObjectPtr<UStaticMeshComponent>* Found = BodyBalls.Find(Place))
@@ -146,12 +154,14 @@ void ASpaceSky::SetBodies(const FSpaceSystem& System)
 	}
 	Bodies.Reset();
 	BodyLooks.Reset();
+	GiantLookAt = INDEX_NONE;
 	BodyBalls.Reset();
 
 	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Space/SM_sphere.SM_sphere"));
 	UStaticMesh* Card = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 	UMaterialInterface* Rock = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Body.M_Body"));
 	UMaterialInterface* Gas = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Giant.M_Giant"));
+	UMaterialInterface* NightGas = FParse::Param(FCommandLine::Get(), TEXT("GiantNight")) ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Planet/M_GiantNight.M_GiantNight")) : nullptr;
 	UMaterialInterface* Rings = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Space/M_Ring.M_Ring"));
 	UTexture2D* DefaultSurface = LoadObject<UTexture2D>(nullptr, TEXT("/Game/Space/T_Moon.T_Moon"));
 	if (!Sphere || !Card || !Rock || !Gas || !Rings)
@@ -197,7 +207,8 @@ void ASpaceSky::SetBodies(const FSpaceSystem& System)
 			// The giant leans over, rings and all.
 			const FVector Lean = (Pole + Along * 0.42).GetSafeNormal();
 			const FQuat GiantTurn = FRotationMatrix::MakeFromZ(Lean).ToQuat();
-			UMaterialInstanceDynamic* GiantLook = Add(Sphere, Gas, BodyCm, GiantTurn, PlaceInfo.RadiusM * 100.0);
+			UMaterialInstanceDynamic* GiantLook = Add(Sphere, NightGas ? NightGas : Gas, BodyCm, GiantTurn, PlaceInfo.RadiusM * 100.0);
+			if (NightGas) { GiantLookAt = BodyLooks.Num() - 1; }
 			BodyBalls.Add(BodyDesc.PlaceIndex, Bodies.Last());
 			// (For the shadow its rings throw across it.)
 			GiantLook->SetScalarParameterValue(TEXT("Radius"), static_cast<float>(PlaceInfo.RadiusM * 100.0));

@@ -22,6 +22,9 @@ struct ChunkMeshParams {
     // When nonzero, retain this original grid along the perimeter while
     // sampling the interior of a steep, stamped face at higher fidelity.
     int strataEdge = 0;
+    bool sharedEdge = true; // in the open country: every point of the border as high as in neighbours of any size (off: each size at its own fineness, as before)
+    double sharedEdgeShare = 0.45; // it is asked at 9 m, or at this share of the distance between the border's points where that is more
+    bool heightsOnly = false; // heights and waters of the surface's corners and nothing else, for half the work
     bool calmEdge = true; // carry the edge's grid inward and fade the finer one in (off only to show in a test what happens without)
 };
 
@@ -60,7 +63,6 @@ struct ChunkMesh {
     // Asked for with keepSamples: the ground at every corner of a grid as fine as its picture, before steep places were evened out.
     // buildChunkDetail draws the picture from it, so that the ground is worked out once and not twice. Empty for other grids.
     bool keepSamples = false;
-    bool keepCoarse = false; // likewise, and also from a grid coarser than its picture: quick to shade from, softer where the ground is rough
     std::vector<TerrainSample> samples;
     uint32_t surfaceVertexCount = 0; // vertices before the skirt vertices
     uint32_t surfaceIndexCount = 0;  // indices before the skirt triangles
@@ -93,6 +95,10 @@ struct ChunkDetail {
     std::vector<Vec3f> facings;
 };
 
+// How finely a patch asks what grows on it and what it is made of: exactly near by, where plants are set by the same answer, and else no finer than its
+// points lie apart. Asked too finely, a patch of 60 km cost four seconds of a core (patches_cost_alike_near_and_far).
+inline double askedFineM(const ChunkMesh& drawn) { return drawn.cellSizeM > 4.0 ? drawn.cellSizeM : 0.0; }
+
 // facingAndSnowOnly: for a ground that takes its rock from buildChunkCountry; the share of rock is left at nought.
 // drawn: the mesh this picture will lie on. In the open country its steep faces then take their facing, rock and snow from the
 // mesh: seen from above a cliff is a line one texel wide, and stretched down the drawn face it would show as stripes.
@@ -117,10 +123,17 @@ PLANET_API int landscapeResolution(const TerrainModel& terrain, const NodeId& no
 PLANET_API ChunkMeshParams strataLandscape(const TerrainModel& terrain, const NodeId& node);
 
 // One final, mip-ready survey per patch, independent of queue state.
-// How sharply the kept samples turn from cell to cell, in degrees, the mean of the patch. Below 3 a picture shaded from them is
-// within 1.6 degrees of the full one on patches up to a kilometre (measured on 238 of them); on greater ones it tells too little.
-PLANET_API double sampleBendDeg(const ChunkMesh& mesh);
 PLANET_API int chunkDetailResolution(const NodeId& node, double radiusM, const ChunkMeshParams& params);
+
+// The ground as the finest patch draws it: the flat piece between three corners of its mesh, half a metre apart. Beside a stream's bank, or on turf with steep
+// tussocks, the true height lies up to a foot off it, and what was planted there hung in the air. (Open country only; near settlements the plain height.)
+struct DrawnGround {
+    double heightM = 0.0;
+    bool wet = false; // one of the corners lies under water or hardly above it
+};
+PLANET_API DrawnGround drawnGroundAt(const TerrainModel& terrain, const Vec3d& unitDir);
+// Nearly the same (some centimetres off where the mesh eases steep ground) for things that stand far apart: three samples, and no patch is built for it.
+PLANET_API DrawnGround nearlyDrawnGroundAt(const TerrainModel& terrain, const Vec3d& unitDir);
 
 // Finest wavelength a chunk of this node can represent; passed to TerrainModel as
 // minWavelengthM so every consumer samples the same level of detail for the node.

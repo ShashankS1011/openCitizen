@@ -19,7 +19,7 @@ def collar_parts(cut, collar, roll, neck, band):
     # A quilted storm flap. Leave an opening at the front of the roll
     # under the chin. The stitch lines bed down between the baffles.
     for hand in (-1, 1):
-        left, right = sorted((hand*.126, hand*(pi-.013)))
+        left, right = sorted((hand*.126, hand*(pi+.03)))
         def quilt(u, a, d):
             pitch = 3.*u + .064*sin(4.*a+5.*u)
             pad = (.44-.40*cos(2.*pi*pitch))*smooth(abs(a),.12,.46)
@@ -152,8 +152,8 @@ def travel_coat(cut):
         a,b=sorted((hand*1.464,hand*2.381))
         def front(t,angle,u,v):
             return t-.056*(1.-v)*cos(2.*angle),angle
-        patch(a,b,.087,.313,1.496,"Drill",.92,13,8,front)
+        patch(a,b,.087,.313,1.86,"Drill",1.1,26,18,front)     # (clear of the folds beneath)
         for j in range(2):
             t=.103+.032*j
-            patch(a,b,t,t+.014,1.652,"Web",.31,13,1,front)
+            patch(a,b,t,t+.014,2.02,"Web",.31,26,1,front)
 
