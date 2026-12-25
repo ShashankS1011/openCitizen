@@ -67,6 +67,7 @@ struct PageGrid {
     PatchGrid quadrants[4];
     Vec3d n, u, v;
     double u0, v0;
+    mutable double miss = 0.; // the farthest any plant fell outside its triangle, in shares of it
 
     bool init(NodeId id, const PageSource& source) {
         if (id.level != pageLevel || id.face >= kFaceCount || id.x >= (1u<<pageLevel) ||
@@ -119,12 +120,18 @@ struct PageGrid {
         const Vec3d across = toDouble(c->offset)-toDouble(a->offset);
         const Vec3d normal = cross(along,across);
         const double det = dot(dir,normal);
-        if (!(det>0.) || !std::isfinite(det)) return false;
+        if (!(det>0.) || !std::isfinite(det)) { miss = 1.; return false; }
         const double wb = -dot(q,across)/det, wc = dot(q,along)/det, wa = 1.-wb-wc;
         // A stored float vertex on an exact grid edge can land a few
-        // micrometres inside its neighbour. Snap tiny negatives to the edge.
-        constexpr double eps = 5.e-5;
-        if (!(wa>=-eps && wb>=-eps && wc>=-eps)) return false;
+        // micrometres inside its neighbour. And where a steep patch is laid on
+        // straight lines between the corners of its coarse edge, its vertices
+        // stand off their own radial line by a quarter of the rise over one
+        // edge cell against the radius: 1.e-4 of a cell under a gorge wall on
+        // a patch of a kilometre. Such a plant goes to the edge, too.
+        constexpr double slack = 1.e-2;
+        const double off = std::max({-wa,-wb,-wc});
+        if (!(off<=slack)) { miss = off; return false; }
+        miss = std::max(miss,off);
         const double w = 1./(std::max(0.,wa)+std::max(0.,wb)+std::max(0.,wc));
         const double inv = 1./length(normal);
         hit = {anchor + along*(std::max(0.,wb)*w) + across*(std::max(0.,wc)*w),
@@ -191,6 +198,12 @@ bool placeGroups(const TerrainModel& terrain, const PageGrid& grid, Page& out, b
     const auto seed = terrain.params().seed;
     // Give each face a disjoint integer range, retaining shear continuity
     // across every page edge within the face.
+    // In a wood the grass goes by the trees that stand there. By the mean cover alone it was kept out of every gap, and the bare floor showed.
+    const bool glades = shelter && terrain.nature() && terrain.nature()->gladeGrass > 0. && terrain.params().terrainKind == EPlanetTerrainKind::Earthlike;
+    const double thick = terrain.nature() ? saturate(terrain.nature()->thickTurf) : 0.;
+    const double fill = terrain.nature() ? saturate(terrain.nature()->thickTurf-1.) : 0.;
+    const bool mosaic = terrain.nature() && terrain.nature()->tallMeadow > 0. && terrain.params().terrainKind == EPlanetTerrainKind::Earthlike;
+    std::unique_ptr<FloorRoof> roof;
     const int baseX = int(out.node.x)*pageSide + int(out.node.face)*tilesPerFace;
     const int baseY = int(out.node.y)*pageSide;
     for (int y=0; y<pageSide; ++y) {
@@ -204,13 +217,24 @@ bool placeGroups(const TerrainModel& terrain, const PageGrid& grid, Page& out, b
             const double density = site.sample(&PageVertex::density);
             if (density==0. || site.slopeCos<.25) continue;
             const double pasture = site.sample(&PageVertex::pasture);
-            const double trees = site.sample(&PageVertex::forest);
+            const double wooded = site.sample(&PageVertex::forest);
+            double trees = wooded;
+            if (glades && trees>.12) {
+                if (!roof) roof = std::make_unique<FloorRoof>(terrain,out.node);
+                trees = coverOnGrass(trees,roof->under(dir));
+            }
             const double flow = site.sample(&PageVertex::flow);
             if (!(density>0.) || !std::isfinite(pasture+trees+flow)) return false;
 
             const Vec3d surface = dir*radius;
             auto growth = groundGrowthAt(surface,seed,trees,flow);
             if (shelter) shelterForestFloor(growth,surface,seed,trees);
+            if (fill>0.) {
+                // The lean patches of open turf keep their lower grass but not the bare soil: half the short tufts are missing there otherwise. (The glades of a wood stay as they are.)
+                const double open = fill*(1.-smoothstep(.10,.45,wooded));
+                growth.grassChance = lerpd(growth.grassChance,std::max(growth.grassChance,.94),open);
+                growth.grassSpread = lerpd(growth.grassSpread,std::max(growth.grassSpread,1.02),open);
+            }
 
             // Horizontal area per equal-angle tile. meadowSiteAt already
             // includes the inverse face Jacobian and radial correction.
@@ -218,7 +242,14 @@ bool placeGroups(const TerrainModel& terrain, const PageGrid& grid, Page& out, b
             const double r = length(site.point);
             const double arc = pitchRad*r;
             const double area = arc*arc*(1.+tu*tu)*(1.+tv*tv)*inv*inv*inv;
-            const double target = density*saturate(growth.grassChance)*area*nominalSitesM2;
+            double tall = saturate(pasture), seam = 0.;
+            if (fill>0. && mosaic && tall>0. && tall<1.) {
+                // Tall stands do not end along a line, as if mown: tongues and single tussocks reach 1 to 3 m into the short turf, and are lower there. A tile is 2.4 m wide, so each carries both, in shares of its own.
+                const double tongue = 1.4*gradientNoise3(surface*(1./4.1),seed+7036u)+.36*(2.*hashToUnit(mix64(key(baseX+x,baseY+y,seed)^0x5EA3ull))-1.);
+                tall = saturate(tall+fill*tongue*std::min(1.,5.*tall*(1.-tall)));
+                seam = fill*4.*tall*(1.-tall);
+            }
+            const double target = density*saturate(growth.grassChance)*area*nominalSitesM2*(1.+thick*lerpd(.85,.35,tall)); // (short tufts need more of them to close)
             // Guard corrupt input before entering stochastic rounding. Reject
             // the entire page if a copy index could overflow.
             if (!(target>=0. && target<=256.*roots[8])) return false;
@@ -227,7 +258,6 @@ bool placeGroups(const TerrainModel& terrain, const PageGrid& grid, Page& out, b
 
             const int gx = baseX+x, gy = baseY+y;
             const uint64_t hash = key(gx,gy,seed);
-            const double tall = saturate(pasture);
             const double share[3] = {1.-tall,.5*tall,.5*tall};
             auto& plan = plans[active];
             const size_t before = count;
@@ -245,10 +275,18 @@ bool placeGroups(const TerrainModel& terrain, const PageGrid& grid, Page& out, b
             }
             if (count==before) continue;
             const double age = .52*hashToUnit(mix64(hash^0xDABE69AF41ull))+.48*growth.senescence;
-            const double dry = 1.-smoothstep(.2,.6,terrain.climateAt(dir,r-radius).moisture);
-            plan.soil = {float(dry),float(growth.shade),float(growth.phase),float(age)};
-            plan.width = float(growth.grassSpread*std::sqrt(std::min(1.18,1./site.slopeCos)));
-            plan.height = float(growth.grassHeight);
+            const double moist = terrain.climateAt(dir,r-radius).moisture;
+            double dry = 1.-smoothstep(.2,.6,moist), old = age;
+            if (mosaic) {
+                // Between the straw some stands are still fresh, more of them where water gathers.
+                const double green = smoothstep(.20,.34,moist)*smoothstep(-.12,.10,gradientNoise3(surface*(1./21.),seed+7033u)+.45*gradientNoise3(surface*(1./7.),seed+7034u)
+                    +.45*smoothstep(.12,.5,flow)-.05);
+                dry *= 1.-.80*green; old *= 1.-.55*green;
+            }
+            if (const double fresh = saturate(site.sample(&PageVertex::fresh)); fresh > 0.) { dry = lerpd(dry, -1., fresh); old *= 1.-.6*fresh; } // (below zero: green, see far_sward.py)
+            plan.soil = {float(dry),float(growth.shade),float(growth.phase),float(old)};
+            plan.width = float(growth.grassSpread*std::sqrt(std::min(1.18,1./site.slopeCos))*(1.+thick*lerpd(.50,.20,tall)));
+            plan.height = float(growth.grassHeight*(1.-.30*seam));
             plan.tile = uint8_t(y*pageSide+x);
             ++active;
         }
@@ -295,12 +333,16 @@ bool buildPage(const TerrainModel& terrain, NodeId page, const PageSource& sourc
         out.requested = 0.;
     };
     clear();
-    if (!grid.init(page,source)) return false;
+    out.miss = 0.;
+    if (!grid.init(page,source)) { out.why = "its patches do not fit it"; return false; }
     const auto centre = nodeCenterDirection(page);
     out.node = page;
     out.origin = centre*terrain.radiusM();
     out.east = normalized(cross({0.,0.,1.},centre));
-    if (placeGroups(terrain,grid,out,shelter)) return true;
+    const bool laid = placeGroups(terrain,grid,out,shelter);
+    out.miss = grid.miss;
+    if (laid) { out.why = ""; return true; }
+    out.why = grid.miss>1.e-2 ? "a plant finds no ground" : "a count or a share is out of range";
     clear();
     return false;
 }

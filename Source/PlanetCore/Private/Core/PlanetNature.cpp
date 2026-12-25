@@ -1,4 +1,5 @@
 #include "PlanetNature.h"
+#include "PlanetNoise.h"
 
 #include <algorithm>
 #include <cmath>
@@ -54,13 +55,23 @@ NatureParams ardenNature() {
     p.strataLowOnly = 1.0;
     p.crestM = 420.0;
     p.hummocks = 1.1;
+    p.bumps = 1.0;
     p.gullyDepth = 0.16;
-    p.tors = 0.45;
+    p.outcrops = 0.80;
+    p.woodEdges = 1.0;
+    p.snowfields = 1.0;
+    p.greenLedges = 1.0;
+    p.oldWoods = 1.0;
+    p.riverLoops = 1.0;
     p.strand = 1.0;
     p.stacks = 0.45;
     p.gorges = 0.5;
+    p.gorgeLedges = 1.0;
     p.terraces = 1.0;
     p.lava = 0.13;
+    p.plains = 1.0;
+    p.hills = 1.05;
+    p.draws = 1.0;
     p.cones = 0.35;
     if (SPACE_FULL_SIZE_WORLDS) {
         p.coastM = 130000.0;
@@ -95,15 +106,35 @@ NatureParams kharisNature() {
     p.gullyWavelengthM = 720.0;
     p.rollM = 14.0;
     p.washes = 2.1;
+    p.flats = 0.42;
     p.hummocks = 1.8;
+    p.bumps = 1.0;
+    p.hills = 0.40;
+    p.draws = 0.55;
     p.craters = 0.38;
     p.lava = 0.27;
     p.cones = 0.9;
     p.yardangs = 0.42;
     p.gorges = 0.8;
+    p.gorgeLedges = 1.0;
     p.terraces = 0.6;
     p.tors = 0.25;
     return p;
+}
+
+double outcropBandAt(const NatureParams& n, const Vec3d& unitDir, double& line) {
+    line = 1.0;
+    if (n.outcrops <= 0.0) { return 0.0; }
+    const uint32_t seed = n.seed + 29300u;
+    const auto noise = [&](const Vec3d& at, double wide, uint32_t salt) { return gradientNoise3(at * (n.radiusM / wide), seed + salt); };
+    const double where = noise(unitDir, 23000.0, 0) + 0.40 * noise(unitDir, 6500.0, 1), need = 0.68 - 0.62 * n.outcrops, region = smoothstep(need - 0.04, need + 0.10, where); // (some country is full of them, some has none for a day's walk)
+    if (region <= 0.0) { return 0.0; }
+    const double stretch = noise(unitDir, 420.0, 2) + 0.45 * noise(unitDir, 150.0, 3), whole = region * smoothstep(0.12, 0.34, stretch);
+    if (whole <= 0.0) { return 0.0; }
+    const Vec3d axis(0.48, 0.62, 0.62), p = unitDir * (n.radiusM / 2600.0), bent = unitDir + Vec3d(gradientNoise3(p, seed + 4u), gradientNoise3(p, seed + 5u), gradientNoise3(p, seed + 6u)) * (300.0 / n.radiusM);
+    const Vec3d q = bent - axis * (0.70 * dot(bent, axis));
+    line = noise(q, 900.0, 7);
+    return whole;
 }
 
 bool natureOf(const std::string& world, NatureParams& out) {
@@ -289,6 +320,25 @@ bool NatureMap::load(const std::string& path) {
             }
         }
         for (Level& level : levels) { finish(level); }
+        // The coast, for the nodes that are to draw it finer: cells of the map with land on one side and sea on the other, and the nodes above them.
+        constexpr int kCoastLevels = 11;
+        Coast.levels.assign(kCoastLevels, {});
+        for (int l = 0; l < kCoastLevels; ++l) { Coast.levels[static_cast<size_t>(l)].assign(((static_cast<size_t>(kFaceCount) << (2 * l)) + 63) / 64, 0); }
+        const double sea = -LowM / std::max(1.0, HighM - LowM) * 65535.0;
+        for (int face = 0; ok && LowM < 0.0 && face < kFaceCount; ++face) {
+            for (int j = 0; j < n; ++j) {
+                for (int i = 0; i < n; ++i) {
+                    const auto wet = [&](int a, int b) { return static_cast<double>(levels[0].height[at(n, face, a, b)]) < sea; };
+                    const bool here = wet(i, j);
+                    if (here == wet(i + 1, j) && here == wet(i, j + 1)) { continue; }
+                    for (int l = kCoastLevels - 1; l >= 0; --l) {
+                        for (const auto& [a, b] : {std::pair{i, j}, std::pair{std::min(i + 1, n - 1), j}, std::pair{i, std::min(j + 1, n - 1)}}) {
+                            Coast.set(face, l, static_cast<uint32_t>((static_cast<int64_t>(a) << l) / n), static_cast<uint32_t>((static_cast<int64_t>(b) << l) / n));
+                        }
+                    }
+                }
+            }
+        }
     }
     std::fclose(file);
     if (ok) { Height = std::move(levels); }
@@ -308,6 +358,24 @@ double NatureMap::lakeAt(const Vec3d& unitDir) const {
     const uint32_t cell = (static_cast<uint32_t>(face) * n + j) * n + i;
     const auto at = std::lower_bound(Lakes.begin(), Lakes.end(), cell, [](const LakeCell& c, uint32_t v) { return c.cell < v; });
     return at != Lakes.end() && at->cell == cell ? static_cast<double>(at->levelM) : kNoWaterM;
+}
+
+double NatureMap::clearOfLakes(const Vec3d& unitDir) const {
+    if (Lakes.empty()) { return 1.0; }
+    int face = 0;
+    double a = 0.0, b = 0.0;
+    locate(unitDir, face, a, b);
+    const int n = Height[0].n;
+    const double x = (a + 1.0) * 0.5 * n, y = (b + 1.0) * 0.5 * n;
+    const int i = static_cast<int>(clampd(x, 0.0, n - 1.0)), j = static_cast<int>(clampd(y, 0.0, n - 1.0));
+    double near = 1.0;
+    for (int v = j - 1; v <= j + 1; ++v) {
+        for (int u = i - 1; u <= i + 1; ++u) {
+            const double dx = std::max({0.0, u - x, x - (u + 1.0)}), dy = std::max({0.0, v - y, y - (v + 1.0)}), away = dx * dx + dy * dy;
+            if (away < near && lakeAt(cellDirection(n, face, u + 0.5, v + 0.5)) > kNoWaterM * 0.5) { near = away; } // (over the cube's edge the neighbour's cell answers)
+        }
+    }
+    return smoothstep(0.0, 1.0, std::sqrt(near));
 }
 
 NatureMap::Crest NatureMap::crestAt(const Vec3d& unitDir, double reachM, double roundM) const {

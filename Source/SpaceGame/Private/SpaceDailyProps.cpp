@@ -1,6 +1,7 @@
 #include "SpaceDailyProps.h"
 
 #include "Components/PointLightComponent.h"
+#include "SpaceEffects.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -129,7 +130,9 @@ namespace
 				if (!Base) { continue; }
 				UMaterialInstanceDynamic* Surface = UMaterialInstanceDynamic::Create(Base, Mesh);
 				Surface->SetVectorParameterValue(TEXT("Color"), P.Paint.Color);
-				Surface->SetVectorParameterValue(TEXT("Glow"), P.Paint.Glow);
+				// (Given as a share of a lit screen; the world wants nits. As they were, no lamp or screen of theirs ever gave any light.)
+				static const bool bPriorArc = FParse::Param(FCommandLine::Get(), TEXT("PriorArc"));
+				Surface->SetVectorParameterValue(TEXT("Glow"), P.Paint.Glow*(bPriorArc ? 1.f : 600.f));
 				Surface->SetScalarParameterValue(TEXT("Metallic"), P.Paint.Metal);
 				Surface->SetScalarParameterValue(TEXT("Roughness"), P.Paint.Rough);
 				Mesh->SetMaterial(I, Surface);
@@ -157,7 +160,9 @@ namespace
 			B.Lathe(Shade(Amber, 3, .0), {{1.6,.8}, {1.4,1.8}, {0.,2.1}}, FTransform(FVector(1.2,3.9,0.)), 10);
 			return true;
 		case EItem::Tray:
-			B.Lathe(Dark, {{0.,0.}, {17.6,0.}, {18.6,.6}, {19.,1.9}, {18.6,2.}, {18.,.9}, {0.,.7}}, FTransform::Identity, 36);
+			// (Of a warm brown: the dark one lay on a counter like a hole in it.)
+			B.Lathe(FPaint{{.155f,.082f,.040f}, 0.f, .40f}, {{0.,0.}, {17.6,0.}, {18.6,.6}, {19.,1.9}, {18.6,2.}, {18.,.9}, {0.,.7}}, FTransform::Identity, 36);
+			B.Lathe(FPaint{{.23f,.135f,.070f}, 0.f, .46f}, {{15.2,.72}, {15.4,.78}, {14.4,.78}, {14.2,.70}}, FTransform::Identity, 36);
 			B.Lathe(Steel, {{18.95,1.75}, {19.1,2.0}, {18.8,2.1}}, FTransform::Identity, 36);
 			return true;
 		case EItem::Bottle:
@@ -366,28 +371,31 @@ namespace
 	void SackSkin(const double Bent, const uint32 Seed, TArray<FVector>& V, TArray<FVector>& N, TArray<FVector2D>& UV, TArray<int32>& T)
 	{
 		const SpaceCarry::FLoad& Load = SpaceCarry::LoadOf(ELoad::Sack);
-		constexpr int32 Long = 44, Round = 20;
+		// (Its mouth: drawn together, tied, and what is left of the cloth standing out beyond the string.)
+		constexpr struct { double Off, Thick; } Mouth[] = {{1.6,.17}, {4.,.27}, {7.,.38}, {9.5,.44}, {9.8,.02}};
+		constexpr int32 Long = 48, Round = 24, All = Long+UE_ARRAY_COUNT(Mouth);
 		const double Phase = Seed%97;
-		for (int32 I = 0; I <= Long; ++I)
+		for (int32 I = 0; I <= All; ++I)
 		{
-			const double S = 2.*I/Long-1., Full = FMath::Pow(FMath::Max(0., 1.-FMath::Pow(FMath::Abs(S), 5.)), .42), Neck = I == 0 || I == Long ? .01 : FMath::Lerp(.16, 1., Full);
+			const double S = FMath::Min(1., 2.*I/Long-1.), Full = FMath::Pow(FMath::Max(0., 1.-FMath::Pow(FMath::Abs(S), 5.)), .42), Thick = I > Long ? Mouth[I-Long-1].Thick : 0.;
+			const double Neck = I == 0 ? .01 : I > Long ? Thick*.8 : FMath::Lerp(.16, 1., Full);
 			// (What is in it runs down to both ends, and leaves it thin over the shoulder.)
 			const double Top = FMath::Exp(-FMath::Square(S/.34)), Slump = 1.+Bent*(-.40*Top+.16*FMath::Exp(-FMath::Square((FMath::Abs(S)-.68)/.24)));
 			double Along, Up, Turn;
-			SpaceCarry::Drape(S*.5*Load.Wide, Bent, Along, Up, Turn);
+			SpaceCarry::Drape(S*.5*Load.Wide+(I > Long ? Mouth[I-Long-1].Off : 0.), Bent, Along, Up, Turn);
 			for (int32 K = 0; K <= Round; ++K)
 			{
 				const double A = UE_DOUBLE_TWO_PI*K/Round, C = FMath::Cos(A), Z = FMath::Sin(A);
 				// (Rather flat beneath, where it lies.)
-				const double Fold = 1.+.045*FMath::Sin(5.*A+9.*S+Phase)*(1.-.5*Full)+.026*FMath::Sin(11.*S+3.*A+Phase*.7)+.05*Bent*FMath::Exp(-FMath::Square((FMath::Abs(S)-.38)/.16))*FMath::Sin(46.*FMath::Abs(S)+2.*FMath::Sin(A)+Phase)*(1.-.6*Z);
+				const double Crease = 1.-FMath::Abs(FMath::Sin(2.5*A+3.5*S+Phase)), Fold = 1.-.13*Crease*Crease*Crease*(1.-.55*Full)-.05*FMath::Pow(1.-FMath::Abs(FMath::Sin(7.*S+1.5*A+Phase)), 4.)+(I > Long ? .20*FMath::Sin(6.*A+Phase) : 0.)+.026*FMath::Sin(11.*S+3.*A+Phase*.7)+.05*Bent*FMath::Exp(-FMath::Square((FMath::Abs(S)-.38)/.16))*FMath::Sin(46.*FMath::Abs(S)+2.*FMath::Sin(A)+Phase)*(1.-.6*Z);
 				const double Out = FMath::Sign(C)*FMath::Pow(FMath::Abs(C), .72)*.5*Load.Deep*Neck*Fold;
-				const double High = .5*Load.High+FMath::Sign(Z)*FMath::Pow(FMath::Abs(Z), Z < 0. ? .55 : .85)*.5*Load.High*(I == 0 || I == Long ? .01 : FMath::Lerp(.24, 1., Full))*Fold;
+				const double High = .5*Load.High+FMath::Sign(Z)*FMath::Pow(FMath::Abs(Z), Z < 0. ? .55 : .85)*.5*Load.High*(I == 0 ? .01 : I > Long ? Thick*1.3 : FMath::Lerp(.24, 1., Full))*Fold;
 				V.Add(FVector(Out*(1.+.10*Bent*Top), Along+FMath::Sin(Turn)*High*Slump, Up+FMath::Cos(Turn)*High*Slump));
 				UV.Add(FVector2D(S*2., static_cast<double>(K)/Round));
 			}
 		}
 		N.Init(FVector::ZeroVector, V.Num());
-		for (int32 I = 0; I < Long; ++I) for (int32 K = 0; K < Round; ++K)
+		for (int32 I = 0; I < All; ++I) for (int32 K = 0; K < Round; ++K)
 		{
 			const int32 A = I*(Round+1)+K, B = A+1, C = A+Round+1, D = C+1;
 			for (const auto& F : {FIntVector(A, B, C), FIntVector(B, D, C)})
@@ -404,7 +412,7 @@ namespace
 				N[F.X] += Skin; N[F.Y] += Skin; N[F.Z] += Skin;
 			}
 		}
-		for (int32 I = 0; I <= Long; ++I) { const int32 A = I*(Round+1); N[A] = N[A+Round] = N[A]+N[A+Round]; }
+		for (int32 I = 0; I <= All; ++I) { const int32 A = I*(Round+1); N[A] = N[A+Round] = N[A]+N[A+Round]; }
 		for (FVector& Each : N) { Each = Each.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector); }
 	}
 
@@ -540,7 +548,7 @@ USceneComponent* SpaceDailyProps::MakeLoad(const SpaceCarry::ELoad Load, AActor&
 		}
 		return Made;
 	}
-	static const FPaint Cloths[] = {{{.165f,.122f,.070f},0.f,.95f}, {{.105f,.112f,.096f},0.f,.93f}, {{.215f,.172f,.112f},0.f,.95f}};
+	static const FPaint Cloths[] = {{{.165f,.122f,.070f},0.f,.95f}, {{.128f,.118f,.080f},0.f,.95f}, {{.215f,.172f,.112f},0.f,.95f}};
 	FBuild::FPart& Part = Build.Of(Shade(Cloths[Seed%3], Seed/3, .15));
 	SackSkin(0., Seed, Part.V, Part.N, Part.UV, Part.T);
 	USceneComponent* Made = Build.Finish(Owner, Parent);
@@ -685,6 +693,10 @@ void SpaceDailyProps::Stream(USceneComponent* Bottle, const double Flow, const F
 
 void SpaceDailyProps::Shine(USceneComponent* Thing, const EItem Item, const bool bOn, const double Seconds)
 {
+	// (Glows are in nits, and white paper in the sun is eight thousand: at sixty nobody ever saw the flame by day, nor a spark.)
+	static const bool bPriorArc = FParse::Param(FCommandLine::Get(), TEXT("PriorArc"));
+	ASpaceEffects* Show = bOn && !bPriorArc && (Item == EItem::Torch || Item == EItem::Grinder) ? ASpaceEffects::Get(Thing) : nullptr;
+	const double Beat24 = FMath::Frac(FMath::Sin(FMath::FloorToDouble(Seconds*24.)*12.9898)*43758.5453);
 	if (Thing && Item == EItem::Grinder)
 	{
 		// Sparks off the lower edge of the disc, thrown down and along the wall, no two frames alike.
@@ -711,6 +723,12 @@ void SpaceDailyProps::Shine(USceneComponent* Thing, const EItem Item, const bool
 		const double Beat = FMath::Frac(FMath::Sin(FMath::FloorToDouble(Seconds*24.)*12.9898)*43758.5453);
 		Fan->SetRelativeLocationAndRotation(FVector(15.,6.,4.4), FRotator(0.,-7.+14.*Beat,0.));
 		Fan->SetRelativeScale3D(FVector(1., .55+.8*Beat, 1.));
+		if (Show && Beat24 > .35)
+		{
+			const FTransform At = Thing->GetComponentTransform();
+			const FVector Way = At.TransformVectorNoScale(FVector(-.3, .95, -.15));
+			Show->Sparks(At.TransformPosition(FVector(15.,8.,4.)), Way, 1, 260., Way*160., .10);
+		}
 		return;
 	}
 	if (!Thing || (Item != EItem::Torch && Item != EItem::Lamp)) { return; }
@@ -722,7 +740,8 @@ void SpaceDailyProps::Shine(USceneComponent* Thing, const EItem Item, const bool
 		Light = NewObject<UPointLightComponent>(Thing->GetOwner());
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->SetupAttachment(Thing);
-		Light->SetCastShadows(false);
+		// (Behind the shield their face is in its shade.)
+		Light->SetCastShadows(Item == EItem::Torch && !bPriorArc);
 		Light->SetIntensityUnits(ELightUnits::Candelas);
 		Light->SetAttenuationRadius(Item == EItem::Torch ? 260.f : 190.f);
 		Light->SetSourceRadius(.6f);
@@ -740,4 +759,14 @@ void SpaceDailyProps::Shine(USceneComponent* Thing, const EItem Item, const bool
 	const double Flick = Item == EItem::Torch ? .72+.28*FMath::Sin(Seconds*71.)*FMath::Sin(Seconds*43.+1.) : 1.;
 	Light->SetIntensity(bOn ? static_cast<float>((Item == EItem::Torch ? 9. : 2.6)*Flick) : 0.f);
 	Light->SetVisibility(bOn, true);
+	if (Show && Item == EItem::Torch)
+	{
+		// The arc: a point too bright to look at, its blue on whatever is near, and drops of metal falling from it.
+		const FTransform At = Thing->GetComponentTransform();
+		const FVector Tip = At.TransformPosition(FVector(22.4,0.,2.7)), Up = Thing->GetOwner() ? Thing->GetOwner()->GetActorUpVector() : FVector::UpVector;
+		Show->Glint(Tip, 2.6, FLinearColor(210000.f,240000.f,300000.f)*Flick, 2.2);
+		Show->Glint(Tip, 11., FLinearColor(9000.f,15000.f,30000.f)*Flick, 3.);
+		if (Beat24 > .62) { Show->Sparks(Tip, -Up, 1, 90., -Up*70., .09); }
+		Light->SetIntensity(static_cast<float>(300.*Flick));
+	}
 }

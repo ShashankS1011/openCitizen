@@ -6,7 +6,7 @@ struct TerrainModel::Wild {
     std::shared_ptr<const NatureMap> map;
     std::shared_ptr<const DuneTiles> dunes; // null: this world makes its dunes from waves
     NatureParams p;
-    Hydrology rivers;
+    std::shared_ptr<const Hydrology> rivers;
     std::unique_ptr<const CreekTree> creeks; // where the tide drains a sheltered shore
     std::vector<Guard> guards;
     Neighbours near;
@@ -31,9 +31,11 @@ struct TerrainModel::Wild {
         if (p.greatDunes > 0.0 && k.land.sandM > 0.3) {
             // The map lays sand by the height of a whole region, up the mountainsides in it too, and dunes on those look like corduroy.
             // What lies there counts as rock: just as high, but with its own ledges and gullies.
-            const double up = p.greatDunes * smoothstep(0.13, 0.26, length(k.land.uphill));
+            // (By how steep the country is as a whole: the slope of the place itself changes within some metres, and with it stood or fell a crest of 60 m.)
+            const double up = p.greatDunes * (1.0 - (1.0 - smoothstep(0.07, 0.17, k.land.rugged)) * (1.0 - smoothstep(0.16, 0.42, length(k.land.uphill))));
             k.land.heightM += 0.75 * k.land.sandM * up;
             k.land.sandM *= 1.0 - up;
+            k.land.sandy = 1.0 - up;
         }
         bent = k.bent;
         return k.land;
@@ -140,6 +142,8 @@ double benches(const NatureParams& n, const Vec3d& dir, double h, double hard, d
 
 #include "PlanetLandforms.inl"
 
+uint64_t TerrainModel::landSerial() const { return Nature ? Nature->serial : 0; }
+
 double TerrainModel::wildAt(const Vec3d& unitDir) const {
     if (!Nature) { return 0.0; }
     double share = 1.0;
@@ -154,7 +158,21 @@ double TerrainModel::wildAt(const Vec3d& unitDir) const {
     return share;
 }
 
-void TerrainModel::setNature(std::shared_ptr<const NatureMap> map, const NatureParams& params) {
+std::shared_ptr<const Hydrology> TerrainModel::layRivers(const NatureMap& map, double radiusM, uint32_t seed, bool priorRivers, double loops) {
+    HydrologyParams water;
+    water.radiusM = radiusM;
+    water.seed = seed;
+    water.cellsPerFace = static_cast<int>(clampd(std::round(radiusM * (kPi / 2.0) / 1000.0), 24.0, 1024.0));
+    water.naturalCellM = map.cellM();
+    water.squareCourse = priorRivers;
+    water.loops = priorRivers ? 0.0 : loops;
+    auto rivers = std::make_shared<Hydrology>();
+    rivers->configure(water);
+    rivers->restore(map.reaches());
+    return rivers;
+}
+
+void TerrainModel::setNature(std::shared_ptr<const NatureMap> map, const NatureParams& params, std::shared_ptr<const Hydrology> rivers) {
     if (!map || !map->fits(Params.radiusM)) { return; }
     auto wild = std::make_shared<Wild>();
     wild->map = std::move(map);
@@ -163,7 +181,7 @@ void TerrainModel::setNature(std::shared_ptr<const NatureMap> map, const NatureP
     if (params.tiledDunes) { // .../Stamps/<world>/<world>.pnat -> .../Stamps/Dunes/dunes.pdune
         const std::string& from = wild->map->path();
         const size_t file = from.find_last_of("/\\"), folder = file == std::string::npos || file == 0 ? file : from.find_last_of("/\\", file - 1);
-        if (folder != std::string::npos) { wild->dunes = DuneTiles::load(from.substr(0, folder + 1) + (params.greatDunes > 0.0 ? "Dunes/crests.pdune" : "Dunes/dunes.pdune")); }
+        if (folder != std::string::npos) { wild->dunes = DuneTiles::load(from.substr(0, folder + 1) + (params.greatDunes > 0.0 ? params.flats > 0.0 ? "Dunes/crests2.pdune" : "Dunes/crests.pdune" : "Dunes/dunes.pdune")); }
     }
     const auto guard = [&](const Vec3d& dir, double reachM, double easeM) {
         const double r = Params.radiusM, far = reachM + easeM;
@@ -179,13 +197,7 @@ void TerrainModel::setNature(std::shared_ptr<const NatureMap> map, const NatureP
     if (Built) { for (const Charts::Chart& c : Built->list) { guard(c.dir, c.nearM, c.farM - c.nearM); } }
     for (size_t g = 0; g < wild->guards.size(); ++g) { wild->near.add(wild->guards[g].dir, wild->guards[g].farM / Params.radiusM, g); }
     if (params.shores > 0.0 && params.sea) { wild->creeks = std::make_unique<const CreekTree>(Params.radiusM, params.seed + 27620u, 620.0, [map = wild->map](const Vec3d& at) { return map->at(at, 300.0).heightM; }); }
-    HydrologyParams water;
-    water.radiusM = Params.radiusM;
-    water.seed = params.seed;
-    water.cellsPerFace = static_cast<int>(clampd(std::round(Params.radiusM * (kPi / 2.0) / 1000.0), 24.0, 1024.0));
-    water.naturalCellM = wild->map->cellM();
-    wild->rivers.configure(water);
-    wild->rivers.restore(wild->map->reaches());
+    wild->rivers = rivers && rivers->laidFor(Params.radiusM, Params.seed, params.priorRivers, params.priorRivers ? 0.0 : params.riverLoops) ? std::move(rivers) : layRivers(*wild->map, Params.radiusM, Params.seed, params.priorRivers, params.riverLoops);
     const double spare = 420.0 + params.draaM + params.duneM;
     wild->lowM = wild->map->lowestM() - spare - (params.canyons > 0.0 ? params.canyonM : 0.0);
     wild->highM = wild->map->highestM() + spare;
@@ -290,9 +302,13 @@ TerrainModel::Land TerrainModel::wildLandAt(const Vec3d& unitDir, double minWave
     }
 
     Landform form;
-    h += landformsAt(unitDir, m, minWavelengthM, form);
+    const double formed = landformsAt(unitDir, m, minWavelengthM, form);
+    h += formed;
+    // Sand lies in a crater, a few times deeper than around it. It used to be laid at the map's height, and filled one of 500 m to the brim: open only where a lava
+    // field had cleared the sand away, and there its edge stood as a wall of that height.
+    const double bedM = n.gorgeLedges > 0.0 ? m.heightM + std::min(0.0, formed + 12.0 + 2.5 * m.sandM) : m.heightM;
     m.sandM *= 1.0 - form.aside; // (young rock, not yet drowned)
-    m.hard *= 1.0 - std::max(form.lava, form.cone);
+    m.hard *= 1.0 - std::max({form.lava, form.cone, form.aside}); // (over the whole apron: the beds' steps ended at the flow's own edge, a cut of twenty metres)
 
     // Down to a stride: broken blocks where rock stands bare and steep, smooth whalebacks in some regions, ribs in thin soil.
     if (terrainOctaveWeight(9.0, minWavelengthM) > 0.0 && bare * dry > 0.05) {
@@ -357,13 +373,13 @@ TerrainModel::Land TerrainModel::wildLandAt(const Vec3d& unitDir, double minWave
     double dune = 0.0;
     if (m.sandM > 0.3 && Nature->dunes) {
         // Single dunes stand on the hard ground itself; where there is more sand the hollows between them fill up too.
-        const DuneLie d = dunesAt(*Nature->dunes, unitDir, r, n.seed + 28000u, m.sandM, minWavelengthM);
-        const double top = m.heightM + (1.0 - d.thin) * (m.sandM * 0.75 - d.levelM) + d.sandM - 0.5 * d.thin;
-        const double floor = lerpd(h, m.heightM, 0.55 * d.thin * smoothstep(0.02, 0.6, m.sandM / 12.0)); // (wind-swept, not hilly)
+        const DuneLie d = dunesAt(*Nature->dunes, unitDir, r, n.seed + 28000u, m.sandM, minWavelengthM, n.flats);
+        const double top = bedM + (1.0 - d.thin) * (m.sandM * 0.75 - d.levelM) + d.sandM - 0.5 * d.thin;
+        const double floor = lerpd(h, bedM, 0.55 * d.thin * smoothstep(0.02, 0.6, m.sandM / 12.0)); // (wind-swept, not hilly)
         const double soft = lerpd(6.0, 1.1, d.thin), gap = top - floor;
         const double filled = gap > soft ? top : gap < -soft ? floor : floor + (gap + soft) * (gap + soft) / (4.0 * soft);
         // (Where a young crater or a flow has cleared the sand away the dunes run out toward it over its whole rim, not in its last metre.)
-        h = lerpd(h, filled, smoothstep(0.3, 3.0, m.sandM) * smoothstep(0.0, 1.0, 1.0 - form.aside));
+        h = lerpd(h, filled, smoothstep(0.3, 3.0, m.sandM / std::max(m.sandy, 1.0e-6)) * smoothstep(0.0, 1.0, m.sandy) * smoothstep(0.0, 1.0, 1.0 - form.aside)); // (over the whole hillside, not where the last of it runs out: that made walls of 40 m)
         if (gap > -soft) { rock.wearMask *= static_cast<float>(1.0 - saturate(gap / soft)); }
     } else if (m.sandM > 0.3 && p.duneAmplitudeM > 0.0) {
         TerrainParams d = p;
@@ -378,7 +394,7 @@ TerrainModel::Land TerrainModel::wildLandAt(const Vec3d& unitDir, double minWave
             d.seed = p.seed + 977u;
             dune += desertDunesAt(d, unitDir, great, std::max(minWavelengthM, 90.0));
         }
-        const double top = m.heightM + m.sandM * 0.75 + dune;
+        const double top = bedM + m.sandM * 0.75 + dune;
         const double soft = 6.0, gap = top - h;
         const double filled = gap > soft ? top : gap < -soft ? h : h + (gap + soft) * (gap + soft) / (4.0 * soft);
         h = lerpd(h, filled, smoothstep(0.3, 3.0, m.sandM));
@@ -458,43 +474,71 @@ TerrainSample TerrainModel::sampleWild(const Vec3d& unitDir, double minWavelengt
         height = shoreForm(unitDir, height, slope, Nature->p.shores * (1.0 - shelterAt(bent)), minWavelengthM, quiet);
     }
     GorgeSite cuts;
-    if (Nature->p.gorges > 0.0 && land.heightM > 6.0 && terrainOctaveWeight(40.0, minWavelengthM) > 0.0) {
+    if (Nature->p.gorges > 0.0 && land.heightM > 6.0 && terrainOctaveWeight(600.0, minWavelengthM) > 0.0) {
+        // (The high floor the river has sawn into is hundreds of metres wide and shows from far away; it used to go with its narrow slot, and
+        // the land beside a mountain river sank by 60 m where a coarser patch began.)
         const double along = gradientNoise3(unitDir * (r / 9000.0), p.seed + 8740u) + 0.4 * gradientNoise3(unitDir * (r / 2600.0), p.seed + 8741u);
-        cuts.cut = smoothstep(0.30, 0.42, along + 0.46 * Nature->p.gorges + 0.5 * smoothstep(0.02, 0.10, m.rugged) - 0.25) * (1.0 - smoothstep(0.55, 0.9, m.alluvium)) * terrainOctaveWeight(40.0, minWavelengthM)
-                   * smoothstep(6.0, 16.0, land.heightM) * (1.0 - smoothstep(3.0, 20.0, m.sandM)); // (no slot stands open in loose sand, nor ends at a line above the sea)
+        cuts.cut = smoothstep(0.30, 0.42, along + 0.46 * Nature->p.gorges + 0.5 * smoothstep(0.02, 0.10, m.rugged) - 0.25) * (1.0 - smoothstep(0.55, 0.9, m.alluvium)) * terrainOctaveWeight(600.0, minWavelengthM)
+                   * smoothstep(6.0, 16.0, land.heightM) * (1.0 - smoothstep(3.0, 20.0, m.sandM)) // (no slot stands open in loose sand, nor ends at a line above the sea)
+                   * (Nature->p.priorRivers ? 1.0 : smoothstep(0.020, 0.055, m.rugged)); // (and in level country there is nothing to saw into: a river there lies in its meadows)
         if (cuts.cut > 0.0) {
             cuts.groundM = land.heightM;
             cuts.liftM = 54.0 * (0.5 + gradientNoise3(unitDir * (r / 5200.0), p.seed + 8742u));
             cuts.swayM = 14.0 * gradientNoise3(unitDir * (r / 75.0), p.seed + 8744u);
-            cuts.jointsM = 5.0 * jointedBlocks(unitDir * (r / 19.0), Vec3d(0.3, 0.2, 0.1), p.seed + 8743u, 0.0, 0.4);
+            cuts.jointsM = lerpd(5.0, 4.0, Nature->p.gorgeLedges) * jointedBlocks(unitDir * (r / 19.0), Vec3d(0.3, 0.2, 0.1), p.seed + 8743u, Nature->p.gorgeLedges * std::max(4.0, minWavelengthM) / 19.0, 0.4); // (a block's upright side moved the wall's foot at once, and the wall stepped by up to 20 m)
         }
     }
-    const RiverSample river = Nature->rivers.riverAtBent(unitDir, bent, nullptr, nullptr, &cuts);
-    if (river.found) { s.riverMiddleM = river.distanceM; s.riverHalfM = river.halfWidthM; }
+    cuts.waveM = minWavelengthM;
+    const RiverSample river = Nature->rivers->riverAtBent(unitDir, bent, nullptr, nullptr, &cuts);
+    double hw = river.halfWidthM; // (wider and narrower by turns)
+    if (river.found) {
+        if (!Nature->p.priorRivers) { hw = std::max(0.8, hw * river.widen); }
+        else if (river.distanceM < 1400.0) { hw = std::max(0.8, hw * (1.0 + 0.26 * gradientNoise3(unitDir * (r / 240.0), p.seed + 8710u) + 0.12 * gradientNoise3(unitDir * (r / 75.0), p.seed + 8720u))); }
+        s.riverMiddleM = river.distanceM; s.riverHalfM = hw; s.riverPlainHalfM = river.halfWidthM;
+    }
     const double lake = Nature->map->lakeAt(bent);
+    if (height > 0.0) {
+        if (const double hill = hillsAt(Nature->p, unitDir, m, river.clear, minWavelengthM); hill != 0.0) { height += hill * Nature->map->clearOfLakes(bent); }
+    }
     double gorge = 0.0;
     // A river lies lowest in its valley. Where a gully or a terrace has cut deeper beside it, the floor is laid up again (gravel
     // that the river itself brought), falling away gently further out. Lake beds stay as deep as they are.
-    if (river.floorM > kNoWaterM * 0.5 && height > -4.0 && !(lake > kNoWaterM * 0.5 && height < lake)) {
-        const double gap = river.floorM - height, soft = 1.5;
-        const double laid = gap > soft ? river.floorM : gap < -soft ? height : height + (gap + soft) * (gap + soft) / (4.0 * soft);
-        height = lerpd(height, laid, smoothstep(-4.0, 1.0, height)); // (the sea's own bed is not the river's to fill)
+    const bool inLake = lake > kNoWaterM * 0.5, softly = Nature->p.gorgeLedges > 0.0;
+    const double ownLandM = height; // (before the river laid or cut anything)
+    double laidM = river.floorM; // the floor as far as it was really laid up here
+    if (river.floorM > kNoWaterM * 0.5 && height > -4.0 && !(inLake && height < lake)) {
+        double floorM = river.floorM, share = smoothstep(-4.0, 1.0, height); // (the sea's own bed is not the river's to fill)
+        // (Far above the land beside it a river has a bank, not a plain. That plain ended 64 m high above a lake's shore, and 160 m high on a hillside
+        // where the search for rivers ends. As high as the land and so much more: never steeper than the land itself.)
+        if (softly) {
+            floorM = std::min(floorM, std::max(river.bankM, height + river.layM));
+            laidM = std::max(height, floorM);
+            if (inLake) { share *= smoothstep(lake, lake + 2.0 + 0.25 * std::max(0.0, floorM - lake), height); }
+        }
+        const double gap = floorM - height, soft = 1.5;
+        const double laid = gap > soft ? floorM : gap < -soft ? height : height + (gap + soft) * (gap + soft) / (4.0 * soft);
+        height = lerpd(height, laid, share);
     }
-    // Where the mesh is too coarse for a river it would come out as a string of pools: its colour alone is left (PlanetSurface).
-    const double shown = 0.55 * minWavelengthM, widest = 4.0 * river.halfWidthM + 9.0;
+    // Where the mesh is too coarse for a river it would come out as a string of pools: there the ground's picture draws it, at the same
+    // place and as wide (riverShare in PlanetSurface). It is never made wider for a coarse mesh: that made it jump at every change of tile.
+    const double carried = riverCarried(!Nature->p.priorRivers && river.cutHalfM > 0.0 ? river.cutHalfM : river.halfWidthM, minWavelengthM);
     // Where the river has sawn into its valley's floor the old floor stands above it, level, cut by a slot with steep walls.
-    if (river.gorge > 0.0 && height > 6.0 && !(lake > kNoWaterM * 0.5)) {
-        double level = lerpd(river.floorM, river.rimM, river.slot);
+    // (Towards a lake it runs out: cut off at the border of the lake's cell on the map it stood there as a sheer wall of 60 m.)
+    const double openLand = river.gorge > 0.0 && height > 6.0 && !inLake ? (softly ? Nature->map->clearOfLakes(bent) * smoothstep(0.0, 0.30, river.gorge) : 1.0) : 0.0;
+    if (openLand > 0.0) {
+        // (Too narrow for the mesh, the slot closes over a river that is only painted there; one that carries water keeps it open.)
+        const double open = std::max(terrainOctaveWeight(40.0, minWavelengthM), carried), slot = lerpd(1.0, river.slot, open);
+        double level = lerpd(laidM, river.rimM, slot);
         // The wall goes up by beds: a riser, a ledge, the next riser, none of them quite where its neighbour is.
         if (terrainOctaveWeight(6.0, minWavelengthM) > 0.0 && river.slot > 0.02 && river.slot < 0.75) {
-            const double tall = 9.0 + 5.0 * gradientNoise3(unitDir * (r / 380.0), p.seed + 8745u), rise = level - river.floorM;
+            const double tall = 9.0 + 5.0 * gradientNoise3(unitDir * (r / 380.0), p.seed + 8745u), rise = level - laidM;
             const double q = rise / tall + 0.5 * gradientNoise3(unitDir * (r / 60.0), p.seed + 8746u), bed = std::floor(q);
             const double hold = smoothstep(0.02, 0.10, river.slot) * (1.0 - smoothstep(0.60, 0.75, river.slot)) * terrainOctaveWeight(6.0, minWavelengthM);
             level += hold * 0.8 * tall * (bed + smoothstep(0.38, 0.62, q - bed) - q);
         }
         const double gap = level - height, soft = 3.0;
-        height = gap > soft ? level : gap < -soft ? height : height + (gap + soft) * (gap + soft) / (4.0 * soft);
-        gorge = river.gorge;
+        height = lerpd(height, gap > soft ? level : gap < -soft ? height : height + (gap + soft) * (gap + soft) / (4.0 * soft), openLand);
+        gorge = river.gorge * openLand;
     }
     // On a plain the river has lain at several levels, and left each as a step with its own old bends.
     if (river.benchShare > 0.0 && Nature->p.terraces > 0.0 && m.alluvium > 0.2 && gorge < 1.0 && terrainOctaveWeight(30.0, minWavelengthM) > 0.0) {
@@ -511,38 +555,61 @@ TerrainSample TerrainModel::sampleWild(const Vec3d& unitDir, double minWavelengt
             height -= flat * seen * 1.7 * (1.0 - smoothstep(0.0, 0.05, old)) * smoothstep(-0.05, 0.15, gradientNoise3(unitDir * (r / 1100.0), p.seed + 8756u));
         }
     }
-    if (river.found && height > -4.0 && shown < widest) {
-        const double presence = smoothstep(river.waterHeightM < 0.6 ? -0.3 : -4.0, 0.5, height) * (1.0 - smoothstep(0.7 * widest, widest, shown));
-        const double base = std::max(river.halfWidthM, shown);
-        const double vary = 1.0 + 0.26 * gradientNoise3(unitDir * (r / 240.0), p.seed + 8710u) + 0.12 * gradientNoise3(unitDir * (r / 75.0), p.seed + 8720u);
-        const double hw = std::max(0.8, base * vary);
-        const double c = std::min(1300.0, 3.2 * hw + 70.0), d = river.distanceM;
+    // (The river that is cut here: the nearest this mesh can hold.)
+    const bool own = !Nature->p.priorRivers && river.cutHalfM > 0.0;
+    const double cutM = own ? river.cutDistanceM : river.distanceM, cutHw = own ? std::max(0.8, river.cutHalfM * river.widen) : hw;
+    const double depth = own ? 0.5 + 0.22 * std::pow(2.0 * river.cutHalfM, 0.75) : river.depthM;
+    // Its line falls from one cell of the map to the next, and the first of them out in a lake still lies as high as the shore: the banks went on into the
+    // water as a dam 600 m long. By a lake a river lies no higher than the land it runs over, and in the lake no higher than that.
+    double water = own ? river.cutWaterM : river.waterHeightM;
+    if (softly && inLake && water > lake) { water = lerpd(std::min(water, std::max(lake, ownLandM + 0.4)), water, Nature->map->clearOfLakes(bent)); }
+    if (river.found && height > -4.0 && carried > 0.0) {
+        // (Out in a lake it keeps no bed: a short bar off its mouth and no more.)
+        const double drowned = softly && inLake ? smoothstep(0.3, 2.6, lake - ownLandM) * (1.0 - Nature->map->clearOfLakes(bent)) : 0.0;
+        const double presence = smoothstep(water < 0.6 ? -0.3 : -4.0, 0.5, height) * carried * (1.0 - drowned);
+        const double c = std::min(1300.0, 3.2 * cutHw + 70.0), d = cutM;
         const double before = height;
-        if (d <= hw) {
-            const double across = d / hw;
-            height = river.waterHeightM - river.depthM * (1.0 - across * across);
+        // In a loop the water runs fast and deep along the outside and eats the bank; inside it lays down sand.
+        const double turn = own && river.cutHalfM != river.halfWidthM ? 0.0 : river.inner * (1.0 - gorge);
+        const double bar = smoothstep(0.15, 0.70, turn), eaten = smoothstep(0.15, 0.70, -turn);
+        if (d <= cutHw) {
+            const double across = d / cutHw;
+            height = water - depth * (1.0 - across * across) * (1.0 - 0.72 * bar * across + 0.45 * eaten * across);
             calm = 0.0;
         } else if (d < c) {
-            const double x = d - hw;
+            const double x = d - cutHw;
             // A cut bank on one side, a bar of gravel on the other, by turns.
             const double side = gradientNoise3(unitDir * (r / 170.0), p.seed + 8730u);
             // In a slot what has fallen from the walls lies along the foot, down into the water; the wall itself begins behind it.
             const double foot = 4.0 + 6.0 * smoothstep(-0.35, 0.40, gradientNoise3(unitDir * (r / 46.0), p.seed + 8731u) + 0.4 * side);
             const double talus = 0.42 + 0.22 * gradientNoise3(unitDir * (r / 21.0), p.seed + 8732u);
-            const double rise = lerpd(lerpd(0.045, 0.30, smoothstep(-0.2, 0.35, side)), talus, gorge);
-            const double floor = river.waterHeightM + 0.12 * smoothstep(0.0, 3.0, x) + rise * x + 0.0016 * x * x + 30.0 * gorge * std::max(0.0, x - foot);
-            const double low = river.waterHeightM + 0.10 * smoothstep(0.0, 3.0, x) + 0.022 * x;
+            const double rise = lerpd(lerpd(lerpd(0.045, 0.30, smoothstep(-0.2, 0.35, side)), bar > 0.0 ? 0.026 : 0.75, std::max(bar, eaten)), talus, gorge);
+            // Where a bend has cut into a spur the rock stands far higher than the slot is deep. Above the slot's own wall it lies back by risers
+            // and ledges; it used to go on straight up, a striped curtain of 225 m in one place.
+            const double y = std::max(0.0, x - foot); const double rate = lerpd(30.0, 7.0, Nature->p.gorgeLedges); double wall = rate * y;
+            if (Nature->p.gorgeLedges > 0.0 && gorge > 0.0) {
+                const double sheer = 26.0 + 22.0 * gradientNoise3(unitDir * (r / 310.0), p.seed + 8747u);
+                if (wall > sheer) {
+                    const double back = 1.25 + 0.55 * gradientNoise3(unitDir * (r / 140.0), p.seed + 8748u), over = back * (y - sheer / rate);
+                    const double tall = 14.0 + 7.0 * gradientNoise3(unitDir * (r / 420.0), p.seed + 8749u), q = over / tall + 0.6 * gradientNoise3(unitDir * (r / 90.0), p.seed + 8757u), bed = std::floor(q);
+                    const double stepped = sheer + over + 0.65 * smoothstep(0.0, 0.5 * tall, over) * tall * (bed + smoothstep(0.30, 0.70, q - bed) - q);
+                    wall = lerpd(wall, stepped, Nature->p.gorgeLedges);
+                }
+            }
+            const double floor = water + 0.12 * smoothstep(0.0, 3.0, x) + rise * x + 0.0016 * x * x + gorge * wall;
+            const double low = water + 0.10 * smoothstep(0.0, 3.0, x) + 0.022 * x;
             const double held = std::max(std::min(height, floor), low);
             height = lerpd(held, height, smoothstep(0.45 * c, c, d));
             calm = smoothstep(0.0, 26.0, x);
         }
         if (d < c) {
-            s.waterHeightM = river.waterHeightM - 8.0 * smoothstep(0.6 * c, c, d) - 40.0 * (1.0 - presence);
-            s.riverDistanceM = d > hw ? d - hw : 0.0;
+            s.waterHeightM = water - 8.0 * smoothstep(0.6 * c, c, d) - 40.0 * (1.0 - presence);
+            s.riverDistanceM = d > cutHw ? d - cutHw : 0.0;
+            s.riverBar = bar * presence;
         }
         height = lerpd(before, height, presence);
         // (Its sheet runs on under the banks; where they are lower than the river it must dive further.)
-        if (d < c && d > hw + 0.35 * (c - hw)) { s.waterHeightM = std::min(s.waterHeightM, height - 1.0 - 6.0 * smoothstep(0.6 * c, c, d)); }
+        if (d < c && d > cutHw + 0.35 * (c - cutHw)) { s.waterHeightM = std::min(s.waterHeightM, height - 1.0 - 6.0 * smoothstep(0.6 * c, c, d)); }
     }
     // A lake is level and drowns whatever is lower; the river through it is lost in it.
     if (lake > kNoWaterM * 0.5 && lake >= s.waterHeightM - 0.5) {
@@ -562,6 +629,12 @@ TerrainSample TerrainModel::sampleWild(const Vec3d& unitDir, double minWavelengt
     if (s.waterHeightM > kNoWaterM * 0.5 && s.riverDistanceM > 0.0 && s.riverDistanceM < 40.0) {
         const double lip = s.waterHeightM + 0.05;
         if (height < lip && height > s.waterHeightM - 2.0) { height = lip; }
+    }
+    // Dry land by the map stays above the sea: the gullies by a coast end a metre over it, and the fine relief laid on them dipped below, a rash of pools behind every beach.
+    if (Nature->p.sea && Nature->p.hills > 0.0 && m.heightM > 0.6 && height < 1.1 && !(s.waterHeightM > -0.5 && height < s.waterHeightM + 0.1)) {
+        const double gap = 0.4 - height, soft = 0.7;
+        const double laid = gap > soft ? 0.4 : height + (gap + soft) * (gap + soft) / (4.0 * soft);
+        height = lerpd(height, laid, smoothstep(0.6, 3.0, m.heightM));
     }
     // In the far cold still and running water alike are ice under snow: level ground.
     if (s.waterHeightM > kNoWaterM * 0.5 && height < s.waterHeightM + 0.5) {
@@ -626,6 +699,8 @@ TerrainSample TerrainModel::passOver(const TerrainSample& b, TerrainSample a, do
     return a;
 }
 
+const NatureMap* TerrainModel::natureMap() const { return Nature ? Nature->map.get() : nullptr; }
+
 NatureMap::Crest TerrainModel::crestAt(const Vec3d& unitDir) const {
     if (!Nature || Nature->p.crestM <= 0.0) { return NatureMap::Crest(); }
     Vec3d bent;
@@ -641,24 +716,24 @@ NatureSample TerrainModel::natureAt(const Vec3d& unitDir, double minWavelengthM)
 bool TerrainModel::lacksDunes() const { return Nature && Nature->p.tiledDunes && !Nature->dunes; }
 DuneLie TerrainModel::dunesLieAt(const Vec3d& unitDir, double sandM, double minWavelengthM) const {
     if (!Nature || !Nature->dunes) { return DuneLie(); }
-    return dunesAt(*Nature->dunes, unitDir, Params.radiusM, Nature->p.seed + 28000u, sandM, minWavelengthM);
+    return dunesAt(*Nature->dunes, unitDir, Params.radiusM, Nature->p.seed + 28000u, sandM, minWavelengthM, Nature->p.flats);
 }
 RiverSample TerrainModel::currentAt(const Vec3d& unitDir, Vec3d& driftMps, Vec3d& surfaceNormal) const {
     return riverAt(unitDir, &driftMps, &surfaceNormal);
 }
 RiverSample TerrainModel::riverAt(const Vec3d& unitDir, Vec3d* driftMps, Vec3d* surfaceNormal) const {
-    if (wildAt(unitDir) > 0.5) { return Nature->rivers.riverAt(unitDir, driftMps, surfaceNormal); }
+    if (wildAt(unitDir) > 0.5) { return Nature->rivers->riverAt(unitDir, driftMps, surfaceNormal); }
     // (The tangent planes of the two globes differ by a few hundredths of a degree here: no current shows it.)
     if (Vec3d then; chartAt(unitDir, then) > 0.5) { return Built->land->riverAt(then, driftMps, surfaceNormal); }
     return Water.isBuilt() ? Water.riverAt(unitDir, driftMps, surfaceNormal) : RiverSample();
 }
 LakeSample TerrainModel::lakeAt(const Vec3d& unitDir) const {
-    if (wildAt(unitDir) > 0.5) { return Nature->rivers.isBuilt() ? Nature->rivers.lakeAt(unitDir) : LakeSample(); }
+    if (wildAt(unitDir) > 0.5) { return Nature->rivers->isBuilt() ? Nature->rivers->lakeAt(unitDir) : LakeSample(); }
     if (Vec3d then; chartAt(unitDir, then) > 0.5) { return Built->land->lakeAt(then); }
     return Water.isBuilt() ? Water.lakeAt(unitDir) : LakeSample();
 }
 bool TerrainModel::hasWaterways(const Vec3d& unitDir) const {
-    if (wildAt(unitDir) > 0.5) { return Nature->rivers.isBuilt(); }
+    if (wildAt(unitDir) > 0.5) { return Nature->rivers->isBuilt(); }
     if (Vec3d then; chartAt(unitDir, then) > 0.5) { return Built->land->Water.isBuilt(); }
     return Water.isBuilt();
 }

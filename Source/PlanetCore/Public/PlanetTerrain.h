@@ -26,9 +26,19 @@
 #include <vector>
 
 #include "PlanetSizes.h"
+#include "PlanetQuadtree.h"
 #include "PlanetTypes.h"
 
 namespace planet {
+
+// How far a mesh whose finest wave is minWavelengthM (two of its cells) can carry the bed and the water of a river: all of it where
+// a cell is narrower than half the river, nothing from one and a half times that on (riverCarried).
+// How much of it the picture draws. (All of it before the mesh lets go: its water sinks out of sight with the first twentieth, and a river with neither was a dry bed.)
+inline double riverPainted(double halfWidthM, double minWavelengthM) { return 1.0 - smoothstep(0.978, 1.0, riverCarried(halfWidthM, minWavelengthM)); }
+
+// Kinds of trees stand together: across a stand some hundred metres wide only a narrow band of them is drawn from (standDrawAt), and some bands
+// are of young or small ones. hides: by kind (leaves, needles, dry country) and band, beside a full-grown tree.
+struct StandCover { static constexpr int kKinds = 3, kBands = 64; float hides[kKinds][kBands] = {}; float mean[kKinds] = {}; };
 
 enum class EPlanetTerrainKind : uint8_t {
     Earthlike = 0,
@@ -187,7 +197,8 @@ struct TerrainSample {
     double waterHeightM = kNoWaterM;
     double riverDistanceM = 1.0e9; // to the nearest river's bank; 0 in the river
     // Open country only: the nearest river's middle and half width, also where it is too narrow to be shaped.
-    double riverMiddleM = 1.0e9, riverHalfM = 0.0;
+    double riverMiddleM = 1.0e9, riverHalfM = 0.0, riverPlainHalfM = 0.0; // (plain: without its small wideness and narrowness, by which mesh and picture share the water)
+    double riverBar = 0.0; // 0..1: the inside of a river's loop, where it lays down its sand
     // How far the nearest bank is, also where the river's own ground has ended (riverDistanceM stops there at once).
     double bankM() const { return riverHalfM > 0.0 && riverMiddleM - riverHalfM < riverDistanceM ? (riverMiddleM > riverHalfM ? riverMiddleM - riverHalfM : 0.0) : riverDistanceM; }
 
@@ -243,6 +254,7 @@ enum class ESiteGradeMode : uint8_t {
 // What single landforms make a place of (PlanetLandforms.inl), each 0..1.
 struct Landform {
     double lava = 0.0, fresh = 0.0; // a lava sheet, and how young it (or the cone) is
+    double pocket = 0.5;            // on a lava sheet: 0 on the backs of its humps and slabs .. 1 in the cracks and hollows between them, where dust and water gather
     double cone = 0.0;
     double crater = 0.0;            // ground thrown out by a young crater
     double yardang = 0.0, tor = 0.0;
@@ -250,6 +262,13 @@ struct Landform {
     double wash = 0.0;              // the bed of a dry storm track across a plain
     double mound = 0.0;             // small heaps of blown sand and soil that dry scrub has caught about its feet
     double rise = 0.0;              // on a plain: -1 a hollow between its swells .. 1 on top of one
+    // On level country (NatureParams::plains), for its colour and its plants: a line that rain runs along down the fall and the sand in the middle of
+    // it; -1 stony backs .. 1 clay; a pan of dried mud, and the ring about it.
+    double swale = 0.0, bed = 0.0, soil = 0.0, pan = 0.0, rim = 0.0;
+    double brook = 0.0, cut = 0.0;  // beside a small stream's bed (drawsAt), and in the bed between its banks
+    double scar = 0.0;              // turf broken to bare soil: at the edges of flanks, on mole heaps and trodden steps
+    double hump = 0.0;              // how far up one of the great humps of a meadow (bumpsAt; about 0.6 on their crest)
+    double iron = 0.0; // -1 lime and pale silt .. 1 rust
     double canyon = 0.0, floor = 0.0; // within a great canyon's rim, and on its flat floor
     double aside = 0.0;             // how much of the sand that belongs here is kept off by lava and cones: it thins out toward them
 };
@@ -266,6 +285,7 @@ public:
 
     const TerrainParams& params() const { return Params; }
     double radiusM() const { return Params.radiusM; }
+    double openWaterAt(const Vec3d& dir) const; // how much of the sea's swell comes in here: 1 on an open coast, 0 in an inlet with land all round
     double shelterAt(const Vec3d& dir) const; // how far a shore is closed in by land, 0 to 1
     const Hydrology& hydrology() const { return Water; }
 
@@ -282,17 +302,25 @@ public:
 
     // Lays the baked country (PlanetNature.h) over the planet, everywhere but round the sites added
     // so far, whose ground stays exactly as it is. Like adding a site: before others start asking.
-    void setNature(std::shared_ptr<const NatureMap> map, const NatureParams& params);
+    // (rivers: laid ahead of time by layRivers, on any thread; without them, or if they are another world's, they are laid here, which takes seconds.)
+    void setNature(std::shared_ptr<const NatureMap> map, const NatureParams& params, std::shared_ptr<const Hydrology> rivers = nullptr);
+    static std::shared_ptr<const Hydrology> layRivers(const NatureMap& map, double radiusM, uint32_t seed, bool priorRivers, double loops = 0.0);
+    // What the trees that are really planted hide of the ground, stand by stand (PlanetSurface.h). Set by whoever knows their meshes, before others
+    // start asking; without it every tree counts as a full-grown one.
+    std::shared_ptr<const StandCover> standCover;
     // How far a point belongs to that country: 0 near sites and without a map .. 1.
     double wildAt(const Vec3d& unitDir) const;
     NatureMap::Crest crestAt(const Vec3d& unitDir) const; // the edge of the ridge at a place (measuring only)
     NatureSample natureAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
+    const NatureMap* natureMap() const; // null without a baked country
     bool lacksDunes() const; // its country asks for the simulated dunes, and their file was not there
     DuneLie dunesLieAt(const Vec3d& unitDir, double sandM, double minWavelengthM) const; // (nothing where dunes are not of the simulated kind)
+    double woodedAt(const Vec3d& unitDir, const NatureSample& map) const; // 0..1: trees stand here, by their greater shapes (the ground's own guess)
     Landform landformAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
     // The river here, whichever land it belongs to, with its current (m/s) and the slope of its surface.
     RiverSample currentAt(const Vec3d& unitDir, Vec3d& driftMps, Vec3d& surfaceNormal) const;
     const NatureParams* nature() const;
+    uint64_t landSerial() const; // a number of its own for every land that was ever laid, for what remembers answers about it; 0 without one
 
     TerrainSample sampleAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
     double heightAt(const Vec3d& unitDir, double minWavelengthM = 0.0) const;
@@ -389,6 +417,8 @@ public:
     static bool sampleTerraceFieldAt(const SiteTerraceField& field, double eastM, double northM,
                                      double& outHeightM, double& outMaskWeight);
     const std::vector<Site>& sites() const { return Sites; }
+    // Where the ground of a terraced city falls steeply into the sea: for LodParams::quays.
+    const SteepShores& steepShores() const { return Quays; }
     // How much of a point is a site: 1 on the level part, falling to 0 across its margin.
     double siteAt(const Vec3d& unitDir) const;
     // Broader earthworks footprint mask (1 across the level compound, fading smoothly down the cut-and-fill embankment).
@@ -451,6 +481,8 @@ private:
     TerrainParams Params;
     Hydrology Water;
     std::vector<Site> Sites;
+    SteepShores Quays;
+    void markSteepShores();
     double MinHeightM = 0.0;
     double MaxHeightM = 0.0;
 };

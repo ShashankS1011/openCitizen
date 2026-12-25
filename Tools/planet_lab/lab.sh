@@ -7,6 +7,8 @@ cd "$(dirname "$0")/../.."
 if [ -n "$FULL" ]; then BIG=_full; SIZE=-DSPACE_FULL_SIZE_WORLDS=1; fi
 BIN=Intermediate/Standalone/planet_lab$BIG; OBJ=Intermediate/Standalone/lab_obj$BIG; mkdir -p $OBJ
 FLAGS="$SIZE -std=c++20 -O3 -Wall -Wextra -fno-exceptions -fno-rtti -ISource/PlanetCore/Public -ISource/PlanetCore/Private/Core"
+# (An ARM Mac multiplies and adds in one rounding. Without the same on x86 the old drainage comes out otherwise in places.)
+[ "$(uname -m)" = x86_64 ] && FLAGS="$FLAGS -mfma -ffp-contract=on"
 NEWEST=$(ls -t Source/PlanetCore/Public/*.h Source/PlanetCore/Private/Core/*.h Source/PlanetCore/Private/Core/*.inl Tools/planet_lab/*.h 2>/dev/null | head -1)
 PIDS=()
 for F in Source/PlanetCore/Private/Core/*.cpp Tools/planet_lab/lab.cpp; do

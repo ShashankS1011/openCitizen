@@ -211,12 +211,28 @@ void FSpaceCarryErrand::ShowTwo(ASpaceNpc& Who, FSpaceDailyPose& Out, const doub
 	else if (Thing && P.Step == EStep::Set) { Thing->SetWorldLocationAndRotation(P.At, FRotationMatrix::MakeFromXZ(P.Ahead, Who.Up).ToQuat()); }
 }
 
+bool FSpaceCarryErrand::Enough(const ASpaceSite& Site, const FVector& At)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorPorters"));
+	if (bPrior) { return false; }
+	int32 All = 0, With = 0;
+	for (const AActor* Actor : Site.Folk())
+	{
+		const ASpaceNpc* Each = Cast<ASpaceNpc>(Actor);
+		if (!IsValid(Each) || Each->IsAway() || FVector::DistSquared(Each->FloorAt, At) > 4000.*4000.) { continue; }
+		++All;
+		if (const auto Job = Of(*Each); Job && !Job->Over()) { ++With; }
+	}
+	return With+1 > FMath::Max(1., All/7.);
+}
+
 bool FSpaceCarryErrand::Haul(ASpaceNpc& Who, const double Whether, const double What)
 {
 	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("PriorCarry"));
 	const FString& Role = Who.RawRole;
 	const bool bWorks = Role == TEXT("worker") || Role == TEXT("mechanic") || Role == TEXT("dockhand") || Role.Contains(TEXT("loader")), bSells = Role == TEXT("merchant") || Role == TEXT("trader");
 	if (bOff || !Who.Site || !Who.Daily || Who.Daily->Errand || Who.bHasSmartClaim || Who.bCrew || Who.bFighter || Whether > (bWorks ? .24 : bSells ? .14 : .05)) { return false; }
+	if (Whether > 0. && Enough(*Who.Site, Who.FloorAt)) { return false; } // (nought: whoever asks has settled it)
 	static const ELoad Works[] = {ELoad::Carton, ELoad::Tote, ELoad::Case, ELoad::Sack, ELoad::Tote, ELoad::Crate, ELoad::Case, ELoad::Kit, ELoad::Kit, ELoad::Tow}, Folk[] = {ELoad::Parcel, ELoad::Parcel, ELoad::Carton};
 	const ELoad Load = bWorks ? Works[FMath::Min(9, static_cast<int32>(What*10.))] : Folk[FMath::Min(2, static_cast<int32>(What*3.))];
 	const uint32 Seed = Who.AppearanceSeed*31u+static_cast<uint32>(What*9999.)+7u;
@@ -601,6 +617,11 @@ void FSpaceCarryErrand::Show(ASpaceNpc& Who, FSpaceDailyPose& Out, const double 
 		Since += Dt;
 		if ((Since > 40. && FSpaceDailyLife::SeenCm(Who) > 5500.) || Who.Sitting > .3) { Next(EStep::Done); Out.Carry = {}; Out.LoadPart = nullptr; Thing->DestroyComponent(); bHeld = false; return; }
 	}
+	if (Kind != ELoad::Tow)
+	{
+		const FTransform Spot = (Step >= EStep::Bring && Step <= EStep::Leave ? To : From)*Base->GetComponentTransform();
+		Body.Stands = FVector::DotProduct(Spot.GetLocation()-Who.FloorAt, Who.Up);
+	}
 	Body.Advance(Dt, (Step == EStep::Haul && Who.StreetVelocityCm() > 18.) || (Step == EStep::Bring && Going > 18.) || Step == EStep::Back);
 	FWant Want = Body.Now();
 	// Nobody waits with an arm out behind them: it floats by itself, so they let go of the bar, and take it again with the first step.
@@ -668,6 +689,28 @@ void FSpaceCarryErrand::Drop(ASpaceNpc& Who)
 	bHeld = false; Falls = 0.;
 	Tell(Who, Kind, TEXT("let go of"), Who.FloorAt);
 	Next(EStep::Dropped);
+}
+
+double FSpaceCarryErrand::Beyond() const
+{
+	if (!bHeld && !Pair) { return 0.; }
+	const SpaceCarry::FLoad& Of = SpaceCarry::LoadOf(Kind);
+	switch (Of.Hold)
+	{
+	case SpaceCarry::EHold::Hip: return 18.;
+	case SpaceCarry::EHold::Hand: return 16.;
+	case SpaceCarry::EHold::Shoulder: return 10.;
+	case SpaceCarry::EHold::Drape: return 4.;
+	case SpaceCarry::EHold::Side: return .5*Of.Deep+6.;
+	default: return FMath::Max(0., .5*Of.Wide-20.); // (before them: a shoulder is 20 to 23 from the middle)
+	}
+}
+
+double FSpaceCarryErrand::Strain() const
+{
+	if (Step != EStep::Lift && Step != EStep::Set && !bHeld) { return 0.; }
+	const double Heavy = FMath::Clamp(SpaceCarry::LoadOf(Kind).Mass/30., 0., 1.);
+	return Step == EStep::Lift ? .25+.65*Heavy : Step == EStep::Set ? .5*Heavy : Heavy > .6 ? .3*Heavy : 0.;
 }
 
 bool FSpaceCarryErrand::Before(FVector& At) const

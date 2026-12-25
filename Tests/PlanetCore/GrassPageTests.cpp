@@ -1,6 +1,7 @@
 #include "PlanetGrassPages.h"
 #include "PlanetGrassOffsets.h"
 #include "PlanetCubeSphere.h"
+#include "PlanetScatter.h"
 #include "PlanetWoodland.h"
 #include "TestHarness.h"
 
@@ -12,7 +13,9 @@ using namespace planet;
 
 namespace {
 using namespace planet::grass;
-constexpr double radius = 640000.;
+constexpr double radius = pageLevel == 16 ? 1280000. : 640000.; // a page as long on either size of world
+constexpr uint8_t L = uint8_t(pageLevel);
+constexpr uint32_t S = pageLevel == 16 ? 2 : 1;
 constexpr int side = 1<<pageLevel;
 
 TerrainModel fixtureTerrain() {
@@ -71,6 +74,13 @@ Vec3d rootCentre(const Page& page, const PageGroup& group) {
 }
 } // namespace
 
+// The game lays pages only if this holds for the living world as it really is; on the wrong size the field stood empty and nothing said so.
+TEST(grass_pages_fit_the_finest_tile_of_the_living_world) {
+    CHECK(pagesFit(levelForEdgeLength(kArdenRadiusM, 19.0)));
+    CHECK(!pagesFit(pageLevel - 1));
+    CHECK(!pagesFit(pageLevel + 2));
+}
+
 TEST(grass_pages_match_all_nested_fullfield_recipes) {
     size_t n=0;
     for (int type=0; type<3; ++type) {
@@ -113,14 +123,14 @@ TEST(grass_pages_match_all_nested_fullfield_recipes) {
 
 TEST(grass_pages_keep_native_rounded_area_on_all_faces) {
     const TerrainModel terrain=fixtureTerrain();
-    CHECK(levelForEdgeLength(radius,19.)==16);
+    CHECK(levelForEdgeLength(radius,19.)==L+1);
     // 4x4 L17 nodes of 26^2 candidates, 2x2 L16 of 32^2, one L15 of 36^2.
     constexpr double perTile=(16.*26*26+4.*32*32+36.*36)/(grass::pageSide*grass::pageSide);
     double total=0.,rounded=0.;
     grass::Page page;
-    for (uint8_t face=0; face<6; ++face) for (uint32_t px : {0u,16384u,32767u})
-    for (uint32_t py : {0u,16384u,32767u}) {
-        const NodeId id{face,15,px,py};
+    for (uint8_t face=0; face<6; ++face) for (uint32_t px : {0u,16384u*S,32768u*S-1})
+    for (uint32_t py : {0u,16384u*S,32768u*S-1}) {
+        const NodeId id{face,L,px,py};
         const auto patch=makePatch(id,180.,12);
         CHECK(grass::buildPage(terrain,id,grass::PageSource::whole(patch),page));
         CHECK(page.node==id);
@@ -141,7 +151,7 @@ TEST(grass_pages_keep_native_rounded_area_on_all_faces) {
             const int idInPage=(group.tile*3+group.type)*256+group.copy;
             CHECK(idInPage>prior);
             prior=idInPage;
-            CHECK(nodeContaining(rootCentre(page,group),15)==id);
+            CHECK(nodeContaining(rootCentre(page,group),L)==id);
             count+=uint32_t(grass::rootRecipe(group.type,group.level).size());
         }
         CHECK(count==page.rootCount);
@@ -154,7 +164,7 @@ TEST(grass_pages_use_the_shifted_triangle_even_across_child_boundaries) {
     const TerrainModel terrain=fixtureTerrain();
     int crossed=0;
     for (uint8_t face=0; face<6; ++face) {
-        const NodeId id{face,15,17632,30401};
+        const NodeId id{face,L,17632*S,30401*S};
         const Split split(id,173.,true);
         grass::Page page;
         CHECK(grass::buildPage(terrain,id,split.borrow(),page));
@@ -167,21 +177,22 @@ TEST(grass_pages_use_the_shifted_triangle_even_across_child_boundaries) {
             const auto plan=grass::offsets::plan(gx,gy,g.type,g.copy,choice);
             CHECK(g.spin==float(plan.spin));
             const double u=x+.5+plan.offset.x,v=y+.5+plan.offset.y;
-            const int owner=int(u>=6.5)+2*int(v>=6.5);
-            crossed+=int(owner!=(int(x>=6)+2*int(y>=6)));
+            const int owner=int(u>=.5*grass::pageSide)+2*int(v>=.5*grass::pageSide);
+            crossed+=int(owner!=(int(x>=grass::pageSide/2)+2*int(y>=grass::pageSide/2)));
             auto ray=faceUvToDirection(face,bounds.u0+bounds.size*u/grass::pageSide,
                                             bounds.v0+bounds.size*v/grass::pageSide);
             CHECK(pointOnFace(split.patches[owner],ray,rootCentre(page,g),toDouble(g.normal)));
             CHECK(g.width>0.f && g.height>0.f && g.soil[0]>=0.f && g.soil[0]<=1.f);
         }
     }
-    CHECK(crossed>100);
+    // (A tuft stays in its own square. Only an odd count has a middle square that lies on both children.)
+    CHECK(grass::pageSide%2 ? crossed>100 : crossed==0);
 }
 
 TEST(grass_pages_reuse_ids_across_coarse_and_fine_terrain) {
     const TerrainModel terrain=fixtureTerrain();
-    const NodeId id=nodeContaining(kArdenValley,15);
-    const auto coarse=makePatch({id.face,14,id.x/2,id.y/2},180.,8);
+    const NodeId id=nodeContaining(kArdenValley,L);
+    const auto coarse=makePatch({id.face,uint8_t(L-1),id.x/2,id.y/2},180.,8);
     const auto regular=makePatch(id,180.,16);
     const Split split(id,200.);
     grass::Page a,b;
@@ -202,9 +213,37 @@ TEST(grass_pages_reuse_ids_across_coarse_and_fine_terrain) {
     }
 }
 
+// Under a gorge wall the vertices of a coarse patch stand a ten-thousandth of a
+// cell off their own line. The page was refused, and with it all grass of the
+// session. Every tile centre lies on a grid line here: the worst case.
+TEST(grass_pages_bear_vertices_a_little_off_their_line) {
+    const TerrainModel terrain=fixtureTerrain();
+    const NodeId id=nodeContaining(kArdenValley,L);
+    const int n=2*grass::pageSide, stride=n+1;
+    const auto shifted=[&](double share) {
+        auto patch=makePatch(id,180.,n);
+        for (int j=0; j<=n; ++j) {
+            auto& v=patch.vertices[size_t(j*stride+13)];
+            v.offset=toFloat(toDouble(v.offset)+(toDouble(patch.vertices[size_t(j*stride+14)].offset)-toDouble(v.offset))*share);
+        }
+        return patch;
+    };
+    grass::Page plain,page;
+    const auto straight=makePatch(id,180.,n);
+    CHECK(grass::buildPage(terrain,id,grass::PageSource::whole(straight),plain));
+    for (double share : {1.e-4,3.e-4,3.e-3}) {
+        const auto patch=shifted(share);
+        CHECK(grass::buildPage(terrain,id,grass::PageSource::whole(patch),page));
+        CHECK(page.groups.size()==plain.groups.size() && page.miss<=share*1.1);
+    }
+    const auto broken=shifted(.2);
+    CHECK(!grass::buildPage(terrain,id,grass::PageSource::whole(broken),page));
+    CHECK(page.why[0]!=0 && page.miss>.01 && page.groups.empty());
+}
+
 TEST(grass_pages_reject_partial_frontiers_and_reuse_empty_output) {
     const TerrainModel terrain=fixtureTerrain();
-    const NodeId id=nodeContaining(kArdenValley,15);
+    const NodeId id=nodeContaining(kArdenValley,L);
     auto patch=makePatch(id,180.,8);
     auto src=grass::PageSource::whole(patch);
     grass::Page page;
@@ -217,9 +256,9 @@ TEST(grass_pages_reject_partial_frontiers_and_reuse_empty_output) {
         CHECK(page.groups.data()==storage);
     };
     rejects(id,{});
-    rejects({id.face,14,id.x/2,id.y/2},src);
-    rejects({id.face,15,id.x+1,id.y},src);
-    rejects({6,15,id.x,id.y},src);
+    rejects({id.face,uint8_t(L-1),id.x/2,id.y/2},src);
+    rejects({id.face,uint8_t(L),id.x+1,id.y},src);
+    rejects({6,uint8_t(L),id.x,id.y},src);
     const Split split(id,180.);
     auto kids=split.borrow();
     kids.quadrants[0]=nullptr;
@@ -242,7 +281,7 @@ TEST(grass_pages_reject_partial_frontiers_and_reuse_empty_output) {
 
 TEST(grass_pages_preserve_full_copies_and_centre_soil) {
     const auto terrain=fixtureTerrain();
-    const NodeId id{1,15,2842,18431};
+    const NodeId id{1,L,2842*S,18431*S};
     auto patch=makePatch(id,145.,12);
     // Exercise the full-copy path independently of Arden's usual suitability.
     for (auto& v : patch.vertices) {
@@ -257,7 +296,7 @@ TEST(grass_pages_preserve_full_copies_and_centre_soil) {
         const auto d=faceUvToDirection(id.face,bounds.u0+bounds.size*(x+.5)/grass::pageSide,
                                                bounds.v0+bounds.size*(y+.5)/grass::pageSide);
         const auto growth=groundGrowthAt(d*radius,42,0.,.25);
-        const auto target=3.5*growth.grassChance*16208./169.;
+        const auto target=3.5*growth.grassChance*16208./(grass::pageSide*grass::pageSide);
         const auto key=grass::key((side+int(id.x))*grass::pageSide+x,int(id.y)*grass::pageSide+y,42);
         const auto choice=mix64(key^0x9E3779B97F4A7C15ull);
         const auto dry=1.-smoothstep(.2,.6,terrain.climateAt(d,145.).moisture);
@@ -275,12 +314,12 @@ TEST(grass_pages_preserve_full_copies_and_centre_soil) {
             CHECK_NEAR(g.height,growth.grassHeight,1.e-6);
         });
     }
-    CHECK(cursor==page.groups.size() && cursor>2*169);
+    CHECK(cursor==page.groups.size() && cursor>2*grass::pageSide*grass::pageSide);
 }
 
 TEST(grass_pages_forest_shelter_is_applied_once) {
     const auto terrain=fixtureTerrain();
-    const NodeId id=nodeContaining(kArdenValley,15);
+    const NodeId id=nodeContaining(kArdenValley,L);
     auto patch=makePatch(id,170.,8);
     for (auto& v : patch.vertices) { v.forest=.92f; v.pasture=1.f; }
     const auto src=grass::PageSource::whole(patch);
@@ -294,9 +333,9 @@ TEST(grass_pages_forest_shelter_is_applied_once) {
         const auto d=faceUvToDirection(id.face,b.u0+b.size*(x+.5)/grass::pageSide,
                                                b.v0+b.size*(y+.5)/grass::pageSide);
         auto growth=groundGrowthAt(d*radius,42,.92f,.25);
-        without+=growth.grassChance*16208./169.;
+        without+=growth.grassChance*16208./(grass::pageSide*grass::pageSide);
         shelterForestFloor(growth,d*radius,42,.92f);
-        with+=growth.grassChance*16208./169.;
+        with+=growth.grassChance*16208./(grass::pageSide*grass::pageSide);
     }
     CHECK_NEAR(open.requested,without,.002);
     CHECK_NEAR(understory.requested,with,.002);
@@ -305,7 +344,7 @@ TEST(grass_pages_forest_shelter_is_applied_once) {
 
 TEST(grass_pages_fit_one_common_tangent_and_settle_only_on_convex_ground) {
     const TerrainModel terrain=fixtureTerrain();
-    const NodeId id{0,15,16384,16384};
+    const NodeId id{0,L,16384*S,16384*S};
     const auto up=nodeCenterDirection(id);
     const auto east=normalized(cross({0.,0.,1.},up)), north=cross(up,east);
     for(double bend : {-.015,0.,.015}) {

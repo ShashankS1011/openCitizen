@@ -38,6 +38,7 @@ struct ScatterLayer {
     float scaleMax = 1.35f;
     uint32_t variantCount = 1; // number of mesh variants to choose between
     bool snowSensitive = false; // low vegetation buried by settled snow
+    bool yields = false; // trees that stand where the stands grow (standsRule) are left out before their ground is measured
     double jitterScale = 1.; // fraction of the usual +/-40% cell jitter, for wide rooted stands
 };
 
@@ -62,13 +63,14 @@ PLANET_API double heightAboveWaterM(const TerrainSample& sample);
 // from kilometres down to single glades, and the cover falls away gradually at the edges, so
 // a wood thins into scattered trees instead of stopping at a line.
 // The woods of the open country alone (TerrainModel::wildAt), as fine as fineM can show.
+// (lean: the bare number behind it, without the clearings: a wood from -0.10 upward, land where one nearly stands a little below.)
 PLANET_API double wildWoods(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg,
-                            const Climate& climate, double fineM);
+                            const Climate& climate, double fineM, double* lean = nullptr);
 PLANET_API double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
                                 double slopeDeg);
 // The vertex blend already has the climate and biome at this height and slope.
 PLANET_API double forestCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
-                                double slopeDeg, const Climate& climate, const BiomeSample& biome);
+                                double slopeDeg, const Climate& climate, const BiomeSample& biome, double fineM = 0.0);
 
 // Settled fraction of the ground. Pass the already sampled climate so the
 // material, distant preview and scatter agree, including on sheltered slopes.

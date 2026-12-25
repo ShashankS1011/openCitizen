@@ -74,21 +74,21 @@ DESK = "mkl_personal_workstation_desk"
 DIRECTORY = "mkl_holo_directory_kiosk"
 DISPENSER = "mkl_vending_dispenser_unit"
 EXTRAS = {
-    "sawtooth_workshop_lofts": [(TILL, -5.5, -4, 0), (DESK, 9.8, 9, 0), (DISPENSER, 14.5, -5, 90)],
-    "modular_container_flats": [(DISPENSER, -13.8, -4., -90), (DIRECTORY, 6.2, .3, 90)],
+    "sawtooth_workshop_lofts": [(TILL, -5.5, -4, 0), (DESK, 9.8, 9, 0), (DISPENSER, 14.5, -5, 270)],
+    "modular_container_flats": [(DISPENSER, -13.8, -4., 90), (DIRECTORY, 6.2, .3, 90)],
     "covered_market_bazaar": [(TILL, -3, 5.8, 0), (TILL, 3.5, -5.8, 180)],
     "luxury_hotel_lobby": [(LOUNGE, -6, 6.4, 0), (LOUNGE, 6, 6.4, 0)],
     "harbor_maritime_guildhouse": [(TILL, -8., .4, 0), (DESK, -11.5, 7, 0), (DESK, 3.1, 6.5, 0)],
     "skybridge_arcade_galleria": [(TILL, -9.7, -6.2, 180), (DIRECTORY, 2.4, 5.5, 90)],
-    "elevated_tram_maglev_transfer_hub": [(DISPENSER, 13.6, -7.4, 90)],
+    "elevated_tram_maglev_transfer_hub": [(DISPENSER, 13.6, -7.4, 270)],
     "cylindrical_atrium_tower": [(LOUNGE, -7.4, -7.5, 135), (DIRECTORY, -8., -1., 90)],
     "starport_observation_lounge": [(LOUNGE, 8.4, 4.7, -30), (LOUNGE, -8.4, 4.7, 30)],
     "concord_security_precinct": [(DESK, -3.4, 6.7, 0)],
     "starport_customs_lounge": [(DIRECTORY, 6., 4.5, 90)],
-    "underground_tram_station": [(DISPENSER, 9.8, -4., 90)],
+    "underground_tram_station": [(DISPENSER, 9.8, -4., 270)],
     "civic_data_archive_library": [(DESK, -8.0, 6, 0), (DESK, 8., 6., 0)],
     "cantilever_research_lab": [(DESK, 3, -2.1, 0), (DESK, 13, -2.1, 0)],
-    "walkin_apartment_block": [(DISPENSER, 1.9, 6., 180)],
+    "walkin_apartment_block": [(DISPENSER, 1.9, 6., 0)],
     "high_society_embassy_pavilion": [(LOUNGE, 3, 6, 0), (LOUNGE, -3, 6, 0)],
     "civic_courthouse_hall": [(DIRECTORY, 2.7, -4.6, 90)],
 }

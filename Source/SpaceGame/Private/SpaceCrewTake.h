@@ -36,6 +36,7 @@ struct FSpaceCrewTake
 
 private:
 	FSpaceChaseShot Shot;
+	TWeakObjectPtr<ASpaceNpc> AtWork; // who is at the bench or the counter just now
 	void Still(int32 Id, const FString& ShotDir, double Time, double Every);
 
 	FVector TalkShot[2] = {FVector::ZeroVector, FVector::ZeroVector};

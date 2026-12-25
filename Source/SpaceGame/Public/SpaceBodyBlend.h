@@ -75,6 +75,7 @@ namespace SpaceBody
 		double Alone = .25, Still = .3, HipSlack = 3.;
 		double Lively = 1.;     // runners throw their arms and legs about: so many times the slack
 		int Begun = 0;
+		bool bEndless = false;  // (-PriorJoinAgain)
 
 		void Drop() { Joint.clear(); }
 		bool Has() const { return !Joint.empty(); }
@@ -87,21 +88,25 @@ namespace SpaceBody
 			if (int(Joint.size()) != N || Dt > .3)
 			{
 				Joint.resize(N); for (int I = 0; I < N; ++I) { Joint[I].Set(Q[I]); }
-				Hips.Set(Hip); Age = 10.; return;
+				Hips.Set(Hip); Age = 10.; Again = 0.; Row = 0; return;
 			}
 			if (Dt <= 0.) { for (int I = 0; I < N; ++I) { Q[I] = Joint[I].Last; } Hip = Hips.Last; return; }
 			int Jumps = 0; bool bAlone = false, bStill = false;
 			// (Who is only posed now and then moves further from one look to the next.)
-			const double Wide = std::max(1., Dt*30.)*Lively*(Age < Length ? 1.7 : 1.); // (nor is every quick moment of what has just begun the next one)
+			// (Nor is every quick moment of what has just begun the next one. Somebody hit, or stepping hard, moves on fast: a join begun anew in every
+			// frame showed none of it, and left a foot 40 cm from where it had long been put down.)
+			Again = std::max(0., Again-3.*Dt); const double Used = bEndless ? 0. : Again;
+			const double Wide = std::max(1., Dt*30.)*Lively*(Age < Length ? 1.7+.6*Used : 1.);
 			for (int I = 0; I < N; ++I)
 			{
 				if (!Mine[I]) { continue; } // (fingers and toes go along and have no say)
 				const double J = Joint[I].Jump(Q[I], Dt); const double M = Wide*Mine[I]; Jumps += J > Slack*M; bAlone |= J > Alone*M;
-				bStill |= J > Still*std::max(1., Dt*30.)*Lively;
+				bStill |= J > Still*std::max(1., Dt*30.)*Lively*(1.+.6*Used);
 			}
 			const bool bHips = Hips.Jump(Hip, Dt) > HipSlack*Wide;
 			// The frame after a jump is only measured: against the speed from before it, it would be the next one.
-			const bool bNow = bTold || (bJust ? bStill : Jumps >= Least || bAlone || bHips); // (some changes take two frames)
+			const bool bNow = bTold || (bJust ? bStill && (bEndless || Row < 2) : Jumps >= Least || bAlone || bHips); // (some changes take two frames)
+			Row = bNow ? Row+1 : 0; Again += bNow ? 1. : 0.;
 			for (int I = 0; I < N; ++I) { Joint[I].Heard(Q[I], Dt, bNow); }
 			Hips.Heard(Hip, Dt, bNow);
 			if (bNow) { for (int I = 0; I < N; ++I) { Joint[I].Begin(); } Hips.Begin(); Age = 0.; ++Begun; }
@@ -115,7 +120,8 @@ namespace SpaceBody
 	private:
 		std::vector<FCarriedTurn> Joint;
 		FCarriedPlace Hips;
-		double Age = 10.;
+		double Age = 10., Again = 0.; // (joins of late)
+		int Row = 0;
 		bool bJust = false;
 	};
 
@@ -128,8 +134,31 @@ namespace SpaceBody
 		FBlend Whole;
 		FPlant Plant; bool bPlants = true;
 		double Gives = 5., Draws = 26., Eases = .94;
+		bool bKneesThrough = false; // (-PriorKneeFloor)
+		bool bKicks = false; // a shot is going through the arms now: quick on purpose, and shown whole
 		bool bTold = false;  // another clip or another way of holding a weapon from this frame on: taken over smoothly even where it is too small to notice by itself
 		bool bBegan = false; // in this frame (the feet want to know)
+
+		/** A body put in place of another one with the same bones: it begins as the other stood, and comes from there into what it does itself.
+		 * Turns: how the bones of the other were turned in its own space; Has: which of them it had. Stands: on its feet, and so on the lower of them:
+		 * hung from the hips of the new one it had a boot some centimetres in the floor, and out of there an all but straight knee bent by 45 degrees at once. */
+		static FPose As(const FPose& New, const FQ* Turns, const bool* Has, bool bStands = false)
+		{
+			FPose Out = New;
+			if (Has[Pelvis]) { Out.B[Pelvis].R = Turns[Pelvis]; }
+			for (int I = 1; I < Count; ++I)
+			{
+				const int Up = Above(I); const FX Own = New.B[Up].To(New.B[I]);
+				Out.B[I] = Out.B[Up]*FX{Has[I] && Has[Up] ? (Turns[Up].Inv()*Turns[I]).Unit() : Own.R, Own.T};
+			}
+			if (bStands)
+			{
+				const double Up = std::clamp(std::min(New.B[Of(Ball, 0)].T.Z, New.B[Of(Ball, 1)].T.Z)-std::min(Out.B[Of(Ball, 0)].T.Z, Out.B[Of(Ball, 1)].T.Z), -12., 12.);
+				for (FX& B : Out.B) { B.T.Z += Up; }
+			}
+			return Out;
+		}
+		void Takes(const FPose& Old, const FInput& In) { FPose P = Old; bFresh = true; bTold = false; Solve(P, In); bTold = Plant.bAgain = true; }
 
 		void Solve(FPose& P, const FInput& In)
 		{
@@ -148,7 +177,7 @@ namespace SpaceBody
 			// A weapon that comes up or goes down moves both arms on its own quick way, and on purpose: that is no jump, and the arms stay with it.
 			const double Way = Dt > 0. ? (std::abs(In.Aim-WasAim)+std::abs(In.Link-WasLink)+std::abs(In.Armed-WasArmed))/Dt : 0.;
 			WasAim = In.Aim; WasLink = In.Link; WasArmed = In.Armed;
-			Raises += std::clamp((In.Armed > .5f && Way > .4 ? 1. : 0.)-Raises, -5.*Dt, 12.*Dt);
+			Raises += std::clamp((In.Armed > .5f && (Way > .4 || bKicks) ? 1. : 0.)-Raises, -5.*Dt, (bKicks ? 25. : 12.)*Dt);
 			Whole.Lively *= 1.+2.*Raises;
 			Whole.Go(Q, Judges, Count, Hip, bTold, Dt);
 			// Hands that hold something in the world, and one thing in both hands: carried on as places, not as what the joints make of them.
@@ -186,6 +215,7 @@ namespace SpaceBody
 				const FX Own = Raw.B[Above(I)].To(Raw.B[I]);
 				P.B[I] = P.B[Above(I)]*FX{Q[I], Own.T};
 			}
+			if (bPlants && Plant.bShifts) { for (FX& B : P.B) { B.T += Plant.Lean*Stands; } }
 			// (Hips that are still elsewhere over a foot that is already down would pull the knee straight and let it snap back: they come as near as the leg needs.)
 			const FV Meant = P.B[Pelvis].T;
 			for (int Pass = 0; Pass < 2; ++Pass)
@@ -220,6 +250,16 @@ namespace SpaceBody
 					if (Is1 > From) { Goal.T = Hip1+Way*((From+Room*(1.-std::exp(-(Is1-From)/Room)))/Is1); }
 				}
 				FFeet::LayLeg(P, S, Goal);
+			}
+			// (Half way between standing and kneeling the hips are low already and not yet back, and the knee went through the ground: they stay as high as it needs.)
+			for (int Pass = 0; Pass < 4 && !bKneesThrough && Whole.Blends() && Stands > .001; ++Pass)
+			{
+				double Under = 0.;
+				for (int S = 0; S < 2; ++S) { Under = std::max(Under, std::min(5.5, Raw.B[Of(Calf, S)].T.Z)-P.B[Of(Calf, S)].T.Z); }
+				if (Under < .1) { break; }
+				const FX Feet[2] = {P.B[Of(Foot, 0)], P.B[Of(Foot, 1)]};
+				for (FX& B : P.B) { B.T.Z += Under*1.3; }
+				for (int S = 0; S < 2; ++S) { FFeet::LayLeg(P, S, Feet[S]); }
 			}
 			const double Link = Ease(Grip[2])*(1.-Ease(Raises));
 			for (int S = 1; S >= 0; --S)

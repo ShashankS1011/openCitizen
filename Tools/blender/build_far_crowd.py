@@ -24,14 +24,16 @@ HERE = Path(__file__).resolve()
 ART = HERE.parents[2]/"SourceAssets/generated"
 BONES = 79
 BOB, LONG, LOOSE, LAYERS = 4, 5, 8, 3
+BEARDS, BEARD = (9, 10), 130       # (build_street_wear.py; far has none)
 # body, head, short hair, hanging hair
 SHARE = {"mid": (3700, 850, 900, 620), "far": (900, 220, 150, 230)}
 # At what distance the picture is taken: the pixels a figure has there on a wide screen at 1440 lines, enlarged.
-# Who has a hat, and its dye (SpaceHeadwear.h). There is only the shortest hair under it, and it is never folded away: any haircut may be asked for.
-HATS = {"hand_averagemale": ("brim", (124, 103, 74)), "hand_shortfemale": ("cap", (77, 90, 102)), "hand_tallmale": ("knit", (66, 69, 73)),
-        "rigger_averagefemale": ("cap", (132, 80, 58)), "rigger_shortmale": ("knit", (95, 97, 72)), "drifter_averagemale": ("wrap", (141, 128, 104)),
-        "drifter_tallfemale": ("wrap", (91, 70, 80)), "drifter_shortmale": ("brim", (124, 103, 74)), "tunic_averagefemale": ("wrap", (176, 166, 146)),
-        "fitter_averagemale": ("cap", (62, 92, 90)), "broker_shortfemale": ("wrap", (66, 69, 73))}
+# What the wearers of each line may have on their heads (the shares in SpaceHeadwear.h). All of them are on the figure, folded away like the
+# haircuts somebody does not wear, so that the hat and its dye belong to the person. First UV: HAT and up, in the order of HATS.
+HATS, HAT = ("cap", "knit", "wrap", "brim"), 12
+WORN = {"rigger": ("cap", "knit"), "drifter": ("wrap", "brim"), "broker": ("wrap",), "hand": ("cap", "knit", "wrap", "brim"),
+        "fitter": ("cap", "knit"), "tunic": ("knit", "wrap", "brim"), "tabard": ("brim",)}
+LID = 640
 PIXELS = {"street": 150, "mid": 100, "far": 42}
 
 
@@ -187,11 +189,15 @@ def skin_over(src, faces, unit, grain=1.15):
     return ob
 
 
-def hat(src, arm, world, role, unit):
-    """The hat of this body, set on the head bone as the game does, as more faces of the figure."""
-    style, dye = HATS[role]
+def plain(role):
+    """The outfit, whichever of the two heads is on it."""
+    return role.removesuffix("_head02")
+
+
+def hat(src, arm, world, role, unit, style):
+    """This hat for this body, set on the head bone as the game does, as more faces of the figure."""
     was = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(ART/"headwear"/f"SM_Head_{style}_{role.partition('_')[2]}.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(ART/"headwear"/f"SM_Head_{style}_{plain(role).partition('_')[2]}.glb"))
     new = [o for o in bpy.data.objects if o not in was]
     bone = (arm.matrix_world@arm.data.bones["head"].matrix_local).translation
     lift, back = V((0., -.028, .076)), world.inverted()
@@ -203,9 +209,9 @@ def hat(src, arm, world, role, unit):
         for q in o.data.polygons:
             faces.append((tuple(first+i for i in q.vertices), at))
             at += len(q.vertices)
-    colour = [(c/255./12.92 if c/255. <= .04045 else ((c/255.+.055)/1.055)**2.4) for c in dye]
+    # White: the dye comes with the person.
     n = at-len(src.paint)
-    src.paint = np.concatenate([src.paint, np.tile(np.array([[*colour, 0.]], dtype=np.float32), (n, 1))])
+    src.paint = np.concatenate([src.paint, np.tile(np.array([[1., 1., 1., 0.]], dtype=np.float32), (n, 1))])
     src.uv = np.concatenate([src.uv, np.zeros((n, 2), dtype=int)])
     for o in new:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -268,29 +274,25 @@ def build(role, folder, kind, picture):
     eyes = [f for f in rest if f[1] not in known and np.mean([src.p[i][up] for i in f[0]]) > neck+4.*unit]
     cloth = [f for f in rest if f[1] not in known]
     parts = []
-    crop, on = src.part(lambda uv, a: uv == (1, 1)), []
-    if role in HATS:
-        on = hat(src, arm, world, role, unit)
-        for f, k in crop:
-            src.uv[k:k+len(f)] = 0      # (that hair is never folded away)
+    crop = src.part(lambda uv, a: uv == (1, 1))
     # Buttons, buckles and stitches would each keep their last few triangles.
     small = {"mid": 3.5, "far": 9.}[kind]*unit
     pieces = [f for piece in islands(cloth) if size(src, piece) >= small for f in piece]
 
     if kind == "far":
         # The skull is open under the hair: the shortest cut closes it.
-        lower = skin_over(src, pieces+face+crop+on, unit)
-        reduce(lower, body+head+(short+hang if on else 0))
+        lower = skin_over(src, pieces+face+crop, unit)
+        reduce(lower, body+head)
         # No colour from the eyeballs, nor from skin that lies under a collar or a sleeve.
         ball = {f[1] for f in eyes}
-        plain = [f for f in cloth if f[1] not in ball]
-        tree = BVHTree.FromPolygons(src.p, [f for f, _ in plain if src.paint[_][3] < .2])
+        shown = [f for f in cloth if f[1] not in ball]
+        tree = BVHTree.FromPolygons(src.p, [f for f, _ in shown if src.paint[_][3] < .2])
 
         def bare(f):
             a, b, c = (src.p[i] for i in f[0][:3])
             n = (b-a).cross(c-a)
             return n.length < 1.e-12 or tree.ray_cast((a+b+c)/3.+n.normalized()*.03*unit, n.normalized(), 4.*unit)[0] is None
-        dress(lower, src, [f for f in plain if src.paint[f[1]][3] < .2 or bare(f)]+[f for f in face if bare(f)]+(crop+on if on else []))
+        dress(lower, src, [f for f in shown if src.paint[f[1]][3] < .2 or bare(f)]+[f for f in face if bare(f)])
         parts.append(lower)
     else:
         lower = mesh("body", src.p, [f for f, _ in pieces])
@@ -300,23 +302,28 @@ def build(role, folder, kind, picture):
         reduce(upper, head)
         dress(upper, src, face)
         parts += [lower, upper]
-        if on:
-            # A hat is many thin layers. It becomes one skin with the hair and the head, and what is head comes off again.
-            lid, every = skin_over(src, on+crop+face, unit, .75), on+crop+face
+        for style in WORN.get(role.partition("_")[0], ()):
+            # A hat is many thin layers. It becomes one skin with the closest hair and the head, and what is head comes off again.
+            on, mark = hat(src, arm, world, role, unit, style), HAT+HATS.index(style)
+            every = on+crop+face
+            lid = skin_over(src, every, unit, .75)
             tree = BVHTree.FromPolygons(src.p, [f for f, _ in every])
             ours = [tuple(q.vertices) for q in lid.data.polygons if tree.find_nearest(q.center)[2] < len(on)+len(crop)]
             top, lid = lid, mesh("hat", [v.co.copy() for v in lid.data.vertices], ours)
             bpy.data.objects.remove(top, do_unlink=True)
-            reduce(lid, short+hang)
-            dress(lid, src, on+crop)
+            reduce(lid, LID)
+            # (Hair right under the cloth would show through it in dark patches.)
+            cloth = BVHTree.FromPolygons(src.p, [f for f, _ in on])
+            below = [f for f in crop if (cloth.find_nearest(sum((src.p[i] for i in f[0]), V())/len(f[0]))[3] or 0.) > 2.2*unit]
+            dress(lid, src, on+below, (mark, mark))
             parts.append(lid)
     pairs = sorted({tuple(src.uv[f[1]]) for f in src.part(hair)})
     if kind == "far":
         wanted = [((LAYERS, LOOSE), (0, 0), short, True), ((BOB, BOB), (BOB, BOB), hang*.42, False), ((LONG, LOOSE), (LONG, LOOSE), hang*.58, False)]
     else:
         wanted = [(p, p, None, None) for p in pairs]
-    if role in HATS:
-        wanted = []
+    if kind == "mid":
+        wanted = [w for w in wanted if w[0][0] not in BEARDS]+[(p, p, BEARD, None) for p in pairs if p[0] in BEARDS]
     hairs = {}
     for pair, mark, goal, cap in wanted:
         for piece in islands(src.part(lambda uv, a, pair=pair: uv == pair)):
@@ -326,7 +333,7 @@ def build(role, folder, kind, picture):
                 hairs.setdefault((mark, top, goal), []).extend(piece)
     if kind == "mid":
         count_of = {k: sum(len(f)-2 for f, _ in v) for k, v in hairs.items()}
-        total = {t: sum(n for (m, top, g), n in count_of.items() if top == t) or 1 for t in (True, False)}
+        total = {t: sum(n for (m, top, g), n in count_of.items() if top == t and not g) or 1 for t in (True, False)}
     for (mark, top, goal), faces in hairs.items():
         lock = mesh("hair", src.p, [f for f, _ in faces])
         reduce(lock, goal if goal else (short if top else hang)*count_of[(mark, top, goal)]/total[top])
@@ -360,7 +367,7 @@ def build(role, folder, kind, picture):
                              use_armature_deform_only=False, armature_nodetype="NULL", add_leaf_bones=False,
                              bake_anim=False, mesh_smooth_type="FACE", colors_type="SRGB")
     spec = dict(role=role, triangles=count(ob), of=before, parts=made, bones=len(arm.data.bones), height_cm=round(tall*(100. if tall < 5. else 1.), 1), sections=1,
-                hat=HATS[role][0] if role in HATS else "", haircuts="only the shortest, for every cut" if role in HATS else "all" if kind == "mid" else "one short cap on everybody, bob (4), long (5, 8)")
+                hats=list(WORN.get(role.partition("_")[0], ())) if kind == "mid" else [], haircuts="all" if kind == "mid" else "one short cap on everybody, bob (4), long (5, 8)")
     (out/f"{role}.json").write_text(json.dumps(spec, indent=2)+"\n")
     print(f"[FarCrowd] {kind} {spec}", flush=True)
     return out/(stem+".fbx")

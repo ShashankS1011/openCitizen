@@ -32,6 +32,8 @@ namespace SpaceFightBody
 		EPart Part = EPart::Chest;
 		FVector Way = FVector::ForwardVector;
 		double Hard = 0.; // 0 a graze .. 1 enough to put them down
+		int32 Blows = 0;  // struck with a weapon at arm's length, counted as well: BlowWay is where that was going
+		FVector BlowWay = FVector::ForwardVector;
 
 		// The weapon has gone off.
 		int32 Shots = 0;
@@ -44,6 +46,12 @@ namespace SpaceFightBody
 		double HandWeight = 0.; // eased already
 		double HandFor = 0.;    // seconds since it began
 		FVector HandCm = FVector::ZeroVector, HandWay = FVector::ForwardVector;
+		bool bBoth = false;     // the other hand beside it, the weapon being on the back
+		int32 Haul = 0;         // hauling somebody by a filmed clip: 1 taking hold, 2 on the way
+		double HaulAt = 0.;     // and where in it, s
+		int32 Throws = 0;       // throwing by a filmed clip, FSpaceFightThrow::EKind
+		double ThrowAt = 0., ThrowLeft = 0.; // where in it, and until it is over, s
+		FVector OtherCm = FVector::ZeroVector; // (where that one goes, if not there: each hand round a wrist)
 
 		double Slide = 0.; // down on one thigh, carried on by their own way, 0 to 1
 		FVector SlideWay = FVector::ForwardVector;
@@ -55,6 +63,7 @@ namespace SpaceFightBody
 		double OverGone = 0., OverFront = 0., OverBack = 0., OverLong = 0., OverTop = 0.; // cm from where they began: themselves, its near and far edge, where they come down; and how high it is
 		FVector OverWay = FVector::ForwardVector;
 		double Low = 0.;   // the weapon let down in the one hand, 0 to 1
+		double Up = 0.;    // a long one brought up close before the chest, on the run past something, 0 to 1
 		double Spent = 0.; // out of breath
 		double Shaken = 0.; // how near the shots have been
 	};

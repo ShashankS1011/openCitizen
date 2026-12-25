@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "PlanetActor.h"
 #include "SpaceCharacter.h"
+#include "SpaceMeshWatch.h"
 #include "SpaceSite.h"
 #include "SpaceScenicFerry.h"
 #include "SpaceStreetcar.h"
@@ -475,7 +476,7 @@ void FSpaceMeridianTransit::CancelJourney()
 	Passenger.Reset();
 }
 
-void FSpaceMeridianTransit::Arrive(ASpaceSite& Site, APlanetActor& Planet, ASpaceCharacter& By, const FGate& Gate)
+bool FSpaceMeridianTransit::Arrive(ASpaceSite& Site, APlanetActor& Planet, ASpaceCharacter& By, const FGate& Gate)
 {
 	UWorld* World = Site.GetWorld();
 	const FVector Target = Site.ToWorld(Gate.DestinationM);
@@ -504,11 +505,30 @@ void FSpaceMeridianTransit::Arrive(ASpaceSite& Site, APlanetActor& Planet, ASpac
 		{
 			By.PlaceOnFloor(&Planet, Feet, Facing);
 			UE_LOG(LogTemp, Display, TEXT("[meridian] arrived %s"), *Gate.Label);
-			return;
+			return true;
 		}
 	}
 	Site.UpdateCityInteriorStreaming(By.GetActorLocation());
 	UE_LOG(LogTemp, Warning, TEXT("[meridian] platform occupied, stayed at gate %s"), *Gate.Label);
+	return false;
+}
+
+// -GateTrial=<seconds>: after that time a test's traveller goes once through the gate that leads farthest away.
+void FSpaceMeridianTransit::TryGate(const ASpaceSite& Site, const APlanetActor* Planet, float DeltaSeconds)
+{
+	static float Left = [] { float Asked = 0.f; FParse::Value(FCommandLine::Get(), TEXT("GateTrial="), Asked); return Asked; }();
+	if (Left <= 0.f || !Planet || Gates.IsEmpty() || Pending != INDEX_NONE) { return; }
+	const APlayerController* Player = Site.GetWorld()->GetFirstPlayerController();
+	auto* Walker = Player ? Cast<ASpaceCharacter>(Player->GetPawn()) : nullptr;
+	if (!Walker || (Left -= DeltaSeconds) > 0.f) { return; }
+	const FVector Here = Walker->GetActorLocation();
+	for (int32 I = 0; I < Gates.Num(); ++I)
+	{
+		if (Pending == INDEX_NONE || FVector::DistSquared(Here, Site.ToWorld(Gates[I].DestinationM)) > FVector::DistSquared(Here, Site.ToWorld(Gates[Pending].DestinationM))) { Pending = I; }
+	}
+	Passenger = Walker;
+	DepartIn = .32;
+	UE_LOG(LogTemp, Display, TEXT("[meridian] trial of a gate, %.0f m: %s"), FVector::Dist(Here, Site.ToWorld(Gates[Pending].DestinationM)) / 100., *Gates[Pending].Label);
 }
 
 void FSpaceMeridianTransit::Tick(ASpaceSite& Site, APlanetActor* Planet, float DeltaSeconds)
@@ -517,12 +537,12 @@ void FSpaceMeridianTransit::Tick(ASpaceSite& Site, APlanetActor* Planet, float D
 	if (TideLine) { TideLine->Tick(Site, DeltaSeconds); }
 	Elapsed += DeltaSeconds;
 	Animate();
+	TryGate(Site, Planet, DeltaSeconds);
 	if (Pending != INDEX_NONE && (DepartIn -= DeltaSeconds) <= 0.)
 	{
-		if (Planet && Passenger.IsValid() && MeridianTransit::CanTravel(*Passenger.Get()))
-		{
-			Arrive(Site, *Planet, *Passenger.Get(), Gates[Pending]);
-		}
+		const bool bMoved = Planet && Passenger.IsValid() && MeridianTransit::CanTravel(*Passenger.Get())
+			&& Arrive(Site, *Planet, *Passenger.Get(), Gates[Pending]);
 		CancelJourney();
+		if (bMoved) { SpaceMeshWatch::HoldArrival(*Site.GetWorld()); }
 	}
 }

@@ -88,14 +88,16 @@ namespace SpaceBody
 	};
 
 	/** What the solve adds to an arm: a turn of the elbow round the line from shoulder to wrist, and a shift of the wrist on the chest. */
-	struct FHoldArm { TEase<double> Swing; TEase<FV> Wrist; double Chosen = 0., Freed = 0.; };
+	struct FHoldArm { TEase<double> Swing; TEase<FV> Wrist; double Chosen = 0., Freed = 0.; FV Picked, Lay; }; // Picked, Lay: where on the chest the elbow was sent, and where it was laid
 
 	class FHold
 	{
 	public:
 		FHoldArm Arm[2];
+		double Soft[2] = {0., 0.}; // cm of cloth that gives way to an arm that only hangs (SpaceBodySlack.h)
 		bool bFresh = true;
 		bool bComesRound = true, bEases = true;
+		bool bNoBack = true; double Quick = 60., Natural = 80., Room = 9.; // an elbow does not go behind the back to get out of the chest; one that lies deep swings out this fast
 		TEase<double> Round; // (how far the trunk is turned after a hand that reaches across it)
 		bool bBears = true; double OwnSide = 1.7, FarSide = .9, Bearing = 15.; // (how far round a hand on a weapon may be, on its own side and on the other)
 		TEase<double> Swung; // how far the weapon has come back in front of a body that cannot turn that far (radians, to their left): so much its barrel is off its mark
@@ -124,7 +126,7 @@ namespace SpaceBody
 			for (int Side = 0; Side < 2; ++Side)
 			{
 				FArm& M = A[Side];
-				Body.Within((M.S+M.W0)*.5, M.Lu+8.); Search(Body, Side, M, Tall, Left);
+				Body.Within((M.S+M.W0)*.5, M.Lu+8.); Search(Body, Side, M, Tall, Left, Trunk.R);
 				// (A hand on its grip or on a counter is worth less than an arm out of the chest: where no elbow helps, it comes away from there, a weapon with both hands on it.)
 				const double Stuck = bBears && In.Reload < 0.f && M.Free < .99 && M.Sunk > 30. ? Ease(In.Armed > .5f ? 30. : 45., In.Armed > .5f ? 130. : 170., Sunken(Body, Side, M, M.E, M.W)) : 0.;
 				double& Freed = Arm[Side].Freed;
@@ -135,7 +137,7 @@ namespace SpaceBody
 			for (int Pass = 0; Pass < 8; ++Pass)
 			{
 				double Moved = 0.;
-				for (int Side = 0; Side < 2; ++Side) { Body.Within((A[Side].S+A[Side].W)*.5, A[Side].Lu+19.); Moved += Step(P, Body, Side, Pass, A[Side], A[1-Side]); }
+				for (int Side = 0; Side < 2; ++Side) { Body.Within((A[Side].S+A[Side].W)*.5, A[Side].Lu+19.); Moved += Step(P, Body, Side, Pass, A[Side], A[1-Side], Soft[Side]); }
 				if (Pass > 0 && In.Armed > .5f && In.Reload < 0.f && Link < .99 && A[1].Free > .01) { Moved += Hang(P, Body, In, A[1], (1.-Link)*A[1].Free); }
 				if (Link > .01)
 				{
@@ -162,9 +164,22 @@ namespace SpaceBody
 				if (bFresh || In.Dt <= 0.f || In.Dt > .3f) { H.Swing = {Swing, 0.}; H.Wrist = {Wrist, {}}; }
 				else
 				{
-					H.Swing.Go(Swing, std::abs(Swing) > std::abs(H.Swing.At) ? 20. : 9., In.Dt);
+					// (Where the solve has the elbow, a pose that swings it does not take it along through the chest.)
+					if (const double Ours = Ease(.2, .8, std::abs(H.Swing.At)); bNoBack && Ours > 0.)
+					{
+						double Slid = M.Angle(M.W, Hangs, M.S+Trunk.R.Turn(H.Lay))-H.Swing.At;
+						Slid += Slid > 3.14159 ? -6.28319 : Slid < -3.14159 ? 6.28319 : 0.;
+						H.Swing.At += Slid*Ours;
+					}
+					// (And the shorter way round.)
+					if (bNoBack) { while (Swing-H.Swing.At > 3.14159) { H.Swing.At += 6.28319; } while (Swing-H.Swing.At < -3.14159) { H.Swing.At -= 6.28319; } }
+					double Fast = std::abs(Swing) > std::abs(H.Swing.At) ? Mix(20., bNoBack ? Quick : 20., Ease(30., 200., M.Sunk)) : 9.;
+					// (Nor does it linger where it was sent once that is the worse place.)
+					if (bNoBack && std::abs(Swing-H.Swing.At) > .15) { Body.Within((M.S+M.W)*.5, M.Lu+8.); Fast = std::max(Fast, Mix(9., Quick, Ease(30., 200., Sunken(Body, Side, M, M.Turned(M.W, Hangs, H.Swing.At), M.W)))); }
+					H.Swing.Go(Swing, Fast, In.Dt);
 					H.Wrist.Go(Wrist, Wrist.Size() > H.Wrist.At.Size() ? 22. : 9., In.Dt);
 				}
+				H.Lay = Trunk.R.Inv().Turn(M.Turned(M.W, Hangs, H.Swing.At)-M.S);
 				// (What was given before a hand took hold of something is taken back as it does.)
 				Shift[Side] = Trunk.R.Turn(H.Wrist.At)*(In.Hold[Side] > 0.f ? M.Free : 1.);
 			}
@@ -227,16 +242,16 @@ namespace SpaceBody
 			return 0.;
 		}
 
-		static double Sunken(const FAround& Body, int Side, const FArm& M, const FV& E, const FV& W)
+		double Sunken(const FAround& Body, int Side, const FArm& M, const FV& E, const FV& W) const
 		{
 			double Sum = 0.;
-			for (int K = 2; K < Stations; ++K) { const double D = Body.Depth(M.S+(E-M.S)*((K+.5)/Stations), Body.Shape.Arm[Side][0][K].R-2.2); Sum += D*std::min(D, 6.); }
-			for (int K = 0; K < Stations; ++K) { const double D = Body.Depth(E+(W-E)*((K+.5)/Stations), Body.Shape.Arm[Side][1][K].R-1.); Sum += D*std::min(D, 6.); }
+			for (int K = 2; K < Stations; ++K) { const double D = Body.Depth(M.S+(E-M.S)*((K+.5)/Stations), Body.Shape.Arm[Side][0][K].R-2.2-Soft[Side]); Sum += D*std::min(D, 6.); }
+			for (int K = 0; K < Stations; ++K) { const double D = Body.Depth(E+(W-E)*((K+.5)/Stations), Body.Shape.Arm[Side][1][K].R-1.-Soft[Side]); Sum += D*std::min(D, 6.); }
 			return Sum;
 		}
 
 		/** Pushing only ever finds the nearest way out. Where that leads through the body the elbow has to go round: every angle is tried. */
-		void Search(const FAround& Body, int Side, FArm& M, const FV& Tall, const FV& Left)
+		void Search(const FAround& Body, int Side, FArm& M, const FV& Tall, const FV& Left, const FQ& Chest)
 		{
 			double& Chosen = Arm[Side].Chosen;
 			if (M.Radius(M.W) < 2.) { Chosen = 0.; return; }
@@ -245,17 +260,26 @@ namespace SpaceBody
 			const double Out = Side ? -1. : 1.;
 			const double High = std::max(-12., (M.E0-M.S).Dot(Tall));
 			double Best = 1.e9, At = 0.;
+			// (A pose that has the arm in the chest does not say where the elbow should be. An elbow hangs, a little out and to the front.)
+			const FV Ahead = Tall.Cross(Left), Along = (M.W-M.S).Unit(), Easy = (Left*(Out*.5)-Tall*.7+Ahead*.35).Across(Along).Unit();
+			const double Bends = Ease(3., 10., (M.E0-M.S).Across(Along).Size()); // (a straight arm has no elbow to send anywhere)
+			const double Wrong = Bends*Natural*Ease(14., 150., Now);
+			// (By its place on the chest: while the pose itself swings the arm across, the same turn from it is another place, and the choice jumped from side to side.)
+			const double Before = bNoBack && std::abs(Chosen) > .01 && !bFresh ? M.Angle(M.W, M.E0, M.S+Chest.Turn(Arm[Side].Picked)) : Chosen;
 			for (int I = -12; I <= 12; ++I)
 			{
 				const double Turn = I*.19;
 				const FV E = M.Turned(M.W, M.E0, Turn), To = E-M.S;
 				// Near the pose, near what was chosen before, no elbow lifted above its shoulder or drawn across the chest.
-				const double Cost = (I ? Sunken(Body, Side, M, E, M.W) : Now)+9.*Turn*Turn+5.*std::abs(Turn-Chosen)
-					+6.*std::max(0., To.Dot(Tall)-High)+2.5*std::max(0., -Out*To.Dot(Left)-3.);
+				const double Cost = (I ? Sunken(Body, Side, M, E, M.W) : Now)+9.*Turn*Turn+5.*std::abs(Turn-Before)
+					+6.*std::max(0., To.Dot(Tall)-High)+2.5*std::max(0., -Out*To.Dot(Left)-3.)
+					// (Behind the back and to the other side is where no elbow goes; it was the nearer way out as soon as a pose had the arm past the middle of the chest.)
+					+(bNoBack ? 1.4*Bends*(1.-Ease(-6., 6., To.Dot(Tall)))*std::max(0., Room-Out*To.Dot(Left))*std::max(0., -To.Dot(Ahead)-2.)+Wrong*(1.-To.Across(Along).Unit().Dot(Easy)) : 0.);
 				if (Cost < Best) { Best = Cost; At = Turn; }
 			}
 			Chosen = At;
 			M.E = M.Turned(M.W, M.E0, At);
+			Arm[Side].Picked = Chest.Inv().Turn(M.E-M.S);
 		}
 
 		/** A hand that is busy far over on the other side takes its shoulder along: from square on, the upper arm would have to go through the ribs, wherever the elbow is. */
@@ -363,7 +387,7 @@ namespace SpaceBody
 		}
 
 		/** One round of pushing. */
-		static double Step(const FPose& P, const FAround& Body, int Side, int Pass, FArm& M, const FArm& Other)
+		static double Step(const FPose& P, const FAround& Body, int Side, int Pass, FArm& M, const FArm& Other, double Soft)
 		{
 			const FQ U = P.B[Of(Upper, Side)].R, F = P.B[Of(Lower, Side)].R;
 			const FV H0 = M.W0, OldE = M.E, OldW = M.W;
@@ -375,7 +399,7 @@ namespace SpaceBody
 			for (int K = 2; K < Stations; ++K)
 			{
 				const double T = (K+.5)/Stations; const FStation& Row = Body.Shape.Arm[Side][0][K];
-				const double Deep = Body.Depth(M.S+(M.E-M.S)*T+TurnU.Turn(U.Turn({0., Row.Y, Row.Z}))*RoomU, Row.R-2.1, &Way);
+				const double Deep = Body.Depth(M.S+(M.E-M.S)*T+TurnU.Turn(U.Turn({0., Row.Y, Row.Z}))*RoomU, Row.R-2.1-Soft, &Way);
 				if (Deep <= 0.) { continue; }
 				const FV Aside = Way.Across((M.E-M.S).Unit())*(Deep*.7/std::max(T, .4));
 				M.E += Aside;
@@ -391,7 +415,7 @@ namespace SpaceBody
 			{
 				const double T = (K+.5)/Stations; const FStation& Row = Body.Shape.Arm[Side][1][K];
 				const FV At = M.E+(M.W-M.E)*T+TurnF.Turn(F.Turn({0., Row.Y, Row.Z}));
-				const double Deep = Body.Depth(At, Row.R-.8, &Way);
+				const double Deep = Body.Depth(At, Row.R-.8-Soft, &Way);
 				if (Deep > 0.) { Shove(T, Way, Deep*.75); }
 				// The other arm: each gives half.
 				for (int Seg = 0; Seg < 2; ++Seg)
@@ -406,7 +430,7 @@ namespace SpaceBody
 			{
 				const FV Shift = M.W-H0;
 				double Most = 0.; FV Out;
-				const auto Try = [&](const FV& At, double R) { FV To; const double Deep = Body.Depth(At+Shift, R, &To); if (Deep > Most) { Most = Deep; Out = To; } };
+				const auto Try = [&](const FV& At, double R) { FV To; const double Deep = Body.Depth(At+Shift, R-.5*Soft, &To); if (Deep > Most) { Most = Deep; Out = To; } };
 				for (int B : {int(Index1), int(Pinky1)}) { const FV L = P.B[Of(B, Side)].T-H0; Try(H0+L*.45, 1.5); Try(H0+L*.9, 1.4); }
 				for (int N = 0; N < 5; ++N) { const FV A = P.B[Of(Thumb1+3*N+1, Side)].T, B = P.B[Of(Thumb1+3*N+2, Side)].T; Try(B, .5); Try(B+(B-A)*.8, .4); }
 				if (Most > 0.) { M.W += Out*(Most*.7*Loose); }

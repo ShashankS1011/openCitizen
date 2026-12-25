@@ -10,12 +10,12 @@
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpaceSite.h"
 #include "UObject/StrongObjectPtr.h"
+#include "SpacePlaceSum.h"
 
 namespace SpaceFrontierMargins
 {
@@ -81,9 +81,7 @@ namespace SpaceFrontierMargins
 		const FString File = FPaths::ProjectContentDir() / TEXT("Places/frontier_margins_v1.json");
 		TArray<uint8> Bytes;
 		if (!FFileHelper::LoadFileToArray(Bytes, *File) || Bytes.IsEmpty()) { return false; }
-		FSHAHash Digest;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Digest.Hash);
-		if (!Digest.ToString().Equals(TEXT("228775be8a62a0628ba65ab50f0d60846c314df8"), ESearchCase::IgnoreCase))
+		if (!SpacePlaceSum::Same(TEXT("the frontier margins"), TEXT("frontier_margins_v1.json"), Bytes, TEXT("228775be8a62a0628ba65ab50f0d60846c314df8")))
 		{ return false; }
 
 		FString Text, Schema, Parent;

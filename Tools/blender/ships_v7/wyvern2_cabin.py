@@ -123,6 +123,8 @@ def _deck(skin):
         _row(skin, HAB[0], 4.98, (a, -.012), (b, -.012), paint, up, pitch=1.10, edge=.003, proud=.010)
     for y in (.49, -.49):
         _quad(skin, "Seal", ((HAB[0], y-.01, -.008), (4.98, y-.01, -.008), (4.98, y+.01, -.008), (HAB[0], y+.01, -.008)), up)
+    if not WHOLE:
+        return
     for side in (1., -1.):
         _quad(skin, "Carbon", ((HOLD[0], side*.96, -.004), (HOLD[1]+.5, side*.96, -.004), (HOLD[1]+.5, side*1.34, -.004), (HOLD[0], side*1.34, -.004)), up)
     _quad(skin, "Seal", ((LOCK[0], -1.36, -.17), (HAB[0], -1.36, -.17), (HAB[0], 1.36, -.17), (LOCK[0], 1.36, -.17)), up)
@@ -184,13 +186,18 @@ def _flight_deck(skin):
         _quad(skin, "Carbon", ((a, -u, -.006), (b, -v, -.006), (b, v, -.006), (a, u, -.006)), Z)
 
 
+# The armoured ship brings its own hold, lock and cabin (wyvern3_hold.py, wyvern3_cabin.py); deck and flight deck are these.
+WHOLE = True
+
+
 def build():
     skin = Skin()
-    _lock(skin)
-    _room(skin, *HOLD, WALL)
-    _room(skin, *HAB, WALL, {-1.: DESK})
-    for niche in NICHES:
-        _niche(skin, *niche)
+    if WHOLE:
+        _lock(skin)
+        _room(skin, *HOLD, WALL)
+        _room(skin, *HAB, WALL, {-1.: DESK})
+        for niche in NICHES:
+            _niche(skin, *niche)
     _deck(skin)
     _flight_deck(skin)
     skin.add(sides())
@@ -239,6 +246,10 @@ def fit(mesh):
 SILL = np.array(((5.00, 1.276, 1.037), (5.82, 1.266, 1.037), (6.674, 1.256, 1.003), (7.431, 1.086, .851)))
 
 
+# The light line below the sills: its paint and how high it is. The armoured ship has a dim, thin one.
+GLOW = "Lamp", .012
+
+
 def sides():
     """One padded wall under one plain sill on either side, a light line below its lip, and a post for the navigator's lamp."""
     half = Skin()
@@ -257,10 +268,11 @@ def sides():
         band = lambda d0, z0, d1, z1: (at(i, d0, z0(h[i])), at(i+1, d0, z0(h[i+1])), at(i+1, d1, z1(h[i+1])), at(i, d1, z1(h[i])))
         _quad(half, "Carbon", band(.05, lambda _: -.01, .05, lambda _: .12), way)
         plate(half, band(.05, lambda _: .12, .03, lambda t: t*.46), way, "Slate")
-        plate(half, band(.03, lambda t: t*.46, .015, lambda t: t-.150), way, "Pad", edge=.016, proud=.026)
+        if WHOLE:
+            plate(half, band(.03, lambda t: t*.46, .015, lambda t: t-.150), way, "Pad", edge=.016, proud=.026)
         _quad(half, "Seal", band(.045, lambda t: t-.150, .045, lambda t: t-.062), way)
         _quad(half, "Seal", band(.045, lambda t: t-.062, -.012, lambda t: t-.062), -Z)
-        _quad(half, "Lamp", band(.040, lambda t: t-.082, .040, lambda t: t-.070), way)
+        _quad(half, GLOW[0], band(.040, lambda t: t-.070-GLOW[1], .040, lambda t: t-.070), way)
         # The sill: a rounded lip and a flat top out to the glass.
         for (d0, z0), (d1, z1), n in (((-.012, -.062), (-.012, -.020), (0., -1., 0.)), ((-.012, -.020), (.008, 0.), (0., -1., 1.))):
             _quad(half, "Graphite", band(d0, lambda t, z0=z0: t+z0, d1, lambda t, z1=z1: t+z1), n)

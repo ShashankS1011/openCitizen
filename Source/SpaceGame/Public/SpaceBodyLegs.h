@@ -11,6 +11,8 @@ namespace SpaceBody
 	{
 	public:
 		bool bFresh = true;
+		double Wide = 8.;    // (what it costs to turn a knee far out: more than legs that touch)
+		double Quick = 42.;  // (how fast legs that are deep in each other part; -PriorLegPace: like any others)
 		double Most = 0.; // (for the log: cm in each other before this)
 
 		void Solve(FPose& P, const FInput& In)
@@ -35,7 +37,7 @@ namespace SpaceBody
 				{
 					const double To[2] = {A, B}; Lay(Q, P, Foot0, To, Aside);
 					double Cost = InEachOther(Q, Left, Lets);
-					for (int L = 0; L < 2; ++L) { Cost += 1.6*std::abs(To[L])+1.2*std::abs(To[L]-Turned[L].At)+std::max(0., Floor-Q.B[Of(Calf, L)].T.Z); }
+					for (int L = 0; L < 2; ++L) { Cost += 1.6*std::abs(To[L])+(Quick > 13. ? Wide*To[L]*To[L] : 0.)+1.2*std::abs(To[L]-Turned[L].At)+std::max(0., Floor-Q.B[Of(Calf, L)].T.Z); }
 					if (Cost < Best) { Best = Cost; Open[0] = A; Open[1] = B; }
 				};
 				for (int A = -5; A <= 5; ++A) { for (int B = -5; B <= 5; ++B) { Try(A*.3, B*.3); } }
@@ -56,7 +58,7 @@ namespace SpaceBody
 			for (int L = 0; L < 2; ++L)
 			{
 				const bool bMore = std::abs(Open[L]) > std::abs(Turned[L].At) || Aside[L].Size() > Moved[L].Size();
-				const double W = bMore ? 13. : 6.; // (quick to give way, slow to come back)
+				const double W = bMore ? Mix(13., std::max(13., Quick), Ease(3., 12., Before)) : 6.; // (quick to give way, slow to come back)
 				Turned[L].To(Open[L], W, Dt);
 				const double E = std::exp(-W*Dt); const FV D = Moved[L]-Aside[L], C = Going[L]+D*W;
 				Moved[L] = Aside[L]+(D+C*Dt)*E; Going[L] = (Going[L]-C*(W*Dt))*E;

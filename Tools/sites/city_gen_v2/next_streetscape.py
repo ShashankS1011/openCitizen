@@ -274,8 +274,7 @@ class Forecourts:
     def place(self, pid, position, yaw, lot, purpose):
         if len(self.site["instances"])+len(self.proposals) >= 61900:
             return False
-        if pid in ("mku_grimy_vending_kiosk_2m", "mkl_vending_dispenser_unit"):
-            yaw += 180.  # their screens face +Y
+        # The glass and the buttons of both vending machines are on -Y, like every other front.
         yaw = round(yaw % 360., 3)
         _, lo, hi = self.kit.parts[pid]
         floor = position[2]

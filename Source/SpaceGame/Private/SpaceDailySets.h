@@ -22,6 +22,11 @@ namespace SpaceDailySets
 	/** Its front is half its depth before the middle. The open hatch is in the middle, OpenHigh up. */
 	void Panel(AActor& Set, USceneComponent* Root, const FTransform& Foot, double Deep, double Wide, double High, double OpenHigh);
 
+	/** The work of one trade on its own stand, the point the hands go to in the middle of its front, WorkHigh up and 7 cm before Foot: a plate with a raw
+	 * seam, a pipe with a hot joint, a flange full of bolts, a plate half painted. (Four trades at four grey walls were one trade.) */
+	enum class ETrade : uint8 { Grind, Weld, Bolt, Paint };
+	void Trade(AActor& Set, USceneComponent* Root, const FTransform& Foot, double WorkHigh, ETrade What);
+
 	/** A unit let into the deck with its cover off, High at the top of what is in it; the cover lies beyond it. Foot: its middle. */
 	void Unit(AActor& Set, USceneComponent* Root, const FTransform& Foot, double Deep, double Wide, double High, uint32 Seed);
 

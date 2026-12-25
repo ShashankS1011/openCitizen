@@ -25,7 +25,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 38408,
+      "Triangles": 39682,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -71,7 +71,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 7272,
+      "Triangles": 8502,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -97,7 +97,9 @@
         "orb5_dark_recess": "/Game/Materials/PBR/Instances/MI_PBR_DarkRecess",
         "orb5_accent_orange": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
         "orb5_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
-        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "orb5_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "orb5_obsidian_shutter": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
       },
       "Sockets": []
     },
@@ -111,7 +113,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 6500,
+      "Triangles": 6608,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -140,7 +142,8 @@
         "orb5_accent_orange": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
         "orb5_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
         "orb5_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
-        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "orb5_obsidian_shutter": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
       },
       "Sockets": []
     },
@@ -154,7 +157,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 10552,
+      "Triangles": 10712,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -236,7 +239,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 12568,
+      "Triangles": 20566,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -264,7 +267,8 @@
         "orb5_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
         "orb5_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
         "orb5_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
-        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "orb5_obsidian_shutter": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
       },
       "Sockets": []
     },
@@ -364,7 +368,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 17648,
+      "Triangles": 21370,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -393,7 +397,9 @@
         "orb5_accent_orange": "/Game/Materials/PBR/Instances/MI_PBR_IndustrialAmber",
         "orb5_emi_cyan": "/Game/Materials/PBR/Instances/MI_Emissive_Cyan",
         "orb5_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
-        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "orb5_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
+        "orb5_obsidian_shutter": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
       },
       "Sockets": []
     },
@@ -407,7 +413,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 9484,
+      "Triangles": 9890,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -437,7 +443,8 @@
         "orb5_emi_amber": "/Game/Materials/PBR/Instances/MI_Emissive_Amber",
         "orb5_emi_warm": "/Game/Materials/PBR/Instances/MI_Emissive_WarmWindow",
         "orb5_emi_magenta": "/Game/Materials/PBR/Instances/MI_Emissive_Magenta",
-        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert"
+        "orb5_emi_red": "/Game/Materials/PBR/Instances/MI_Emissive_RedAlert",
+        "orb5_obsidian_shutter": "/Game/Materials/PBR/Instances/MI_PBR_ForgedGunmetal"
       },
       "Sockets": []
     },
@@ -451,7 +458,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 19176,
+      "Triangles": 21666,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,
@@ -496,7 +503,7 @@
       "CollisionMesh": "",
       "CollisionRequired": false,
       "CollisionMode": "complex_as_simple",
-      "Triangles": 11256,
+      "Triangles": 12570,
       "CollisionTriangles": 0,
       "NaniteEnabled": true,
       "NaniteFallbackPercent": 0.15,

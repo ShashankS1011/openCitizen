@@ -51,7 +51,8 @@ if (Hn > 0. && Hn < 1.2)
     // The foot hangs in shallow pouches, some hundred metres across, so an underside is never one smooth sheet.
     float HangM = (1. - saturate((.6 * Shape.g + .4 * Shape.a - .25) * 2.)) * lerp(lerp(95., 190., Deep), 170., Flat);
     float Foot = smoothstep(0., lerp(lerp(.075, .02, Deep), .16, Flat), Hn - HangM / max(60., Thick));
-    float HeadHeap = 1. - .84 * smoothstep(.15, 1.10, Hn);
+    // (Gone before the end of what is asked for, at 1.2: the highest heads were cut off flat there.)
+    float HeadHeap = 1. - .84 * smoothstep(.15, 1.10, Hn) - .42 * smoothstep(.95, 1.17, Hn);
     float HeadDeck = 1. - smoothstep(.62, 1.05, Hn);
     float Anvil = smoothstep(.86, .97, Build);
     float HeadDeep = 1. - .74 * smoothstep(.04, 1., Hn) + Anvil * .55 * smoothstep(.72, .90, Hn) - 1.1 * smoothstep(1., 1.14, Hn);
@@ -110,7 +111,7 @@ if (Hn > 0. && Hn < 1.2)
 }
 
 // Ice, high up and thin: long fibres combed out along the wind.
-if (Found.b > .03 && abs(Alt - IceM) < 1150.)
+if (Found.b > .08 && abs(Alt - IceM - (Broad.r - .5) * 900.) < 420.)
 {
     float Lat = asin(clamp(Air.z, -1., 1.)) * SeaM;
     float Lon = atan2(Air.y, Air.x) * SeaM;
@@ -119,14 +120,25 @@ if (Found.b > .03 && abs(Alt - IceM) < 1150.)
     float4 Eddy = SKY_VOLUME(ShapeMap, AirM / 37000. + .57, 1.);
     float2 Bend = float2(Jet.b - .5, Jet.g - .5) * float2(15000., 9000.) + float2(Eddy.b - .5, Eddy.g - .5) * float2(2600., 5000.);
     float2 Flow = float2(Lat + Bend.x, Lon + Bend.y);
-    float LodIce = clamp(log2(SeeM / 74.), 0., 5.);
+    // (By the size of a pixel rather than by the stride: with the stride's a feathered sky came out as soft white ribbons.)
+    float IceSee = max(max(FarM * PixelRad * 1.2, SeeM * .35), LightM * .22), LodIce = clamp(log2(IceSee / 74.), 0., 5.);
     float4 Comb = SKY_VOLUME(ShapeMap, float3(Flow.x / 15500., Flow.y / 47000., .31 + Jet.r * .22), LodIce);
-    float4 Hair = SKY_VOLUME(ShapeMap, float3(Flow.x / 5200., Flow.y / 23000., .77 + Eddy.r * .2), clamp(log2(SeeM / 23.), 0., 5.));
-    float4 Tuft = SKY_VOLUME(DetailMap, float3((Lat + Bend.x * .6) / 5100., (Lon - Bend.y) / 17000., .4), LodIce);
+    float4 Hair = float4(.5, .5, .5, .5), Tuft = Hair; // the way of the light does not know single hairs
+    if (LightM < 260.)
+    {
+        Hair = SKY_VOLUME(ShapeMap, float3(Flow.x / 5200., Flow.y / 23000., .77 + Eddy.r * .2), clamp(log2(IceSee / 23.), 0., 5.));
+        Tuft = SKY_VOLUME(DetailMap, float3((Lat + Bend.x * .6) / 5100., (Lon - Bend.y) / 17000., .4), LodIce);
+    }
+    // Single hairs, a few hundred metres apart, combed a little across the bundles that they make up.
+    float Thread = .5;
+    if (LightM < 260.)
+        Thread = SKY_VOLUME(ShapeMap, float3((Flow.x + .16 * Flow.y) / 1650., (Flow.y - .16 * Flow.x) / 17000., .13 + Eddy.g * .5), clamp(log2(IceSee / 9.), 0., 6.)).r;
     float Patch = saturate((Eddy.r * .6 + Jet.g * .6 - .38) * 2.6);
     float Strand = saturate((.70 * Comb.r + .30 * (.6 * Hair.r + .4 * Hair.g) - .30) * 2.1);
-    Strand = pow(Strand, 1.35) * (.62 + .38 * saturate(Hair.g * 1.9 - .35)) * (.15 + 1.4 * Patch) * (.70 + .6 * Tuft.b);
-    float Layer = saturate(1. - abs(Alt - IceM - (Broad.r - .5) * 900.) / 420.);
+    Strand = pow(Strand, 1.35) * (.62 + .38 * saturate(Hair.g * 1.9 - .35)) * (.15 + 1.4 * Patch) * (.70 + .6 * Tuft.b) * (1. + 2.6 * (Thread - .45));
+    // Not one flat sheet: every bundle of fibres hangs at its own height, thin, and trails off downwards where its crystals fall.
+    float HalfM = lerp(95., 210., Comb.g), Off = Alt - IceM - (Broad.r - .5) * 900. - (Comb.b - .5) * 420. - (Hair.b - .5) * 130.;
+    float Layer = saturate(1. - (Off > 0. ? Off / (HalfM * .6) : -Off / (HalfM * 1.4))) * min(3.2, 420. / HalfM) * saturate((420. - abs(Alt - IceM - (Broad.r - .5) * 900.)) / 60.);
     // Over a weather system the fibres close up into a milky shield.
     float Shield = smoothstep(.55, .95, Found.b);
     float IceExt = CloudIce * Layer * saturate(Found.b * 1.5 - .12) * lerp(lerp(Strand, .42, smoothstep(3.5, 5., LodIce)), .9 + 1.3 * Strand, Shield);
@@ -202,7 +214,11 @@ if (MistThick > 1.e-7 && Alt < MistTopM + 420. && FarM < 60000.)
     float Share = MistExt / max(1.e-7, Extinction + MistExt);
     Extinction += MistExt;
     SkyOpen = lerp(SkyOpen, lerp(.75, 1., smoothstep(Top - 140., Top, Alt)), Share);
-    CloudAlbedo = lerp(CloudAlbedo, float3(.985, .99, 1.), Share);
+    // (Through this deep air a low sun is orange, and a white mist in it was khaki, like dust. Morning mist is white-grey and warm only towards the
+    // sun: it takes more of its light from the sky than the renderer gives it.)
+    float SunUp = dot(Up, SunDir);
+    float Dawn = PaleMist * smoothstep(-.02, .05, SunUp) * (1. - smoothstep(.10, .32, SunUp)) * (1. - smoothstep(.45, .97, dot((PlaceM - EyeM) / max(FarM, 1.), SunDir)));
+    CloudAlbedo = lerp(CloudAlbedo, lerp(float3(.66, .83, 1.), float3(.47, .65, 1.), Dawn), Share);
 }
 
 // The renderer lights the whole view with the sky over the camera. Seen from space that would light the night side too.

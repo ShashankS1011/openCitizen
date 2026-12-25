@@ -47,6 +47,9 @@ public:
 	 */
 	void Update(const FVector& CameraCm, const FVector& SunCm, double StarShow, double Warp, const FVector& Ahead, double SunShown = 1.);
 
+	/** How bright the giant is drawn, 1 by day: the eye opens by some ten stops at night. (-GiantNight, and only with its material.) */
+	void DimGiant(double Dim);
+
 	/** The dome's own look, for the aurora that is drawn into it (SpaceNightAir). */
 	UMaterialInstanceDynamic* Stars() const { return StarLook; }
 
@@ -72,6 +75,7 @@ private:
 
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyLooks;
+	int32 GiantLookAt = INDEX_NONE; // in BodyLooks, if it can be dimmed
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> StarLook;

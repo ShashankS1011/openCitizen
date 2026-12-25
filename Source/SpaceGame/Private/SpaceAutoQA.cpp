@@ -25,6 +25,7 @@
 #include "SpaceHarbourSurvey.h"
 #include "SpaceGallerySurvey.h"
 #include "SpaceWindwardSurvey.h"
+#include "SpaceMeshWatch.h"
 #include "SpaceMeridianQuarters.h"
 #include "SpaceQuarterSurvey.h"
 #include "SpaceDockSurvey.h"
@@ -71,6 +72,7 @@
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "PlanetActor.h"
 #include "PlanetBiomeRuntime.h"
+#include "PlanetChunkMesh.h"
 #include "PlanetNoise.h"
 #include "PlanetScatter.h"
 #include "PlanetWoodland.h"
@@ -98,6 +100,9 @@
 #include "SpaceCrewTake.h"
 #include "SpaceWardrobeTake.h"
 #include "SpaceLookTake.h"
+#include "SpaceDashTake.h"
+#include "SpaceNestTake.h"
+#include "SpaceSetDownTake.h"
 #include "SpaceWyvernTake.h"
 #include "SpacePatronTake.h"
 #include "SpaceDailyTake.h"
@@ -106,6 +111,7 @@
 #include "SpaceBodyTape.h"
 #include "SpaceBodyThings.h"
 #include "SpaceDogfightTake.h"
+#include "SpaceCloudscape.h"
 #include "SpacePlanetTake.h"
 #include "SpaceReviewCamera.h"
 #include "SpaceBenchTake.h"
@@ -143,6 +149,7 @@
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "SpaceSmartObjectRegistry.h"
+#include "SpaceMeridianChoice.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogAutoQA, Display, All);
 
@@ -466,6 +473,20 @@ namespace SpaceAutoQADetail
 		Ship3P,
 	};
 
+// -PlanetWalkAt=lat,lon,heading (stage 3); empty without it.
+static TArray<double> WalkAcross()
+{
+	TArray<double> Out;
+	FString Given;
+	if (FParse::Value(FCommandLine::Get(), TEXT("PlanetWalkAt="), Given, false))
+	{
+		TArray<FString> Parts;
+		Given.ParseIntoArray(Parts, TEXT(","));
+		for (const FString& Each : Parts) { Out.Add(FCString::Atod(*Each)); }
+	}
+	return Out;
+}
+
 	struct FAutoQAStageSpec
 	{
 		int32 Id; // 1..34 for all, higher IDs opt in
@@ -516,7 +537,7 @@ namespace SpaceAutoQADetail
 		{25, TEXT("outposts"),      TEXT("25_tycho_deep_pale"),               TEXT("25_tycho_deep_pale.png"),               4.5, 2.0, true,  EMotionKind::None },
 
 		// Suite 5: stations (4 shots)
-		{26, TEXT("stations"),      TEXT("26_highport_exterior"),             TEXT("26_highport_exterior.png"),             4.0, 2.0, false, EMotionKind::None },
+		{26, TEXT("stations"),      TEXT("26_highport_exterior"),             TEXT("26_highport_exterior.png"),             26.0, 2.0, false, EMotionKind::None },
 		{27, TEXT("stations"),      TEXT("27_highport_pad_concourse"),        TEXT("27_highport_pad_concourse.png"),        3.2, 2.0, true,  EMotionKind::None },
 		{28, TEXT("stations"),      TEXT("28_anchorage_exterior_pad"),        TEXT("28_anchorage_exterior_pad.png"),        4.0, 2.0, false, EMotionKind::None },
 		{29, TEXT("stations"),      TEXT("29_orbit_atmosphere_view"),         TEXT("29_orbit_atmosphere_view.png"),         4.0, 2.0, false, EMotionKind::None },
@@ -635,6 +656,7 @@ namespace SpaceAutoQADetail
 		{853, TEXT("fight_cost"), TEXT("853_cost"), TEXT("853_cost.png"), 5.0, 45.0, false, EMotionKind::None },
 		{854, TEXT("fight_shots"), TEXT("854_shots"), TEXT("854_shots.png"), 5.0, 12.0, false, EMotionKind::None },
 		{855, TEXT("fight_close"), TEXT("855_close"), TEXT("855_close.png"), 5.0, 14.0, false, EMotionKind::None },
+		{856, TEXT("fight_falls"), TEXT("856_falls"), TEXT("856_falls.png"), 5.0, 52.0, false, EMotionKind::None },
 		{720, TEXT("cockpit"), TEXT("720_pilot_view"), TEXT("720_pilot_view.png"), 4.5, 2.0, false, EMotionKind::None },
 		{721, TEXT("cockpit"), TEXT("721_pilot_side"), TEXT("721_pilot_side.png"), 4.5, 2.0, false, EMotionKind::None },
 		{722, TEXT("maps"), TEXT("722_map_system"), TEXT("722_map_system.png"), 3.0, 1.5, false, EMotionKind::None },
@@ -660,24 +682,27 @@ namespace SpaceAutoQADetail
 		{765, TEXT("patrons"), TEXT("765_counters"), TEXT("765_counters.png"), 6.0, 24.0, false, EMotionKind::None },
 		{766, TEXT("patrons"), TEXT("766_served"), TEXT("766_served.png"), 6.0, 24.0, false, EMotionKind::None },
 		{767, TEXT("patrons"), TEXT("767_coming_and_going"), TEXT("767_coming_and_going.png"), 6.0, 75.0, false, EMotionKind::None },
-		{770, TEXT("patrons"), TEXT("770_stool"), TEXT("770_stool.png"), 6.0, 30.0, false, EMotionKind::None },
-		{771, TEXT("patrons"), TEXT("771_bistro_chair"), TEXT("771_bistro_chair.png"), 6.0, 30.0, false, EMotionKind::None },
+		{770, TEXT("patrons"), TEXT("770_stool"), TEXT("770_stool.png"), 6.0, 50.0, false, EMotionKind::None },
+		{771, TEXT("patrons"), TEXT("771_bistro_chair"), TEXT("771_bistro_chair.png"), 6.0, 50.0, false, EMotionKind::None },
 		{755, TEXT("wardrobe"), TEXT("755_port_people"), TEXT("755_port_people.png"), 8.0, 22.0, false, EMotionKind::None },
 		{756, TEXT("wardrobe"), TEXT("756_working_hands"), TEXT("756_working_hands.png"), 8.0, 22.0, false, EMotionKind::None },
 		{900, TEXT("look"), TEXT("900_ship_skins"), TEXT("900_ship_skins.png"), 8.0, 24.0, false, EMotionKind::None },
-		{901, TEXT("look"), TEXT("901_wyvern_rooms"), TEXT("901_wyvern_rooms.png"), 6.0, 24.0, false, EMotionKind::None },
-		{902, TEXT("look"), TEXT("902_pad_paint"), TEXT("902_pad_paint.png"), 4.0, 12.0, false, EMotionKind::None },
-		{905, TEXT("look"), TEXT("905_big_ships"), TEXT("905_big_ships.png"), 8.0, 24.0, false, EMotionKind::None },
+		{901, TEXT("wyvern"), TEXT("901_wyvern_hold_by_night"), TEXT("901_wyvern_hold_by_night.png"), 6.0, 72.5, false, EMotionKind::None },
+		{902, TEXT("eyes"), TEXT("902_eyes"), TEXT("902_eyes.png"), 9.0, 44.0, false, EMotionKind::None },
+		{905, TEXT("seats"), TEXT("905_fighter_seats"), TEXT("905_fighter_seats.png"), 6.0, 98.0, false, EMotionKind::None },
 		{907, TEXT("yard"), TEXT("907_shrike"), TEXT("907_shrike.png"), 8.0, 28.0, false, EMotionKind::None },
 		{908, TEXT("yard"), TEXT("908_every_make"), TEXT("908_every_make.png"), 6.0, 72.0, false, EMotionKind::None },
 		{910, TEXT("yard"), TEXT("910_kestrel"), TEXT("910_kestrel.png"), 8.0, 32.0, false, EMotionKind::None },
 		{916, TEXT("yard"), TEXT("916_kestrel_parked"), TEXT("916_kestrel_parked.png"), 8.0, 36.0, false, EMotionKind::None },
-		{911, TEXT("yard_rest"), TEXT("911_nightjar"), TEXT("911_nightjar.png"), 8.0, 36.0, false, EMotionKind::None },
-		{914, TEXT("yard_rest"), TEXT("914_halcyon"), TEXT("914_halcyon.png"), 8.0, 40.0, false, EMotionKind::None },
-		{903, TEXT("wardrobe"), TEXT("903_near_and_far"), TEXT("903_near_and_far.png"), 9.0, 36.0, false, EMotionKind::None },
+		{911, TEXT("cockpit"), TEXT("911_seat_light"), TEXT("911_seat_light.png"), 6.0, 70.0, false, EMotionKind::None },
+		{914, TEXT("set_down"), TEXT("914_set_down"), TEXT("914_set_down.png"), 9.0, 96.0, false, EMotionKind::None },
+		{903, TEXT("wardrobe"), TEXT("903_near_and_far"), TEXT("903_near_and_far.png"), 9.0, 58.0, false, EMotionKind::None },
 		{904, TEXT("wardrobe"), TEXT("904_faces_and_cloth"), TEXT("904_faces_and_cloth.png"), 9.0, 32.0, false, EMotionKind::None },
 		{915, TEXT("faces_in_use"), TEXT("915_faces_in_use"), TEXT("915_faces_in_use.png"), 9.0, 72.0, false, EMotionKind::None },
 		{909, TEXT("hair_cut"), TEXT("909_first_frames"), TEXT("909_first_frames.png"), 9.0, 24.0, false, EMotionKind::None },
+		{918, TEXT("walkround"), TEXT("918_wyvern_noon"), TEXT("918_wyvern_noon.png"), 9.0, 54.0, false, EMotionKind::None },
+		{919, TEXT("walkround"), TEXT("919_wyvern_morning_space"), TEXT("919_wyvern_morning_space.png"), 9.0, 84.0, false, EMotionKind::None },
+		{917, TEXT("hair_falls"), TEXT("917_long_hair"), TEXT("917_long_hair.png"), 9.0, 15.0, false, EMotionKind::None },
 		{906, TEXT("wardrobe"), TEXT("906_skin_in_every_light"), TEXT("906_skin_in_every_light.png"), 9.0, 39.0, false, EMotionKind::None },
 		{772, TEXT("daily"), TEXT("772_rifles_at_ease"), TEXT("772_rifles_at_ease.png"), 4.0, 22.0, false, EMotionKind::None },
 		{773, TEXT("daily"), TEXT("773_rifles_strolling"), TEXT("773_rifles_strolling.png"), 4.0, 20.0, false, EMotionKind::None },
@@ -708,10 +733,14 @@ namespace SpaceAutoQADetail
 		{807, TEXT("walks"), TEXT("807_six_more"), TEXT("807_six_more.png"), 4.0, 26.0, false, EMotionKind::None },
 		{808, TEXT("walks"), TEXT("808_in_the_street"), TEXT("808_in_the_street.png"), 4.0, 26.0, false, EMotionKind::None },
 		{809, TEXT("walks"), TEXT("809_coming_near"), TEXT("809_coming_near.png"), 4.0, 11.0, false, EMotionKind::None },
+		{814, TEXT("change"), TEXT("814_changed_on_foot"), TEXT("814_changed_on_foot.png"), 4.0, 14.0, false, EMotionKind::None },
+		{815, TEXT("change"), TEXT("815_changed_standing"), TEXT("815_changed_standing.png"), 4.0, 14.0, false, EMotionKind::None },
 		{810, TEXT("stops"), TEXT("810_letting_go"), TEXT("810_letting_go.png"), 3.0, 19.0, false, EMotionKind::None },
 		{811, TEXT("stops"), TEXT("811_then_something_else"), TEXT("811_then_something_else.png"), 3.0, 36.0, false, EMotionKind::None },
 		{812, TEXT("stops"), TEXT("812_edge_and_wall"), TEXT("812_edge_and_wall.png"), 3.0, 11.0, false, EMotionKind::None },
 		{813, TEXT("stops"), TEXT("813_letting_go_1p"), TEXT("813_letting_go_1p.png"), 3.0, 10.5, false, EMotionKind::None },
+		{816, TEXT("stops"), TEXT("816_own_legs"), TEXT("816_own_legs.png"), 3.0, 16.0, false, EMotionKind::None },
+		{817, TEXT("stops"), TEXT("817_own_rifle"), TEXT("817_own_rifle.png"), 3.0, 28.0, false, EMotionKind::None },
 		{804, TEXT("body"), TEXT("804_steps_and_ramp"), TEXT("804_steps_and_ramp.png"), 4.0, 26.0, false, EMotionKind::None },
 		{820, TEXT("carry"), TEXT("820_box_in_both_arms"), TEXT("820_box_in_both_arms.png"), 4.0, 40.0, false, EMotionKind::None },
 		{821, TEXT("carry"), TEXT("821_heavy_and_high"), TEXT("821_heavy_and_high.png"), 4.0, 44.0, false, EMotionKind::None },
@@ -1121,7 +1150,7 @@ namespace SpaceAutoQADetail
 		{865, TEXT("planet_storm"), TEXT("865_arden_storm"), TEXT("865_arden_storm.jpg"), 4., 95., false, EMotionKind::None },
 		{866, TEXT("planet_storm"), TEXT("866_arden_storm_night"), TEXT("866_arden_storm_night.jpg"), 4., 34., false, EMotionKind::None },
 		{867, TEXT("planet_storm"), TEXT("867_arden_hurricane"), TEXT("867_arden_hurricane.jpg"), 4., 60., false, EMotionKind::None },
-		{868, TEXT("planet_storm"), TEXT("868_kharis_dust"), TEXT("868_kharis_dust.jpg"), 4., 75., false, EMotionKind::None },
+		{868, TEXT("planet_storm"), TEXT("868_kharis_dust"), TEXT("868_kharis_dust.jpg"), 4., 110., false, EMotionKind::None },
 		{864, TEXT("planet_worlds"), TEXT("864_other_worlds"), TEXT("864_other_worlds.jpg"), 4., 75., false, EMotionKind::None },
 		{879, TEXT("planet_night"), TEXT("879_arden_night_side"), TEXT("879_arden_night_side.jpg"), 4., 70., false, EMotionKind::None },
 		{869, TEXT("planet_night_film"), TEXT("869_arden_night_flight"), TEXT("869_arden_night_flight.jpg"), 8., 30., false, EMotionKind::None },
@@ -1136,13 +1165,13 @@ namespace SpaceAutoQADetail
 		{878, TEXT("planet_weather"), TEXT("878_arden_night_storm"), TEXT("878_arden_night_storm.jpg"), 8., 20., false, EMotionKind::None },
 		{894, TEXT("planet_ground"), TEXT("894_arden_country"), TEXT("894_arden_country.jpg"), 4., 480., false, EMotionKind::None },
 		{897, TEXT("planet_cards"), TEXT("897_postcards"), TEXT("897_postcards.jpg"), 4., 290., false, EMotionKind::None },
-		{896, TEXT("planet_shores"), TEXT("896_postcards"), TEXT("896_postcards.jpg"), 4., 330., false, EMotionKind::None },
+		{896, TEXT("planet_shores"), TEXT("896_postcards"), TEXT("896_postcards.jpg"), 4., 460., false, EMotionKind::None },
 		{895, TEXT("planet_desert"), TEXT("895_kharis_country"), TEXT("895_kharis_country.jpg"), 4., 420., false, EMotionKind::None },
-		{899, TEXT("planet_rocks"), TEXT("899_arden_rocks"), TEXT("899_arden_rocks.jpg"), 4., 420., false, EMotionKind::None },
-		{898, TEXT("planet_mesas"), TEXT("898_kharis_rocks"), TEXT("898_kharis_rocks.jpg"), 4., 420., false, EMotionKind::None },
+		{899, TEXT("planet_rocks"), TEXT("899_arden_rocks"), TEXT("899_arden_rocks.jpg"), 4., 760., false, EMotionKind::None },
+		{898, TEXT("planet_mesas"), TEXT("898_kharis_rocks"), TEXT("898_kharis_rocks.jpg"), 4., 760., false, EMotionKind::None },
 		{882, TEXT("planet_space"), TEXT("882_arden_space"), TEXT("882_arden_space.jpg"), 4., 240., false, EMotionKind::None },
 		{885, TEXT("planet_space"), TEXT("885_kharis_space"), TEXT("885_kharis_space.jpg"), 4., 200., false, EMotionKind::None },
-		{881, TEXT("planet_old"), TEXT("881_arden_air"), TEXT("881_arden_air.jpg"), 4., 140., false, EMotionKind::None },
+		{881, TEXT("planet_old"), TEXT("881_arden_air"), TEXT("881_arden_air.jpg"), 4., 460., false, EMotionKind::None },
 		{884, TEXT("planet_sea"), TEXT("884_arden_sea"), TEXT("884_arden_sea.jpg"), 4., 320., false, EMotionKind::None },
 		{880, TEXT("planet_old"), TEXT("880_arden_foot"), TEXT("880_arden_foot.jpg"), 4., 230., false, EMotionKind::None },
 		{883, TEXT("planet_old"), TEXT("883_kharis_foot"), TEXT("883_kharis_foot.jpg"), 4., 270., false, EMotionKind::None },
@@ -1259,6 +1288,7 @@ namespace SpaceAutoQADetail
 		double ApproachTime = 0.;
 		TWeakObjectPtr<AHUD> HiddenForCanopy;
 		TOptional<planet::Vec3d> BeforeQuarterSun;
+		TOptional<FSpaceInventory> BeforeHold;
 		planet::Vec3d DuneAnchor{}, DuneAxis{};
 		double DuneLevel = 0., LowestPass = 1.e7;
 		double MinStep = 0.0;
@@ -1272,6 +1302,9 @@ namespace SpaceAutoQADetail
 		FSpaceCrewTake CrewTake;
 		FSpaceWardrobeTake WardrobeTake;
 		FSpaceLookTake LookTake;
+		FSpaceDashTake DashTake;
+		FSpaceNestTake NestTake;
+		FSpaceSetDownTake SetDownTake;
 		FSpaceWyvernTake WyvernTake;
 		FSpacePatronTake PatronTake;
 		FSpaceDailyTake DailyTake;
@@ -2111,7 +2144,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 	APlayerController* Player = World->GetFirstPlayerController();
 	const int32 CanonicalIdx = GAutoQA.StageIndices[GAutoQA.PlanCursor];
 	// (With -CarryDay the yard is not set up for the lens: three minutes of whatever goes on between dock and shops.)
-	const FAutoQAStageSpec Spec = [&] { FAutoQAStageSpec Each = GStages[CanonicalIdx]; if ((Each.Id == 824 || Each.Id == 784) && FSpaceCarryTake::Day()) { Each.SettleSec = 12.; Each.MeasureSec = 180.; FParse::Value(FCommandLine::Get(), TEXT("DaySeconds="), Each.MeasureSec); } return Each; }();
+	const FAutoQAStageSpec Spec = [&] { FAutoQAStageSpec Each = GStages[CanonicalIdx]; if ((Each.Id == 824 || Each.Id == 784) && FSpaceCarryTake::Day()) { Each.SettleSec = 12.; Each.MeasureSec = 180.; FParse::Value(FCommandLine::Get(), TEXT("DaySeconds="), Each.MeasureSec); } if (Each.Id == 803 && (FSpaceBodyTake::Close() || FSpaceBodyTake::Row())) { Each.MeasureSec = 48.; } if (Each.Id == 803 && FSpaceBodyTake::Faces()) { Each.MeasureSec = 80.; FParse::Value(FCommandLine::Get(), TEXT("FaceSeconds="), Each.MeasureSec); } if ((Each.Id == 890 || Each.Id == 893) && FParse::Param(FCommandLine::Get(), TEXT("PlanetTour"))) { Each.MeasureSec = 900.; } if (Each.Id == 3 && WalkAcross().Num() == 3) { Each.MeasureSec = 20.; } if (Each.Id == 886 || Each.Id == 887) { FParse::Value(FCommandLine::Get(), TEXT("PlanetFastMeasure="), Each.MeasureSec); } FParse::Value(FCommandLine::Get(), TEXT("QAStageSettle="), Each.SettleSec); FParse::Value(FCommandLine::Get(), TEXT("QAStageMeasure="), Each.MeasureSec); return Each; }();
 	const FTransitTrip* TransitTrip = TripFor(Spec.Id);
 
 	// Helper lambdas for resolving sites, bodies, and clean camera/walker setup.
@@ -2220,7 +2253,8 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 		if (!GAutoQA.BeforeQuarterSun.IsSet()) { GAutoQA.BeforeQuarterSun = SunPlanetM; }
 		SunPlanetM = PlanetUnreal::ToPlanetPosition(Shot.Eye) + Shot.ToSun * planet::length(GAutoQA.BeforeQuarterSun.GetValue());
 		SetCameraLook(Shot.Eye, Shot.Look, Shot.Up, Shot.Fov);
-		static const bool bShipInSky = FString(FCommandLine::Get()).Contains(TEXT("-PlanetWorld=ship"));
+		static const bool bShipSeat = FString(FCommandLine::Get()).Contains(TEXT("-PlanetWorld=nightseat"));
+		static const bool bShipInSky = bShipSeat || FString(FCommandLine::Get()).Contains(TEXT("-PlanetWorld=ship")) || FString(FCommandLine::Get()).Contains(TEXT("-PlanetWorld=nightship"));
 		if (bShipInSky && Ship)
 		{
 			// Hung in the air at three lengths, seen a little from below, for judging the light on a hull.
@@ -2228,8 +2262,14 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			Ship->GetActorBounds(true, Middle, Half);
 			const FVector Aim = (Shot.Look - Shot.Eye).GetSafeNormal(), Level = Land->UpAt(Shot.Eye), Side = FVector::CrossProduct(Level, Aim).GetSafeNormal();
 			const double Away = FMath::Clamp(Half.GetMax() * 3., 3000., 12000.);
-			Ship->SetThirdPersonCamera(true); // (the light of the ground reaches her only while she is seen from outside)
+			Ship->SetThirdPersonCamera(!bShipSeat); // (the light of the ground reaches her only while she is seen from outside)
 			Ship->PlaceInFlight(Land, Shot.Eye + Aim * Away + Level * (Away * .16), (Side * -.86 - Aim * .5).GetSafeNormal(), Level);
+			if (bShipSeat)
+			{
+				Ship->PlaceInFlight(Land, Shot.Eye, Aim, FVector::VectorPlaneProject(Level, Aim).GetSafeNormal()); // (nose down, so that the world is in the window)
+				const FVector Seat = Ship->FromShipM(Ship->CockpitEyeLocalM());
+				SetCameraLook(Seat, Seat + (Ship->GetActorForwardVector() - Ship->GetActorUpVector() * .14) * 10000., Ship->GetActorUpVector(), Shot.Fov);
+			}
 			if (Dt > 0. && Time < 1.) { Ship->SnapParts(0., 0.); }
 		}
 		// Under test the grass grows only for a lens that is handed to it; without this every view is bare.
@@ -2682,6 +2722,35 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				Outpost->SetShown(true);
 				Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
 			}
+			// -PlanetWalkAt=lat,lon,heading: over open land at a walk, a townsperson beside, to see feet, gait and camera on bumpy ground. (Measured for
+			// 20 s; give -StreamGraceSeconds= so that the land is there.)
+			if (const TArray<double> Wild = WalkAcross(); Wild.Num() == 3 && Planet)
+			{
+				const double La = FMath::DegreesToRadians(Wild[0]), Lo = FMath::DegreesToRadians(Wild[1]);
+				const planet::Vec3d Here(FMath::Cos(La) * FMath::Cos(Lo), FMath::Cos(La) * FMath::Sin(Lo), FMath::Sin(La));
+				const planet::Vec3d East = planet::normalized(planet::cross(planet::Vec3d(0., 0., 1.), Here)), North = planet::cross(Here, East);
+				const double Turn = FMath::DegreesToRadians(Wild[2]);
+				const planet::Vec3d Ahead = North * FMath::Cos(Turn) + East * FMath::Sin(Turn), Side = planet::cross(Ahead, Here);
+				Ship->Park(Planet, planet::normalized(Here * Planet->Terrain().radiusM() + Ahead * 38. - Side * 17.), Ahead); // (its gear on the same turf)
+				Walker->Place(Planet, Here, Ahead);
+				Walker->OrbitRad = 0.;
+				Walker->SetFirstPerson(false);
+				if (Player) { Player->Possess(Walker); Player->SetViewTarget(Walker); }
+				TArray<FVector> Loop;
+				const auto Foot = [&](const double On, const double Off)
+				{
+					const planet::Vec3d At = planet::normalized(Here * Planet->Terrain().radiusM() + Ahead * On + Side * Off);
+					return Planet->FromPlanetM(At * (Planet->Terrain().radiusM() + planet::drawnGroundAt(Planet->Terrain(), At).heightM));
+				};
+				for (double On = 2.; On < 60.; On += .5) { Loop.Add(Foot(On, 1.7)); }
+				for (double On = 60.; On > 2.; On -= .5) { Loop.Add(Foot(On, 4.)); }
+				ASpaceNpc* Beside = GetWorld()->SpawnActor<ASpaceNpc>();
+				Beside->Stand(TEXT("traveller"), 9360, Loop[0], (Loop[4] - Loop[0]).GetSafeNormal(), Walker->GetActorUpVector(), -1);
+				Beside->Stroll(Loop, 0.);
+				UpdateSiteVisibility(Walker->GetActorLocation(), true);
+				GAutoQA.ActiveNote = TEXT("a walk over open land with somebody beside");
+				break;
+			}
 			// Position near Wyvern wing & pad edge so 3P boom tests real collision/damping + sprint/turn smoothness!
 			const FVector StartCm = Ship->FromShipM(FVector(-8.0, 11.5, -1.5));
 			const FVector LookCm = Ship->FromShipM(FVector(16.0, 4.0, 1.0));
@@ -2781,7 +2850,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			break;
 		}
 		case 789: case 790: case 791: case 792: case 793: case 794: case 795: case 796:
-		case 840: case 841: case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852: case 853: case 854: case 855:
+		case 840: case 841: case 842: case 843: case 844: case 845: case 846: case 847: case 848: case 849: case 850: case 851: case 852: case 853: case 854: case 855: case 856:
 		{
 			// A landing pad with the ship sent off it, and walls put up.
 			if (!Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
@@ -3566,9 +3635,17 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			if (Station)
 			{
 				Station->SetShown(true);
-				const FVector CamCm = Station->ToWorld(FVector(620.0, 440.0, 220.0));
-				const FVector LookCm = Station->ToWorld(FVector(0.0, 0.0, 0.0));
-				SetCameraLook(CamCm, LookCm, Station->GetActorUpVector(), 60.f);
+				// -StationView=1..4: up at the tower, from below, coming in to dock, under the landing deck.
+				const struct { FVector From, To; float Fov; } Views[] = {
+					{FVector(620.0, 440.0, FParse::Param(FCommandLine::Get(), TEXT("StationFromBelow")) ? -260.0 : 220.0), FVector::ZeroVector, 60.f},
+					{FVector(230.0, 190.0, 95.0), FVector(0.0, 0.0, 150.0), 62.f},
+					{FVector(420.0, 330.0, -150.0), FVector::ZeroVector, 60.f},
+					{FVector(640.0, 250.0, 45.0), FVector(430.0, 45.0, -12.0), 60.f},
+					{FVector(650.0, 190.0, -105.0), FVector(500.0, 70.0, -30.0), 60.f}};
+				int32 Pick = 0;
+				FParse::Value(FCommandLine::Get(), TEXT("StationView="), Pick);
+				const auto& View = Views[FMath::Clamp(Pick, 0, 4)];
+				SetCameraLook(Station->ToWorld(View.From), Station->ToWorld(View.To), Station->GetActorUpVector(), View.Fov);
 				GAutoQA.ActiveNote = FString::Printf(TEXT("Highport orbital exterior (%s)"), *Station->SiteName());
 			}
 			else
@@ -3607,7 +3684,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			if (Anchorage)
 			{
 				Anchorage->SetShown(true);
-				const FVector CamCm = Anchorage->ToWorld(FVector(580.0, 380.0, 200.0));
+				const FVector CamCm = Anchorage->ToWorld(FVector(580.0, 380.0, FParse::Param(FCommandLine::Get(), TEXT("StationFromBelow")) ? -240.0 : 200.0));
 				const FVector LookCm = Anchorage->ToWorld(FVector(0.0, 0.0, 0.0));
 				SetCameraLook(CamCm, LookCm, Anchorage->GetActorUpVector(), 60.f);
 				GAutoQA.ActiveNote = FString::Printf(TEXT("Anchorage orbital refinery exterior (%s)"), *Anchorage->SiteName());
@@ -5099,7 +5176,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			break;
 		}
 		case 772: case 773: case 774: case 775: case 776: case 777: case 778: case 779: case 780: case 781: case 782:
-		case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808: case 809: case 810: case 811: case 812: case 813:
+		case 800: case 801: case 802: case 803: case 804: case 805: case 806: case 807: case 808: case 809: case 810: case 811: case 812: case 813: case 814: case 815: case 816: case 817:
 		case 820: case 821: case 822: case 823: case 824: case 825: case 826: case 828: case 829: case 830:
 		case 831: case 832: case 833: case 834: case 835: case 836: case 837: case 838: case 839:
 		{
@@ -5136,6 +5213,17 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			{
 				GAutoQA.bStageSkipped = true;
 				break;
+			}
+			// (The hour alone empties the streets but leaves the sky by day: the same switch as for the block survey, 0 at the horizon.)
+			if (double Elevation = 0.; FParse::Value(FCommandLine::Get(), TEXT("QuarterSunElevation="), Elevation) && FMath::Abs(Elevation) <= 90. && !GAutoQA.BeforeQuarterSun.IsSet())
+			{
+				const auto Up = PlanetUnreal::ToPlanetPosition(City->GetActorUpVector() * 100.);
+				const auto Direction = planet::normalized(SunPlanetM);
+				const auto Horizon = Direction - Up * planet::dot(Direction, Up);
+				const auto Across = planet::length(Horizon) > .001 ? planet::normalized(Horizon) : PlanetUnreal::ToPlanetPosition(City->GetActorForwardVector() * 100.);
+				GAutoQA.BeforeQuarterSun = SunPlanetM;
+				SunPlanetM = (Across * FMath::Cos(FMath::DegreesToRadians(Elevation)) + Up * FMath::Sin(FMath::DegreesToRadians(Elevation))) * planet::length(SunPlanetM);
+				UE_LOG(LogAutoQA, Display, TEXT("[quarters] sun %.1f degrees up"), Elevation);
 			}
 			UnseatIfPiloting();
 			GAutoQA.ActiveBody = Planet.Get();
@@ -5448,31 +5536,76 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			GAutoQA.ActiveNote = Marker;
 			break;
 		}
-		case 900: case 901: case 902: case 903: case 904: case 905: case 906: case 907: case 908: case 909: case 910: case 911: case 914: case 915: case 916:
+		case 900: case 902: case 903: case 904: case 906: case 907: case 908: case 909: case 910: case 914: case 915: case 916: case 917: case 918: case 919:
 		{
 			UnseatIfPiloting();
 			if (!Ship || !Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
 			Outpost->SetShown(true);
 			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
 			PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->FromShipM(FVector(-10., -14., -1.45)), Ship->GetActorForwardVector(), true);
-			if (Spec.Id == 906) { GAutoQA.LookTake.StartSkins(*Outpost, *Ship); }
+			if (Spec.Id == 914) { GAutoQA.SetDownTake.Start(*Ship); }
+			else if (Spec.Id == 906) { GAutoQA.LookTake.StartSkins(Spec.Id, *Outpost, *Ship); }
+			else if (Spec.Id == 902)
+			{
+				// Always the same high sun (BeforeQuarterSun puts it back after the stage).
+				const FVector Sun = ((Ship->GetActorForwardVector()*.42-Ship->GetActorRightVector()*.9).GetSafeNormal()*.707+Ship->GetActorUpVector()*.707).GetSafeNormal();
+				if (!GAutoQA.BeforeQuarterSun.IsSet()) { GAutoQA.BeforeQuarterSun = SunPlanetM; }
+				SunPlanetM = planet::normalized(PlanetUnreal::ToPlanetPosition(Sun*100.))*planet::length(SunPlanetM);
+				GAutoQA.LookTake.StartSkins(Spec.Id, *Outpost, *Ship, Sun);
+			}
 			else if (FSpaceLookTake::IsPeople(Spec.Id))
 			{
 				GAutoQA.LookTake.StartPeople(Spec.Id, *Outpost, Ship->FromShipM(FVector(-10., 17., -1.45)), Ship->GetActorForwardVector(), Ship->GetActorUpVector());
 			}
-			else { GAutoQA.LookTake.Start(Spec.Id, *Ship); }
-			GAutoQA.LookTake.Step(Spec.Id, *Ship, *Camera, ShotDir, 0., Spec.MeasureSec);
+			else
+			{
+				if (Spec.Id == 918 || Spec.Id == 919)
+				{
+					// High over the port bow, then low (BeforeQuarterSun puts it back after the stage).
+					const double High = FMath::DegreesToRadians(Spec.Id == 918 ? 55. : 13.);
+					const FVector Flat = (Ship->GetActorForwardVector()*.42-Ship->GetActorRightVector()*.9).GetSafeNormal();
+					if (!GAutoQA.BeforeQuarterSun.IsSet()) { GAutoQA.BeforeQuarterSun = SunPlanetM; }
+					SunPlanetM = planet::normalized(PlanetUnreal::ToPlanetPosition((Flat*FMath::Cos(High)+Ship->GetActorUpVector()*FMath::Sin(High))*100.))*planet::length(SunPlanetM);
+				}
+				GAutoQA.LookTake.Start(Spec.Id, *Ship);
+			}
+			if (Spec.Id == 914) { GAutoQA.SetDownTake.Step(*Ship, *Camera, ShotDir, 0., Spec.MeasureSec); }
+			else { GAutoQA.LookTake.Step(Spec.Id, *Ship, *Camera, ShotDir, 0., Spec.MeasureSec); }
 			SetCameraLook(Camera->GetActorLocation(), Camera->GetActorLocation() + Camera->GetActorForwardVector() * 1000., Ship->GetActorUpVector(), 55.f);
 			GAutoQA.ActiveNote = TEXT("Surfaces of the ships and the pad");
 			break;
 		}
-		case 912: case 913:
+		case 905: case 911:
 		{
 			UnseatIfPiloting();
 			if (!Ship || !Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
 			Outpost->SetShown(true);
 			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
-			if (Spec.Id == 912)
+			if (Spec.Id == 911 && FSpaceDashTake::AtStation() && Station)
+			{
+				// Nearer than the picture from outside (26), and head on.
+				Station->SetShown(true);
+				const FVector At = Station->ToWorld(FVector(430., 305., 95.));
+				Ship->PlaceInFlight(Planet, At, (Station->ToWorld(FVector(0., 0., 20.))-At).GetSafeNormal(), Station->GetActorUpVector());
+			}
+			Walker->StandAt(Ship->FromShipM(Ship->StandBySeatM()+FVector(0., 0., 1.)));
+			Walker->bGroundFound = true;
+			Ship->SeatPilot(Walker);
+			Ship->SetThirdPersonCamera(false);
+			if (Player) { Player->Possess(Ship); }
+			if (Spec.Id == 905) { GAutoQA.NestTake.Start(); }
+			else { GAutoQA.DashTake.Start(*Ship); }
+			UpdateSiteVisibility(Ship->GetActorLocation(), true);
+			GAutoQA.ActiveNote = Spec.Id == 905 ? TEXT("Seated in the Shrike and in the Kestrel") : TEXT("The pilot's view in three lights, a nozzle at three powers");
+			break;
+		}
+		case 901: case 912: case 913:
+		{
+			UnseatIfPiloting();
+			if (!Ship || !Outpost || Outpost->Pads().IsEmpty()) { GAutoQA.bStageSkipped = true; break; }
+			Outpost->SetShown(true);
+			Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+			if (Spec.Id != 913)
 			{
 				PlaceWalkerOnSiteFloor(Outpost, Planet, Ship->FromShipM(FVector(-13.6, 0., -1.45)), Ship->GetActorForwardVector(), false);
 			}
@@ -5484,6 +5617,14 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				Walker->bGroundFound = true;
 				Ship->SeatPilot(Walker);
 				if (Player) { Player->Possess(Ship); }
+			}
+			if (Spec.Id == 901)
+			{
+				// Freight in the rack for the night, none by day; the stage gives the old hold back.
+				GAutoQA.BeforeHold = Economy.Hold();
+				Economy.Hold().Add(TEXT("ferrite"), 8);
+				Economy.Hold().Add(TEXT("medicine"), 4);
+				Economy.Hold().Add(TEXT("medkit"), 4);
 			}
 			GAutoQA.WyvernTake.Start(Spec.Id, *Ship, *Walker);
 			SetCameraLook(Ship->FromShipM(FVector(-16.4, 2.6, 1.3)), Ship->FromShipM(FVector(-6.8, 0., .7)), Ship->GetActorUpVector(), 56.f);
@@ -5998,7 +6139,31 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 	}
 	if (FSpaceWyvernTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
 	{
+		if (Spec.Id == 901 && GAutoQA.SubStage == 2 && FSpaceWyvernTake::ByDay(GAutoQA.SampleSec) && Economy.Hold().Stacks().Num() > 0) { Economy.Hold().Clear(); }
 		GAutoQA.WyvernTake.Step(Spec.Id, *Ship, *Walker, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., DeltaSeconds, Spec.MeasureSec);
+	}
+	if ((Spec.Id == 905 || Spec.Id == 911 || Spec.Id == 901) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		const double High = FMath::DegreesToRadians(Spec.Id == 901 ? FSpaceWyvernTake::SunDeg(GAutoQA.SubStage == 2 ? GAutoQA.SampleSec : 0.)
+			: Spec.Id == 905 ? GAutoQA.NestTake.Step(*Ship, *Walker, *Camera, Player, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec, [&]
+			{
+				UnseatIfPiloting();
+				Ship->ParkOnPad(Planet, Outpost->Pads()[0]);
+				Walker->StandAt(Ship->FromShipM(Ship->StandBySeatM()+FVector(0., 0., 1.)));
+				Walker->bGroundFound = true;
+				Ship->SeatPilot(Walker);
+				Ship->SetThirdPersonCamera(false);
+				if (Player) { Player->Possess(Ship); }
+			})
+			: GAutoQA.DashTake.Step(*Ship, *Camera, Player, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec));
+		// (From ahead and to port; the stage after this one gets the old sun back. In front of the station it stays where it is.)
+		if (!GAutoQA.BeforeQuarterSun.IsSet()) { GAutoQA.BeforeQuarterSun = SunPlanetM; }
+		const FVector Flat = (Ship->GetActorForwardVector()*.8-Ship->GetActorRightVector()*.6).GetSafeNormal();
+		if (Spec.Id != 911 || !FSpaceDashTake::AtStation()) { SunPlanetM = planet::normalized(PlanetUnreal::ToPlanetPosition((Flat*FMath::Cos(High)+Ship->GetActorUpVector()*FMath::Sin(High))*100.))*planet::length(SunPlanetM); }
+	}
+	if (Spec.Id == 914 && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
+	{
+		GAutoQA.SetDownTake.Step(*Ship, *Camera, ShotDir, GAutoQA.SubStage == 2 ? GAutoQA.SampleSec + DeltaSeconds : 0., Spec.MeasureSec);
 	}
 	if (FSpaceLookTake::Is(Spec.Id) && !GAutoQA.bStageSkipped && GAutoQA.SubStage < 3)
 	{
@@ -6104,10 +6269,15 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				// (-QAFilmLong=852: that stage from beginning to end, every third frame; encode.py reads beside them how fast they are to be shown.)
 				FString Long;
 				FilmEach = FParse::Value(FCommandLine::Get(), TEXT("QAFilmLong="), Long) && Long.Contains(FString::FromInt(Spec.Id)) ? 3 : 1;
-				if (FilmEach > 1) { FilmMost = 4000; FFileHelper::SaveStringToFile(TEXT("10"), *(ShotDir / FString::Printf(TEXT("film_%d/fps.txt"), Spec.Id))); }
+				// (-QAFilmLongEach=1: every frame of it.)
+				if (FilmEach > 1) { FParse::Value(FCommandLine::Get(), TEXT("QAFilmLongEach="), FilmEach); FilmEach = FMath::Clamp(FilmEach, 1, 30); FilmMost = 12000/FilmEach; FFileHelper::SaveStringToFile(FString::FromInt(30/FilmEach), *(ShotDir / FString::Printf(TEXT("film_%d/fps.txt"), Spec.Id))); }
 				FilmStep = 0;
+				// (-QAFilmSkip=600: that many frames go by before the first is kept, until the land and its woods have come.)
+				int32 Skip = 0;
+				if (FParse::Value(FCommandLine::Get(), TEXT("QAFilmSkip="), Skip)) { FilmStep = -FMath::Max(0, Skip); }
 			}
-			if (FilmFrame < FilmMost && FilmStep++ % FilmEach == 0 && !FScreenshotRequest::IsScreenshotRequested())
+			if (FilmStep < 0) { ++FilmStep; }
+			else if (FilmFrame < FilmMost && FilmStep++ % FilmEach == 0 && !FScreenshotRequest::IsScreenshotRequested())
 			{
 				FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("film_%d/%04d.jpg"), Spec.Id, FilmFrame++), false, false);
 			}
@@ -6205,8 +6375,13 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			return FMath::IsFinite(Seconds) ? FMath::Clamp(Seconds, 0.f, FParse::Param(FCommandLine::Get(), TEXT("TraceFieldCover")) ? 900.f : 120.f) : 6.f;
 		}();
 		const bool bHardCap = GAutoQA.Clock >= (Spec.SettleSec + StreamGrace);
-		if (bMinElapsed && (bBodySettled || bHardCap))
+		// (A sky filmed before its weather was worked out showed a desert without its dust.)
+		const bool bNoWeatherYet = FSpacePlanetTake::Is(Spec.Id) && Body && GAutoQA.Clock < 180. && SpaceCloudscape::IsWaiting(*Body)
+			&& !FParse::Param(FCommandLine::Get(), TEXT("QAArrive")); // (-QAArrive: what somebody sees who has just come)
+		if (bMinElapsed && !bNoWeatherYet && (bBodySettled || bHardCap))
 		{
+			// With an empty profile this has waited for the fine map to take over from the rough one, which once ended the game.
+			GAutoQA.PlanetTake.bRough = FSpacePlanetTake::Is(Spec.Id) && Body && SpaceCloudscape::IsWaiting(*Body) && !FParse::Param(FCommandLine::Get(), TEXT("QAArrive"));
 			// Keep the time cap and normal retirement budget. A late finish
 			// during sampling cannot turn a mixed population into a matched run.
 			if (Spec.IsTerrainSurvey()) { GAutoQA.bActionOk &= bBodySettled; }
@@ -6279,6 +6454,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				Run3P.Right = 0.35 * FMath::Sin(T * 2.4);
 				Run3P.YawRad = 0.45 * FMath::Sin(T * 1.8) * DeltaSeconds;
 				Run3P.bRun = true;
+				if (WalkAcross().Num() == 3) { Run3P.Right = Run3P.YawRad = 0.; Run3P.bRun = false; }
 				Walker->Script = Run3P;
 			}
 			else if (Spec.Motion == EMotionKind::Ship3P)
@@ -6516,7 +6692,7 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 				}
 				M.bActionProbed = true;
 				M.bActionPassed = bBerth && Spot.Clear() && Aimed > .91 && Ship->IsRampOpen() && AwayM >= 14. && AwayM <= 23. && FMath::Abs(HeightCm)<12.
-					&& (Port != City.Get() || !FParse::Param(FCommandLine::Get(), TEXT("MeridianNext"))
+					&& (Port != City.Get() || !SpaceMeridianChoice::Next()
 						|| Port->SiteName() == TEXT("meridian_next_v2"));
 				M.Note += FString::Printf(TEXT(" berth=%d distance=%.2fm height=%+.2fcm deck=%d room=%d ramp=%d hull=%d walk=%d open=%d view=%.3f"),
 					bBerth,AwayM,HeightCm,Spot.bSupport,Spot.bRoom,Spot.bRamp,Spot.bHull,Spot.bWalk,Ship->IsRampOpen(),Aimed);
@@ -6853,7 +7029,24 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			if (FSpaceWyvernTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
 			{
 				M.bActionProbed = true;
+				if (GAutoQA.BeforeHold.IsSet()) { Economy.Hold() = GAutoQA.BeforeHold.GetValue(); GAutoQA.BeforeHold.Reset(); }
 				M.bActionPassed = GAutoQA.WyvernTake.Finish(Spec.Id, *Ship, *Walker, ShotDir, M.Note);
+			}
+			if (Spec.Id == 914 && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.SetDownTake.Finish(*Ship, M.Note);
+			}
+			if (Spec.Id == 905 && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.NestTake.Finish(M.Note);
+				Ship->SetClass(TEXT("wyvern_v7"));
+			}
+			if (Spec.Id == 911 && !GAutoQA.bStageSkipped)
+			{
+				M.bActionProbed = true;
+				M.bActionPassed = GAutoQA.DashTake.Finish(*Ship, M.Note);
 			}
 			if (FSpaceLookTake::Is(Spec.Id) && !GAutoQA.bStageSkipped)
 			{
@@ -7461,6 +7654,19 @@ void ASpaceGameMode::TickAutoQA(const float DeltaSeconds)
 			if (Spec.Id == 4 && Outpost)
 			{
 				M.Grass = ProbeValehavenGrassPerimeter(Planet, Outpost);
+			}
+
+			// A picture in which the near parts stand as their coarsest Nanite pages must not pass as good (-PriorMeshWatch: as before).
+			if (!GAutoQA.bStageSkipped && Player && Player->PlayerCameraManager)
+			{
+				const APlayerCameraManager* Lens = Player->PlayerCameraManager;
+				if (!SpaceMeshWatch::Look(*World, Lens->GetCameraLocation(), Lens->GetCameraRotation().Vector(), Lens->GetFOVAngle(), Spec.Id))
+				{
+					M.bActionProbed = true;
+					M.bActionPassed = false;
+					M.Note += TEXT(" | near parts in their coarsest shape, see [mesh-watch]");
+				}
+				SpaceMeshWatch::HealOnce(*World);
 			}
 
 			GAutoQA.Results.Add(M);

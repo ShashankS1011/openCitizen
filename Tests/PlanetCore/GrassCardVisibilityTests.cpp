@@ -21,8 +21,8 @@ grass::PagePatch plane(int n, uint8_t level) {
 }
 
 TEST(grass_card_hysteresis_and_publish_reserve) {
-    auto p=plane(4,14);
-    const grass::PageRequest page{{0,15,0,0}, grass::PageSource::whole(p), 31.};
+    auto p=plane(4,grass::pageLevel-1);
+    const grass::PageRequest page{{0,uint8_t(grass::pageLevel),0,0}, grass::PageSource::whole(p), 31.};
     const auto above=[&](double m) { return p.origin+Vec3d(0.,0.,m); };
     FieldStream::FCardGuard guard;
     // The same page has different entry and exit distances. The nearest
@@ -40,17 +40,17 @@ TEST(grass_card_hysteresis_and_publish_reserve) {
 }
 
 TEST(grass_card_uncertain_or_steep_facets_stay_resident) {
-    auto p=plane(4,14);
-    auto fine=plane(64,14);
-    auto direct=plane(32,15);
-    auto child=plane(32,16);
+    auto p=plane(4,grass::pageLevel-1);
+    auto fine=plane(64,grass::pageLevel-1);
+    auto direct=plane(32,grass::pageLevel);
+    auto child=plane(32,grass::pageLevel+1);
     const auto eye=p.origin+Vec3d(0.,0.,400.);
     FieldStream::FCardGuard guard;
     for (const auto* source : {&fine,&direct,&child}) {
-        const grass::PageRequest page{{0,15,0,0}, grass::PageSource::whole(*source),400.};
+        const grass::PageRequest page{{0,uint8_t(grass::pageLevel),0,0}, grass::PageSource::whole(*source),400.};
         CHECK(!guard.Omit(page,eye,radius,false));
     }
-    grass::PageRequest page{{0,15,0,0},grass::PageSource::whole(p),400.};
+    grass::PageRequest page{{0,uint8_t(grass::pageLevel),0,0},grass::PageSource::whole(p),400.};
     CHECK(guard.Omit(page,eye,radius,false));
     // A root precisely on the last grid line may see this next cell.
     p.vertices[18].offset={3.f,3.f,200.f};

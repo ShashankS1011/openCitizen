@@ -133,7 +133,7 @@ def parse_build_cockpit_mfds_spec(src: str) -> CockpitMfdSpec:
     idx = src.find("void ASpaceShip::BuildCockpitMfds()")
     if idx < 0:
         raise AssertionError("Could not find ASpaceShip::BuildCockpitMfds() in SpaceShip.cpp")
-    body = src[idx : idx + 2200]
+    body = src[idx : idx + 3400]
 
     pos_m = re.search(
         r"MfdPosLocalCm\s*=\s*HelmEyeLocalCm\s*\+\s*FVector\s*\(\s*([+-]?[0-9.]+)f?\s*,\s*SideSign\s*\*\s*([+-]?[0-9.]+)f?\s*,\s*([+-]?[0-9.]+)f?\s*\)",
@@ -142,8 +142,9 @@ def parse_build_cockpit_mfds_spec(src: str) -> CockpitMfdSpec:
     if not pos_m:
         raise AssertionError("Could not parse MfdPosLocalCm offset in BuildCockpitMfds()")
 
+    # (The rebuilt fighters and the Wyvern choose larger glass before the colon; what follows it is every other ship.)
     size_m = re.search(
-        r"InitializeScreen\s*\(\s*FVector2D\s*\(\s*([0-9.]+)f?\s*,\s*([0-9.]+)f?\s*\)\s*,\s*FIntPoint\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*ESpaceDiegeticScreenKind::ShipMfd\s*\)",
+        r"InitializeScreen\s*\((?:[^;]*?:\s*)?\s*FVector2D\s*\(\s*([0-9.]+)f?\s*,\s*([0-9.]+)f?\s*\)\s*,\s*FIntPoint\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*,\s*ESpaceDiegeticScreenKind::ShipMfd\s*\)",
         body,
     )
     if not size_m:

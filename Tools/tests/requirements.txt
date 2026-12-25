@@ -1,0 +1,8 @@
+# For Python 3.12. The tests build some models again and compare them bit for bit
+# with the stored ones. numpy 2 and newer scipy round the last digit differently,
+# so these versions matter. numba 0.60 does not run with a newer numpy either.
+numpy==1.26.4
+scipy==1.14.1
+shapely==2.2.0
+numba==0.60.0
+Pillow==11.0.0

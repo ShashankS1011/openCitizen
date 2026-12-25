@@ -232,8 +232,9 @@ def parse_cpp_ship_ergonomics() -> dict[str, Any]:
     seat_body = seat_fn_m.group(1)
     sync_body = sync_fn_m.group(1)
 
-    # The Wyvern refit has its own moulded chair. Every other ship keeps the common offset.
-    cap_fwd_m = re.search(r"HipForwardM\s*=\s*bWyvernRefit\s*\?\s*wyvern::chair::SeatedForward\s*:\s*([0-9.]+)", seat_body)
+    # The Wyvern refit has its own moulded chair, and so have the rebuilt fighters. Every other ship keeps the common offset.
+    cap_fwd_m = re.search(r"HipForwardM\s*=\s*bWyvernRefit\s*\?\s*wyvern::chair::SeatedForward\s*:"
+                          r"\s*fighter::seat::Fits\(ActiveHullMeshPath\)\s*\?\s*fighter::seat::BodyForward\s*:\s*([0-9.]+)", seat_body)
     if not re.search(r"Class\(\)\.SeatM\s*\+\s*FVector\(\s*HipForwardM\s*,\s*0\.0\s*,\s*HalfHeightM\)", seat_body):
         cap_fwd_m = None
     pelvis_z_m = re.search(r"SeatPelvisOffsetZ\s*=\s*([0-9.]+)f?", seat_body)

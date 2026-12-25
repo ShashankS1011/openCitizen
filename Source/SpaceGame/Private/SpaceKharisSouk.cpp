@@ -5,11 +5,11 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpacePlaceLayer.h"
 #include "SpaceSite.h"
+#include "SpacePlaceSum.h"
 
 namespace SpaceSoukPlan
 {
@@ -38,9 +38,7 @@ namespace SpaceSoukPlan
 			|| !Plan->TryGetNumberField(TEXT("base_seed"), Version) || Seed != Version
 			|| !Plan->TryGetStringField(TEXT("interiors_sha1"), Expected)
 			|| !FFileHelper::LoadFileToArray(Bytes, *Manifest)) { return false; }
-		FSHAHash Actual;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Actual.Hash);
-		if (!Actual.ToString().Equals(Expected, ESearchCase::IgnoreCase)) { return false; }
+		if (!SpacePlaceSum::Same(TEXT("the covered souk"), FPaths::GetCleanFilename(Manifest), Bytes, Expected)) { return false; }
 		for (const TCHAR* Key : {TEXT("instances"), TEXT("blocks"), TEXT("block_part_ids"), TEXT("required")})
 		{
 			const FRows* Values = nullptr;

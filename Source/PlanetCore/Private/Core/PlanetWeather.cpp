@@ -224,7 +224,7 @@ Weather weatherAt(const WeatherClimate& climate, const Vec3d& positionM, double 
     double drizzle = 0., breeze = 1.;
     if (climate.field && climate.outflow && climate.waterCycle && climate.pattern != WeatherPattern::Clear) {
         const double spell = octave(flow * (climate.radiusM / 21000.) + frame.shift, 4u, 0x3b9d17u);
-        drizzle = .36 * smoothstep(.36, .70, mapped.cover) * smoothstep(.08, .26, mapped.height) * smoothstep(.44, .60, spell);
+        drizzle = .36 * smoothstep(climate.drizzleFrom, climate.drizzleFull, mapped.cover) * smoothstep(.08, .26, mapped.height) * smoothstep(.44, .60, spell);
         breeze = lerpd(.35, 2.1, smoothstep(.30, .72, octave(flow * (climate.radiusM / 64000.) + frame.shift, 4u, 0x58c2e3u)));
     }
     out.cloud = lerpd(out.cloud,1.,front);
@@ -245,7 +245,8 @@ Weather weatherAt(const WeatherClimate& climate, const Vec3d& positionM, double 
                   + circulation * (out.column * (1.-front));
     out.windMps = out.windMps + up * (updraft * (1. + .6*gust) * out.column);
     out.gust = saturate(.5 + gust*(.35 + out.turbulence));
-    if (climate.field && climate.dusty) { out.dust = local * out.column * (1. - smoothstep(climate.cloudFloorM*.6, climate.cloudFloorM*1.3, altitude)); }
+    // (Counted like rain it began a kilometre behind the foot of the drawn wall: one stood right under the dust in clear air.)
+    if (climate.field && climate.dusty) { out.dust = (climate.dustFoot ? smoothstep(.03, .36, mapped.rain) : local) * out.column * (1. - smoothstep(climate.cloudFloorM*.6, climate.cloudFloorM*1.3, altitude)); }
     const double low = 1. - smoothstep(700., 2100., altitude);
     if (climate.field && climate.outflow && low > 0. && climate.pattern != WeatherPattern::Clear) {
         double around[6];

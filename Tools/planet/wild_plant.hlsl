@@ -36,21 +36,44 @@ color *= lerp(1.,.62,wet); Rough = lerp(Rough,.48,wet);
 float dust = saturate(SurfaceState.y)*smoothstep(.2,.8,level)*(1.-wet);
 color = lerp(color,float3(.42,.30,.19),.55*dust);
 float snow = saturate(SurfaceWater.y)*smoothstep(.28,.66,level+.22*(Packed.r-.5));
-color = lerp(color,float3(.80,.83,.87),snow);
+float3 white = float3(.80,.83,.87);
+#if LEAFY
+#else
+// (The foot of a trunk lies in the snow of the wood's floor and is as white as that: needles show through it.)
+float foot = step(3.5,StillVoxels)*saturate(SurfaceWater.y)*(1.-smoothstep(16.,46.,High+16.*(Packed.b-.5)+9.*own));
+snow = max(snow,.90*foot); white = lerp(white,float3(.73,.71,.69),foot);
+#endif
+color = lerp(color,white,snow);
 Through *= 1.-.85*snow; Rough = lerp(Rough,.72,snow);
 Normal = normalize(lerp(Normal,float3(0.,0.,1.),.7*snow));
-// Far off the gaps between leaves are lost, and a wood is darker than its leaves.
+// A crown is light on top and dark within and below, where the light of the sky no longer comes. Far off the gaps between leaves are lost with their
+// shadows: there the crown as a whole has its lit and its dark side, no two of them are alike, and hardly any light comes through.
+// (Without this a wood from the air was one pale lawn: spread of its brightness .23, that of real trees standing one by one .37 and more.)
 float far = smoothstep(15000.,90000.,Dist);
-color *= lerp(1.,FarShade,far); Through *= lerp(1.,FarShade,far);
+float tallest = max(100.*(TallHere > .05 ? TallHere : Height)*Grown,5.), up = saturate(High/tallest);
+float roof = smoothstep(.12,.90,up);
+color *= FarShade < .79 ? lerp(lerp(.70,1.,roof),lerp(.26,1.12,roof)*lerp(.62,1.38,frac(Rand*3.77)),far)*lerp(1.,FarShade,far) : lerp(1.,FarShade,far);
+#if LEAFY
+Through *= lerp(lerp(.55,1.,roof),.30*roof,far);
+float3 out3 = WP-Seat-Rise*High;
+float3 ball = normalize(out3/(.20*tallest)+Rise*(.25+1.3*up*up));
+Normal = normalize(lerp(Normal,TransformWorldVectorToTangent(Parameters.TangentToWorld,ball),(FarShade < .79 ? .8 : 0.)*far*(1.-.7*snow)));
+#endif
 return color;
 //#part wind
 // The whole plant leans with the wind and swings back at its own pace (long trees slowly), its twigs nod, its leaves tremble.
 float3 blow = SurfaceWind.xyz-Rise*dot(SurfaceWind.xyz,Rise);
 float force = length(blow), gust = saturate(SurfaceWind.w);
-if (force < .05) { return 0.; }
+float3 sunk = 0.;
+#if LEAFY
+#else
+sunk = -Rise*(step(3.5,StillVoxels)*saturate(SurfaceWater.y)*15.*(1.-smoothstep(12.,55.,High))*smoothstep(28.,75.,length(WP-Seat-Rise*High)));
+#endif
+if (force < .05) { return sunk; }
 float3 along = blow/force;
 float tall = max(100.*Height*Grown,20.), up = clamp(High/tall,0.,1.6), strength = saturate(force/22.);
-float phase = 6.2832*Rand+dot(Seat,along)*.0009;
+// (By its own place, not by the wind's direction times the place: a world's radius from the middle a turn of a thousandth of a degree was half a swing, and a crown stood elsewhere in every frame.)
+float phase = frac(.25*StillVoxels) > .4 ? 6.2832*(Rand+dot(frac(Seat/7000.),float3(1.,1.,1.))) : 6.2832*Rand+dot(Seat,along)*.0009;
 float pace = 6.2832/(.55+.105*sqrt(tall));
 float swing = sin(Time*pace-phase)+.45*sin(Time*pace*1.73-2.1*phase);
 float lean = tall*Bend*up*up*strength*(.35+.55*gust+.30*swing*(.4+gust));
@@ -61,4 +84,5 @@ float3 shift = along*lean-Rise*.35*lean*up+nod*(Twig*strength*reach*(.4+gust));
 float3 leaf = WP*.21;
 shift += sin(Time*float3(11.3,9.7,13.1)+leaf.yzx+leaf*1.7)*(Leaf*strength*(.3+.7*gust));
 #endif
-return shift;
+// (A crown drawn as voxels does not move. Told of a sway it does not make, the smoothing over time wipes it into pale smoke. Voxels are known by the vertex colour's alpha.)
+return sunk+shift*(1.-step(.25,frac(.5*StillVoxels))*step(Flat,.997));

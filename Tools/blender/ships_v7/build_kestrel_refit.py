@@ -124,6 +124,8 @@ def cabin_shell(doc):
 def reseat(doc, seat=lambda name: name.endswith("_seat")):
     names = [m.get("name", "") for m in doc.doc["materials"]]
     for node in doc.doc["nodes"]:
+        if cockpit.NEST and seat(node.get("name", "")):
+            node.pop("mesh", None)          # (hers comes with fighter3_nest.py)
         if "mesh" in node and seat(node.get("name", "")):
             for part in doc.doc["meshes"][node["mesh"]]["primitives"]:
                 paint = next((v for k, v in SEAT.items() if k in names[part["material"]]), None)
@@ -216,8 +218,10 @@ def build(output, shape=hull, name="kestrel_refit", palette=PALETTE, live=False,
             if not live:
                 _pictures(panels)
             # Behind the second head: a rack of boxes under a padded beam, so that the wall is not a bare disc.
-            skin_box(panels, (.462, 0., 1.52), (.050, .92, .070), "Pad")
-            for y in (-.30, 0., .30):
+            # (The new interior has a wall of its own there.)
+            if not cockpit.NEST:
+                skin_box(panels, (.462, 0., 1.52), (.050, .92, .070), "Pad")
+            for y in () if cockpit.NEST else (-.30, 0., .30):
                 skin_box(panels, (.456, y, 1.66), (.034, .24, .13), "Graphite")
                 for k in range(4):
                     skin_box(panels, (.475, y, 1.62+.026*k), (.006, .19, .010), "Seal")
@@ -230,6 +234,8 @@ def build(output, shape=hull, name="kestrel_refit", palette=PALETTE, live=False,
             shape.helm(hardware)
         inside[place] = panels.moved(lambda q: q+off).add_to(doc, f"{name}_cockpit_{place}", palette)
         _moved(hardware, off).add_to(doc, f"{name}_switches_{place}", palette)
+        if cockpit.DRESS:
+            shape.Outside(9).add(cockpit.DRESS(site).moved(lambda q: q+off)).add_to(doc, f"{name}_dash_{place}", palette)
     reseat(doc)
     _write(doc, output/(name+".glb"))
     report["meshes"]["hull_static"] = {"filename": name+".glb", "skin": counts, "cockpit": inside, "skin_triangles": skin.count()}

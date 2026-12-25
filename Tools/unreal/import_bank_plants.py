@@ -101,7 +101,7 @@ return saturate(tissue);
 """
 
 
-def growth_material(ue, title, pixel, posture, maps=(), tissue=None):
+def growth_material(ue, title, pixel, posture, maps=(), tissue=None, still=False):
     from build_precipitation import water_node
     from build_content import EDIT, connect, connect_property, custom_node, expr, finish, material_asset
     from build_groundcover import BREEZE_CODE, STEM_CODE, pressure_inputs
@@ -135,7 +135,8 @@ def growth_material(ue, title, pixel, posture, maps=(), tissue=None):
     connect(stem, "", carry, "VS")
     motion = custom_node(mat, BREEZE_CODE, kind.CMOT_FLOAT3,
                          common+[("Clock", clock, ""), ("Breeze", breeze, "RGB")]+pressure_inputs(mat), -1040, 547)
-    connect_property(motion, "", props.MP_WORLD_POSITION_OFFSET)
+    if not still:  # (what lies on the ground does not sway)
+        connect_property(motion, "", props.MP_WORLD_POSITION_OFFSET)
     inputs = [("Key", coord, ""), ("Life", carry, ""), ("SurfaceWater", water_node(mat, 270), "")]
     for i, (pin, texture) in enumerate(maps):
         node = expr(mat, ue.MaterialExpressionTextureObject, -824, -560-244*i)

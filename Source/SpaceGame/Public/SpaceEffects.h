@@ -36,6 +36,13 @@ public:
 	void Round(const FVector& AtCm, const FVector& VelocityCm, double FlownCm, const FLinearColor& Colour);
 	/** An engine's flame: from the nozzle, back along Back, RadiusCm at the mouth; Level 0 (out) to 1 (full burn). */
 	void Plume(const FVector& NozzleCm, const FVector& Back, double RadiusCm, double Level, const FLinearColor& Colour);
+	/** The same as a body of light with a hot core, its shock cells and a soft edge (the Wyvern's M_WyvernExhaust). Across: the wide way of the
+	 * mouth, Aspect times the other. Air: 1 at sea level, 0 in space, where it spreads. Gain: 1 by day. */
+	void Jet(const FVector& NozzleCm, const FVector& Back, const FVector& Across, double RadiusCm, double Aspect, double Level, double Boost, double Air, double Gain, int32 Tone = 0, double Long = 1.0);
+	/** The air behind an engine shimmers: thick air more, none none. (-HotAir, off until its film has been compared.) */
+	void HotAir(const FVector& NozzleCm, const FVector& Back, const FVector& Across, double RadiusCm, double Level, double Air);
+	/** Whether ships that ask for one get it (-PriorJets: the plain cone instead). */
+	static bool HasJets();
 	/** A beam between two places (a mining laser). */
 	void Beam(const FVector& FromCm, const FVector& ToCm, double WidthCm, const FLinearColor& Colour);
 	/** A lamp's glow, or any soft ball of light, this frame. */
@@ -139,6 +146,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> PlumeShapes;
 	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> JetShapes;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> AirShapes;
+	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> ChunkShapes;
 	UPROPERTY()
 	TArray<TObjectPtr<UPointLightComponent>> Lamps;
@@ -153,6 +164,10 @@ private:
 	struct FFramePlume { FVector AtCm; FQuat Turn; FVector SizeCm; FLinearColor Colour; float Level; };
 	TArray<FFrameGlow> FrameGlows;
 	TArray<FFramePlume> FramePlumes;
+	struct FFrameJet { FVector AtCm; FQuat Turn; FVector SizeCm; float Numbers[18]; };
+	TArray<FFrameJet> FrameJets;
+	struct FFrameAir { FVector AtCm; FQuat Turn; FVector SizeCm; float Numbers[9]; };
+	TArray<FFrameAir> FrameAirs;
 	// What gives light this frame: the brightest few blasts and flashes.
 	struct FLit { FVector AtCm; double Lumens; double ReachCm; FLinearColor Colour; };
 	TArray<FLit> Lit;

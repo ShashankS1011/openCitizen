@@ -414,5 +414,26 @@ def regenerate():
     )
 
 
+def since():
+    """Survey the present sources again. Only uses may have been added; anything else needs a full rebuild."""
+    from . import renewal
+
+    city = survey.load()
+    new = json.loads(renewal.encoded(survey_records(city, ledger(city))))
+    old = json.loads(renewal.INDEX.read_bytes())
+    for key in new.keys() - {"sources", "protected"}:
+        if new[key] != old[key]:
+            raise ValueError("More than the uses changed: " + key)
+    changed = {p: h for p, h in new["sources"].items() if old["sources"].get(p) != h}
+    if new["sources"].keys() != old["sources"].keys():
+        raise ValueError("The list of sources changed")
+    added = {k: sorted(set(v) - set(old["protected"].get(k, ()))) for k, v in new["protected"].items()}
+    added = {k: v for k, v in added.items() if v}
+    renewal.SINCE.write_bytes(renewal.encoded(dict(sources=changed, protected=added)))
+    print(len(changed), "sources surveyed again, newly kept:", added)
+
+
 if __name__ == "__main__":
-    regenerate()
+    import sys
+
+    since() if "--since" in sys.argv[1:] else regenerate()

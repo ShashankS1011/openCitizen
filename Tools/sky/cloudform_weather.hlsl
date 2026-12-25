@@ -17,7 +17,7 @@ if (Alt < CloudTopM && Alt > -900.)
     // A texel of the map is a kilometre or two: stir the lookup so its grid never shows.
     float4 Stir = SKY_VOLUME(ShapeMap, Air * (SeaM / 23700.), 0.);
     float4 Fret = SKY_VOLUME(ShapeMap, Air * (SeaM / 7900.) + .61, 1.);
-    float4 Map = SKY_CUBE(WeatherMap, Air + ((float3(Stir.b, Stir.r, Stir.g) - .5) * 2600. + (float3(Fret.g, Fret.b, Fret.r) - .5) * 1100.) / SeaM, MapLod);
+    float4 Map = SKY_CUBE(WeatherMap, Air + ((float3(Stir.b, Stir.r, Stir.g) - .5) * 2600. + (float3(Fret.g, Fret.b, Fret.r) - .5) * 1100.) / SeaM, MapLod + MapSoft);
     Map.r *= CoverScale;
     Map.ba *= min(1., CoverScale);
     // Weather asked for by the story: a rain front over one place.
@@ -43,10 +43,16 @@ if (Alt < CloudTopM && Alt > -900.)
             // Above the foot the outline changes with height as well: no wall stands straight up.
             float4 Warp = SKY_VOLUME(ShapeMap, Air * ((SeaM + .25 * max(0., Alt - CloudBaseM)) / 29000.) + .13, 1.);
             float Climb = saturate((Alt - CloudBaseM) / max(1., CloudTopM * .84 - CloudBaseM));
-            float FlareKm = -4. * smoothstep(.62, 1., Climb);
+            // One tower leads, broad at its foot and slimmer above, and leans with the wind aloft until its head spreads under the ice. Younger ones
+            // stand in a line on its flank, each lower than the last. (One round trunk of eighteen kilometres looked like a block.)
+            float2 Stand = GreatKm - float2(.76, .65) * (10. * Climb * sqrt(Climb));
+            float TrunkKm = length(Stand) - lerp(8.6, 4.3 + 1.6 * Climb, smoothstep(.09, .37, Climb)) - 5. * smoothstep(.60, 1., Climb);
+            float3 Young = float3(length(Stand - float2(-3.6, -8.4)), length(Stand - float2(-6.2, -14.)), length(Stand - float2(-8.6, -19.)))
+                - float3(3.7, 2.9, 2.1) * sqrt(saturate(1. - Climb / float3(.74, .50, .30))) + 30. * max(0., Climb - float3(.74, .50, .30));
+            TrunkKm = min(TrunkKm, min(Young.x, min(Young.y, Young.z)));
             float Round = AwayKm + (Warp.r - .5) * 9. + (Warp.g - .5) * 5.;
-            Great.x = HeroK * smoothstep(12.5, 5.5, Round + FlareKm);
-            Great.y = HeroK * smoothstep(11., 17., Round) * smoothstep(70., 34., Round);
+            Great.x = HeroK * smoothstep(2.7, -2.7, TrunkKm + (Warp.r - .5) * 6. + (Warp.g - .5) * 4.);
+            Great.y = HeroK * smoothstep(1., 5., TrunkKm + (Warp.r - .5) * 6. + (Warp.g - .5) * 4.) * smoothstep(70., 34., Round);
             // Rain falls through slower air: it trails behind its cloud, frays the further it falls, and its rim dries up on the way.
             float FallKm = max(0., CloudBaseM - Alt) * .001, FrayKm = 0.;
             if (FallKm > 0. && AwayKm < 20.)
@@ -66,7 +72,7 @@ if (Alt < CloudTopM && Alt > -900.)
     Grand = max(smoothstep(0., .3, HeroK) * smoothstep(118., 90., length(GreatKm)), smoothstep(1.45, 1.2, CycloneAt));
     Grand = max(Grand, max(step(.5, DustOn), smoothstep(16000., 48000., length(EyeM) - SeaM)));
     // Air sinks round a great storm: the heaps there are few and low, but for the line that feeds it.
-    float Feeds = smoothstep(9., 3., abs(GreatKm.y + 5.)) * smoothstep(5., -7., GreatKm.x);
+    float Feeds = smoothstep(9., 3., abs(GreatKm.x * .88 - GreatKm.y * .47)) * smoothstep(5., -7., GreatKm.x * .47 + GreatKm.y * .88);
     Map = lerp(Map, float4(Map.r * lerp(.45, .9, Feeds), min(Map.g, lerp(.22, .5, Feeds)), Map.b, 0.), Great.y);
     Map.a = max(Map.a * (1. - Great.x), Great.z);
     Map = lerp(Map, float4(.95, .97, Map.b, Map.a), Great.x);
@@ -108,16 +114,16 @@ if (Alt < CloudTopM && Alt > -900.)
     }
     // Where towers stand their ice spreads out under the warm air above: far beyond them, and further on the lee side.
     float AnvilM = CloudTopM * .84;
-    if (Grand > 0. && DustOn < .5 && Alt - AnvilM < 2300. && Alt - AnvilM > -1900. - 800. * HeroK * step(length(GreatKm), 34.))
+    if (Grand > 0. && DustOn < .5 && Alt - AnvilM < 2300. && Alt - AnvilM > -1900. - 1200. * HeroK * step(length(GreatKm), 34.))
     {
         float3 Lee = normalize(cross(float3(0., 0., 1.), Air) + 1.e-4);
-        float4 Wide = .5 * (SKY_CUBE(WeatherMap, Air - Lee * (14000. / SeaM), 3.6) + SKY_CUBE(WeatherMap, Air - Lee * (30000. / SeaM), 4.8));
-        float4 Band = SKY_CUBE(WeatherMap, Air - Lee * (6000. / SeaM), max(1.6, log2(max(1., FarM * PixelRad / 1100.))));
+        float4 Wide = .5 * (SKY_CUBE(WeatherMap, Air - Lee * (14000. / SeaM), 3.6 + MapSoft) + SKY_CUBE(WeatherMap, Air - Lee * (30000. / SeaM), 4.8 + MapSoft));
+        float4 Band = SKY_CUBE(WeatherMap, Air - Lee * (6000. / SeaM), max(1.6, log2(max(1., FarM * PixelRad / 1100.))) + MapSoft);
         float Reach = smoothstep(.04, .60, Wide.a * smoothstep(.2, .5, Wide.g) * .75 + Band.a * smoothstep(.3, .6, Band.g) * .25);
-        Reach = max(Reach, HeroK * smoothstep(35., 9., length((GreatKm - float2(9., 0.)) / float2(1.5, 1.)) + (LiftR - .5) * 17.));
-        float CoreKm = length(GreatKm) - 3.5;
-        float Lowest = AnvilM + 350. - 1550. * Reach * saturate(Reach * 1.25 - .12 + .42 * lerp(2.1, .5, Reach)) - 1300. * HeroK * smoothstep(16., 8., CoreKm);
-        float Highest = AnvilM + 1010. + 495. * Band.a + 850. * HeroK * smoothstep(6.5, 1.5, CoreKm);
+        Reach = max(Reach, HeroK * smoothstep(35., 9., length(float2(dot(GreatKm, float2(.76, .65)) - 22., dot(GreatKm, float2(-.65, .76))) / float2(1.5, .95)) + (LiftR - .5) * 17.));
+        float CoreKm = length(GreatKm - float2(7.6, 6.5)) - 3.5;
+        float Lowest = AnvilM + 350. - 1550. * Reach * saturate(Reach * 1.25 - .12 + .42 * lerp(2.1, .5, Reach)) - 1700. * HeroK * smoothstep(15., 4., CoreKm);
+        float Highest = AnvilM + 1010. + 495. * Band.a + 1150. * HeroK * smoothstep(7.5, .5, CoreKm);
         float SheetOffM = Reach > 0. ? max(Lowest - Alt, Alt - Highest) : 700.;
         IceOffM = min(IceOffM, SheetOffM);
         Ice = max(Ice, step(SheetOffM, 2.));
@@ -159,7 +165,7 @@ if (Alt < CloudTopM && Alt > -900.)
         float RimFar = smoothstep(40000., 130000., FarG) * Grand * (1. - Great.x) * Deep;
         if (RimFar > .01)
         {
-            float Wide = .5 * (SKY_CUBE(WeatherMap, Air, 5.2).r + SKY_CUBE(WeatherMap, Air, 6.3).r);
+            float Wide = .5 * (SKY_CUBE(WeatherMap, Air, 5.2 + MapSoft).r + SKY_CUBE(WeatherMap, Air, 6.3 + MapSoft).r);
             Thick *= lerp(1., lerp(.24, 1., smoothstep(.22, .72, Wide + (Broad.r - .5) * .30)), RimFar);
         }
         float RoomM = CloudTopM - Base - 250.;
@@ -176,7 +182,7 @@ if (Alt < CloudTopM && Alt > -900.)
             float Sheet = smoothstep(.60, .86, Map.r) * smoothstep(.36, .50, Map.g) * (1. - smoothstep(.78, .95, Map.g)) * smoothstep(.78, .52, Broad.g);
             Lumps = lerp(Lumps, .56 + .44 * Lumps, Sheet);
             Lumps = lerp(Lumps, .42 * Lumps + .52, smoothstep(70000., 240000., FarG) * (1. - Sheet) * (1. - .55 * Deep) * Grand); // the grain may fill it
-            float HeadHeap = 1. - .84 * smoothstep(.15, 1.10, Hn), HeadDeck = 1. - smoothstep(.62, 1.05, Hn);
+            float HeadHeap = 1. - .84 * smoothstep(.15, 1.10, Hn) - .42 * smoothstep(.95, 1.17, Hn), HeadDeck = 1. - smoothstep(.62, 1.05, Hn);
             float HeadDeep = 1. - lerp(.74, .46, Great.x) * smoothstep(.04, 1., Hn) + smoothstep(.86, .97, Map.g) * .55 * smoothstep(.72, .90, Hn) - 1.1 * smoothstep(1., 1.14, Hn);
             float Head = lerp(lerp(lerp(HeadHeap, HeadDeck, Flat), HeadDeep, Deep), HeadDeck, .8 * Sheet);
             float Full = lerp(lerp(lerp(.80, .83, Flat), .84 + .10 * Great.x, Deep), .97, Sheet);
@@ -188,9 +194,9 @@ if (Alt < CloudTopM && Alt > -900.)
             Clear = (1. - Fill - Lumps - 2. * step(.02, Veiled) - .10 - .16 * Soft - .20 * smoothstep(.5, 4.5, Lod) - .24 * smoothstep(.75, 1., Flat)) * ClearM;
         }
         // It knows the heaps only. The ice above them, the shelf and the rain begin where they like: no leap may end inside them.
-        float IceFootM = min(IceM - 1150., Grand > 0. && DustOn < .5 ? CloudTopM * .84 - 1900. - 800. * HeroK * step(length(GreatKm), 45.) : IceM - 1150.);
+        float IceFootM = min(IceM - 1150., Grand > 0. && DustOn < .5 ? CloudTopM * .84 - 1900. - 1200. * HeroK * step(length(GreatKm), 45.) : IceM - 1150.);
         Clear = min(Clear, Alt < IceFootM ? max(IceFootM - Alt, 250.) : max(min(IceOffM, 700.), 40.));
-        if (HeroK > .01) Clear = min(Clear, max(500., (length(GreatKm) - 21.) * 700.));
+        if (HeroK > .01) Clear = min(Clear, max(500., (length(GreatKm) - 27.) * 700.));
         if (Shelf.y < 22. || (ShaftOn > 0. && Alt < ShaftTopM)) Clear = min(Clear, 450.);
         Clear = min(Clear, max(ShelfOffM * .6, 40.));
         if (Clear > 3.)
@@ -199,7 +205,7 @@ if (Alt < CloudTopM && Alt > -900.)
     // Air with nothing in it at all: up to the next height where something may begin, or as far as the weather around allows.
     else if (LightM <= 0. && DustOn < .5 && Body + Ice + Shaft + Mist + Under < .5)
     {
-        float4 Around = SKY_CUBE(WeatherMap, Air, 4.); // some ten kilometres each way
+        float4 Around = SKY_CUBE(WeatherMap, Air, 4. + MapSoft); // some ten kilometres each way
         float FootM = CloudBaseM - 420., Clear;
         if (Alt < FootM)
         {
@@ -213,7 +219,7 @@ if (Alt < CloudTopM && Alt > -900.)
             Clear = Alt < IceFootM ? max(IceFootM - Alt, 250.) : max(min(IceOffM, 700.), 40.);
             Clear = min(Clear, Around.r < .004 ? 7000. : 700.);
         }
-        if (HeroK > .01) Clear = min(Clear, max(500., (length(GreatKm) - 21.) * 700.));
+        if (HeroK > .01) Clear = min(Clear, max(500., (length(GreatKm) - 27.) * 700.));
         Clear = min(Clear, max(ShelfOffM * .6, 40.));
         if (StormOverride > 0.) Clear = min(Clear, 500.);
         Found.r = -Clear;

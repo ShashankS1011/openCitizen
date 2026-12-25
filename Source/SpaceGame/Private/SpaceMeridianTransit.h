@@ -69,7 +69,8 @@ private:
 	};
 
 	int32 FindGate(const ASpaceSite& Site, const ASpaceCharacter& By) const;
-	void Arrive(ASpaceSite& Site, APlanetActor& Planet, ASpaceCharacter& By, const FGate& Gate);
+	void TryGate(const ASpaceSite& Site, const APlanetActor* Planet, float DeltaSeconds);
+	bool Arrive(ASpaceSite& Site, APlanetActor& Planet, ASpaceCharacter& By, const FGate& Gate);
 	void Animate();
 
 	TSharedPtr<FSpaceScenicFerry> TideLine;

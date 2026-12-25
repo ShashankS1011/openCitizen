@@ -69,12 +69,16 @@ float age = 99., thickM = max(BedM,.02), stirred = 0., heap = 0.;
 {
     float4 surf = Sea.Surf(age);
     float2 sheet = Sea.Sheet();
-    float dry = 1.-smoothstep(.02,.55,Sea.DepthM), seen = 1.-smoothstep(5.,30.,pixelM);
+    float dry = 1.-smoothstep(.02,lerp(.10,.55,Sea.Open),Sea.DepthM), seen = 1.-smoothstep(5.,30.,pixelM);
     float3 across = cross(seenX,seenY);
-    float whole = dot(across,Sea.Up);
+    float whole = dot(across,Sea.Up), leans = 1., falls = 0.;
     if (abs(whole) > 1.e-7)
     {
         float3 rise = (cross(seenY,Sea.Up)*depthX+cross(Sea.Up,seenX)*depthY)/whole;
+        // Crests follow the depth. Where the bed hardly rises they would lie hundreds of metres apart, as closed rings round every hump; real
+        // ones have spent themselves on the way across such a flat.
+        leans = smoothstep(.003,.014,length(rise));
+        falls = length(rise);
         rise *= min(1., .16/max(length(rise),1.e-4));
         float3 face = rise*(surf.y*(1.-dry));
         slope += face*min(1., .95/max(length(face),1.e-4))*seen;
@@ -83,12 +87,21 @@ float age = 99., thickM = max(BedM,.02), stirred = 0., heap = 0.;
     thickM = max(0., BedM+lerp(surf.x,sheet.x,dry));
     // The front of a bore tumbles: lumps on it, and holes in the web behind.
     float lumps = .5*web.y+.5*webFine.x;
-    white = max(white, surf.z*(.80+.40*lumps));
+    white = max(white, surf.z*(.80+.40*lumps)*leans);
     slope += Sea.Flat(float3(web.x-webFine.x, webFine.x-web.y, web.y-web.x))*(.75*surf.w*woven);
     // On the sand: a rim of froth while it comes, torn lines while it drains.
     float rim = (1.-smoothstep(.012,.075,thickM))*step(BedM,.6);
-    white = max(white, dry*lerp(.30*(1.-smoothstep(.0,.16,thickM)), .92*rim+.42, sheet.y)*smoothstep(-.75,-.05,BedM));
-    stirred = saturate(1.35*surf.z+.55*(1.-smoothstep(.2,2.6,Sea.DepthM/max(.3,.5*Sea.Sea))));
+    white = max(white, dry*lerp(.30*(1.-smoothstep(.0,.16,thickM)), .92*rim+.42, sheet.y)*smoothstep(-.75,-.05,BedM)*smoothstep(.02,.30,Sea.Open)*leans);
+    // Where the ground drops off steeply no wave has room to break: it strikes the rock, and white water works along the foot, wider and narrower with every swell.
+    float struck = smoothstep(.20,.55,falls)*Sea.Open, off = max(BedM,0.)/max(falls,.2);
+    [branch] if (struck > .01)
+    {
+        float beat = .5+.5*sin(6.2832*(Sea.T/7.6+1.7*Sea.Along+.34*Sea.Torn)), reach = (.7+1.5*min(Sea.Sea,2.))*(.45+.75*beat+.5*Sea.Uneven);
+        float churn = struck*(1.-smoothstep(.2*reach,1.7*reach,off));
+        white = max(white, churn*(.50+.55*lumps));
+        stirred = max(stirred, .5*churn);
+    }
+    stirred = max(stirred, saturate(1.35*surf.z+.55*lerp(.25,1.,Sea.Open)*(1.-smoothstep(.2,2.6,Sea.DepthM/max(.3,.5*Sea.Sea)))));
     heap = surf.w;
 }
 // It dies by its holes growing, and what is left of it is a thin film that the water shows through.
@@ -130,3 +143,6 @@ seaBase = lerp(float3(.44,.50,.52), float3(.80,.83,.84), saturate(.45*torn+.60*w
 float bubbles = .75*stirred*exp(-max(age,0.)*.35)+.10*blown+.35*seaCover;
 seaAbsorb = Swallow*(1.+float3(.15,.35,1.5)*Storm);
 seaScatter = Cloudy*(1.+.8*Storm)+float3(.105,.090,.058)*(stirred*stirred*(.35+.25*Sea.Sea))+float3(.20,.24,.24)*bubbles;
+// Over a sheltered flat every tide lifts the silt: knee-deep water is brown there. Clear, it lay turquoise over the mud like a pool in a garden.
+float silt = Silt.x*(1.-smoothstep(.15,.55,Sea.Open))*(1.-smoothstep(1.,4.5,Sea.DepthM));
+seaAbsorb += silt*float3(.08,.30,.95); seaScatter += silt*float3(.130,.104,.066);

@@ -1,7 +1,7 @@
 """The material of the far crowd (-FarCrowd) and, when they are there, the reduced figures that wear it.
 
 M_StreetPeopleFar has the maths of M_StreetPeople (import_street_wear.py: keep the two alike), but the colours and the haircut
-of a person come with each instance, because all instances of a figure share one material. The order of the sixteen numbers is
+of a person come with each instance, because all instances of a figure share one material. The order of the twenty-eight numbers is
 FIELDS below; SpaceFarCrowd.cpp fills them. Today's figures keep their own material.
 
 Figures: SourceAssets/generated/far_crowd/{mid,far}/SK_Far*.fbx with a .json beside each. None there is no fault.
@@ -23,9 +23,10 @@ TARGET = "/Game/Characters/People/FarCrowd"      # (inside People, which is alwa
 SKELETON = "/Game/Characters/Mannequins/Meshes/SK_Mannequin"
 NAME = "M_StreetPeopleFar"
 FIELDS = (("SkinTone", 0, (.236, .105, .068)), ("HairTone", 3, (.022, .013, .009)), ("OwnDrill", 6, (1., 1., 1.)),
-          ("OwnSecond", 9, (1., 1., 1.)), ("OwnAccent", 12, (1., 1., 1.)))
+          ("OwnSecond", 9, (1., 1., 1.)), ("OwnAccent", 12, (1., 1., 1.)),
+          ("BaseDrill", 16, (0., 0., 0.)), ("BaseSecond", 19, (0., 0., 0.)), ("BaseAccent", 22, (0., 0., 0.)), ("HatTone", 25, (.2, .2, .2)))  # (the outfit's own dyes; 0: not known)
 CUT = 15
-LIMIT = {"mid": 7500, "far": 2200}
+LIMIT = {"mid": 10500, "far": 2200}
 
 
 def usage(wanted):
@@ -62,7 +63,16 @@ float second = 1. - Which.y;
 float3 one = float3(1., 1., 1.);
 float3 own = lerp(one, OwnDrill, saturate(-Which.x)) * lerp(one, OwnSecond, saturate(second)) * lerp(one, OwnAccent, saturate(-second));
 own = lerp(own, one, saturate(What * 8.));
-return saturate(pow(saturate(Paint.rgb), 2.2 * lerp({DYE_DEPTH:.5f}, 1., hair)) * own * lerp(lerp(one, HairTone / .70, hair), SkinTone / .80, skin));""",
+// (import_street_wear.py: dust, rubbed edges and bare thread do not change with the dye.)
+float3 seen = pow(saturate(Paint.rgb), 2.2);
+float3 woven = BaseDrill * saturate(-Which.x) + BaseSecond * saturate(second) + BaseAccent * saturate(-second);
+float3 share = seen / max(woven, .0007);
+float cloth = min(share.r, min(share.g, share.b));
+float3 dyed = woven * pow(max(own, 1.e-4), 1. / {DYE_DEPTH:.5f}) * cloth + seen - woven * cloth;
+float hat = step(11.5, Which.x) * (1. - saturate(What * 8.));
+float known = step(.0005, max(woven.r, max(woven.g, woven.b))) * (1. - saturate(What * 8.));
+float3 worn = lerp(pow(seen, lerp({DYE_DEPTH:.5f}, 1., hair)) * own, pow(max(dyed, 0.), {DYE_DEPTH:.5f}), known);
+return saturate(lerp(worn * lerp(lerp(one, HairTone / .70, hair), SkinTone / .80, skin), HatTone, hat));""",
                        unreal.CustomMaterialOutputType.CMOT_FLOAT3,
                        [("Paint", paint, ""), ("What", paint, "A"), ("Which", cuts, ""), *own], -300, -300)
     one = unreal.CustomMaterialOutputType.CMOT_FLOAT1
@@ -79,10 +89,24 @@ return saturate(pow(saturate(Paint.rgb), 2.2 * lerp({DYE_DEPTH:.5f}, 1., hair)) 
     for a, b, pin in ((middle, away, "A"), (place, away, "B"), (away, near, "")):
         if not edit.connect_material_expressions(a, "", b, pin):
             raise RuntimeError("The fold of the haircuts is not connected")
-    fold = custom_node(mat, "float2 of = round(float2(Cuts.x, 1. - Cuts.y)); return (of.x > .5 && abs(of.x - Worn) > .5 && abs(of.y - Worn) > .5) ? Away : float3(0., 0., 0.);",
+    # Hats are 12 to 15 in the first UV; which one is worn comes on top of the haircut, 64 for the first of them, 128 for the second...
+    two, one_ = unreal.CustomMaterialOutputType.CMOT_FLOAT2, unreal.CustomMaterialOutputType.CMOT_FLOAT1
+    lid = custom_node(mat, "return Cuts.x > 11.5 && abs(round(Cuts.x) - 11. - floor((Worn + .5) / 64.)) > .5 ? Away : float3(0., 0., 0.);",
+                      unreal.CustomMaterialOutputType.CMOT_FLOAT3, [("Cuts", cuts, ""), ("Worn", worn, ""), ("Away", near, "")], -300, 860)
+    cuts = custom_node(mat, "return Cuts.x > 11.5 ? float2(0., 1.) : Cuts;", two, [("Cuts", cuts, "")], -520, 560)
+    worn = custom_node(mat, "return Worn - 64. * floor((Worn + .5) / 64.);", one_, [("Worn", worn, "")], -520, 660)
+    # (FOLD in import_street_wear.py: 16 more for a beard, 32 for a moustache.)
+    fold = custom_node(mat, """float2 of = round(float2(Cuts.x, 1. - Cuts.y));
+float worn = round(Worn), lip = step(31.5, worn), chin = step(15.5, worn - 32. * lip), cut = worn - 32. * lip - 16. * chin;
+bool off = of.x > 8.5 && of.x < 10.5 ? (of.x < 9.5 ? chin : lip) < .5 : (of.x > .5 && abs(of.x - cut) > .5 && abs(of.y - cut) > .5);
+if (cut > 10.5 && of.x == 6. && of.y == 7.) { off = false; }
+return off ? Away : float3(0., 0., 0.);""",
                        unreal.CustomMaterialOutputType.CMOT_FLOAT3, [("Cuts", cuts, ""), ("Worn", worn, ""), ("Away", near, "")], -300, 640)
+    both = expr(mat, unreal.MaterialExpressionAdd, -100, 740)
+    if not (edit.connect_material_expressions(fold, "", both, "A") and edit.connect_material_expressions(lid, "", both, "B")):
+        raise RuntimeError("The fold of the hats is not connected")
     prop = unreal.MaterialProperty
-    for node, pin in ((base, prop.MP_BASE_COLOR), (rough, prop.MP_ROUGHNESS), (shine, prop.MP_SPECULAR), (fold, prop.MP_WORLD_POSITION_OFFSET)):
+    for node, pin in ((base, prop.MP_BASE_COLOR), (rough, prop.MP_ROUGHNESS), (shine, prop.MP_SPECULAR), (both, prop.MP_WORLD_POSITION_OFFSET)):
         connect_property(node, "", pin)
     finish(mat, path)
     # A packaged game cannot add the flag afterwards: without it the crowd would stand there in the grey default material.
@@ -98,7 +122,8 @@ def figures(look):
     if not isinstance(skeleton, unreal.Skeleton):
         raise RuntimeError("The mannequin's skeleton is missing")
     made = 0
-    for size, limit in LIMIT.items():
+    # (Only "mid" is drawn so far. The small ones already imported stay as they are.)
+    for size, limit in (("mid", LIMIT["mid"]),):
         for source in sorted((SRC/size).glob("SK_Far*.fbx")):
             role = source.stem.split("_", 2)[2]
             spec = json.loads((SRC/size/f"{role}.json").read_text(encoding="utf8"))

@@ -4,10 +4,10 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpacePlaceLayer.h"
+#include "SpacePlaceSum.h"
 
 namespace TernPlan
 {
@@ -24,11 +24,7 @@ namespace TernPlan
 		const FString Path = FSpaceCityInteriorManifest::ResolveSidecarPath(Name);
 		if (Path.IsEmpty() || !Plan->TryGetStringField(TEXT("interiors_sha1"), Expected) ||
 			!FFileHelper::LoadFileToArray(Bytes, *Path)) { return false; }
-		FSHAHash Digest;
-		FSHA1::HashBuffer(Bytes.GetData(), Bytes.Num(), Digest.Hash);
-		if (Digest.ToString().Equals(Expected, ESearchCase::IgnoreCase)) { return true; }
-		UE_LOG(LogTemp, Display, TEXT("[tern] expected %s for %s, found %s"), *Expected, *Path, *Digest.ToString());
-		return false;
+		return SpacePlaceSum::Same(TEXT("the Tern House hotels"), FPaths::GetCleanFilename(Path), Bytes, Expected);
 	}
 
 	static bool Vector(const FDoc& Row, const TCHAR* Key, FVector& Result)

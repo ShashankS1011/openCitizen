@@ -74,6 +74,9 @@ namespace SpacePlaceRoom
 			const FVector Side = Place.EntryStandWorldCm+Up*((Hip-Place.EntryStandWorldCm) | Up);
 			return Between(World, Side+Up*48., Hip+Up*48., Place.PartId) ? EIs::Blocked : EIs::Free;
 		}
+		// Begun inside a crate, or met by the shelf inside a counter, the probe takes that for the floor and finds the air above it free. (The
+		// city's own places have their floor within a centimetre.)
+		if (Hit.bStartPenetrating || ((Floor-Place.EntryStandWorldCm) | Up) > 30.) { return EIs::Blocked; }
 		if (Filled(World, Floor+Up*110., Turn, FVector(14., 21., 52.), FString())) { return EIs::Blocked; }
 		// From what they have before them back to where they are to stand: a machine with its glass to a wall has its customer in the wall or behind it.
 		const double Reach = Place.bHasHandIK ? FMath::Clamp((Place.HandIKTargetWorldCm-Place.EntryStandWorldCm) | Ahead, 0., 120.) : 0.;

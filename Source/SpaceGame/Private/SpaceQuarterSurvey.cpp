@@ -228,6 +228,24 @@ namespace SpaceQuarterSurvey
 		return false;
 	}
 
+	// -QuarterFly=568:x/y/z+... with -QuarterTravel: that view moves on by so many metres a second, still looking at its target.
+	static void Fly(int32 Id, double Seconds, FView& Lens)
+	{
+		FString Text;
+		if (!Moving() || !FParse::Value(FCommandLine::Get(), TEXT("QuarterFly="), Text)) { return; }
+		TArray<FString> Ways;
+		Text.ParseIntoArray(Ways, TEXT("+"));
+		for (const FString& Way : Ways)
+		{
+			FString Shot, Rest;
+			TArray<FString> N;
+			if (!Way.Split(TEXT(":"), &Shot, &Rest) || FCString::Atoi(*Shot) != Id || Rest.ParseIntoArray(N, TEXT("/")) != 3) { continue; }
+			Lens.Eye += FVector(FCString::Atod(*N[0]), FCString::Atod(*N[1]), FCString::Atod(*N[2])) * FMath::Max(0., Seconds);
+			Lens.Ground = Lens.Eye.Z - 1.64;
+			return;
+		}
+	}
+
 	FView View(int32 Id, double Seconds)
 	{
 		FEyeProbe::Begin();
@@ -255,7 +273,7 @@ namespace SpaceQuarterSurvey
 			Result.Fov = static_cast<float>((*Row)[14]->AsNumber());
 			Result.Ground = (*Row)[15]->AsNumber();
 			if ((Id >= 540 && Id < 552 && Result.Block!=113) || (Id >= 552 && Id <= 563 && Result.Block!=701)) { return {}; }
-			if (CloseLook(Id, Result)) { return Result; }
+			if (CloseLook(Id, Result)) { Fly(Id, Seconds, Result); return Result; }
 			const double Duration = WalkDuration(Id);
 			if (Duration > 0.)
 			{

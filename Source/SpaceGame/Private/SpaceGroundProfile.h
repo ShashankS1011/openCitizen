@@ -8,6 +8,9 @@ namespace SpaceGround
 {
 	using SpacePlayerStride::Ease;
 
+	inline bool bPriorBevel = false; // (-PriorBevel)
+	inline bool bStairSteps = false; // (the game sets it: SpaceBodyStairs.cpp)
+
 	struct FPlane
 	{
 		double Z = 0., XGrade = 0., YGrade = 0.;
@@ -80,6 +83,17 @@ namespace SpaceGround
 				if (std::abs(Origin.YGrade)>.84 || std::abs(Origin.XGrade)>.76
 					|| std::abs(Samples[Back].Z-Origin.Z-Origin.YGrade*At(Back))>12.
 					|| std::abs(Samples[Front].Z-Origin.Z-Origin.YGrade*At(Front))>12.) { return; }
+				if (!bPriorBevel && std::abs(Origin.YGrade)>.065)
+				{
+					// A slope goes on for more than a hand's breadth. The bevelled edge of a slab does not: taken for a ramp, it threw the
+					// heels up and dropped them again within three frames.
+					const auto Goes = [&](int I) { const FPlane& P = Samples[I]; return P.Hit && !P.Flat() && std::abs(P.Z-Origin.Z-Origin.YGrade*At(I))<3.; };
+					if (!Goes(Back) && !Goes(Front))
+					{
+						Samples[Radius-2] = Probe(At(Radius-2)); Samples[Radius+2] = Probe(At(Radius+2));
+						if (!Goes(Radius-2) && !Goes(Radius+2)) { return; }
+					}
+				}
 				Grade = Origin.YGrade;
 				Center = Origin.Z;
 				Valid = true;
@@ -181,6 +195,24 @@ namespace SpaceGround
 
 		bool Stairs() const { return Valid && Count>0; }
 
+		// How far off the flight is: nought from its first riser to its last, cm ahead of them or behind.
+		/** No edge left before them. */
+		bool Past() const
+		{
+			for (int J=0; J<Count; ++J) { if (Edges[J].Y>=0.) { return false; } }
+			return Count>0;
+		}
+		double Off(bool& Behind) const
+		{
+			double Least = 1.e9;
+			Behind = false;
+			for (int J=0; J<Count; ++J)
+			{
+				if (std::abs(Edges[J].Y)<Least) { Least = std::abs(Edges[J].Y); Behind = Edges[J].Y<0.; }
+			}
+			return Least;
+		}
+
 		double MotionGrade() const { return Stairs() && Count==1 ? 0. : Grade; }
 
 		static constexpr double SideReach = 21., ForwardReach = 4.*Spacing;
@@ -210,6 +242,16 @@ namespace SpaceGround
 			}
 			double Z = Samples[0].Z;
 			for (int J=0; J<Count; ++J) { if (Y >= Edges[J].At(X)) { Z += Rise; } }
+			return Z;
+		}
+
+		// The same between two places, on the average: a boot slid over an edge finds the next tread by and by.
+		double Over(double X, double Y, double Pad) const
+		{
+			if (!Stairs() || std::abs(Pad)<.1) { return Height(X,Y+Pad); }
+			const double A = std::min(Y,Y+Pad), B = std::max(Y,Y+Pad);
+			double Z = Samples[0].Z;
+			for (int J=0; J<Count; ++J) { Z += Rise*std::clamp((B-Edges[J].At(X))/(B-A),0.,1.); }
 			return Z;
 		}
 
@@ -267,17 +309,35 @@ namespace SpaceGround
 		double Blend = 0.;
 		double RunShare = 0.;
 		double SprintShare = 0.;
+		// The share of somebody captured on a flight, above nought up and below it down. They are drawn on treads
+		// of 16 to 34 cm; nought of theirs is the mean line of the treads.
+		double Steps = 0.;
+		static constexpr double Drawn = 16./34.;
+
+		bool On() const { return Blend!=0. || Steps!=0.; }
 
 		void Advance(const FProfile& Surface, double Dt, double Forward, double Speed, bool HoldDescent=false)
 		{
 			if (!(Dt>0. && Dt<.102)) { *this = {}; return; }
-			const double Target = Surface.Valid ? std::clamp(Surface.MotionGrade()/.57735,-1.,1.)
-				* Ease(.76,.96,Forward) * Ease(38.,126.,Speed) * (1.-.255*Ease(380.,590.,Speed)) : 0.;
+			double Climb = 0.;
+			if (bStairSteps && HoldDescent && Surface.Stairs())
+			{
+				// The last leg leaves the flight half a step after the body has.
+				bool Behind = false;
+				const double Off = Surface.Off(Behind);
+				const double Near = 1.-(Behind ? Ease(22.,46.,Off) : Ease(34.,60.,Off));
+				Climb = std::clamp(Surface.Grade/Drawn,-1.,1.) * Near * Ease(.76,.96,Forward) * Ease(8.,28.,Speed) * (1.-Ease(150.,210.,Speed));
+			}
+			Steps += (Climb-Steps) * (1.-std::exp(-11.*Dt));
+			if (std::abs(Steps)<.002) { Steps = 0.; }
+			const double Target = (1.-std::abs(Climb)) * (Surface.Valid ? std::clamp(Surface.MotionGrade()/.57735,-1.,1.)
+				* Ease(.76,.96,Forward) * Ease(38.,126.,Speed) * (1.-.255*Ease(380.,590.,Speed)) : 0.);
 			// An NPC follows the centre of each tread. Let the trailing
 			// ankle clear its riser before returning to the level loop.
 			const double Rate = HoldDescent && Blend<Target && Target<=0. ? 8. : 13.;
 			Blend += (Target-Blend) * (1.-std::exp(-Rate*Dt));
 			if (std::abs(Blend)<.002) { Blend = 0.; }
+			if (Steps!=0.) { Blend = std::clamp(Blend,std::abs(Steps)-1.,1.-std::abs(Steps)); }
 			SprintShare += (Ease(380.,590.,Speed)-SprintShare) * (1.-std::exp(-16.*Dt));
 			RunShare += (Ease(175.,283.,Speed)-RunShare) * (1.-std::exp(-16.*Dt));
 		}
@@ -289,7 +349,35 @@ namespace SpaceGround
 			// much farther under the runner as the sprint takes over.
 			const double Late = Ease(-12.,24.,-Y)*RunShare;
 			const double Down = Ball ? 4.5 + Late*(3.8+9.*SprintShare) : 1.9+Late*(1.+5.*SprintShare);
-			return Blend*(.57735*Y-(Blend>0. ? Up : -Down));
+			const double Own = Steps>0. ? Drawn*Y+(Ball ? -2.8 : 2.2) : -Drawn*Y+(Ball ? 2.8 : -4.7);
+			return Blend*(.57735*Y-(Blend>0. ? Up : -Down))+std::abs(Steps)*Own;
+		}
+		// Two treads a stride, whatever the length of the leg.
+		double Pair(double Length, const FProfile& Surface) const
+		{
+			return Surface.Stairs() ? Length+std::abs(Steps)*(2.*Surface.Run-Length) : Length;
+		}
+		// The left toe is furthest ahead at every whole Step. Hurry or dawdle a little, so that each boot
+		// comes down in the middle of a tread instead of being moved there.
+		double Meet(double Step, const FProfile& Surface, double Travel, double Long) const
+		{
+			if (!bStairSteps || !Surface.Stairs() || !(Travel>0.)) { return Step; }
+			const double Size = Surface.Run/34.;
+			const double Ball = (Surface.Grade>0. ? 36.8 : 31.3)*Size-2.*Surface.Run*(Step-std::floor(Step));
+			double Miss = Ball-(Surface.Edges[0].Y+.5*Surface.Run+6.*Size);
+			Miss -= Surface.Run*std::round(Miss/Surface.Run);
+			// (Most of it before the first boot is on the flight: too late, and that boot has to reach.)
+			const double Room = (Surface.Edges[0].Y>8. ? .5 : .25)*Travel;
+			// (Never backwards: the stride may still be the long one of the street.)
+			return Step+std::clamp(Miss,-std::min(Room,1.2*Travel*Surface.Run/std::max(Long,1.)),Room)/(2.*Surface.Run);
+		}
+		// What somebody in no hurry does on such a flight, and how they slow down for it. Own: -1 to 1.
+		static double Pace(const FProfile& Surface, double Own)
+		{
+			bool Behind = false;
+			const double Off = Surface.Off(Behind);
+			const double On = Surface.Run/((Surface.Grade>0. ? .64 : .57)*(1.+.09*Own));
+			return std::sqrt(On*On+440.*std::max(0.,Off-(Behind ? 18. : 20.)));
 		}
 		double Stride(double Flat, const FProfile& Surface) const
 		{
@@ -335,7 +423,7 @@ namespace SpaceGround
 
 		static FPlacement Resolve(const FProfile& Surface, const FPoint& Ankle, const FPoint& Ball,
 			double Gap, double TravelClearance, const SpacePlayerStride::FFootfall* Catch,
-			FTread* State = nullptr, bool Stable = false, double Dt = 0.)
+			FTread* State = nullptr, bool Stable = false, double Dt = 0., double Steps = 0.)
 		{
 			FPlacement P;
 			P.Load = 1.-Ease(1.,9.,Gap);
@@ -450,12 +538,18 @@ namespace SpaceGround
 					// tread, before it has started moving forward.
 					const double Arc = Ease(.05,5.,Gap)*(1.-Ease(6.,14.,Gap))*(1.-Ease(-14.,0.,TY));
 					const double Ahead = Surface.Height(TX,TY+P.Shift+13.);
-					P.Toe += std::max(0.,Ahead-P.Toe)*Arc;
+					P.Toe += std::max(0.,Ahead-P.Toe)*Arc*(1.-std::min(1.,Steps)); // (captured on a flight it goes up by itself)
 				}
 				// A high swing already supplies some of the margin.
 				const double Lift = Surface.Stairs() ? P.Clearance*std::min(1.,P.Clearance*.08) : 0.;
-				P.Heel = std::max(P.Heel,Surface.Height(Ankle.X,Ankle.Y+P.Shift+Pad)-Lift);
-				P.Toe = std::max(P.Toe,Surface.Height(TX,TY+P.Shift+Pad)-Lift);
+				// (Whoever was captured on a flight clears the riser themselves, near enough: Steps is their share.)
+				const auto Ask = [&](double X, double Y)
+				{
+					const double Whole = Surface.Height(X,Y+Pad);
+					return Steps>0. && Surface.Stairs() ? Whole+std::min(1.,Steps)*(Surface.Over(X,Y,Pad)-Whole) : Whole;
+				};
+				P.Heel = std::max(P.Heel,Ask(Ankle.X,Ankle.Y+P.Shift)-Lift);
+				P.Toe = std::max(P.Toe,Ask(TX,TY+P.Shift)-Lift);
 			}
 			P.Load *= 1.-.7*Motion;
 			return P;

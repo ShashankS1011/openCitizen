@@ -231,6 +231,20 @@ int main()
 	assert(!P.Valid);
 	P.Trace([](double Y){return FPlane{Y*.46,-.17,.46,true};},NoEdge);
 	assert(P.Valid && !P.Stairs() && std::abs(P.Height(8.,14.)-5.08)<1.e-6);
+	// A slab with a bevelled edge is crossed as level ground, wherever the feet are on it; a ramp of four metres is one from its first hand's breadth to its last.
+	SpaceGround::FProfile Edge;
+	for (double Wide : {3.,8.,14.})
+	for (double Slope : {.1,.2,.5})
+	for (double At=-90.; At<90.; At+=.7)
+	{
+		Edge.Trace([&](double Y){const double D=Y+At; const bool On=D>0. && D<Wide; return FPlane{Slope*(std::clamp(D,0.,Wide)-std::clamp(At,0.,Wide)),0.,On ? Slope : 0.,true};},NoEdge);
+		assert(!Edge.Valid);
+	}
+	for (double At=2.; At<398.; At+=1.3)
+	{
+		Edge.Trace([&](double Y){const double D=Y+At; return FPlane{.2*(std::clamp(D,0.,400.)-At),0.,D>0. && D<400. ? .2 : 0.,true};},NoEdge);
+		assert(Edge.Valid && std::abs(Edge.Grade-.2)<1.e-9);
+	}
 	FGrade Grade;
 	for (int I=0; I<90; ++I) { Grade.Advance(P,.033,1.,156.); }
 	assert(Grade.Blend>.78 && Grade.Blend<.82 && Grade.RunShare==0.);

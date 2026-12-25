@@ -62,8 +62,8 @@ void FSpaceWardrobeTake::Step(const int32 Id, ACameraActor& Camera, const FStrin
 	{
 		const ASpaceNpc* Who = Row[Shot-1].Get();
 		if (!Who) { return; }
-		Look = Who->FloorPoint()+Up*96.;
-		Lens = Look+Ahead*265.+Side*(Shot%2 ? 95. : -95.)+Up*28.;
+		Look = Who->FloorPoint()+Up*94.;
+		Lens = Look+Ahead*425.+Side*(Shot%2 ? 150. : -150.)+Up*40.;
 	}
 	Camera.SetActorLocationAndRotation(Lens, FRotationMatrix::MakeFromXZ(Look-Lens, Up).Rotator());
 	Camera.GetCameraComponent()->SetFieldOfView(Angle);

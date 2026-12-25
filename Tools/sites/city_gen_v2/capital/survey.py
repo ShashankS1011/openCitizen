@@ -146,6 +146,9 @@ def visit(src,site,layer,verbose):
                 min_head_m=round(head,4),faults=len(errors))
 
 
+STAFF_ROOM=.25
+
+
 def activity(src,site,layer,verbose,*,bar_slots=None):
     """Check both sides of the chairs and the real service points."""
     posts=[local(p["point"]) for p in layer["npc_spots"]]
@@ -178,7 +181,11 @@ def activity(src,site,layer,verbose,*,bar_slots=None):
         for item in check:
             i,pid,key,pos=item
             cell=plan.grid(*pos[:2])
-            if regions[cell]!=first:
+            # Whoever takes the bar's own place stands still behind the counter.
+            desc=plan.describe(site,pos)
+            staff=(key and key["slot_name"]=="bartender_station" and isinstance(desc,tuple)
+                   and desc[1]>=STAFF_ROOM and desc[2]!="-")
+            if regions[cell]!=first and not staff:
                 errors+=1
                 message=f"Blocked {pid} {i} at {pos}: {plan.describe(site,pos)}"
                 if verbose:

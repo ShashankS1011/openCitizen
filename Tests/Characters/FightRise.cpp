@@ -39,6 +39,29 @@ int main(int N, char** A)
 		Check(Leap < .16, "furthest any joint goes in a frame, m", Leap); Check(Low > .0, "lowest joint, m", Low); Check(Slide < .22, "feet on the ground slide, m, in the second half", Slide);
 		const FPoint End = Ends(Take, 1.); Check((Was.Pelvis-Stands.Pelvis-End).Size() < .005, "ends as they stand", (Was.Pelvis-Stands.Pelvis-End).Size());
 	}
+	// Under fire: over onto the belly if they do not lie on it, and up no further than a crouch.
+	const auto Moves = [](const FPose& P, const FPose& Was, double& Leap, double& Low, const int Most)
+	{
+		const FPoint Now[] = {P.Pelvis, P.Knee[0], P.Knee[1], P.Ankle[0], P.Ankle[1], World(P, P.Elbow[0]), World(P, P.Elbow[1]), World(P, P.Wrist[0]), World(P, P.Wrist[1])};
+		const FPoint Then[] = {Was.Pelvis, Was.Knee[0], Was.Knee[1], Was.Ankle[0], Was.Ankle[1], World(Was, Was.Elbow[0]), World(Was, Was.Elbow[1]), World(Was, Was.Wrist[0]), World(Was, Was.Wrist[1])};
+		for (int K = 0; K < Most; ++K) { Leap = std::max(Leap, (Now[K]-Then[K]).Size()); Low = std::min(Low, Now[K].Z); }
+	};
+	for (int Kind = 0; Kind < 4 && N <= 1; ++Kind) for (unsigned Taste = 0; Taste < 4; ++Taste) for (int Other = 0; Other < 2; ++Other)
+	{
+		const ELow From = static_cast<ELow>(Kind);
+		const FTake Take = SpaceFightRise::Low(From, Taste, Other > 0);
+		// (Told from where that begins, however they lie: on the back, or curled up on that side.)
+		SpaceFightLie::FHow How; How.Kind = From == ELow::Side ? SpaceFightLie::Curled : 0; How.bOther = Other > 0;
+		const FPose First = Row(Take, 0, 1.), Whole = SpaceFightLie::At(How, 1., 0.);
+		const double Turn = std::atan2(Whole.Up.X, Whole.Up.Y)-std::atan2(First.Up.X, First.Up.Y);
+		const FPose Round = Reframed(Whole, Turn, {});
+		const FPose Lies = From == ELow::Belly ? First : Reframed(Whole, Turn, {First.Pelvis.X-Round.Pelvis.X, First.Pelvis.Y-Round.Pelvis.Y, 0.}), Stands = Crouched(Take, 1.);
+		const double Secs = Take.Secs()/.84/(From == ELow::Belly ? 1.35 : From == ELow::Side ? 1.6 : 1.85); const int Frames = int(Secs*30); FPose Was = Lies; double Leap = 0., Low = 9., High = 0.;
+		for (int I = 1; I <= Frames; ++I) { const FPose P = Sample(Take, Lies, Stands, double(I)/Frames, 1.); Moves(P, Was, Leap, Low, 7); High = std::max(High, (P.Pelvis+P.Up*.55).Z); Was = P; }
+		std::printf("low, way %d, taste %u%s, %.1f s, chest at first (%.2f %.2f) for (%.2f %.2f)\n", Kind, Taste, Other ? " other" : "", Secs, Lies.Ahead.X, Lies.Ahead.Z, First.Ahead.X, First.Ahead.Z);
+		Check(Leap < .19, "furthest any joint goes in a frame, m", Leap); Check(Low > .0, "lowest joint, m", Low); Check(High < 1.12, "no higher than a crouch, neck, m", High);
+		Check(Lies.Ahead.X*First.Ahead.X+Lies.Ahead.Y*First.Ahead.Y+Lies.Ahead.Z*First.Ahead.Z > .3, "lies on the side it begins on", Lies.Ahead.Dot(First.Ahead));
+	}
 	if (N <= 1) { std::printf("%d wrong\n", Bad); }
 	return Bad;
 }

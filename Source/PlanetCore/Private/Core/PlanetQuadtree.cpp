@@ -29,7 +29,10 @@ bool shouldSplit(const NodeId& node, const Vec3d& centerDir, const Vec3d& effect
     if (node.level >= params.maxLevel) return false;
     const double edge = nodeEdgeLengthM(node, params.radiusM);
     const double toCenter = length(effectiveCamera - centerDir * params.radiusM);
-    return toCenter - edge * 0.75 < params.splitDistanceFactor * edge; // roughly half the diagonal
+    const double off = toCenter - edge * 0.75; // roughly half the diagonal
+    if (off < params.splitDistanceFactor * edge) return true;
+    if (params.quays && edge > params.quayFinestM && off < params.quayDistanceFactor * edge && params.quays->has(node)) return true;
+    return params.coast && edge > params.coastFinestM && off < params.coastDistanceFactor * edge && params.coast->has(node);
 }
 
 bool inView(const NodeId& node, const Vec3d& centerDir, const LodSelectContext& ctx) {

@@ -198,6 +198,7 @@ void FSpaceFactions::Build(const uint32 Seed)
 	CancelLetter();
 	Folk.Reset();
 	BySpot.Reset();
+	Moving.Reset();
 	Events.Reset();
 	Joined = ESpaceFaction::None;
 	PlayerRank = 0;
@@ -659,6 +660,18 @@ FSpacePerson& FSpaceFactions::Staff(const int32 Place, const int32 Spot, const F
 	{
 		return Folk[*Found];
 	}
+	const int32 Mover = Moving.IndexOfByPredicate([&](const int32 Id)
+	{
+		return Folk[Id].Place == Place && (Folk[Id].Role == Role || (Folk[Id].Role == TEXT("leader") && Role == TEXT("traveller")));
+	});
+	if (Mover != INDEX_NONE)
+	{
+		FSpacePerson& Who = Folk[Moving[Mover]];
+		Moving.RemoveAt(Mover);
+		Who.Spot = Spot;
+		BySpot.Add(SpotKey(Place, Spot), Who.Id);
+		return Who;
+	}
 	const ESpaceFaction Owns = Owner(Place);
 	FString Part = Role;
 	// One of those hanging about a place is the one who runs it.
@@ -709,6 +722,18 @@ FSpacePerson& FSpaceFactions::Staff(const int32 Place, const int32 Spot, const F
 	Stock(*Who);
 	BySpot.Add(SpotKey(Place, Spot), Who->Id);
 	return *Who;
+}
+
+void FSpaceFactions::Rehouse(const int32 Place)
+{
+	for (FSpacePerson& Who : Folk)
+	{
+		if (Who.Place != Place || Who.Spot < 0) { continue; }
+		BySpot.Remove(SpotKey(Place, Who.Spot));
+		Who.Spot = INDEX_NONE;
+		Moving.Add(Who.Id);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[factions] place %d was built anew: %d people look for their spot"), Place, Moving.Num());
 }
 
 FSpacePerson& FSpaceFactions::Stranger(const ESpaceFaction Faction, const int32 Rank, const FString& Role, const FString& Model, const uint32 Seed)
@@ -1469,7 +1494,8 @@ TSharedRef<FJsonObject> FSpaceFactions::Save() const
 	TArray<TSharedPtr<FJsonValue>> People;
 	for (const FSpacePerson& Who : Folk)
 	{
-		if (Who.Spot < 0 && !Who.bKeep)
+		const bool bMoving = Moving.Contains(Who.Id);
+		if (Who.Spot < 0 && !Who.bKeep && !bMoving)
 		{
 			continue; // someone met in passing
 		}
@@ -1480,6 +1506,7 @@ TSharedRef<FJsonObject> FSpaceFactions::Save() const
 		Each->SetStringField(TEXT("role"), Who.Role);
 		Each->SetNumberField(TEXT("place"), Who.Place);
 		Each->SetNumberField(TEXT("spot"), Who.Spot);
+		if (bMoving) { Each->SetBoolField(TEXT("moving"), true); }
 		Each->SetStringField(TEXT("model"), Who.Model);
 		Each->SetNumberField(TEXT("seed"), Who.Seed);
 		Each->SetNumberField(TEXT("temper"), static_cast<int32>(Who.Temper));
@@ -1616,6 +1643,7 @@ void FSpaceFactions::Load(const TSharedPtr<FJsonObject>& From)
 	CancelLetter();
 	Folk.Reset();
 	BySpot.Reset();
+	Moving.Reset();
 	const TArray<TSharedPtr<FJsonValue>>* People = nullptr;
 	if (From->TryGetArrayField(TEXT("people"), People))
 	{
@@ -1695,6 +1723,8 @@ void FSpaceFactions::Load(const TSharedPtr<FJsonObject>& From)
 			{
 				BySpot.Add(SpotKey(Who->Place, Who->Spot), Who->Id);
 			}
+			bool bMoving = false;
+			if (Each->TryGetBoolField(TEXT("moving"), bMoving) && bMoving) { Moving.Add(Who->Id); }
 		}
 	}
 	int32 LetterPlace = INDEX_NONE, FromSpot = INDEX_NONE, ToSpot = INDEX_NONE;

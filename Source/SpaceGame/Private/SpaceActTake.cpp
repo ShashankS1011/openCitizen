@@ -3,6 +3,7 @@
 #include "SpaceFightWhy.h"
 #include "RenderCore.h"
 #include "RenderTimer.h"
+#include "RHI.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 
@@ -18,6 +19,7 @@
 #include "SpaceFactions.h"
 #include "SpaceFightActs.h"
 #include "SpaceFightCharge.h"
+#include "SpaceFightCost.h"
 #include "SpaceGameMode.h"
 #include "SpaceReviewCamera.h"
 #include "SpaceSite.h"
@@ -67,12 +69,13 @@ void FSpaceActTake::Begin(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* Ba
 	for (auto& Each : Others) { if (Each.IsValid()) { Each->Destroy(); } }
 	*this = FSpaceActTake();
 	SpaceFightWhy::Book().Acts.Reset();
-	SpaceFightWhy::Book().bOn = Id == Free || Id == RunDry || Id == Flat || Id == AtArms || Id == Ground;
+	SpaceFightWhy::Book().bOn = Id == Free || Id == RunDry || Id == Flat || Id == AtArms || Id == Ground || Id == Yields || Id == Over;
 	Upright = Up.GetSafeNormal();
 	Fore = FVector::VectorPlaneProject(Ahead, Upright).GetSafeNormal();
 	Right = Upright^Fore;
 	Middle = CentreCm;
 	Host = &Game; Fight = Battle; Ball = Planet; OwnerSide = Owner;
+	bSides = Id == Free; // (whoever watched it could not tell who was shooting at whom)
 	UWorld& World = *Game.GetWorld();
 	const int32 Raiders = static_cast<int32>(ESpaceFaction::Kites);
 	const double BoothR = -1500.;
@@ -91,6 +94,7 @@ void FSpaceActTake::Begin(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* Ba
 	case Charge: Wall(World, -550., 0., 260., 42., 104.); Wall(World, 650., 0., 260., 40., 104.); We(9316, -750., 30.); They(9412, 850., 0.); break;
 	case Fallen:
 		Wall(World, -700., -330., 240., 40., 104.); Wall(World, -640., 320., 250., 34., 232.); Wall(World, 850., 0., 300., 40., 104.);
+		Wall(World, -430., -190., 240., 40., 104.); // (something to drag them behind)
 		We(9319, -850., -300.); We(9320, -260., 60.); We(9323, -850., 330.); They(9413, 1050., 0.);
 		break;
 	case Yields: Wall(World, -600., 200., 260., 40., 104.); We(9326, -800., 220.); We(9327, -800., -250.); They(9414, 500., 0.); break;
@@ -101,6 +105,11 @@ void FSpaceActTake::Begin(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* Ba
 		break;
 	// Round the end of a wall, and there they are.
 	case AtArms: Wall(World, 0., -150., 40., 260., 232.); We(9350, -75., 55.); They(9430, 75., 60.); We(9361, -640., 420.); They(9436, 640., -420.); break;
+	case Drops:
+		Wall(World, -330., 0., 24., 520., 232.); Wall(World, 420., 0., 60., 520., 46.);
+		We(9361, 0., -140.); We(9361, 0., 140.); They(9436, 1900., 0.);
+		for (int32 I = 0; I < 4; ++I) { We(9600+I*3, 900., -420.+280.*I); }
+		break;
 	case Shots1: We(9361, -900., 0.); They(9436, 1500., 0.); break;
 	case Flat: Wall(World, 1100., 0., 260., 40., 104.); We(9361, -700., 0.); We(9364, -760., 420.); They(9436, 1250., 0.); break;
 	case RunDry: Wall(World, -330., 0., 240., 40., 104.); Wall(World, 520., 0., 240., 40., 104.); We(9355, -470., 20.); They(9433, 680., 0.); break;
@@ -138,11 +147,12 @@ void FSpaceActTake::Begin(const int32 Id, ASpaceGameMode& Game, ASpaceBattle* Ba
 		}
 		break;
 	}
-	Csv = TEXT("frame,time,who,seen,health,phase,out,low,hand,handw,limp_l,limp_r,pain,floored,down,help,after,deep,part,snap,speed,tape\n");
+	Csv = TEXT("frame,time,who,seen,health,phase,out,low,hand,handw,limp_l,limp_r,pain,floored,down,help,after,deep,part,snap,speed,tape,gaveup,mag,crouch,mood\n");
 }
 
 void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& ShotDir, const double Time, const double Dt, const double Duration)
 {
+	const FSpaceFightCost::FScope Timed(FSpaceFightCost::Test);
 	const auto Live = [](const TArray<TWeakObjectPtr<ASpaceNpc>>& List, const int32 I) { return List.IsValidIndex(I) && List[I].IsValid() ? List[I].Get() : nullptr; };
 	ASpaceNpc* One = Live(Ours, 0);
 	ASpaceNpc* Foe = Live(Theirs, 0);
@@ -175,6 +185,29 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 	}
 	const auto Quiet = [](ASpaceNpc* Who) { if (Who) { Who->ShotClock = 1.; Who->BurstLeft = 0; Who->Acts().ThrowNext = 5.; } };
 	const auto Whole1 = [](ASpaceNpc* Who) { if (Who && !Who->IsOutOfIt()) { Who->Health = FMath::Max(Who->Health, Who->MaxHealth*.9); } };
+	// (The game runs for eleven seconds before anybody looks, and by then they had left the walls the scene is about: back to where it begins.)
+	const auto Back = [&](ASpaceNpc* Who, const double A, const double B, const bool bAhead)
+	{
+		if (!Who || Who->IsOutOfIt()) { return; }
+		FVector Floor;
+		const FVector To = At(A, B);
+		Who->LeaveCover();
+		Who->FloorAt = Who->FloorUnder(To, Floor) ? Floor : To;
+		Who->Facing = bAhead ? Fore : -Fore;
+		if (USpaceAnimInstance* Pose = Who->BodyMesh() ? Cast<USpaceAnimInstance>(Who->BodyMesh()->GetAnimInstance()) : nullptr) { Pose->PutFrame = GFrameCounter; Pose->Cover.Weight = 0.f; }
+		UE_LOG(LogTemp, Display, TEXT("[put] frame %llu person %u"), static_cast<uint64>(GFrameCounter), Who->GetUniqueID());
+		if (Id == Drops)
+		{
+			if (Who->Acts().Fell.bLoose) { Who->SettleLoose(); }
+			Who->Acts().Fell = {};
+			Who->Acts().bRising = Who->Acts().bUpNext = Who->bLaidDown = false;
+			if (USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Who->BodyMesh()->GetAnimInstance())) { Pose->Ride.bOn = false; }
+		}
+		Who->Acts().bFloored = false;
+		if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(Who->CoverMind())) { Mind->To(FSpaceCoverMind::EPhase::Open); Mind->bSpot = false; Mind->Weight = 0.; Mind->PlanIn = .15; Mind->Stress = 0.; Mind->Steps.Drop(); }
+	};
+	const bool bBegins = !bBegun;
+	bBegun = true;
 	ASpaceNpc* Star = One;
 	switch (Id)
 	{
@@ -208,7 +241,25 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		Whole1(Foe); if (Time < 14.) { Whole1(One); }
 		if (Time > 2.5 && Step1 == 0 && One->BodyMesh()->DoesSocketExist(TEXT("calf_r"))) { One->TakeHit(24., One->BodyMesh()->GetSocketLocation(TEXT("calf_r")), Foe); ++Step1; }
 		break;
-	case AtArms: Whole1(One); Whole1(Foe); break; // (else the first burst ends it)
+	case AtArms:
+		Whole1(One); Whole1(Foe); // (else the first burst ends it)
+		for (ASpaceNpc* Each : {Live(Ours, 1), Live(Theirs, 1)}) { if (Each && Each != One && Each != Foe) { Quiet(Each); } } // (a hit from the side takes the blow out of their hands)
+		// Face to face, three times. (Put there at the start they were seventeen metres apart by the time anybody looked: the game runs a while before that.)
+		if (One && Foe && !One->IsOutOfIt() && !Foe->IsOutOfIt() && Step1 < 3 && Time > .5+4.6*Step1)
+		{
+			for (int32 I = 0; I < 2; ++I)
+			{
+				ASpaceNpc* Each = I ? Foe : One;
+				ASpaceNpc* Them = I ? One : Foe;
+				Back(Each, I ? 58. : -58., 90., I == 0); // (on the open side: at -40 the wall stood between them)
+				Each->Foe = Them; Each->Mood = ASpaceNpc::EMood::Fight; Each->MoodFor = 0.; Each->LostFor = 0.; Each->bSeesFoe = true; Each->LastSeenCm = Them->FloorAt;
+				Each->Crouch = 0.;
+				Each->Acts().StrikeNext = .5*I; // (at .15 both were out of reach before the first of them was allowed to)
+				if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(Each->CoverMind())) { Mind->PlanIn = .8; Mind->Nerve = .95; }
+			}
+			++Step1;
+		}
+		break;
 	case Charge:
 		Whole1(One); Whole1(Foe);
 		One->Acts().ThrowNext = 5.;
@@ -218,15 +269,23 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		break;
 	case Fallen:
 		Whole1(One); Whole1(Live(Ours, 2)); Whole1(Foe);
-		if (ASpaceNpc* Mate = Live(Ours, 1); Mate && Time > 2.2 && Step1 == 0) { Mate->GoDown(Foe); ++Step1; }
+		if (ASpaceNpc* Mate = Live(Ours, 1); Mate && Step1 == 0)
+		{
+			// (In the open, some three metres from anything to be dragged behind: they had run into shelter before they were shot, and nobody was dragged anywhere.)
+			if (bBegins) { Back(Mate, -190., 90., true); }
+			if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(Mate->CoverMind())) { Mind->PlanIn = FMath::Max(Mind->PlanIn, 1.); }
+			if (Time > 2.2) { Mate->GoDown(Foe); ++Step1; }
+		}
 		for (const auto& Each : Ours) { if (Each.IsValid() && Each->Acts().Help != FSpaceFightActs::EHelp::None) { Shown = Each; } }
 		if (Shown.IsValid()) { Star = Shown.Get(); }
 		break;
 	case Yields:
+		if (bBegins) { Back(One, -800., 220., true); Back(Live(Ours, 1), -800., -250., true); Back(Foe, 500., 0., false); }
 		Whole1(One); Whole1(Live(Ours, 1));
 		// (They live long enough to be asked. What they answer is theirs.)
 		if (Foe && !Foe->IsOutOfIt() && Time < 10.) { Foe->Health = FMath::Max(Foe->Health, Foe->MaxHealth*.14); }
-		if (Foe) { Star = Foe; if (Step1 == 0 && Time > 1.5) { const_cast<FSpaceCoverMind*>(Foe->CoverMind())->Nerve = .1; Foe->TakeHit(Foe->Health*.72, Foe->ChestPoint(), One); ++Step1; } }
+		if (Foe) { Star = Foe; if (Step1 == 0 && Time > 1.5) { FSpaceCoverMind* Its = const_cast<FSpaceCoverMind*>(Foe->CoverMind()); Its->Nerve = .1; Its->Stress = FMath::Max(Its->Stress, .7); Foe->Acts().bAskedYield = false; // (hard pressed, and not asked before: it may have come up in the eleven seconds nobody saw)
+			 Foe->TakeHit(Foe->Health*.72, Foe->ChestPoint(), One); ++Step1; } }
 		break;
 	case Over:
 		Whole1(One); Whole1(Live(Ours, 1));
@@ -236,6 +295,7 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		if (Shown.IsValid()) { Star = Shown.Get(); }
 		break;
 	case Ground:
+		if (bBegins) { Back(One, -760., 20., true); Back(Foe, 1200., 0., false); }
 		Whole1(One); Whole1(Foe); Quiet(Foe);
 		if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(One->CoverMind())) { Mind->Bold = .95; if (Mind->On() && Mind->PhaseFor > 2.) { Mind->PlanIn = FMath::Min(Mind->PlanIn, .2); Mind->Stress = 0.; } }
 		break;
@@ -253,6 +313,50 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		for (const auto* List : {&Ours, &Theirs}) for (const auto& Each : *List) { if (Each.IsValid()) { Each->Acts().ThrowNext = 5.; } }
 		for (const auto& Each : Ours) { if (FSpaceCoverMind* Mind = Each.IsValid() ? const_cast<FSpaceCoverMind*>(Each->CoverMind()) : nullptr) { Mind->Patience = .9; Mind->Bold = .2; if (Mind->Phase == FSpaceCoverMind::EPhase::Open && Time < 16.) { Mind->PlanIn = 3.; } } }
 		break;
+	case Drops:
+	{
+		// The one on the left as it was filmed, the one on the right by their weight from a quarter of a second on; the same shot, the same way of falling.
+		static const double Each = 6.5;
+		Quiet(Foe); Whole1(Foe);
+		for (const auto& Who : Ours) { Whole1(Who.Get()); if (Who.IsValid()) { Quiet(Who.Get()); if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(Who->CoverMind())) { Mind->PlanIn = 3.; Mind->Patience = .2; Mind->Stress = 0.; } } }
+		ASpaceNpc* Two = Live(Ours, 1);
+		if (!Foe || !Two) { break; }
+		// (from where the shot comes, seen from them; where they stand; at a run)
+		struct FCase { double Ahead, Right, At; bool bRuns; };
+		static const FCase Cases[] = {{300., 0., 0., false}, {0., 300., 0., false}, {-300., 0., 0., false}, {300., 0., -60., true}, {300., 0., -240., false}, {-300., 0., 330., false}};
+		if (Step1 < 12)
+		{
+			const FCase& Case = Cases[Step1/2];
+			const double Then = 1.+Each*(Step1/2);
+			if (Step1%2 == 0 && Time > Then) { for (ASpaceNpc* Who : {One, Two}) { Back(Who, Case.At, Who == One ? -140. : 140., true); Who->Crouch = 0.; Who->Acts().Pain = .2; } ++Step1; }
+			else if (Step1%2 == 1 && Time > Then+.9)
+			{
+				One->Acts().bTryLoose = false; Two->Acts().bTryLoose = true;
+				One->Acts().TryTake = nullptr;
+				for (ASpaceNpc* Who : {One, Two})
+				{
+					if (Case.bRuns) { Who->MoveDir = Who->Facing; if (FSpaceCoverMind* Mind = const_cast<FSpaceCoverMind*>(Who->CoverMind())) { Mind->Speed = 420.; } }
+					Who->Acts().TryTake = Who == Two ? One->Acts().Fell.Take : nullptr;
+					Who->KnockDown(Who->FloorAt+Fore*Case.Ahead+Right*Case.Right+Upright*120., 90.);
+				}
+				++Step1;
+			}
+		}
+		else if (Step1 < 16 && Time > 1.+Each*6.+5.5*((Step1-12)/2)+(Step1%2 ? .9 : 0.))
+		{
+			const bool bLoose = Step1 >= 14;
+			for (int32 I = 0; I < Ours.Num(); ++I)
+			{
+				ASpaceNpc* Who = Live(Ours, I);
+				if (!Who) { continue; }
+				if (Step1%2 == 0) { Back(Who, 0., -500.+200.*I, true); Who->Crouch = 0.; Who->Acts().Pain = .2; }
+				else { Who->Acts().bTryLoose = bLoose; Who->Acts().TryTake = nullptr; Who->KnockDown(Who->FloorAt+Fore*300.+Upright*120., 90.); NextAt = Time; }
+			}
+			++Step1;
+		}
+		if (Step1 >= 12) { const double Into = Time-NextAt; const int32 Kind = Step1 == 14 && Into < 2. ? 1 : Step1 == 16 && Into < 2. ? 2 : Step1 == 13 || Step1 == 15 ? 0 : -1; if (Kind >= 0) { Dropping[Kind].Add(static_cast<float>(FPlatformTime::ToMilliseconds(GGameThreadTime))); } }
+		break;
+	}
 	case Shots1:
 		// Two who stand and shoot at one another, to look at what flies between them.
 		Whole1(One); Whole1(Foe);
@@ -261,16 +365,16 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 	case Free: case Whole: case Cost:
 	{
 		if (Id == Cost) { for (const auto* List : {&Ours, &Theirs}) for (const auto& Each : *List) { Whole1(Each.Get()); } } // (sixteen to the end)
-		// A side with nobody left gets three more from its own end of the pad, but only a while later: being the last one, and having won, are parts of a fight too.
+		// A side with nobody left gets three more from its own end of the pad, but only a while later (twelve seconds; at twenty-two nobody fired for most of half a minute, five times over): being the last one, and having won, are parts of a fight too.
 		if (Id == Free && Time > NextIn)
 		{
 			for (int32 Team = 0; Team < 2; ++Team)
 			{
 				auto& List = Team ? Theirs : Ours;
 				int32 Up1 = 0;
-				for (const auto& Each : List) { Up1 += Each.IsValid() && !Each->IsOutOfIt() && Each->Acts().GivenUpFor <= 0.; }
+				for (const auto& Each : List) { Up1 += Each.IsValid() && !Each->IsOutOfIt() && Each->Acts().GivenUpFor <= 0. && (Time < 20. || Each->Mood == ASpaceNpc::EMood::Fight || Each->Mood == ASpaceNpc::EMood::Search || Each->Acts().After != FSpaceFightActs::EAfter::None); } // (two had run for it, had calmed down and come strolling back, and for eighty seconds nobody came in their stead)
 				Gone[Team] = Up1 > 0 ? -1. : Gone[Team] < 0. ? Time : Gone[Team];
-				if (Up1 > 0 || Time-Gone[Team] < 22.) { continue; }
+				if (Up1 > 0 || Time-Gone[Team] < 12.) { continue; }
 				Gone[Team] = -1.;
 				// (The longest dead make room: there are only so many bodies at once.)
 				for (int32 I = List.Num()-1; I >= 0; --I) { if (!List[I].IsValid()) { List.RemoveAt(I); } else if (List[I]->IsDead() && List[I]->DeadFor > 20. && List[I] != Shown) { List[I]->Destroy(); List.RemoveAt(I); } }
@@ -283,11 +387,13 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		{
 			if (!Each.IsValid() || Each->IsDead()) { continue; }
 			const FSpaceFightActs& Do = Each->Acts();
-			const double Score = (Do.bFloored ? 5. : 0.)+(Do.Help != FSpaceFightActs::EHelp::None ? 6. : 0.)+(Do.Throwing() ? 4. : 0.)+(Do.RunFor > 0. ? 4. : 0.)+(Do.After >= FSpaceFightActs::EAfter::Approach ? 3. : 0.)+(Do.GivenUpFor > 0. && Do.GivenUpFor < 5. ? 5. : 0.)+(Shown == Each ? 1.5 : 0.);
+			const double Score = (Do.bFloored ? 5. : 0.)+(Do.Help != FSpaceFightActs::EHelp::None ? 6. : 0.)+(Do.Throwing() ? 4. : 0.)+(Do.RunFor > 0. ? 4. : 0.)+(Do.After >= FSpaceFightActs::EAfter::Approach ? 3. : 0.)+(Do.GivenUpFor > 0. && Do.GivenUpFor < 5. ? 5. : 0.)+(Shown == Each ? 1.5 : 0.)-(Do.GivenUpFor >= 5. && (!Do.WatchedBy.IsValid() || Do.GivenUpFor > 9.) ? 5. : 0.) // (somebody alone on their knees was watched for fifty seconds)
+				-(Each->IsOutOfIt() || (Do.bFloored && Do.FlooredFor > 5.) ? 9. : 0.)-(Shown == Each && Time-ShownAt > 12. ? 8. : 0.) // (and somebody lying hurt for thirty)
+				+(Each->IsFighting() ? 2. : 0.)+(Each->CoverMind() && Each->CoverMind()->Phase >= FSpaceCoverMind::EPhase::Out ? 1. : 0.);
 			if (Score > Most) { Most = Score; Star = Each.Get(); }
 		}
 		if (Time < NextAt && Shown.IsValid() && !Shown->IsDead()) { Star = Shown.Get(); }
-		else if (Star != Shown.Get()) { Shown = Star; NextAt = Time+3.5; }
+		else if (Star != Shown.Get()) { Shown = Star; ShownAt = Time; NextAt = Time+3.5; }
 		break;
 	}
 	default:
@@ -318,12 +424,37 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 			Lens.GetCameraComponent()->SetFieldOfView(62.f);
 			return;
 		}
+		if (Id == Drops)
+		{
+			// Both in one picture and the camera still, or nobody can say which of them falls like a person.
+			const double Along = Time > 1.+6.5*5. && Time < 1.+6.5*6. ? 330. : Time > 1.+6.5*4. && Time < 1.+6.5*5. ? -150. : 0.;
+			const bool bAll = Time > 1.+6.5*6.;
+			const FVector Look = At(Along, 0.)+Upright*62., Eye = At(Along+(bAll ? 820. : 470.), bAll ? -420. : -330.)+Upright*(bAll ? 230. : 150.);
+			Lens.SetActorLocationAndRotation(Eye, FRotationMatrix::MakeFromXZ(Look-Eye, Upright).Rotator());
+			Lens.GetCameraComponent()->SetFieldOfView(58.f);
+			return;
+		}
 		if (Id == Whole && Time > Duration*.34 && Time < Duration*.62)
 		{
 			// As the player would see it, from their own line.
 			const FVector Eye = Fixed-Fore*1650.+Right*330.+Upright*172., Look = Fixed+Fore*300.+Upright*90.;
 			Lens.SetActorLocationAndRotation(Eye, FRotationMatrix::MakeFromXZ(Look-Eye, Upright).Rotator());
 			Lens.GetCameraComponent()->SetFieldOfView(74.f);
+			return;
+		}
+		// Whoever helps and whoever is helped, from the side, by turns with the view there always was: from behind the helper nobody can tell whether they kneel beside or on them.
+		if (const ASpaceNpc* Lain = Id == Fallen && Subject.Acts().Help != FSpaceFightActs::EHelp::None && FMath::Fmod(Time, 8.) < 5. ? Subject.Acts().Mate.Get() : nullptr)
+		{
+			const FVector Between = (Subject.FloorAt+Lain->FloorAt)*.5+Upright*55., Line = FVector::VectorPlaneProject(Lain->FloorAt-Subject.FloorAt, Upright).GetSafeNormal(UE_SMALL_NUMBER, Fore), Side = Upright^Line;
+			const double Off = FMath::Clamp(FVector::Dist(Subject.FloorAt, Lain->FloorAt)*1.1+230., 300., 520.);
+			FCollisionQueryParams Query(FName(TEXT("ActEye")), true);
+			Query.AddIgnoredActor(&Subject); Query.AddIgnoredActor(Lain);
+			FHitResult Hit;
+			const auto Eye1 = [&](const double S) { return Between+Side*(S*Off)+Upright*75.; };
+			const bool bShut = Subject.GetWorld()->SweepSingleByChannel(Hit, Between, Eye1(HelpSide), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(12.f), Query);
+			if (bShut && !Subject.GetWorld()->SweepSingleByChannel(Hit, Between, Eye1(-HelpSide), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(12.f), Query)) { HelpSide = -HelpSide; }
+			Lens.SetActorLocationAndRotation(Eye1(HelpSide), FRotationMatrix::MakeFromXZ(Between-Eye1(HelpSide), Upright).Rotator());
+			Lens.GetCameraComponent()->SetFieldOfView(56.f);
 			return;
 		}
 		// By turns from ahead of them and over their shoulder at the other side, a while each. What happens to one person is seen from ahead.
@@ -333,6 +464,7 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		if (!bOwn && Subject.Foe.IsValid() && FMath::Fmod(Time, 9.) > (Id == Fallen || Id == Yields ? 9. : 4.2)) { Shot.Toward = Subject.Foe->GetActorLocation(); }
 		Shot.Upright = Upright; Shot.bByBody = true;
 		Shot.Step(Lens, Subject, Dt, 300., 400., Id == Fallen || Id == Blown ? 56.f : 50.f);
+		FSpaceFightTake::OverLand(Lens, Upright);
 	});
 	if (Time <= 0.) { return; }
 	++Frames;
@@ -341,7 +473,11 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		// Three seconds with, three without, and the first half second of each is not counted.
 		const int32 Now = static_cast<int32>(Time/3.);
 		if (Now != Window) { Window = Now; Settled = 0; SpaceFightRate::bOff = (Now & 1) != 0; }
-		if (++Settled > 15 && Time > 3.) { Costs[Now & 1].Add(static_cast<float>(FPlatformTime::ToMilliseconds(GGameThreadTime))); }
+		if (++Settled > 15 && Time > 3.)
+		{
+			Costs[Now & 1].Add(static_cast<float>(FPlatformTime::ToMilliseconds(GGameThreadTime)));
+			if (!(Now & 1)) { Draws.Add(static_cast<float>(FPlatformTime::ToMilliseconds(GRenderThreadTime))); Cards.Add(static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()))); }
+		}
 		Bodies = Close = 0;
 		for (const auto* List : {&Ours, &Theirs}) for (const auto& Each : *List)
 		{
@@ -395,7 +531,7 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		const USpaceAnimInstance* Posed = Cast<USpaceAnimInstance>(Body->GetAnimInstance());
 		const bool bLays = Posed && Posed->Ride.bOn, bGoesOver = bLays != Eye.bLay;
 		Eye.bLay = bLays;
-		if (bGoesOver) { Eye.Frames = 4; continue; }
+		if (bGoesOver || (Posed && Posed->PutFrame > 0 && GFrameCounter-Posed->PutFrame < 4)) { Eye.Frames = 4; continue; } // (nor where the scene has set them down)
 		const FVector Head = Body->GetSocketLocation(TEXT("head"));
 		// (Further off they are posed every few frames only: all of a step in one, and nobody sees it from there.)
 		Eye.Near = FVector::Dist(Camera.GetActorLocation(), Head) > 1200. ? 0 : Eye.Near+1;
@@ -444,9 +580,9 @@ void FSpaceActTake::Move(const int32 Id, ACameraActor& Camera, const FString& Sh
 		const FSpaceCoverMind* Mind = Who->CoverMind();
 		if (Frames%(Id == Free ? 10 : 2) == 0 || Snap > 7.)
 		{
-			Csv += FString::Printf(TEXT("%d,%.2f,%s%s,%d,%.0f,%d,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.1f,%s,%.1f,%.0f,%u\n"), Frames, Time, *Who->Name().Replace(TEXT(","), TEXT(" ")), Who == Star ? TEXT("*") : TEXT(""), Do.Seen, Who->Health,
+			Csv += FString::Printf(TEXT("%d,%.2f,%s%s,%d,%.0f,%d,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%d,%d,%d,%d,%.1f,%s,%.1f,%.0f,%u,%d,%d,%.2f,%d\n"), Frames, Time, *Who->Name().Replace(TEXT(","), TEXT(" ")), Who == Star ? TEXT("*") : TEXT(""), Do.Seen, Who->Health,
 				Mind ? static_cast<int32>(Mind->Phase) : -1, Mind ? Mind->Out : 0., Do.Body.Low, static_cast<int32>(Do.Body.Hand), Do.Body.HandWeight, Do.Leg[0], Do.Leg[1], Do.Pain, Do.bFloored+2*Do.bRising, Who->IsDown(),
-				static_cast<int32>(Do.Help), static_cast<int32>(Do.After), Deep, Part, Snap, Who->StreetVelocityCm(), Who->GetUniqueID());
+				static_cast<int32>(Do.Help), static_cast<int32>(Do.After), Deep, Part, Snap, Who->StreetVelocityCm(), Who->GetUniqueID(), Who->HasGivenUp(), Who->Mag, Who->Crouch, static_cast<int32>(Who->Mood));
 		}
 	}
 	{
@@ -482,7 +618,7 @@ bool FSpaceActTake::End(const int32 Id, const FString& ShotDir, FString& Note)
 	bool bDid = true;
 	switch (Id)
 	{
-	case Blown: bDid = (Union & F::WentDown) && (Union & F::GotUp); break;
+	case Blown: case Drops: bDid = (Union & F::WentDown) && (Union & F::GotUp); break;
 	case Lamed: bDid = (Union & F::Limped) != 0; break;
 	case Charge: bDid = (Union & F::Threw) && (Union & (F::RanFrom | F::Ducked)); break;
 	case Fallen: bDid = (Union & F::Tended) != 0; break;
@@ -514,6 +650,13 @@ bool FSpaceActTake::End(const int32 Id, const FString& ShotDir, FString& Note)
 		const auto Of = [](TArray<float>& List, const double At) { List.Sort(); return List[FMath::Clamp(static_cast<int32>(At*List.Num()), 0, List.Num()-1)]; };
 		const float Mid[2] = {Of(Costs[0], .5), Of(Costs[1], .5)}, High[2] = {Of(Costs[0], .95), Of(Costs[1], .95)};
 		UE_LOG(LogTemp, Display, TEXT("[cost] %d people fighting: game thread median %.2f ms posed every frame, %.2f ms as before (%.2f more); 95%% %.2f and %.2f; %d and %d frames"), Bodies, Mid[0], Mid[1], Mid[0]-Mid[1], High[0], High[1], Costs[0].Num(), Costs[1].Num());
+		UE_LOG(LogTemp, Display, TEXT("[cost threads] ms, median / 95%% / worst: game %.2f / %.2f / %.2f, render %.2f / %.2f / %.2f, card %.2f / %.2f / %.2f; %d frames"), Mid[0], High[0], Of(Costs[0], 1.), Of(Draws, .5), Of(Draws, .95), Of(Draws, 1.), Of(Cards, .5), Of(Cards, .95), Of(Cards, 1.), Draws.Num());
+	}
+	if (Id == Drops)
+	{
+		const auto Of = [](TArray<float>& List, const double At) { List.Sort(); return List.Num() ? List[FMath::Clamp(static_cast<int32>(At*List.Num()), 0, List.Num()-1)] : 0.f; };
+		UE_LOG(LogTemp, Display, TEXT("[falls cost] game thread, median / 95%%, ms: six standing %.2f / %.2f, six falling by clip %.2f / %.2f, by weight %.2f / %.2f; %d, %d, %d frames"), Of(Dropping[0], .5), Of(Dropping[0], .95), Of(Dropping[1], .5), Of(Dropping[1], .95),
+			Of(Dropping[2], .5), Of(Dropping[2], .95), Dropping[0].Num(), Dropping[1].Num(), Dropping[2].Num());
 	}
 	const bool bPassed = bDid && Deepest < 12. && Jumps == 0 && FullHands < 3 && Pressed1 < 10;
 	if (Id == Free)
@@ -532,6 +675,11 @@ bool FSpaceActTake::End(const int32 Id, const FString& ShotDir, FString& Note)
 			Act.Value.ValueSort([](const SpaceFightWhy::FNo& A, const SpaceFightWhy::FNo& B) { return A.Times > B.Times; });
 			for (const auto& Each : Act.Value) { UE_LOG(LogTemp, Display, TEXT("[why] %s: %s, %d times, least %.2f mean %.2f most %.2f"), *Act.Key, *Each.Key, Each.Value.Times, Each.Value.Least, Each.Value.Sum/Each.Value.Times, Each.Value.Most); }
 		}
+		SpaceFightWhy::Book().bOn = false;
+	}
+	else if (SpaceFightWhy::Book().bOn) // (the staged ones say it too)
+	{
+		for (const auto& Act : SpaceFightWhy::Book().Acts) { for (const auto& Each : Act.Value) { UE_LOG(LogTemp, Display, TEXT("[why] #%d %s: %s, %d times, mean %.2f"), Id, *Act.Key, *Each.Key, Each.Value.Times, Each.Value.Sum/FMath::Max(1, Each.Value.Times)); } }
 		SpaceFightWhy::Book().bOn = false;
 	}
 	UE_LOG(LogTemp, Display, TEXT("[act] #%d passed=%d%s"), Id, bPassed, *Note);

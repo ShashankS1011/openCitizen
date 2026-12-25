@@ -1,4 +1,5 @@
 #include "SpaceWyvernHelm.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceWyvernTransferRig.h"
 #include "SpaceCharacter.h"
 #include "SpaceWyvernAttitude.h"
@@ -150,7 +151,7 @@ void ASpaceShip::TickWyvernHelm(const double Dt)
 			{
 				const bool bBoostKey = Lamp < 2;
 				const bool bHeld = bBoostKey ? bAugment : Lamp < 4 && Flight.HoldMps > .0;
-				const FLinearColor Colour = bBoostKey ? FLinearColor(1.f,.25f,.035f)
+				const FLinearColor Colour = bBoostKey ? (wyvern2::Calm() ? wyvern2::WarmWhite : FLinearColor(1.f,.25f,.035f))
 					: bHeld ? FLinearColor(.08f,1.f,.48f) : FLinearColor(.18f,.81f,.92f);
 				Lens->SetVectorParameterValue(TEXT("EmissiveColor"),Colour);
 				Lens->SetScalarParameterValue(TEXT("EmissiveStrength"),!bPower ? 0.f : bHeld ? 1750.f : 475.f);
@@ -184,7 +185,7 @@ void ASpaceShip::TickWyvernHelm(const double Dt)
 			const bool bGreen = Key == HelmControls::Start || Key == HelmControls::Gear || Key == HelmControls::Ramp ||
 				(Key == HelmControls::Limit && Flight.HoldMps > .0) || (Key == HelmControls::Tint && Shade==FilterMode::Clear);
 			const bool bStandby = !bLit && Key == HelmControls::Start && !IsWrecked();
-			const FLinearColor Colour = bStandby ? FLinearColor(1.f,.25f,.03f)
+			const FLinearColor Colour = bStandby ? (wyvern2::Calm() ? FLinearColor(.80f,.72f,.58f) : FLinearColor(1.f,.25f,.03f))
 				: !bLit ? FLinearColor(.046f, .058f, .067f) : bCaution ? FLinearColor(1.f, .21f, .02f)
 				: Key == HelmControls::Cabin && CabinLights == 2 ? FLinearColor(.91f, .04f, .015f)
 				: bGreen ? FLinearColor(.04f, 1.f, .49f) : FLinearColor(.13f, .66f, .92f);

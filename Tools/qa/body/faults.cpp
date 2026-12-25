@@ -34,7 +34,7 @@ struct FFaults
 	void Tell(const FFrame& F, const char* Kind, const std::string& What, double Much, double Limit)
 	{
 		if (Much <= Limit) { return; }
-		if (!std::strcmp(Kind, "jump") || !std::strcmp(Kind, "just found")) { Moments[Kind].insert({F.Who, F.Frame}); if (bGoes) { Moments[std::string(Kind)+", and goes somewhere"].insert({F.Who, F.Frame}); } }
+		if (!std::strcmp(Kind, "jump") || !std::strcmp(Kind, "just found") || !std::strcmp(Kind, "at the change")) { Moments[Kind].insert({F.Who, F.Frame}); if (bGoes) { Moments[std::string(Kind)+", and goes somewhere"].insert({F.Who, F.Frame}); } }
 		const std::string Key = std::string(Kind)+"\t"+What+"\t"+T.Words[F.Label];
 		FRun& R = Runs[std::to_string(F.Who)+Kind+What]; FBad& B = All[Key];
 		const double Dt = std::min<double>(std::max(F.In.Dt, 0.f), .15);
@@ -81,6 +81,26 @@ static double Packed(const FBox& Box, const FX& Into, const FPose& P, const FSha
 	return All;
 }
 
+/** Heels and balls lie on one steep plane that passes under the body where a capsule on such a slope stands: right on a hillside, though both feet may be over or
+ * under the level of the body. (life found two of three such reports to be slopes of 29 and 39 degrees.) */
+static bool OnHillside(const FPose& P)
+{
+	FV Q[4];
+	for (int S = 0; S < 2; ++S) { Q[2*S] = P.B[Of(Foot, S)].T; Q[2*S].Z -= 8.8; Q[2*S+1] = P.B[Of(Ball, S)].T; Q[2*S+1].Z -= 2.; }
+	double M[3][4] = {}; // z = X x + Y y + At, least squares
+	for (const FV& V : Q) { const double R[3] = {V.X, V.Y, 1.}; for (int I = 0; I < 3; ++I) { for (int J = 0; J < 3; ++J) { M[I][J] += R[I]*R[J]; } M[I][3] += R[I]*V.Z; } }
+	for (int I = 0; I < 3; ++I)
+	{
+		const double D = M[I][I]; if (std::abs(D) < 1.e-6) { return false; }
+		for (int J = I; J < 4; ++J) { M[I][J] /= D; }
+		for (int K = 0; K < 3; ++K) if (K != I) { const double F = M[K][I]; for (int J = I; J < 4; ++J) { M[K][J] -= F*M[I][J]; } }
+	}
+	const double X = M[0][3], Y = M[1][3], At = M[2][3], Steep = std::hypot(X, Y);
+	double Off = 0.; for (const FV& V : Q) { Off = std::max(Off, std::abs(V.Z-X*V.X-Y*V.Y-At)); }
+	const double Under = -34.*(std::sqrt(1.+Steep*Steep)-1.); // (a round foot of the capsule stands on the slope beside its lowest point; the hips are let down to the lower foot)
+	return Steep > .21 && Steep < 1.1 && Off < 3. && At > Under-3. && At < 9.;
+}
+
 int main(int N, char** Args)
 {
 	FTape T; if (N < 2 || !T.Read(Args[1])) { return 2; }
@@ -115,12 +135,14 @@ int main(int N, char** Args)
 	for (const FFrame& F : T.Frames) { for (int I = 0; I < 8; ++I) { Long[I][F.Who].push_back(float(Limb(PoseOf(F), I))); } }
 	std::map<unsigned, double> Own[8]; for (int I = 0; I < 8; ++I) for (auto& [W, V] : Long[I]) { std::nth_element(V.begin(), V.begin()+V.size()/2, V.end()); Own[I][W] = V[V.size()/2]; }
 
+	std::map<unsigned, std::vector<const FFrame*>> Around; for (const FFrame& F : T.Frames) { Around[F.Frame].push_back(&F); }
 	std::map<unsigned, const FFrame*> Was; std::map<unsigned, std::vector<const FFrame*>> At;
 	double Step = 1.; for (const FFrame& F : T.Frames) { if (F.In.Dt > .004f) { Step = std::min(Step, double(F.In.Dt)); } } // (one frame of the game; the clock of older tapes ran fast where people were looked at seldom)
 	std::map<unsigned, std::pair<int, double>> Looked;
 	struct FFro { double Rest = 0., Far = 0., Since = 0., Last = -100.; bool bOut = false; }; std::map<unsigned, FFro> Fro;
 	std::map<unsigned, std::pair<FV, float>> Runs1; // where somebody under way was last seen to get anywhere, and when
 	std::map<unsigned, const FFrame*> First; // as they are found when they come into sight
+	std::map<unsigned, const FFrame*> Changed; size_t Next = 0; std::map<unsigned, double> ChangedAt; // the simple body gave way to this one
 	std::map<unsigned, double> Spun; int Seen = 0, Held = 0, HeldArm = 0, HeldLeg = 0;
 	// Which way the hips face over the ground, in degrees.
 	const auto Heading = [&](const FFrame& F)
@@ -130,13 +152,16 @@ int main(int N, char** Args)
 	};
 	for (const FFrame& F : T.Frames)
 	{
+		while (Next < T.Changes.size() && T.Changes[Next].Frame < F.Frame) { Changed[T.Changes[Next].Who] = &T.Changes[Next]; ++Next; }
 		if (F.In.bDead) { continue; }
+		if (const auto It = Changed.find(F.Who); It != Changed.end()) { if (F.Frame-It->second->Frame <= 8) { Was[F.Who] = It->second; ChangedAt[F.Who] = F.Time; } Changed.erase(It); }
 		At[F.Frame].push_back(&F);
 		const FPose& P = PoseOf(F); const FShape& Shape = ShapeFor(F); const FInput& In = F.In;
 		const FFrame* Last = nullptr; if (const auto It = Was.find(F.Who); It != Was.end() && F.Frame-It->second->Frame <= 8 && In.Dt > 0.f) { Last = It->second; }
 		// (How often they were looked at since they came into sight: a leap in the first pictures of somebody is a fault of how they are found, not of the act.)
 		int& Looks = Looked[F.Who].first; if (double& Then = Looked[F.Who].second; F.Time-Then > .8 || Looks == 0) { Looks = 1; Then = F.Time; } else { ++Looks; Then = F.Time; }
 		Out.bGoes = false;
+		const auto Then1 = ChangedAt.find(F.Who); const bool bChanging = Then1 != ChangedAt.end() && F.Time-Then1->second < .4;
 		if (Last)
 		{
 			const FPose& O = PoseOf(*Last); const double Took = std::max({double(In.Dt), (F.Frame-Last->Frame)*Step, 1./60.});
@@ -153,10 +178,11 @@ int main(int N, char** Args)
 			else if (F.Time-When > 1.f) { Out.Tell(F, "gets nowhere", "legs under way on one spot", F.Time-When, 1.); }
 		}
 		// Turned away on the spot and straight back, and that again and again: two that do not agree which way they are to face.
+		// (Not of those who lie: on their side their hips face no way over the ground at all.)
 		{
 			FFro& R = Fro[F.Who]; const double Now = Heading(F);
 			const auto It = Was.find(F.Who); const FFrame* Before1 = It != Was.end() ? It->second : nullptr;
-			if (!Before1 || F.Time-Before1->Time > 1.f || (WorldOf(In).T-WorldOf(Before1->In).T).Size() > 1.5 || In.Seated > .1f || T.Words[F.Label].find("weapon_") != std::string::npos) { const double Last1 = R.Last; R = {Now}; R.Last = Last1; }
+			if (!Before1 || F.Time-Before1->Time > 1.f || (WorldOf(In).T-WorldOf(Before1->In).T).Size() > 1.5 || In.Seated > .1f || T.Words[F.Label].find("weapon_") != std::string::npos || T.Words[F.Label].rfind("laid down", 0) == 0) { const double Last1 = R.Last; R = {Now}; R.Last = Last1; }
 			const double Off = std::abs(std::remainder(Now-R.Rest, 360.));
 			if (Off > 60.) { if (!R.bOut) { R.bOut = true; R.Since = F.Time; R.Far = 0.; } R.Far = std::max(R.Far, Off); }
 			if (R.bOut && F.Time-R.Since > 5.) { R = {Now}; }
@@ -177,6 +203,15 @@ int main(int N, char** Args)
 			const double By = std::remainder(Heading(F)-Heading(*Last), 360.), Moved = (WorldOf(F.In).T-WorldOf(Last->In).T).Size(); double& Sum = Spun[F.Who];
 			Sum = std::abs(By)/std::max<double>(In.Dt, 1./60.) > 700. && Moved < 40.+2.*In.Speed*In.Dt && !In.bOther ? Sum+By : 0.;
 			Out.Tell(F, "whirled", "the whole body, round", std::abs(Sum), 50.);
+			// The hips somewhere else round altogether from one look to the next, lying down as well, where "whirled" does not look: turned end for end. Told one by
+			// one, with whom and when. (Seen every few frames, a body may have turned on in between. Put down somewhere else, it has not.)
+			{
+				const FX A = WorldOf(Last->In)*PoseOf(*Last).B[Pelvis], B = WorldOf(In)*P.B[Pelvis]; const double Gone = std::max({double(In.Dt), (F.Frame-Last->Frame)*Step, 1./60.}), Q = std::abs((A.R.Inv()*B.R).Unit().W);
+				if (const double Turn = 2.*57.29578*std::acos(std::min(1., Q)); Turn > std::max(60., 900.*Gone) && Gone < .15 && (A.T-B.T).Size() < 170.)
+				{
+					char Told[64]; std::snprintf(Told, sizeof(Told), "the hips, person %u at %.1f s", F.Who, F.Time); Out.Tell(F, "flipped", Told, Turn, 60.);
+				}
+			}
 			// How often the speed limit of the last solve has hold of somebody (SpaceBodyPace.h): it hides a leap, and should be seen to fall.
 			bool bArm = false, bLeg = false;
 			for (int I = 1; I < Count; ++I)
@@ -197,7 +232,7 @@ int main(int N, char** Args)
 			}
 			if (bMaps) { Out.Tell(F, "rolled", Name+" past its range", PastMap(SwingRoll(Q, Maps[J].Mean), Maps[J]), J == JWrist ? Margin+10. : Margin); }
 			// (By the frames since the last look on the tape: with one missing between them, two frames of turning were counted as one.)
-			if (Last) { Out.Tell(F, Looks <= 3 ? "just found" : "jump", Name, (JointTurn(PoseOf(*Last), J, S).Inv()*Q).Unit().Vec().Size()*57.29578/std::max({double(In.Dt), (F.Frame-Last->Frame)*Step, 1./60.}), Fast[J]*(J >= JHip && J <= JAnkle ? 1.+.45*Ease(250., 400., In.Speed) : 1.)); }
+			if (Last) { Out.Tell(F, bChanging ? "at the change" : Looks <= 3 ? "just found" : "jump", Name, (JointTurn(PoseOf(*Last), J, S).Inv()*Q).Unit().Vec().Size()*57.29578/std::max({double(In.Dt), (F.Frame-Last->Frame)*Step, 1./60.}), Fast[J]*(J >= JHip && J <= JAnkle ? 1.27*(1.+.45*Ease(250., 400., In.Speed)) : 1.)); } // (1.27: a leg may be a quarter faster for a frame, to keep its foot out of the floor: SpaceBodyPace.h)
 		}
 		static const char* Limbs[8] = {"left upper arm", "right upper arm", "left forearm", "right forearm", "left thigh", "right thigh", "left calf", "right calf"};
 		for (int I = 0; I < 8; ++I) { Out.Tell(F, "stretched", Limbs[I], std::abs(Limb(P, I)-Own[I][F.Who]), 1.5); }
@@ -209,12 +244,27 @@ int main(int N, char** Args)
 			// An elbow stuck out behind at the height of the shoulder, the hand hanging from it.
 			const double Behind = 57.29578*std::asin(std::clamp(-A.Along.Y, 0., 1.));
 			if (In.Reload < 0.f && A.Along.Z > -.42 && P.B[Of(Hand, S)].T.Z < P.B[Of(Lower, S)].T.Z-6.) { Out.Tell(F, "twisted", Whose+"elbow stuck out behind", Behind, 47.); }
-			if (G.Sure > .9) { Out.Tell(F, "twisted", Whose+"knee bent the wrong way", std::abs(G.Turned), 140.); }
+			// (Which way a knee may point says something of people on their feet: lying flat, a leg drawn out to the side is as they lie.)
+			if (G.Sure > .9 && (P.B[Spine5].T-P.B[Pelvis].T).Unit().Z > .45 && P.B[Pelvis].T.Z > std::min(P.B[Of(Foot, 0)].T.Z, P.B[Of(Foot, 1)].T.Z)+24.) { Out.Tell(F, "twisted", Whose+"knee bent the wrong way", std::abs(G.Turned), 140.); }
 			// (Looked at, all of these are what people do, or are seen by nobody.)
 			Out.Tell(F, "rolled", Whose+"arm far behind the back", Behind, 54.);
 			if (A.Sure > .9) { Out.Tell(F, "rolled", Whose+"forearm turned too far", A.Turned > 0. ? A.Turned+60. : -A.Turned, 165.); }
 			Out.Tell(F, "rolled", Whose+"elbow shut too far", A.Bend, 158.); Out.Tell(F, "rolled", Whose+"knee shut too far", G.Bend, 162.);
 			if (In.Armed < .5f && In.Hold[S] < .5f && SeenOf(P, false, 1-S).Along.Z < .4 && T.Words[F.Label].find("|2|") == std::string::npos && T.Words[F.Label].find("|7|") == std::string::npos) { Out.Tell(F, "raised", Whose+"arm flung up", 57.29578*std::asin(std::clamp(A.Along.Z, 0., 1.)), 58.); }
+		}
+		// (Laid on the shoulder or thrown back, by somebody up and about: a captured man rolled his neck while he held a crate, and this check found nothing. Drinking and a yawn go back, a call lies on the shoulder.)
+		if (FV Tall; !In.bOther && !In.bDead && In.Seated < .1f && In.Kneel < .1f && In.Armed < .1f && In.Cover < .1f)
+		{
+			const double Is = FNeck::TurnOf(P, Tall); const FV L = (P.B[Of(Upper, 0)].T-P.B[Of(Upper, 1)].T).Across(Tall).Unit({1., 0., 0.}), Front = Tall.Cross(L), Ahead = Front*std::cos(Is)-L*std::sin(Is), Up = P.B[Head].R.Turn({1., 0., 0.});
+			const std::string& Act = T.Words[F.Label]; const bool bBack = Act.find("drink") != std::string::npos || Act.find("cup") != std::string::npos || Act.find("yawn") != std::string::npos, bAside = Act.find("call") != std::string::npos || Act.find("easing") != std::string::npos;
+			if (!bBack) { Out.Tell(F, "head", "thrown back", -57.29578*std::atan2(Up.Dot(Ahead), Up.Dot(Tall)), 24.); }
+			// (By little and little: against upright this time, for a trunk that leans back takes the head along. A second of it is a look; more, with nothing up there, is
+			// somebody who stares at the sky in the lane. Those who watch a ship, stretch or feel the rain are told apart by what they do.)
+			const FV Flat = FV{Ahead.X, Ahead.Y, 0.}.Unit({0., 1., 0.}); const double High = -57.29578*std::atan2(Up.Dot(Flat), Up.Z);
+			const bool bSky = Act.find("over the eyes") != std::string::npos || Act.find("stretch") != std::string::npos || Act.find("rain") != std::string::npos || Act.find("flask") != std::string::npos;
+			FRun& Holds = Out.Runs[std::to_string(F.Who)+"up"]; const double Dt = std::min<double>(std::max(F.In.Dt, 0.f), .15);
+			if (High > 12.5) { Holds.For = F.Time-Holds.Last < .2 ? Holds.For+Dt : Dt; Holds.Last = F.Time; if (Holds.For > 1.6 && !bBack && !bSky && !bAside) { Out.Tell(F, "head", "held back, at nothing", High, 12.5); } }
+			if (!bAside) { Out.Tell(F, "head", "laid on the shoulder", 57.29578*std::abs(std::atan2(Up.Dot(Tall.Cross(Ahead)), Up.Dot(Tall))), 22.); }
 		}
 		if (FV Tall; !In.bOther) { Out.Tell(F, "twisted", "head turned past the shoulder", 57.29578*std::abs(FNeck::TurnOf(P, Tall)), 80.); Out.Tell(F, "twisted", "head bent too far on the neck", 57.29578*std::acos(std::clamp(P.B[Head].R.Turn({1., 0., 0.}).Dot(Tall), -1., 1.)), 75.); }
 		// On one knee and yet under way: a clip that goes down for a turn, on somebody who runs on.
@@ -226,8 +276,8 @@ int main(int N, char** Args)
 			for (int S = 0; S < 2; ++S)
 			{
 				FV Toe = P.B[Of(Ball, S)].T-P.B[Of(Foot, S)].T; if (std::abs(Toe.Z) > .75*Toe.Size()) { continue; } Toe.Z = 0.;
-				// (Nor one swung up behind them on the run, sole to the sky.)
-				if (In.Speed > 200.f && P.B[Of(Foot, S)].T.Z > P.B[Of(Foot, 1-S)].T.Z+14.) { continue; }
+				// (Nor one swung up behind them, sole to the sky, on the run or as they set off.)
+				if (In.Speed > 40.f && P.B[Of(Foot, S)].T.Z > P.B[Of(Foot, 1-S)].T.Z+(In.Speed > 200.f ? 14. : 9.)) { continue; }
 				Out.Tell(F, "twisted", S ? "right foot turned backwards" : "left foot turned backwards", 57.29578*std::acos(std::clamp(Toe.Unit().Dot(Front), -1., 1.)), T.Words[F.Label].find("_Turn_") != std::string::npos ? 135. : 100.); // (as captured they come round on the ball of the foot)
 			}
 		}
@@ -285,7 +335,7 @@ int main(int N, char** Args)
 		if (const auto It = Hits.find(Key); It != Hits.end()) { for (const auto& [What, Deep] : It->second) { Out.Tell(F, "through", What, Deep, 4.); } }
 		if (const auto It = Aloft.find(Key); It != Aloft.end() && !In.bAir && !In.bOther) { Out.Tell(F, "in the air", "feet over the ground", It->second, 25.); Out.Tell(F, "off the floor", "feet sunk into the ground", -It->second, 8.); }
 		// Standing or kneeling with both feet off the level they are set down on: they are drawn up out of ground they have sunk into, or stand over it.
-		if (!In.bAir && !In.bOther && !In.bDead && In.Seated < .1f && In.Speed < 10.f && !In.bWalking)
+		if (!In.bAir && !In.bOther && !In.bDead && In.Seated < .1f && In.Speed < 10.f && !In.bWalking && !OnHillside(P))
 		{
 			const double A = P.B[Of(Ball, 0)].T.Z-2., B = P.B[Of(Ball, 1)].T.Z-2.; // (a ball of the foot at rest is 2 cm up, in its sole)
 			Out.Tell(F, "off the floor", "both feet over their floor", std::min(A, B), 8.); Out.Tell(F, "off the floor", "both feet under their floor", -std::max(A, B), 8.);
@@ -296,7 +346,10 @@ int main(int N, char** Args)
 		{
 			const FV Tall = (P.B[Neck1].T-P.B[Spine2].T).Unit(), Left = (P.B[Of(Upper, 0)].T-P.B[Of(Upper, 1)].T).Across(Tall).Unit({1., 0., 0.}), Ahead = FV{-Left.Y, Left.X, 0.}.Unit({0., 1., 0.})*(It->second.bBack ? -1. : 1.);
 			FV A = Ahead, To = It->second.At-P.B[Pelvis].T; A.Z = To.Z = 0.; // (from the hips, and by the line of the shoulders: whoever bends over a thing has the chest above it, facing the floor)
-			if (To.Size() > 25.) { Out.Tell(F, "turned away", It->second.bBack ? "their back" : "their chest", 57.29578*std::acos(std::clamp(A.Unit().Dot(To.Unit()), -1., 1.)), 35.); }
+			// (Of three who talk, whoever is in the middle has one of them behind: right, as long as they face another. People further off are not on the tape in every frame.)
+			const auto Somebody = [&](auto&& Is) { for (int D = -12; D <= 12; ++D) { const auto Row = Around.find(F.Frame+D); if (Row == Around.end()) { continue; } for (const FFrame* B : Row->second) { if (B->Who == F.Who) { continue; } FV Off = WorldOf(In).Local(WorldOf(B->In).T)-P.B[Pelvis].T; Off.Z = 0.; if (Is(Off)) { return true; } } } return false; };
+			const bool bThird = !It->second.bBack && A.Unit().Dot(To.Unit()) < .8 && Somebody([&](const FV& O) { return (O-To).Size() < 45.; }) && Somebody([&](const FV& O) { return (O-To).Size() > 60. && O.Size() < 200. && O.Unit().Dot(A.Unit()) > .7; });
+			if (To.Size() > 25. && !bThird) { Out.Tell(F, "turned away", It->second.bBack ? "their back" : "their chest", 57.29578*std::acos(std::clamp(A.Unit().Dot(To.Unit()), -1., 1.)), 35.); }
 		}
 	}
 

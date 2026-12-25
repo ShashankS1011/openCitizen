@@ -8,6 +8,9 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -163,6 +166,46 @@ void ASpaceEffects::Plume(const FVector& NozzleCm, const FVector& Back, const do
 	FramePlumes.Add({NozzleCm + Way * (Long * 0.5 - RadiusCm * 0.15), FRotationMatrix::MakeFromZ(Way).ToQuat(), FVector(RadiusCm * 1.5, RadiusCm * 1.5, Long), Colour * 0.45f, static_cast<float>(Level)});
 	// And the glare at the mouth of it.
 	FrameGlows.Add({NozzleCm + Way * RadiusCm * 0.2, FQuat::Identity, FVector(RadiusCm * 2.6), Colour * static_cast<float>(0.16 * Level), 3.0f});
+}
+
+bool ASpaceEffects::HasJets()
+{
+	static const bool bAsked = !FParse::Param(FCommandLine::Get(), TEXT("PriorJets")) && FPackageName::DoesPackageExist(TEXT("/Game/Art/Ships/V7/Wyvern/Refit/M_WyvernExhaust"));
+	return bAsked;
+}
+
+void ASpaceEffects::Jet(const FVector& NozzleCm, const FVector& Back, const FVector& Across, const double RadiusCm, const double Aspect, const double Level, const double Boost, const double Air, const double Gain, const int32 Tone, const double Long)
+{
+	if (Level < 0.022 || Gain <= 0.0) { return; }
+	// (As FSpaceWyvernLift::DrawExhaust: a box four radii wide, its first part inside the nozzle; two axes of it for the ray of the eye.)
+	const double Sleeve = RadiusCm * 0.9, Travel = RadiusCm * Long * (1.8 + 7.6 * Level + 2.0 * Boost + (1.0 - Air) * 1.5 * Level), Size = Travel + Sleeve;
+	const FVector Way = Back.GetSafeNormal(UE_SMALL_NUMBER, -FVector::ForwardVector);
+	FFrameJet Out;
+	Out.Turn = FRotationMatrix::MakeFromZX(Way, Across).ToQuat();
+	Out.AtCm = NozzleCm + Way * ((Travel - Sleeve) * 0.5);
+	Out.SizeCm = FVector(RadiusCm * 4.0, RadiusCm * 4.0 / Aspect, Size);
+	const FVector X = Out.Turn.GetAxisX(), Z = Out.Turn.GetAxisZ();
+	const double Numbers[18] = {X.X, X.Y, X.Z, Z.X, Z.Y, Z.Z, Aspect, RadiusCm / Size, 2100.0 / RadiusCm, Level * Gain, Boost, FMath::Clamp(Air, 0.0, 1.0),
+		0.113 + 0.192 * FrameJets.Num(), 0.0, Sleeve / Size, 0.0, Level, double(Tone)};      // (what she burns, whatever the eye makes of it: the shape goes by that; then the tone of her fire)
+	for (int32 I = 0; I < 18; ++I) { Out.Numbers[I] = static_cast<float>(Numbers[I]); }
+	FrameJets.Add(Out);
+}
+
+void ASpaceEffects::HotAir(const FVector& NozzleCm, const FVector& Back, const FVector& Across, const double RadiusCm, const double Level, const double Air)
+{
+	if (!AirShapes || Level < 0.05 || Air < 0.02) { return; }
+	const double Wide = RadiusCm * 5.0, Long = RadiusCm * (14.0 + 16.0 * Level);
+	const FVector Way = Back.GetSafeNormal(UE_SMALL_NUMBER, -FVector::ForwardVector);
+	FFrameAir Out;
+	Out.Turn = FRotationMatrix::MakeFromZX(Way, Across).ToQuat();
+	Out.AtCm = NozzleCm + Way * (Long * 0.5);
+	Out.SizeCm = FVector(Wide, Wide, Long);
+	// (A twentieth of the nozzle's radius at most, whatever the distance: as an angle, in shares of the picture.)
+	const double Much = FMath::Min(0.05 * RadiusCm / FMath::Max(FVector::Dist(NozzleCm, EyeCm), 1.0), 0.006) * FMath::Clamp(0.4 + Level, 0.0, 1.0) * FMath::Clamp(Air * 1.5, 0.0, 1.0);
+	const FVector X = Out.Turn.GetAxisX(), Z = Out.Turn.GetAxisZ();
+	const double Numbers[9] = {X.X, X.Y, X.Z, Z.X, Z.Y, Z.Z, Wide / Long, Much, 0.17 + 0.23 * FrameAirs.Num()};
+	for (int32 I = 0; I < 9; ++I) { Out.Numbers[I] = static_cast<float>(Numbers[I]); }
+	FrameAirs.Add(Out);
 }
 
 void ASpaceEffects::Beam(const FVector& FromCm, const FVector& ToCm, const double WidthCm, const FLinearColor& Colour)
@@ -379,6 +422,12 @@ void ASpaceEffects::Tick(const float DeltaSeconds)
 		RingShapes = Shapes(TEXT("Rings"), TEXT("/Engine/BasicShapes/Plane.Plane"), TEXT("/Game/Space/Fx/M_FxRing.M_FxRing"), 4);
 		ShieldShapes = Shapes(TEXT("Shields"), TEXT("/Engine/BasicShapes/Sphere.Sphere"), TEXT("/Game/Space/Fx/M_FxShield.M_FxShield"), 8);
 		PlumeShapes = Shapes(TEXT("Plumes"), TEXT("/Engine/BasicShapes/Cone.Cone"), TEXT("/Game/Space/Fx/M_FxPlume.M_FxPlume"), 4);
+		if (HasJets()) { JetShapes = Shapes(TEXT("Jets"), TEXT("/Engine/BasicShapes/Cube.Cube"), TEXT("/Game/Art/Ships/V7/Wyvern/Refit/M_WyvernExhaust.M_WyvernExhaust"), 18); }
+		if (FParse::Param(FCommandLine::Get(), TEXT("HotAir")) && FPackageName::DoesPackageExist(TEXT("/Game/Materials/PBR/M_HotAir")))
+		{
+			AirShapes = Shapes(TEXT("HotAirs"), TEXT("/Engine/BasicShapes/Cube.Cube"), TEXT("/Game/Materials/PBR/M_HotAir.M_HotAir"), 9);
+			UE_LOG(LogTemp, Display, TEXT("[hot air] on"));
+		}
 		ChunkShapes = Shapes(TEXT("Chunks"), TEXT("/Engine/BasicShapes/Cube.Cube"), TEXT("/Game/Space/Fx/M_FxChunk.M_FxChunk"), 4);
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
@@ -515,6 +564,28 @@ void ASpaceEffects::Tick(const float DeltaSeconds)
 		Numbers.Append({Each.Colour.R, Each.Colour.G, Each.Colour.B, Each.Level});
 	}
 	Draw(PlumeShapes, Places, Numbers, 4);
+	if (JetShapes)
+	{
+		Places.Reset();
+		Numbers.Reset();
+		for (const FFrameJet& Each : FrameJets)
+		{
+			Places.Add(FTransform(Each.Turn, Each.AtCm - Eye, Each.SizeCm / ShapeCm));
+			Numbers.Append(Each.Numbers, 18);
+		}
+		Draw(JetShapes, Places, Numbers, 18);
+	}
+	if (AirShapes)
+	{
+		Places.Reset();
+		Numbers.Reset();
+		for (const FFrameAir& Each : FrameAirs)
+		{
+			Places.Add(FTransform(Each.Turn, Each.AtCm - Eye, Each.SizeCm / ShapeCm));
+			Numbers.Append(Each.Numbers, 9);
+		}
+		Draw(AirShapes, Places, Numbers, 9);
+	}
 
 	// Wreckage.
 	Places.Reset();
@@ -555,4 +626,6 @@ void ASpaceEffects::Tick(const float DeltaSeconds)
 	}
 	FrameGlows.Reset();
 	FramePlumes.Reset();
+	FrameJets.Reset();
+	FrameAirs.Reset();
 }

@@ -1,6 +1,8 @@
 #include "SpacePlanetTake.h"
+#include "SpacePlanetViewsWide.h"
 
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -26,12 +28,36 @@ namespace
 {
 	using namespace SpacePlanetViews;
 
+	void ClearHour(const APlanetActor& Land, const planet::Vec3d& Here)
+	{
+		const auto Region = Land.Climate();
+		double Best = 0., Least = 1.e9;
+		for (int32 Q = 0; Q < 288 && Least > .12; ++Q) // (two days at most, in steps of ten minutes)
+		{
+			SpaceCloudscape::RunAhead(Q * 600., 1.);
+			const planet::Weather Air = planet::weatherAt(Region, Here, SpaceCloudscape::Clock(Land.GetWorld()));
+			const double Murk = Air.shower + Air.dust + .5 * FMath::Max(0., Air.cloud - .3);
+			if (Murk < Least) { Least = Murk; Best = Q * 600.; }
+		}
+		SpaceCloudscape::RunAhead(Best, 1.);
+		// (The clouds leap while the camera stands: without a cut their old picture is carried on as long streaks.)
+		if (const APlayerController* Eyes = Land.GetWorld()->GetFirstPlayerController(); Eyes && Eyes->PlayerCameraManager) { Eyes->PlayerCameraManager->SetGameCameraCutThisFrame(); }
+	}
+
+	bool OnTour(const int32 Id)
+	{
+		static const bool bAsked = FParse::Param(FCommandLine::Get(), TEXT("PlanetTour"));
+		return bAsked && (Id == 890 || Id == 893);
+	}
+
 	const FTrack* TrackOf(const int32 Id)
 	{
-		for (const FTrack& T : Tracks)
+		static const TArray<FTrack> Stood = [] { TArray<FTrack> All(Tracks, UE_ARRAY_COUNT(Tracks)); for (FTrack& One : All) { StandWide(One); } return All; }(); // (on worlds of full size: SpacePlanetViewsWide.h)
+		for (const FTrack& T : Stood)
 		{
 			if (T.Stage != Id) { continue; }
 			// The same film elsewhere and at another hour of the weather: -PlanetFilmAt=lat,lon,heading,seconds ahead,pace
+			// and for flights, any of the rest: ,height of the sun,its side,metres a second,height,pitch,height at the end (the sun then stays where it was at the start)
 			static const TArray<double> At = []()
 			{
 				FString Text; TArray<FString> Parts; TArray<double> Out;
@@ -40,10 +66,17 @@ namespace
 				for (const FString& Part : Parts) { Out.Add(FCString::Atod(*Part)); }
 				return Out;
 			}();
-			if (At.Num() != 5) { return &T; }
+			if (At.Num() < 5) { return &T; }
 			static FTrack Moved;
 			Moved = T;
 			Moved.Lat = At[0]; Moved.Lon = At[1]; Moved.Heading = At[2]; Moved.AheadS = At[3]; Moved.Pace = At[4];
+			StandWideFilm(T.World, Moved.Lat, Moved.Lon, Moved.Heading);
+			if (At.Num() > 6) { Moved.Sun = At[5]; Moved.SunSide = At[6]; Moved.bSunStays = true; }
+			if (At.Num() > 7) { Moved.Speed = At[7]; }
+			if (At.Num() > 8) { Moved.FromM = Moved.ToM = At[8]; }
+			if (At.Num() > 9) { Moved.Pitch = Moved.PitchEnd = At[9]; }
+			if (At.Num() > 10) { Moved.ToM = At[10]; }
+			if (At.Num() > 11) { Moved.TurnS = At[11]; }
 			return &Moved;
 		}
 		return nullptr;
@@ -53,7 +86,8 @@ namespace
 	{
 		// (864 holds three worlds and a stage stands on one: -PlanetWorld=vesper, cinder or pelagos.)
 		static const FString Which = [] { FString W = TEXT("vesper"); FParse::Value(FCommandLine::Get(), TEXT("PlanetWorld="), W); return W; }();
-		for (const FView& V : Views) { if (V.Stage == Id && (Id != 864 || FString(V.Name).StartsWith(Which)) && Index-- == 0) { return &V; } }
+		static const TArray<FView> Stood = [] { TArray<FView> All(Views, UE_ARRAY_COUNT(Views)); for (FView& One : All) { StandWide(One); } return All; }();
+		for (const FView& V : Stood) { if (V.Stage == Id && (Id != 864 || FString(V.Name).StartsWith(Which)) && Index-- == 0) { return &V; } }
 		return nullptr;
 	}
 
@@ -173,9 +207,17 @@ namespace
 		for (int32 K = 0; K < 49; ++K)
 		{
 			FVector From = Eye + Ahead * (300. + 900. * (K / 7)) + Side * (600. * (K % 7 - 3));
-			From += Up * (6000. + FMath::Max(0., FVector::DotProduct(Eye - From, Up)));
+			// (From sixty metres over the land at that very place: a wall may rise higher than that over the eye, and who starts inside the rock falls for ever.)
+			const FTransform Globe = Land.GetActorTransform();
+			const planet::Vec3d Under0 = planet::normalized(PlanetUnreal::ToPlanetPosition(Globe.InverseTransformPosition(From)));
+			From = Globe.TransformPosition(PlanetUnreal::Position(Under0 * (Land.Terrain().radiusM() + Land.Terrain().heightAt(Under0) + 60.)));
 			FHitResult Down;
-			if (!World.SweepSingleByObjectType(Down, From, From - Up * 20000., Stand, Still, Body)) { ++Through; continue; }
+			if (!World.SweepSingleByObjectType(Down, From, From - Up * 20000., Stand, Still, Body))
+			{
+				++Through;
+				UE_LOG(LogTemp, Display, TEXT("[touch-land] %s: number %d fell, %.0f m ahead and %.0f m aside, land there %.1f m"), Name, K, 3. + 9. * (K / 7), 6. * (K % 7 - 3), Land.Terrain().heightAt(Under0));
+				continue;
+			}
 			++Held;
 			const planet::Vec3d Foot = PlanetUnreal::ToPlanetPosition(Land.GetActorTransform().InverseTransformPosition(Down.ImpactPoint));
 			const double Over = planet::length(Foot) - Land.Terrain().radiusM() - Land.Terrain().heightAt(planet::normalized(Foot));
@@ -183,6 +225,83 @@ namespace
 		}
 		UE_LOG(LogTemp, Display, TEXT("[touch-land] %s: walked %.1f m uphill, %d steps up, stopped by %s; let down 49: %d stand, %d fell through, %d stand more than half a metre under the height function (%.1f .. %.1f m from it)"),
 			Name, .5 * Steps, Climbed, *Stopped, Held, Through, Under, Lowest, Highest);
+	}
+}
+
+void FSpacePlanetTake::Tour(const APlanetActor& Land, const FString& ShotDir, const double Time, const double Dt, FShot& Out)
+{
+	// Down the slant of a real approach, every tenth of the height in the same time; then upright on the ground.
+	constexpr double HighM = 300000., EyeM = 1.72, DownS = 40., StandS = 20., OrbitS = 12.;
+	const FLanding* Place = nullptr;
+	int32 At = View;
+	static const FString Only = [] { FString Named; FParse::Value(FCommandLine::Get(), TEXT("PlanetTourOnly="), Named); return Named; }(); // (a film of one of them)
+	for (const FLanding& L : Landings) { if (L.World == Where && (Only.IsEmpty() || Only == L.Name) && At-- == 0) { Place = &L; break; } }
+	if (!Place) { bDone = true; return; }
+	if (Time <= 0.) { Held = Slack = 0.; }
+	else { Held += Dt; }
+	const bool bFirst = Time > 0. && Held <= Dt;
+	const auto Up0 = Radial(Place->Lat, Place->Lon);
+	const FStand Start = StandAt(Up0);
+	const double R = Land.Terrain().radiusM(), H = FMath::DegreesToRadians(Place->Heading), Floor0 = FMath::Max(FloorAt(Land, Up0), 0.);
+	const auto Ahead = Start.North * FMath::Cos(H) + Start.East * FMath::Sin(H);
+	if (bFirst) { ClearHour(Land, Up0 * (R + Floor0 + EyeM)); }
+	// (In orbit it waits until the picture stands, as somebody who chooses a place would look for a moment; twelve seconds at the most.)
+	if (Time > 0. && Held <= Dt + Slack + 1.e-6 && Slack < OrbitS && (Slack < 2. || !Land.IsSettled())) { Slack += Dt; }
+	const double Way = FMath::Clamp((Held - Slack) / DownS, 0., 1.), Stood = Held - Slack - DownS;
+	const double Eased = Way < .06 ? Way * Way / .12 : Way > .94 ? .94 - FMath::Square(1. - Way) / .12 : Way - .03; // (sets off and arrives without a jerk)
+	const double Rise = EyeM * FMath::Pow(HighM / EyeM, 1. - FMath::Clamp(Eased / .94, 0., 1.));
+	const double Back = 1.05 * (Rise - EyeM) / R;
+	const auto Up = planet::normalized(Up0 * FMath::Cos(Back) - Ahead * FMath::Sin(Back));
+	double Floor = FMath::Lerp(FloorAt(Land, Up), Floor0, FMath::SmoothStep(.0, 1., Way)); // (over the lie of the land on the way, at the place itself in the end)
+	for (int32 I = 0; I < 5; ++I) // and never into a mountain that stands before it
+	{
+		const double S = Back * (1. - .12 * I);
+		Floor = FMath::Max(Floor, FloorAt(Land, planet::normalized(Up0 * FMath::Cos(S) - Ahead * FMath::Sin(S))) - .55 * Rise);
+	}
+	Smoothed = Smoothed < 0. || Way <= 0. ? Floor : FMath::Lerp(Floor, Smoothed, FMath::Exp(-Dt * (Rise > 60. ? 1.5 : 10.)));
+	const double Level = 1. - FMath::SmoothStep(FMath::Loge(8.), FMath::Loge(900.), FMath::Loge(Rise));
+	Compose(Land, Up, Smoothed + Rise, Place->Heading, FMath::Lerp(-46., Place->Pitch, Level), Place->Sun, Place->SunSide, Out);
+	Out.Fov = 78.f;
+	if (Time <= 0.) { return; }
+	Frames.Add(Dt * 1000.);
+	if (Stood < 0. && Way > 0.) { Flown += Dt; if (!Land.IsNearSettled(Up, FMath::Max(200., Rise), Rise)) { Coarse += Dt; } }
+	const planet::Vec3d EyeP = Up * (R + Smoothed + Rise);
+	const FVector Aim = (Out.Look - Out.Eye).GetSafeNormal();
+	// Seconds counted from the touch of the ground: below zero it was there before.
+	const auto Mark = [&](double& Since, const bool bGood) { if (!bGood) { Since = 0.; } else if (Since == 0.) { Since = FMath::IsNearlyZero(Stood) ? 1.e-3 : Stood; } };
+	if (Way > .5)
+	{
+		Mark(NearAt, Land.IsNearSettled(Up0, 200., EyeM));
+		Mark(HerbsAt, Land.IsNearPlanted(Up0, 30.));
+		Mark(WoodAt, Land.IsNearPlanted(Up0, 150.));
+		Mark(SightAt, Land.IsViewSettled(EyeP, Aim, true));
+		Mark(SeenAt, Land.IsViewSettled(EyeP, Aim));
+		Mark(LandAt, Land.IsSettled());
+	}
+	static const struct { const TCHAR* Name; double RiseM, StoodS; } Shots[] = {{TEXT("1_orbit"), 2.9e5, -99.}, {TEXT("2_10km"), 1.e4, -99.}, {TEXT("3_1km"), 1.e3, -99.},
+		{TEXT("4_50m"), 50., -99.}, {TEXT("5_down"), 0., 0.}, {TEXT("6_after"), 0., StandS - 1.}};
+	if (Taken < UE_ARRAY_COUNT(Shots) && !FScreenshotRequest::IsScreenshotRequested() && Way > 0. && (Rise <= Shots[Taken].RiseM || (Shots[Taken].RiseM == 0. && Stood >= Shots[Taken].StoodS)))
+	{
+		IFileManager::Get().MakeDirectory(*(ShotDir / TEXT("views")), true);
+		FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("views/%d_%d_%s_%s.jpg"), Stage, View, Place->Name, Shots[Taken].Name), false, false);
+		++Taken;
+	}
+	if (Stood < 0. && Stood + Dt >= 0.) // the frames of the way down are counted for themselves
+	{
+		TArray<double> Sorted = Frames; Sorted.Sort(); double Sum = 0.; for (const double F : Sorted) { Sum += F; }
+		Csv += FString::Printf(TEXT("%s,%.1f,%.1f,%.1f,%.1f"), Place->Name, Slack, Coarse, Sum / Sorted.Num(), Sorted[Sorted.Num() * 99 / 100]);
+		Frames.Reset();
+	}
+	if (Stood >= StandS && !FScreenshotRequest::IsScreenshotRequested() && !Frames.IsEmpty())
+	{
+		TArray<double> Sorted = Frames; Sorted.Sort(); double Sum = 0.; for (const double F : Sorted) { Sum += F; }
+		const auto Said = [](const double S) { return S == 0. ? FString(TEXT("not")) : FString::Printf(TEXT("%.1f"), S); };
+		FTextureMemoryStats Card; RHIGetTextureMemoryStats(Card);
+		Csv += FString::Printf(TEXT(",%.1f,%.1f,%s,%s,%s,%s,%.0f,%.0f,%.1f,%s,%s\n"), Sum / Sorted.Num(), Sorted.Last(), *Said(NearAt), *Said(SightAt), *Said(SeenAt), *Said(LandAt),
+			FPlatformMemory::GetStats().UsedPhysical / 1048576., Card.StreamingMemorySize / 1048576., Floor0, *Said(HerbsAt), *Said(WoodAt));
+		FFileHelper::SaveStringToFile(Csv, *(ShotDir / FString::Printf(TEXT("%d_tour.csv"), Stage)));
+		UE_LOG(LogTemp, Display, TEXT("[planet-tour] %s: near %s s, in sight %s s, before the camera %s s, everything %s s after the touch; plants to 30 m %s s, to 150 m %s s"), Place->Name, *Said(NearAt), *Said(SightAt), *Said(SeenAt), *Said(LandAt), *Said(HerbsAt), *Said(WoodAt));
+		++View; Taken = 0; Held = Slack = Coarse = Flown = NearAt = SightAt = SeenAt = LandAt = HerbsAt = WoodAt = 0.; Smoothed = -1.; Frames.Reset();
 	}
 }
 
@@ -201,6 +320,7 @@ void FSpacePlanetTake::Begin(const int32 Id)
 	Where = World(Id);
 	Csv = TEXT("view,seconds_to_settle,settled,frame_ms_mean,frame_ms_worst,gpu_ms,height_m,near_s,land_s,worst_frame_loading_ms,patches,mesh_ms,slopes_ms,colours_ms,rest_ms,cells,planting_ms,uploads_ms,worst_upload_ms,queued_ms,core_ms,landing_ms,showing_ms,seen_s,sight_s,memory_mb\n");
 	APlanetActor::TakeLoadCosts();
+	if (OnTour(Id)) { Csv = TEXT("landing,orbit_s,coarse_on_the_way_s,way_ms_mean,way_ms_99,stand_ms_mean,stand_ms_worst,near_200m_s,in_sight_s,in_picture_s,everything_s,memory_mb,textures_mb,land_m,plants_30m_s,plants_150m_s\n"); }
 }
 
 void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, const double Time, const double Dt, FShot& Out)
@@ -220,8 +340,10 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 			FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()), GcMs);
 	}
 	GcMs = 0.;
+	if (OnTour(Stage)) { Tour(Land, ShotDir, Time, Dt, Out); return; }
 	if (const FTrack* T = TrackOf(Stage))
 	{
+		if (Time > 0. && Dt > .15) { UE_LOG(LogTemp, Display, TEXT("[longframe] %.0f ms, %.1f s into the flight"), Dt * 1000., Time); }
 		// (Eased in, so that a film does not begin with a jerk.)
 		const double Run = Time < 1.5 ? Time * Time / 3. : Time - .75;
 		const FStand Start = StandAt(Radial(T->Lat, T->Lon));
@@ -239,14 +361,24 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 		}
 		if (T->FromM <= 20.) { Floor = FloorAt(Land, Up); }
 		Smoothed = Smoothed < 0. ? Floor : FMath::Lerp(Floor, Smoothed, FMath::Exp(-Dt * (T->FromM > 20. ? 1.1 : 14.)));
-		const double A = T->ToM > T->FromM ? FMath::Clamp((Run - 2.) / 34., 0., 1.) : 0.;
+		const double A = T->ToM != T->FromM ? FMath::Clamp((Run - 2.) / 34., 0., 1.) : 0.;
 		const double Rise = T->FromM * FMath::Pow(T->ToM / T->FromM, FMath::SmoothStep(0., 1., A) * .35 + A * .65);
 		const auto There = StandAt(Up);
 		const double Bearing = FMath::RadiansToDegrees(FMath::Atan2(planet::dot(Ahead * FMath::Cos(Turn) - Start.Up * FMath::Sin(Turn), There.East),
 			planet::dot(Ahead * FMath::Cos(Turn) - Start.Up * FMath::Sin(Turn), There.North)));
-		Compose(Land, Up, Smoothed + Rise, Bearing, FMath::Lerp(T->Pitch, T->PitchEnd, FMath::SmoothStep(.25, 1., A)), T->Sun, T->SunSide, Out);
+		Compose(Land, Up, Smoothed + Rise, Bearing + T->TurnS * FMath::Max(0., Run), FMath::Lerp(T->Pitch, T->PitchEnd, FMath::SmoothStep(.25, 1., A)), T->Sun, T->SunSide, Out);
+		if (T->bSunStays)
+		{
+			FShot First;
+			Compose(Land, Start.Up, 0., T->Heading, 0., T->Sun, T->SunSide, First);
+			Out.ToSun = First.ToSun;
+		}
 		SpaceCloudscape::RunAhead(T->AheadS + (T->Pace - 1.) * FMath::Max(0., Run), T->Pace);
 		Out.Fov = T->Fov;
+		// The engine's own light meter over the film: what falls on a white card there, and where the eye stands. (Its switch is a cheat to the
+		// console and is refused on the command line.)
+		static const bool bMeter = FParse::Param(FCommandLine::Get(), TEXT("ShowLightMeter"));
+		if (bMeter && GEngine && GEngine->GameViewport) { GEngine->GameViewport->EngineShowFlags.SetVisualizeHDR(true); }
 		if (Time > 0.)
 		{
 			Frames.Add(FApp::GetDeltaTime() * 1000.);
@@ -286,13 +418,37 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 	}
 	// -PlanetProbeAt=erg_600m: that one view again and again, each time with one part of the picture less.
 	static const FString ProbedView = []() { FString S; FParse::Value(FCommandLine::Get(), TEXT("PlanetProbeAt="), S); return S; }();
+	// (-PlanetViewsFrom=9 -PlanetViewsTo=16: only these of a long row; their numbers stay.)
+	static const FIntPoint Asked = [] { FIntPoint P(0, 9999); FParse::Value(FCommandLine::Get(), TEXT("PlanetViewsFrom="), P.X); FParse::Value(FCommandLine::Get(), TEXT("PlanetViewsTo="), P.Y); return P; }();
+	View = FMath::Max(View, Asked.X);
+	if (View > Asked.Y) { bDone = true; View = Asked.Y; }
 	while (!ProbedView.IsEmpty() && ViewOf(Stage, View) && ProbedView != ViewOf(Stage, View)->Name) { ++View; }
 	const FView* V = ViewOf(Stage, View);
 	if (!V) { bDone = true; V = ViewOf(Stage, FMath::Max(0, View - 1)); if (!V) { return; } }
 	auto Up = Radial(V->Lat, V->Lon);
 	static planet::Vec3d Step; // out of a rock, metres
 	if (Held == 0.) { Step = {}; }
-	Up = planet::normalized(Up * Land.Terrain().radiusM() + Step);
+	static planet::Vec3d Into; // to where the dust reaches the ground: the storm is not always where it was when this view was chosen
+	if (Held == 0.)
+	{
+		Into = {};
+		if (Stage == 868 && FCString::Strcmp(V->Name, TEXT("dust_inside")) == 0)
+		{
+			const FStand At = StandAt(Up);
+			const auto Region = Land.Climate();
+			const double R = Land.Terrain().radiusM(), H = FMath::DegreesToRadians(V->Heading);
+			double Most = 0.;
+			for (int32 K = 0; K <= 120 && Most < .99; ++K)
+			{
+				const planet::Vec3d Way = (At.North * FMath::Cos(H) + At.East * FMath::Sin(H)) * ((K % 2 ? 1. : -1.) * ((K + 1) / 2) * 1000.);
+				const planet::Vec3d There = planet::normalized(Up * R + Way);
+				const double Dust = planet::weatherAt(Region, There * (R + FMath::Max(FloorAt(Land, There), 0.) + 60.), SpaceCloudscape::Clock(Land.GetWorld())).dust;
+				if (Dust > Most + .02) { Most = Dust; Into = Way; }
+			}
+			UE_LOG(LogTemp, Display, TEXT("[planet-view] %s: moved %.0f km into the dust"), V->Name, planet::length(Into) * .001);
+		}
+	}
+	Up = planet::normalized(Up * Land.Terrain().radiusM() + Into + Step);
 	Compose(Land, Up, FMath::Max(FloorAt(Land, Up), 0.) + V->EyeM, V->Heading, V->Pitch, V->Sun, V->SunSide, Out);
 	Out.Fov = V->Fov;
 	if (Time <= 0. || bDone || Jump > 0.) { return; }
@@ -300,19 +456,7 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 	// (So do all the ground's own cameras: a third of a set was once lost to rain and dust.)
 	if (Held == 0. && Stage >= 880 && Stage < 900)
 	{
-		const planet::Vec3d Here = Up * (Land.Terrain().radiusM() + FMath::Max(FloorAt(Land, Up), 0.) + V->EyeM);
-		const auto Region = Land.Climate();
-		double Best = 0., Least = 1.e9;
-		for (int32 Q = 0; Q < 288 && Least > .12; ++Q) // (two days at most, in steps of ten minutes)
-		{
-			SpaceCloudscape::RunAhead(Q * 600., 1.);
-			const planet::Weather Air = planet::weatherAt(Region, Here, SpaceCloudscape::Clock(Land.GetWorld()));
-			const double Murk = Air.shower + Air.dust + .5 * FMath::Max(0., Air.cloud - .3);
-			if (Murk < Least) { Least = Murk; Best = Q * 600.; }
-		}
-		SpaceCloudscape::RunAhead(Best, 1.);
-		// (The clouds leap while the camera stands: without a cut their old picture is carried on as long streaks.)
-		if (const APlayerController* Eyes = Land.GetWorld()->GetFirstPlayerController(); Eyes && Eyes->PlayerCameraManager) { Eyes->PlayerCameraManager->SetGameCameraCutThisFrame(); }
+		ClearHour(Land, Up * (Land.Terrain().radiusM() + FMath::Max(FloorAt(Land, Up), 0.) + V->EyeM));
 	}
 	// -PlanetTrace=snow_face: what every thread does while this one view arrives, as a trace for Unreal Insights.
 	static const FString Traced = []() { FString S; FParse::Value(FCommandLine::Get(), TEXT("PlanetTrace="), S); return S; }();
@@ -390,6 +534,21 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 		FFileHelper::SaveStringToFile(Csv, *(ShotDir / FString::Printf(TEXT("%d_views.csv"), Stage)));
 		IFileManager::Get().MakeDirectory(*(ShotDir / TEXT("views")), true);
 		FScreenshotRequest::RequestScreenshot(ShotDir / FString::Printf(TEXT("views/%d_%02d_%s.jpg"), Stage, View, *Name), false, false);
+		if (Name.StartsWith(TEXT("dust_")))
+		{
+			// (A round of these once came back with a clear desert, and nobody was told.)
+			const FStand At = StandAt(Up);
+			const auto Region = Land.Climate();
+			const double R = Land.Terrain().radiusM(), H = FMath::DegreesToRadians(V->Heading), Reach = Name == TEXT("dust_inside") ? 0. : FMath::Max(40000., V->EyeM * 6.);
+			double Most = 0.;
+			for (int32 K = 0; K <= 24; ++K)
+			{
+				const planet::Vec3d There = planet::normalized(Up * R + (At.North * FMath::Cos(H) + At.East * FMath::Sin(H)) * (Reach * K / 24.));
+				Most = FMath::Max(Most, planet::weatherAt(Region, There * (R + FMath::Max(FloorAt(Land, There), 0.) + 60.), SpaceCloudscape::Clock(Land.GetWorld())).dust);
+			}
+			UE_LOG(LogTemp, Display, TEXT("[planet-view] %s: thickest dust in its line of sight %.2f"), V->Name, Most);
+			if (Most < .3) { Missing += TEXT(" ") + Name; }
+		}
 		APlanetActor::TellScans(V->Name);
 		if (Traced == V->Name) { GEngine->Exec(Land.GetWorld(), TEXT("Trace.Stop")); }
 		bShot = true;
@@ -418,6 +577,18 @@ void FSpacePlanetTake::Step(const APlanetActor& Land, const FString& ShotDir, co
 
 bool FSpacePlanetTake::Finish(const FString& ShotDir, FString& Note)
 {
+	const bool bFilmed = Conclude(ShotDir, Note), bWell = bFilmed && !bRough;
+	if (bRough) { Note += TEXT("; THE FINE WEATHER MAP NEVER CAME"); }
+	// (The stages of the sky: pictures of another sky than the one they are for prove nothing.)
+	const FString& Lacks = SpaceCloudscape::Lacking();
+	if (Stage < 860 || Stage > 879 || Lacks.IsEmpty() || FParse::Param(FCommandLine::Get(), TEXT("PriorSky"))) { return bWell; }
+	Note += TEXT("; SKY NOT COMPLETE, missing or out of date:") + Lacks;
+	return false;
+}
+
+bool FSpacePlanetTake::Conclude(const FString& ShotDir, FString& Note)
+{
+	if (OnTour(Stage)) { Note = FString::Printf(TEXT("%d landings, see views/ and the csv"), View); return bDone && View > 0; }
 	if (TrackOf(Stage))
 	{
 		TArray<double> Sorted = Frames;
@@ -430,5 +601,6 @@ bool FSpacePlanetTake::Finish(const FString& ShotDir, FString& Note)
 	}
 	FFileHelper::SaveStringToFile(Csv, *(ShotDir / FString::Printf(TEXT("%d_views.csv"), Stage)));
 	Note = FString::Printf(TEXT("%d views, see views/ and the csv"), View);
-	return bDone;
+	if (!Missing.IsEmpty()) { Note += TEXT("; NO DUST in") + Missing; }
+	return bDone && Missing.IsEmpty();
 }

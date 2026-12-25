@@ -278,14 +278,12 @@ class FitOut:
 
     def _piece(self, room, pid, yaw, along):
         # Origins are not necessarily the centre of the mesh. Anchor a
-        # real broad face to the wall, including its service side if needed.
+        # real broad face to the wall. Every piece has its front on -Y.
         box = self.parts[pid]["bounds"]
         x0, y0, z0, x1, y1, z1 = box
         if z1-z0 > self.head-self.z-.16:
             return False
         x, y, _, u, v, _ = room["local_aabb"]
-        if pid == "mku_grimy_vending_kiosk_2m":
-            yaw = (yaw+180) % 360
         corners = [turn(dx, dy, yaw) for dx in (x0, x1) for dy in (y0, y1)]
         a, b = map(min, zip(*corners))
         c, d = map(max, zip(*corners))
@@ -301,8 +299,7 @@ class FitOut:
         if left>right or front>back:
             return False
 
-        outward = (yaw+180) % 360 if pid == "mku_grimy_vending_kiosk_2m" else yaw
-        rx, ry = {0: (along, 1.), 90: (0., along), 180: (along, 0.), 270: (1., along)}[outward]
+        rx, ry = {0: (along, 1.), 90: (0., along), 180: (along, 0.), 270: (1., along)}[yaw]
         px, py = round(left+rx*(right-left), 3), round(front+ry*(back-front), 3)
         contacts = [(px+sx, py+sy) for sx, sy in stations]
         rect = _round((a+px, b+py, c+px, d+py))

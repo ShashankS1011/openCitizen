@@ -75,6 +75,10 @@ if str(_ASSETS_DIR) not in sys.path:
     sys.path.insert(0, str(_ASSETS_DIR))
 from flatten_glb import flatten_multinode_glb  # noqa: E402
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import keep_until_saved  # noqa: E402
+
 
 # ---------------------------------------------------------------------------
 # Deterministic Material Slot -> UE5 Material Instance Mapper (All 450+ Slots)
@@ -1466,6 +1470,8 @@ def _load_orbital_v6_megascale_kit() -> dict[str, Any] | None:
     if not modules:
         return None
 
+    lit = PROJECT / src_rel / "lived_in" / "windows.json"
+    windows = json.loads(lit.read_text(encoding="utf-8")) if lit.exists() else {}
     parts: list[dict[str, Any]] = []
     total_tris = 0
     for mod in modules:
@@ -1475,6 +1481,11 @@ def _load_orbital_v6_megascale_kit() -> dict[str, Any] | None:
         mesh_file = mod.get("glb") or f"{pid}.glb"
         vis_rel = f"{src_rel}/{mesh_file}"
         tris = int(mod.get("tris", 0))
+        slots = list(mod.get("materials", []))
+        # The same piece with lit windows (Tools/assets/station_windows.py).
+        if lived := windows.get(pid):
+            vis_rel, tris = f"{src_rel}/lived_in/{mesh_file}", tris + lived["triangles"]
+            slots += [s for s in lived["slots"] if s not in slots]
         total_tris += tris
         low = pid.lower()
         parts.append(
@@ -1495,7 +1506,7 @@ def _load_orbital_v6_megascale_kit() -> dict[str, Any] | None:
                 "is_portal": "hangar" in low or "collar" in low,
                 "is_stair": False,
                 "is_landing_pad": False,
-                "material_slots": list(mod.get("materials", [])),
+                "material_slots": slots,
                 "sockets": [],
             }
         )
@@ -2275,7 +2286,20 @@ def _is_up_to_date(asset_paths: list[str], stamp: str) -> bool:
 
 
 def _import_glb_static_mesh(glb_path: Path, staging_folder: str, final_asset_path: str):
-    """Imports a single .glb into UE5 and moves/renames the resulting StaticMesh cleanly."""
+    """Imports a single .glb into UE5 and moves/renames the resulting StaticMesh cleanly.
+
+    The files of the old asset are kept aside until the new one has been saved (keep_until_saved.py)."""
+    kept = keep_until_saved.take(final_asset_path)
+    try:
+        mesh = _replace_with_glb(glb_path, staging_folder, final_asset_path)
+    except Exception as fault:
+        kept.put_back(str(fault))
+        raise
+    kept.imported()
+    return mesh
+
+
+def _replace_with_glb(glb_path: Path, staging_folder: str, final_asset_path: str):
     assets = unreal.EditorAssetLibrary
     tools = unreal.AssetToolsHelpers.get_asset_tools()
 
@@ -2297,8 +2321,9 @@ def _import_glb_static_mesh(glb_path: Path, staging_folder: str, final_asset_pat
         if isinstance(asset, unreal.StaticMesh):
             mesh = asset
             break
-    if mesh is None:
-        raise RuntimeError(f"GLB import produced no StaticMesh: {glb_path}")
+    fault = keep_until_saved.fault_of(mesh)
+    if fault:
+        raise RuntimeError(f"{fault}: {glb_path}")
 
     current = mesh.get_path_name().split(".")[0]
     if current != final_asset_path:

@@ -111,6 +111,11 @@ void FSpaceDailyStreet::Deeds(FPair& Pair, const double Dt)
 		// Some know each other, and some have a bone to pick.
 		if (Both%100 < 9) { One.bCross = Two.bCross = true; One.Enough(.5); Two.Enough(.9); return; }
 		if (Both%100 < 46) { Begin(Pair, EDeed::Clasp); }
+		else if (GreetsFaced() && One.Chance() < .3)
+		{
+			One.Once(EAct::HandOnHeart, 1.3);
+			UE_LOG(LogTemp, Display, TEXT("[greets] frame %llu person %u, facing them"), GFrameCounter, A->GetUniqueID());
+		}
 		return;
 	}
 	if (One.bCross) { Two.bCross = true; return; }
@@ -119,6 +124,8 @@ void FSpaceDailyStreet::Deeds(FPair& Pair, const double Dt)
 	Pair.Next = 2.+3.*One.Chance();
 	Begin(Pair, Pick < .42 ? EDeed::Laugh : Pick < .74 ? EDeed::Show : EDeed::Give);
 }
+
+bool FSpaceDailyStreet::GreetsFaced() { static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("GreetFaced")); return bOn; }
 
 void FSpaceDailyStreet::DeedsAt(ASpaceNpc& A, ASpaceNpc& B, const double Dt)
 {

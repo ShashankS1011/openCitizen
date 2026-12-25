@@ -70,11 +70,15 @@ class PlantMaps(unittest.TestCase):
     def test_legacy_groundcover_only_differs_in_transmission(self):
         code = growth.LEAF_CODE
         a, b = code.index("// The leaf atlas"), code.index("Gloss =")
-        # And in how pale dry straw is, since: both changes are taken back here, so that a third one would show.
+        # And in how pale dry straw is, since: and how much shade a blade may carry: all of it is taken back here, so that another change would show.
         straw = "// Straw is much paler than the green leaf it was: with its water and its green gone nothing in it takes up light.\n"
         pale = "pigment*lerp(float3(1.4,.955,.486),float3(3.05,2.42,1.22),smoothstep(.35,.85,dry)),browning*.80)"
         self.assertEqual((code.count(straw), code.count(pale)), (1, 1))
         code = code.replace(straw, "").replace(pale, "pigment*float3(1.4,.955,.486),browning*.76)")
+        start = code.index("// Between the blades of the scan's picture")
+        code = code[:start] + code[code.index("float film =", start):]
+        self.assertEqual(code.count("open"), 3)
+        code = code.replace("lerp(.72,1.,open)", "lerp(.72,1.,Packed.r)").replace(".45*open)", ".45*Packed.r)").replace("saturate(open *", "saturate(Packed.r *")
         a, b = code.index("// The leaf atlas"), code.index("Gloss =")
         old = code[:a] + "Diffusion = leaf * lerp(.27,.14,dry) * (.64+.36*root) * (1.-.72*ice);\n" + code[b:]
         self.assertEqual(hashlib.sha256(old.encode()).hexdigest(), repair.OLD_LEAF)

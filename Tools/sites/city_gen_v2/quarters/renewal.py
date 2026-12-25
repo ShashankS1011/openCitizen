@@ -21,6 +21,7 @@ import shapely as s
 from . import survey
 
 INDEX = Path(__file__).with_name("renewal_v9.json")
+SINCE = INDEX.with_name("renewal_v9_since.json")
 CATALOGUE = survey.ROOT / "Tools/sites/city_gen_v2/quarters/survey_v37.json"
 ENVELOPES = survey.GEOMETRY.with_name("meridian_next_interiors_envelope.json")
 INTERIORS = survey.PLACES / "CityInteriors/meridian_next_v2_interior_manifest_v2.json"
@@ -278,8 +279,12 @@ class Registry:
 
 
 @lru_cache(maxsize=1)
-def _cached(blob):
+def _cached(blob, since=b""):
     data = json.loads(blob)
+    if since:
+        # Houses that came into use after the first survey are kept as well.
+        for reason, rows in json.loads(since)["protected"].items():
+            data["protected"][reason] = sorted({*data["protected"].get(reason, ()), *rows})
     if data["schema"] != EVIDENCE:
         raise ValueError("Unrecognized renewal evidence")
     return Registry(survey.load(), data, hashlib.sha256(blob).hexdigest())
@@ -291,6 +296,13 @@ def load():
     checksum = data.pop("checksum")
     if checksum != hashlib.sha256(encoded(data)).hexdigest():
         raise ValueError("Corrupt renewal evidence")
-    if inputs() != data["sources"]:
+    now = inputs()
+    if now == data["sources"]:
+        return _cached(blob)
+    # The layouts record the hash of the first survey, so that file stays as it is. Later
+    # revisions of its sources count once renewal_scan has surveyed exactly those (--since).
+    changed = {p: h for p, h in now.items() if data["sources"].get(p) != h}
+    since = SINCE.read_bytes() if SINCE.is_file() else b""
+    if now.keys() != data["sources"].keys() or not since or json.loads(since)["sources"] != changed:
         raise ValueError("Rebuild Meridian renewal evidence for the current inputs")
-    return _cached(blob)
+    return _cached(blob, since)

@@ -1,7 +1,7 @@
 """The second Wyvern's dash: one low shelf from sill to sill that runs out under the front bow, a plain skirt, and two display frames.
 
 The displays, the attitude ball, the switches and the pods beside them are live parts of the game and keep their places
-(SpaceWyvernConsole.h): FROM, TO and SCALE of wyvern_dash.py. The frames are one of these parts as well (`faceplate`), so they are
+(SpaceWyvernConsole.h, SecondTo and SecondScale: TO and SCALE below). The frames are one of these parts as well (`faceplate`), so they are
 drawn at full size; the housings behind them and everything else here belong to the hull. Metres, +X forward, +Y port, +Z up.
 """
 from __future__ import annotations
@@ -14,12 +14,14 @@ import wyvern2_hull as hull
 from build_wyvern_refit import mfd_frame
 from shrike_hull import strip
 from shrike_skin import Skin, Surface, pchip, smooth
-from wyvern_dash import fitted
+from wyvern_dash import FROM
 from wyvern_helm import SWITCH_CENTRES_M, SWITCH_V_M
 from wyvern_ink import engrave
 from wyvern_refit_mesh import Mesh, disc, ring
 
 X, Y, Z = np.eye(3)
+# A little smaller, higher and further off than in the first ship: both displays and the keys under them stand whole in the view.
+SCALE, TO = .74, np.array((7.45, 0., 1.07))
 LIP, END = 7.66, 8.944            # the pilot's edge of the shelf, and its far edge: under the front bow
 KNEE, FOOT = (.10, .60), (.42, .02)
 _S = np.linspace(0., 4.9999, 161)
@@ -51,22 +53,21 @@ def _top(x, v):
     """The shelf: level ahead of the pilot, falling to the sills; its far edge takes the curve of the bow."""
     x, v = np.broadcast_arrays(np.asarray(x, float), np.asarray(v, float))
     wide, wall = np.interp(x, _CUTS, _WIDE), _wall(x)
-    mid = pchip([7.64, 7.76, 8.10, 8.50, 8.96], [.922, .932, .930, .925, .945], x)
+    mid = pchip([7.64, 7.76, 8.10, 8.50, 8.96], [.866, .880, .882, .890, .945], x)
     k = smooth(np.abs(v), .55, .99)
     low = mid*(1.-k)+wall*k
     t = smooth(x, 8.10, END)
-    return np.stack((x, v*wide, low*(1.-t)+np.maximum(np.interp(np.abs(v), _V, _BOW), wall-.02)*t), -1)
+    # One soft fold where the cover turns down towards the glass, bowed like the nose outside and running out before the sills.
+    fold = .017*np.exp(-((x-8.30+.20*v*v)/.050)**2)*(1.-smooth(np.abs(v), .62, .90))
+    return np.stack((x, v*wide, low*(1.-t)+np.maximum(np.interp(np.abs(v), _V, _BOW), wall-.02)*t+fold), -1)
 
 
 def shelf():
     skin, at = Skin(), Surface(_top, (.08, .10), side=1.)
-    xs, vs = np.linspace(LIP+.012, END, 40), np.linspace(-1., 1., 49)
-    at.grid(skin, "Seal", xs, vs, .010)
-    at.lining(skin, xs, vs, .018, "Carbon")
-    # Three plates across and two deep; the seams run on from those of the nose.
-    for x0, x1 in ((LIP+.022, 8.28), (8.28, END)):
-        for v0, v1 in ((-.995, -.52), (-.52, .52), (.52, .995)):
-            at.panel(skin, [(x0, v0), (x1, v0), (x1, v1), (x0, v1)], "Cover", gap=.007, edge=.006)
+    xs, vs = np.linspace(LIP+.012, END, 96), np.linspace(-1., 1., 73)
+    # One piece of matt cloth over all of it: nothing here may shine into the glass or ask to be looked at.
+    at.grid(skin, "Shade", xs, vs, 0.)
+    at.lining(skin, np.linspace(LIP+.012, END, 40), np.linspace(-1., 1., 49), .018, "Carbon")
     # Warm air for the glass comes out of one long slot along its foot.
     for s in (-1., 1.):
         strip(at, skin, (8.74, s*.06), (8.70, s*.80), .034, "Slate", .0030)
@@ -77,7 +78,7 @@ def shelf():
     roll = [p+np.array((dx, 0., dz)) for dx, dz in ((.004, .001), (-.010, .004), (-.024, .000), (-.034, -.012), (-.036, -.026), (-.026, -.040), (.030, -.044))]
     for a, b, face in zip(roll[:-1], roll[1:], ((0., 0., 1.), (-.4, 0., 1.), (-1., 0., .8), (-1., 0., 0.), (-1., 0., -.6), (0., 0., -1.))):
         t = np.concatenate([np.stack((a[:-1], a[1:], b[1:]), 1), np.stack((a[:-1], b[1:], b[:-1]), 1)])
-        skin.flat("Pad", t, np.tile(np.asarray(face)/np.linalg.norm(face), (len(t), 1)))
+        skin.flat("Shade", t, np.tile(np.asarray(face)/np.linalg.norm(face), (len(t), 1)))
     return skin
 
 
@@ -112,10 +113,35 @@ def skirt():
 WIDE, HIGH, MIDDLE = .392, .366, -.0555
 CUT = .013
 
+# The armoured ship has larger glass. (build_wyvern3.py switches this on. SpaceWyvernHelm.h: Glass has the same numbers.) Its inner and its upper
+# edge stay beside the ball and under the brow: so its centre lies further out and lower, and the row of switches goes with it. The two pods make room.
+LARGE = False
+OUT, DOWN, POD = .024, .0275, .060
+GLASS, SMALL = (.424, .275), (.340, .220)
 
-def _loop(frame, w, wide, high, v, cut):
+
+def screen(s):
+    """mfd_frame of the glass that is fitted."""
+    p, r, u, f = mfd_frame(s)
+    return (p-r*s*OUT-u*DOWN, r, u, f) if LARGE else (p, r, u, f)
+
+
+def bounds():
+    """The frame round glass and switches, from the centre of the glass: towards the middle, outwards, down, up."""
+    return (.220, .232, -.226, .155) if LARGE else (WIDE/2., WIDE/2., MIDDLE-HIGH/2., MIDDLE+HIGH/2.)
+
+
+def _loop(frame, w, wide, high, v, cut, h=0.):
     p, r, u, f = frame
-    return ring(p+v*u+w*f, r, u, wide, high, cut)
+    return ring(p+h*r+v*u+w*f, r, u, wide, high, cut)
+
+
+def fitted(m):
+    """The same mesh, standing where the console stands."""
+    out = Mesh()
+    for paint, faces in m.groups.items():
+        out.groups[paint] = [tuple((np.asarray(f, dtype=float)-FROM)*SCALE+TO) for f in faces]
+    return out
 
 
 def housing():
@@ -128,7 +154,7 @@ def housing():
         # An arm from the case to the stand under the shelf.
         p = f[0]+MIDDLE*f[2]-.12*f[3]
         m.beam(p, (7.72, s*.13, .86), .11, .09, "Carbon", cut=.016)
-    m.beam((7.74, 0., .84), (7.84, 0., .10), .34, .11, "Carbon", X, .024)
+    m.beam((7.74, 0., .78), (7.84, 0., -.32), .34, .11, "Carbon", X, .024)
     return m
 
 
@@ -136,14 +162,18 @@ def frames():
     """The live part: the frame, its sockets, and the small legends on them."""
     m = Mesh()
     for s in (-1., 1.):
-        frame = p, r, u, f = mfd_frame(s)
+        frame = p, r, u, f = screen(s)
+        near, far, low, up_ = bounds()
+        WIDE, HIGH, MIDDLE, h = near+far, up_-low, (up_+low)/2., -s*(far-near)/2.
+        glass = np.array(GLASS if LARGE else SMALL)
         basis = np.array((r, u, f))
         at = lambda h, v, d: p+s*h*r+v*u+d*f
         box = lambda c, size, paint, cut=.002, edge=.0008: m.box(c, size, paint, cut, edge, basis)
-        m.sleeve([_loop(frame, -.028, WIDE, HIGH, MIDDLE, CUT), _loop(frame, .0015, WIDE, HIGH, MIDDLE, CUT), _loop(frame, .0065, WIDE-.009, HIGH-.009, MIDDLE, CUT-.002)],
-                 [_loop(frame, -.028, .3420, .2220, 0., .0020), _loop(frame, .0010, .3420, .2220, 0., .0020), _loop(frame, .0065, .3500, .2300, 0., .0030)], "Graphite", "Seal")
+        m.sleeve([_loop(frame, -.028, WIDE, HIGH, MIDDLE, CUT, h), _loop(frame, .0015, WIDE, HIGH, MIDDLE, CUT, h), _loop(frame, .0065, WIDE-.009, HIGH-.009, MIDDLE, CUT-.002, h)],
+                 [_loop(frame, -.028, *(glass+.002), 0., .0020), _loop(frame, .0010, *(glass+.002), 0., .0020), _loop(frame, .0065, *(glass+(.008 if LARGE else .010)), 0., .0030)], "Slate", "Seal")      # (a tone above the cover, or the frames sink into it)
         v = SWITCH_V_M
-        box(at(0., -.128, .0066), (.330, .0014, .0004), "Seal", .0001, .0001)
+        if not LARGE:
+            box(at(0., -.128, .0066), (.330, .0014, .0004), "Seal", .0001, .0001)
         for index, label, lamp in ((0, "START" if s > 0 else "GEAR", "Drive" if s > 0 else "Stbd"), (2, "ASSIST" if s > 0 else "RAMP", "Lock" if s > 0 else "Amber")):
             h = SWITCH_CENTRES_M[index]
             box(at(h, v, .0060), (.0750, .0380, .0040), "Seal", .0080, .0010)
@@ -175,9 +205,17 @@ def _faced(mesh):
     return skin
 
 
+def kerbs():
+    """A low kerb on each side of the deck, where a housing of the outer skin comes up through it, open to the pilot's eye."""
+    m = Mesh()
+    for s in (-1., 1.):
+        m.box((7.83, s*1.31, .032), (.56, .20, .084), "Carbon", .010, .004)
+    return m
+
+
 def build():
     """Everything of the dash that belongs to the hull."""
-    return shelf().add(skirt()).add(_faced(fitted(housing())))
+    return shelf().add(skirt()).add(_faced(fitted(housing()))).add(_faced(kerbs()))
 
 
 # The other live parts of the console. What moves on them, or is lit by the game, stays where it was; the first ship's vent boxes,
@@ -191,8 +229,12 @@ def brow():
         basis = np.array((r, u, f))
         at = lambda h, v, d: p+s*h*r+v*u+d*f
         box = lambda h, d, size, paint, cut=.0003, edge=.0001: m.box(at(h, .1196, d), size, paint, cut, edge, basis)
-        box(0., .0060, (.336, .0105, .0022), "Seal", .0030, .0004)
+        box(-.024 if LARGE else 0., .0060, (.384 if LARGE else .336, .0105, .0022), "Seal", .0030, .0004)
         for i, (word, paint) in enumerate((("HOLD", "Lock"), ("TERR", "Port")) if s > 0 else (("GEAR", "Stbd"), ("HEAT", "Amber"))):
+            if LARGE:      # (the word is always there to read, the bar beneath it is what lights)
+                engrave(m, word, at(.046+i*.079, .1206, .0072), r, u, .0054, "Stone", 14., .26)
+                m.box(at(.046+i*.079, .1158, .0073), (.0240, .0016, .0006), paint, .0004, .0002, basis)
+                continue
             engrave(m, word, at(.046+i*.079, .1196, .0072), r, u, .0056, paint, 14., .26)
         for i in range(0, 21, 2):
             box(-.015-i*.00695, .0073, (.0007, .0044 if i % 10 == 0 else .0022, .0004), "Stone", .0001, .0001)
@@ -223,11 +265,11 @@ def eyebrow():
     for s in (-1., 1.):
         p, r, u, f = mfd_frame(s)
         axis = np.array((r, u, f))
-        c = p-r*s*DASH_WIDTH+u*DASH_UP+f*DASH_DEPTH
+        c = p-r*s*(DASH_WIDTH+(POD if LARGE else 0.))+u*DASH_UP+f*DASH_DEPTH
         at = lambda x, y, d: c+r*x*s+u*y+f*d
         pad = lambda x, y, d, w, h, b, paint, cut=.004, edge=.001: m.box(at(x, y, d), (w, h, b), paint, cut, edge, axis)
         pad(.030, .000, -.040, .085, .050, .030, "Carbon", .010, .003)
-        pad(.000, -.007, -.015, .074, .092, .030, "Graphite", .012, .0025)
+        pad(.000, -.007, -.015, .074, .092, .030, "Slate", .012, .0025)
         if s > 0:
             m.loft([disc(at(0., 0., d), f, k, 40) for d, k in ((-.002, .0240), (.0010, .0240), (.0016, .0232))], "Seal")
             engrave(m, "A", at(0., .0300, .0006), r, u, .0056, "Lamp", 14.)

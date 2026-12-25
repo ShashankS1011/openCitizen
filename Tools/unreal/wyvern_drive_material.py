@@ -23,6 +23,8 @@ float a = max(dot(d.xy,d.xy),.000001);
 float b = dot(d.xy,entry.xy);
 // Sleeve=0 preserves the common lift and auxiliary engine profile. Only
 // the player's two main drives acquire an upstream, luminous throat.
+// Level is what the eye gets, Thrust what she burns (0: an older game sends none). The shape goes by the second, or it changed at dusk.
+float burns = Thrust > 0. ? Thrust : Level;
 float mainFlow = saturate(Sleeve*16.);
 float vacuum = saturate(1.018-Air*5.95);
 vacuum = mainFlow*vacuum*vacuum*(3.-2.*vacuum);
@@ -38,7 +40,7 @@ if (chord < .002) return float3(0.,0.,0.);
 float angle = Seed*6.2831853;
 float drift = Clock*3.75 + angle;
 float flicker = .952+.038*cos(drift*4.6)+.025*cos(drift*8.4);
-float coherence = lerp(.18+.82*Air,1.11-.91*vacuum,mainFlow)*(.5+.5*Level);
+float coherence = lerp(.18+.82*Air,1.11-.91*vacuum,mainFlow)*(.5+.5*burns);
 float spread = lerp(.34*(1.-Air),.055+1.05*vacuum,mainFlow);
 float exitScale = 1./max(1.-Sleeve,.05);
 float stepSize = chord / 16.;
@@ -56,7 +58,11 @@ for (int k = 0; k < 16; ++k)
     float randomEdge = sin(q.x*21.+q.y*15. + drift*1.7+z*3.) * sin(q.y*17.-q.x*11.+z*5.1-drift);
     q += float2(wave+.44*shear,shear-.21*wave) * t*(.028+.038*t);
     float r = length(q);
-    float local = r + (.024+.058*t)*(wave*.43+shear*.35+randomEdge);
+    // (Streaks along the flow in the main drives. Patches looked like clouds in the nozzle by day.)
+    float way = atan2(q.y,q.x);
+    float streak = sin(way*13.+z*.9-drift*.7)*sin(way*22.-z*1.4+drift*1.1)*saturate(r*2.2);
+    randomEdge = lerp(randomEdge,streak,.85*mainFlow);
+    float local = r + (.024+.058*t)*(wave*.43+shear*.35+randomEdge*(1.-.5*mainFlow));
     float end = (1.-t)*(1.-t);
     float front = saturate(z*3.1);
     float cell = cos((z+.14)*3.38/(1.+.185*Burn) + (2.28+.56*confined)*local + .21*wave);
@@ -75,20 +81,26 @@ for (int k = 0; k < 16; ++k)
     float ring = saturate(1.-ringDistance*ringDistance);
     float h = (q.x*q.x-q.y*q.y)/max(r*r,.001);
     float g = 2.*h*h-1.;
-    float petalsOn = 1.-(.49+.21*mainFlow)*(2.*g*g-1.);
+    float petalsOn = 1.-(.49-.15*mainFlow)*(2.*g*g-1.);
+    // Before the lip nothing burns outside it: from above, fire lay on the upper petals.
+    float lip = 1.-saturate(-z*4.)*saturate((local-.80)*10.);
     float blue = end*front;
-    sum.x += blue*strength*strength*core*core*(1.-.61*cooling)*(1.+.44*vacuum) + throat*core*.134;
-    sum.y += (blue+.18*throat)*strength*base*base*(.94+randomEdge*.146+vacuum*(.32*petalsOn-.49));
-    sum.z += end*(.06+.94*front)*halo*halo*(.85+.37*shear+.14*randomEdge);
-    sum.w += petalsOn*ring*ring*ring*end*((.053+.947*cooling)*(.321-.14*beforeLip)+.217*throat+.56*vacuum*t);
+    sum.x += blue*strength*strength*core*core*(1.-(.61-.41*mainFlow)*cooling)*(1.+.44*vacuum) + throat*core*.28;
+    sum.y += lip*(blue+.5*throat)*strength*base*base*(.94+randomEdge*.146+vacuum*(.10*petalsOn-.10));
+    sum.z += lip*end*(.06+.94*front)*halo*halo*(.85+.37*shear+.14*randomEdge);
+    sum.w += lip*petalsOn*ring*ring*ring*end*((.053+.947*cooling)*(.321-.14*beforeLip)+.217*throat+.56*vacuum*t);
     ray += d*stepSize;
 }
 sum *= stepSize;
 float3 hot = float3(.32+.28*Burn+.16*mainFlow,.86+.12*confined+.19*vacuum,1.)*sum.x;
-float3 body = float3(.013+.051*vacuum,.25-.115*vacuum,.72)*sum.y;
-float3 edge = float3(.097+.176*vacuum,.047,.34)*sum.z*(.25-.095*mainFlow);
-float3 petals = float3(.063+.156*vacuum+.081*Coil,.59-.25*vacuum,.95)*sum.w*1.18;
-float3 light = (hot+body+edge+petals)*(.5+.5*Level);
+float3 body = float3(.013+.030*vacuum,.25-.030*vacuum,.72)*sum.y;
+// (A thin blue breath: at a fifth of the violet it was, or that is the first thing one sees at night.)
+float3 edge = float3(.012+.03*vacuum,.030,.075)*sum.z*(.25-.095*mainFlow);
+float3 petals = float3(.063+.10*vacuum+.081*Coil,.59-.08*vacuum,.95)*sum.w*1.18;
+// (In space, idling, she was a dark navy hole where the old cone had glowed: more light for a small fire there, and no less green.)
+float3 light = (hot+body+edge+petals)*(.5+.5*burns+.8*vacuum*(1.-burns)*(1.-burns))*(1.+.25*mainFlow);
+// Each ship her own fire: 1 the Shrike's, bluer; 2 the Kestrel's, paler.
+light *= Tone > 1.5 ? float3(1.6,1.10,.98) : Tone > .5 ? float3(.62,.80,1.10) : float3(1.,1.,1.);
 light = lerp(light, light.bgr*float3(1.,.51,.34), Amber);
 return min(float3(2.9,3.2,4.),light)*Level*flicker*13800.;
 """
@@ -134,6 +146,8 @@ def build(folder):
                               ("Amber",number(13,0.),""),
                               ("Sleeve",number(14,0.),""),
                               ("Coil",number(15,0.),""),
+                              ("Thrust",number(16,0.),""),
+                              ("Tone",number(17,0.),""),
                               ("Clock",tools.expr(material,unreal.MaterialExpressionTime,-1080,1650),""),
                               ("Depth01",fade,"")], -510, 300)
     tools.connect_property(node,"",unreal.MaterialProperty.MP_EMISSIVE_COLOR)

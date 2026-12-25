@@ -3588,6 +3588,17 @@ def without_nanite(mesh):
         unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_nanite_settings(mesh, settings, False)
 
 
+SEE_THROUGH_LODS = ((1., 1.), (.45, .30), (.15, .10), (.04, .03))      # share of the triangles, size on the screen
+
+
+def see_through(mesh):
+    """Nanite draws glass in the engine's grey default. A small model with a pane one looks through does without
+    Nanite, with levels of detail in its place."""
+    without_nanite(mesh)
+    if not with_levels_of_detail(mesh, SEE_THROUGH_LODS):
+        raise RuntimeError(f"{mesh.get_name()} is too small for levels of detail")
+
+
 def exact_fallbacks_everywhere():
     """Applies exact_fallback to every imported mesh already in the project."""
     changed = 0
@@ -6391,6 +6402,7 @@ def build_bike():
     body = mesh.get_editor_property("body_setup")
     body.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     without_distance_field(mesh)
+    see_through(mesh)
     move_asset(mesh, final)
     ASSETS.set_metadata_tag(ASSETS.load_asset(final), "SourceStamp", stamp)
     ASSETS.save_asset(final, only_if_is_dirty=False)
@@ -6495,6 +6507,8 @@ def build_place(name):
     for index, slot in enumerate(slots):
         mesh.set_material(index, look_for(str(slot.get_editor_property("material_slot_name"))))
     without_distance_field(mesh)
+    if name == "tycho":
+        see_through(mesh)
     move_asset(mesh, final)
     ASSETS.set_metadata_tag(ASSETS.load_asset(final), "SourceStamp", stamp)
     ASSETS.save_asset(final, only_if_is_dirty=False)

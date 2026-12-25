@@ -26,8 +26,10 @@ struct GroundMix {
     double forest = 0.0;  // tree cover, 0..1
 };
 
+// fineM: how far apart the asker's points lie, where that is wide (0: exact). The plains' drainage is a net worked out tile by tile: a patch
+// of 60 km that asked for its finest lines at every vertex had to lay a new tile each time, two seconds for one patch.
 PLANET_API GroundMix groundMixAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample,
-                                 double slopeDeg);
+                                 double slopeDeg, double fineM = 0.0);
 
 // Detail maps carry rock under the snow and snow coverage (dryness on bare
 // worlds). Leave the stored rock premultiplied, as in GroundMix. Forest

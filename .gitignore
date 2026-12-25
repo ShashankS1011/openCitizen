@@ -5,7 +5,7 @@
 /DerivedDataCache/
 /shots/
 
-# Harvested multi-GB Epic MetaHuman Crowd Sample plugin (comes with the private assets)
+# Harvested multi-GB Epic MetaHuman Crowd Sample plugin (synced via invite-only S3 bucket)
 /Plugins/MetaHumanCrowdContent/
 
 # IDE / OS / Python caches
@@ -18,15 +18,14 @@ __pycache__/
 .DS_Store
 
 # Binary Unreal assets, voice banks, LiDAR binary stamps, and >50MB generated geometry
-# (They come with the packaged release, or with a private link: Docs/SETUP.md, Tools/get_dev_content.py)
+# (Distributed via the packaged GitHub Release and invite-only collaborator S3 bucket;
+#  see README.md, CREDITS.md, and Tools/sync_dev_content.sh)
 Content/**/*.uasset
 Content/**/*.umap
 Content/**/*.ubulk
 Content/**/*.uexp
 Content/**/*.svo
 Content/**/*.pstamp
-Content/**/*.pnat
-Content/**/*.pdune
 Content/**/*.png
 Content/**/*.jpg
 Content/**/*.jpeg
@@ -43,7 +42,7 @@ Content/Data/World/meridian_seam_geometry.json
 Content/Animation/GASP/RawClips/staged_fab_manifest.json
 Content/Data/Planets/megascans_staged_inventory.json
 
-# Heavy binary SourceAssets (recreated by Tools/assets/fetch_*.py; attribution files kept)
+# Heavy binary SourceAssets (recreated by Tools/assets/fetch_*.py or synced from S3; attribution files kept)
 /SourceAssets/*
 !/SourceAssets/pbr_library/
 /SourceAssets/pbr_library/*
@@ -60,10 +59,3 @@ Content/Data/Planets/megascans_staged_inventory.json
 
 # Old models and script backups
 /Unused/
-
-# Comes with the private assets: contains lines of Epic's own shaders
-/Tools/engine/
-
-# Notes between people or agents on one machine
-/AGENT_COMMUNICATION.md
-/MERIDIAN_HANDOFF.md

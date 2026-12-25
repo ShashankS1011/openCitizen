@@ -10,6 +10,7 @@
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "SpaceAnimInstance.h"
+#include "SpaceFighterSeat.h"
 #include "SpaceMetaHuman.h"
 #include "SpaceNpcSchedule.h"
 #include "SpaceShipErgonomicAnim.h"
@@ -19,6 +20,8 @@
 
 namespace
 {
+	FString HullPackage(const UStaticMeshComponent& Hull) { return Hull.GetStaticMesh() ? Hull.GetStaticMesh()->GetOutermost()->GetName() : FString(); }
+
 	/** Resolves an ambient visitor class ID, upgrading legacy base IDs (wyvern/shrike/halcyon) to their
 	 *  bespoke V7 hero hull when available on disk, and stepping down if the hull would overhang a tight pad. */
 	FString ResolveVisitorClassId(const FString& RequestedId, const double PadSizeM)
@@ -265,7 +268,7 @@ void ASpaceVisitor::SetupShipVisualsAndPilot(const FSpaceShipClass& Kind, const 
 		{
 			PilotParts.Add(Part);
 		}
-		PilotMesh->SetRelativeLocation((CockpitSeatM + FVector(0.14, 0.0, 0.0)) * 100.0);
+		PilotMesh->SetRelativeLocation((CockpitSeatM + FVector(fighter::seat::Fits(HullPackage(*Body)) ? fighter::seat::BodyForward : 0.14, 0.0, 0.0)) * 100.0);
 		PilotMesh->SetRelativeRotation(FRotator(0.0, -90.0, 0.0));
 		PilotMesh->SetAnimInstanceClass(bAppliedMH ? SpaceMetaHuman::ResolveBodyAnimClass() : USpaceAnimInstance::StaticClass());
 		if (USpaceAnimInstance* PilotAnim = Cast<USpaceAnimInstance>(PilotMesh->GetAnimInstance()))
@@ -339,13 +342,21 @@ void ASpaceVisitor::UpdateCockpitPilotAnim(const double Dt, const double SpeedCm
 	ErgoInputs.Throttle = FMath::Clamp(static_cast<float>(SpeedCmPerSec / 12000.0), 0.12f, 1.0f);
 
 	FSpaceShipErgonomicSolver ErgoSolver;
-	PilotAnim->SetShipErgonomicPose(ErgoSolver.EvaluateWorldPose(
+	FSpaceShipErgonomicPoseTarget ErgoPose = ErgoSolver.EvaluateWorldPose(
 		ESpaceShipStationAnimMode::PilotHotas,
 		ErgoInputs,
 		StationWorldXf,
-		static_cast<float>(Dt)));
+		static_cast<float>(Dt));
+	const bool bMoulded = fighter::seat::Moulded(HullPackage(*Body));
+	if (bMoulded)
+	{
+		fighter::seat::Match(ErgoPose, HullPackage(*Body), StationWorldXf, {});
+		AnimBridge.LeftHandIKWorldCm = ErgoPose.LeftHandTarget.LocationCm;
+		AnimBridge.RightHandIKWorldCm = ErgoPose.RightHandTarget.LocationCm;
+	}
+	PilotAnim->SetShipErgonomicPose(ErgoPose);
 	PilotAnim->SeatPelvisOffsetZ = SpaceShipErgonomicConstants::SeatPelvisOffsetZCm;
-	PilotAnim->LeftHandIKTargetWorld = LeftHandWorldCm;
+	PilotAnim->LeftHandIKTargetWorld = bMoulded ? ErgoPose.LeftHandTarget.LocationCm : LeftHandWorldCm;
 	PilotAnim->LeftHandIKAlpha = 1.0f;
 
 	if (AnimBridge.ViewerDistanceCm < 4500.0f)

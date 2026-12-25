@@ -282,7 +282,7 @@ class FacadeSurvey(unittest.TestCase):
         stats = {}
         plan = build.layer(build.KIT, stats)
         self.assertEqual(build.OUT.read_text(), build.packed(plan))
-        self.assertEqual(stats["tested_rows"], 74107)
+        self.assertEqual(stats["tested_rows"], 74110)
         self.assertGreaterEqual(stats["tested_envelopes"], 21538)
         self.assertEqual(stats["streamed_structures"], 5205)
         self.assertEqual(stats["shop_slots"], 1288)
@@ -295,7 +295,7 @@ class FacadeSurvey(unittest.TestCase):
         self.assertGreater(stats["rejected"]["other fitting"], 0)
         self.assertGreater(stats["rejected"]["neighbour"], 0)
         self.assertGreater(stats["rejected"]["streamed step or structure"], 0)
-        self.assertEqual(stats["accepted"], 4059)
+        self.assertEqual(stats["accepted"], 4063)
         self.assertEqual(stats["paired"], 1292)
         header = (PRIVATE / "SpaceFacadeKit.h").read_text()
         self.assertIn(f"Count = {stats['accepted']};", header)

@@ -47,6 +47,7 @@ HULL = [
 BROKEN = (0., .12, .020, .10, .13, .30)
 ARCH = [(3.60, 2.95), (4.20, 2.90), (5.00, 2.77), (5.80, 2.57), (6.60, 2.30), (7.40, 1.93), (8.20, 1.47), (8.80, 1.09), (9.10, .90), (9.30, .80)]
 GLASS = (5.28, 8.95)
+HOOP, BAR = 6.20, 4.10            # behind the pilot's eye (6.7), and where round the arch the two bars run (3 sill, 5 crown)
 # An engine, from its middle line: the same six points. A shoulder that swells behind the intake and draws in to the nozzle;
 # flat outside, low at the back, its keel buried in the deck.
 ENGINE_AT, INTAKE, EXHAUST = 4.05, 4.30, -8.70
@@ -465,9 +466,30 @@ def _brace(skin):
     skin.flat("Drive", np.stack((np.repeat(p[:1], 30, 0), p[1:31], p[2:32]), 1), np.tile(-X, (30, 1)))
 
 
+def _along(skin, x, s, wide, paint, *, proud=.012, deep=.030):
+    """A slender bar on the pane from stern to bow, square to its surface."""
+    p, n, _, _ = HULL_AT.port.frame(np.stack((x, s), 1))
+    way = np.gradient(p, axis=0)
+    out = np.cross(n, way/np.linalg.norm(way, axis=1, keepdims=True))
+    rows = np.array([p+out*w+n*h for w, h in ((-wide, -deep), (-wide, proud-.005), (-wide+.005, proud), (wide-.005, proud), (wide, proud-.005), (wide, -deep))])
+    mid = rows.mean(0)
+    for a, c in zip(rows, np.roll(rows, -1, 0)):
+        t = np.concatenate([np.stack((a[:-1], a[1:], c[1:]), 1), np.stack((a[:-1], c[1:], c[:-1]), 1)])
+        skin.flat(paint, t, t.mean(1)-np.tile((mid[:-1]+mid[1:])/2., (2, 1)))
+
+
 def canopy_frame():
-    """Two hoops and the sills; nothing stands in the pilot's view."""
+    """Two hoops and the sills, a third hoop behind the seat, and from it a slender bar forward on each side of the view."""
     skin, side = Skin(), Skin()
+    hoop(skin, HOOP, .026, "Graphite", proud=.012, deep=.034)
+    x = np.linspace(HOOP, GLASS[1]-.02, 44)
+    _along(side, x, np.full_like(x, BAR), .012, "Graphite")
+    # The cut edge of the pane catches the light all the way round.
+    for s in (3.040,):
+        x = np.linspace(GLASS[0]+.07, GLASS[1]-.05, 50)
+        _along(side, x, np.full_like(x, s), .0045, "Steel", proud=.005, deep=.0)
+    for x in (GLASS[0]+.074, GLASS[1]-.056):
+        hoop(skin, x, .0045, "Steel", s0=3.040, proud=.0085, deep=.0)
     hoop(skin, GLASS[0]+.01, .055, "Graphite")
     hoop(skin, GLASS[1]-.012, .035, "Graphite")
     x = np.linspace(GLASS[0], GLASS[1], 50)
@@ -485,7 +507,8 @@ def canopy_glass():
     """One blown piece, thick enough for the light to turn in its edge."""
     skin = Skin()
     a, s = np.linspace(GLASS[0]+.04, GLASS[1]-.03, 72), np.linspace(3.012, 6.988, 69)
-    HULL_AT.back.grid(skin, "Glass", a, s, 0.)
+    HULL_AT.back.grid(skin, "Shell", a, s, 0.)            # (what it reflects)
+    HULL_AT.back.grid(skin, "Glass", a, s, .003)          # (rain, frost and the dark rim, from outside)
     Surface(HULL_AT._over, (.1, .1), 1.).grid(skin, "Glass", a, s, -.012)
     return skin
 

@@ -40,7 +40,7 @@ class Department:
         # the yoke over the shoulder blades, like a real action back.
         self.fit()
         def hem(t, a, u, v):
-            drop = .032*(1.-cos(a)) + .009*sin(3.2*a)
+            drop = .032*(1.-cos(a)) + .009*sin(3.*a)
             return t - (1.-v)**3 * drop, a
         self.strip(.015, .997, -pi, pi, 1.23, "Drill", hem, 80, 50, 1.77)
         for t, h, d, m in ((.012,.046,1.56,"Second"),(.049,.054,1.38,"Web")):
@@ -48,7 +48,7 @@ class Department:
         for sign in (-1, 1):
             def rear(t,a,u,v):
                 return t+.097*(1.-v)*smooth(abs(a),pi,1.71),a
-            a,b = sorted((1.66*sign, (pi-.015)*sign))
+            a,b = sorted((1.66*sign, (pi+.03)*sign))
             self.strip(.565,.911,a,b,1.56,"Second",rear,17,10)
             self.strip(.569,.583,a,b,1.73,"Accent" if self.shop else "Drill",
                        lambda t,a,u,v:rear(t,a,u,.043*v),17,2)
@@ -357,7 +357,7 @@ class Department:
                 return p+(radial(a)+.499*Z)*s*(d+.32*sin(t*pi))
             def bias(t,a,u,v):
                 return t,a+j*((.531 if self.shop else .378)*(1.-v))*smooth(abs(a),1.782,0.)
-            lo,hi=sorted((j*.169,j*(pi-.009)))
+            lo,hi=sorted((j*.169,j*(pi+.03)))
             g.segment(fold,0.,.986,.61,"Second" if self.shop else "Drill",self.skin,
                       thick=1.35,cols=40,rows=10,u0=lo,u1=hi,bias=bias)
             g.segment(fold,.048,.092,.736,"Shell" if self.shop else "Accent",self.skin,

@@ -12,7 +12,7 @@ centimetres, front -Y, left +X, as in build_orbital_workwear.py.
 """
 from __future__ import annotations
 
-from math import atan2, cos, exp, pi, sin, sqrt, tau
+from math import atan2, cos, exp, hypot, pi, sin, sqrt, tau
 import os
 
 import numpy as np
@@ -198,6 +198,18 @@ class Hull:
         from cloth_drape import hang
         g = self.g
         self.hung = hang(name, lambda v, a: self.at(v, a, off+1.4*smooth(-v, .02, .5)), lambda v, a: self.ray(v, a)[1], low, .985, half, hole, belt, .45*off, g.s, fabric)
+        self.hung = (*self.hung[:2], tame(self.hung[2], *self.hung[:2], g.s))
+
+
+def tame(field, low, top, s, free=1., most=2.4):
+    """Between belt and armpit loose cloth stood out by up to 8 cm: a slim figure looked stout, and the vest had wings. Skirts swing as they like."""
+    rows, cols = field.shape[:2]
+    a = np.arange(cols)*2.*pi/cols-pi
+    way = np.stack((np.sin(a), -np.cos(a), np.zeros(cols)), -1)
+    out = (field*way).sum(-1)/s
+    held = np.where(out > free, free+(most-free)*np.tanh((out-free)/(most-free)), out)
+    k = np.array([smooth(low+(top-low)*j/(rows-1.), -.06, .06) for j in range(rows)])[:, None]
+    return field+way*((held-out)*k*s)[..., None]
 
 
 class Frontier:
@@ -236,8 +248,20 @@ class Frontier:
         yoke = smooth(abs(p.x), 7.*g.width, 12.*g.width)*smooth(t, .74, .90)
         if yoke > 0.:
             spine = mix(spine, g.fabric["chest"].skin(p), yoke)
+        if self.cut == "broker":
+            # This coat has the shirt's sleeves for its own: with an arm across the body its armhole stayed behind and stood open, one saw
+            # into the coat. Its rim goes with what lies under it, evened out over a hand's breadth or it would crumple under the arm.
+            rim = 1.-smooth((p-g.j["upperarm_l" if p.x > 0. else "upperarm_r"]).length, 9.5*s, 20.*s)
+            if rim > 0.:
+                near = {}
+                for d in (Z*0., X, -X, Y, -Y, Z, -Z):
+                    for bone, k in g.fabric["chest"].skin(p+d*4.5*s).items():
+                        near[bone] = near.get(bone, 0.)+k/7.
+                spine = mix(spine, near, .92*rim)
         if t < .06:
             front = smooth(g.org.y-p.y, -7.*s, 3.5*s)
+            # (A thin skirt lies on the leg that is behind as well: in a stride the calf came through its hem.)
+            if self.cut in ("tunic", "tabard"): front = max(front, smooth(-t, .15, .42))
             leg = smooth(-t, -.05, .15)*(.74+.25*front)
             # Cloth between the legs hangs from both, cloth over one follows that one.
             spine = mix(spine, {"thigh_l": side, "thigh_r": 1.-side}, leg)
@@ -314,6 +338,48 @@ class Frontier:
         need = (max(deep, 0.)+.12+.42*smooth(p.z, g.neck.z-11.*s, g.neck.z-6.*s))*s   # (more on top, where a crouch presses the two together)
         return p if high >= need or d > abs(high)+.4*s else p+n*(need-high)
 
+    def lay_neckline(self):
+        """Under a scarf the shirt slopes evenly from its collar to the shoulder.
+
+        On some bodies the shirt keeps a sharp ridge there, a hand's breadth from the neck. It stood out beside the roll.
+        """
+        g, s = self.g, self.s
+        tree = BVHTree.FromPolygons(g.p, g.f[:g.shirt_faces])
+        near, far, n = 8.4, 14.6, 72
+
+        def top(a, r):
+            hit = tree.ray_cast(g.neck+(X*sin(a)-Y*cos(a))*r*s+Z*12.*s, -Z, 26.*s)[0]
+            return None if hit is None else hit.z
+        ends = [(top(tau*i/n, near), top(tau*i/n, far)) for i in range(n)]
+        moved = 0.
+        for i in {i for face in g.f[:g.shirt_faces] for i in face}:
+            p = g.p[i]
+            x, y = p.x-g.neck.x, p.y-g.neck.y
+            r = hypot(x, y)/s
+            if not near < r < far or p.z < g.neck.z-9.*s:
+                continue
+            at = (atan2(x, -y)/tau*n) % n
+            a, b, q = ends[int(at) % n], ends[(int(at)+1) % n], at-int(at)
+            # (On top of the shoulders only: the chest and the back are round there and have to stay so.)
+            side = abs(x)/(r*s)
+            if None in a or None in b or side < .80:
+                continue
+            t = (r-near)/(far-near)
+            most = (a[0]*(1.-q)+b[0]*q)*(1.-t)+(a[1]*(1.-q)+b[1]*q)*t+(.25+2.5*(1.-smooth(side, .80, .93)))*s
+            if p.z > most:
+                moved = max(moved, p.z-most)
+                g.p[i] = V((p.x, p.y, most))
+        print(f"[Frontier] a ridge of {moved/s:.1f} cm beside the collar laid down", flush=True)
+        self.shirt = BVHTree.FromPolygons(g.p, g.f)
+
+    def over(self, p, off):
+        """On broad shoulders the muscle beside the neck stands far above what the hull knows. Lift p on top of it."""
+        s = self.s
+        if self.shirt is None or p.z < self.g.neck.z-16.*s:
+            return p
+        top = self.shirt.ray_cast(p+Z*9.*s, -Z, 9.*s)[0]
+        return p if top is None or top.z+off*s <= p.z else V((p.x, p.y, top.z+off*s))
+
     def inside(self, p):
         """A point of the body axis level with p, for telling outside from inside."""
         g = self.g
@@ -352,7 +418,10 @@ class Frontier:
         skin = skin or self.bind
         first = len(self.g.f)
         if not dash:
-            self.g.duct([line(i/40.) for i in range(41)], radius*self.s, colour, skin, 4)
+            # (A piece to each centimetre: round a whole shoulder forty of them cut the corners and dived under the leather.)
+            rough = [line(i/40.) for i in range(41)]
+            n = min(200, max(40, int(sum((b-a).length for a, b in zip(rough, rough[1:]))/(1.1*self.s))))
+            self.g.duct([line(i/n) for i in range(n+1)], radius*self.s, colour, skin, 4)
         else:
             n = int(1./dash)
             for i in range(n):
@@ -714,6 +783,68 @@ class Frontier:
         for i in range(3):
             g.plate(c+r*(i-1)*.8*s-Z*(3.1+.4*i)*s+n*.12*i*s, .62*s, 3.6*s, .16*s, "Metal" if i % 2 else "Accent", w, n, r, .1*s)
 
+    def gird(self, hull, off, low, high, ways, tools=False, second=False, cloth="Second"):
+        """What holds the waist: one of the given ways, by person. Everybody wore the same cast buckle before."""
+        way = ways[self.seed//7 % len(ways)]
+        if way == "belt":
+            self.belt(hull, off, low, high, tools=tools, second=second)
+        elif way == "strap":
+            self.strap(hull, off, low+.35*(high-low), low+.35*(high-low)+.030)
+        elif way == "sash":
+            self.wrap(hull, off, low-.010, high+.050, cloth)
+
+    def strap(self, hull, off, low, high):
+        """A narrow strap through a ring, its long end tucked under and hanging."""
+        g, s = self.g, self.s
+        side = self.side
+        at = lambda a: .014*sin(a+.6*side)
+
+        def loop(q, v):
+            a = tau*q
+            return hull.at(low+(high-low)*v+at(a), a, off+.42+.04*sin(6.*a))
+        self.tube(loop, "Leather", self.bind, 72, 3, .55)
+        a = .30*side
+        p = hull.at(.5*(low+high)+at(a), a, off+.95)
+        n = X*sin(a)-Y*cos(a)
+        r = X*cos(a)+Y*sin(a)
+        w = self.bind(p)
+        g.duct([p+(r*cos(i*tau/20)*1.5+Z*sin(i*tau/20)*2.0)*s for i in range(21)], .24*s, "Metal", w, 8, False)
+
+        def end(u, q):
+            # Down from the ring, a little aside, lying on what is under it.
+            v = low+at(a)-.215+.235*q
+            return hull.at(v, a+side*(.035+.05*(1.-q))+(u-.5)*.105, off+.75+.55*sin(pi*q)+.25*(1.-q))
+        self.sheet(end, "Leather", nu=4, nv=14, thick=.34, trim=("Leather", .05, "lbr"))
+
+    def wrap(self, hull, off, low, high, cloth):
+        """A length of cloth wound twice and knotted over one hip: two soft rolls that cross, two ends of different length."""
+        side = self.side
+        for k, (lo, hi, lean, lift) in enumerate(((low, low+.62*(high-low), .012, 0.), (low+.36*(high-low), high, -.014, .55))):
+            def turn(q, v, lo=lo, hi=hi, lean=lean, lift=lift, k=k):
+                a = tau*q
+                roll = .5*abs(sin(8.5*v+1.4*sin(a+k)+.6*sin(3.*a)))+.22*abs(sin(17.*v-2.*a+k))
+                return hull.at(lo+(hi-lo)*v+lean*sin(a+.5*side), a, off+.45+lift+roll+.75*sin(pi*v)-(off+.5)*(smooth(v, .84, 1.) if k else 0.))      # (its upper edge lies against the shirt)
+            self.tube(turn, cloth, self.bind, 96, 18, .6)
+        a = .92*side
+        for wide, long, aside, out in ((.30, .30, .05, .0), (.25, .20, -.13, .45)):
+            def end(u, q, wide=wide, long=long, aside=aside, out=out):
+                b = a+side*aside*(1.-.7*q)+(u-.5)*wide*(1.-.62*smooth(q, .55, 1.))
+                return hull.at(low+.03-long+(long+.02)*q, b, off+1.5+out+.42*sin(11.*u+3.*q)*(1.-.4*q)+.9*sin(pi*q))
+            self.sheet(end, cloth, nu=12, nv=20, thick=.4, trim=(cloth, .10, "b"))
+        c = hull.at(.5*(low+high)-.012, a, off+2.3)
+        n = X*sin(a)-Y*cos(a)
+        r = X*cos(a)+Y*sin(a)
+
+        def knot(q, v):
+            b, h = tau*q, pi*v
+            swell = 1.+.13*sin(2.*b+5.*v)+.10*sin(5.*b-3.*v)
+            return c+(r*cos(b)*sin(h)*2.5+n*sin(b)*sin(h)*1.7-Z*cos(h)*3.0)*swell*self.s
+        self.tube(knot, cloth, self.bind, 24, 14, .3)
+
+    def scarfed(self):
+        """Fewer than half of those who could wear the wound scarf do."""
+        return self.seed//5 % 5 < 2
+
     def cowl(self, hull, rest):
         """A long scarf wound twice around the neck, with one end left hanging. rest: how high that end lies, over lapels and facings."""
         g, s = self.g, self.s
@@ -816,6 +947,8 @@ class Frontier:
         g, s = self.g, self.s
         hull = Hull(g, [g.fabric["chest"].bvh, g.fabric["legs"].bvh])
         off = 1.05
+        # (Without a band the shirt ended in a torn edge over the buckle.)
+        self.waistband(hull, .30)
 
         def edge(v, side):
             return curve(v, (-.05, .30), (.12, .20), (.48, .19), (.78, .34), (.985, .78))
@@ -861,6 +994,7 @@ class Frontier:
         g, s = self.g, self.s
         hull = Hull(g, [g.fabric["chest"].bvh, g.fabric["legs"].bvh])
         low = (-.62, -.50, -.72)[self.variant]
+        self.calm(low)
 
         def hole(v):
             return curve(v, (.52, 0.), (.68, .46), (.80, .46), (.93, 0.))
@@ -912,19 +1046,20 @@ class Frontier:
             v = -.33+.36*q
             return hull.at(v, a, 4.0+.3*sin(13.*u+5.*q)+1.0*(1.-q))
         self.sheet(end, "Trouser", nu=10, nv=16, thick=.45, trim=("Trouser", .12, "b"))
-        self.belt(hull, 2.35, .030, .086, tools=self.variant != 1, second=self.variant == 0)
+        self.gird(hull, 2.35, .030, .086, ("belt", "strap", None), tools=self.variant != 1, second=self.variant == 0)
         parts = list(self.arms(False))
         self.bracers(parts, self.variant != 1)
         self.boots(True)
-        if self.variant == 2:
-            self.neck(hull, "Drill")
-        else:
+        if self.scarfed():
             self.cowl(hull, 3.25)
+        else:
+            self.neck(hull, "Drill")
 
     def broker(self):
         g, s = self.g, self.s
         hull = Hull(g, [g.fabric["chest"].bvh, g.fabric["legs"].bvh])
         low = -.70
+        self.calm(low)
 
         def edge(v, side):
             return curve(v, (low, .60), (-.10, .42), (.20, .30), (.55, .30), (.985, .86))
@@ -950,7 +1085,8 @@ class Frontier:
                 up = (3.9*smooth(h, 0., 1.)-2.9*smooth(h, 1., 2.))*(1.-.25*smooth(1.-u, .75, 1.))
                 out = -.7*smooth(h, 0., 1.)+2.7*smooth(h, .95, 1.9)
                 return p+(Z*up+d*out)*s
-            self.sheet(collar, "Hide", nu=20, nv=12, thick=.42)
+            if self.variant != 1:      # (turned down it is wider than the scarf that lies over it, and came through in jags)
+                self.sheet(collar, "Hide", nu=20, nv=12, thick=.42)
             self.pocket(hull, 2.45, side*.98, -.115, .58, .19, "Second", "Second", .7)
 
             def tab(u, q, side=side):
@@ -963,7 +1099,7 @@ class Frontier:
             a = edge(v, 1.)+.10
             self.stud(hull.at(v, a, 2.3), X*sin(a)-Y*cos(a), .72)
         self.waistband(hull, .38)
-        self.belt(hull, .50, .018, .080, tools=False)
+        self.gird(hull, .50, .018, .080, ("belt", "strap", "strap"))
         for sign, side, ring, axis, u, w in self.arms(False):
             def turned(q, v):
                 a = tau*q
@@ -1000,6 +1136,8 @@ class Frontier:
 
     def hand(self):
         g, s = self.g, self.s
+        if self.variant:
+            self.lay_neckline()
         hull = Hull(g, [g.fabric["chest"].bvh, g.fabric["legs"].bvh])
 
         def lies(p):
@@ -1010,12 +1148,12 @@ class Frontier:
             def brace(u, q, side=side):
                 v = .06+.925*q
                 a = side*(.62-.05*smooth(v, .3, .9)+.20*smooth(v, .80, .985))+(u-.5)*.155*(1.+.9*smooth(v, .75, 1.))
-                return hull.at(v, a, 1.15)
+                return self.over(hull.at(v, a, 1.15), .8)
 
             def cross(u, q, side=side):
                 v = .06+.925*q
                 a = pi+side*(-.42+1.18*q)+(u-.5)*.155*(1.+.9*smooth(v, .75, 1.))
-                return hull.at(v, a, 1.15+(.35 if side > 0. else 0.))
+                return self.over(hull.at(v, a, 1.15+(.35 if side > 0. else 0.)), .8)
             for part in (brace, cross):
                 self.sheet(part, "Hide", lies, nu=4, nv=36, thick=.5, trim=("Hide", .06, "lr"))
             p = brace(.5, .07)
@@ -1029,7 +1167,7 @@ class Frontier:
         for v in (.66, .75, .84):
             self.stud(hull.at(v, 0., .55), (-Y+Z*.25).normalized(), .5, "Hide")
         self.waistband(hull)
-        self.belt(hull, .75, tools=True, second=self.variant == 2)
+        self.gird(hull, .75, .018, .094, ("belt", "strap", "sash"), tools=True, second=self.variant == 2)
         if self.variant == 0:
             # Short canvas apron from the belt, split for walking.
             for side in (-1., 1.):
@@ -1043,9 +1181,9 @@ class Frontier:
         self.knees()
         self.boots(self.variant == 1)
         # Knotted neckerchief.
-        self.neck(hull, "Drill", .6, 2.2)
+        self.neck(hull, "Drill", .6, 2.2, True)
         if self.variant:
-            self.kerchief(hull, "Second" if self.variant == 1 else "Accent")
+            self.kerchief(hull, "Second")      # ("Accent" is the lacquer of buckles and plates: a scarf of it looked like wet plastic)
         else:
             self.goggles(hull, .7)
 
@@ -1056,13 +1194,32 @@ class Frontier:
         def skin(p):
             return mix(self.bind(p), {"neck_01": 1.}, .5*smooth(p.z, g.neck.z-3.*s, g.neck.z+4.*s))
 
+        # How much higher the shoulder lies than the hull says, evened out along the ring.
+        lift = []
+        for i in range(72):
+            a = tau*i/72.
+            d = X*sin(a)-Y*cos(a)
+            p = hull.at(.955, a)
+            lift.append(max((self.over(p+d*o*s, 0.)-p).z for o in (-1.2, 0., 1.2)) if self.shirt else 0.)
+        lift = [max(lift[(i+j) % 72] for j in range(-3, 4)) for i in range(72)]
+        for _ in range(3):
+            lift = [sum(lift[(i+j) % 72] for j in range(-4, 5))/9. for i in range(72)]
+        print(f"[Frontier] the scarf rises {max(lift)/s:.1f} cm at most to lie on the shoulders", flush=True)
+
+        def raised(a):
+            x = (a/tau*72.) % 72.
+            i = int(x)
+            return lift[i]+(lift[(i+1) % 72]-lift[i])*(x-i)
+
         def roll(q, v):
             a, b = tau*q, tau*v
             front = .5+.5*cos(a)
             d = X*sin(a)-Y*cos(a)
             # Pleats run along the roll and twist slowly about it, as in any cloth wrung into a band.
-            pleat = abs(sin(2.5*b+1.1*a+self.seed))**.7-.6
-            r = (1.15+.75*front)*(1.+.26*pleat+.10*sin(3.*b+4.*a)+.06*sin(5.*b-9.*a))
+            # (Whole turns about it: with 1.1 of them the ring did not close, and a step ran down the front.)
+            pleat = abs(sin(2.5*b+a+self.seed))**.7-.6
+            fine = abs(sin(5.5*b+2.*a+.6*sin(3.*a)+2.*self.seed))**.6-.65
+            r = (1.15+.75*front)*(1.+.26*pleat+.13*fine+.10*sin(3.*b+4.*a)+.06*sin(5.*b-9.*a))
             c = g.neck+V((0., -.5*s, .7*s))+d*((8.1+.7*front)*s*(.7+.3*g.width/s))
             c.z -= (3.0*front-.7*sin(a)*k)*s
             # It lies on the collar, wherever that is on this figure.
@@ -1070,10 +1227,10 @@ class Frontier:
             out = (rest-c).dot(d)+.35*s
             if out > 0.:
                 c += d*out
-            c.z = max(c.z, rest.z+(.5-.4*front)*s)
+            c.z = max(c.z, rest.z+(.5-.4*front)*s+raised(a))
             return c+(d*cos(b)*.95+Z*sin(b)*1.25)*r*s
-        rows = [[roll(i/64., j/30.) for j in range(30)] for i in range(65)]
-        middle = sum(rows[0], V())/30.
+        rows = [[roll(i/80., j/48.) for j in range(48)] for i in range(81)]
+        middle = sum(rows[0], V())/48.
         if (rows[0][1]-rows[0][0]).cross(rows[1][0]-rows[0][0]).dot(rows[0][0]-middle) < 0.:
             rows = [list(reversed(r)) for r in rows]
         g.loft(rows, skin, colour)
@@ -1083,13 +1240,27 @@ class Frontier:
         c = g.neck+d*9.6*s-Z*1.4*s
         rest = hull.at(.955, a)
         c += d*max(0., (rest-c).dot(d)+1.2*s)
-        c.z = max(c.z, rest.z)
+        c.z = max(c.z, rest.z+raised(a))
         g.drum(c, (X*cos(a)+Y*sin(a)), 2.3*s, 1.45*s, 1.3*s, colour, skin(c), Z, n=14)
         for i, lean in enumerate((-.35, .55)):
-            def tip(u, q, lean=lean):
-                e = c+(d*(.9+.5*sin(pi*q))+(X*cos(a)+Y*sin(a))*(lean*3.*q+(u-.5)*(1.1+2.4*q))-Z*4.8*q)*s
-                return e+d*.35*sin(pi*3.*u)*s
-            self.sheet(tip, colour, skin, nu=7, nv=8, thick=.3)
+            def hangs(u, q, lean=lean):
+                return c+(d*(.9+.5*sin(pi*q))+(X*cos(a)+Y*sin(a))*(lean*3.*q+(u-.5)*(1.3+2.5*q**.8))-Z*(5.2+.9*sin(pi*u))*q)*s
+            # Lifted off the shirt row by row. Point by point the edge came out ragged where the shoulder is steep.
+            off = [0.]
+            for j in range(1, 11):
+                need = off[-1]
+                for u in (0., .25, .5, .75, 1.):
+                    e = hangs(u, j/10.)
+                    hit = self.shirt.ray_cast(e+d*9.*s, -d, 12.*s)[0] if self.shirt else None
+                    need = max(need, (hit-e).dot(d)+.75*s) if hit else need
+                off.append(need)
+            off = [max(off[min(j+1, 10)]*j/(j+1.) if j < 10 else 0., x) for j, x in enumerate(off)]
+
+            def tip(u, q, hangs=hangs, off=off, lean=lean):
+                j = min(int(q*10.), 9)
+                e = hangs(u, q)+d*(off[j]+(off[j+1]-off[j])*(q*10.-j))
+                return e+d*.24*sin(pi*2.*u+lean)*(.4+.6*q)*s
+            self.sheet(tip, colour, skin, nu=13, nv=14, thick=.34)
 
     def goggles(self, hull, off):
         """Riding goggles pulled down around the neck: one wide lens in a padded frame, on a broad strap."""
@@ -1138,22 +1309,54 @@ class Frontier:
             n = X*sin(a)-Y*cos(a)
             g.plate(p, 1.7*s, 3.6*s, .7*s, "Metal", self.bind(p), n, X*cos(a)+Y*sin(a), .3*s)
 
-    def neck(self, hull, colour, off=.5, rise=2.6):
+    def neck(self, hull, colour, off=.5, rise=2.6, under=False):
         """Soft band that closes the shirt against the throat."""
         g, s = self.g, self.s
 
         def skin(p):
             return mix(self.bind(p), {"neck_01": 1.}, .45*smooth(p.z, g.neck.z-1.*s, g.neck.z+4.*s))
 
+        collar = BVHTree.FromPolygons(g.p, g.f[:g.shirt_faces])
+        # How high that collar stands all around: the band covers it, or it is a white crescent beside the throat.
+        tall = [0.]*48
+        for i in {i for f in g.f[:g.shirt_faces] for i in f}:
+            e = g.p[i]-g.neck
+            if hypot(e.x, e.y) < 11.*s and e.z > 0.:
+                k = round(atan2(e.x, -e.y)/tau*48) % 48
+                tall[k] = max(tall[k], min(e.z, (rise+1.6)*s))
+        tall = [max(tall[k-1], tall[k], tall[(k+1) % 48]) for k in range(48)]
+        for _ in range(3):
+            tall = [(tall[k-1]+2.*tall[k]+tall[(k+1) % 48])/4. for k in range(48)]
+
         def band(q, v):
             a = tau*q
             d = X*sin(a)-Y*cos(a)
             low = hull.at(.965, a, off)
             front = .5+.5*cos(a)
-            high = g.neck+d*(7.5*(.6*s+.4*g.width))+Z*(rise-1.9*front)*s
+            at = (q % 1.)*48
+            over = tall[int(at) % 48]*(1.-at % 1.)+tall[(int(at)+1) % 48]*(at % 1.)
+            high = g.neck+d*(7.5*(.6*s+.4*g.width))+Z*max((rise-1.9*front)*s, over+.35*s if over > 0. else 0.)
+            if under:
+                # What lies under a scarf ends under it: on broad shoulders the lower edge stood out beyond the roll.
+                far = 7.5*(.6*s+.4*g.width)+1.6*s
+                for step in range(8):
+                    if (low-g.neck).dot(d) <= far:
+                        break
+                    low = hull.at(.970+.004*step, a, off)
+                low -= d*max(0., (low-g.neck).dot(d)-far)
             k = smooth(v, 0., 1.)
             p = low.lerp(high, k)
-            return p+d*(.45*sin(pi*v)+.10*sin(7.*a+6.*v))*s
+            # The shirt has a collar of its own, and where that stood further out it showed through the band in white patches.
+            out = 0.
+            if v > .1:
+                for da, dz in ((-.08, 0.), (0., 0.), (.08, 0.), (0., -.6), (0., .6)):
+                    e = X*sin(a+da)-Y*cos(a+da)
+                    axis = V((g.neck.x, g.neck.y, p.z+dz*s))
+                    hit = collar.ray_cast(axis+e*22.*s, -e, 22.*s)[0]
+                    more = (hit-axis).dot(e)-(p-axis).dot(d)+.32*s if hit is not None else 0.
+                    if out < more < 2.2*s:
+                        out = more
+            return p+d*max((.45*sin(pi*v)+.10*sin(7.*a+6.*v))*s, out*smooth(v, .1, .3))
         self.tube(band, colour, skin, 60, 8, .55)
 
     def lay(self, tree, hull, v, a, off):
@@ -1186,6 +1389,11 @@ class Frontier:
         hull = Hull(g, [chest, g.fabric["legs"].bvh], close=.8, flare=.05)
         low = (-.66, -.56, -.72)[self.variant]
         self.trim_shirt(.035)
+        # The waistband of the trousers came through the shirt above belt and sash: they end where the shirt is already whole.
+        z = g.org.z+.045*g.span
+        g.leave_out({i for i in range(g.shirt_faces, g.cloth_faces) if g.mat[i] == SWATCH_INDEX["Trouser"] and min(g.p[k].z for k in g.f[i]) > z})
+
+        self.slim(low)
 
         def pleat(v, a, phase):
             # Gathered under the belt, running down straight and opening a little.
@@ -1215,12 +1423,39 @@ class Frontier:
         for v in (.70, .76):
             w = .020+.055*smooth(v, .70, .97)
             g.duct([self.lay(chest, hull, v+.004*sin(pi*q), (2.*q-1.)*w, .50+.12*sin(pi*q)) for q in (0., .25, .5, .75, 1.)], .13*s, "Leather", g.fabric["chest"].skin, 6)
-        self.belt(hull, .75, .008, .076, tools=self.variant == 0, second=self.variant == 2)
+        self.gird(hull, .75, .008, .076, ("sash", "belt"), tools=self.variant == 0, second=self.variant == 2, cloth="Hide" if self.variant else "Trouser")
         parts = list(self.arms(False))
         if self.variant != 0:
             self.bracers(parts, self.variant == 2)
         self.boots(self.variant != 1)
         self.neck(hull, "Knit", .4, 3.2)
+
+    def slim(self, low):
+        """The trousers are drawn in under a skirt: with every step the seat came through the thin cloth in dark patches. Not left out, for from below one looks in."""
+        g, s = self.g, self.s
+        cloth = [f for f, m in zip(g.f[g.shirt_faces:g.cloth_faces], g.mat[g.shirt_faces:g.cloth_faces]) if m == SWATCH_INDEX["Trouser"]]
+        for i in {k for f in cloth for k in f}:
+            v, d = (g.p[i].z-g.org.z)/g.span, g.p[i]-g.org
+            # (from under the belt to a hand above the hem, and less at the slits, where the leg is seen)
+            deep = smooth(v, low+.06, low+.22)
+            k = deep*(1.-smooth(v, .0, .05))*(1.-.7*smooth(abs(sin(atan2(d.x, -d.y))), .86, .98))
+            if k > 0.:
+                g.p[i] = g.p[i]+(Y if d.y < 0. else -Y)*(min(1.5*s, .22*abs(d.y))*k)
+        self.calm(low)
+
+    def calm(self, low):
+        """The joints that round out a bent hip in the game push seat and groin through a skirt, which knows only the thigh: what it hides goes with the thigh too."""
+        g = self.g
+        cloth = [f for f, m in zip(g.f[g.shirt_faces:g.cloth_faces], g.mat[g.shirt_faces:g.cloth_faces]) if m == SWATCH_INDEX["Trouser"]]
+        for i in {k for f in cloth for k in f}:
+            v = (g.p[i].z-g.org.z)/g.span
+            k = min(1.5*smooth(v, low+.06, low+.22), 1.)*(1.-smooth(v, .06, .10))
+            if k > 0.:
+                w = dict(g.w[i])
+                for bone in [b for b in w if b.startswith(("thigh_fwd", "thigh_bck", "thigh_out", "thigh_in", "thigh_corr"))]:
+                    w["thigh_"+bone[-1]] = w.get("thigh_"+bone[-1], 0.)+w[bone]*k
+                    w[bone] *= 1.-k
+                g.w[i] = w
 
     def fill_seat(self, hull):
         """Trousers made for a belt fall in below it. In one piece with the top they hang from the back: the hollows on both sides of the seat are filled. Returns them to measure on."""
@@ -1334,6 +1569,7 @@ class Frontier:
         g, s = self.g, self.s
         hull = Hull(g, [g.fabric["chest"].bvh, g.fabric["legs"].bvh])
         low = (-.66, -.54, -.74)[self.variant]
+        self.slim(low)
         # Front and back meet under the sash and part towards the arm: with one width all the way up, one saw into them from the side.
         broad = lambda v: curve(v, (low, .92), (-.05, .98), (.02, 1.46), (.20, 1.42), (.44, 1.16), (.70, .76), (.985, .76))
         close = lambda v, u: .28*smooth(abs(2.*u-1.), .72, 1.)*smooth(v, .0, .06)      # (its edges lie against the shirt)
@@ -1351,24 +1587,47 @@ class Frontier:
                     return hull.at(v, a, 1.47+self.folds(v, a, 1.2, back)+hang(v)-close(v, 1.-.05/broad(v)))
                 self.seam(line, "Accent", .09)
 
-        def mantle(q, v):
+        def laid(q, v):
             # It comes to a point before and behind and lies short on the shoulders, clear of the arms.
             a = tau*q
-            h = (.845-.150*cos(a)**2)
+            h = .845-(.150 if self.scarfed() else -.045+.07*(.5-.5*cos(a)))*cos(a)**2      # (without the scarf a long point before the chest is a bib)
             loose = (1.-v)*(.35+.65*abs(cos(a)))
             return hull.at(h+(.985-h)*v, a, 2.15+(.42*sin(5.*a+2.6*v+self.seed)+.26*sin(9.*a-5.*v)+.14*sin(17.*a+3.*v))*loose)
+        # On a short neck the panels are lifted out over the shirt (see clear) and came through it in shreds: it is lifted
+        # as well, evenly, for point by point its rim was torn.
+        n, m = 72, 14
+        lift = np.array([[self.clear(p, 1.7)-p for p in (laid(i/n, j/m) for i in range(n))] for j in range(m+1)])
+        for _ in range(5):
+            lift = (np.roll(lift, 1, 1)+2.*lift+np.roll(lift, -1, 1))/4.
+            pad = np.concatenate((lift[:1], lift, lift[-1:]))
+            lift = (pad[:-2]+2.*pad[1:-1]+pad[2:])/4.
+
+        def mantle(q, v):
+            x, y = (q % 1.)*n, min(max(v, 0.), 1.)*m
+            i, j = int(x) % n, min(int(y), m-1)
+            f, k = x-int(x), y-j
+            up = (lift[j, i]*(1.-f)+lift[j, (i+1) % n]*f)*(1.-k)+(lift[j+1, i]*(1.-f)+lift[j+1, (i+1) % n]*f)*k
+            return laid(q, v)+V(up)
         self.tube(mantle, "Hide", self.bind, 120, 22, .42)
-        self.seam(lambda q: mantle(q, .06), "Accent", .10)
+
+        def stitch(q):
+            p = mantle(q, .085)
+            n = (mantle(q+.004, .085)-p).cross(mantle(q, .13)-p).normalized()
+            return p+(n if n.z > 0. else -n)*.03*s
+        self.seam(stitch, "Accent", .06, .009)
 
         def sash(q, v):
             a = tau*q
             return hull.at(-.012+.120*v+.012*sin(a+1.), a, 2.05+.30*sin(25.*v+3.*sin(a))+.45*sin(pi*v))
         self.tube(sash, "Trouser", self.bind, 72, 16, .9)
-        self.belt(hull, 2.25, .022, .072, tools=self.variant == 1)
+        self.gird(hull, 2.25, .022, .072, ("strap", None, "belt"), tools=self.variant == 1)
         parts = list(self.arms(False))
         self.bracers(parts, self.variant != 1)
         self.boots(self.variant != 1)
-        self.cowl(hull, 3.4)
+        if self.scarfed():
+            self.cowl(hull, 3.4)
+        else:
+            self.neck(hull, "Knit", .5, 3.0)
 
     def knees(self):
         g, s = self.g, self.s

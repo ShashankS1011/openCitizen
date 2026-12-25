@@ -21,6 +21,7 @@ struct CliffStyle {
     double blocks = 1.0;      // how much joints cut the hard beds into blocks
     double wind = 1.0;        // rounding, hollows and flutes, 0 in wet country
     double dip = 0.02;        // slope of the beds
+    double foldM = 0.0;       // old mountains: their beds are thrown into folds this high, a kilometre or two from crest to crest
     double screeM = 15.0;     // how high the cones of fallen rock and blown sand lean against the foot
     double from = 0.52, full = 0.85; // slope of the land (rise over run) where rock begins to show its own form, and where it has it whole
 };
@@ -42,6 +43,12 @@ struct CliffAsk {
     double footM = 1e9;       // how high over the ground at the wall's foot
     double acrossM = 0.0, alongM = 0.0; // the finest thing the asking mesh can carry, level and up the wall
 };
+// The great bed at a height of the stack, for what is set into it. (Heights are those of cliffLie.)
+struct CliffBed { double lo = 0.0, hi = 0.0, hard = 0.0, massive = 0.0; uint64_t id = 0; };
+PLANET_API CliffBed cliffBedAt(double lie, const CliffStyle& style, uint32_t seed);
+// The colour number (CliffTouch::bed) of the bed at a height, for pieces set into the wall there.
+PLANET_API double cliffBedToneAt(const Vec3d& place, double heightM, const CliffStyle& style, uint32_t seed);
+PLANET_API uint32_t cliffSeed(const TerrainParams& world);
 PLANET_API CliffTouch cliffTouch(const CliffAsk& ask, const CliffStyle& style, uint32_t seed);
 
 struct CliffSkin {
@@ -52,9 +59,12 @@ struct CliffSkin {
     std::vector<float> shares;             // how much of its own form the rock has here, 0 at the rim .. 1
     std::vector<uint32_t> indices;
     std::vector<float> sinkM;              // per surface vertex of the drawn chunk: how far it goes down to stay behind the skin
+    // One a triangle of the drawn chunk's surface: 1 where it hangs from the rim of an upright wall down to its sunken corners. The skin covers it whole, but
+    // where the rock is hollowed out under the rim it would stand before it as a flat sandy board: it is left out.
+    std::vector<uint8_t> hangs;
 };
 // Empty where the patch has no steep ground of the natural country, or is so large that the forms would be smaller than a pixel.
-PLANET_API void buildCliffSkin(const TerrainModel& terrain, const NodeId& node, const ChunkMesh& drawn, CliffSkin& out);
+PLANET_API void buildCliffSkin(const TerrainModel& terrain, const NodeId& node, const ChunkMesh& drawn, CliffSkin& out, std::vector<float>* pushedFrom = nullptr); // (pushedFrom: the places on the patch before the rock was pushed out, two to a corner)
 
 // One place on the rock, for what lies on it: where the skin stands there, and what the rock is like. False where the ground is as the
 // height function has it.

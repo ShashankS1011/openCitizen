@@ -4,10 +4,11 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpacePlaceLayer.h"
+#include "SpaceMeridianChoice.h"
+#include "SpacePlaceSum.h"
 
 namespace SpaceShuttlePlan
 {
@@ -32,9 +33,7 @@ namespace SpaceShuttlePlan
 		{
 			return false;
 		}
-		FSHAHash Hash;
-		FSHA1::HashBuffer(Bytes.GetData(),Bytes.Num(),Hash.Hash);
-		if (!Hash.ToString().Equals(Expected,ESearchCase::IgnoreCase)) { return false; }
+		if (!SpacePlaceSum::Same(TEXT("the Starling Post"),Place+TEXT(".json"),Bytes,Expected)) { return false; }
 		for (const TCHAR* Key : {TEXT("blocks"),TEXT("block_part_ids"),TEXT("instances"),TEXT("npc_spots"),
 			TEXT("walk_paths"),TEXT("lights"),TEXT("required")})
 		{
@@ -115,7 +114,7 @@ namespace SpaceShuttlePlan
 	{
 		const int32 Port=Name==TEXT("orbit_highport") ? 0 : Name==TEXT("meridian_next_v2") ? 1 : INDEX_NONE;
 		const TCHAR* Cmd=FCommandLine::Get();
-		if (Port<0 || !FParse::Param(Cmd,TEXT("MeridianNext")) || !FParse::Param(Cmd,TEXT("StarlingPost"))
+		if (Port<0 || !SpaceMeridianChoice::Next() || !FParse::Param(Cmd,TEXT("StarlingPost"))
 			|| FParse::Param(Cmd,TEXT("LegacyCapitalQuay")) || FParse::Param(Cmd,TEXT("LegacyOrbitalDecks")))
 		{
 			return 0;
@@ -132,7 +131,7 @@ namespace SpaceShuttlePlan
 			|| !SwapBay(Plan,Report,*From,*To,Blocks,Ids)
 			|| !SwapBay(Plan,Report,*(From+TEXT("_glass")),*(To+TEXT("_glass")),Blocks,Ids))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[starling] %s host or kit mismatch, keeping original transfer"),*Name);
+			UE_LOG(LogTemp, Error, TEXT("[places] REFUSED the Starling Post at %s: host or kit mismatch at one of its two ports. The original transfer stays."),*Name);
 			return 0;
 		}
 		FRows Staff=*People;

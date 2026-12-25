@@ -60,7 +60,7 @@ struct Station {
         std::vector<double> stop(half*2);
         floor.resize(half*2,std::numeric_limits<float>::infinity());
         for(int i=0;i<half*2;++i) stop[i]=double(i);
-        const double seam=1.e-8*scale;
+        const double seam=1.e-4*scale; // a tenth of a millimetre: the corners of neighbouring patches are floats about middles of their own
         for(const auto& s:spans) {
             const int first=int(std::max(0.,s.left));
             const int last=int(std::min(2.*half,std::ceil(s.right)));

@@ -325,3 +325,48 @@ TEST(vesper_shot6_and_filled_basins_have_no_vertical_shore_cliff) {
     CHECK(steepOver50 == 0);
     CHECK(maxBisectedJumpM < 0.5);
 }
+
+// A baked river comes in straight pieces. Its corners are cut when it is laid, a brook ends in the river and not beside it, and the water falls all the way.
+TEST(a_baked_river_has_no_corners) {
+    HydrologyParams p; p.radiusM = 640000.0; p.cellsPerFace = 512; p.naturalCellM = 327.0;
+    const auto at = [&](double x, double y) { return normalized(Vec3d(p.radiusM, x, y)); };
+    const auto reach = [&](const Vec3d& a, const Vec3d& b, float wa, float wb, float h) { RiverReach q{}; q.a[0] = static_cast<float>(a.x); q.a[1] = static_cast<float>(a.y); q.a[2] = static_cast<float>(a.z);
+        q.b[0] = static_cast<float>(b.x); q.b[1] = static_cast<float>(b.y); q.b[2] = static_cast<float>(b.z); q.waterA = wa; q.waterB = wb; q.halfWidthA = q.halfWidthB = h; return q; };
+    const Vec3d a = at(20000, 20000), n = at(20400, 20000), d = at(20400, 20400); // a right angle
+    const std::vector<RiverReach> bed{reach(a, n, 50.f, 48.f, 12.f), reach(n, d, 48.f, 46.f, 12.f), reach(at(20700, 19700), n, 60.f, 48.f, 1.f)};
+    Hydrology rounded, square; rounded.configure(p); rounded.restore(bed); p.squareCourse = true; square.configure(p); square.restore(bed);
+    CHECK(square.riverAtBent(n, n).distanceM < 0.5);
+    const double off = rounded.riverAtBent(n, n).distanceM; CHECK(off > 40.0 && off < 90.0);
+    double last = 1e9, worst = 0.0;
+    for (int k = 0; k <= 100; ++k) { const double x = k / 100.0; const Vec3d c = normalized(at(20200, 20000) * ((1 - x) * (1 - x)) + n * (2 * x * (1 - x)) + at(20400, 20200) * (x * x)); // the curve itself
+        const RiverSample s = rounded.riverAtBent(c, c); CHECK(s.found); worst = std::max(worst, s.distanceM); CHECK(s.waterHeightM <= last + 0.05); last = s.waterHeightM; }
+    CHECK(worst < 4.0);
+    const Vec3d brook = at(20550, 19850); const RiverSample b = rounded.riverAtBent(brook, brook); CHECK(b.found && b.distanceM < 1.0 && b.halfWidthM < 2.0);
+}
+
+// On level land a river swings from side to side. However it swings, its water stays one body from the head to the mouth, the brook still ends in it, and it falls all the way.
+TEST(a_river_in_loops_is_never_cut) {
+    HydrologyParams p; p.radiusM = 640000.0; p.cellsPerFace = 512; p.naturalCellM = 327.0;
+    const auto at = [&](double x, double y) { return normalized(Vec3d(p.radiusM, x, y)); };
+    const auto reach = [&](const Vec3d& a, const Vec3d& b, float wa, float wb, float h) { RiverReach q{}; q.a[0] = static_cast<float>(a.x); q.a[1] = static_cast<float>(a.y); q.a[2] = static_cast<float>(a.z);
+        q.b[0] = static_cast<float>(b.x); q.b[1] = static_cast<float>(b.y); q.b[2] = static_cast<float>(b.z); q.waterA = wa; q.waterB = wb; q.halfWidthA = q.halfWidthB = h; return q; };
+    const int n = 14; const double step = 330.0; std::vector<RiverReach> bed; std::vector<double> bend{0};
+    for (int k = 1; k <= n; ++k) { bend.push_back(bend.back() + (k % 3 == 0 ? 120.0 : -40.0)); }
+    for (int k = 0; k < n; ++k) { bed.push_back(reach(at(20000 + k * step, 20000 + bend[static_cast<size_t>(k)]), at(20000 + (k + 1) * step, 20000 + bend[static_cast<size_t>(k + 1)]), 50.f - 0.2f * static_cast<float>(k), 49.8f - 0.2f * static_cast<float>(k), 12.f)); }
+    bed.push_back(reach(at(20000 + 7 * step, 20000 + bend[7] + 400.0), at(20000 + 7 * step, 20000 + bend[7]), 60.f, 48.6f, 3.f)); // the brook
+    Hydrology calm, swung; calm.configure(p); calm.restore(bed); p.loops = 1.0; swung.configure(p); swung.restore(bed);
+    const int wide = 1200, high = 340; const double cell = 4.0; std::vector<char> wet(static_cast<size_t>(wide * high), 0); std::vector<float> top(wet.size(), 0.f); double most = 0.0; int count = 0;
+    for (int j = 0; j < high; ++j) { for (int i = 0; i < wide; ++i) { const Vec3d d = at(19900 + i * cell, 19360 + j * cell); const RiverSample s = swung.riverAtBent(d, d);
+        if (!s.found || s.distanceM > s.halfWidthM) { continue; } const size_t k = static_cast<size_t>(j * wide + i); wet[k] = 1; top[k] = static_cast<float>(s.waterHeightM); ++count;
+        if (s.halfWidthM > 8.0) { const RiverSample c = calm.riverAtBent(d, d); if (c.found) { most = std::max(most, c.distanceM); } } } }
+    size_t seed = 0; while (seed < wet.size() && !(wet[seed] && seed % static_cast<size_t>(wide) < 40)) { ++seed; }
+    CHECK(seed < wet.size()); std::vector<size_t> open{seed}; wet[seed] = 2; int body = 1, last = 0; double jump = 0.0; bool brook = false;
+    while (!open.empty()) { const size_t k = open.back(); open.pop_back(); const int i = static_cast<int>(k) % wide, j = static_cast<int>(k) / wide; last = std::max(last, i); brook = brook || (std::abs(i * cell - 100.0 - 7 * step) < 12.0 && j * cell - 640.0 > bend[7] + 100.0);
+        for (const auto& [a, b] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { const int x = i + a, y = j + b; if (x < 0 || y < 0 || x >= wide || y >= high) { continue; } const size_t m = static_cast<size_t>(y * wide + x);
+            if (wet[m] == 1) { wet[m] = 2; ++body; open.push_back(m); } } }
+    // (Down the river: the mean height of the water in strips across it.)
+    double before = 1e9; for (int i = 40; i + 25 < 100 / 4 + static_cast<int>(6.5 * step / cell); i += 25) { double sum = 0.0; int all = 0; for (int j = 0; j < high; ++j) { for (int x = i; x < i + 25; ++x) { const size_t k = static_cast<size_t>(j * wide + x); if (wet[k]) { sum += static_cast<double>(top[k]); ++all; } } }
+        CHECK(all > 0); jump = std::max(jump, sum / std::max(all, 1) - before); before = sum / std::max(all, 1); }
+    std::printf("    a river in loops: %d wet cells, %d of them one body to cell %d; it swings %.0f m out; the water rises %.3f m at most\n", count, body, last, most, jump);
+    CHECK(body == count); CHECK(last * cell - 100.0 > n * step - 40.0); CHECK(brook); CHECK(most > 25.0); CHECK(jump < 0.02);
+}

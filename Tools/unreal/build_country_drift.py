@@ -95,6 +95,12 @@ def skin(unreal, content):
             item.set_editor_property(prop, value)
         return item
 
+    # (The axes of the instance are known to the vertices; the pixels get them handed over.)
+    def handed(source):
+        over = node(unreal.MaterialExpressionVertexInterpolator)
+        content.connect(source, "", over, "")
+        return over
+
     def axis(x, y_, z):
         vector = node(unreal.MaterialExpressionConstant3Vector, constant=unreal.LinearColor(x, y_, z, 0.))
         turned = node(unreal.MaterialExpressionTransform, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE,
@@ -102,7 +108,7 @@ def skin(unreal, content):
         content.connect(vector, "", turned, "")
         return turned
 
-    sources = [("Unit", node(unreal.MaterialExpressionTextureCoordinate), ""), ("AxisX", axis(1., 0., 0.), ""), ("AxisY", axis(0., 1., 0.), "")]
+    sources = [("Unit", node(unreal.MaterialExpressionTextureCoordinate), ""), ("AxisX", handed(axis(1., 0., 0.)), ""), ("AxisY", handed(axis(0., 1., 0.)), ""), ("AxisZ", handed(axis(0., 0., 1.)), "")]
     for layer in ("Snow", "Sand"):
         for tag, kind in (("D", kinds.SAMPLERTYPE_COLOR), ("N", kinds.SAMPLERTYPE_NORMAL)):
             texture = content.ASSETS.load_asset(f"/Game/Planet/Ground/T_{layer}_{tag}")

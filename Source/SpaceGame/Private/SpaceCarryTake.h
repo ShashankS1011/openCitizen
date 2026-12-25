@@ -43,7 +43,8 @@ private:
 	void StepSwap(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraActor& Camera, double Time, double Dt);
 	int32 Berthed = INDEX_NONE, UnderHer = 0, UnderAtOnce = 0, Hanging = 0;
 	double BerthedFor = 0., BerthCount = 0.;
-	FVector BerthEye = FVector::ZeroVector;
+	FVector BerthEye = FVector::ZeroVector, BerthAim = FVector::ZeroVector;
+	double BerthLook = 0., BerthHid = 0.; // until another place is looked for; how long somebody has filled the picture
 	TWeakObjectPtr<ASpaceNpc> Rider;
 	int32 RidePhase = 0; // 0 nobody in her yet, 1 the ramp closes, 2 gone, 3 open again
 	double RideFor = 0.;
@@ -59,20 +60,30 @@ private:
 	// The day walk (SpaceCarryDay.cpp).
 	double Open(const ASpaceSite& Site, const FVector& From, const FVector& Way, double Far) const;
 	bool Seek(ASpaceSite& Site, const FVector& At, double Time);
+	/** The way as somebody walks it who has the street before them: in the middle of what is open, not along the walls and behind the pillars. */
+	void InTheMiddle(ASpaceSite& Site);
 	bool FinishDay(const FString& ShotDir, FString& Note);
 	TArray<FVector> Seen;
 	FVector Focus = FVector::ZeroVector, Heading = FVector::ZeroVector, Aside = FVector::ZeroVector;
 	double Behind = 0.; FVector Followed = FVector::ZeroVector; // how long somebody's back has been before the lens, and which way that went
+	double HidFor = 0.; // whoever they stopped for is behind something
+	double LooksFor = 0.; FVector LooksTo = FVector::ZeroVector; // when the walker next looks round for people, and where there were most
 	double Stands = 0., Fast = 0., High = 0., CountAt = 0., Counted = 0.;
 	int32 Tight = 0, Empty = 0, Alone = 0; // Alone: seconds on end with fewer than two people of any size in the picture
 	TWeakObjectPtr<ASpaceCharacter> Goer; // the player, taken along: people are awake round them
 	TSet<uint32> Laden;
+	int32 Doing[8] = {}, Bagged = 0, EmptyHands = 0; // of those seen, by FSpaceTownsfolk::EDoes; how many of them have a bag, and how many of the strollers nothing in their hands
+	double Unlike = 0.; int32 UnlikeRows = 0;
 	int32 Before = 0, Moved = 0;
 	bool bInside = false;
 	int32 StillIn = -1; // of those at work in her, after her helm was taken (-1: it was not)
 	FVector Corner = FVector::ZeroVector; // where the lens stands in the hold
 	double Blind = 0.;
 	FVector Aim = FVector::ZeroVector;
+	/** -FarLook: a lens that stands and looks down the longest street there is. False until the walks are known. */
+	bool LookFar(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraActor& Camera, double Time);
+	FVector FarEye = FVector::ZeroVector, FarWay = FVector::ZeroVector;
+	double FarSaid = -1.;
 	int32 View = INDEX_NONE; // which place the lens has at a yard
 
 	TArray<FHand> Hands;

@@ -26,7 +26,9 @@ namespace SpaceCoverBody
 		double TopCm = 0.;
 		double Out = 0.;                      // 0 behind it .. 1 out to shoot
 		double Blind = 0.;                    // the weapon put over or round it, with the head kept in
+		double Down = 0.;                     // behind something tall: 0 the muzzle up by the shoulder .. 1 down before the thigh
 		double Duck = 0.;                     // pressed down smaller than the place asks
+		double Bow = 0.;                      // how much further forward this one leans into it when out, radians
 		double MuzzleCm = 48.;                // the weapon's own length ahead of the hand that holds it
 		FVector Aim = FVector::ForwardVector; // where the shots are to go
 		FVector Gaze = FVector::ForwardVector;
@@ -39,7 +41,10 @@ namespace SpaceCoverBody
 	/** Where the feet of a stance belong, from the middle of the body: forward, to their own right, and which way the toes point. */
 	struct FPlace { double Ahead, Right, Toes, Heel; };
 	using FStance = TStaticArray<FPlace, 2>;
-	FStance Stance(bool bLow, bool bOut, double Side, double HipCm);
+	/** Way, behind something low: 0 the left foot ahead and the right knee down, 1 the other way about, 2 down on the balls of both feet. */
+	FStance Stance(bool bLow, bool bOut, double Side, double HipCm, int32 Way = 0);
+	bool LowAside();         // behind something low they kneel along it, a shoulder to it (-PriorLowAside)
+	bool PriorBlindRifle();  // a rifle held out blind round a corner at the end of one arm, as before
 
 	struct FFeet
 	{
@@ -49,10 +54,11 @@ namespace SpaceCoverBody
 
 		void Set(const FFoot& Left, const FFoot& Right) { Foot[0] = Left; Foot[1] = Right; bSet = true; Going[0] = Going[1] = -1.; }
 		/** Steps toward a stance about a point, a foot at a time. True while either is off the floor. */
-		bool Advance(double Dt, const FStance& Want, const FVector& AtCm, const FVector& Facing, const FVector& Up, TFunctionRef<bool(const FVector&, FVector&)> Floor);
+		bool Advance(double Dt, const FStance& Want, const FVector& AtCm, const FVector& Facing, const FVector& Up, TFunctionRef<bool(const FVector&, FVector&)> Floor, const FVector& HipsFace = FVector::ZeroVector);
 		void Clear() { *this = FFeet(); }
 
 	private:
+		double Long[2] = {.27, .27}; // how long the step under way takes, s
 		double Going[2] = {-1., -1.};         // seconds into its step; below zero when it is down
 		FFoot From[2], To[2];
 	};

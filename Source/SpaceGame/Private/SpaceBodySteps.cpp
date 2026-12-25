@@ -1,8 +1,11 @@
 #include "SpaceBodySteps.h"
 #include "SpaceBodyTape.h"
+#include "SpaceBodyCorner.h"
+#include "SpaceBodyShort.h"
 #include "SpaceAnimInstance.h"
 #include "SpaceDailyLife.h"
 #include "SpaceSite.h"
+#include "SpaceWalks.h"
 #include "SpaceBodyTakes.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -25,8 +28,10 @@ namespace
 		return EStride::None;
 	}
 	FTakes& Takes() { static FTakes The(TEXT("/Game/Animation/MetaHuman/Retargeted/Locomotion/Walk"), &KindOf, true); return The; }
-	/** Whether a standing foot is kept where it is: round a corner and into a stop, where a bent take drags it. (On the spot it hardly stirs as it is.) */
-	bool Keeps(EStride Kind) { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStreetFeet")); return !bPrior && (Kind == EStride::Corner || Kind == EStride::Back || Kind == EStride::Stop); }
+
+	bool CapturedOn() { static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("CapturedSteps")); return bOn; }
+	EStride StepOf(const FString& Name) { return Name.StartsWith(TEXT("MH_Step_")) ? EStride::Step : EStride::None; }
+	FTakes& StepTakes() { static FTakes The(TEXT("/Game/Animation/MetaHuman/Retargeted/Acts"), &StepOf, true); return The; }
 
 	/** From one direction to another over the ground, to the right positive. */
 	double Bend(const FVector& From, const FVector& To, const FVector& Up)
@@ -35,7 +40,27 @@ namespace
 	}
 }
 
-bool FSpaceBodySteps::On() { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStrideClips")); return !bPrior; }
+void FSpaceBodySteps::Before() { ListAll(); SpaceBody::bTurnSettles = !FParse::Param(FCommandLine::Get(), TEXT("PriorTurnSettles")); }
+
+bool FSpaceBodySteps::On() { static const bool bPriorEnd = !(SpaceBody::bWalksOut = !FParse::Param(FCommandLine::Get(), TEXT("PriorTakeEnd"))); static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStrideClips")); return !bPrior; }
+
+double FSpaceBodySteps::Short(const ASpaceNpc& Who, const FVector& To, const double Then, const double Dt, FVector& Look, const FVector& There)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorShortStep"));
+	if (bPrior || !Who.bIsMetaHumanBody) { return Then; }
+	const double Far = FMath::Max(To.Size(), .01), Faces = Who.Facing.Dot(To/Far);
+	// (Making room for somebody they turned their back on those they stood with, went a step, and turned round again: a pirouette in the middle of a talk.)
+	static const bool bPriorStepAside = FParse::Param(FCommandLine::Get(), TEXT("PriorStepAside"));
+	const bool bKeeps = !bPriorStepAside && Who.Facing.Dot(There) > .6;
+	Look = SpaceBody::LooksAhead(Far, Faces, bKeeps) ? To/Far : There;
+	return SpaceBody::ShortStep(Far, Who.StreetVelocity.Size(), Who.Pace*Who.GetActorScale3D().X, Faces, Dt, bKeeps);
+}
+
+bool FSpaceBodySteps::Commits(const ASpaceNpc& Who)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorPushedTake"));
+	return !bPrior && Who.Steps.IsValid() && Who.Steps->Stride.On() && Who.GetWorld()->GetTimeSeconds()-Who.Steps->Clock < .15;
+}
 
 bool FSpaceBodySteps::Owns(const ASpaceNpc& Who)
 {
@@ -80,13 +105,18 @@ bool FSpaceBodySteps::Goes(ASpaceNpc& Who, double Dt)
 	if (!Who.Steps.IsValid() || !Who.Steps->Stride.On()) { return false; }
 	FSpaceBodySteps& Me = *Who.Steps;
 	const double Now = Who.GetWorld()->GetTimeSeconds();
-	// (Somebody spoke to them, or pushed them, or they were put elsewhere.)
+	// (Pushed aside by somebody they walk on from there at the pace they had: the walk began anew from a stand, and they slowed to a third of it.)
+	if (const FVector By = FVector::VectorPlaneProject(Who.FloorAt-Me.Stood, Who.Up); Commits(Who) && By.Size() > 1.5 && By.Size() < 20. && Who.Mood == ASpaceNpc::EMood::Calm)
+	{
+		const FVector Was = Who.FloorAt, From = Who.WalkedFrom;
+		Me.Leave(Who, FVector::ZeroVector);
+		Who.WalkedFrom = From+(Who.FloorAt-Was);
+		return false;
+	}
+	// (Somebody spoke to them, or they were put elsewhere.)
 	if (Now-Me.Clock > .15 || FVector::DistSquared(Who.FloorAt, Me.Stood) > 1.5*1.5 || Who.Mood != ASpaceNpc::EMood::Calm) { Me.Stride.Drop(); return false; }
 	const double Phase = Me.Stride.Phase();
-	const FStride Was = Me.Stride;
 	const FSpot D = Me.Stride.Step(Dt);
-	const bool bKeeps = Keeps(Me.Stride.Take->Kind);
-	if (bKeeps) { Me.Feet.Step(Was, Me.Stride, D, Takes().Swings[Me.Stride.Take->Clip]); }
 	const FVector Side = FVector::CrossProduct(Who.Up, Who.Facing), Move = Who.Facing*D.Y-Side*D.X, From = Who.FloorAt;
 	const double Far = Move.Size();
 	if (Far > .02)
@@ -108,12 +138,12 @@ bool FSpaceBodySteps::Goes(ASpaceNpc& Who, double Dt)
 	Me.Moved = GFrameCounter; Me.Clock = Now;
 	if (USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Who.BodyMesh()->GetAnimInstance()))
 	{
-		Pose->Stepping.Clip = Takes().Clips[Me.Stride.Take->Clip].Get();
+		Pose->Stepping.Clip = (Me.Stride.Take->Kind == EStride::Step ? StepTakes() : Takes()).Clips[Me.Stride.Take->Clip].Get();
 		Pose->Stepping.Time = static_cast<float>(Me.Stride.Time);
 		Pose->Stepping.Phase = static_cast<float>(Phase);
 		Pose->Stepping.Frame = GFrameCounter;
 		Pose->Stepping.bArmed = false;
-		for (int32 S = 0; S < 2; ++S) { Pose->Stepping.Feet[S] = bKeeps ? FVector(Me.Feet.Off[S].X, Me.Feet.Off[S].Y, Me.Feet.Off[S].Turn) : FVector::ZeroVector; }
+		for (int32 S = 0; S < 2; ++S) { Pose->Stepping.Feet[S] = FVector::ZeroVector; }
 	}
 	if (Me.Stride.Done())
 	{
@@ -156,6 +186,19 @@ FSpaceBodySteps& FSpaceBodySteps::Of(ASpaceNpc& Who)
 	return *Who.Steps;
 }
 
+bool FSpaceBodySteps::Lands(ASpaceNpc& Who, const double Speed, const FVector& Look, const double Dt)
+{
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("StepThenTurn"));
+	if (!bOn || !On() || Dt <= 0.) { return false; }
+	if (Speed > 0.) { if (Who.Steps.IsValid()) { Who.Steps->Lands_ = 0.; } return false; }
+	const USpaceAnimInstance* Pose = Who.BodyMesh() ? Cast<USpaceAnimInstance>(Who.BodyMesh()->GetAnimInstance()) : nullptr;
+	if (!Pose || Pose->StoodFor >= SpaceBody::FLittle::Settles || Who.Mood != ASpaceNpc::EMood::Calm || !Who.bIsMetaHumanBody || Who.Sitting > 0. || Who.bHasSmartClaim || Who.CounterMotion.Active || Owns(Who)) { return false; }
+	// (What the hips give over feet that stand needs no step. And a body too far off to be moved says nothing of its feet: a second at most.)
+	if (FMath::Abs(Bend(Who.Facing, Look, Who.Up)) < SpaceBody::FLittle::Little) { return false; }
+	FSpaceBodySteps& Me = Of(Who);
+	return (Me.Lands_ += Dt) < 1.;
+}
+
 bool FSpaceBodySteps::Turns(ASpaceNpc& Who, const FVector& Look, double Dt)
 {
 	if (!On() || Dt <= 0. || Dt > .1) { return false; }
@@ -163,22 +206,114 @@ bool FSpaceBodySteps::Turns(ASpaceNpc& Who, const FVector& Look, double Dt)
 	const double Off = Bend(Who.Facing, Look, Who.Up);
 	// (At a seat, a counter or a machine they stand as the place has it.)
 	if (FMath::Abs(Off) < .6 || Who.bHasSmartClaim || Who.Coast.Goes().Size() > 6. || !Can(Who)) { return false; }
+	// (First the stop, then the turn: with the second foot still in the air, or a whole step behind, it went round in a half squat.)
+	if (const USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Who.BodyMesh()->GetAnimInstance()); SpaceBody::bTurnSettles && Pose && Pose->StoodFor < SpaceBody::FLittle::Settles) { return true; }
 	FSpaceBodySteps& Me = Of(Who);
+	// Nobody comes round to something and straight back again. Told now one thing and now another, somebody who waited to walk on turned five times in ten seconds.
+	// (Back to the way they are going they may, and to whoever speaks to them. -TurnsOnce, until a film has shown it better.)
+	static const bool bOnce = FParse::Param(FCommandLine::Get(), TEXT("TurnsOnce"));
+	const double Now = Who.GetWorld()->GetTimeSeconds();
+	const FVector Along = Who.bThere || Who.Way.IsEmpty() ? FVector::ZeroVector : FVector::VectorPlaneProject(Who.Way[0]-Who.FloorAt, Who.Up).GetSafeNormal();
+	if (bOnce && Me.RoundBy*Off < 0. && Now-Me.RoundAt < 4. && !Who.bInDialogue && !Who.StreetPeer.IsValid() && Look.Dot(Along) < .8) { return true; }
 	FWanted Want;
 	Want.Kind = EStride::Turn; Want.To.Turn = Off;
-	Me.Stride.Size = FMath::Max(.5, Who.GetActorScale3D().Z);
+	Me.Stride.Size = FMath::Max(.5, Who.GetActorScale3D().Z)*SpaceWalks::StepShare(Who.BodyMesh());
 	Me.Stride.Own = 1.+.08*FMath::Sin(5.1*Me.Stride.Taste+Who.GetWorld()->GetTimeSeconds());
 	if (!Me.Stride.Choose(Takes().All, Want)) { return false; }
+	Me.RoundBy = Off; Me.RoundAt = Now;
 	if (SpaceBodyTape::On())
 	{
 		FVector Back = Look;
+		// (What lies where they look now: their way, the place they are at, the nearest person.)
+		const auto At = [&](const FVector& Way) { return Way.IsNearlyZero() ? 999. : FMath::RadiansToDegrees(Bend(Look, Way.GetSafeNormal(), Who.Up)); };
+		FVector Next = FVector::ZeroVector;
+		for (TActorIterator<ASpaceNpc> It(Who.GetWorld()); It; ++It) { const FVector Gap = It->FloorAt-Who.FloorAt; if (*It != &Who && Gap.SizeSquared() < 400.*400. && (Next.IsZero() || Gap.SizeSquared() < Next.SizeSquared())) { Next = Gap; } }
+		UE_LOG(LogTemp, Display, TEXT("[turn to] %u: from there their way lies at %.0f degrees, their place at %.0f, the nearest person at %.0f (%.0f cm)"), Who.GetUniqueID(), At(Along), At(FVector::VectorPlaneProject(Who.ErrandFace, Who.Up)), At(FVector::VectorPlaneProject(Next, Who.Up)), Next.Size());
 		// (Somebody turned away and straight back every six seconds, and nothing said what for.)
 		UE_LOG(LogTemp, Display, TEXT("[turn] %u %s %.0f degrees: errand %d, there %d, way %d, pause %.1f, slot %d, talks %d%d%d, chat %d, company %d, fetching %d, act %s"), Who.GetUniqueID(), *Who.GetName(), FMath::RadiansToDegrees(Off),
 			int32(Who.Errand), Who.bThere, Who.Way.Num(), Who.Pause, Who.IsArrivedAtSmartSlot(), Who.bInDialogue, Who.StreetPeer.IsValid(), Who.bYieldingConversationForPlayer, Who.ChatWith.IsValid(), Who.Daily && Who.Daily->Company(), Who.Daily && Who.Daily->TurnsBack(Back), Who.Daily ? ANSI_TO_TCHAR(SpaceDaily::ActOf(Who.Daily->Act()).Words) : TEXT("-"));
 	}
-	Me.Feet.Begin();
 	Me.Clock = Who.GetWorld()->GetTimeSeconds(); Me.Stood = Who.FloorAt;
 	return Goes(Who, Dt);
+}
+
+FSpaceBodySteps::EAside FSpaceBodySteps::Captured(ASpaceNpc& Who, const FVector& Asked, const FVector& Look, double& Speed, const double Dt)
+{
+	if (!CapturedOn() || !On() || Dt <= 0. || Dt > .1) { return EAside::None; }
+	const auto Under = [&Who] { return Who.Steps.IsValid() && Who.Steps->Stride.On() && Who.Steps->Stride.Take->Kind == EStride::Step; };
+	const auto Steps = [&]
+	{
+		const double Stuck = Who.StuckFor;
+		const bool bGoes = Goes(Who, Dt);
+		Who.StuckFor = Stuck; // (against something they stay where they are: no route to go round by)
+		Speed = bGoes ? Who.Steps->Pace.Size() : 0.;
+		if (bGoes && Speed > 1.) { Who.MoveDir = Who.Steps->Pace.GetSafeNormal(); }
+		return Under() ? EAside::Goes : EAside::There;
+	};
+	if (Under()) { return Steps(); }
+	// (A turn that is under way comes to its end first.)
+	if (Commits(Who)) { Speed = 0.; return EAside::Goes; }
+	const double Far = Asked.Size();
+	const USpaceAnimInstance* Pose = Who.BodyMesh() ? Cast<USpaceAnimInstance>(Who.BodyMesh()->GetAnimInstance()) : nullptr;
+	const bool bReady = StepTakes().Ready();
+	if (Far > 125. || !bReady || !Pose || Who.bHasSmartClaim || Who.Coast.Goes().Size() > 8. || !Can(Who)) { return EAside::None; }
+	// (Nobody goes a foot's length for the sake of it.)
+	if (Far < 18.) { Speed = 0.; return EAside::There; }
+	FSpaceBodySteps& Me = Of(Who);
+	const FVector To = Asked*(FMath::Max(Far, 28.)/Far), Side = FVector::CrossProduct(Who.Up, Who.Facing); // (a step is a step)
+	FWanted Want;
+	Want.Kind = EStride::Step;
+	Want.To = {-FVector::DotProduct(To, Side), FVector::DotProduct(To, Who.Facing), Look.IsNearlyZero() ? 0. : Bend(Who.Facing, Look, Who.Up)};
+	Me.Stride.Size = FMath::Max(.5, Who.GetActorScale3D().Z)*SpaceWalks::StepShare(Who.BodyMesh());
+	Me.Stride.Own = 1.05+.06*FMath::Sin(5.1*Me.Stride.Taste+Who.GetWorld()->GetTimeSeconds());
+	Me.Stride.Slants = .62; Me.Stride.Stretch = 1.42;
+	// (Round to it on the way where somebody was filmed doing that; or else the step first, and the turn by itself after it.)
+	bool bFits = Me.Stride.Choose(StepTakes().All, Want, 13.);
+	if (!bFits && Want.To.Turn != 0.) { Want.To.Turn = 0.; bFits = Me.Stride.Choose(StepTakes().All, Want, 13.); }
+	Me.Stride.Slants = FBend::Aside; Me.Stride.Stretch = FBend::Longer;
+	if (!bFits) { return EAside::None; }
+	// (Both feet down first. Until then what was found is only put by.)
+	if (Pose->StoodFor < SpaceBody::FLittle::Settles) { Me.Stride.Drop(); Speed = 0.; return EAside::Goes; }
+	if (SpaceBodyTape::On())
+	{
+		UE_LOG(LogTemp, Display, TEXT("[step] frame %llu person %u %s %.0f cm at %.0f degrees, to face %.0f: %s, x%.2f, turned by %.0f, %.0f further round"), GFrameCounter, Who.GetUniqueID(), *Who.GetName(), Far,
+			FMath::RadiansToDegrees(FMath::Atan2(-Want.To.X, Want.To.Y)), FMath::RadiansToDegrees(Want.To.Turn), *StepTakes().Clips[Me.Stride.Take->Clip]->GetName(), Me.Stride.Far, FMath::RadiansToDegrees(Me.Stride.Skew), FMath::RadiansToDegrees(Me.Stride.More));
+	}
+	Me.Clock = Who.GetWorld()->GetTimeSeconds(); Me.Stood = Who.FloorAt;
+	return Steps();
+}
+
+FSpaceBodySteps::EAside FSpaceBodySteps::Over(ASpaceNpc& Who, const FVector& To, double& Speed, const double Dt)
+{
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("CalmRoom"));
+	USpaceAnimInstance* Pose = bOn && Who.bIsMetaHumanBody && Who.BodyMesh() ? Cast<USpaceAnimInstance>(Who.BodyMesh()->GetAnimInstance()) : nullptr;
+	if (!Pose || Dt <= 0. || Dt > .1) { return EAside::None; }
+	FSpaceBodySteps& Me = Of(Who);
+	const double Far = To.Size(), Now = Who.GetWorld()->GetTimeSeconds();
+	const bool bUnder = Now-Me.OverClock < .15;
+	// (From close by, where their feet are ours to place; the others go as they did. A captured turn comes to its end first, and so does a walk.)
+	if (!bUnder)
+	{
+		if (Far > 95. || !Pose->Stepping.bCan || Pose->Bridge.ViewerDistanceCm > 1200.f || Who.bHasSmartClaim || Who.Sitting > 0. || Who.OnFlightDeck() || Who.ShipAboard()) { return EAside::None; }
+		Speed = 0.;
+		if (Far < 14.) { return EAside::There; } // (nobody goes a foot's length for the sake of it)
+		if (Commits(Who) || Pose->StoodFor < SpaceBody::FLittle::Settles) { return EAside::Goes; }
+		Me.OverPace = 0.;
+		if (SpaceBodyTape::On()) { UE_LOG(LogTemp, Display, TEXT("[over] frame %llu person %u %s: %.0f cm at %.0f degrees"), GFrameCounter, Who.GetUniqueID(), *Who.GetName(), Far, FMath::RadiansToDegrees(Bend(Who.Facing, To/Far, Who.Up))); }
+	}
+	Speed = 0.;
+	if (Far < .5) { Me.OverClock = -9.; return EAside::There; }
+	Me.OverPace = StepOver(Far, Me.OverPace, Dt);
+	const FVector From = Who.FloorAt;
+	const double Step = FMath::Min(Far, Me.OverPace*Dt);
+	const bool bFree = Who.Advance(To/Far, Step/Dt, Dt);
+	const FVector Went = FVector::VectorPlaneProject(Who.FloorAt-From, Who.Up);
+	if (!bFree || FVector::Dist(Went, To*(Step/Far)) > .3+.3*Step || FMath::Abs((Who.FloorAt-From).Dot(Who.Up)) > 6.) { Who.FloorAt = From; Me.OverClock = -9.; return EAside::There; } // (they stay where they got to)
+	// (They stand all the way: the legs are told of no walk, the feet where to.)
+	Me.OverClock = Now; Me.Moved = GFrameCounter; Me.Pace = Went/Dt;
+	if (Pose->OverFrame+1 < GFrameCounter) { Pose->OverWent = FVector::ZeroVector; }
+	Pose->OverFrame = GFrameCounter; Pose->OverWent += Went; Pose->OverLeft = To-Went;
+	return EAside::Goes;
 }
 
 void FSpaceBodySteps::Held(ASpaceNpc& Who, double Speed, const FVector& Pushed, double Dt)
@@ -200,11 +335,43 @@ void FSpaceBodySteps::Held(ASpaceNpc& Who, double Speed, const FVector& Pushed, 
 			if (Npc == &Who || Gap.Size() > 130.) { continue; }
 			Near += FString::Printf(TEXT(" %s%s %.0f cm at %.0f"), Npc ? *FString::FromInt(It->GetUniqueID()) : TEXT("player"), It->IsHidden() ? TEXT(" (hidden)") : TEXT(""), Gap.Size(), FMath::RadiansToDegrees(Bend(Who.Facing, Gap.GetSafeNormal(), Who.Up)));
 		}
-		UE_LOG(LogTemp, Display, TEXT("[held] %u %s went %.0f of %.0f cm in a second, stood %.2f s of it, pushed %.0f cm: way %d (next %.0f cm, at %.0f), errand %d, stuck %.1f, round %.1f, pause %.1f, take %d, hauls %d, viewer %.0f cm; near:%s"),
+		UE_LOG(LogTemp, Display, TEXT("[held] %u %s went %.0f of %.0f cm in a second, stood %.2f s of it, pushed %.0f cm: way %d (next %.0f cm, at %.0f), errand %d, stuck %.1f, round %.1f, pause %.1f, take %d, hauls %d, in company %d (stopped at something to buy, to talk or to rest: then they stand rightly), viewer %.0f cm; near:%s"),
 			Who.GetUniqueID(), *Who.GetName(), Went, Me.Told, Me.Halted, Me.Shoved.Size(), Who.Way.Num(), FVector::Dist(Who.Way[0], Who.FloorAt),
-			FMath::RadiansToDegrees(Bend(Who.Facing, (Who.Way[0]-Who.FloorAt).GetSafeNormal(), Who.Up)), int32(Who.Errand), Who.StuckFor, Who.RoundFor, Who.Pause, Me.Stride.On(), Who.Daily && Who.Daily->Errand, Who.NearCm, *Near);
+			FMath::RadiansToDegrees(Bend(Who.Facing, (Who.Way[0]-Who.FloorAt).GetSafeNormal(), Who.Up)), int32(Who.Errand), Who.StuckFor, Who.RoundFor, Who.Pause, Me.Stride.On(), Who.Daily && Who.Daily->Errand, Who.Daily && Who.Daily->Company(), Who.NearCm, *Near);
 	}
 	Me.Watched = 0.;
+}
+
+bool FSpaceBodySteps::Curves(const ASpaceNpc& Who)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCornerArc"));
+	// (Not where the way is narrow and exact, nor once something has kept them from it: then they go up to every point.)
+	return !bPrior && Who.bIsMetaHumanBody && Who.Mood == ASpaceNpc::EMood::Calm && Who.StuckFor <= 0. && !Who.OnFlightDeck() && !Who.ShipAboard() && FSpaceDailyLife::SeenCm(Who) < 6500.;
+}
+
+double FSpaceBodySteps::Early(ASpaceNpc& Who, const double Speed)
+{
+	if (Who.Way.Num() < 2 || !Curves(Who) || Who.Coast.Goes().Size() < 60.) { return 0.; }
+	const FVector In = FVector::VectorPlaneProject(Who.Way[0]-Who.FloorAt, Who.Up), Out = FVector::VectorPlaneProject(Who.Way[1]-Who.Way[0], Who.Up);
+	return SpaceBody::FCorner::Early(Bend(In.GetSafeNormal(UE_SMALL_NUMBER, Who.Facing), Out.GetSafeNormal(UE_SMALL_NUMBER, Who.Facing), Who.Up), Speed, Out.Size());
+}
+
+void FSpaceBodySteps::Rounds(ASpaceNpc& Who, FVector& Dir, const double Far, double& Speed, const double Dt)
+{
+	if (!Curves(Who) || Dt <= 0. || Dt > .1) { return; }
+	FSpaceBodySteps& Me = Of(Who);
+	const FVector Going = FVector::VectorPlaneProject(Who.Coast.Goes(), Who.Up);
+	const FVector Was = Me.ArcFrame+3 >= GFrameCounter ? Me.Arc : Going.Size() > 60. ? Going.GetSafeNormal() : FVector::ZeroVector;
+	if (!Was.IsNearlyZero() && Going.Size() > 40.)
+	{
+		// (Back where they came from is no corner: they stop for that and come round.)
+		if (const double Left = Bend(Was, Dir, Who.Up); FMath::Abs(Left) < 2.4)
+		{
+			Dir = FQuat(Who.Up, SpaceBody::FCorner::Step(Left, Far, Speed, Dt)).RotateVector(Was).GetSafeNormal(UE_SMALL_NUMBER, Dir);
+			Speed *= SpaceBody::FCorner::Pace(Left);
+		}
+	}
+	Me.Arc = Dir; Me.ArcFrame = GFrameCounter;
 }
 
 bool FSpaceBodySteps::Begins(ASpaceNpc& Who, double Speed, const FVector& Dir, double Left, double Dt)
@@ -251,7 +418,7 @@ bool FSpaceBodySteps::Begins(ASpaceNpc& Who, double Speed, const FVector& Dir, d
 		Want.To = {-FVector::DotProduct(To, Side), FVector::DotProduct(To, Who.Facing), Off};
 	}
 	else { return false; }
-	Me.Stride.Size = Scale;
+	Me.Stride.Size = Scale*SpaceWalks::StepShare(Who.BodyMesh());
 	// (Nobody sets off twice exactly as briskly.)
 	Me.Stride.Own = Want.Kind <= EStride::Away ? 1.+.03*FMath::Sin(5.1*Me.Stride.Taste+Who.GetWorld()->GetTimeSeconds()) : 1.;
 	if (!Me.Stride.Choose(Takes().All, Want, FStride::Patience(Want, Left)))
@@ -267,7 +434,6 @@ bool FSpaceBodySteps::Begins(ASpaceNpc& Who, double Speed, const FVector& Dir, d
 	if (FVector Floor; Who.Coast.Off.SizeSquared() > .01 && Who.FloorUnder(Who.FloorAt+Who.Coast.Off, Floor)) { Who.FloorAt = Floor; }
 	Who.Coast = {}; Who.WalkedFrom = Who.FloorAt;
 	if (bRounds) { Who.Way.RemoveAt(0); }
-	Me.Feet.Begin();
 	Me.Clock = Who.GetWorld()->GetTimeSeconds(); Me.Stood = Who.FloorAt;
 	return Goes(Who, Dt);
 }

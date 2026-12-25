@@ -11,6 +11,30 @@
 
 namespace planet {
 
+namespace {
+// Half as fine. The mean of two by two leaves the edge of a crest in steps of a cell where it runs aslant: a row of teeth on every distant dune.
+// So each new point is the mean of four by four with the weights 1 3 3 1, and heightAt reads all of them along a smooth curve.
+void halved(const std::vector<uint16_t>& from, std::vector<uint16_t>& half, int n) {
+    const int wide = 2 * n, mask = wide - 1;
+    constexpr uint32_t part[4] = {1u, 3u, 3u, 1u};
+    std::vector<uint32_t> rows(static_cast<size_t>(n) * wide); // (halved across, not yet along)
+    for (int j = 0; j < wide; ++j) {
+        for (int i = 0; i < n; ++i) {
+            uint32_t sum = 0u;
+            for (int a = 0; a < 4; ++a) { sum += part[a] * from[static_cast<size_t>(j) * wide + static_cast<size_t>((2 * i + a - 1) & mask)]; }
+            rows[static_cast<size_t>(j) * n + i] = sum;
+        }
+    }
+    for (int j = 0; j < n; ++j) {
+        for (int i = 0; i < n; ++i) {
+            uint32_t sum = 32u;
+            for (int a = 0; a < 4; ++a) { sum += part[a] * rows[static_cast<size_t>((2 * j + a - 1) & mask) * n + i]; }
+            half[static_cast<size_t>(j) * n + i] = static_cast<uint16_t>(sum / 64u);
+        }
+    }
+}
+} // namespace
+
 std::shared_ptr<const DuneTiles> DuneTiles::load(const std::string& path) {
     static std::mutex lock;
     static std::map<std::string, std::shared_ptr<const DuneTiles>> known;
@@ -21,11 +45,12 @@ std::shared_ptr<const DuneTiles> DuneTiles::load(const std::string& path) {
     char magic[8] = {};
     uint32_t kinds = 0, size = 0;
     float cell = 0.0f, tops[kKinds] = {};
-    bool ok = std::fread(magic, 8, 1, file) == 1 && std::memcmp(magic, "PDUNES01", 8) == 0 && std::fread(&kinds, 4, 1, file) == 1 && kinds == kKinds
+    bool ok = std::fread(magic, 8, 1, file) == 1 && (std::memcmp(magic, "PDUNES01", 8) == 0 || std::memcmp(magic, "PDUNES02", 8) == 0) && std::fread(&kinds, 4, 1, file) == 1 && kinds == kKinds
               && std::fread(&size, 4, 1, file) == 1 && size >= 64 && size <= 8192 && (size & (size - 1)) == 0 && std::fread(&cell, 4, 1, file) == 1 && cell > 0.0f
               && std::fread(tops, sizeof tops, 1, file) == 1;
     auto made = std::make_shared<DuneTiles>();
     if (ok) {
+        made->Clean = magic[7] == '2';
         made->Size = static_cast<int>(size);
         made->CellM = static_cast<double>(cell);
         for (int k = 0; k < kKinds && ok; ++k) {
@@ -36,6 +61,7 @@ std::shared_ptr<const DuneTiles> DuneTiles::load(const std::string& path) {
             for (int n = static_cast<int>(size) / 2; n >= 8 && ok; n /= 2) {
                 const std::vector<uint16_t>& from = made->Steps[k].back();
                 std::vector<uint16_t> half(static_cast<size_t>(n) * n);
+                if (made->Clean) { halved(from, half, n); made->Steps[k].push_back(std::move(half)); continue; }
                 for (int j = 0; j < n; ++j) {
                     for (int i = 0; i < n; ++i) {
                         const size_t at = static_cast<size_t>(2 * j) * (2 * n) + 2 * i, below = at + 2 * n;
@@ -62,6 +88,17 @@ double DuneTiles::level(int kind, int step, double xM, double yM, bool smooth) c
     const double x = xM / cell - 0.5, y = yM / cell - 0.5, fx = std::floor(x), fy = std::floor(y), u = x - fx, v = y - fy;
     const int64_t i = static_cast<int64_t>(fx), j = static_cast<int64_t>(fy);
     const auto at = [&](int a, int b) { return static_cast<double>(h[static_cast<size_t>((j + b) & mask) * n + static_cast<size_t>((i + a) & mask)]); };
+    if (Clean) { // Quadratic B-spline: nine points, no kink, never above the highest of them. (A curve through every point keeps the steps of the grid.)
+        const double p = xM / cell - 0.5, q = yM / cell - 0.5, ci = std::floor(p + 0.5), cj = std::floor(q + 0.5), a = p - ci, b = q - cj;
+        const double wx[3] = {0.5 * (0.5 - a) * (0.5 - a), 0.75 - a * a, 0.5 * (0.5 + a) * (0.5 + a)}, wy[3] = {0.5 * (0.5 - b) * (0.5 - b), 0.75 - b * b, 0.5 * (0.5 + b) * (0.5 + b)};
+        const int64_t mi = static_cast<int64_t>(ci), mj = static_cast<int64_t>(cj);
+        double sum = 0.0;
+        for (int d = 0; d < 3; ++d) {
+            const size_t row = static_cast<size_t>((mj + d - 1) & mask) * n;
+            for (int e = 0; e < 3; ++e) { sum += wy[d] * wx[e] * h[row + static_cast<size_t>((mi + e - 1) & mask)]; }
+        }
+        return sum / 65535.0 * Top[kind];
+    }
     if (!smooth) { return lerpd(lerpd(at(0, 0), at(1, 0), u), lerpd(at(0, 1), at(1, 1), u), v) / 65535.0 * Top[kind]; }
     // Through every point of the field without a kink between them, so that a crest is a line and not a row of facets.
     const auto through = [](double a, double b, double c, double d, double t) { return b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a))); };
@@ -79,7 +116,7 @@ double DuneTiles::heightAt(DuneKind kind, double xM, double yM, double minWavele
     return lerpd(level(k, whole, xM, yM, whole == 0), level(k, whole + 1, xM, yM, false), step - whole);
 }
 
-DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, uint32_t seed, double sandM, double minWavelengthM) {
+DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, uint32_t seed, double sandM, double minWavelengthM, double flats) {
     DuneLie out;
     if (sandM <= 0.2) { return out; }
     constexpr double kStretchM = 6800.0, kBorder = 0.17; // (of a stretch)
@@ -131,10 +168,17 @@ DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, ui
         if (deep > 0.0) {
             // Which of the great kinds belongs to the wind of a region: steady, from two sides, or from everywhere.
             const double wind = gradientNoise3(at * (radiusM / 48000.0), seed + 42u) + 0.12 * (static_cast<double>((all[s].lots >> 40) & 1023u) / 1023.0 - 0.5);
-            const DuneKind kind = wind < -0.10 ? DuneKind::Linear : wind < 0.18 ? DuneKind::Transverse : DuneKind::Star;
+            // (Star seas are the rare ones; most of the sand of a desert lies in long ridges and rows.)
+            const DuneKind kind = wind < (flats > 0.0 ? -0.05 : -0.10) ? DuneKind::Linear : wind < (flats > 0.0 ? 0.26 : 0.18) ? DuneKind::Transverse : DuneKind::Star;
             // A dune keeps its shape at any size. Drawn this large a field is as wide as the stretch, so no part of it comes twice.
-            const double size = (kind == DuneKind::Linear ? 1.75 : 1.25) + 0.35 * static_cast<double>((all[s].lots >> 50) & 1023u) / 1023.0;
-            h += deep * tall * size * tiles.heightAt(kind, x / size, y / size, minWavelengthM / size);
+            const bool giants = kind == DuneKind::Star && flats > 0.0;
+            const double size = (kind == DuneKind::Linear ? 1.75 : giants ? 1.50 : 1.25) + 0.35 * static_cast<double>((all[s].lots >> 50) & 1023u) / 1023.0;
+            double a = x, b = y;
+            if (giants) { // (The winds come from everywhere there: each stretch lies turned its own way, and no group of peaks is met again.)
+                const double way = 2.0 * kPi * static_cast<double>((all[s].lots >> 34) & 1023u) / 1024.0, c = std::cos(way), e = std::sin(way);
+                a = c * x - e * y; b = e * x + c * y;
+            }
+            h += deep * tall * size * tiles.heightAt(kind, a / size, b / size, minWavelengthM / size);
             mean += deep * tall * size * tiles.meanM(kind);
             if (kind == DuneKind::Linear) { // (young dunes cross the flanks of the long ones)
                 constexpr double small = 0.30;
@@ -149,6 +193,18 @@ DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, ui
     out.sandM /= sum;
     out.levelM /= sum;
     out.thin = 1.0 - deep;
+    if (flats > 0.0 && deep > 0.0) {
+        // In some seas the wind has less sand than room: the dunes stand in chains and leave stretches of the hard floor between them, a kilometre or three
+        // across. The low half of the field goes under there, by the depth of its own troughs, so that no slope gets steeper.
+        const auto field = [&](double wide, uint32_t salt) { return gradientNoise3(unitDir * (radiusM / wide), seed + salt); };
+        out.flats = deep * smoothstep(-0.06, 0.10, field(52000.0, 51u) + 0.35 * field(15000.0, 52u) + 0.60 * (flats - 0.5));
+        if (out.flats > 0.0) {
+            const double open = smoothstep(-0.22, 0.20, field(3300.0, 53u) + 0.45 * field(1250.0, 54u)), sunk = out.flats * out.levelM * (0.12 + 1.05 * open);
+            const double above = out.sandM - sunk, skirt = 0.16 * sunk + 0.05;
+            out.sandM = std::max(0.0, 0.5 * (above + std::sqrt(above * above + skirt * skirt)) - 0.02 * skirt);
+            out.bare = out.flats * (1.0 - smoothstep(0.02 * out.levelM + 0.15, 0.10 * out.levelM + 0.6, out.sandM));
+        }
+    }
     return out;
 }
 

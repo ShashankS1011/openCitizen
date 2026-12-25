@@ -9,8 +9,9 @@
 using namespace planet;
 namespace {
 namespace fg=planet::grass;
-constexpr unsigned mid=1u<<14;
-constexpr double radius=640000.;
+constexpr int L=fg::pageLevel;
+constexpr unsigned mid=1u<<(L-1);
+constexpr double radius=L==16 ? 1280000. : 640000.; // a page as long on either size of world
 fg::PagePatch fieldQuad(NodeId id,int resolution=1,double height=0.,float density=1.f) {
     const auto b=nodeBounds(id);
     fg::PagePatch p{id,nodeCenterDirection(id)*radius,resolution,{}};
@@ -27,8 +28,8 @@ fg::PageWindow overhead() {
 
 TEST(field_window_orders_coarse_pages_and_refuses_partial_results) {
     auto w=overhead();
-    auto patch=fieldQuad({4,13,mid/4,mid/4});
-    auto west=fieldQuad({4,13,mid/4-1,mid/4},3);
+    auto patch=fieldQuad({4,uint8_t(L-2),mid/4,mid/4});
+    auto west=fieldQuad({4,uint8_t(L-2),mid/4-1,mid/4},3);
     std::vector<const fg::PagePatch*> p{&patch,&west};
     std::vector<fg::PageRequest> a,b;
     CHECK(fg::visiblePages(p,w,32,a)==fg::PageResult::Ready);
@@ -38,7 +39,7 @@ TEST(field_window_orders_coarse_pages_and_refuses_partial_results) {
     CHECK(b.size()==a.size());
     for(size_t i=0;i<std::min(a.size(),b.size());++i) {
         CHECK(a[i].page==b[i].page);
-        CHECK(a[i].page.level==15);
+        CHECK(a[i].page.level==L);
         for(auto source:a[i].source.quadrants) CHECK(source==(a[i].page.x<mid?&west:&patch));
         if(i) CHECK(a[i].distanceM>=a[i-1].distanceM);
     }
@@ -48,7 +49,7 @@ TEST(field_window_orders_coarse_pages_and_refuses_partial_results) {
     CHECK(fg::visiblePages(p,w,100,a)==fg::PageResult::Incomplete);
     CHECK(a.empty());
     p.pop_back();
-    auto bad=fieldQuad({4,14,mid/2,mid/2});
+    auto bad=fieldQuad({4,uint8_t(L-1),mid/2,mid/2});
     p.push_back(&bad);
     CHECK(fg::visiblePages(p,w,100,a)==fg::PageResult::Incomplete);
     CHECK(a.empty());
@@ -59,7 +60,7 @@ TEST(field_window_attaches_fine_contacts_in_quadrant_order) {
     fg::PagePatch children[4];
     std::vector<const fg::PagePatch*> p;
     for(unsigned q:{1u,3u,0u,2u}) {
-        children[q]=fieldQuad({4,16,2*mid+(q&1),2*mid+(q>>1)},4);
+        children[q]=fieldQuad({4,uint8_t(L+1),2*mid+(q&1),2*mid+(q>>1)},4);
         p.push_back(&children[q]);
     }
     std::vector<fg::PageRequest> pages;
@@ -75,11 +76,11 @@ TEST(field_window_attaches_fine_contacts_in_quadrant_order) {
 
 TEST(field_window_uses_the_shown_terrain_as_a_sightline_guard) {
     fg::PageWindow w{{{0.,0.,radius+15.},{1.,0.,0.},{0.,1.,0.},{0.,0.,1.},88.,16./9.},0.,0.,0.,0.,4.};
-    auto near=fieldQuad({4,15,mid-1,mid});
-    auto far=fieldQuad({4,15,mid+33,mid});
-    auto hill=fieldQuad({4,14,mid/2+4,mid/2},8,70.,0.f);
-    auto left=fieldQuad({4,14,mid/2+4,mid/2-1},8,70.,0.f);
-    auto side=fieldQuad({4,15,mid+22,mid+26});
+    auto near=fieldQuad({4,uint8_t(L),mid-1,mid});
+    auto far=fieldQuad({4,uint8_t(L),mid+33,mid});
+    auto hill=fieldQuad({4,uint8_t(L-1),mid/2+4,mid/2},8,70.,0.f);
+    auto left=fieldQuad({4,uint8_t(L-1),mid/2+4,mid/2-1},8,70.,0.f);
+    auto side=fieldQuad({4,uint8_t(L),mid+22,mid+26});
     std::vector<fg::PageRequest> rows;
     std::vector<const fg::PagePatch*> p{&near,&far,&side};
     const auto has=[&](const fg::PagePatch& expected){
@@ -102,7 +103,7 @@ TEST(field_window_uses_the_shown_terrain_as_a_sightline_guard) {
 TEST(field_window_reports_bad_camera_and_mesh_data) {
     auto w=overhead();
     std::vector<fg::PageRequest> rows;
-    auto patch=fieldQuad({4,15,mid,mid},2,0.,0.f);
+    auto patch=fieldQuad({4,uint8_t(L),mid,mid},2,0.,0.f);
     std::vector<const fg::PagePatch*> p{&patch};
     CHECK(fg::visiblePages(p,w,8,rows)==fg::PageResult::Ready);
     CHECK(rows.empty());
@@ -120,8 +121,8 @@ TEST(field_window_reports_bad_camera_and_mesh_data) {
 TEST(field_region_contains_all_directions_and_uses_physical_contact_height) {
     std::vector<fg::PageRequest> out;
     fg::FieldRegion region{{0.,0.,radius+1.7},radius,55.,6.};
-    auto a=fieldQuad({4,13,mid/4,mid/4},16);
-    auto b=fieldQuad({4,13,mid/4-1,mid/4},16);
+    auto a=fieldQuad({4,uint8_t(L-2),mid/4,mid/4},16);
+    auto b=fieldQuad({4,uint8_t(L-2),mid/4-1,mid/4},16);
     std::vector<const fg::PagePatch*> input{&a,&b};
     CHECK(fg::nearbyPages(input,region,32,out)==fg::PageResult::Ready);
     CHECK(out.size()>=8 && out.size()<32);
@@ -149,13 +150,13 @@ TEST(field_region_contains_all_directions_and_uses_physical_contact_height) {
 TEST(field_region_supports_fine_siblings_across_cube_seams) {
     const auto dir=faceUvToDirection(4,1.,0.);
     const fg::FieldRegion region{dir*(radius+1.),radius,88.,6.};
-    auto a=fieldQuad(nodeContaining(faceUvToDirection(4,.999999,.000001),15),6);
-    auto across=nodeContaining(faceUvToDirection(4,1.000001,.000001),15);
+    auto a=fieldQuad(nodeContaining(faceUvToDirection(4,.999999,.000001),L),6);
+    auto across=nodeContaining(faceUvToDirection(4,1.000001,.000001),L);
     CHECK(a.node.face!=across.face);
     fg::PagePatch children[4];
     std::vector<const fg::PagePatch*> input{&a};
     for(unsigned i=0;i<4;++i) {
-        children[i]=fieldQuad({across.face,16,across.x*2+(i&1u),across.y*2+(i>>1)},3);
+        children[i]=fieldQuad({across.face,uint8_t(L+1),across.x*2+(i&1u),across.y*2+(i>>1)},3);
         input.push_back(&children[i]);
     }
     std::vector<fg::PageRequest> out;

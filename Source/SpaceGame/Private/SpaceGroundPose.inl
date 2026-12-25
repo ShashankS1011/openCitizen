@@ -67,6 +67,21 @@ void ApplyGroundHands(FCompactPose& Pose, const SpaceBenchWork::FPose& Work, con
 {
 	const float Alpha = static_cast<float>(SpaceGroundPose::Ease((Progress-.52)/.46));
 	const FCompactPoseBoneIndex Knee = FindCompactBone(Pose, TEXT("calf_r"));
+	// The hands lead. They hung by the hips until the thighs were up, and then the way to the work was through the thigh, with the elbow in the ribs.
+	static const bool bPriorLead = FParse::Param(FCommandLine::Get(), TEXT("PriorKneelHands"));
+	if (const double Lead = bPriorLead || !Work.On() ? 0. : SpaceGroundPose::Ease((Progress-.04)/.34); Lead > .001)
+	{
+		static const FName Arms[2][3] = {{FName(TEXT("upperarm_l")), FName(TEXT("lowerarm_l")), FName(TEXT("hand_l"))}, {FName(TEXT("upperarm_r")), FName(TEXT("lowerarm_r")), FName(TEXT("hand_r"))}};
+		for (int32 I = 0; I < 2; ++I)
+		{
+			const FCompactPoseBoneIndex Joint = FindCompactBone(Pose, Arms[I][0]), Hand = FindCompactBone(Pose, Arms[I][2]);
+			if (!Joint.IsValid() || !Hand.IsValid()) { continue; }
+			const double Out = I ? -1. : 1.;
+			const FTransform Was = GetBoneCompTransform(Pose, Hand);
+			const FVector Goal = GetBoneCompTransform(Pose, Joint).GetLocation()+FVector(-3.*Out, 25., -36.);
+			SolveTwoBoneLimbIK(Pose, Arms[I][0], Arms[I][1], Arms[I][2], FMath::Lerp(Was.GetLocation(), Goal, Lead), FVector(.50*Out, -.35, -.79), static_cast<float>(FMath::Min(1., Lead*4.)));
+		}
+	}
 	if (Alpha <= .001f || !Knee.IsValid() || !Work.On()) { return; }
 	const FVector At = GetBoneCompTransform(Pose, Knee).GetLocation();
 	const FVector Middle(-1., At.Y+37., At.Z+17.);

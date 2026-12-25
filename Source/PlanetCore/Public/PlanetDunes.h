@@ -28,6 +28,7 @@ private:
     double level(int kind, int step, double xM, double yM, bool smooth) const;
     static constexpr int kKinds = static_cast<int>(DuneKind::Count);
     std::vector<std::vector<uint16_t>> Steps[kKinds]; // finest first
+    bool Clean = false; // (PDUNES02: the coarse copies are made and read without steps along the crests)
     int Size = 0;
     double CellM = 2.0, Top[kKinds] = {}, Mean[kKinds] = {};
 };
@@ -35,9 +36,11 @@ private:
 struct DuneLie {
     double sandM = 0.0;  // thickness of the dunes over the floor they stand on
     double levelM = 0.0; // their mean thickness, for the level of a filled basin
+    double bare = 0.0;   // where the pale floor of a sand sea lies open between chains of dunes, 0..1
+    double flats = 0.0;  // how far this sea is one that has such floors
     double thin = 0.0;   // 1 where they are single dunes on bare ground .. 0 a sea of sand
 };
 // What stands at a place that has this much sand (metres, on the average of the map).
-PLANET_API DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, uint32_t seed, double sandM, double minWavelengthM);
+PLANET_API DuneLie dunesAt(const DuneTiles& tiles, const Vec3d& unitDir, double radiusM, uint32_t seed, double sandM, double minWavelengthM, double flats = 0.0); // (flats: NatureParams)
 
 } // namespace planet

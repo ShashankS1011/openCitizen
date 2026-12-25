@@ -104,7 +104,9 @@ namespace SpacePlaceLayer
 		{
 			FString Path, Id;
 			if (!Parts[I]->TryGetString(Path) || !Names[I]->TryGetString(Id)
-				|| !Path.StartsWith(TEXT("/Game/Art/Modular/")) || !Path.EndsWith(TEXT(".SM_")+Id))
+				|| !(Path.StartsWith(TEXT("/Game/Art/Modular/")) || Path.StartsWith(TEXT("/Game/BlackAlder/Geometry/SimpleWind/"))
+					|| Path.StartsWith(TEXT("/Game/Planet/Wild/SM_Tree_")))
+				|| !Path.EndsWith(TEXT(".SM_")+Id))
 			{
 				return false;
 			}
@@ -124,7 +126,8 @@ namespace SpacePlaceLayer
 		{
 			const FRows* Row = nullptr;
 			int32 Kind = INDEX_NONE, Palette = INDEX_NONE;
-			if (!Entry->TryGetArray(Row) || !Numbers(Row, 6) || !(*Row)[0]->TryGetNumber(Kind)
+			// (Six numbers, or nine with pitch, roll and size.)
+			if (!Entry->TryGetArray(Row) || !(Numbers(Row, 6) || Numbers(Row, 9)) || !(*Row)[0]->TryGetNumber(Kind)
 				|| !Remap.IsValidIndex(Kind) || !(*Row)[1]->TryGetNumber(Palette) || !Palettes->IsValidIndex(Palette))
 			{
 				return false;

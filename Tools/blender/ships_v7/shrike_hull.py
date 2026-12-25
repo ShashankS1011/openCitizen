@@ -338,8 +338,9 @@ def _wings(skin):
         strip(at, skin, (.40, 1.75), (.40, 3.02), .030, "Carbon", .0056)
         strip(at, skin, (.40, 3.20), (.44, 6.40), .030, "Carbon", .0056)
         a, b, c, d = .47, .60, 2.36, 2.88
-        at.panel(skin, [*teeth((a, c), (b, c), 1, 0.), *teeth((b, c), (b, d), 3, .014, 1)[1:], *teeth((a, d), (a, c), 3, .014, 1)[:-1]], "Slate", lift=.018, edge=.008)
-        at.screws(skin, [(a+.016, c), (b, c), (b, d), (a+.016, d)], pitch=.16, off=.034, lift=.018)
+        # (One shallow point fore and aft. With three teeth on edges that run aslant it looked torn.)
+        at.panel(skin, [(a, c), (b, c), (b+.030, (c+d)/2.), (b, d), (a, d), (a+.030, (c+d)/2.)], "Slate", lift=.010, edge=.008)
+        at.screws(skin, [(a+.032, c), (b, c), (b, d), (a+.032, d)], pitch=.16, off=.034, lift=.010)
         for y in (2.10, 3.75, 4.75):
             patch(at, skin, (rear-.004, y), .62, .13, "Carbon", clip=.04, lift=.030, edge=.020)
         if over:
@@ -568,13 +569,14 @@ def canopy_glass():
     """One blown piece, thick enough for the light to turn in its edge."""
     skin = Skin()
     a, s = np.linspace(GLASS[0]+.03, GLASS[1]-.028, 72), 3.+np.linspace(.012, 1.9998, 34)
-    BODY_AT.grid(skin, "Glass", a, s, 0.)
+    BODY_AT.grid(skin, "Shell", a, s, 0.)
     Surface(body, (.1, .1), 1.).grid(skin, "Glass", a, s, -.012)
     # The halves meet on the centreline, with one normal between them: no line down the middle of the view.
-    p, n = (np.concatenate(k["Glass"]) for k in (skin.p, skin.n))
-    middle = np.abs(p[..., 1]) < .004
-    p[middle, 1] = n[middle, 1] = 0.
-    skin.p["Glass"], skin.n["Glass"] = [p], [n/np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1.e-9)]
+    for tone in ("Shell", "Glass"):
+        p, n = (np.concatenate(k[tone]) for k in (skin.p, skin.n))
+        middle = np.abs(p[..., 1]) < .004
+        p[middle, 1] = n[middle, 1] = 0.
+        skin.p[tone], skin.n[tone] = [p], [n/np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1.e-9)]
     return skin.add(skin.mirrored())
 
 

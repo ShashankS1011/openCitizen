@@ -34,7 +34,7 @@ PALETTE = {
     "Straw": ("7d6a49", .38, .78), "Blued": ("3d4660", .36, .80), "Drive": ("46a9dc", .40, .0),
     "Slate": ("4d545b", .55, .12), "Rose": ("ff5a66", .40, .10),
     "Scorched": ("5b514b", .52, .55), "Worn": ("7f8488", .40, .55), "Seal": ("14171a", .72, .05), "Carbon": ("1f2428", .50, .15), "Steel": ("8c9399", .32, .75), "Gun": ("4b4d50", .36, .80),
-    "Fastener": ("5d6266", .45, .55), "Optic": ("0d1720", .12, .20), "Port": ("fb4020", .26, .10), "Stbd": ("34edbc", .26, .10), "Glass": ("0c1a22", .06, .0),
+    "Fastener": ("5d6266", .45, .55), "Optic": ("0d1720", .12, .20), "Port": ("fb4020", .26, .10), "Stbd": ("34edbc", .26, .10), "Glass": ("0c1a22", .06, .0), "Shell": ("0c1a22", .05, .0),
     # Cockpit: nothing that shines into the glass.
     "Dash": ("23272a", .88, .0), "Trim": ("3b4145", .62, .10), "Dark": ("23282c", .80, .05), "Pad": ("2a2725", .90, .0), "Grip": ("1b1d1f", .78, .0),
     "Key": ("565c60", .55, .05), "Ink": ("d9d7c9", .60, .0), "Lamp": ("ffeac1", .40, .10), "Amber": ("ff9951", .35, .10),
@@ -51,6 +51,8 @@ SEAT = {"ceramic_white": "Trim", "hull_slate": "Trim", "gunmetal": "Dark", "acce
 def reseat(doc):
     names = [m.get("name", "") for m in doc.doc["materials"]]
     for node in doc.doc["nodes"]:
+        if cockpit.NEST and node.get("name", "").endswith("_seat"):
+            node.pop("mesh", None)          # (hers comes with fighter3_nest.py)
         if "mesh" in node and node.get("name", "").endswith("_seat"):
             for part in doc.doc["meshes"][node["mesh"]]["primitives"]:
                 paint = next((v for k, v in SEAT.items() if k in names[part["material"]]), None)
@@ -112,6 +114,8 @@ def build(output):
     inside, hardware = cockpit.build()
     within = inside.add_to(doc, "shrike_refit_cockpit", PALETTE)
     hardware.add_to(doc, "shrike_refit_switches", PALETTE)
+    if cockpit.DRESS:
+        hull.Outside(9).add(cockpit.DRESS(cockpit.SHRIKE)).add_to(doc, "shrike_refit_dash", PALETTE)
     reseat(doc)
     doc.write(output/"shrike_refit.glb")
     report["meshes"]["hull_static"] = {"filename": "shrike_refit.glb", "skin": counts, "cockpit": within, "skin_triangles": skin.count()}

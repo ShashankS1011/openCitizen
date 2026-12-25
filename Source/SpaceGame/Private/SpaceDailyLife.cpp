@@ -18,7 +18,9 @@
 #include "SpaceDailySets.h"
 #include "SpaceDailyStreet.h"
 #include "SpaceDailySolve.h"
+#include "SpaceDailyCapture.h"
 #include "SpaceSite.h"
+#include "SpaceTownsfolk.h"
 
 namespace
 {
@@ -60,9 +62,9 @@ namespace
 		{EWhere::Stand, EAct::CheckList, 2.2f, Worker|Keeper}, {EWhere::Stand, EAct::CountCrates, 1.8f, Worker}, {EWhere::Stand, EAct::Sweep, 1.4f, Worker|Keeper}, {EWhere::Stand, EAct::BroomCarry, .15f, Worker|Keeper}, {EWhere::Chat, EAct::BroomCarry, .1f, Worker|Keeper}, {EWhere::Walk, EAct::BroomCarry, .5f, Worker|Keeper}, {EWhere::Stand, EAct::PadReport, .8f, Worker},
 		{EWhere::Stand, EAct::LookAround, 1.2f}, {EWhere::Stand, EAct::ThumbsBelt, .9f, Anyone|Worker}, {EWhere::Stand, EAct::HandsFront, 1.f}, {EWhere::Stand, EAct::WristCheck, .9f}, {EWhere::Stand, EAct::BagFront, 1.4f, Townsfolk}, {EWhere::Stand, EAct::CarryBag, .6f, Townsfolk}, {EWhere::Stand, EAct::BagsTwo, .4f, Townsfolk}, {EWhere::Stand, EAct::CarryToolbox, .7f, Worker}, {EWhere::Stand, EAct::CarryCup, .5f},
 
-		{EWhere::Shop, EAct::ShopLean, 2.f}, {EWhere::Shop, EAct::ShopThink, 1.8f}, {EWhere::Shop, EAct::ShopPoint, 1.2f}, {EWhere::Shop, EAct::ShopBag, 1.f}, {EWhere::Shop, EAct::PocketOne, .9f}, {EWhere::Shop, EAct::HipOne, .8f}, {EWhere::Shop, EAct::Crossed, .7f}, {EWhere::Shop, EAct::BagsTwo, .3f}, {EWhere::Shop, EAct::SipCup, .6f}, {EWhere::Shop, EAct::CarryToolbox, .3f},
+		{EWhere::Shop, EAct::ShopPick, 5.f}, {EWhere::Shop, EAct::ShopLean, 2.f}, {EWhere::Shop, EAct::ShopThink, 1.8f}, {EWhere::Shop, EAct::ShopPoint, 1.2f}, {EWhere::Shop, EAct::ShopBag, 1.f}, {EWhere::Shop, EAct::PocketOne, .9f}, {EWhere::Shop, EAct::HipOne, .8f}, {EWhere::Shop, EAct::Crossed, .7f}, {EWhere::Shop, EAct::BagsTwo, .3f}, {EWhere::Shop, EAct::SipCup, .6f}, {EWhere::Shop, EAct::CarryToolbox, .3f},
 
-		{EWhere::Panel, EAct::PanelDriver, 1.6f, Worker}, {EWhere::Panel, EAct::PanelWrench, 1.6f, Worker}, {EWhere::Panel, EAct::PanelPress, 1.3f, Worker}, {EWhere::Panel, EAct::PanelScan, 1.3f, Worker}, {EWhere::Panel, EAct::PanelWeld, 1.2f, Worker},
+		{EWhere::Panel, EAct::PanelDriver, 1.6f, Worker}, {EWhere::Panel, EAct::PanelWrench, 1.6f, Worker}, {EWhere::Panel, EAct::PanelPress, 1.3f, Worker}, {EWhere::Panel, EAct::PanelScan, 1.3f, Worker}, // (No welding with a bare hand before the eyes: PanelShield has a dark glass in it.)
 		{EWhere::Panel, EAct::PanelLamp, 1.f, Worker}, {EWhere::Panel, EAct::PanelList, 1.2f, Worker}, {EWhere::Panel, EAct::PanelWipe, .9f, Worker}, {EWhere::Panel, EAct::PanelThink, .8f, Worker},
 
 		{EWhere::Floor, EAct::FloorWrench, 1.5f}, {EWhere::Floor, EAct::FloorFit, 1.3f}, {EWhere::Floor, EAct::FloorWeld, 1.2f}, {EWhere::Floor, EAct::FloorScan, 1.f}, {EWhere::Floor, EAct::FloorPad, 1.f},
@@ -83,7 +85,7 @@ namespace
 		{EWhere::Shrine, EAct::Pray, 3.f}, {EWhere::Shrine, EAct::HandsFront, 2.f}, {EWhere::Shrine, EAct::HandOnHeart, .9f}, {EWhere::Shrine, EAct::BehindBack, .4f},
 		{EWhere::Cart, EAct::CheckList, 2.2f}, {EWhere::Cart, EAct::CountCrates, 2.f}, {EWhere::Cart, EAct::PadReport, 1.2f}, {EWhere::Cart, EAct::WipeBrow, 1.f}, {EWhere::Cart, EAct::RollShoulder, .9f}, {EWhere::Cart, EAct::Hips, 1.f}, {EWhere::Cart, EAct::ThumbsBelt, .9f}, {EWhere::Cart, EAct::SipFlask, .9f}, {EWhere::Cart, EAct::CallEar, .6f}, {EWhere::Cart, EAct::Stretch, .8f}, {EWhere::Cart, EAct::DustHands, .8f}, {EWhere::Cart, EAct::ScratchHead, .5f},
 		// Trades. (Who does which at what hour: HourShare.)
-		{EWhere::Panel, EAct::PanelGrind, 1.3f, Worker}, {EWhere::Panel, EAct::PanelShield, 1.4f, Worker}, {EWhere::Panel, EAct::PanelHeave, 1.3f, Worker}, {EWhere::Panel, EAct::PanelPaint, 1.2f, Worker}, {EWhere::Panel, EAct::PanelBuff, .9f, Worker}, {EWhere::Panel, EAct::StretchTwist, .4f, Worker},
+		{EWhere::Panel, EAct::PanelGrind, 1.3f, Worker}, {EWhere::Panel, EAct::PanelShield, 1.9f, Worker}, {EWhere::Panel, EAct::PanelHeave, 1.3f, Worker}, {EWhere::Panel, EAct::PanelPaint, 1.2f, Worker}, {EWhere::Panel, EAct::PanelBuff, .9f, Worker}, {EWhere::Panel, EAct::StretchTwist, .4f, Worker},
 		{EWhere::Stand, EAct::HoseCoil, 1.1f, Worker}, {EWhere::Stand, EAct::Mop, 1.3f, Worker|Keeper}, {EWhere::Walk, EAct::TallyWalk, 1.2f, Worker|Keeper}, {EWhere::Stand, EAct::TallyWalk, 1.f, Worker|Keeper}, {EWhere::Cart, EAct::TallyWalk, 1.4f}, {EWhere::Cart, EAct::StretchTwist, .8f},
 		{EWhere::Staff, EAct::CookPan, 1.3f}, {EWhere::Staff, EAct::Chop, 1.3f}, {EWhere::Staff, EAct::PolishRow, 1.3f}, {EWhere::Staff, EAct::ShelfSort, 1.4f},
 		{EWhere::Stand, EAct::StretchUp, .5f}, {EWhere::Stand, EAct::StretchTwist, .5f}, {EWhere::Stand, EAct::EatBox, .8f}, {EWhere::Walk, EAct::EatBox, .7f, Anyone|Worker}, {EWhere::Bench, EAct::BenchEdge, 1.4f},
@@ -151,6 +153,9 @@ namespace
 			const EAct Is = Plan.Id;
 			if ((Made&(Leaning|Squatting|Perched)) || Is == EAct::TableDrink || Is == EAct::TableFlask || Is == EAct::TableRoll || Is == EAct::TablePad || Is == EAct::TableTalkCup || Is == EAct::TableTea || Is == EAct::TableGlass) { Made |= SpaceDaily::Standing; }
 		}
+		// (Nobody strides along with a hand on the hip.)
+		static const bool bPriorHipWalk = FParse::Param(FCommandLine::Get(), TEXT("PriorHipWalk"));
+		if (Plan.Id == EAct::TalkOne && !bPriorHipWalk) { Made &= ~Walking; }
 		return (Made&Posture) != 0;
 	}
 
@@ -189,6 +194,26 @@ namespace
 	}
 
 	bool OnTheFloor(const EAct Act) { return Act == EAct::RestBag || Act == EAct::RestToolbox; }
+	uint32 Taste_(const ASpaceNpc& Who, const EAct Act) { return HashCombineFast(Who.GaitSeed(), static_cast<uint32>(Act)*2654435761u); }
+	/** What is over as soon as it is done. Everything else is a way to stand. */
+	const TArray<EAct>& OnceOnly()
+	{
+		static const TArray<EAct> Those = FParse::Param(FCommandLine::Get(), TEXT("PriorOnceOnly")) ? TArray<EAct>() : TArray<EAct>{EAct::ShiftBag, EAct::ShiftToolbox, EAct::RestBag, EAct::RestToolbox, EAct::WristCheck,
+			EAct::ScratchHead, EAct::Stretch, EAct::StretchUp, EAct::StretchTwist, EAct::RollShoulder, EAct::WipeBrow, EAct::Yawn};
+		return Those;
+	}
+	/** Whoever waits with a bag or a box mostly has it hanging there. Once in a long while it goes to the other hand, or down beside the foot for a time. -PriorBagWaits. */
+	bool CalmBags() { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorBagWaits")); return !bPrior; }
+	/** Off until filmed (-BagStaysDown): the same at a shop front or a view. There it was down and up again every three seconds, for a minute and a half. */
+	bool BagsAnywhere() { static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("BagStaysDown")); return bOn; }
+	bool WithBag(const EAct Act) { return Act == EAct::ShiftBag || Act == EAct::ShiftToolbox || Act == EAct::RestBag || Act == EAct::RestToolbox; }
+	double BagFor(const EAct Act, const double Roll, const double Else)
+	{
+		if (!CalmBags()) { return Else; }
+		if (Act == EAct::ShiftBag || Act == EAct::ShiftToolbox) { return 7.5; } // (there is one change of hands in that, and no second)
+		if (Act == EAct::RestBag || Act == EAct::RestToolbox) { return 90.; }   // (over once it has been taken up again)
+		return Act == EAct::CarryBag || Act == EAct::CarryToolbox || Act == EAct::BagFront || Act == EAct::BagsTwo ? 40.+50.*Roll : Else;
+	}
 	EAct CarryOf(const EItem Item) { return Item == EItem::Toolbox ? EAct::CarryToolbox : EAct::CarryBag; }
 	EAct RestOf(const EItem Item) { return Item == EItem::Toolbox ? EAct::RestToolbox : EAct::RestBag; }
 	bool HasBulky(const FShown& Now) { return Bulky(Now.Item[0]) || Bulky(Now.Item[1]); }
@@ -336,6 +361,15 @@ void FSpaceDailyLife::Once(const EAct Act, const double Seconds)
 	For = Seconds;
 }
 
+bool FSpaceDailyLife::Follow(const FTake* Clip)
+{
+	if (!Clip || !Clip->Has || !FreeHands()) { return false; }
+	Routine.Begin(Clip->Act, Dice += 13u, false, false, 1);
+	Routine.Follow(Clip);
+	For = Clip->Length;
+	return true;
+}
+
 bool FSpaceDailyLife::FreeHands() const
 {
 	const FShown& Now = Routine.Now();
@@ -349,7 +383,7 @@ double FSpaceDailyLife::Mirth(const AActor* Whose)
 	const SpaceDaily::FRoutine& Plan = Who->Daily->Routine;
 	if (Plan.Act() != EAct::LaughBelly && Plan.Act() != EAct::LaughBack) { return 0.; }
 	// (It is in the face before the hands are there, and dies away over the last of it.)
-	return Plan.StepIndex() < 2 && !Plan.Stopping() ? 1. : .45;
+	return Plan.StepIndex() < 3 && !Plan.Stopping() ? 1. : .45;
 }
 
 bool FSpaceDailyLife::Tense() const
@@ -427,6 +461,13 @@ bool FSpaceDailyLife::Serve(ASpaceNpc& Who, const double Dt)
 	{
 		// (Coming round does not count as time spent there.)
 		StopFor = 0.; Who.ErrandFor += Dt;
+		// (Metres from where they were sent, they are not turning to the table, they are stuck. Until a film has shown it better: -WaiterTries.)
+		static const bool bTries = FParse::Param(FCommandLine::Get(), TEXT("WaiterTries"));
+		if (bTries && FVector::DistSquared(Who.FloorAt, Who.ErrandAt) > 130.*130.)
+		{
+			if ((CaughtFor += Dt) > 1.) { CaughtFor = 0.; Turned = 0.; }
+		}
+		else { CaughtFor = 0.; }
 		if (Turned <= 0. && Who.Site && Who.Site->Patrons()) { Who.Site->Patrons()->AnotherSide(Who); }
 		return false;
 	}
@@ -490,7 +531,7 @@ bool FSpaceDailyLife::Survey(const ASpaceNpc& Who, const EWhere At)
 	SurveyedAs = EWhere::None;
 	bWork = false;
 	const UWorld* World = Who.GetWorld();
-	if (!World || At == EWhere::Floor || At == EWhere::Walk || At == EWhere::Watch || At == EWhere::Chat || At == EWhere::Shop || At == EWhere::Bench || (At >= EWhere::View && At != EWhere::View)) { return false; }
+	if (!World || At == EWhere::Floor || At == EWhere::Walk || At == EWhere::Watch || At == EWhere::Chat || (At == EWhere::Shop && !FSpaceTownsfolk::Goods()) || At == EWhere::Bench || (At >= EWhere::View && At != EWhere::View)) { return false; }
 	const FVector Up = Who.Up, Ahead = FVector::VectorPlaneProject(Who.Facing, Up).GetSafeNormal(), Right = Up^Ahead;
 	FVector Floor = Who.FloorAt;
 	if (Who.IsArrivedAtSmartSlot() && Who.GetActiveSmartClaim().bHasSeatHip)
@@ -526,7 +567,7 @@ bool FSpaceDailyLife::Survey(const ASpaceNpc& Who, const EWhere At)
 	const bool bSeated = At == EWhere::Table;
 	// (On a bar stool the board is a counter's: as much higher as the seat is.)
 	const double Tall = bSeated && Who.IsArrivedAtSmartSlot() && Who.GetActiveSmartClaim().bHasSeatHip ? FMath::Clamp(FVector::DotProduct(Who.GetActiveSmartClaim().SeatHipWorldCm-Who.FloorAt, Up)-52., 0., 32.) : 0.;
-	const double Top = bSeated ? 112.+Tall : 138., Low = bSeated ? 58.+Tall : 82., High = bSeated ? 96.+Tall : 122.;
+	const double Top = bSeated ? 112.+Tall : 138., Low = bSeated ? 58.+Tall : At == EWhere::Shop ? 74. : 82., High = bSeated ? 96.+Tall : 122.;
 	if (At == EWhere::View)
 	{
 		// (Something to lean on while they look: a rail is narrow, so its top is felt for a finger's breadth at a time.)
@@ -686,6 +727,7 @@ void FSpaceDailyLife::MakeRoom(const ASpaceNpc& Who)
 void FSpaceDailyLife::Start(const EAct Act, const bool bFetch, const bool bKeep)
 {
 	const FAct& Plan = ActOf(Act);
+	if (OnceOnly().Contains(Act)) { Did.Add(Act, Clock); }
 	int Side = -1;
 	if (bKeep) { Side = Plan.R != EItem::None ? (Out->Shown.Item[1] == Plan.R ? 1 : 0) : (Out->Shown.Item[0] == Plan.L ? 1 : 0); }
 	// (Whoever has a rifle has it in the hand already: fetched like a pad, the left arm floated before them for a second at every stand-down.)
@@ -743,6 +785,31 @@ void FSpaceDailyLife::SetDown(const ASpaceNpc& Who, FThing& Thing) const
 	Thing.Goes = Under->GetComponentTransform().InverseTransformPosition(Floor);
 	Thing.Lies = Under->GetComponentQuat().Inverse()*FRotationMatrix::MakeFromZX(Up, Front).ToQuat();
 	Thing.At = 9; Thing.Since = 0.; Thing.Slides = .42;
+}
+
+bool FSpaceDailyLife::LetFall(const ASpaceNpc& Who, FThing& Thing) const
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCupKept"));
+	const EItem Item = Thing.Item;
+	USceneComponent* Part = Thing.Part.Get();
+	USceneComponent* Under = Who.Site ? Who.Site->GetRootComponent() : nullptr;
+	if (bPrior || !bFright || !Part || !Under || (!OfTheHouse(Item) && Item != EItem::Coffee && Item != EItem::Broom && Item != EItem::Mop)) { return false; }
+	const FVector Up = Who.GetActorUpVector(), Right = Up^Who.Facing, From = Part->GetComponentLocation();
+	const FVector At = From+Right*(Thing.At ? 16. : -16.)+Who.Facing*14.;
+	FVector Floor;
+	if (!Who.FloorUnder(At, Floor) || FMath::Abs((Floor-Who.FloorAt).Dot(Up)) > 60.) { return false; }
+	// (What is long or tall ends up on its side, what is wide on its foot.)
+	const bool bLong = Item == EItem::Broom || Item == EItem::Mop, bWide = Item == EItem::Bowl || Item == EItem::Plate || Item == EItem::Pan || Flat(Item) || Item == EItem::Fork;
+	const FVector Ahead = FVector::VectorPlaneProject(Part->GetComponentQuat().GetAxisZ(), Up).GetSafeNormal(.05, (Who.Facing+.6*Right).GetSafeNormal());
+	const FQuat Lies = bWide ? Resting(Item, Up, Who.Facing, Who.Facing) : bLong ? FRotationMatrix::MakeFromZY(Ahead, Up).ToQuat() : FRotationMatrix::MakeFromZX(Ahead, Up).ToQuat();
+	const double Thick = bWide ? .6 : Item == EItem::Mop ? 6.6 : Item == EItem::Broom ? 2.7 : Item == EItem::Pack ? 4.7 : 3.8;
+	Part->AttachToComponent(Under, FAttachmentTransformRules::KeepWorldTransform);
+	Thing.Was = Part->GetRelativeLocation(); Thing.Held = Part->GetRelativeRotation().Quaternion();
+	Thing.Goes = Under->GetComponentTransform().InverseTransformPosition(FVector::VectorPlaneProject(At, Up)+Up*(Floor.Dot(Up)+Thick));
+	Thing.Lies = Under->GetComponentQuat().Inverse()*Lies;
+	Thing.At = 9; Thing.Since = 0.; Thing.bFalls = true;
+	Thing.Slides = FMath::Sqrt(2.*FMath::Max(4., (From-Floor).Dot(Up)-Thick)/981.);
+	return true;
 }
 
 int32 FSpaceDailyLife::Dropped(const ASpaceNpc& Who) const
@@ -829,6 +896,20 @@ EAct FSpaceDailyLife::Choose(const ASpaceNpc& Who, const EWhere At, const bool b
 	const bool bTalks = Who.ChatWith.IsValid() || Who.StreetPeer.IsValid() || Who.OnNeighbourWalk() || (bInCompany && !bAtShop && !bResting);
 	TArray<TPair<EAct, double>, TInlineAllocator<48>> List;
 	double Sum = 0.;
+	// (Every third had a shopping bag. Where one in five about them has one, few take another.)
+	static const bool bPriorPorters = FParse::Param(FCommandLine::Get(), TEXT("PriorPorters"));
+	int32 About = 0, Bags = 0;
+	if (!bPriorPorters && !bKeep)
+	{
+		for (const FSpaceDailyLife* Other : Everybody())
+		{
+			const ASpaceNpc* Person = Other != this ? Other->Self.Get() : nullptr;
+			if (!Person || Person->GetWorld() != Who.GetWorld() || FVector::DistSquared(Person->GetActorLocation(), Who.GetActorLocation()) > FMath::Square(2500.)) { continue; }
+			++About; Bags += Other->Out->Shown.Item[0] == EItem::Bag || Other->Out->Shown.Item[1] == EItem::Bag;
+		}
+	}
+	const bool bManyBags = Bags > 0 && Bags*5 >= About;
+	const bool bInLine = At == EWhere::Stand && Who.GetWorld() && Who.GetWorld()->GetTimeSeconds() < InLineTill;
 	static const bool bPriorBelow = FParse::Param(FCommandLine::Get(), TEXT("PriorBelow")), bPriorActs = FParse::Param(FCommandLine::Get(), TEXT("PriorActs"));
 	// Early and late they are cold and tired.
 	const double Hour = Who.Site ? Who.Site->GetSiteTimeOfDayHours() : 12., Late = FMath::Max(FMath::SmoothStep(20., 23., Hour), 1.-FMath::SmoothStep(6., 9., Hour));
@@ -837,19 +918,38 @@ EAct FSpaceDailyLife::Choose(const ASpaceNpc& Who, const EWhere At, const bool b
 		if (Offer.Where != At || !(Offer.Trades&Trade)) { continue; }
 		const FAct& Plan = ActOf(Offer.Act);
 		double Weight = Offer.Weight;
+		// (Nobody has a bag on a strap across the back: they walked with a fist at the chest that held nothing.)
+		static const bool bPriorStrap = FParse::Param(FCommandLine::Get(), TEXT("PriorStrap"));
+		if (Offer.Act == EAct::Strap && !bPriorStrap) { continue; }
+		if (Offer.Act == EAct::ShopPick && (bPicks || (FSpaceStallPlaces::On() && At == EWhere::Shop && bWork)) && Last[0] != EAct::ShopPick) { Weight *= 7.; }
+		// (Everybody in the street had something in the hand or at the ear. Most people simply walk, each in their own manner.)
+		if (Offer.Act == EAct::None && At == EWhere::Walk && !bTalks && FSpaceTownsfolk::Strolls()) { Weight *= 7.; }
 		if (Offer.Act != EAct::None)
 		{
 			if (!Suits(Plan, Posture) || (OfRain(Offer.Act) && !bWet)) { continue; }
 			if (bPriorActs && Offer.Act >= EAct::PanelGrind) { continue; }
 			if ((Offer.Act == EAct::KneelFriend) != bFriend && At == EWhere::Floor) { continue; }
 			if (OfTwo(Offer.Act) && !bCross) { continue; }
+			if (Offer.Act == EAct::CarryCup && CupToSeat() && Who.bHasSmartClaim && Who.GetActiveSmartClaim().bHasSeatHip) { Weight *= 6.; }
+			if (bManyBags && (Plan.R == EItem::Bag || Plan.L == EItem::Bag) && !HasBulky(Out->Shown)) { Weight *= .15; }
 			Weight *= HourShare(Offer.Act, Hour);
 			// (Under a brim it does not rain in their eyes, and an arm over the brow would go through the straw.)
 			if (Hat > 0 && (Offer.Act == EAct::RainArm || Offer.Act == EAct::RainCollar)) { continue; }
 			if (bWet && OfFairWeather(Offer.Act)) { Weight *= .12; }
+			// (One in seven of those who strolled had their hands empty. In a street it is one in two or three.)
+			if (At == EWhere::Walk && FSpaceTownsfolk::Goods() && (Plan.R != EItem::None || Plan.L != EItem::None)) { Weight *= .6; }
 			if (Offer.Act == EAct::WarmHands || Offer.Act == EAct::Yawn) { Weight *= bWet && Offer.Act == EAct::WarmHands ? 1. : Late; }
 			// (On the way to a seat, one bag at most: getting up again they take up one.)
 			if (Who.bHasSmartClaim && Bulky(Plan.R) && Bulky(Plan.L)) { continue; }
+			if (bInLine)
+			{
+				static const EAct NotThere[] = {EAct::CheckList, EAct::CountCrates, EAct::Sweep, EAct::BroomCarry, EAct::PadReport, EAct::HoseCoil, EAct::Mop, EAct::TallyWalk, EAct::Stretch, EAct::StretchUp, EAct::StretchTwist};
+				if (NeedsWork(Plan) || MakeArrayView(NotThere).Contains(Offer.Act)) { continue; }
+				if (Offer.Act == EAct::LookAround || Offer.Act == EAct::WristCheck || Offer.Act == EAct::HipOne) { Weight *= 1.8; }
+			}
+			// (People who wait and have nothing in their hands do something with them. Everybody stood with their arms down. -PriorWaitHands.)
+			static const bool bPriorWaitHands = FParse::Param(FCommandLine::Get(), TEXT("PriorWaitHands"));
+			if (!bPriorWaitHands && At == EWhere::Stand) { Weight *= Offer.Act == EAct::HandsFront ? 2. : Offer.Act == EAct::HoldElbow ? 1.9 : Offer.Act == EAct::ThumbsBelt ? 1.7 : 1.; }
 			if (bKeep)
 			{
 				const EItem L = Out->Shown.Item[0], R = Out->Shown.Item[1];
@@ -863,6 +963,8 @@ EAct FSpaceDailyLife::Choose(const ASpaceNpc& Who, const EWhere At, const bool b
 			if (NeedsWork(Plan) && !bWork && At != EWhere::Floor && !OnTheFloor(Offer.Act)) { continue; }
 			if (!SpaceDailyProps::Ready(Plan.R) || !SpaceDailyProps::Ready(Plan.L) || !SpaceDailyProps::Ready(Plan.Second)) { continue; }
 			for (int32 I = 0; I < 3; ++I) { if (Last[I] == Offer.Act) { Weight *= I ? .4 : .08; } }
+			// (A thing people do once, and not again for a good minute: somebody passed a tool box from hand to hand seventeen times in a minute and a half. -PriorOnceOnly.)
+			if (!OnceOnly().IsEmpty() && OnceOnly().Contains(Offer.Act)) { if (const double* Then = Did.Find(Offer.Act); Then && Clock-*Then < (55.+70.*((Taste_(Who, Offer.Act) >> 9)%1000)*.001)*(CalmBags() && WithBag(Offer.Act) ? 2.4 : 1.)) { continue; } }
 			if (At == EWhere::Walk && InTalk(Offer.Act) && !bTalks) { continue; }
 			if (Offer.Act == EAct::HandOver && !Buyer(Who)) { continue; }
 			if ((Offer.Act == EAct::BarDrink || Offer.Act == EAct::BarMug || Offer.Act == EAct::BarTea) && Expects > 0.) { continue; }
@@ -884,8 +986,20 @@ EAct FSpaceDailyLife::Choose(const ASpaceNpc& Who, const EWhere At, const bool b
 		Sum += Weight;
 		List.Emplace(Offer.Act, Weight);
 	}
+	// (Mostly it simply hangs from the hand.)
+	if (bKeep && CalmBags() && (At == EWhere::Stand || At == EWhere::Chat) && Out->Shown.Item[0] != Out->Shown.Item[1])
+	{
+		const EItem Has = Out->Shown.Item[0] != EItem::None ? Out->Shown.Item[0] : Out->Shown.Item[1];
+		if (Has == EItem::Bag || Has == EItem::Toolbox) { List.Emplace(CarryOf(Has), 3.5); Sum += 3.5; }
+	}
 	double Pick = Roll()*Sum;
 	for (const auto& One : List) { if ((Pick -= One.Value) <= 0.) { return One.Key; } }
+	// (Nothing left to do with what they hold: then they hold it.)
+	if (bKeep && !OnceOnly().IsEmpty() && Out->Shown.Item[0] != Out->Shown.Item[1])
+	{
+		const EItem Has = Out->Shown.Item[0] != EItem::None ? Out->Shown.Item[0] : Out->Shown.Item[1];
+		if ((Has == EItem::Bag || Has == EItem::Toolbox) && Suits(ActOf(CarryOf(Has)), Posture)) { return CarryOf(Has); }
+	}
 	return EAct::None;
 }
 
@@ -897,6 +1011,12 @@ double FSpaceDailyLife::Haste() const
 	// (A load sets its own pace.)
 	if (Errand && Errand->Hauling()) { return FMath::Clamp(SpaceCarry::LoadOf(Errand->What()).Pace/126., .62, 1.); }
 	if (LeavesFor > 0.) { return 1.3; }
+	if (Who && Who->GetWorld() && FSpaceTownsfolk::Strolls() && !bDuty && !bOrders)
+	{
+		if (const double Now = Who->GetWorld()->GetTimeSeconds(); Now < GlanceTill) { return 1.-.34*FMath::SmoothStep(0., .7, FMath::Min(Now-GlanceFrom, GlanceTill-Now)); }
+		// (One in nine has somewhere to be.)
+		if (!bWet && !bInCompany && Who->Errand != ASpaceNpc::EErrand::Browse && HashCombineFast(Who->AppearanceSeed, 0x51c3a7u)%9u == 0u) { return 1.2; }
+	}
 	if (!bWet || !Who || bInCompany || bDuty || bOrders) { return 1.; }
 	const uint32 Mine = HashCombineFast(Who->AppearanceSeed, 0x7a1f03u)%100u;
 	return Mine < 35 ? 1. : 1.08+.0034*(Mine-35);
@@ -942,7 +1062,14 @@ double FSpaceDailyLife::EaseTurn(ASpaceNpc& Who, const double Left, const double
 	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCalmTurn"));
 	// (Somebody further off is only seen to seven times a second: left out here, they were round by 100 degrees at the next look.)
 	static const bool bPriorSeldom = FParse::Param(FCommandLine::Get(), TEXT("PriorTurnSeldom"));
-	if (bPrior || !Who.Daily || Left < 1.e-4 || Dt <= 0. || Dt > (bPriorSeldom ? .12 : .35) || !Who.HasVisibleAppearance(.5f)) { return Share; }
+	if (bPrior || !Who.Daily || Left < 1.e-4 || Dt <= 0. || Dt > (bPriorSeldom ? .12 : .35)) { return Share; }
+	if (!Who.HasVisibleAppearance(.5f))
+	{
+		// (Near by they may be in the picture all the same, or step into it: somebody taken for unseen came round at 500 degrees a second, arms flying.)
+		static const bool bPriorUnseen = FParse::Param(FCommandLine::Get(), TEXT("PriorUnseenTurn")), bTell = FParse::Param(FCommandLine::Get(), TEXT("BodyTape"));
+		if (bTell && Left > .5 && Who.Daily->Turning < .2 && SeenCm(Who) < 1500.) { UE_LOG(LogTemp, Display, TEXT("[unseen turn] %u %s: %.0f degrees to go, %.0f cm off, body %d visible %d, drawn %.2f s ago"), Who.GetUniqueID(), *Who.GetName(), FMath::RadiansToDegrees(Left), SeenCm(Who), Who.BodyMesh() && Who.BodyMesh()->bRenderInMainPass, Who.BodyMesh() && Who.BodyMesh()->IsVisible(), Who.BodyMesh() ? Who.GetWorld()->GetTimeSeconds()-Who.BodyMesh()->GetLastRenderTime() : -1.); }
+		if (bPriorUnseen || SeenCm(Who) > 3000.) { return Share; }
+	}
 	double& Rate = Who.Daily->Turning;
 	// (Called to arms they come round fast, but the feet still have to follow: 37 degrees in one frame was a flick.)
 	static const bool bPriorHeadFirst = FParse::Param(FCommandLine::Get(), TEXT("PriorHeadFirst")); // (at ease the head is there first)
@@ -964,6 +1091,7 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 		Pose.Daily.Reset();
 		return false;
 	}
+	SpaceDailyCapture::Load();
 	if (!Who.Daily) { Who.Daily = MakeShared<FSpaceDailyLife>(); }
 	FSpaceDailyLife& Life = *Who.Daily;
 	if (!Life.Self.IsValid())
@@ -971,13 +1099,16 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 		Life.Self = &Who;
 		Life.Dice = (Who.AppearanceSeed+static_cast<uint32>(Who.SmartClaimantId)*7919u)*747796405u+2891336453u;
 		Life.Wait = .4+2.2*Life.Roll();
+		Life.bCupFirst = CupToSeat() && Who.bHasSmartClaim && Who.GetActiveSmartClaim().bHasSeatHip && !Who.IsArrivedAtSmartSlot() && !SpaceDailyRain::Falls();
 		Life.StreetWait = 2.+26.*Life.Roll();
 	}
 	Life.Clock += Dt;
-	const bool bUnseen = (Life.Clock < .5 && FSpaceDailyLife::SeenCm(Who) > 3000.) || !Who.HasVisibleAppearance(.4f) || FSpaceDailyLife::SeenCm(Who) > 4200.;
+	const bool bUnseen = !Life.bPlain && ((Life.Clock < .5 && FSpaceDailyLife::SeenCm(Who) > 3000.) || !Who.HasVisibleAppearance(.4f) || FSpaceDailyLife::SeenCm(Who) > 4200.);
 	// (Startled by a shot they went down with the crate still in their arms: nobody had told this part of them.)
 	const bool bAlarm = bArmed || Who.Mood != ASpaceNpc::EMood::Calm || Who.IsFleeing() || GFrameCounter <= Life.FrightFrame+1;
+	Life.bFright = bAlarm;
 	Life.Afoot(Who, Dt);
+	Life.Soles(Who, Speed);
 	Life.Ashore(Who, Dt);
 	if (Life.Errand && bAlarm) { Life.Errand->Drop(Who); }
 	const bool bLoaded = Life.Errand && Life.Errand->Busy();
@@ -1011,31 +1142,57 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 	if (At == EWhere::Stand && TradeOf(Who.RawRole) == Worker && !bAlarm && !Life.bOrders && !Life.bDuty) { Life.LookRound(Who); }
 	Life.SinceShop = (At == EWhere::Shop || At == EWhere::Counter) && Life.Settled > 6. ? 0. : Life.SinceShop+Dt;
 	Life.Place = At;
-	if (At != EWhere::Counter && At != EWhere::Staff) { Life.bNoBoard = false; }
+	// (At a window, a cart, a shrine, a machine there is no counter at all: what the hands do there is these acts' own affair, and between them they hang.)
+	static const bool bStallHands = !FParse::Param(FCommandLine::Get(), TEXT("PriorStallHands")); // (SpaceNpcMind.cpp has the other half)
+	if (At != EWhere::Counter && At != EWhere::Staff) { Life.bNoBoard = bStallHands && At != EWhere::Walk && Who.IsArrivedAtSmartSlot() && !Who.GetActiveSmartClaim().bHasSeatHip; }
 	// (With company they have the manners the talk gives them, but a rifle stays where it was.)
 	const bool bCompany = At != EWhere::Watch && (Who.bInDialogue || Pose.Bridge.GreetingSecondsLeft > 0.f || Pose.Bridge.RoundHand.Active || Who.IsPatching()) && Life.Telling <= 0.;
 	Life.Telling = FMath::Max(0., Life.Telling-Dt);
 
 	FNow Now;
 	Now.bHurry = bAlarm || At == EWhere::None;
+	// With a cup to a seat: it stays in the hand while they turn and sit down. (It was gone in a third of a second, in front of everybody.)
+	const bool bToSeat = CupToSeat() && !bAlarm && Who.bHasSmartClaim && Who.GetActiveSmartClaim().bHasSeatHip && !Life.bOrders;
+	if (Life.bCupFirst)
+	{
+		if (!bToSeat || Life.Clock > 2. || !Life.Routine.Idle() || Who.IsArrivedAtSmartSlot()) { Life.bCupFirst = false; }
+		else if (At == EWhere::Walk && SpaceDailyProps::Ready(EItem::Coffee)) { Life.bCupFirst = false; Life.Start(EAct::CarryCup, false, false); Life.Routine.Settled(); }
+	}
+	const bool bCup = bToSeat && Life.WithCup() && !Life.Routine.Stopping();
+	if (bCup)
+	{
+		Life.For = FMath::Max(Life.For, 5.);
+		if (At == EWhere::None) { Now.bHurry = false; }
+		else if (At == EWhere::Table && Life.Settled > .3 && Life.Routine.Holds() && Life.Survey(Who, At))
+		{
+			Life.Start(EAct::TableCoffee, false, true);
+			Life.For = 24.+36.*Life.Roll();
+			Life.Last[2] = Life.Last[1]; Life.Last[1] = Life.Last[0]; Life.Last[0] = EAct::TableCoffee;
+		}
+	}
 	Now.bSpeaking = Pose.Bridge.bIsSpeaking || (Life.bInCompany && Life.bSaying);
 	Now.bListening = !Now.bSpeaking;
 	Now.bWalking = At == EWhere::Walk;
+	Now.bUpright = (PostureAt(At, Now.bWalking)&(Standing|Walking)) != 0;
+	Life.Routine.bUpright = Now.bUpright;
+	// (Near by they may be in the picture although no body of theirs has been drawn lately: a new one was just put on them. What they did vanished at once.)
+	static const bool bPriorDrop = FParse::Param(FCommandLine::Get(), TEXT("PriorUnseenDrop"));
+	const bool bNoneSees = !Who.HasVisibleAppearance(.4f) && (bPriorDrop || FSpaceDailyLife::SeenCm(Who) > 3000.);
 	// Somebody nobody sees is moved on twice a second, and in one such step they are up and out of the seat, with the table behind them.
 	// (They used to drink on, on their feet, the arm going back through the chest for the mug.)
 	if (!OldPostures() && !Life.Routine.Idle() && At != EWhere::None && (ActOf(Life.Routine.Act()).Postures&Seated) && !Suits(ActOf(Life.Routine.Act()), PostureAt(At, At == EWhere::Walk)))
 	{
 		if (Life.Routine.Now().Weight >= 1.) { UE_LOG(LogTemp, Display, TEXT("[daily] %s is out of the seat: no more of \"%s\"%s"), *Who.GetName(), ANSI_TO_TCHAR(ActOf(Life.Routine.Act()).Words), bUnseen ? TEXT(" (unseen)") : TEXT("")); }
-		if (!Who.HasVisibleAppearance(.4f)) { Life.Routine = {}; }
+		if (bNoneSees) { Life.Routine = {}; }
 		else if (bAlarm || bUnseen || !Life.TakesAlong(Who)) { Now.bHurry = true; }
 	}
-	if (StillHeld(Life.Routine.Act()) && !Who.HasVisibleAppearance(.4f)) { Life.Routine = {}; }
+	if (StillHeld(Life.Routine.Act()) && bNoneSees) { Life.Routine = {}; }
 	if (!Life.Routine.Idle())
 	{
 		const FAct& Plan = ActOf(Life.Routine.Act());
 		const bool bGun = Plan.R == EItem::Gun;
 		const uint8 Posture = PostureAt(At, At == EWhere::Walk || (At == EWhere::Watch && Speed > 18.));
-		const bool bFits = Suits(Plan, Posture) && bGun == (At == EWhere::Watch);
+		const bool bFits = (Suits(Plan, Posture) || (bCup && At == EWhere::Table)) && bGun == (At == EWhere::Watch); // (no table there: they sit and hold it)
 		Life.For -= Dt;
 		// (What stands on a fire is not left after half a minute, least of all while somebody watches.)
 		if (Life.For <= 0. && !bAlarm && !Life.bOrders && !Life.Routine.Stopping() && (Plan.Id == EAct::CookPan || Plan.Id == EAct::Chop) && At == EWhere::Staff && Life.Roll() < .75) { Life.For = 18.+24.*Life.Roll(); }
@@ -1072,6 +1229,14 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 		}
 		else if (bEasy && bGun && Life.For <= 0. && !Life.Routine.Stopping()) { Now.bStop = false; } // (as soon as the hands are there)
 		if (Life.Expects > 0.) { Life.Expects -= Dt; Life.For = FMath::Max(Life.For, .5); Now.bStop = !bFits || bCompany; }
+		if (const bool bDowns = Plan.Id == EAct::RestBag || Plan.Id == EAct::RestToolbox; CalmBags() && !Life.bOrders && !Life.Fetching && bDowns && (At == EWhere::Stand || At == EWhere::Chat || (BagsAnywhere() && bFits && At != EWhere::Walk)))
+		{
+			// (Put down for five seconds it was not worth the stooping. It stays there for a while, and once it is up again that was that.)
+			const bool bInHand = HasBulky(Life.Routine.Now());
+			if (!bInHand && !Life.bBagDown && Life.Routine.Holds() && Life.Routine.StepIndex() == 3) { Life.bBagDown = true; Life.Routine.Keep(12.+20.*Life.Roll()); }
+			else if (bInHand && Life.bBagDown && Life.Routine.Holds() && Life.Routine.StepIndex() == 1) { Life.bBagDown = false; Life.For = FMath::Min(Life.For, 0.); Now.bStop = !Life.Routine.Stopping(); }
+		}
+		else { Life.bBagDown = false; }
 		// (Stood down for a moment: it is taken up again before anything else begins.)
 		const bool bOnFeet = At == EWhere::Walk || At == EWhere::Stand || At == EWhere::Chat;
 		if (Now.bStop && bFits && !bAlarm && !bCompany && (Plan.Id == EAct::RestBag || Plan.Id == EAct::RestToolbox) && !HasBulky(Life.Routine.Now()) && !Life.Routine.Stopping())
@@ -1089,10 +1254,18 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 			if (bMay && !bFits && bOnFeet && Next == EAct::None && Life.Routine.Now().Item[0] != Life.Routine.Now().Item[1] && (Plan.R == EItem::Bag || Plan.R == EItem::Toolbox)) { Next = CarryOf(Plan.R); }
 			if (Next != EAct::None && Next != Plan.Id)
 			{
+				static const bool bWaitTrace = FParse::Param(FCommandLine::Get(), TEXT("WaitTrace"));
+				if (bWaitTrace)
+				{
+					UE_LOG(LogTemp, Display, TEXT("[acts] %u goes from %s to %s: %.1f s left, fits %d, company %d, talks %d, place %d, there for %.1f s, speed %.0f, step %d"), Who.GetUniqueID(), ANSI_TO_TCHAR(Plan.Words), ANSI_TO_TCHAR(ActOf(Next).Words),
+						Life.For, int32(bFits), int32(bCompany), int32(bTalks), static_cast<int32>(At), Life.Settled, Speed, Life.Routine.StepIndex());
+				}
 				if (Life.bOrders) { ++Life.Order; }
 				Life.Start(Next, false, true);
 				Life.Last[2] = Life.Last[1]; Life.Last[1] = Life.Last[0]; Life.Last[0] = Next;
 				Life.For = Life.bOrders ? Life.Each : 12.+20.*Life.Roll();
+				if (!Life.bOrders && (At == EWhere::Stand || At == EWhere::Chat)) { Life.For = BagFor(Next, Life.Roll(), Life.For); }
+				if (!Life.bOrders && Life.Last[0] == EAct::ShopPick) { Life.For = FMath::Max(Life.For, 18.); } // (long enough for it to go back where it lay)
 				Now.bStop = false;
 			}
 			else if (!bCompany && !bMay && (bFits || bOnFeet)) { Now.bStop = false; }
@@ -1100,7 +1273,14 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 			else if (bFits) { Life.For = FMath::Max(Life.For, 4.+8.*Life.Roll()); Now.bStop = false; }
 		}
 	}
-	else { Life.bWasTalking = false; Life.Expects = FMath::Max(0., Life.Expects-Dt); }
+	else
+	{
+		// (Between two things they do they are still with the same person. As if the other had only just come, whatever they began in a talk was over after two
+		// seconds and a half: a hand on the hip, the arms crossed, both hands on the hips, all in half a minute. -PriorTalkCut.)
+		static const bool bPriorTalkCut = FParse::Param(FCommandLine::Get(), TEXT("PriorTalkCut"));
+		Life.bWasTalking = !bPriorTalkCut && (Who.ChatWith.IsValid() || Who.StreetPeer.IsValid() || Who.OnNeighbourWalk() || (Life.bInCompany && !Life.bAtShop && !Life.bResting));
+		Life.Expects = FMath::Max(0., Life.Expects-Dt);
+	}
 
 	if (Life.Clock >= Life.SkyAt)
 	{
@@ -1169,6 +1349,10 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 			Now.bStop = false; Life.For = FMath::Max(Life.For, 2.);
 		}
 	}
+	// (One in a queue held an elbow for forty seconds and then clasped their hands for seventy-five: a doll. Nobody keeps still who waits.)
+	static const bool bPriorWaits = FParse::Param(FCommandLine::Get(), TEXT("PriorWaits"));
+	const bool bQueues = !bPriorWaits && At == EWhere::Stand && !bAlarm && !Life.bOrders && !Life.bDuty && Who.GetWorld() && Who.GetWorld()->GetTimeSeconds() < Life.InLineTill;
+	if (bQueues && Life.For > 13.) { Life.For = 4.+8.*Life.Roll(); }
 	if (Life.Routine.Idle() && !bLoaded && !Life.Fetching && !Life.bDuty && !bAlarm && !bCompany && At != EWhere::None && Life.Settled > (At == EWhere::Walk || At == EWhere::Watch ? .1 : .35))
 	{
 		Life.Wait -= Dt; Life.Still = FMath::Max(0., Life.Still-Dt);
@@ -1185,6 +1369,14 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 				// (A stall whose counter cannot be felt: they look the goods over, or wait, and keep their hands to themselves. They
 				// used to stand there with both hands on a board that was not there, for as long as they stayed.)
 				Life.bNoBoard = (At == EWhere::Counter || At == EWhere::Staff) && !bFound;
+				// (-WaitTrace: a hand was held out for a minute where the plan has no counter. Whose place it is, and how high the board they found.)
+				static const bool bTellBoard = FParse::Param(FCommandLine::Get(), TEXT("WaitTrace"));
+				if (bTellBoard && bFound && (At == EWhere::Counter || At == EWhere::Staff) && Life.Base.IsValid())
+				{
+					const FString* Kind = Who.Site && Who.Site->Patrons() ? Who.Site->Patrons()->KindAt(Who.GetActiveSmartClaim().SlotId) : nullptr;
+					const FVector Board = (Life.WorkLocal*Life.Base->GetComponentTransform()).GetLocation()-Who.FloorAt;
+					UE_LOG(LogTemp, Display, TEXT("[board] %u at %s of %s: a board %.0f cm high, %.0f cm ahead"), Who.GetUniqueID(), Kind ? **Kind : TEXT("a place the plan does not know"), *Who.GetActiveSmartClaim().PartId, Board.Dot(Who.Up), Board.Dot(Who.Facing));
+				}
 				if (Life.bNoBoard) { Here = At == EWhere::Counter ? EWhere::Shop : EWhere::Stand; }
 			}
 			EAct Next = EAct::None;
@@ -1212,7 +1404,7 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 				Life.Last[2] = Life.Last[1]; Life.Last[1] = Life.Last[0]; Life.Last[0] = Next;
 				Life.Wait = Life.bOrders ? .15 : At == EWhere::Watch ? .1 : .3+3.2*FMath::Square(Life.Roll());
 			}
-			else if (bBegin) { Life.Wait = At == EWhere::Walk ? 14.+20.*Life.Roll() : 2.+4.*Life.Roll(); Life.Routine = {}; }
+			else if (bBegin) { Life.Wait = At == EWhere::Walk ? FSpaceTownsfolk::Strolls() ? 25.+40.*Life.Roll() : 14.+20.*Life.Roll() : 2.+4.*Life.Roll(); Life.Routine = {}; }
 			else { Life.Wait = .2; }
 		}
 	}
@@ -1240,6 +1432,9 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 
 	Life.See(Who, At, Speed);
 	Life.Out->Shown = Life.Routine.Now();
+	// (Looking about is done along the street and not at the roofs, and a ship coming down is seen under the hand with the head half as far back. -EyesLevel, until a film has shown it better.)
+	static const bool bEyesLevel = FParse::Param(FCommandLine::Get(), TEXT("EyesLevel"));
+	if (double& Nod = Life.Out->Shown.Body.Nod; bEyesLevel && Nod < 0.) { Nod *= Life.Out->Shown.Act == EAct::LookAround ? .25 : Life.Out->Shown.Act == EAct::WatchSky ? .47 : 1.; }
 	if (Life.Hat < 0 && Who.HasAppearance())
 	{
 		Life.Hat = 0;
@@ -1266,6 +1461,18 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 		FBody& Body = Life.Out->Shown.Body;
 		Body.Lean += .30*(1.-Life.Low)*FMath::Clamp(Body.Stoop, 0., 1.); Body.Stoop *= Life.Low;
 	}
+	if (bQueues)
+	{
+		if ((Life.LineIn -= Dt) <= 0.)
+		{
+			Life.LineIn = 1.4+4.2*Life.Roll();
+			Life.LineLook = Life.Roll() < .4 ? 0. : (Life.Roll() < .5 ? -1. : 1.)*(.28+.6*Life.Roll());
+			if (Life.Roll() < .45) { Life.LineLean = -.05+.10*Life.Roll(); }
+		}
+		if (Life.Heed == 0.) { Life.Heed = Life.LineLook; }
+	}
+	Life.LineSide = FMath::FInterpTo(Life.LineSide, bQueues ? Life.LineLean : 0., Dt, 1.5);
+	if (FMath::Abs(Life.LineSide) > .001) { Life.Out->Shown.Body.Side += Life.LineSide; Life.Out->Shown.Body.Tilt -= .6*Life.LineSide; }
 	// (Only one look at a time: where the mind turns the head already, theirs on top of it put the face over the shoulder. Its word is from the frame before.)
 	static const bool bPriorTwoLooks = FParse::Param(FCommandLine::Get(), TEXT("PriorTwoLooks"));
 	if (!bPriorTwoLooks && (Pose.Bridge.bHasLookAtTarget || Pose.Bridge.Attention > .01f)) { Life.Heed = 0.; }
@@ -1323,6 +1530,7 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 		Life.Out->Carry = {}; Life.Out->LoadPart = nullptr; Life.Errand.Reset();
 	}
 	static const bool bPriorBusy = FParse::Param(FCommandLine::Get(), TEXT("PriorBusy"));
+	Life.Out->bUpright = Life.Routine.bUpright;
 	Life.Out->bBusy = !bPriorBusy && ((Life.Errand && !Life.Errand->Waits()) || !Life.Routine.Idle() || Life.Fetching || Life.bResting);
 	Pose.Daily = Life.Out;
 	const bool bAway = !Life.bDuty && At == EWhere::Walk && Speed > 30. && (OfTheHouse(Life.Out->Shown.Item[0]) || OfTheHouse(Life.Out->Shown.Item[1]));
@@ -1339,6 +1547,12 @@ bool FSpaceDailyLife::Tick(ASpaceNpc& Who, USpaceAnimInstance& Pose, const doubl
 
 /** On their feet with something from the table in the hand: a pad or a roll goes on as it does standing, and then into the pocket; a mug
  *  whose table is within reach is stood there (Lands), and any other stays in the hand. */
+bool FSpaceDailyLife::CupToSeat()
+{
+	static const bool bOn = !FParse::Param(FCommandLine::Get(), TEXT("PriorCupToSeat"));
+	return bOn;
+}
+
 bool FSpaceDailyLife::TakesAlong(const ASpaceNpc& Who)
 {
 	const FThing* Has = Things.FindByPredicate([](const FThing& T) { return T.At < 2 && T.Part.IsValid(); });
@@ -1426,7 +1640,7 @@ void FSpaceDailyLife::Carry(ASpaceNpc& Who, const double Dt)
 		else
 		{
 			// One they left there themself does as well as a new one.
-			const int32 Old = Laid != INDEX_NONE ? Laid : Left.IndexOfByPredicate([&](const FThing& T) { return T.Item == Want.Item && T.Part.IsValid(); });
+			const int32 Old = Laid != INDEX_NONE ? Laid : Left.IndexOfByPredicate([&](const FThing& T) { return T.Item == Want.Item && T.Part.IsValid() && FVector::DistSquared(T.Part->GetComponentLocation(), Who.FloorAt) < FMath::Square(230.); });
 			if (Want.At == 4)
 			{
 				// (One thing at a time stands in the middle of the counter.)
@@ -1488,6 +1702,9 @@ void FSpaceDailyLife::Carry(ASpaceNpc& Who, const double Dt)
 				Part->AttachToComponent(Base.IsValid() ? Base.Get() : Who.GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
 				Thing.Since = 0.;
 			}
+			// (Down for good: their next job began while they were still straightening up, and both plates went over to it with them. -PriorPlates)
+			static const bool bPriorPlates = FParse::Param(FCommandLine::Get(), TEXT("PriorPlates"));
+			if (!bPriorPlates && Thing.At == Want.At && Thing.Since > Thing.Slides && FVector::DistSquared(Part->GetComponentLocation(), Spot) > 40.*40.) { Kept.Add(Thing); continue; }
 			// (A last hair's breadth, from where the hand left it to where it stands.)
 			Thing.Since += Dt;
 			const double In = Thing.At == INDEX_NONE ? 1. : FMath::SmoothStep(0., Thing.Slides, Thing.Since);
@@ -1517,6 +1734,7 @@ void FSpaceDailyLife::Carry(ASpaceNpc& Who, const double Dt)
 		if (Thing.Item == EItem::Bottle) { SpaceDailyProps::Stream(Part, 0., FVector::ZeroVector, Who.Up); }
 		if (Thing.At >= 2) { Left.Add(Thing); }
 		else if (Who.HasAppearance() && Lands(Thing)) { Left.Add(Thing); }
+		else if (Who.HasAppearance() && FSpaceDailyLife::SeenCm(Who) < 4200. && LetFall(Who, Thing)) { Left.Add(Thing); }
 		else if (StandsOnFloor(Thing.Item) && Who.HasAppearance() && FSpaceDailyLife::SeenCm(Who) < 4200.) { SetDown(Who, Thing); if (Thing.At == 9) { Left.Add(Thing); } else { SpaceDailyProps::Remove(Part); } }
 		else { SpaceDailyProps::Remove(Part); }
 	}
@@ -1526,6 +1744,14 @@ void FSpaceDailyLife::Carry(ASpaceNpc& Who, const double Dt)
 		USceneComponent* Part = Thing.Part.Get();
 		if (!Part || Thing.At != 9 || Thing.Since >= Thing.Slides) { continue; }
 		Thing.Since += Dt;
+		if (Thing.bFalls)
+		{
+			// (Level at an even pace, down ever faster.)
+			const double T = FMath::Min(1., Thing.Since/Thing.Slides);
+			const FVector Up = Part->GetAttachParent() ? Part->GetAttachParent()->GetComponentTransform().InverseTransformVectorNoScale(Who.Up) : Who.Up, Way = Thing.Goes-Thing.Was;
+			Part->SetRelativeLocationAndRotation(Thing.Was+FVector::VectorPlaneProject(Way, Up)*T+Up*(Way.Dot(Up)*T*T), FQuat::Slerp(Thing.Held, Thing.Lies, T));
+			continue;
+		}
 		const double In = FMath::SmoothStep(0., Thing.Slides, Thing.Since);
 		Part->SetRelativeLocationAndRotation(FMath::Lerp(Part->GetRelativeLocation(), Thing.Goes, In), FQuat::Slerp(Part->GetRelativeRotation().Quaternion(), Thing.Lies, In));
 		Thing.bFelt = false;

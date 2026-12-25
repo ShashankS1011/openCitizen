@@ -1,4 +1,5 @@
 #include "SpaceMetaHuman.h"
+#include "Algo/AnyOf.h"
 #include "SpaceHeadwear.h"
 #include "SpaceDailyLife.h"
 #include "SpacePortraitResponse.h"
@@ -113,7 +114,7 @@ namespace
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorFrontier"));
 		if (bPrior) { return FString(); }
 		// Shares in percent: rigger, drifter, broker, hand. They add up to a hundred: the older coats
-		// (street, transit, shop, quay, folio, exchange, host, packet) open at the back seam when somebody bends.
+		// (street, transit, shop, quay, folio, exchange, host, packet) have closed backs now and may bend, but look less of this place.
 		// The last three are taken off the top: tunic, overall, tabard. Whoever draws none of them wears what they always wore.
 		struct FShare { const TCHAR* Roles; int32 Rigger, Drifter, Broker, Hand, Tunic, Fitter, Tabard; };
 		static const FShare Shares[] = {
@@ -128,11 +129,24 @@ namespace
 			{TEXT(" scientist senate_aide "), 0, 10, 75, 15, 20, 0, 0},
 			{TEXT(" smuggler outlaw captain "), 34, 36, 30, 0, 0, 0, 22},
 		};
+		// Four in five townspeople had a hem at the middle of the thigh (drifter, broker, tunic, tabard). Here fewer than half have. -MixedCuts, off until compared.
+		static const FShare Mixed[] = {
+			{TEXT(" worker scrapper miner loadmaster cargo hauler dockhand cargo_loader "), 46, 8, 6, 40, 4, 30, 8},
+			{TEXT(" traveller patron "), 30, 20, 28, 22, 8, 16, 12},
+			{TEXT(" colonist settler farmer "), 30, 26, 10, 34, 12, 18, 10},
+			{TEXT(" citizen meridian_citizen_a meridian_citizen_b resident civilian "), 26, 14, 30, 30, 10, 14, 6},
+			{TEXT(" trader merchant shopkeeper leader "), 24, 16, 32, 28, 14, 6, 12},
+		};
+		static const bool bMixed = FParse::Param(FCommandLine::Get(), TEXT("MixedCuts"));
 		const FString Word = TEXT(" ") + Role.ToLower() + TEXT(" ");
 		const FShare* Mix = nullptr;
+		for (const FShare& Share : Mixed)
+		{
+			if (bMixed && FString(Share.Roles).Contains(Word)) { Mix = &Share; break; }
+		}
 		for (const FShare& Share : Shares)
 		{
-			if (FString(Share.Roles).Contains(Word)) { Mix = &Share; break; }
+			if (!Mix && FString(Share.Roles).Contains(Word)) { Mix = &Share; break; }
 		}
 		static const FShare Deck = {TEXT(""), 46, 14, 0, 40, 0, 34, 0};
 		if (Region == TEXT("ship"))
@@ -208,8 +222,16 @@ namespace
 			const FString Deck = TEXT("crew_") + Cut;
 			if (FPackageName::DoesPackageExist(OrbitalPackage(Deck))) { return Deck; }
 		}
-		if (IsFleetOfficer(Role)) { return Cut == TEXT("officer") ? Cut : FString(); }
-		if (IsPacketCrew(Role)) { return TEXT("packet_") + Cut; }
+		// (The officer's dress is cut for one body, the packet crews' for nine. Everybody else fell back on the old uniforms, which
+		// have no figure in the distance: commanders wear the armour of the watch now, captains and lookouts what fits them.)
+		static const bool bPriorCommand = FParse::Param(FCommandLine::Get(), TEXT("PriorCommandDress"));
+		const auto Fitting = [&Cut](std::initializer_list<const TCHAR*> Lines)
+		{
+			for (const TCHAR* Line : Lines) { if (const FString Dress = Line+Cut; FPackageName::DoesPackageExist(OrbitalPackage(Dress))) { return Dress; } }
+			return FString();
+		};
+		if (IsFleetOfficer(Role)) { return Cut == TEXT("officer") ? Cut : bPriorCommand ? FString() : Fitting({TEXT("watch_"), TEXT("")}); }
+		if (IsPacketCrew(Role)) { return bPriorCommand ? TEXT("packet_")+Cut : Cut == TEXT("officer") ? Cut : Fitting({TEXT("packet_"), TEXT("drifter_"), TEXT("quay_"), TEXT("")}); }
 		if ((Role == TEXT("bartender") || Role == TEXT("barkeep") || Role == TEXT("barista")))
 		{
 			const FString Host = TEXT("host_") + Cut;
@@ -560,6 +582,12 @@ namespace
 		const FLinearColor Safe = SanitizeNaturalHairColor(Tint);
 		return FLinearColor(Fibre(Safe.R), Fibre(Safe.G), Fibre(Safe.B), 1.f);
 	}
+	// Grey of 0 to 1. A quarter of every head was left to a brown melanin, which made the oldest people straw blond.
+	float Silvered(const float GreyAmount)
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorSilver"));
+		return bPrior ? 0.f : FMath::Clamp(GreyAmount/.78f, 0.f, 1.f);
+	}
 	bool OwnHairColour()
 	{
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHairColour"));
@@ -741,6 +769,74 @@ namespace
 					*Key, Resolved[0]->GetSizeX(), Resolved[1]->GetSizeX(), Resolved[2]->GetSizeX());
 			}
 		}
+	}
+
+	// Six heads looked barely twenty. Their skin comes with the lines, pores and spots of older heads instead (Tools/unreal/age_faces.py).
+	const TPair<FName, const TCHAR*> AgedMaps[] = {{TEXT("Basecolor Baked VT"), TEXT("BC")}, {TEXT("Normal Baked VT"), TEXT("N")}};
+
+	FString AgedMap(const FString& From, const TCHAR* Kind)
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorYoungFaces"));
+		static const TCHAR* const AgedHeads[] = {TEXT("MHC_pilot"), TEXT("MHC_mechanic"), TEXT("ShortFemale_Head01"), TEXT("AverageFemale_Head01"),
+			TEXT("AverageFemale_Head02"), TEXT("ShortMale_Head01")};
+		if (bPrior) { return {}; }
+		for (const TCHAR* Head : AgedHeads)
+		{
+			if (From.Contains(FString(TEXT("/"))+Head+TEXT("/Face/"))) { return FString::Printf(TEXT("/Game/Characters/People/AgedFaces/%s/T_Head_%s_VT"), Head, Kind); }
+		}
+		// Five of the crowd have the relief of skin but a colour map too small for pores and freckles, so a forehead in the sun was wax: the same colour, finer.
+		static const bool bPriorGrain = FParse::Param(FCommandLine::Get(), TEXT("PriorSkinGrain"));
+		static const TCHAR* const PlainHeads[] = {TEXT("AverageMale_Head02"), TEXT("ShortMale_Head02"), TEXT("TallMale_Head01"), TEXT("TallMale_Head02"), TEXT("ShortFemale_Head02")};
+		if (bPriorGrain || FCString::Strcmp(Kind, TEXT("BC")) != 0) { return {}; }
+		static TMap<FString, bool> There;
+		for (const TCHAR* Head : PlainHeads)
+		{
+			if (!From.Contains(FString(TEXT("/"))+Head+TEXT("/Face/"))) { continue; }
+			const FString Package = FString::Printf(TEXT("/Game/Characters/People/AgedFaces/%s/T_Head_BC_VT"), Head);
+			const bool* Known = There.Find(Package);
+			return (Known ? *Known : There.Add(Package, SafeDoesPackageExist(Package))) ? Package : FString();
+		}
+		return {};
+	}
+
+	void AgeSkin(UMaterialInstanceDynamic* Target)
+	{
+		const UMaterialInterface* Parent = Target ? Target->Parent.Get() : nullptr;
+		const FString From = Parent ? Parent->GetOutermost()->GetName() : FString();
+		UTexture2D* Maps[static_cast<uint32>(UE_ARRAY_COUNT(AgedMaps))] = {};
+		for (uint32 i = 0; i < static_cast<uint32>(UE_ARRAY_COUNT(AgedMaps)); ++i)
+		{
+			const FString Path = AgedMap(From, AgedMaps[i].Value);
+			UTexture* Now = nullptr;
+			if (i > 0 && Path.IsEmpty()) { continue; }      // (finer colour alone)
+			// (The farthest steps share one small map: nobody sees a line there.)
+			if (Path.IsEmpty() || !Parent->GetTextureParameterValue(FMaterialParameterInfo(AgedMaps[i].Key), Now) || !Now || Now->GetName().Contains(TEXT("LOD5to7"))) { return; }
+			Maps[i] = LoadAssetSafe<UTexture2D>(Path);
+			if (!Maps[i] || Maps[i]->SRGB != Now->SRGB) { return; }
+		}
+		for (uint32 i = 0; i < static_cast<uint32>(UE_ARRAY_COUNT(AgedMaps)); ++i) { if (Maps[i]) { Target->SetTextureParameterValue(AgedMaps[i].Key, Maps[i]); } }
+		static TSet<FString> Told;
+		if (!Told.Contains(From)) { Told.Add(From); UE_LOG(LogSpaceMetaHuman, Display, TEXT("[aged-face] %s"), *From); }
+	}
+
+	// Fifteen heads wear a skin made for some way off, without pores: at talking distance they looked like wax. Each has a child of that skin
+	// with the pores on (Tools/unreal/import_close_faces.py; the switch cannot be set in a running game). -PriorSkinRelief: as before.
+	UMaterialInterface* CloseSkin(UMaterialInterface* Worn)
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorSkinRelief"));
+		const UMaterialInstanceDynamic* Made = Cast<UMaterialInstanceDynamic>(Worn);
+		const UMaterialInterface* From = Made ? Made->Parent.Get() : Worn;
+		if (bPrior || !From) { return Worn; }
+		const FString Path = From->GetOutermost()->GetName();
+		FString Head, Name;
+		const bool bHigh = Path.StartsWith(TEXT("/Game/Portraits/High/MHC_"));
+		if (!(bHigh || Path.StartsWith(TEXT("/Game/MetaHumans/MHC_"))) || !Path.Split(TEXT("/Face/Materials/"), &Head, &Name)
+			|| !(Name == TEXT("MI_Face_Skin_Baked_LOD3_VT") || Name == TEXT("MI_Face_Skin_Baked_LOD1_VT"))) { return Worn; }
+		const FString Own = TEXT("/Game/Characters/People/CloseSkin/")+FString(bHigh ? TEXT("High/") : TEXT(""))+FPackageName::GetShortName(Head)+TEXT("/Face/")+Name;
+		UMaterialInterface* Skin = LoadAssetSafe<UMaterialInterface>(Own);
+		static TSet<FString> Told;
+		if (!Told.Contains(Path)) { Told.Add(Path); UE_LOG(LogSpaceMetaHuman, Display, TEXT("[pores] %s: %s"), *Path, Skin ? TEXT("on") : TEXT("no skin of its own")); }
+		return Skin ? Skin : Worn;
 	}
 
 	// The close-up portraits came without their expression maps: the six files are there, but solid black. The skin adds
@@ -1380,11 +1476,11 @@ namespace
 	{
 		if (!GrownUps() || !Picked || !BearsArms(Key) || !Picked->BodyPath.Contains(TEXT("ShortFemale_"))) { return Picked; }
 		static const TCHAR* const Others[] = {TEXT("crowd_average_female_01"), TEXT("crowd_average_female_02"), TEXT("crowd_tall_female_01"), TEXT("crowd_tall_female_02")};
-		FRoleAssets* Other = Registry().Roles.Find(Others[MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x51A7E3D1u)%UE_ARRAY_COUNT(Others)]);
+		FRoleAssets* Other = Registry().Roles.Find(Others[MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x51A7E3D1u)%static_cast<uint32>(UE_ARRAY_COUNT(Others))]);
 		return Other ? Other : Picked;
 	}
 
-	FRoleAssets* ResolveRole(const FString& Role, const int32 Seed)
+	FRoleAssets* PickRole(const FString& Role, const int32 Seed)
 	{
 		ScanCast();
 		FCastRegistry& Cache = Registry();
@@ -1466,7 +1562,7 @@ namespace
 				}
 			}
 			return Pool.IsEmpty() ? Direct
-				: Grown(Pool[MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x6C8E9CF5u) % static_cast<uint32>(Pool.Num())], Key, Seed);
+				: Pool[MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x6C8E9CF5u) % static_cast<uint32>(Pool.Num())];
 		}
 
 		// Thematic mappings covering all 14 unbuilt cast.json roles + gameplay role synonyms so
@@ -1565,7 +1661,7 @@ namespace
 			{
 				const uint32 Pick = MixAppearanceHash(static_cast<uint32>(Seed) ^ GetTypeHash(Key))
 					% static_cast<uint32>(ValidCandidates.Num());
-				return Grown(ValidCandidates[Pick], Key, Seed);
+				return ValidCandidates[Pick];
 			}
 		}
 
@@ -1579,6 +1675,20 @@ namespace
 			return Cache.Roles.Find(BuiltKeys[Pick]);
 		}
 		return nullptr;
+	}
+
+	/** Everybody comes through here, near and far. Two builds are never used whichever way they were picked: the heavy ones, for which the
+	    ordinary build of the same sex and head number stands in (a trade nobody listed drew from every body there is), and the smallest with a weapon. */
+	FRoleAssets* ResolveRole(const FString& Role, const int32 Seed)
+	{
+		FRoleAssets* Picked = PickRole(Role, Seed);
+		if (Picked && Picked->BodyPath.Contains(TEXT("Heavyset")))
+		{
+			const FString Ordinary = FString::Printf(TEXT("crowd_average_%s_%s"), Picked->bIsFemale ? TEXT("female") : TEXT("male"), Picked->BodyPath.Contains(TEXT("_Head02")) ? TEXT("02") : TEXT("01"));
+			FRoleAssets* Other = Registry().Roles.Find(Ordinary);
+			Picked = Other ? Other : Registry().Roles.Find(TEXT("colonist"));
+		}
+		return Grown(Picked, Role.ToLower(), Seed);
 	}
 
 	// =========================================================================
@@ -1927,15 +2037,16 @@ namespace
 		const UMaterialInterface* BaseMat,
 		UMaterialInstanceDynamic* DynMat,
 		const FName ParamName,
-		const FLinearColor& Multiplier)
+		const FLinearColor& Multiplier,
+		const float Most = 1.f)
 	{
 		FLinearColor Existing = FLinearColor::White;
 		if (BaseMat->GetVectorParameterValue(FMaterialParameterInfo(ParamName), Existing))
 		{
 			const FLinearColor Modulated(
-				FMath::Clamp(Existing.R * Multiplier.R, 0.03f, 1.0f),
-				FMath::Clamp(Existing.G * Multiplier.G, 0.03f, 1.0f),
-				FMath::Clamp(Existing.B * Multiplier.B, 0.03f, 1.0f),
+				FMath::Clamp(Existing.R * Multiplier.R, 0.03f, Most),
+				FMath::Clamp(Existing.G * Multiplier.G, 0.03f, Most),
+				FMath::Clamp(Existing.B * Multiplier.B, 0.03f, Most),
 				Existing.A);
 			DynMat->SetVectorParameterValue(ParamName, Modulated);
 			return true;
@@ -3155,6 +3266,49 @@ static FString TransferredFit(const FRoleAssets* Assets, const FString& GroomPat
 	return Known.Add(Key, SafeDoesPackageExist(Package) ? Package + TEXT(".") + Key : FString());
 }
 
+/** Loose hair falls to the floor its wearer stands on. The groom solver only knows the world's -Z, which on the far half of
+ *  a round world points upwards: long hair stood on end there. */
+static void HangHair(UGroomComponent* Groom, const FVector& Up)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHairGravity"));
+	if (bPrior || !Groom || !Groom->GroomAsset) { return; }
+	FHairSimulationSettings& Sim = Groom->SimulationSettings;
+	if (!Sim.bOverrideSettings)
+	{
+		// (The override replaces the asset's own stiffness and friction too, so those are carried over.)
+		const TArray<FHairGroupsPhysics>& Groups = const_cast<const UGroomAsset*>(Groom->GroomAsset.Get())->GetHairGroupsPhysics();
+		if (Groups.IsEmpty()) { return; }
+		const FHairMaterialConstraints& Own = Groups[0].MaterialConstraints;
+		Sim.MaterialConstraints.BendDamping = Own.BendConstraint.BendDamping;
+		Sim.MaterialConstraints.BendStiffness = Own.BendConstraint.BendStiffness;
+		Sim.MaterialConstraints.StretchDamping = Own.StretchConstraint.StretchDamping;
+		Sim.MaterialConstraints.StretchStiffness = Own.StretchConstraint.StretchStiffness;
+		Sim.MaterialConstraints.StaticFriction = Own.CollisionConstraint.StaticFriction;
+		Sim.MaterialConstraints.KineticFriction = Own.CollisionConstraint.KineticFriction;
+		Sim.MaterialConstraints.StrandsViscosity = Own.CollisionConstraint.StrandsViscosity;
+		Sim.MaterialConstraints.CollisionRadius = Own.CollisionConstraint.CollisionRadius;
+		Sim.ExternalForces.AirDrag = Groups[0].ExternalForces.AirDrag;
+		Sim.ExternalForces.AirVelocity = Groups[0].ExternalForces.AirVelocity;
+		Sim.SolverSettings.bEnableSimulation = true;
+		Sim.bOverrideSettings = true;
+	}
+	Sim.ExternalForces.GravityVector = Up * -981.0;
+	// The solver works from the root bone and adds that bone's own travel as a force: a sudden stop, a long frame or a ship's
+	// deck threw hair across the face. The head's nods and turns still move it.
+	static const bool bPriorSway = FParse::Param(FCommandLine::Get(), TEXT("PriorHairSway"));
+	if (!bPriorSway)
+	{
+		Sim.SimulationSetup.LinearVelocityScale = 0.f;
+		Sim.SimulationSetup.AngularVelocityScale = 0.f;
+	}
+}
+
+static bool PriorNearHair()
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorNearHair"));
+	return bPrior;
+}
+
 // MEN and WOMEN in Tools/unreal/import_hair_styles.py. The cast brings nine styles, of which three fit a stranger's head.
 static TConstArrayView<FGroomSpec> MoreCrowns(const bool bFemale)
 {
@@ -3168,7 +3322,8 @@ static TConstArrayView<FGroomSpec> MoreCrowns(const bool bFemale)
 			FGroomSpec& Piece = Out.AddDefaulted_GetRef();
 			Piece.Name = Name;
 			Piece.GroomPath = FString::Printf(TEXT("/Game/MetaHumans/MHC_crown/Grooms/%s.%s"), Name, Name);
-			Piece.bUseCards = false;
+			// (Single hairs come with the wearer's distance, see UpdateFaceLodAndRigLogic: nobody starts with them.)
+			Piece.bUseCards = !PriorNearHair();
 		}
 		return Out;
 	};
@@ -3177,6 +3332,64 @@ static TConstArrayView<FGroomSpec> MoreCrowns(const bool bFemale)
 	static const TArray<FGroomSpec> Women = Make({TEXT("Hair_S_Pixie"), TEXT("Hair_S_LowPonytail"), TEXT("Hair_S_Updo"), TEXT("Hair_S_UpdoBuns"), TEXT("Hair_M_BobMessy"),
 		TEXT("Hair_M_BobCurly"), TEXT("Hair_M_BobSlick"), TEXT("Hair_L_Straight"), TEXT("Hair_L_AfroCurly"), TEXT("Hair_M_TwistedBraids")});
 	return bFemale ? Women : Men;
+}
+
+/** The copy of a brow, beard or moustache out of the same import, with its binding to this head; nothing where there is none. */
+static bool CrownPiece(const FRoleAssets* Assets, const TCHAR* Style, FGroomSpec& Out)
+{
+	Out.Name = Style;
+	Out.GroomPath = FString::Printf(TEXT("/Game/MetaHumans/MHC_crown/Grooms/%s.%s"), Style, Style);
+	Out.BindingPath = TransferredFit(Assets, Out.GroomPath);
+	Out.MaterialPaths.Reset();
+	Out.bUseCards = true;
+	return !Out.BindingPath.IsEmpty();
+}
+
+// BROWS_MEN and BROWS_WOMEN there. (The cast's nine pairs went to everybody, a guard's thick ones to women too.)
+static bool CrownBrows(const FRoleAssets* Assets, const uint32 Roll, FGroomSpec& Out)
+{
+	static const TCHAR* Men[] = {TEXT("Eyebrows_M_Natural"), TEXT("Eyebrows_M_Full"), TEXT("Eyebrows_M_Messy"), TEXT("Eyebrows_M_FlatThick"),
+		TEXT("Eyebrows_M_Thick"), TEXT("Eyebrows_M_Unruly"), TEXT("Eyebrows_M_Dense"), TEXT("Eyebrows_M_Wide")};
+	static const TCHAR* Women[] = {TEXT("Eyebrows_M_Natural"), TEXT("Eyebrows_M_Full"), TEXT("Eyebrows_M_Fine"), TEXT("Eyebrows_M_SlightArch"),
+		TEXT("Eyebrows_M_Swept"), TEXT("Eyebrows_M_Shaded"), TEXT("Eyebrows_S_Shaded"), TEXT("Eyebrows_L_Shaded")};
+	static_assert(static_cast<uint32>(UE_ARRAY_COUNT(Men)) == static_cast<uint32>(UE_ARRAY_COUNT(Women)));
+	constexpr uint32 Count = static_cast<uint32>(UE_ARRAY_COUNT(Men));
+	for (uint32 Try = 0; !PriorNearHair() && Try < Count; ++Try)
+	{
+		if (CrownPiece(Assets, (Assets->bIsFemale ? Women : Men)[(Roll+Try) % Count], Out)) { return true; }
+	}
+	return false;
+}
+
+// BEARDS and MUSTACHES there: the two of one place belong together, stubble to stubble.
+static bool CrownBeard(const FRoleAssets* Assets, const uint32 Roll, FGroomSpec& Beard, FGroomSpec& Mustache)
+{
+	static const TCHAR* Beards[] = {TEXT("Beard_S_Stubble"), TEXT("Beard_M_Stubble"), TEXT("Beard_S_Full"), TEXT("Beard_S_Uneven"), TEXT("Beard_S_Curly"), TEXT("Beard_L_Full")};
+	static const TCHAR* Mustaches[] = {TEXT("Mustache_S_Stubble"), TEXT("Mustache_M_Stubble"), TEXT("Mustache_S_Full"), TEXT("Mustache_S_Uneven"), TEXT("Mustache_S_Curly"), TEXT("Mustache_L_Full")};
+	constexpr uint32 Count = static_cast<uint32>(UE_ARRAY_COUNT(Beards));
+	for (uint32 Try = 0; !PriorNearHair() && Try < Count; ++Try)
+	{
+		const uint32 Place = (Roll+Try) % Count;
+		if (CrownPiece(Assets, Beards[Place], Beard) && CrownPiece(Assets, Mustaches[Place], Mustache)) { return true; }
+	}
+	return false;
+}
+
+/** The cast's own hair came as cards only: its copy with single hairs, where one is fitted to this head. The close-up portraits have theirs. */
+static FGroomSpec WithHairs(const FRoleAssets* Assets, const FGroomSpec& Own)
+{
+	FGroomSpec Copy;
+	const FString Style = FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Own.GroomPath));
+	if (PriorNearHair() || Own.GroomPath.Contains(TEXT("/Portraits/")) || !CrownPiece(Assets, *Style, Copy)) { return Own; }
+	Copy.Name = Own.Name;
+	return Copy;
+}
+
+/** The two merchants' own brows are the thinnest pair, of which cards leave nothing: they get others, like the crowd. */
+static bool BarelyThere(const FRoleAssets* Assets, const FGroomSpec& Own)
+{
+	FGroomSpec Other;
+	return Own.GroomPath.Contains(TEXT("FlatThin")) && CrownBrows(Assets, 0, Other);
 }
 
 /** Whoever works with machines, patients or a weapon has it short or tied. */
@@ -3254,6 +3467,9 @@ bool SpaceMetaHuman::UseUpperVoiceSet(const FString& Role, const int32 Seed)
 
 #include "SpacePortOptics.inl"
 
+/** Which facial hair a man without his own gets, near and far: below 32 beard and moustache, below 42 a beard, else none. */
+static uint32 FacialRoll(const uint32 GroomSeed) { return MixAppearanceHash(GroomSeed ^ 0xB3A4D002u) % 100u; }
+
 // Both preloading and construction must resolve the same actual clothes,
 // eyebrows and haircut. Requesting every groom for every passerby can pin
 // several hundred MB of unused binding and hair data.
@@ -3282,20 +3498,32 @@ static void VisitSharedGrooms(const FString& Role, int32 Seed, const FRoleAssets
 	{
 		if (const auto* Hair = SharedCrown(Assets, GroomSeed, Role)) { Fitted(*Hair); }
 	}
-	if (!bHasEyebrows && !Cache.EyebrowPool.IsEmpty())
+	FGroomSpec Own, OwnMustache;
+	if (!bHasEyebrows && CrownBrows(Assets, MixAppearanceHash(GroomSeed ^ 0xE7E84001u), Own)) { Visit(Own); }
+	else if (!bHasEyebrows && !Cache.EyebrowPool.IsEmpty())
 	{
-		const uint32 BrowIdx = MixAppearanceHash(GroomSeed ^ 0xE7E84001u) % static_cast<uint32>(Cache.EyebrowPool.Num());
+		const uint32 Brows = static_cast<uint32>(Cache.EyebrowPool.Num());
+		uint32 BrowIdx = MixAppearanceHash(GroomSeed ^ 0xE7E84001u) % Brows;
+		// (Of the thinnest pair nothing is left on the cards that the crowd wears: those people had no brows.)
+		static const bool bPriorBrows = FParse::Param(FCommandLine::Get(), TEXT("PriorBrows"));
+		for (uint32 Try = 0; !bPriorBrows && Try < Brows && Cache.EyebrowPool[BrowIdx].GroomPath.Contains(TEXT("FlatThin")); ++Try) { BrowIdx = (BrowIdx+1u) % Brows; }
 		Fitted(Cache.EyebrowPool[BrowIdx]);
 	}
 	if (!Assets->bIsFemale && !bHasFacialHair)
 	{
-		const uint32 FacialRoll = MixAppearanceHash(GroomSeed ^ 0xB3A4D002u) % 100u;
-		if (FacialRoll < 42u && !Cache.BeardPool.IsEmpty())
+		const uint32 Roll = FacialRoll(GroomSeed);
+		if (Roll < 42u && CrownBeard(Assets, MixAppearanceHash(GroomSeed ^ 0xB3A4D003u), Own, OwnMustache))
+		{
+			Visit(Own);
+			if (Roll < 32u) { Visit(OwnMustache); }
+			return;
+		}
+		if (Roll < 42u && !Cache.BeardPool.IsEmpty())
 		{
 			const uint32 BeardIdx = MixAppearanceHash(GroomSeed ^ 0xB3A4D003u) % static_cast<uint32>(Cache.BeardPool.Num());
 			Fitted(Cache.BeardPool[BeardIdx]);
 		}
-		if (FacialRoll < 32u && !Cache.MustachePool.IsEmpty())
+		if (Roll < 32u && !Cache.MustachePool.IsEmpty())
 		{
 			const uint32 StacheIdx = MixAppearanceHash(GroomSeed ^ 0x57AC4E04u) % static_cast<uint32>(Cache.MustachePool.Num());
 			Fitted(Cache.MustachePool[StacheIdx]);
@@ -3323,6 +3551,9 @@ FString SpaceMetaHuman::StreetFigure(const FString& Role, const int32 Seed, cons
 	const FString Cut = DutyCut(BodyName, Assets->bIsCrowdSample, Role, RegionHint, Seed);
 	if (Cut.IsEmpty()) { return {}; }
 	const FString Package = TEXT("/Game/Characters/People/StreetWear/SK_StreetWear_") + Cut;
+	// Each of these bodies has two heads: whoever wears the second one has it from afar too.
+	static const bool bOneHead = FParse::Param(FCommandLine::Get(), TEXT("PriorFarHeads"));
+	if (!bOneHead && Assets->bIsCrowdSample && Assets->FacePath.Contains(TEXT("_Head02"), ESearchCase::IgnoreCase) && SafeDoesPackageExist(Package + TEXT("_head02"))) { return Package + TEXT("_head02"); }
 	return SafeDoesPackageExist(Package) ? Package : FString();
 }
 
@@ -3348,6 +3579,20 @@ FString SpaceMetaHuman::HeadOf(const FString& Role, const int32 Seed)
 {
 	const FRoleAssets* Assets = RenderModel(Role, Seed);
 	return Assets ? Assets->FacePath : FString();
+}
+
+FString SpaceMetaHuman::HairOf(const FString& Role, const int32 Seed)
+{
+	const FRoleAssets* Assets = RenderModel(Role, Seed);
+	if (!Assets) { return {}; }
+	const FString BodyName = FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Assets->BodyPath));
+	if (!SpaceHeadwear::Pick(DutyCut(BodyName, Assets->bIsCrowdSample, Role, FString(), Seed), Role, FString(), Seed).IsEmpty()) { return {}; }
+	for (const auto& Groom : Assets->Grooms)
+	{
+		if (IsHeadHairGroom((Groom.Name + TEXT("_") + Groom.GroomPath).ToLower())) { return Groom.GroomPath; }
+	}
+	const FGroomSpec* Hair = SharedCrown(Assets, MixAppearanceHash(static_cast<uint32>(Seed) ^ GetTypeHash(Role) ^ 0x4A1B900Du), Role);
+	return Hair ? Hair->GroomPath : FString();
 }
 
 // The skin of each head, averaged over forehead and cheeks of its own colour map (Tools/assets/face_tones.py). The body a
@@ -3380,21 +3625,35 @@ static bool OwnSkinTint()
 	return !bPrior;
 }
 
+/** Five dark heads have next to no blue in their maps (down to 1 : .27 : .10) and turned orange in the sun. They get the hue of
+ *  the other heads as dark as they are, no lighter and no darker than before. White for everybody else. */
+static FLinearColor BrownNotOrange(const FString& FacePath)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorSkinHue"));
+	const FLinearColor Tone = FaceTone(FacePath);
+	if (bPrior || !OwnSkinTint() || Tone.B > .165f*Tone.R) { return FLinearColor::White; }
+	const FLinearColor Brown(1.f, .36f, .19f);
+	const float Red = Tone.GetLuminance()/Brown.GetLuminance();
+	return FLinearColor(Red/Tone.R, Red*Brown.G/Tone.G, Red*Brown.B/Tone.B);
+}
+
 /** The few fairest heads came out chalk white in full sun. They are a little darker, in their own colour; everybody else stays as they are. */
 static FLinearColor Shaded(const FString& FacePath, const FLinearColor& Tint)
 {
 	const float Fair = FaceTone(FacePath).GetLuminance();
-	const float Kept = OwnSkinTint() && Fair > .14f ? (.14f+(Fair-.14f)*.35f)/Fair : 1.f;
-	return FLinearColor(Tint.R*Kept, Tint.G*Kept, Tint.B*Kept, Tint.A);
+	const float Kept = OwnSkinTint() && Fair > .14f ? (.14f+(Fair-.14f)*.26f)/Fair : 1.f;
+	const FLinearColor Hue = BrownNotOrange(FacePath);
+	return FLinearColor(Tint.R*Kept*Hue.R, Tint.G*Kept*Hue.G, Tint.B*Kept*Hue.B, Tint.A);
 }
 
 // CUTS in Tools/blender/build_street_wear.py.
 static float StreetCut(const FString& Style)
 {
+	// (8 lies on the shoulders: only for hair that does. Layers and twisted locks end at the jaw like a bob.)
 	struct FCut { const TCHAR* Style; float Cut; };
-	static const FCut Cuts[] = {{TEXT("Coil"), 2.f}, {TEXT("Curly"), 2.f}, {TEXT("SideSwept"), 3.f}, {TEXT("Bob"), 4.f}, {TEXT("StraightBangs"), 5.f}, {TEXT("Cornrows"), 6.f},
-		{TEXT("PulledBack"), 6.f}, {TEXT("Updo"), 7.f}, {TEXT("Layered"), 8.f},
-		{TEXT("Afro"), 2.f}, {TEXT("L_Straight"), 5.f}, {TEXT("Twisted"), 5.f}, {TEXT("Ponytail"), 6.f}, {TEXT("SlickBack"), 6.f}};
+	static const FCut Cuts[] = {{TEXT("Fade"), 1.f}, {TEXT("LowPonytail"), 7.f}, {TEXT("Coil"), 2.f}, {TEXT("Curly"), 2.f}, {TEXT("SideSwept"), 3.f}, {TEXT("Bob"), 4.f}, {TEXT("StraightBangs"), 5.f}, {TEXT("Cornrows"), 6.f},
+		{TEXT("PulledBack"), 6.f}, {TEXT("Updo"), 7.f}, {TEXT("Layered"), 4.f},
+		{TEXT("Afro"), 2.f}, {TEXT("L_Straight"), 8.f}, {TEXT("Twisted"), 4.f}, {TEXT("Ponytail"), 6.f}, {TEXT("SlickBack"), 6.f}};
 	for (const FCut& Cut : Cuts) { if (Style.Contains(Cut.Style)) { return Cut.Cut; } }
 	return 1.f;
 }
@@ -3423,46 +3682,198 @@ static FLinearColor OwnDye(const FLinearColor& Woven, const FLinearColor& Tint, 
 	return FLinearColor(Result.X * Reflectance, Result.Y * Reflectance, Result.Z * Reflectance, 1.f);
 }
 
+/** The skin of this person as one colour, with the sheen it has close up. */
+static FLinearColor SkinSeen(const FString& FacePath, const FLinearColor& ShadedTint)
+{
+	FLinearColor Seen = FaceTone(FacePath)*ShadedTint + FLinearColor(.028f, .025f, .018f, 0.f);
+	Seen.A = 1.f;
+	return Seen;
+}
+
+/** Cloth dyed by hand and worn for years: mint and sky blue tunics looked like pyjamas, and royal blue coats shone out of every crowd. Pale cloth keeps
+ *  a breath of its colour, dark cloth a good deal. Uniforms stay as they are. -PriorBrightDyes: all as dyed. */
+static void CalmDye(FString Dress, FLinearColor& Shirt, FLinearColor& Vest)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorBrightDyes"));
+	Dress.RemoveFromStart(TEXT("MI_Orbital_"));
+	static const TCHAR* const Uniforms[] = {TEXT("watch_"), TEXT("guard"), TEXT("crew_"), TEXT("quay"), TEXT("pilot"), TEXT("officer")};
+	if (bPrior || Algo::AnyOf(Uniforms, [&Dress](const TCHAR* Cut) { return Dress.StartsWith(Cut); })) { return; }
+	// -ColdDye=<x>: how pure dark blue and green may be, to compare. In blue shade the picture's own curve deepens them once more.
+	static const float Cold = [] { float X = .52f; FParse::Value(FCommandLine::Get(), TEXT("ColdDye="), X); return FMath::Clamp(X, 0.f, 1.f); }();
+	for (FLinearColor* Dye : {&Shirt, &Vest})
+	{
+		const float Y = FMath::Max(Dye->GetLuminance(), .001f), Most = Dye->GetMax(), Least = FMath::Min3(Dye->R, Dye->G, Dye->B);
+		const float Strong = (Most-Least)/FMath::Max(Most, .001f); // 0 grey, 1 pure
+		// (Warm cloth, sand, rust and ochre, is what the place is made of. The cold dyes are the loud ones.)
+		const bool bWarm = Dye->R >= Dye->B;
+		const float Pale = FMath::Clamp((Y-.10f)/.25f, 0.f, 1.f), May = bWarm ? FMath::Lerp(.90f, .48f, Pale) : FMath::Lerp(Cold, FMath::Min(.17f, Cold), Pale);
+		if (Strong > May) { *Dye = FMath::Lerp(FLinearColor(Y, Y, Y, Dye->A), *Dye, May/Strong); }
+	}
+}
+
+/** Side by side everybody stood in olive, grey green and brown: their own colours only tint the cloth of the outfit. Here a pair of dyes takes its place, light
+ *  against dark, worn and calm. Coats and tunics of one cloth take one of the two. Trousers and overalls keep theirs. -WideDyes, off until it has been compared. */
+static void WideDye(FString Dress, const FSpaceMetaHumanAppearanceSpec& Spec, const bool bOneCloth, FLinearColor& Shirt, FLinearColor& Vest)
+{
+	static const bool bWide = FParse::Param(FCommandLine::Get(), TEXT("WideDyes"));
+	if (!bWide) { return; }
+	Dress.RemoveFromStart(TEXT("MI_Orbital_"));
+	static const TCHAR* const Cuts[] = {TEXT("rigger_"), TEXT("drifter_"), TEXT("broker_"), TEXT("hand_"), TEXT("tunic_"), TEXT("tabard_")};
+	if (!Algo::AnyOf(Cuts, [&Dress](const TCHAR* Cut) { return Dress.StartsWith(Cut); })) { return; }
+	static const FColor Pairs[][2] = {
+		{FColor(0xd9, 0xd1, 0xbf), FColor(0x8e, 0x4a, 0x33)},	// off-white, rust
+		{FColor(0xc6, 0xad, 0x80), FColor(0x4a, 0x5f, 0x73)},	// sand, slate blue
+		{FColor(0xb5, 0x87, 0x42), FColor(0x3a, 0x3c, 0x40)},	// ochre, charcoal
+		{FColor(0xbd, 0xbe, 0xb8), FColor(0x80, 0x3f, 0x39)},	// pale grey, dull red
+		{FColor(0x66, 0x7c, 0x90), FColor(0xbc, 0xa3, 0x7a)},	// slate blue, sand
+		{FColor(0xd6, 0xce, 0xbe), FColor(0xac, 0x7e, 0x3a)},	// off-white, ochre
+		{FColor(0x87, 0x47, 0x40), FColor(0xa8, 0x9f, 0x8c)},	// dull red, putty
+		{FColor(0x40, 0x42, 0x45), FColor(0xcc, 0xc4, 0xb1)},	// charcoal, off-white
+		{FColor(0x56, 0x78, 0x78), FColor(0x9c, 0x7d, 0x57)},	// petrol, saddle
+		{FColor(0x98, 0x58, 0x38), FColor(0x37, 0x47, 0x5a)},	// rust, deep blue
+		{FColor(0xd0, 0xc3, 0xa3), FColor(0x62, 0x47, 0x59)},	// cream, plum
+		{FColor(0x6e, 0x6e, 0x4b), FColor(0xc6, 0xba, 0x9c)},	// olive, cream
+		{FColor(0x93, 0xa4, 0xae), FColor(0x60, 0x45, 0x34)}};	// faded sky, brown
+	const uint32 Roll = MixAppearanceHash(static_cast<uint32>(Spec.Seed) ^ 0x510E527Fu);
+	const auto& Pair = Pairs[Roll % static_cast<uint32>(UE_ARRAY_COUNT(Pairs))];
+	const auto Aged = [Roll](const FColor& Dye, const int32 Shift, const float Alpha) { FLinearColor Out = FLinearColor(Dye)*FMath::Lerp(.84f, 1.12f, float((Roll >> Shift) & 255u)/255.f); Out.A = Alpha; return Out; };
+	Shirt = Aged(Pair[bOneCloth && (Roll >> 24 & 1u) ? 1 : 0], 8, Shirt.A);
+	Vest = bOneCloth ? Shirt : Aged(Pair[1], 16, Vest.A);
+}
+
+/**
+ * Terracotta, brown and ochre shirts lay so close to their wearer's skin that people looked bare-chested under the vest. Such a
+ * shirt is swapped for the first of a row of plain dyes that stands apart from this skin, and from the vest if one does.
+ * Dress: name of the outfit. Coat and sleeves of one cloth change together. -PriorShirts leaves them.
+ */
+static void ShirtOffSkin(FString Dress, const FSpaceMetaHumanAppearanceSpec& Spec, const bool bOneCloth, FLinearColor& Shirt, FLinearColor& Vest)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorShirts"));
+	if (bPrior || Spec.SkinSeen.A <= 0.f) { return; }
+	Dress.RemoveFromStart(TEXT("MI_Orbital_"));
+	static const TCHAR* const Cuts[] = {TEXT("rigger_"), TEXT("drifter_"), TEXT("broker_"), TEXT("hand_"), TEXT("tunic_"), TEXT("fitter_"), TEXT("tabard_")};
+	if (!Algo::AnyOf(Cuts, [&Dress](const TCHAR* Cut) { return Dress.StartsWith(Cut); })) { return; }
+	const auto Lab = [](const FLinearColor& C)
+	{
+		const auto F = [](const float V) { return V > .008856f ? FMath::Pow(V, 1.f/3.f) : 7.787f*V+16.f/116.f; };
+		const float X = F((.4124f*C.R+.3576f*C.G+.1805f*C.B)/.9505f), Y = F(.2126f*C.R+.7152f*C.G+.0722f*C.B), Z = F((.0193f*C.R+.1192f*C.G+.9505f*C.B)/1.089f);
+		return FVector3f(116.f*Y-16.f, 500.f*(X-Y), 200.f*(Y-Z));
+	};
+	// What the woven cloth shows of a dye (worn_colour in orbital_fabrics.py, fitted to within a step or two of an 8 bit screen).
+	const auto Woven = [](const FLinearColor& Dye) { const auto W = [](const float V) { return .67f*FMath::Pow(FMath::Max(V, 0.f), 1.16f); }; return FLinearColor(W(Dye.R), W(Dye.G), W(Dye.B)); };
+	const FVector3f Skin = Lab(Spec.SkinSeen), Outer = Lab(Woven(Vest)), Worn = Lab(Woven(Shirt));
+	// Hue makes the skin, not lightness: sand and cream as light as a fair face read as cloth, terracotta much darker than it does
+	// not (a plain distance of 25 swapped six shirts in ten, all the undyed ones among them).
+	const float Hue = FMath::Sqrt(FMath::Square(Worn.Y-Skin.Y)+FMath::Square(Worn.Z-Skin.Z)), Strong = FMath::Sqrt(Worn.Y*Worn.Y+Worn.Z*Worn.Z);
+	if (Hue >= (Strong > 17.f ? 16.f : 12.5f) || FMath::Abs(Worn.X-Skin.X) >= 28.f) { return; }
+	constexpr float Apart = 22.f, OffVest = 14.f;
+	// Bleached linen, pale grey, faded sky, slate, sea grey, indigo, petrol, moss, bottle green.
+	static const FColor Dyes[] = {FColor(0xd6, 0xd0, 0xc3), FColor(0xb6, 0xbc, 0xba), FColor(0x94, 0xa7, 0xb2), FColor(0x5a, 0x6c, 0x80), FColor(0xa3, 0xb3, 0xab),
+		FColor(0x3f, 0x4a, 0x64), FColor(0x36, 0x59, 0x5c), FColor(0x55, 0x61, 0x3f), FColor(0x38, 0x52, 0x3f)};
+	constexpr int32 Count = static_cast<uint32>(UE_ARRAY_COUNT(Dyes));
+	const uint32 Own = MixAppearanceHash(static_cast<uint32>(Spec.Seed) ^ 0x51ED270Bu);
+	for (const bool bMindVest : {!bOneCloth, false})
+	{
+		for (int32 I = 0; I < Count; ++I)
+		{
+			const FLinearColor Dye = FLinearColor::FromSRGBColor(Dyes[(Own+I)%Count]) * (.90f+.16f*static_cast<float>((Own>>8)%100u)/100.f);
+			const FVector3f Seen = Lab(Woven(Dye));
+			if (FVector3f::Dist(Seen, Skin) < Apart || (bMindVest && FVector3f::Dist(Seen, Outer) < OffVest)) { continue; }
+			Shirt = FLinearColor(Dye.R, Dye.G, Dye.B, 1.f);
+			if (bOneCloth) { Vest = Shirt; }
+			return;
+		}
+	}
+}
+
+// Grey hair went to one in four, whoever it was: silver on faces of twenty-five, brown on faces of seventy. It goes by the face now.
+static void HairByAge(const FString& FacePath, const int32 Seed, FSpaceMetaHumanAppearanceSpec& Spec)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHairAge"));
+	if (bPrior || FacePath.IsEmpty()) { return; }
+	const auto Is = [&FacePath](const TCHAR* Head) { return FacePath.Contains(FString(TEXT("/"))+Head+TEXT("/Face/")); };
+	const float Own = float(MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x6A09E667u) % 1000u)/1000.f;
+	// How far the grey has gone: everything over 65, a third to three quarters around 45, a touch at the end of the thirties.
+	const float Gone = Is(TEXT("MHC_merchant")) ? 1.f : Is(TEXT("MHC_medbay_medic")) ? .88f
+		: Is(TEXT("MHC_guard")) || Is(TEXT("MHC_meridian_citizen_a")) ? FMath::Lerp(.30f, .75f, Own)
+		: Is(TEXT("TallMale_Head02")) || Is(TEXT("MHC_officer")) ? FMath::Lerp(0.f, .30f, Own) : 0.f;
+	if (Spec.HairGreyAmount > .2f)      // (a grey preset: back to the colour it was before)
+	{
+		Spec.HairTint = Own < .5f ? FLinearColor(.13f, .095f, .075f) : FLinearColor(.26f, .19f, .14f);
+		Spec.HairMelanin = Own < .5f ? .76f : .56f;
+		Spec.HairRedness = .12f;
+	}
+	// Ginger and blond fell on everybody alike. On dark skin they are dyed, and few do that.
+	static const bool bPriorSkin = FParse::Param(FCommandLine::Get(), TEXT("PriorHairBySkin"));
+	const float Fair = FaceTone(FacePath).GetLuminance(), Dyed = static_cast<float>(MixAppearanceHash(static_cast<uint32>(Seed) ^ 0x3C6EF372u) % 1000u)/1000.f;
+	const float Darkest = bPriorSkin ? 0.f : Fair < .10f ? .72f : Fair < .15f ? .50f : 0.f;
+	if (Spec.HairMelanin < Darkest && Dyed > (Fair < .10f ? .08f : .16f))
+	{
+		const float Deep = Fair < .10f ? .5f+.5f*Own : .8f*Own;
+		Spec.HairTint = FMath::Lerp(FLinearColor(.20f, .13f, .09f), FLinearColor(.055f, .043f, .040f), Deep);
+		Spec.HairMelanin = FMath::Lerp(.62f, .90f, Deep);
+		Spec.HairRedness = .12f;
+	}
+	const FLinearColor Silver = FLinearColor(.46f, .455f, .445f);
+	Spec.HairTint = FMath::Lerp(Spec.HairTint, Silver, Gone);
+	Spec.HairMelanin = FMath::Lerp(Spec.HairMelanin, .20f, Gone);
+	Spec.HairRedness = FMath::Lerp(Spec.HairRedness, .04f, Gone);
+	Spec.HairGreyAmount = .78f*Gone;
+}
+
 // What a head of hair of this pigment looks like as one painted surface, from ten people filmed close up in the sun: strands
 // shade each other, and the melanin that is left under the dye takes the blue and half the green out of grey.
-static FLinearColor HairFromAfar(const FLinearColor& Fibre)
+static FLinearColor HairFromAfar(const FLinearColor& Fibre, const float Silver)
 {
 	const float Red = FMath::Max(Fibre.R, .001f);
 	const float Seen = .5f*Red*Red/((Red+.06f)*(1.f+2.2f*Red));
 	const float Green = Fibre.G/Red, Blue = Fibre.B/Red;
-	return FLinearColor(Seen, Seen*Green*(1.f-.48f*FMath::Clamp((Green-.26f)/.55f, 0.f, 1.f)), Seen*Blue*(1.f-.78f*FMath::Clamp((Blue-.1f)/.35f, 0.f, 1.f)), 1.f);
+	return FMath::Lerp(FLinearColor(Seen, Seen*Green*(1.f-.48f*FMath::Clamp((Green-.26f)/.55f, 0.f, 1.f)), Seen*Blue*(1.f-.78f*FMath::Clamp((Blue-.1f)/.35f, 0.f, 1.f)), 1.f), FLinearColor(Seen, Seen*Green, Seen*Blue, 1.f), Silver);
 }
 
 void SpaceMetaHuman::PaintStreetFigure(UMaterialInstanceDynamic* Paint, const FString& Role, const int32 Seed, const FString& RegionHint)
 {
 	const FRoleAssets* Assets = Paint ? RenderModel(Role, Seed) : nullptr;
 	if (!Assets) { return; }
-	const FSpaceMetaHumanAppearanceSpec Spec = ResolveAppearanceSpec(Role, Seed, RegionHint);
-	Paint->SetVectorParameterValue(TEXT("SkinTone"), FaceTone(Assets->FacePath)*Shaded(Assets->FacePath, Spec.SkinTint));
+	FSpaceMetaHumanAppearanceSpec Spec = ResolveAppearanceSpec(Role, Seed, RegionHint);
+	HairByAge(Assets->FacePath, Seed, Spec);
+	// -PriorFarSkin: with a sheen on top, from the time when dark skin was still orange close up. Since that has its own brown
+	// (BrownNotOrange) the sheen made dark faces two to three times lighter from afar than they are.
+	static const bool bPriorSkin = FParse::Param(FCommandLine::Get(), TEXT("PriorFarSkin"));
+	// (A trace of it stays: without any, dark skin turned redder as one stepped back, measured on one person at the moment of the change.)
+	const FLinearColor Sheen = bPriorSkin ? FLinearColor(.028f, .025f, .018f, 0.f) : FLinearColor(.003f, .006f, .0075f, 0.f);
+	Paint->SetVectorParameterValue(TEXT("SkinTone"), FaceTone(Assets->FacePath)*Shaded(Assets->FacePath, Spec.SkinTint)+Sheen);
 	// -PriorFarTone: grey heads, and everybody in the plain colours of their outfit until one came near.
 	static const bool bPriorFar = FParse::Param(FCommandLine::Get(), TEXT("PriorFarTone"));
 	const FLinearColor Fibre = HairPigment(Spec.HairTint);
-	Paint->SetVectorParameterValue(TEXT("HairTone"), bPriorFar ? Fibre : HairFromAfar(Fibre));
-	const auto Own = [&](const TCHAR* Cloth, const FLinearColor& Tint, const float Share, const float Depth)
+	Paint->SetVectorParameterValue(TEXT("HairTone"), bPriorFar ? Fibre : HairFromAfar(Fibre, Silvered(Spec.HairGreyAmount)));
+	const auto WovenOf = [&](const TCHAR* Cloth)
 	{
 		FLinearColor Woven(0.f, 0.f, 0.f);
-		const FName Base(*(FString(TEXT("Base")) + Cloth));
-		if (bPriorFar || !Paint->GetVectorParameterValue(FMaterialParameterInfo(Base), Woven) || Woven.GetMax() <= 0.f) { return; }
-		const FLinearColor Dyed = OwnDye(Woven, Tint, Share);
+		return !bPriorFar && Paint->GetVectorParameterValue(FMaterialParameterInfo(FName(*(FString(TEXT("Base")) + Cloth))), Woven) ? Woven : FLinearColor(0.f, 0.f, 0.f);
+	};
+	const auto Own = [&](const TCHAR* Cloth, const FLinearColor& Woven, const FLinearColor& Dyed, const float Depth)
+	{
+		if (Woven.GetMax() <= 0.f) { return; }
 		const auto Change = [Depth](const float To, const float From) { return FMath::Pow(FMath::Max(To, .0007f)/FMath::Max(From, .0007f), Depth); };
 		Paint->SetVectorParameterValue(FName(*(FString(TEXT("Own")) + Cloth)), FLinearColor(Change(Dyed.R, Woven.R), Change(Dyed.G, Woven.G), Change(Dyed.B, Woven.B)));
 	};
 	const FString BodyName = FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Assets->BodyPath));
 	const FString Dress = DutyCut(BodyName, Assets->bIsCrowdSample, Role, RegionHint, Seed);
 	// (The depth of the dye, as worn_colour in orbital_fabrics.py has it. Trim is hardly woven and takes the colour as it is.)
-	Own(TEXT("Drill"), Spec.TorsoColor, OwnDyeShare[0], 1.22f);
-	Own(TEXT("Second"), Spec.JacketColor, OwnDyeShare[1], 1.22f);
-	Own(TEXT("Accent"), Spec.TrimAccentColor, OwnDyeShare[2], 1.f);
+	const FLinearColor Drill = WovenOf(TEXT("Drill")), Second = WovenOf(TEXT("Second")), Accent = WovenOf(TEXT("Accent"));
+	FLinearColor Shirt = OwnDye(Drill, Spec.TorsoColor, OwnDyeShare[0]), Vest = OwnDye(Second, Spec.JacketColor, OwnDyeShare[1]);
+	Spec.SkinSeen = SkinSeen(Assets->FacePath, Shaded(Assets->FacePath, Spec.SkinTint));
+	if (Drill.GetMax() > 0.f) { CalmDye(Dress, Shirt, Vest); WideDye(Dress, Spec, Drill.Equals(Second, .002f), Shirt, Vest); ShirtOffSkin(Dress, Spec, Drill.Equals(Second, .002f), Shirt, Vest); }
+	Own(TEXT("Drill"), Drill, Shirt, 1.22f);
+	Own(TEXT("Second"), Second, Vest, 1.22f);
+	Own(TEXT("Accent"), Accent, OwnDye(Accent, Spec.TrimAccentColor, OwnDyeShare[2]), 1.f);
 	// The watch's armour cloth swallows light close up; painted flat it came out bright blue (measured in sun and in shade).
 	if (!bPriorFar && (Dress == TEXT("guard") || Dress.StartsWith(TEXT("watch_"))))
 	{
-		Paint->SetVectorParameterValue(TEXT("OwnDrill"), FLinearColor(.45f, .38f, .27f));
-		Paint->SetVectorParameterValue(TEXT("OwnSecond"), FLinearColor(.50f, .43f, .32f));
+		// (Measured again beside the near figure in sun and in shade once that had its own dye: navy, where the far one stood in black.)
+		Paint->SetVectorParameterValue(TEXT("OwnDrill"), FLinearColor(.44f, .57f, .82f));
+		Paint->SetVectorParameterValue(TEXT("OwnSecond"), FLinearColor(.56f, .62f, .68f));
 	}
 	static const bool bPriorTone = FParse::Param(FCommandLine::Get(), TEXT("PriorClothTone"));
 	if (bPriorTone) { Paint->SetScalarParameterValue(TEXT("DyeDepth"), 1.f); }
@@ -3477,8 +3888,101 @@ void SpaceMetaHuman::PaintStreetFigure(UMaterialInstanceDynamic* Paint, const FS
 			if (const FGroomSpec* Shared = SharedCrown(Assets, MixAppearanceHash(static_cast<uint32>(Seed) ^ GetTypeHash(Role) ^ 0x4A1B900Du), Role)) { Style = Shared->GroomPath; }
 		}
 		Cut = StreetCut(FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Style)));
+		// (Up on the crown with a fringe. Figures from before that cut wear the knot at the nape.)
+		if (float Known = 0.f; Style.EndsWith(TEXT("Hair_S_Updo")) && Paint->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Bearded")), Known) && Known > 1.5f) { Cut = 11.f; }
+	}
+	// A beard, 16 more, a moustache, 32 (FOLD in Tools/unreal/import_street_wear.py).
+	if (float Bearded = 0.f; !Assets->bIsFemale && Paint->GetScalarParameterValue(FMaterialParameterInfo(TEXT("Bearded")), Bearded) && Bearded > .5f)
+	{
+		bool bOwn = false, bBeard = false, bLip = false;
+		for (const FGroomSpec& Groom : Assets->Grooms)
+		{
+			const FString Name = (Groom.Name+TEXT("_")+Groom.GroomPath).ToLower();
+			bBeard |= IsBeardGroom(Name); bLip |= IsMustacheGroom(Name);
+			bOwn |= bBeard || bLip;
+		}
+		if (!bOwn)
+		{
+			const uint32 GroomSeed = MixAppearanceHash(static_cast<uint32>(Seed) ^ GetTypeHash(Role) ^ 0x4A1B900Du);
+			const uint32 Roll = FacialRoll(GroomSeed);
+			// (Stubble is nothing one sees from here.)
+			FGroomSpec Beard, Mustache;
+			const bool bStubble = CrownBeard(Assets, MixAppearanceHash(GroomSeed ^ 0xB3A4D003u), Beard, Mustache) && Beard.Name.Contains(TEXT("Stubble"));
+			bBeard = Roll < 42u && !bStubble; bLip = Roll < 32u && !bStubble;
+		}
+		Cut += (bBeard ? 16.f : 0.f)+(bLip ? 32.f : 0.f);
 	}
 	Paint->SetScalarParameterValue(TEXT("Cut"), Cut);
+	// -BrokenHair: locks and a loose outline instead of smooth caps (LOCKS in Tools/unreal/import_street_wear.py).
+	static const bool bLocks = FParse::Param(FCommandLine::Get(), TEXT("BrokenHair"));
+	if (bLocks) { Paint->SetScalarParameterValue(TEXT("Broken"), 1.f); }
+}
+
+TConstArrayView<const TCHAR*> SpaceMetaHuman::Trades()
+{
+	// (Among them some nobody has written an alias for: they take whoever the last resort of PickRole gives them.)
+	static const TCHAR* const All[] = {
+		TEXT("colonist"), TEXT("citizen"), TEXT("civilian"), TEXT("trader"), TEXT("merchant"), TEXT("mechanic"), TEXT("engineer"), TEXT("guard"), TEXT("senate_aide"),
+		TEXT("medbay_medic"), TEXT("medic"), TEXT("officer"), TEXT("commander"), TEXT("pilot"), TEXT("dock_master"), TEXT("dockhand"), TEXT("docker"), TEXT("meridian_citizen_a"),
+		TEXT("meridian_citizen_b"), TEXT("traveller"), TEXT("worker"), TEXT("hand"), TEXT("miner"), TEXT("miner_foreman"), TEXT("tech"), TEXT("refinery_tech"), TEXT("deck_crew"),
+		TEXT("crew"), TEXT("scientist"), TEXT("surveyor"), TEXT("smuggler"), TEXT("outlaw"), TEXT("raider"), TEXT("pirate"), TEXT("scout"), TEXT("security"),
+		TEXT("watch"), TEXT("marine"), TEXT("marine_trooper"), TEXT("gunner"), TEXT("captain"), TEXT("shuttle_captain"), TEXT("bartender"), TEXT("barista"), TEXT("shopkeeper"),
+		TEXT("vendor"), TEXT("patron"), TEXT("farmer"), TEXT("cargo_loader"), TEXT("flight_controller"), TEXT("courier"), TEXT("scrapper"), TEXT("quartermaster"), TEXT("soukmerchant"),
+		TEXT("water_merchant"), TEXT("marketvendor"), TEXT("lounge_guest"), TEXT("gate_guard"), TEXT("concord_guard"), TEXT("smuggler_lookout"), TEXT("navigator"), TEXT("leader"), TEXT("grower"),
+		TEXT("trooper"), TEXT("boarder"), TEXT("mercenary"), TEXT("bounty_hunter"), TEXT("nomad"), TEXT("noble"), TEXT("dignitary"), TEXT("executive"), TEXT("senator"),
+		TEXT("chief_engineer"), TEXT("starport_pilot"), TEXT("barkeep"), TEXT("recon_scout"), TEXT("citadel_commander"), TEXT("stranger")};
+	return MakeArrayView(All);
+}
+
+int32 SpaceMetaHuman::AuditStreetFigures()
+{
+	int32 Asked = 0, None = 0, Differ = 0;
+	TMap<FString, int32> Without, Wrong;
+	for (const TCHAR* Role : Trades())
+	{
+		for (const TCHAR* Region : {TEXT(""), TEXT("meridian"), TEXT("mos_karran"), TEXT("ship")})
+		{
+			for (int32 Try = 0; Try < 60; ++Try)
+			{
+				const int32 Seed = 7919+Try*104729;
+				const FRoleAssets* Near = RenderModel(Role, Seed);
+				if (!Near || Near->BodyPath.IsEmpty()) { continue; }
+				++Asked;
+				if (Near->BodyPath.Contains(TEXT("Heavyset")) || (BearsArms(Role) && Near->BodyPath.Contains(TEXT("ShortFemale_"))))
+				{
+					++Differ; ++Wrong.FindOrAdd(FString(TEXT("a build nobody should have: "))+Role+TEXT(" on ")+FPackageName::GetShortName(Near->BodyPath));
+					continue;
+				}
+				const FString Far = StreetFigure(Role, Seed, Region);
+				const FString Body = OrbitalCut(FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Near->BodyPath)), Near->bIsCrowdSample);
+				if (Far.IsEmpty())
+				{
+					// Nobody has a figure without a cut: the plain old townspeople stand in, whoever they look like.
+					++None; ++Without.FindOrAdd(FString(Role)+TEXT(" ")+Region+TEXT(" on ")+Body);
+					continue;
+				}
+				FString Name = FPackageName::GetShortName(Far);
+				const bool bSecond = Name.RemoveFromEnd(TEXT("_head02")), bWants = Near->bIsCrowdSample && Near->FacePath.Contains(TEXT("_Head02"), ESearchCase::IgnoreCase);
+				const FLinearColor Unknown = FaceTone(FString());
+				const TCHAR* Fault = !Name.EndsWith(Body) ? TEXT("another body") : Near->bIsCrowdSample && Near->bIsFemale != Body.Contains(TEXT("female")) ? TEXT("another sex")
+					: bSecond != bWants ? TEXT("the other head") : FaceTone(Near->FacePath) == Unknown ? TEXT("no skin tone of its own") : nullptr;
+				if (Fault) { ++Differ; ++Wrong.FindOrAdd(FString(Fault)+TEXT(": ")+Name); }
+			}
+		}
+	}
+	UE_LOG(LogSpaceMetaHuman, Display, TEXT("[far-pairs] %d people asked, %d differ from their figure in the distance, %d have none"), Asked, Differ, None);
+	for (const TMap<FString, int32>* List : {&Wrong, &Without})
+	{
+		TArray<FString> Lines;
+		for (const auto& Pair : *List) { Lines.Add(FString::Printf(TEXT("%s (%d)"), *Pair.Key, Pair.Value)); }
+		Lines.Sort();
+		for (int32 I = 0; I < Lines.Num(); I += 12)
+		{
+			TArray<FString> Some(Lines.GetData()+I, FMath::Min(12, Lines.Num()-I));
+			UE_LOG(LogSpaceMetaHuman, Display, TEXT("[far-pairs] %s: %s"), List == &Wrong ? TEXT("differs") : TEXT("none"), *FString::Join(Some, TEXT(", ")));
+		}
+	}
+	return Differ+None;
 }
 
 USceneComponent* SpaceMetaHuman::PutOnHeadwear(USkeletalMeshComponent* Body, AActor* Owner, const FString& Role, const int32 Seed, const FString& RegionHint)
@@ -3517,6 +4021,7 @@ TSharedPtr<FStreamableHandle> SpaceMetaHuman::StreamAppearance(const FString& Ro
 	{
 		for (const auto& Map : FaceScans::Maps) { Add(FaceScans::Root(Head) + Map.Texture); }
 	}
+	for (const auto& Map : AgedMaps) { Add(AgedMap(Assets->FacePath, Map.Value)); }
 	Add(SpacePortOptics::Select(Role,Seed,Assets->bIsCrowdSample));
 	for (const FString& Mat : Assets->BodyMaterials) { Add(Mat); }
 	for (const FString& Mat : Assets->FaceMaterials) { Add(Mat); }
@@ -3529,11 +4034,12 @@ TSharedPtr<FStreamableHandle> SpaceMetaHuman::StreamAppearance(const FString& Ro
 	bool bHair = false, bBrow = false, bFacial = false;
 	for (const FGroomSpec& Spec : Assets->Grooms)
 	{
+		if (BarelyThere(Assets, Spec)) { continue; }
 		const FString Lower = (Spec.Name + TEXT("_") + Spec.GroomPath).ToLower();
 		bHair |= IsHeadHairGroom(Lower);
 		bBrow |= IsEyebrowGroom(Lower);
 		bFacial |= IsBeardGroom(Lower) || IsMustacheGroom(Lower);
-		RequestGroom(Spec);
+		RequestGroom(WithHairs(Assets, Spec));
 	}
 	VisitSharedGrooms(Role, Seed, Assets, bHair, bBrow, bFacial, RequestGroom);
 	const FString BodyName = FPackageName::GetShortName(FPackageName::ObjectPathToPackageName(Assets->BodyPath));
@@ -3568,6 +4074,30 @@ TSharedPtr<FStreamableHandle> SpaceMetaHuman::StreamAppearance(const FString& Ro
 bool SpaceMetaHuman::IsAppearanceReady(const TSharedPtr<FStreamableHandle>& Request)
 {
 	return !Request || Request->WasCanceled() || (Request->HasLoadCompleted() && FResidentHair::Ready(*Request));
+}
+
+namespace
+{
+	/** Asks for the shaders of a hairstyle before it registers. The engine keeps hair out of the picture until they are
+	 *  there, so a style that had to wait is written down with its time: that is how long somebody stood there without it. */
+	void AskForHairShaders(UGroomComponent& Hair)
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHairShaders"));
+		if (bPrior) { return; }
+		Hair.PrecachePSOs();
+		if (!Hair.IsPSOPrecaching()) { return; }
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+			[Weak = TWeakObjectPtr<UGroomComponent>(&Hair), Asked = FPlatformTime::Seconds(), Frames = 0](float) mutable
+			{
+				const UGroomComponent* Now = Weak.Get();
+				++Frames;
+				if (Now && Now->IsPSOPrecaching()) { return true; }
+				UE_LOG(LogSpaceMetaHuman, Display, TEXT("[hair] shaders of %s ready after %.0f ms, %d frames, %s"),
+					Now ? *GetNameSafe(Now->GroomAsset) : TEXT("a style that has gone"), (FPlatformTime::Seconds() - Asked) * 1000., Frames,
+					Now && Now->WasRecentlyRendered(1.f) ? TEXT("in view") : TEXT("out of view"));
+				return false;
+			}));
+	}
 }
 
 bool SpaceMetaHuman::ApplyToCharacter(USkeletalMeshComponent* BodyMesh, AActor* Owner, const FString& Role, const int32 Seed,
@@ -3673,6 +4203,10 @@ bool SpaceMetaHuman::ApplyToCharacter(USkeletalMeshComponent* BodyMesh, AActor* 
 		if (!bPendingUniform) { Comp->SetLeaderPoseComponent(BodyMesh); }
 		if (bHeadPart)
 		{
+			// After the body from the start: an order given in the middle of a frame only counts from the next one,
+			// and a face that comes near just then is drawn once a frame behind its collar.
+			static const bool bPriorFaceOrder = FParse::Param(FCommandLine::Get(), TEXT("PriorFaceOrder"));
+			if (!bPriorFaceOrder) { Comp->AddTickPrerequisiteComponent(BodyMesh); }
 			// Run the native RigLogic pass once. The generated post-process
 			// graph copies unmasked shoulder joints back from the source body.
 			if (!FParse::Param(FCommandLine::Get(), TEXT("UseMetaHumanFacePostProcess")) && !Comp->GetDisablePostProcessBlueprint())
@@ -3848,6 +4382,8 @@ bool SpaceMetaHuman::ApplyToCharacter(USkeletalMeshComponent* BodyMesh, AActor* 
 		GroomComp->BindingAsset = BindingAsset;
 		ApplyMaterialOverrides(GroomComp, GSpec.MaterialPaths);
 		PrepareLighting(GroomComp);
+		HangHair(GroomComp, Owner->GetActorUpVector());
+		AskForHairShaders(*GroomComp);
 		GroomComp->RegisterComponent();
 		if (GroomComp->GroomAsset.Get() != GroomAsset || GroomComp->BindingAsset.Get() != BindingAsset)
 		{
@@ -3908,7 +4444,7 @@ bool SpaceMetaHuman::ApplyToCharacter(USkeletalMeshComponent* BodyMesh, AActor* 
 	bool bHasFacialHair = false;
 	for (const FGroomSpec& GSpec : Assets->Grooms)
 	{
-		if (AttachGroomSpec(GSpec))
+		if (!BarelyThere(Assets, GSpec) && AttachGroomSpec(WithHairs(Assets, GSpec)))
 		{
 			const FString CombinedLower = (GSpec.Name + TEXT("_") + GSpec.GroomPath).ToLower();
 			if (IsHeadHairGroom(CombinedLower))
@@ -4258,7 +4794,11 @@ bool SpaceMetaHuman::ApplyToCharacter(USkeletalMeshComponent* BodyMesh, AActor* 
 	// so crowds sharing base MetaHuman DNA meshes never render as identical clones.
 	const double WardrobeMs = TimeMs();
 	FSpaceMetaHumanAppearanceSpec Appearance = ResolveAppearanceSpec(Role, Seed, RegionHint);
+	HairByAge(Assets->FacePath, Seed, Appearance);
 	Appearance.SkinTint = Shaded(Assets->FacePath, Appearance.SkinTint);
+	Appearance.SkinTintMost = BrownNotOrange(Assets->FacePath).B > 1.f ? 2.f : 1.f;
+	Appearance.SkinSeen = SkinSeen(Assets->FacePath, Appearance.SkinTint);
+	Appearance.bFemale = Assets->bIsFemale;
 	ApplyAppearanceOverrides(BodyMesh, OutExtraParts, Appearance);
 	if (bResident)
 	{
@@ -4659,6 +5199,64 @@ static void ShadeScalp(const TArray<USceneComponent*>& Parts, const FLinearColor
 	Face->SetOverlayMaterialMaxDrawDistance(900.f);
 }
 
+/**
+ * The colour of the iris. All heads of the crowd share one pair of eyes, painted a light hazel, on the darkest skin too. Dark skin
+ * goes with dark brown, fair skin with anything from brown to grey green. -PriorIrisTint gives everybody the same again.
+ */
+static FLinearColor IrisTint(const FSpaceMetaHumanAppearanceSpec& Spec)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorIrisTint"));
+	const float Skin = Spec.SkinSeen.GetLuminance();
+	if (bPrior || Skin <= 0.f) { return FLinearColor::White; }
+	const uint32 Roll = MixAppearanceHash(uint32(Spec.Seed) ^ 0x1B15C010u) % 100u;
+	const FLinearColor Dark(.58f, .40f, .50f), Brown(.76f, .56f, .60f), Green(.60f, 1.f, 2.4f);
+	if (Skin < .11f) { return Roll < 80u ? Dark : Brown; }
+	if (Skin < .19f) { return Roll < 40u ? Dark : Roll < 82u ? Brown : FLinearColor::White; }
+	return Roll < 38u ? Brown : Roll < 72u ? Green : FLinearColor::White;
+}
+
+// Every head came with an empty mask on the cards of its lashes, so nobody had any. (The masks are copied by import_hair_styles.py.)
+static bool GiveLashes(UMeshComponent& Face, const int32 Slot, UMaterialInterface& Now, const FSpaceMetaHumanAppearanceSpec& Spec)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorLashes"));
+	const FName Mask(TEXT("Texture"));
+	UTexture* Worn = nullptr;
+	if (bPrior || !Now.GetTextureParameterValue(FMaterialParameterInfo(Mask), Worn) || !Worn) { return false; }
+	// Darker than the hair on the head, as they are: brown on fair people, nearly black on everybody else.
+	const auto Coloured = [&Spec](UMaterialInstanceDynamic& Paint)
+	{
+		Paint.SetScalarParameterValue(TEXT("HairMelanin"), FMath::GetMappedRangeValueClamped(FVector2f(.03f, .30f), FVector2f(.99f, .95f), HairPigment(Spec.HairTint).GetLuminance()));
+		Paint.SetScalarParameterValue(TEXT("HairRedness"), .03f); // (in the sun they were ginger, the lower ones to the last)
+	};
+	if (!Worn->GetName().Contains(TEXT("Black")))
+	{
+		// (Lashes of their own: only the colour.)
+		UMaterialInstanceDynamic* Own = Cast<UMaterialInstanceDynamic>(&Now);
+		if (!Own) { Own = Face.CreateDynamicMaterialInstance(Slot, &Now); }
+		if (Own) { Coloured(*Own); }
+		return Own != nullptr;
+	}
+	static const TCHAR* const Men[] = {TEXT("S_Sparse"), TEXT("S_Thin")};
+	static const TCHAR* const Women[] = {TEXT("S_Fine"), TEXT("S_Thin"), TEXT("L_SlightCurl")};
+	const uint32 Roll = MixAppearanceHash(uint32(Spec.Seed) ^ 0x1A54E500u);
+	const TCHAR* Style = Spec.bFemale ? Women[Roll % static_cast<uint32>(UE_ARRAY_COUNT(Women))] : Men[Roll % static_cast<uint32>(UE_ARRAY_COUNT(Men))];
+	const FString Name = FString(TEXT("T_Eyelashes_"))+Style+TEXT("_Coverage"), Folder = TEXT("/Game/MetaHumans/MHC_crown/Lashes/");
+	// (Those that come with the heads reach almost to the brow. Ours are a third shorter: Tools/assets/lash_masks.py.)
+	UTexture* Lashes = LoadAssetSafe<UTexture>(Folder+(Spec.bFemale ? TEXT("T_Lashes_Full.T_Lashes_Full") : TEXT("T_Lashes_Plain.T_Lashes_Plain")));
+	if (!Lashes) { Lashes = LoadAssetSafe<UTexture>(Folder+Name+TEXT(".")+Name); }
+	if (!Lashes) { return false; }
+	UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(&Now);
+	if (!Paint) { Paint = Face.CreateDynamicMaterialInstance(Slot, &Now); }
+	if (!Paint) { return false; }
+	Paint->SetTextureParameterValue(Mask, Lashes);
+	Paint->SetScalarParameterValue(TEXT("Opacity"), 1.f);
+	Paint->SetScalarParameterValue(TEXT("OpacityRT"), 1.f);
+	Coloured(*Paint);
+	static int32 Told = 0;
+	if (++Told <= 4) { UE_LOG(LogSpaceMetaHuman, Display, TEXT("[lashes] %s on slot %d of %s"), Style, Slot, *Face.GetName()); }
+	return true;
+}
+
 int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 	USkeletalMeshComponent* BodyMesh,
 	const TArray<USceneComponent*>& ExtraParts,
@@ -4735,6 +5333,11 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				// material. Tear line, occlusion, teeth and gums share this
 				// classification but must retain their original materials.
 				static const bool bEyes = !FParse::Param(FCommandLine::Get(), TEXT("NoEyeLight"));
+				if (bIsFaceComp && (LowerSlot+LowerMat).Contains(TEXT("lash")))
+				{
+					AppliedDynMatCount += GiveLashes(*MeshComp, SlotIdx, *BaseMat, Spec) ? 1 : 0;
+					continue;
+				}
 				if (!bIsFaceComp || !bEyes) { continue; }
 				UMaterialInstanceDynamic* Eye = Cast<UMaterialInstanceDynamic>(BaseMat);
 				const UMaterialInterface* Authored = Eye ? Eye->Parent.Get() : BaseMat;
@@ -4747,7 +5350,11 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				const float Shoulder = bMapIris ? SpacePortraits::IrisShoulder(Tone.GetLuminance()) : 1.f;
 				const float Value = Shoulder * SpacePortraits::IrisGain(bPilot,HashSigned(uint32(Spec.Seed), 66u), bPriorLight ? 0.f : IrisExposure);
 				const float Warmth = Shoulder * .061f * HashSigned(uint32(Spec.Seed), 67u);
-				Eye->SetVectorParameterValue(Iris, Tone * FLinearColor(Value+Warmth, Value, Value-Warmth, 1.f));
+				const FLinearColor Own = Authored->GetOutermost()->GetName().Contains(TEXT("MetaHumanCrowd")) ? IrisTint(Spec) : FLinearColor::White;
+				// The painted irises hold next to no blue: 80 to 90 % saturated in the sun, amber glass in every second face. -PriorAmberEyes.
+				static const bool bAmber = FParse::Param(FCommandLine::Get(), TEXT("PriorAmberEyes"));
+				const FLinearColor Horn = bAmber || bPilot ? FLinearColor::White : FLinearColor(.95f, 1.22f, 4.f);
+				Eye->SetVectorParameterValue(Iris, Tone * Own * Horn * FLinearColor(Value+Warmth, Value, Value-Warmth, 1.f));
 				float Gloss = -1.f, Pupil = -1.f;
 				const FName Cornea(TEXT("Cornea Roughness"));
 				if (Authored->GetScalarParameterValue(FMaterialParameterInfo(Cornea), Gloss) &&
@@ -4770,6 +5377,7 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				continue;
 			}
 
+			if (bIsFaceComp && Zone == EGarmentSlotZone::Skin) { BaseMat = CloseSkin(BaseMat); }
 			UMaterialInstanceDynamic* DynMat = Cast<UMaterialInstanceDynamic>(BaseMat);
 			if (!DynMat)
 			{
@@ -4782,7 +5390,10 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 
 			if (Zone == EGarmentSlotZone::Skin)
 			{
-				if (bIsFaceComp) { FaceScans::Apply(DynMat); CalmBlankExpressions(DynMat); }
+				if (bIsFaceComp) { FaceScans::Apply(DynMat); AgeSkin(DynMat); CalmBlankExpressions(DynMat); }
+				// -PoreGain=<x>: how deep the pores are, to compare. One is as Epic has them.
+				static const float PoreGain = [] { float X = 1.f; FParse::Value(FCommandLine::Get(), TEXT("PoreGain="), X); return X; }();
+				if (bIsFaceComp && PoreGain != 1.f && DynMat->Parent) { ScaleScalarIfParamExists(DynMat->Parent, DynMat, TEXT("Micro Skin Normal Strength"), PoreGain); }
 				if (bIsFaceComp && bDermis && DynMat->Parent)
 				{
 					// The assembled head retains post-bake controls. Always
@@ -4814,7 +5425,7 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				// The assembled heads and bodies have none of the three below. (From the parent, so that a second pass adds nothing.)
 				if (OwnSkinTint() && DynMat->Parent)
 				{
-					const bool bTinted = MultiplyVectorIfParamExists(DynMat->Parent, DynMat, FName(TEXT("Basecolor Global Multiply Post-Bake")), Spec.SkinTint);
+					const bool bTinted = MultiplyVectorIfParamExists(DynMat->Parent, DynMat, FName(TEXT("Basecolor Global Multiply Post-Bake")), Spec.SkinTint, Spec.SkinTintMost);
 					static int32 Told = 0;
 					if (++Told <= 12)
 					{
@@ -4840,7 +5451,8 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				//   2. Preserve M_hair_v4's authored `Roughness` (0.61) and only tune `HairRoughness` (0.37)
 				//      so direct 100,000-lux sunlight never blows hair cards out to white specular glare.
 				const FLinearColor NaturalHairTint = SanitizeNaturalHairColor(Spec.HairTint);
-				const float SafeMelanin = FMath::Clamp(Spec.HairMelanin, 0.52f, 0.95f);
+				const float Silver = Silvered(Spec.HairGreyAmount);
+				const float SafeMelanin = FMath::Lerp(FMath::Clamp(Spec.HairMelanin, 0.52f, 0.95f), .06f, Silver);
 				const float SafeRedness = FMath::Clamp(Spec.HairRedness, 0.04f, OwnHairColour() ? .30f : 0.55f);
 				const float SafeRoughness = FMath::Clamp(Spec.HairRoughness, 0.44f, 0.68f);
 				const float SafeWhite = FMath::Clamp(Spec.HairGreyAmount * 0.12f, 0.0f, 0.10f);
@@ -4908,9 +5520,10 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 				{
 					Dye = HairPigment(Spec.HairTint);
 					// Brows are thin: they need more depth than the hair to be seen at all, most of all on fair people.
+					// (Not on old ones: black brows under white hair look painted on.)
 					const FString Style = (DynMat->Parent ? DynMat->Parent->GetName() : BaseMat->GetName()).ToLower();
-					if (Style.Contains(TEXT("eyebrow"))) { Dye *= FMath::GetMappedRangeValueClamped(FVector2f(.01f, .10f), FVector2f(.7f, .22f), Dye.GetLuminance()); }
-					Dye.A = .75f;
+					if (Style.Contains(TEXT("eyebrow"))) { Dye *= FMath::Lerp(FMath::GetMappedRangeValueClamped(FVector2f(.01f, .10f), FVector2f(.7f, .22f), Dye.GetLuminance()), .5f, Silver); }
+					Dye.A = FMath::Lerp(.75f, .88f, Silver);
 				}
 				SetVectorIfParamExists(BaseMat, DynMat, FName(TEXT("hairDye")), Dye);
 				SetVectorIfParamExists(BaseMat, DynMat, FName(TEXT("OmbrehairDye")), FLinearColor(0.0f, 0.0f, 0.0f, 0.0f));
@@ -5052,6 +5665,24 @@ int32 SpaceMetaHuman::ApplyAppearanceOverrides(
 					}
 					Dye(TEXT("FabricDrill"), Spec.TorsoColor, OwnDyeShare[0]);
 					Dye(TEXT("FabricSecond"), Spec.JacketColor, OwnDyeShare[1]);
+					FLinearColor Drill, Second, Shirt, Vest;
+					if (Fabrics->GetVectorParameterValue(FMaterialParameterInfo(TEXT("FabricDrill")), Drill) && Fabrics->GetVectorParameterValue(FMaterialParameterInfo(TEXT("FabricSecond")), Second)
+						&& Cloth->GetVectorParameterValue(FMaterialParameterInfo(TEXT("FabricDrill")), Shirt) && Cloth->GetVectorParameterValue(FMaterialParameterInfo(TEXT("FabricSecond")), Vest))
+					{
+						const UMaterialInterface* Outfit = Fabrics;
+						while (const auto* Made = Cast<UMaterialInstanceDynamic>(Outfit)) { Outfit = Made->Parent; }
+						CalmDye(Outfit ? Outfit->GetName() : FString(), Shirt, Vest);
+						WideDye(Outfit ? Outfit->GetName() : FString(), Spec, Drill.Equals(Second, .002f), Shirt, Vest);
+						ShirtOffSkin(Outfit ? Outfit->GetName() : FString(), Spec, Drill.Equals(Second, .002f), Shirt, Vest);
+						// (An overall is one cloth, made in the colour of its trousers, which nobody dyes: the turned cuffs alone took a dye and shone like bandages.)
+						FLinearColor Legs;
+						if (Outfit && Outfit->GetName().Contains(TEXT("_fitter_")) && Fabrics->GetVectorParameterValue(FMaterialParameterInfo(TEXT("FabricTrouser")), Legs))
+						{
+							Shirt = FLinearColor(Legs.R*1.18f, Legs.G*1.18f, Legs.B*1.18f, Shirt.A);
+						}
+						Cloth->SetVectorParameterValue(TEXT("FabricDrill"), Shirt);
+						Cloth->SetVectorParameterValue(TEXT("FabricSecond"), Vest);
+					}
 					Dye(TEXT("FabricAccent"), Spec.TrimAccentColor, OwnDyeShare[2]);
 					Cloth->SetScalarParameterValue(TEXT("WearAmount"), Spec.OutfitWearAmount);
 					++AppliedDynMatCount;
@@ -5395,12 +6026,17 @@ SpaceMetaHuman::FRigLogicCurveFrame SpaceMetaHuman::EvaluateExpressiveRigLogicCu
 SpaceMetaHuman::EFaceLodTier SpaceMetaHuman::UpdateFaceLodAndRigLogic(
 	AActor* Owner,
 	const FSpaceNpcAnimBridgeState& Bridge,
-	const int32 ActiveNearFaceCount,
+	const int32 GivenRank,
 	const float LookYawRad,
 	const float LookPitchRad,
 	const float MoodWeight)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpacePrepareFace);
+	// Only people on a place's own list get a rank. The rest, a ship's crew above all, came with the number of locals about, and in a busy
+	// port lost their stubble at arm's length: whoever is that near and has no rank counts as the nearest.
+	static const bool bPriorRank = FParse::Param(FCommandLine::Get(), TEXT("PriorNearRank"));
+	const ASpaceNpc* Ranked = bPriorRank || Bridge.ViewerDistanceCm > 620.f ? nullptr : Cast<ASpaceNpc>(Owner);
+	const int32 ActiveNearFaceCount = Ranked && Ranked->GetNearFaceSlotIndex() == INDEX_NONE ? 0 : GivenRank;
 	const EFaceLodTier Tier = EvaluateFaceLodTier(Bridge.ViewerDistanceCm, ActiveNearFaceCount);
 	if (!Owner)
 	{
@@ -5553,8 +6189,9 @@ SpaceMetaHuman::EFaceLodTier SpaceMetaHuman::UpdateFaceLodAndRigLogic(
 			}
 			if (BodyComp)
 			{
+				static const bool bPriorFaceOrder = FParse::Param(FCommandLine::Get(), TEXT("PriorFaceOrder"));
 				const FTickPrerequisite BodyPrereq(BodyComp, BodyComp->PrimaryComponentTick);
-				if (FaceComp->PrimaryComponentTick.GetPrerequisites().Contains(BodyPrereq))
+				if (bPriorFaceOrder && FaceComp->PrimaryComponentTick.GetPrerequisites().Contains(BodyPrereq))
 				{
 					FaceComp->RemoveTickPrerequisiteComponent(BodyComp);
 				}
@@ -5585,11 +6222,26 @@ SpaceMetaHuman::EFaceLodTier SpaceMetaHuman::UpdateFaceLodAndRigLogic(
 			{
 				continue;
 			}
+			HangHair(GroomComp, Owner->GetActorUpVector());
 			const bool bHasValidCards = GroomAssetSupportsCards(GroomComp->GroomAsset);
 			const bool bHasUsableStrands = GroomAssetHasUsableStrands(GroomComp->GroomAsset);
 			const int32 FirstCardsLod = FirstValidCardsLodIndex(GroomComp->GroomAsset);
+			// Single hairs cost far more than cards and are lost beyond a few metres: they are for the nearest few people. Those
+			// with only hairs to them (stubble) are left out further off; the portraits keep theirs as before.
+			bool bHairs = true;
+			if (!PriorNearHair() && GroomComp->GroomAsset->GetPathName().Contains(TEXT("/MHC_crown/")))
+			{
+				const bool bNow = !GroomComp->bUseCards && GroomComp->IsVisible();
+				// (-CardsUpClose: a film's look at what the ninth person in a crowd wears.)
+				static const bool bCards = FParse::Param(FCommandLine::Get(), TEXT("CardsUpClose"));
+				bHairs = !bCards && ActiveNearFaceCount < (bNow ? 8 : 6) && Bridge.ViewerDistanceCm < (bNow ? 620.f : 520.f);
+				if (!bHasValidCards && GroomComp->GetVisibleFlag() != bHairs) { GroomComp->SetVisibility(bHairs); }
+			}
+			// (Of this one pair nothing is to be seen as single hairs, a film of 25 Dec shows; its cards are good.)
+			static const bool bPriorBrows = FParse::Param(FCommandLine::Get(), TEXT("PriorBrows"));
+			if (!bPriorBrows && bHasValidCards && GroomComp->GroomAsset->GetName().Contains(TEXT("Eyebrows_M_SlightArch"))) { bHairs = false; }
 			const bool bTargetUseCards = ResolveGroomUseCards(
-				false,
+				!bHairs,
 				bHasValidCards,
 				Tier,
 				bHasUsableStrands);

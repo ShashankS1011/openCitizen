@@ -38,6 +38,7 @@ struct FSpaceWyvernLift
 
 	static TSharedPtr<FSpaceWyvernLift> Build(UStaticMeshComponent& Hull, const TArray<FVector4>& NozzlesM,
 		bool bWarm = false, bool bLocalLights = false);
+	static TSharedPtr<FSpaceWyvernLift> BuildAirOnly(UStaticMeshComponent& Hull, const TArray<FVector4>& NozzlesM);
 	void Remove();
 	void Tick(double Dt, const FCommand& Pilot);
 	double Aperture() const { return Move.Aperture; }
@@ -65,6 +66,7 @@ private:
 	TArray<FVector4> RearM;
 	bool bExhaust = false;
 	bool bAmber = false;
+	bool bAirOnly = false;		// the third hull: only the fire of the engines and what they stir up, no bells or shutters
 	double LengthM[2] = {};
 	FVector SampleCentre = FVector::ZeroVector;
 	FVector Wind = FVector::ZeroVector;

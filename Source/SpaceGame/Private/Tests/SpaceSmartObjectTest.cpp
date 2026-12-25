@@ -186,45 +186,50 @@ bool FSpaceSmartObjectTest::RunTest(const FString& Parameters)
 		const FTransform Rotated90(FRotator(0.0, 90.0, 0.0), FVector(1000.0, 2000.0, 300.0));
 
 		// With bModularYMirror = true:
-		//   mk_int_ergo_chair: entry_stand_local_m = [0, -0.665, 0] -> mirrored local cm = (0, +66.5, 0)
-		//   Rotated +90 deg yaw: (0, +66.5, 0) -> (-66.5, 0, 0) -> world = (933.5, 2000.0, 300.0)
-		//   seat_hip_local_m = [0, 0, 0.482] -> local cm = (0, 0, 48.2) -> world = (1000.0, 2000.0, 348.2)
+		//   mk_int_ergo_chair, entry [0, -y, 0] -> mirrored local (0, +y, 0) -> yaw +90 -> (-y, 0, 0) from the chair
+		//   seat hip [0, h, z] -> mirrored local (0, -h, z) -> yaw +90 -> (+h, 0, z)
+		//   (y, h and z come from the registry: written down here they were older than the registry, and the test failed for that alone.)
 		//   facing_local = [0, -1, 0] -> mirrored = (0, +1, 0) -> yaw +90 -> (-1, 0, 0)
+		const FSpacePropInteractionDef* ChairDef = Registry.FindPropDef(TEXT("mk_int_ergo_chair"));
+		if (!ChairDef || ChairDef->Slots.Num() != 1) { AddError(TEXT("no chair with one place to turn")); return false; }
+		const FVector EntryCm = ChairDef->Slots[0].EntryStandLocalM*100., HipCm = ChairDef->Slots[0].SeatHipLocalM*100.;
+		TestTrue(TEXT("The chair is entered from its front and sat on at seat height"), EntryCm.Y < -40. && FMath::Abs(EntryCm.X) < .1 && HipCm.Z > 35. && HipCm.Z < 60.);
+		const FVector MirroredEntry(1000.+EntryCm.Y, 2000.+EntryCm.X, 300.+EntryCm.Z), MirroredHip(1000.+HipCm.Y, 2000.+HipCm.X, 300.+HipCm.Z);
 		const int32 MirroredCount = Registry.RegisterSitePropInstance(
 			TransformSite, 101, TEXT("mk_int_ergo_chair"), Rotated90, /*bModularYMirror=*/true);
 		TestEqual(TEXT("Chair mirrored registration added 1 slot"), MirroredCount, 1);
 
 		FSpaceSmartObjectClaim MirroredClaim;
 		const bool bClaimedMirrored = Registry.ClaimNearestSlot(
-			FVector(933.5, 2000.0, 300.0), 5.0f, ESpaceSmartSlotKind::SitOfficeChair, 7001, MirroredClaim);
+			MirroredEntry, 5.0f, ESpaceSmartSlotKind::SitOfficeChair, 7001, MirroredClaim);
 		TestTrue(TEXT("Claimed mirrored chair"), bClaimedMirrored);
 		TestTrue(TEXT("Mirrored chair has SeatHip"), MirroredClaim.bHasSeatHip);
 		TestTrue(
 			TEXT("Mirrored EntryStandWorldCm matches exact rotated+Y-mirrored math"),
-			MirroredClaim.EntryStandWorldCm.Equals(FVector(933.5, 2000.0, 300.0), 0.1));
+			MirroredClaim.EntryStandWorldCm.Equals(MirroredEntry, 0.1));
 		TestTrue(
 			TEXT("Mirrored SeatHipWorldCm matches exact rotated+Y-mirrored math"),
-			MirroredClaim.SeatHipWorldCm.Equals(FVector(1000.0, 2000.0, 348.2), 0.1));
+			MirroredClaim.SeatHipWorldCm.Equals(MirroredHip, 0.1));
 		TestTrue(
 			TEXT("Mirrored FacingWorld matches exact rotated+Y-mirrored unit vector"),
 			MirroredClaim.FacingWorld.Equals(FVector(-1.0, 0.0, 0.0), 0.001));
 
 		// With bModularYMirror = false on Building 102 (shifted +5000 cm in X):
-		//   entry_stand_local_m = [0, -0.665, 0] -> unmirrored local cm = (0, -66.5, 0)
-		//   Rotated +90 deg yaw: (0, -66.5, 0) -> (+66.5, 0, 0) -> world = (6066.5, 2000.0, 300.0)
+		//   entry [0, -y, 0] stays -> yaw +90 -> (+y, 0, 0) from the chair
 		//   facing_local = [0, -1, 0] -> yaw +90 -> (+1, 0, 0)
 		const FTransform UnmirroredXf(FRotator(0.0, 90.0, 0.0), FVector(6000.0, 2000.0, 300.0));
+		const FVector UnmirroredEntry(6000.-EntryCm.Y, 2000.+EntryCm.X, 300.+EntryCm.Z);
 		const int32 UnmirroredCount = Registry.RegisterSitePropInstance(
 			TransformSite, 102, TEXT("mk_int_ergo_chair"), UnmirroredXf, /*bModularYMirror=*/false);
 		TestEqual(TEXT("Chair unmirrored registration added 1 slot"), UnmirroredCount, 1);
 
 		FSpaceSmartObjectClaim UnmirroredClaim;
 		const bool bClaimedUnmirrored = Registry.ClaimNearestSlot(
-			FVector(6066.5, 2000.0, 300.0), 5.0f, ESpaceSmartSlotKind::SitOfficeChair, 7002, UnmirroredClaim);
+			UnmirroredEntry, 5.0f, ESpaceSmartSlotKind::SitOfficeChair, 7002, UnmirroredClaim);
 		TestTrue(TEXT("Claimed unmirrored chair"), bClaimedUnmirrored);
 		TestTrue(
 			TEXT("Unmirrored EntryStandWorldCm matches exact rotated math"),
-			UnmirroredClaim.EntryStandWorldCm.Equals(FVector(6066.5, 2000.0, 300.0), 0.1));
+			UnmirroredClaim.EntryStandWorldCm.Equals(UnmirroredEntry, 0.1));
 		TestTrue(
 			TEXT("Unmirrored FacingWorld matches exact rotated unit vector"),
 			UnmirroredClaim.FacingWorld.Equals(FVector(1.0, 0.0, 0.0), 0.001));

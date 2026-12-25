@@ -185,6 +185,8 @@ public:
 		const FVector Local = bEyeSpringInitialized ? SmoothedEyeLocalCm : FVector(0.,0.,64.);
 		return GetActorTransform().TransformPositionNoScale(Local);
 	}
+	/** How far ahead of the middle of the body their own eyes are, cm. */
+	double OwnEyesAheadCm() const { return SmoothedEyeLocalCm.X+StepView.Forward; }
 	FVector InteractionAim() const
 	{
 		return ThirdPersonBlend01 > .5f && bCachedCameraValid && !CachedAimCm.IsNearlyZero() ? CachedAimCm : LookDirection();

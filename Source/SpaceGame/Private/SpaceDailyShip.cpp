@@ -53,10 +53,13 @@ void FSpaceDailyStreet::KeepOffShip(ASpaceNpc& Who, const ASpaceShip* Ship)
 	const double Now = Who.GetWorld()->GetTimeSeconds();
 	if (Known.Get() != Ship) { Known = Ship; Id = Ship->Class().Id; Changed = -1.e9; }
 	else if (Id != Ship->Class().Id) { Id = Ship->Class().Id; Changed = Now; }
-	if (Ship->HasWyvernRefit() || Who.Sitting > 0. || (Who.Daily && (Who.Daily->Company() || (Who.Daily->Errand && !Who.Daily->Errand->Hauling() && !Who.Daily->Errand->Over())))) { return; }
+	// (Two on a walk went straight through under her: the one who leads goes round, and the other with them.)
+	static const bool bPriorUnder = FParse::Param(FCommandLine::Get(), TEXT("PriorUnderHer"));
+	if (Ship->HasWyvernRefit() || Who.Sitting > 0. || (Who.Daily && ((Who.Daily->Company() && (bPriorUnder || !Leads(Who))) || (Who.Daily->Errand && !Who.Daily->Errand->Hauling() && !Who.Daily->Errand->Over())))) { return; }
 	if (FVector::DistSquared(Ship->GetActorLocation(), Who.FloorAt) > FMath::Square(Ship->Class().HullHalfM.Size2D()*100.+1500.)) { return; }
 	const FVector Here = Ship->ToShipM(Who.FloorAt);
-	if (!OnHerGround(*Ship, Here) || Ship->IsInCabin(Who.FloorAt+Who.Up*100.)) { return; }
+	// (Her cabin is her whole hull to some ships: whoever stands on the ground beneath the belly counted as aboard, and twenty walked through there.)
+	if (!OnHerGround(*Ship, Here) || ((bPriorUnder || Here.Z+Ship->Class().GearM > .5) && Ship->IsInCabin(Who.FloorAt+Who.Up*100.))) { return; }
 
 	const FHull& Hull = HullOf(*Ship);
 	const SpaceHullWay::P At = Flat(Here);
@@ -79,7 +82,8 @@ void FSpaceDailyStreet::KeepOffShip(ASpaceNpc& Who, const ASpaceShip* Ship)
 	if (bWalks)
 	{
 		const FVector Next = Ship->ToShipM(Who.Way[0]);
-		if (!OnHerGround(*Ship, Next)) { return; }
+		// (Up her ramp they may go. A next point far off, where the land lies lower, is no reason to walk under her.)
+		if (!OnHerGround(*Ship, Next) && (bPriorUnder || (Next.Z+Ship->Class().GearM > 0. && SpaceHullWay::Depth(Hull.Way, Flat(Next)) > 0.))) { return; }
 		if (SpaceHullWay::Depth(Hull.Near, Flat(Next)) <= 0. && (bUnder ? SpaceHullWay::Far(At, Flat(Next)) < Deep+1.6 : !SpaceHullWay::Crosses(Hull.Near, At, Flat(Next)))) { return; }
 	}
 	// The rest of their way from the first point that lies clear of her.
@@ -87,7 +91,7 @@ void FSpaceDailyStreet::KeepOffShip(ASpaceNpc& Who, const ASpaceShip* Ship)
 	while (bWalks && On < Who.Way.Num())
 	{
 		const FVector M = Ship->ToShipM(Who.Way[On]);
-		if (!OnHerGround(*Ship, M) || SpaceHullWay::Depth(Hull.Near, Flat(M)) <= 0.) { break; }
+		if ((bPriorUnder && !OnHerGround(*Ship, M)) || SpaceHullWay::Depth(Hull.Near, Flat(M)) <= 0.) { break; }
 		++On;
 	}
 	const bool bGoesOn = bWalks && On < Who.Way.Num();

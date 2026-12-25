@@ -3,6 +3,8 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/GameModeBase.h"
 #include "HAL/FileManager.h"
@@ -149,7 +151,8 @@ void FSpaceCarryTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 	if (Stage == 824 || Stage == 828) { StepYard(Site, Walker, Camera, Time, Dt); return; }
 	const FVector Up = Base.GetUnitAxis(EAxis::Z);
 	const bool bYard = Stage == 823 || (Stage >= 825 && Stage != 829);
-	const double Half = FMath::Max(Duration, 1.)*.5;
+	const double Half = FMath::Max(Duration, 1.)*(Stage == 822 ? .64 : .5);
+	bool bFront = false; // (the sack goes over seen from the side and comes back seen from before)
 	const int32 Shot = bYard || Time < Half ? 0 : 1;
 	double Mid = 0.;
 	for (FHand& One : Hands)
@@ -195,7 +198,7 @@ void FSpaceCarryTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 				else if (One.Trips == 0 && One.Rest == 0.) { One.Rest = .35+(bYard ? .55*(One.Cast%4) : 0.); }
 				Look = Person->Facing;
 				One.Rest -= Dt;
-				if (One.Rest <= 0. && (bYard || One.Trips == 0)) { Send(One); ++One.Trips; Job = FSpaceCarryErrand::Of(*Person); }
+				if (One.Rest <= 0. && (bYard || One.Trips < (Stage == 822 && Cast.Shot == 0 ? 2 : 1))) { Send(One); ++One.Trips; Job = FSpaceCarryErrand::Of(*Person); }
 			}
 			if (Job && Job->Hauling())
 			{
@@ -216,6 +219,7 @@ void FSpaceCarryTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 			One.bHad = bHas;
 		}
 		Person->Present(Dt, Speed, Speed > 0. ? Person->MoveDir : FVector::ZeroVector, Look, false);
+		bFront |= bOn && Stage == 822 && One.bBack;
 		if (bOn && (Stage != 826 || &One == &Hands[0])) { Mid = Base.InverseTransformPosition(Person->FloorAt).Y; }
 
 		if (Time <= 0. || !Job || !bOn || !One.Load.IsValid()) { continue; }
@@ -251,10 +255,10 @@ void FSpaceCarryTake::Step(ASpaceSite& Site, ASpaceCharacter& Walker, ACameraAct
 	Eye = Time <= 0. ? Mid : FMath::FInterpTo(Eye, Mid, Dt, 2.6);
 	if (!bYard && FMath::Abs(Eye-Mid) > 260.) { Eye = Mid; }
 	Walker.GetRootComponent()->SetHiddenInGame(true, true);
-	SpaceReviewCamera::Track(Camera, Walker, [Frame=Base, Along=Eye, bYard, bWith=Stage == 825 || Stage == 826 || Stage == 830](ACameraActor& Lens, ASpaceCharacter&)
+	SpaceReviewCamera::Track(Camera, Walker, [Frame=Base, Along=Eye, bYard, bFront, bWith=Stage == 825 || Stage == 826 || Stage == 830](ACameraActor& Lens, ASpaceCharacter&)
 	{
 		// From the side and a little ahead, near enough for the hands.
-		const FVector Pivot = bYard ? FVector(bWith ? -70. : -120., bWith ? FMath::Clamp(Along, -420., 420.) : 0., 70.) : FVector(0., Along, 84.), Off = bYard ? FVector(560., 90., 120.) : FVector(345., 95., 48.);
+		const FVector Pivot = bYard ? FVector(bWith ? -70. : -120., bWith ? FMath::Clamp(Along, -420., 420.) : 0., 70.) : FVector(0., Along, 84.), Off = bYard ? FVector(560., 90., 120.) : bFront ? FVector(105., -330., 40.) : FVector(345., 95., 48.);
 		const FVector At = Frame.TransformPosition(Pivot+Off);
 		Lens.SetActorLocationAndRotation(At, FRotationMatrix::MakeFromXZ(Frame.TransformPosition(Pivot)-At, Frame.GetUnitAxis(EAxis::Z)).ToQuat());
 		Lens.GetCameraComponent()->SetFieldOfView(60.f);
@@ -442,21 +446,79 @@ void FSpaceCarryTake::StepSwap(ASpaceSite& Site, ASpaceCharacter& Walker, ACamer
 		UnderHer += BerthedFor > 6. && In > 0;
 		UE_LOG(LogTemp, Display, TEXT("[berth] %.0f s, %s for %.0f s: %d near, %d in or under her, %d pallets in the air%s"), Time, *Ship->Class().Name, BerthedFor, Near, In, Air, *Who);
 	}
-	// From before her nose and to one side, at eye height, on whichever side the view is free.
-	if (BerthEye.IsZero())
+	// At eye height, from where one sees both her and most of those about her; looked for again when they have gone. (Three films of four had nobody in them.)
+	const FVector Hull = Ship->FromShipM(FVector(Half.X*.2, 0., -.2));
+	FCollisionQueryParams Query(FName(TEXT("BerthLens")), true, &Walker);
+	const auto Sees = [&](const FVector& Eye, const FVector& At, const AActor* But)
 	{
-		double Best = -1.;
-		FCollisionQueryParams Query(FName(TEXT("BerthLens")), true, &Walker);
-		Query.AddIgnoredActor(Ship);
-		for (const double Side : {-1., 1.}) for (const double On : {.55, 1., .1})
+		FCollisionQueryParams Free = Query; Free.AddIgnoredActor(But);
+		return !Site.GetWorld()->LineTraceTestByChannel(Eye, At, ECC_Visibility, Free);
+	};
+	// (With the light. Against it a dark ship and her crew were one black shape.)
+	FVector Light = FVector::ZeroVector;
+	if (TActorIterator<ADirectionalLight> It(Site.GetWorld()); It) { Light = It->GetActorForwardVector(); }
+	const FVector Sun = FVector::VectorPlaneProject(Light, Up).GetSafeNormal();
+	const auto Shown = [&](const FVector& Eye, const FVector& Way, FVector& Middle)
+	{
+		double Sum = 0.; Middle = FVector::ZeroVector;
+		for (AActor* Each : Site.Folk())
 		{
-			const FVector At = Ship->FromShipM(FVector(Half.X*On+2., Side*(Half.Y*.7+8.), .72-Ship->Class().GearM+1.)), To = Ship->FromShipM(FVector(Half.X*.35, 0., 0.));
-			FHitResult Hit;
-			const double Free = Site.GetWorld()->LineTraceSingleByChannel(Hit, To, At, ECC_Visibility, Query) ? Hit.Time*.8 : 1.;
-			if (Free > Best+.01) { Best = Free; BerthEye = Hit.bBlockingHit ? FMath::Lerp(To, At, FMath::Max(.3, Hit.Time-.06)) : At; }
+			const ASpaceNpc* Npc = Cast<ASpaceNpc>(Each);
+			if (!Npc || Npc->IsHidden()) { continue; }
+			const FVector Head = Npc->Feet()+Up*140.-Eye;
+			const double Off = Head.Size();
+			if (Off < 330. || Off > 2600. || Head.Dot(Way) < .8*Off || !Sees(Eye, Eye+Head, Npc)) { continue; }
+			// (A figure at twenty metres is a mark on the picture, and one in her shade hardly that: of fourteen about the big ship one saw three.)
+			const double Much = FMath::Clamp(950./Off, .3, 1.3)*(Light.IsZero() || Sees(Eye+Head, Eye+Head-Light*4000., Npc) ? 1. : .35);
+			Sum += Much; Middle += (Eye+Head)*Much;
 		}
+		if (Sum > 0.) { Middle /= Sum; }
+		return Sum;
+	};
+	FVector Among;
+	BerthLook -= Dt;
+	// (Somebody came to a stand before the lens, and the ship was behind their shoulders for ten seconds.)
+	const auto Fills = [&](const FVector& Eye, const FVector& Way)
+	{
+		return Site.Folk().ContainsByPredicate([&](const AActor* Each)
+		{
+			const ASpaceNpc* Npc = Cast<ASpaceNpc>(Each);
+			const FVector Head = Npc && !Npc->IsHidden() ? Npc->Feet()+Up*150.-Eye : FVector::ZeroVector;
+			return !Head.IsZero() && Head.Size() < 260. && Head.Dot(Way) > .6*Head.Size();
+		});
+	};
+	BerthHid = !BerthEye.IsZero() && Fills(BerthEye, (Hull-BerthEye).GetSafeNormal()) ? BerthHid+Dt : 0.;
+	if (BerthEye.IsZero() || BerthHid > 1.2 || (BerthLook <= 0. && BerthedFor > 5. && Shown(BerthEye, (Hull-BerthEye).GetSafeNormal(), Among) < 1.9))
+	{
+		BerthLook = 7.; BerthHid = 0.;
+		double Best = -1.e9;
+		FVector Found = FVector::ZeroVector;
+		for (int32 Turn = 0; Turn < 24; ++Turn) for (const double Out : {5., 8.5, 12.})
+		{
+			const FVector Side = (Ship->GetActorForwardVector()*(Half.X+Out)*FMath::Cos(Turn*UE_DOUBLE_TWO_PI/24.)+Ship->GetActorRightVector()*(Half.Y+Out)*FMath::Sin(Turn*UE_DOUBLE_TWO_PI/24.))*100.;
+			FVector Floor;
+			if (!Site.ValidateAndSnapSpawnFloor(Ship->GetActorLocation()+Side-Up*Ship->Class().GearM*100., Floor, false, true)) { continue; }
+			const FVector Eye = Floor+Up*170., Way = (Hull-Eye).GetSafeNormal();
+			double Wall = 260.;
+			for (int32 Ray = 0; Ray < 12; ++Ray) { FHitResult Hit; const FVector Goes = FVector::VectorPlaneProject(Way, Up).GetSafeNormal().RotateAngleAxis(30.*Ray, Up); if (Site.GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye+Goes*260., ECC_Visibility, Query)) { Wall = FMath::Min(Wall, Hit.Distance); } }
+			if (Wall < 160. || Fills(Eye, Way)) { continue; }
+			double Mark = 0.;
+			for (const double On : {-.6, 0., .6}) { Mark += 1.4*Sees(Eye, Ship->FromShipM(FVector(Half.X*On, 0., 0.)), Ship); }
+			FVector There;
+			Mark += FMath::Min(Shown(Eye, Way, There), 6.)-.06*Out+.5*Ship->GetActorForwardVector().Dot(-Way)+1.8*Way.Dot(Sun);
+			if (Mark > Best) { Best = Mark; Found = Eye; }
+		}
+		if (!Found.IsZero()) { BerthEye = Found; }
+		else if (BerthEye.IsZero()) { BerthEye = Ship->FromShipM(FVector(Half.X+7., Half.Y*.7+6., 1.7-Ship->Class().GearM)); }
+		if (const APlayerController* Player = Site.GetWorld()->GetFirstPlayerController(); Player && Player->PlayerCameraManager) { Player->PlayerCameraManager->SetGameCameraCutThisFrame(); }
+		BerthAim = FVector::ZeroVector;
+		UE_LOG(LogTemp, Display, TEXT("[berth] seen from %.0f m off her middle, mark %.1f"), FVector::Dist(BerthEye, Hull)*.01, Best);
 	}
-	const FVector To = Ship->FromShipM(FVector(Half.X*.3, 0., -.2));
+	// (At her, and a third of the way towards those who are in the picture.)
+	const double Many = Shown(BerthEye, (Hull-BerthEye).GetSafeNormal(), Among);
+	const FVector Goal = Many > 0. ? FMath::Lerp(Hull, Among, .33) : Hull;
+	BerthAim = BerthAim.IsZero() ? Goal : FMath::VInterpTo(BerthAim, Goal, static_cast<float>(Dt), .8f);
+	const FVector To = BerthAim;
 	SpaceReviewCamera::Track(Camera, Walker, [At=BerthEye, To, Up](ACameraActor& Lens, ASpaceCharacter&)
 	{
 		Lens.SetActorLocationAndRotation(At, FRotationMatrix::MakeFromXZ(To-At, Up).ToQuat());

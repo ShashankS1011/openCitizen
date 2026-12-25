@@ -11,7 +11,8 @@ Every haircut is on the head, marked in the first UV; the material folds away th
 """
 import argparse
 import json
-from math import atan2, cos, exp, pi, sin, sqrt
+import os
+from math import atan2, cos, exp, pi, radians, sin, sqrt
 from pathlib import Path
 import sys
 
@@ -26,11 +27,18 @@ import build_orbital_workwear as wear
 from orbital_fabrics import DYE_DEPTH, finish_profile, form_name, linear, palette, worn_colour
 
 OUT = wear.ROOT / "SourceAssets/generated/street_wear" if hasattr(wear, "ROOT") else HERE.parents[2] / "SourceAssets/generated/street_wear"
+if os.environ.get("STREET_OUT"):      # (a try, beside the figures the game has)
+    OUT = Path(os.environ["STREET_OUT"])
 BONES = 79        # the mannequin's 88 without its nine helpers for hands and feet
 # What the paint is relative to: the brightest skin and hair, so that nothing clips.
 SKIN, HAIR = .80, .70
 # The cuts, numbered as in SpaceMetaHuman.cpp (StreetTones): the styles people wear close up.
-CUTS = {"fade": 1, "coils": 2, "layers": 3, "bob": 4, "long": 5, "sleek": 6, "updo": 7, "loose": 8}
+CUTS = {"fade": 1, "coils": 2, "layers": 3, "bob": 4, "long": 5, "sleek": 6, "updo": 7, "loose": 8, "knot": 11}
+# Beard and moustache are worn beside a haircut: the game adds these to its number (FOLD in import_street_wear.py).
+BEARDS = {"beard": (9, 16), "moustache": (10, 32)}
+# Two people share each of these bodies. The clothes are the same, the heads are not (second_heads.py).
+TWICE = ("AverageMale", "AverageFemale", "ShortMale", "ShortFemale", "TallMale", "TallFemale")
+SECOND = "_head02"
 # In the place of the haircuts, on clothes: the cloths to which SpaceMetaHuman.cpp gives everybody their own dye. Never above
 # zero in the first, or it would be taken for hair.
 DYED = {"Drill": (-1, 0), "Second": (0, 1), "Accent": (0, -1)}
@@ -48,14 +56,17 @@ def smooth(x, a, b):
     return t*t*(3.-2.*t)
 
 
-def head(path):
-    """Skin, eyeballs and where the features are."""
+def head(path, second=False):
+    """Skin, eyeballs and where the features are. second: of the other person with this body."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=str(path.resolve()), use_anim=False, use_custom_normals=True)
     added = set(bpy.data.objects)-before
     ob = max((x for x in added if x.type == "MESH"), key=lambda x: len(x.data.vertices))
     m = ob.matrix_world
     points = [m@v.co for v in ob.data.vertices]
+    if second:
+        size = 1. if max(p.z for p in points)-min(p.z for p in points) > 5. else .01
+        points = [p+V(d)*size for p, d in zip(points, np.load(path.parent/path.name.replace("_Face.fbx", "_Head02.npy")).tolist(), strict=True)]
     names = [s.name for s in ob.material_slots]
     groups = [g.name for g in ob.vertex_groups]
     parts = {"skin": [], "eye": [], "teeth": []}
@@ -126,7 +137,7 @@ def dress(role):
     work = wear.Atelier(role, fig).build()
     s = work.s
     tint = {i: linear(spec[0]) for i, spec in enumerate(palette(role).values())}
-    figure, top_part, locks, fall = Figure(), Figure(), Figure(), Figure()
+    figure = Figure()
 
     # Clothes. Hidden shirt backs and the insides of hems go.
     data = bpy.data.meshes.new("probe")
@@ -134,6 +145,7 @@ def dress(role):
     data.update()
     dark = work.cavities(data)
     rubbed = work.edge_rub(data)
+    out = [v.normal.copy() for v in data.vertices]
     bpy.data.meshes.remove(data)
     fine = getattr(work, "fine", set())
     index = {f: i for i, f in enumerate(work.f) if i not in fine}
@@ -141,6 +153,12 @@ def dress(role):
     kept = [i for i in index.values() if not (i < work.cloth_faces or i in work.hands)]
     # (Two rows more than are seen: in the fold of a blouse the shirt had a line of holes.)
     kept += [index[f] for f in seen(work.p, under, (work.p, work.f), 5.*s, rings=2)]
+    # What lies under a plate or a coat goes in by half a centimetre: with a tenth of the triangles it came through in dark specks.
+    laid = BVHTree.FromPolygons(work.p, [f for i, f in enumerate(work.f) if i >= work.cloth_faces and i not in work.hands])
+    low = {i for k in kept if k < work.cloth_faces and k not in work.hands for i in work.f[k]}
+    for i in low:
+        if laid.ray_cast(work.p[i]+out[i]*.02*s, out[i], 2.5*s)[0] is not None:
+            work.p[i] = work.p[i]-out[i]*.5*s
     cloth = [i for i in kept if i not in work.hands]
     bare = [i for i in kept if i in work.hands]
 
@@ -153,142 +171,204 @@ def dress(role):
     figure.add(work.p, work.w, [work.f[i] for i in cloth], dye, dyes=lambda k: DYED.get(names[work.mat[cloth[k]]], (0, 0)))
     figure.add(work.p, work.w, [work.f[i] for i in bare], lambda k, i: (*[SKIN*(1.-.4*dark[i])]*3, 1.))
 
-    # The head, painted: brows, lips, eyes, a little blood in the cheeks.
-    points, parts, weights = head(wear.SHAPES/f"{form}_Face.fbx")
-    eyes = {1.: [], -1.: []}
-    for f in parts["eye"]:
-        for i in f:
-            eyes[1. if points[i].x > 0. else -1.].append(points[i])
-    centre = {k: sum(v, V())/len(v) for k, v in eyes.items()}
-    front = {k: min(p.y for p in v) for k, v in eyes.items()}
-    teeth = [points[i] for f in parts["teeth"] for i in f]
-    mouth = min(p.y for p in teeth), sum(p.z for p in teeth)/len(teeth)
-    top = max(p.z for p in points)
-    skull = V((0., centre[1.].y+7.6*s, centre[1.].z+3.0*s))
+    def crown(second=False):
+        """The head with every haircut on it."""
+        top_part, locks, fall = Figure(), Figure(), Figure()
+        # The head, painted: brows, lips, eyes, a little blood in the cheeks.
+        points, parts, weights = head(wear.SHAPES/f"{form}_Face.fbx", second)
+        eyes = {1.: [], -1.: []}
+        for f in parts["eye"]:
+            for i in f:
+                eyes[1. if points[i].x > 0. else -1.].append(points[i])
+        centre = {k: sum(v, V())/len(v) for k, v in eyes.items()}
+        front = {k: min(p.y for p in v) for k, v in eyes.items()}
+        teeth = [points[i] for f in parts["teeth"] for i in f]
+        mouth = min(p.y for p in teeth), sum(p.z for p in teeth)/len(teeth)
+        top = max(p.z for p in points)
+        skull = V((0., centre[1.].y+7.6*s, centre[1.].z+3.0*s))
 
-    def face(_, i):
-        p = points[i]
-        r = g = b = SKIN
-        what = 1.
-        side = 1. if p.x > 0. else -1.
-        e = centre[side]
-        x, z = (p.x-e.x)*side, p.z-e.z
-        if p.y < e.y+1.5*s:
-            arch = 2.05*s+.42*s*(1.-((x-.5*s)/(3.*s))**2)
-            brow = (1.-smooth(abs(z-arch), .16*s, .52*s))*(1.-smooth(abs(x-.35*s), 1.7*s, 2.45*s))
-            what = 1.-.42*brow
-            socket = exp(-((x/(1.7*s))**2+((z-.2*s)/(1.1*s))**2))*.30
-            r, g, b = r*(1.-socket), g*(1.-1.1*socket), b*(1.-1.1*socket)
-        # (The lips meet a little under the middle of the teeth.)
-        lip = (1.-smooth(abs(p.x), 1.7*s, 2.6*s))*(1.-smooth(abs(p.z-mouth[1]+.1*s), .42*s, .85*s))*(1.-smooth(p.y, mouth[0]-.2*s, mouth[0]+1.2*s))
-        r, g, b = r*(1.-.16*lip), g*(1.-.42*lip), b*(1.-.36*lip)
-        cheek = exp(-(((abs(p.x)-4.2*s)/(1.7*s))**2+((p.z-mouth[1]-2.7*s)/(1.6*s))**2))*.12
-        return r*(1.+cheek*.4), g*(1.-cheek), b*(1.-cheek), what
-
-    low = work.neck.z-7.*s
-    shell = [f for f in parts["skin"] if all(points[i].z > low for i in f)]
-    clothes = ([*work.p, *points], [*[work.f[i] for i in cloth], *[tuple(i+len(work.p) for i in f) for f in shell]])
-    shell = seen(points, shell, clothes, 5.*s, 4)
-
-    def line(p, low=0.):
-        """How far inside the hair a point of the scalp is, in cm. low: how much further it comes down at the nape."""
-        a = atan2(p.x, -(p.y-skull.y))
-        back = smooth(abs(a), 1.15, 2.3)
-        temple = .7*exp(-((abs(a)-.52)/.2)**2)
-        edge = centre[1.].z+(6.3+temple-5.2*smooth(abs(a), .80, 1.22)-1.0*smooth(abs(a), 1.22, 1.6)-(5.2+low)*back)*s
-        # The ear stays out of it.
-        ear = max(7.3*s-abs(p.x), p.z-centre[1.].z-1.2*s)
-        return min(p.z-edge, ear*1.6)
-
-    def cap(cuts, sides, over, locked, low=0., curl=0.):
-        """The hair that lies on the head: its depth at the sides and on top, how far it falls in locks or curls."""
-        scalp = [f for f in parts["skin"] if all(line(points[i], low) > -.95*s for i in f)]
-        raised = {}
-        for i in {i for f in scalp for i in f}:
+        def face(_, i):
             p = points[i]
-            d = (p-skull).normalized()
-            a, h, at = atan2(p.x, -(p.y-skull.y)), (p.z-skull.z)/s, line(p, low)
-            k = smooth(at, -.1*s, 1.9*s)
-            crown = smooth(p.z, centre[1.].z+3.4*s, centre[1.].z+8.4*s)
-            lock = locked*(sin(15.*a+2.2*sin(.9*h)+.5*h))
-            # (Lumps the size of a thumb: smaller ones do not survive the reduction, and the head came out smooth.)
-            ball = curl*(sin(1.15*p.x/s+.7*h)*sin(1.1*p.y/s+.4*h)+.6*sin(1.2*h+1.3*a))
-            # The edge goes in under the skin, so that the line one sees is even.
-            raised[i] = p+d*s*(-.34*(1.-smooth(at, -.75*s, .1*s))+.05+k*(sides+(over-sides)*crown+lock+ball))
+            r = g = b = SKIN
+            what = 1.
+            side = 1. if p.x > 0. else -1.
+            e = centre[side]
+            x, z = (p.x-e.x)*side, p.z-e.z
+            if p.y < e.y+1.5*s:
+                arch = 2.05*s+.42*s*(1.-((x-.5*s)/(3.*s))**2)
+                brow = (1.-smooth(abs(z-arch), .16*s, .52*s))*(1.-smooth(abs(x-.35*s), 1.7*s, 2.45*s))
+                what = 1.-.42*brow
+                socket = exp(-((x/(1.7*s))**2+((z-.2*s)/(1.1*s))**2))*.30
+                r, g, b = r*(1.-socket), g*(1.-1.1*socket), b*(1.-1.1*socket)
+            # (The lips meet a little under the middle of the teeth.)
+            lip = (1.-smooth(abs(p.x), 1.7*s, 2.6*s))*(1.-smooth(abs(p.z-mouth[1]+.1*s), .42*s, .85*s))*(1.-smooth(p.y, mouth[0]-.2*s, mouth[0]+1.2*s))
+            r, g, b = r*(1.-.16*lip), g*(1.-.42*lip), b*(1.-.36*lip)
+            cheek = exp(-(((abs(p.x)-4.2*s)/(1.7*s))**2+((p.z-mouth[1]-2.7*s)/(1.6*s))**2))*.12
+            return r*(1.+cheek*.4), g*(1.-cheek), b*(1.-cheek), what
 
-        def strand(_, i):
-            p = raised[i]
+        low = work.neck.z-7.*s
+        shell = [f for f in parts["skin"] if all(points[i].z > low for i in f)]
+        clothes = ([*work.p, *points], [*[work.f[i] for i in cloth], *[tuple(i+len(work.p) for i in f) for f in shell]])
+        shell = seen(points, shell, clothes, 5.*s, 4)
+
+        def line(p, low=0.):
+            """How far inside the hair a point of the scalp is, in cm. low: how much further it comes down at the nape."""
             a = atan2(p.x, -(p.y-skull.y))
-            k = .75+.55*(.5+.5*sin(29.*a+.8*(p.z-skull.z)))
-            return *[HAIR*k/1.3]*3, .5
-        locks.add(raised, weights, scalp, strand, tuple(CUTS[c] for c in cuts))
-        return scalp
-    scalp = cap(("fade", "fade"), .22, 1.55, .10, curl=.22)
-    # (As thick as the hair close up stands off the head: thinner caps looked cropped, and hair must not grow as one walks up.)
-    cap(("coils", "coils"), 2.5, 3.5, 0., .8, .55)
-    cap(("layers", "loose"), 1.7, 2.7, .34, 1.4, .14)
-    cap(("bob", "bob"), 2.1, 2.9, .34, 1.6, .16)
-    cap(("long", "long"), 1.15, 1.45, .16, 1.0)
-    cap(("sleek", "updo"), .30, .42, .07, .6)
-    hidden = set(scalp)
-    skinned = [f for f in shell if f not in hidden or min(line(points[i]) for i in f) < .7*s]
-    top_part.add(points, weights, skinned, face)
+            back = smooth(abs(a), 1.15, 2.3)
+            temple = .7*exp(-((abs(a)-.52)/.2)**2)
+            edge = centre[1.].z+(6.3+temple-5.2*smooth(abs(a), .80, 1.22)-1.0*smooth(abs(a), 1.22, 1.6)-(5.2+low)*back)*s
+            # The ear stays out of it.
+            ear = max(7.3*s-abs(p.x), p.z-centre[1.].z-1.2*s)
+            return min(p.z-edge, ear*1.6)
 
-    def eye(_, i):
-        p = points[i]
-        side = 1. if p.x > 0. else -1.
-        e = centre[side]
-        r = sqrt((p.x-e.x)**2+(p.z-e.z)**2)/s
-        if p.y > front[side]+.7*s or r > .62:
-            return .42, .40, .38, 0.
-        return (.012, .008, .006, 0.) if r < .28 else (.075, .040, .020, 0.)
-    top_part.add(points, weights, parts["eye"], eye)
+        def cap(cuts, sides, over, locked, low=0., curl=0.):
+            """The hair that lies on the head: its depth at the sides and on top, how far it falls in locks or curls."""
+            scalp = [f for f in parts["skin"] if all(line(points[i], low) > -.95*s for i in f)]
+            raised = {}
+            for i in {i for f in scalp for i in f}:
+                p = points[i]
+                d = (p-skull).normalized()
+                a, h, at = atan2(p.x, -(p.y-skull.y)), (p.z-skull.z)/s, line(p, low)
+                k = smooth(at, -.1*s, 1.9*s)
+                crown = smooth(p.z, centre[1.].z+3.4*s, centre[1.].z+8.4*s)
+                lock = locked*(sin(15.*a+2.2*sin(.9*h)+.5*h))
+                # (Lumps the size of a thumb: smaller ones do not survive the reduction, and the head came out smooth.)
+                ball = curl*(sin(1.15*p.x/s+.7*h)*sin(1.1*p.y/s+.4*h)+.6*sin(1.2*h+1.3*a))
+                # The edge goes in under the skin, so that the line one sees is even.
+                raised[i] = p+d*s*(-.34*(1.-smooth(at, -.75*s, .1*s))+.05+k*(sides+(over-sides)*crown+lock+ball))
 
-    # Longer hair hangs from the widest part of the head and is as far out as the head and ears under it.
-    round_head = BVHTree.FromPolygons(points, [f for f in parts["skin"] if all(points[i].z > skull.z-22.*s for i in f)])
+            def strand(_, i):
+                p = raised[i]
+                a = atan2(p.x, -(p.y-skull.y))
+                k = .75+.55*(.5+.5*sin(29.*a+.8*(p.z-skull.z)))
+                return *[HAIR*k/1.3]*3, .5
+            locks.add(raised, weights, scalp, strand, tuple(CUTS[c] for c in cuts))
+            return scalp
+        scalp = cap(("fade", "fade"), .22, 1.55, .10, curl=.22)
+        # (As thick as the hair close up stands off the head: thinner caps looked cropped, and hair must not grow as one walks up.)
+        cap(("coils", "coils"), 2.5, 3.5, 0., .8, .55)
+        cap(("layers", "loose"), 1.7, 2.7, .34, 1.4, .14)
+        cap(("bob", "bob"), 2.1, 2.9, .34, 1.6, .16)
+        cap(("long", "long"), 1.15, 1.45, .16, 1.0)
+        cap(("sleek", "updo"), .30, .42, .07, .6)
+        # Beard and moustache: those of the game are a line along the jaw and a short one over the lip, with skin showing through.
+        lips = mouth[1]-.1*s
+        for kind, (code, _) in BEARDS.items():
+            def inside(p, kind=kind):
+                """How far in, in cm."""
+                x, z = abs(p.x)/s, (p.z-lips)/s
+                if kind == "moustache":
+                    return min(z-.45, 1.7-z, 2.9-x, (mouth[0]+1.5*s-p.y)/s)
+                # Under the lower lip, beside the mouth, along the jaw and up in front of the ears; the throat stays free.
+                upper = float(np.interp(x, (0., 2.2, 2.8, 3.6, 5.2, 6.4, 7.4), (-1.1, -1.1, 1.0, -.5, -.6, 1.6, 4.6)))
+                return min(upper-z, z+4.9-.25*x, (skull.y+.5*s-p.y)/s)
+            coat = [f for f in parts["skin"] if all(inside(points[i]) > -.35 for i in f)]
+            if not coat:
+                continue
+            whose = {}
+            for f in coat:
+                way = (points[f[1]]-points[f[0]]).cross(points[f[2]]-points[f[0]])
+                for i in f:
+                    whose[i] = whose.get(i, V())+way
+            thick = .24
+            raised = {i: points[i]+n.normalized()*s*(-.22+(thick+.22)*smooth(inside(points[i]), -.3, .45)) for i, n in whose.items()}
+            locks.add(raised, weights, coat, lambda _, i: (*[HAIR*(.86+.10*sin(9.*points[i].x/s+4.*points[i].z/s))]*3, .68), (code, code))
+        hidden = set(scalp)
+        skinned = [f for f in shell if f not in hidden or min(line(points[i]) for i in f) < .7*s]
+        top_part.add(points, weights, skinned, face)
 
-    def out(a, z):
-        way = V((sin(a), -cos(a), 0.))
-        hit = round_head.ray_cast(V((0., skull.y, z))+way*40.*s, -way, 40.*s)[3]
-        return 40.*s-hit if hit is not None else 0.
+        def eye(_, i):
+            p = points[i]
+            side = 1. if p.x > 0. else -1.
+            e = centre[side]
+            r = sqrt((p.x-e.x)**2+(p.z-e.z)**2)/s
+            if p.y > front[side]+.7*s or r > .62:
+                return .19, .18, .17, 0.     # (what the lids and lashes leave of the white: painted white, everybody stared)
+            return (.012, .008, .006, 0.) if r < .28 else (.075, .040, .020, 0.)
+        top_part.add(points, weights, parts["eye"], eye)
 
-    def curtain(cuts, angles, heights, off, close):
-        """Rows of locks from the crown down. close: how much nearer to the neck each row may come than the one above."""
-        n, last = len(angles), None
-        rings = []
-        for j, z in enumerate(heights):
-            t = j/(len(heights)-1.)
-            bare = [max(out(a+d, z) for d in (-.12, -.06, -.03, 0., .03, .06, .12)) for a in angles]
-            row = []
-            for k, a in enumerate(angles):
-                near = bare[k] if last is None or bare[k] < last[k]+1.2*s else last[k]     # (not out over the shoulders)
-                r = max(near+off[0]+(off[1]-off[0])*min(1., 2.5*t), 0. if last is None else last[k]*close)
-                row.append(r)
-            last = row
-            # The ends next to the face turn in.
-            rings.append([V((sin(a)*r, skull.y-cos(a)*r, z+(.35*sin(2.3*k)+.5*(k % 2))*s*t))
-                          for k, a in enumerate(angles) for r in [row[k]*(1.-(.05*t if k in (0, n-1) else 0.))+(.16*s if k % 2 else -.16*s)*min(1., 3.*t)]])
-        faces = [(j*n+k, j*n+k+1, (j+1)*n+k+1, (j+1)*n+k) for j in range(len(rings)-1) for k in range(n-1)]
-        extra = [p for ring in rings for p in ring]
-        bones = [{"head": 1.} if p.z > skull.z-12.*s else {"head": .55, "neck_02": .45} for p in extra]
-        fall.add(extra, bones, faces, lambda k, i: (*[HAIR*(1. if (i % n) % 2 else .58)*(1.-.30*(i//n)/len(rings))]*3, .5), tuple(CUTS[c] for c in cuts))
+        # Longer hair hangs from the widest part of the head and is as far out as the head and ears under it.
+        round_head = BVHTree.FromPolygons(points, [f for f in parts["skin"] if all(points[i].z > skull.z-22.*s for i in f)])
 
-    def spread(a, b, n):
-        return [a+(b-a)*k/(n-1) for k in range(n)]
-    eyes_z = centre[1.].z
-    curtain(("bob", "bob"), spread(1.48, 2.*pi-1.48, 25), [skull.z+h*s for h in (5.4, 3.6, 1.8, 0., -1.8, -3.6, -5.2, -6.6)], (2.0, 1.15), .955)
-    curtain(("long", "loose"), spread(1.08, 2.*pi-1.08, 31), [skull.z+h*s for h in (5.4, 3.4, 1.2, -1.2, -3.8, -6.4, -9., -11.4, -13.6)], (.85, .55), .982)
-    # Bangs down to the brows, for the long cut.
-    curtain(("long", "long"), spread(-1.02, 1.02, 15), [eyes_z+h*s for h in (8.6, 6.8, 5., 3.3)], (1.15, 1.0), .99)
-    # Tied low at the nape: a cap or a scarf goes over the head without the knot coming through it.
-    n, rings = 16, []
-    for t in np.linspace(0., 1., 8):
-        c = V((0., skull.y+(6.6+3.0*t)*s, skull.z+(-3.3-1.5*t)*s))
-        r = (3.1*sqrt(max(0., 1.-(2.*t-1.)**2))+.05)*s
-        rings += [c+V((sin(a), 0., cos(a)))*r*(1.+.10*sin(5.*a+3.*t)) for k in range(n) for a in [2.*pi*k/n]]
-    fall.add(rings, [{"head": 1.} for _ in rings], [(j*n+k, j*n+(k+1) % n, (j+1)*n+(k+1) % n, (j+1)*n+k) for j in range(7) for k in range(n)],
-              lambda k, i: (*[HAIR*(.68+.32*((i % n) % 2))]*3, .5), (CUTS["updo"],)*2)
-    return figure, top_part, locks, fall, arm, s
+        def out(a, z):
+            way = V((sin(a), -cos(a), 0.))
+            hit = round_head.ray_cast(V((0., skull.y, z))+way*40.*s, -way, 40.*s)[3]
+            return 40.*s-hit if hit is not None else 0.
+
+        clothes = BVHTree.FromPolygons(work.p, work.f)
+
+        def rests(a, z):
+            """How far out the clothes are there, and what moves them."""
+            way = V((sin(a), -cos(a), 0.))
+            hit, _, face, far = clothes.ray_cast(V((0., skull.y, z))+way*24.*s, -way, 24.*s)
+            return (24.*s-far, work.w[work.f[face][0]]) if hit is not None else (0., None)
+
+        def curtain(cuts, angles, heights, off, close, over=False):
+            """Rows of locks from the crown down. close: how much nearer to the neck each row may come than the one above.
+            over: below the chin they lie on the clothes and go with them, and a lock that meets the shoulder ends there."""
+            n, last = len(angles), None
+            rings, held, lies = [], [None]*n, []
+            for j, z in enumerate(heights):
+                t = j/(len(heights)-1.)
+                bare = [max(out(a+d, z) for d in (-.12, -.06, -.03, 0., .03, .06, .12)) for a in angles]
+                row = []
+                for k, a in enumerate(angles):
+                    near = bare[k] if last is None or bare[k] < last[k]+1.2*s else last[k]     # (not out over the shoulders)
+                    r = max(near+off[0]+(off[1]-off[0])*min(1., 2.5*t), 0. if last is None else last[k]*close)
+                    moves = None
+                    if over and z < skull.z-6.*s:
+                        # (Half a row up and down as well, or the edge of a collar comes through between two rows.)
+                        out_there, moves = max((rests(a+d, z+h*s) for d in (-.08, 0., .08) for h in (-1.3, 0., 1.3)), key=lambda hit: hit[0])
+                        if held[k] is None and out_there+.7*s > last[k]+(2.6+1.8*smooth(-cos(a), .62, .86))*s:     # (down the back it goes on)
+                            held[k] = z+1.2*s
+                        r = last[k] if held[k] is not None else max(r, out_there+.7*s)
+                    row.append(r)
+                    lies.append(moves)
+                last = row
+                # The ends next to the face turn in. (Real hair does not end in one line: the last rows differ by a finger or two.)
+                def drop(k):
+                    if held[k] is not None:
+                        return held[k]-.03*s*j
+                    return z+(smooth(t, .6, 1.)*(1.5*sin(1.7*k+.6)+1.1*sin(4.1*k))*s if over else 0.)
+                rings.append([V((sin(a)*r, skull.y-cos(a)*r, drop(k)+(.35*sin(2.3*k)+.5*(k % 2))*s*t))
+                              for k, a in enumerate(angles) for r in [row[k]*(1.-(.05*t if k in (0, n-1) else 0.))+(.16*s if k % 2 else -.16*s)*min(1., 3.*t)]])
+            faces = [(j*n+k, j*n+k+1, (j+1)*n+k+1, (j+1)*n+k) for j in range(len(rings)-1) for k in range(n-1)]
+            extra = [p for ring in rings for p in ring]
+            bones = [{"head": 1.} if p.z > skull.z-12.*s else {"head": .55, "neck_02": .45} for p in extra]
+            for i, (p, moves) in enumerate(zip(extra, lies)):
+                if moves:
+                    share = smooth(-p.z, -(skull.z-12.*s), -(skull.z-20.*s))
+                    bones[i] = {b: w for b in {*bones[i], *moves} for w in [bones[i].get(b, 0.)*(1.-share)+moves.get(b, 0.)*share] if w > .004}
+            fall.add(extra, bones, faces, lambda k, i: (*[HAIR*(1. if (i % n) % 2 else .58)*(1.-.30*(i//n)/len(rings))]*3, .5), tuple(CUTS[c] for c in cuts))
+
+        def spread(a, b, n):
+            return [a+(b-a)*k/(n-1) for k in range(n)]
+        eyes_z = centre[1.].z
+        curtain(("bob", "bob"), spread(1.48, 2.*pi-1.48, 25), [skull.z+h*s for h in (5.4, 3.6, 1.8, 0., -1.8, -3.6, -5.2, -6.6)], (2.0, 1.15), .955)
+        curtain(("long", "loose"), spread(1.08, 2.*pi-1.08, 31), [skull.z+h*s for h in (5.4, 3.4, 1.2, -1.2, -3.8, -6.4, -9., -11.4, -13.8, -16.4, -19., -21.6, -24.)], (.85, .55), .982, over=True)
+        # Bangs down to the brows, for the long cut.
+        curtain(("long", "knot"), spread(-1.02, 1.02, 15), [eyes_z+h*s for h in (8.6, 6.8, 5., 3.3)], (1.15, 1.0), .99)
+        # Up on the crown in a knot, a few strands loose in front of the ears. (The cap of "sleek" goes with it: FOLD.)
+        for side in (1., -1.):
+            curtain(("knot", "knot"), [side*a for a in spread(1.06, 1.27, 3)][::int(side)], [eyes_z+h*s for h in (5.6, 3.0, .4, -2.4, -5.4, -8.4)], (.75, .55), .985)
+        top = max(points[i].z for f in parts["skin"] for i in f)
+        n, rings = 14, []
+        for t in np.linspace(0., 1., 9):
+            c = V((0., skull.y+2.2*s, top+(-.8+7.2*t)*s))
+            r = (3.7*sqrt(max(0., 1.-(2.*t-1.)**2))**.8+.05)*s
+            rings += [c+V((sin(a), cos(a), 0.))*r*(1.+.09*sin(4.*a+5.*t)) for k in range(n) for a in [2.*pi*k/n]]
+        fall.add(rings, [{"head": 1.} for _ in rings], [(j*n+k, j*n+(k+1) % n, (j+1)*n+(k+1) % n, (j+1)*n+k) for j in range(8) for k in range(n)],
+                  lambda k, i: (*[HAIR*(.66+.34*((i % n+i//n) % 2))]*3, .5), (CUTS["knot"],)*2)
+        # Tied low at the nape: a cap or a scarf goes over the head without the knot coming through it.
+        n, rings = 16, []
+        for t in np.linspace(0., 1., 8):
+            c = V((0., skull.y+(6.6+3.0*t)*s, skull.z+(-3.3-1.5*t)*s))
+            r = (3.1*sqrt(max(0., 1.-(2.*t-1.)**2))+.05)*s
+            rings += [c+V((sin(a), 0., cos(a)))*r*(1.+.10*sin(5.*a+3.*t)) for k in range(n) for a in [2.*pi*k/n]]
+        fall.add(rings, [{"head": 1.} for _ in rings], [(j*n+k, j*n+(k+1) % n, (j+1)*n+(k+1) % n, (j+1)*n+k) for j in range(7) for k in range(n)],
+                  lambda k, i: (*[HAIR*(.68+.32*((i % n) % 2))]*3, .5), (CUTS["updo"],)*2)
+        return top_part, locks, fall
+    return figure, crown, arm, s
 
 
 def reduce_bones(arm, figure):
@@ -351,19 +431,28 @@ def solid(name, figure, goal, features=None):
     bpy.ops.object.modifier_apply(modifier=mod.name)
     if features:
         ob.vertex_groups.remove(ob.vertex_groups["reduce"])
+    # (Where a sheet of cloth ends, its rim must not be shaded into the cloth: the lapped halves of a back looked torn.)
+    ob.data.set_sharp_from_angle(angle=radians(58.))
     return ob, before
 
 
 def build(role, goal, shots):
     wear.scene()
-    figure, top, locks, fall, arm, s = dress(role)
+    figure, crown_of, arm, s = dress(role)
     bones = reduce_bones(arm, figure)
+    for second in (False, True) if form_name(role) in TWICE else (False,):
+        finish(role+(SECOND if second else ""), figure, crown_of(second), arm, s, bones, goal, shots)
+
+
+def finish(role, figure, crowns, arm, s, bones, goal, shots):
+    top, locks, fall = crowns
     reduce_bones(arm, top)
     reduce_bones(arm, locks)
     reduce_bones(arm, fall)
     name = "SK_StreetWear_"+role
     front = min(p.y for p in top.p)
-    ob, before = solid(name, figure, goal*.92)
+    # (Plate over plate needs more than cloth does: the breastplates had dark tears.)
+    ob, before = solid(name, figure, goal*(1.24 if role.split("_")[0] in ("guard", "watch", "officer") else 1.08))
     crown, more = solid("head", top, goal*.30, lambda p: .10+.90*smooth(p.y, front+4.*s, front+10.*s))
     hair, most = solid("hair", locks, goal*.27)
     long_hair, rest = solid("long_hair", fall, 1.e9)
@@ -400,6 +489,7 @@ def build(role, goal, shots):
     spec = dict(role=role, triangles=after, of=before, bones=bones, height_cm=round(height, 1), sections=1)
     (OUT/f"{role}.json").write_text(json.dumps(spec, indent=2)+"\n")
     print(f"[StreetWear] {spec}", flush=True)
+    bpy.data.objects.remove(ob)
 
 
 def picture(role, ob, arm, shots):
@@ -409,7 +499,8 @@ def picture(role, ob, arm, shots):
     paint = m.node_tree.nodes.new("ShaderNodeVertexColor")
     paint.layer_name = "Paint"
     nodes, link = m.node_tree.nodes, m.node_tree.links.new
-    skin, hair, cut = SHOWN.get(form_name(role), SHOWN["AverageMale"])
+    skin, hair, cut = SHOWN.get(form_name(role.removesuffix(SECOND)), SHOWN["AverageMale"])
+    cut = os.environ.get("STREET_CUT") or cut
 
     def between(low, high, kind="MIX", share=None):
         mix = nodes.new("ShaderNodeMix")
@@ -440,7 +531,7 @@ def picture(role, ob, arm, shots):
     uv = ob.data.uv_layers["Cut"].data
     for poly in ob.data.polygons:
         pair = [round(c) for c in uv[poly.loop_start].uv]
-        poly.material_index = int(pair[0] > 0 and CUTS[cut] not in pair)
+        poly.material_index = int(pair[0] > 0 and CUTS[cut] not in pair and not (cut == "knot" and pair == [6, 7]) and not (pair[0] in (9, 10) and "male" in role and "female" not in role))
     sc = bpy.context.scene
     sc.cycles.transparent_max_bounces = 64
     bpy.ops.mesh.primitive_plane_add(size=800, location=(0, 0, -.18))

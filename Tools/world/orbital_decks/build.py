@@ -27,6 +27,11 @@ def assemble(industrial=False,kit=KIT):
     m.external()
     m.interior()
     m.furnishings()
+    # The vending machines have their screens on the side of local -Y.
+    ids=m.site["block_part_ids"]
+    for row in m.site["instances"]:
+        if ids[row[0]]=="mkl_vending_dispenser_unit":
+            row[5]=(row[5]+180.)%360.
     lighting.illuminate(m)
     routes.anchors(m)
     routes.walks(m)

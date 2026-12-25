@@ -5,6 +5,7 @@
 class ASpaceSite;
 class FJsonObject;
 class URectLightComponent;
+class FSpaceQuarterLamps;
 
 // Baked fixture positions and a small, view-relative set of actual light components.
 // Keep positions in the site frame so floating-origin shifts never rebuild the grid.
@@ -40,6 +41,7 @@ private:
 	};
 
 	TArray<FBinding> Pool;
+	TSharedPtr<FSpaceQuarterLamps> Lamps; // street lamps, bollards and other lamps that had no light of their own
 	TArray<FSource> Emitters;
 	TMap<FIntPoint, TArray<int32>> Grid;
 	int32 Budget = 18;

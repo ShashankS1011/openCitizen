@@ -8,15 +8,18 @@ struct FCarryKept
 	bool bSwings = false, bLoad = false;
 	FTransform Load = FTransform::Identity; // in the body's own space
 	double Bent = 0.;
+	double Strides = 0.; // on their way with it
+	double Captured = 0.; // how much of the body under it is a clip of somebody with such a load (USpaceAnimInstance, each frame)
+	double ArmsTheirs = 0.; // and of the arms, which keep it when they stop and set off
 };
 
-void MoveCarryTrunk(FCompactPose& Pose, const SpaceCarry::FBodyNow& Body, const SpaceCarry::FWant& Want, const bool bWalking)
+void MoveCarryTrunk(FCompactPose& Pose, const SpaceCarry::FBodyNow& Body, const SpaceCarry::FWant& Want, const bool bWalking, const double Much)
 {
 	static const FName Legs[2][3] = {{TEXT("thigh_l"), TEXT("calf_l"), TEXT("foot_l")}, {TEXT("thigh_r"), TEXT("calf_r"), TEXT("foot_r")}};
 	const FCompactPoseBoneIndex Hips = FindCompactBone(Pose, TEXT("pelvis")), Feet[2] = {FindCompactBone(Pose, Legs[0][2]), FindCompactBone(Pose, Legs[1][2])};
 	if (!Hips.IsValid() || !Feet[0].IsValid() || !Feet[1].IsValid()) { return; }
 	FTransform Planted[2] = {GetBoneCompTransform(Pose, Feet[0]), GetBoneCompTransform(Pose, Feet[1])};
-	const double Weight = SpaceDaily::Ease(Want.Weight);
+	const double Weight = SpaceDaily::Ease(Want.Weight)*Much;
 	const FVector Shift(-3.1*Body.Side, -Body.Back, -.7*FMath::Abs(Body.Side)-Body.Drop);
 	const FCompactPoseBoneIndex Above = Pose.GetParentBoneIndex(Hips);
 	Pose[Hips].AddToTranslation(Above.IsValid() ? GetBoneCompTransform(Pose, Above).InverseTransformVector(Shift) : Shift);
@@ -48,7 +51,7 @@ void ApplyCarry(FCompactPose& Pose, const FDailyIn& In, FCarryKept& Kept, const 
 	Kept.bLoad = false;
 	if (In.Tall > .01f)
 	{
-		const double Rise = RoomToRise(Pose)*In.Tall;
+		const double Rise = RoomToRise(Pose)*In.Tall*(1.-Kept.Captured);
 		if (Rise > .05) { MoveDailyTrunk(Pose, {}, true, Rise); }
 	}
 	FBones Bones;
@@ -59,15 +62,26 @@ void ApplyCarry(FCompactPose& Pose, const FDailyIn& In, FCarryKept& Kept, const 
 	Stand.Half = .5*(Bones.Shoulder[1]-Bones.Shoulder[0]).Size(); Stand.Arm = Bones.Upper+Bones.Fore;
 	const FVec At = In.Work.O;
 	const double Yaw = FMath::Atan2(In.Work.X.Y, In.Work.X.X);
-	const SpaceCarry::FBodyNow Body = SpaceCarry::BodyFor(Stand, Want, At, Yaw, In.bWalking);
-	MoveCarryTrunk(Pose, Body, Want, In.bWalking);
+	static const bool bPriorCarryLegs = FParse::Param(FCommandLine::Get(), TEXT("PriorCarryLegs"));
+	Kept.Strides = bPriorCarryLegs ? 0. : FMath::FInterpTo(Kept.Strides, In.bWalking ? 1. : 0., static_cast<double>(Dt), 5.);
+	SpaceCarry::FBodyNow Body = SpaceCarry::BodyFor(Stand, Want, At, Yaw, In.bWalking, Kept.Strides);
+	const double Captured = FMath::Clamp(Kept.Captured, 0., 1.), Sum = 1.-Captured;
+	if (Captured > 0.) { for (double* V : {&Body.Lean, &Body.Drop, &Body.Back, &Body.Turn, &Body.Side, &Body.Nod, &Body.Look, &Body.Tilt}) { *V *= Sum; }
+		// (Theirs stood higher or lower: the legs and the back share the rest of the way.)
+		Body.Drop += Captured*Want.Lower*.6*Want.Knees; Body.Lean += Captured*Want.Lower*.4/40.*Want.Bow;
+	}
+	MoveCarryTrunk(Pose, Body, Want, In.bWalking, Sum);
 	if (!ReadDailyBones(Pose, In, Bones)) { return; }
+	FVec Held; // between the palms as the clip has them
+	if (Kept.ArmsTheirs > 0.) { const FSolver Clip(FShown{}, Bones); Held = (Clip.Arm(0).Palm+Clip.Arm(1).Palm)*.5; }
+	// (With half of somebody's arms still swinging, there is nothing between them to go by.)
+	const double Own = Ease((FMath::Clamp(Kept.ArmsTheirs, 0., 1.)-.55)/.45);
 	const auto Place = [&]
 	{
 		FVec Knee[2];
 		static const FName Shins[2] = {TEXT("calf_l"), TEXT("calf_r")};
 		for (int32 Leg = 0; Leg < 2; ++Leg) { const FCompactPoseBoneIndex Bone = FindCompactBone(Pose, Shins[Leg]); Knee[Leg] = Bone.IsValid() ? DailyOf(GetBoneCompTransform(Pose, Bone).GetLocation()) : FVec{Leg ? 12. : -12.,8.,50.}; }
-		return SpaceCarry::LoadFor(Stand, Want, At, Yaw, Bones, Knee, Body.Lean);
+		return SpaceCarry::LoadFor(Stand, Want, At, Yaw, Bones, Knee, Body.Lean, Held, Own);
 	};
 	SpaceCarry::FLoadNow Load = Place();
 	// Weight comes after: it dips when they step and swings on when they stop.
@@ -86,7 +100,7 @@ void ApplyCarry(FCompactPose& Pose, const FDailyIn& In, FCarryKept& Kept, const 
 		if (Far > 3.2) { Late = Late*(3.2/Far); }
 		// (Up against the belly it cannot swing in any further.)
 		Late.Y = FMath::Max(Late.Y, -.6);
-		Load.At.O = Load.At.O+Late*Free;
+		Load.At.O = Load.At.O+Late*(Free*Sum);
 	}
 	else { Kept.bSwings = false; }
 	const FShown Hands = SpaceCarry::HandsFor(Want, Load.Bent);

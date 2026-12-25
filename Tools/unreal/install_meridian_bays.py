@@ -74,6 +74,12 @@ float2 trim = min(uv,1.-uv);
 float sky = smoothstep(0.,.041,min(trim.x,trim.y));
 float live = smoothstep(.33,.51,seed);
 float energy = lerp(.045,.55+seed*.45,live);
+// Evening (0 by day: nothing changes): one room in three is lit, each by lamps of its own strength and tone, mostly warm.
+float who = frac(sin(dot(float3(ids, floor(Pick*811.)), float3(12.9898,78.233,37.719)))*43758.5453);
+float tone = frac(who*57.31+.137*band);
+float3 lamps = tone < .38 ? float3(1.,.60,.29) : (tone < .68 ? float3(1.,.71,.43) : (tone < .86 ? float3(1.,.85,.68) : (tone < .96 ? float3(.80,.91,1.) : float3(.42,.88,.92))));
+energy = lerp(energy, who < .34 ? .30+.70*frac(who*131.7) : .012, Evening);
+balance = lerp(balance, lamps, Evening);
 float3 behind = lerp(shade,room,inside);
 behind = lerp(balance*.079,behind,detail);
 float clarity = sky*lerp(.12,1.,smoothstep(.044,.573,cosine));
@@ -81,7 +87,7 @@ float3 filtered = behind * (float3(.728,.876,.981)*clarity*energy);
 // Atlas values are linear reflectances. At exterior exposure a value
 // of one nit leaves even the lamps black. Preserve independently lit
 // rooms through the fade to the aerial view without lighting every pane.
-Glow = filtered * Radiance * lerp(balance, float3(1.,1.,1.), .56) * (1.-.67*blind);
+Glow = filtered * Radiance * lerp(balance, float3(1.,1.,1.), lerp(.56,.12,Evening)) * (1.-.67*blind);
 Metal = .37 + .091*seed;
 Rough = .139 + .092*seed + blind*.024;
 return max(.001,glazing*(.72+.28*sky) + filtered*.24);
@@ -139,6 +145,7 @@ def install(u,m):
         ("Rear",m._tex_obj_param(mat,"RearRooms",images[0],sampler,-1040,192),""),
         ("NearLayer",m._tex_obj_param(mat,"BayObjects",images[1],sampler,-1040,417),""),
         ("Radiance",m._scalar_param(mat,"RoomRadiance",410.,-1040,673),""),
+        ("Evening",m._scalar_param(mat,"Evening",0.,-1040,760),""),
     ]
     c=u.CustomMaterialOutputType
     node=m._custom_node(mat,SHADE,c.CMOT_FLOAT3,inputs,-530,-96,

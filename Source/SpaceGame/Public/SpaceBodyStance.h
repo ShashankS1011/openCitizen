@@ -15,6 +15,7 @@ namespace SpaceBody
 		double Own = 0.;    // -1 to 1, somebody's own for good
 		double Load = 0.;   // -1 all their weight on the right foot, 1 on the left; as of the frame before
 		bool bHeld = false; // a captured fidget has the feet: no new step
+		bool bAtEase = false; // whoever waits sets the free foot further off: ahead, sometimes back, the toes out
 
 		void Solve(FPose& P, const FInput& In)
 		{
@@ -22,7 +23,7 @@ namespace SpaceBody
 			const FQ Faces{In.WorldTurn[0], In.WorldTurn[1], In.WorldTurn[2], In.WorldTurn[3]};
 			if (bFresh || In.bDead || In.bOther || In.bAir || In.bOwnEyes || Dt <= 0. || Dt > .3)
 			{
-				const unsigned Had = Times; *this = FFootprints{Own, Load, Had}; Was = Faces; bFresh = false; return;
+				const unsigned Had = Times; const bool bEase = bAtEase; *this = FFootprints{Own, Load, Had}; bAtEase = bEase; Was = Faces; bFresh = false; return;
 			}
 			// What stands stays in its place on the ground while the body turns over it.
 			const double Yaw = (Was.Inv()*Faces).Unit().Vec().Z; Was = Faces;
@@ -54,13 +55,14 @@ namespace SpaceBody
 				if (Has > .3 || !F.bMay || bHeld || Still < .7 || F.Age < F.Long || Foots[1-S].Age < Foots[1-S].Long) { continue; }
 				if ((F.Wait -= Dt) > 0.) { continue; }
 				F.bMay = false; ++Times;
-				if (Roll(11) > .45 || std::abs(Given[0].T.Z-Given[1].T.Z) > 2.5) { continue; }
+				if (Roll(11) > (bAtEase ? .8 : .45) || std::abs(Given[0].T.Z-Given[1].T.Z) > 2.5) { continue; }
 				// From the footprint of the idle, and clear of the other foot.
 				FV To{Out*(-3.8+4.6*Roll(12)), 8.*Roll(13), 0.};
+				if (bAtEase) { const double Way = Roll(13); To = {Out*(1.+4.5*Roll(12)), Way > -.45 ? 9.+7.*Way : -5.+4.*(Way+1.), 0.}; }
 				const FV Other = Given[1-S].T+Foots[1-S].At; const double Apart = Out*(Given[S].T.X+To.X-Other.X);
 				if (Apart < 14.) { To.X += Out*(14.-Apart); }
 				if ((To-F.At).Size() < 3.) { continue; }
-				F.From = F.At; F.To = To.Capped(11.); F.ToeFrom = F.Toe; F.ToeTo = Out*(.09+.13*Roll(14)); F.Age = 0.; F.Long = .36+.022*(F.To-F.From).Size();
+				F.From = F.At; F.To = To.Capped(bAtEase ? 17. : 11.); F.ToeFrom = F.Toe; F.ToeTo = Out*(bAtEase ? .24+.18*Roll(14) : .09+.13*Roll(14)); F.Age = 0.; F.Long = .36+.022*(F.To-F.From).Size();
 			}
 			for (int S = 0; S < 2; ++S)
 			{

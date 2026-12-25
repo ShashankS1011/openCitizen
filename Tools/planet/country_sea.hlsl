@@ -13,6 +13,7 @@ struct FCountrySea
     float3 Tall;               // height of the long, middle and short waves over those of 12 m/s
     float Sea;                 // height of the sea, m
     float WindMps;
+    float Open;                // how much of the open sea's waves gets here, 0 in an inlet closed in by land .. 1
     float DepthM;              // of the ground around, smoothed (negative on the beach)
     float3 Share;              // of the first pair of each size in the waves' energy; the other has the rest (.5, but while one is turned)
     float Along, Torn, Uneven; // three slow noises along the shore, 0..1: 210, 95 and 70 m
@@ -58,13 +59,14 @@ struct FCountrySea
     float4 Surf(out float age)
     {
         const float turn = 7.6, pace = 1.62;
+        age = 99.;
+        [branch] if (Open < .02) { return 0.; }
         float d = max(DepthM, 0.), root = sqrt(d+.03);
         float phase = pace*root+T/turn+1.7*Along+.34*Torn;
         float number = floor(phase), now = phase-number;
         // Every crest has high and low lengths of its own, 30 to 150 m: it breaks first where it is high, and peels along from there.
         float set = .66+1.25*(cos(2.4*number)*(Torn-.5)+sin(2.4*number)*(Uneven-.5))+.16*sin(1.7*number);
-        float tall = clamp(.34+.36*Sea, .35, 2.4)*clamp(set,.16,1.15);
-        age = 99.;
+        float tall = clamp(.34+.36*Sea, .35, 2.4)*clamp(set,.16,1.15)*Open;
         float far = 1.-smoothstep(3.6, 8.5, d/tall);
         if (far < .001) { return 0.; }
         float broken = (1.-smoothstep(.80,1.12,d/(tall*1.28)))*smoothstep(.02,.25,d);
@@ -87,8 +89,8 @@ struct FCountrySea
     {
         float now = frac(T/7.6+1.7*Along+.34*Torn+.30);
         float up = now < .30 ? sin(1.5708*now/.30) : 1.-smoothstep(.30,1.02,now);
-        float reach = (.10+.085*Sea)*(.55+.9*Torn);
-        return float2(reach*up-.02, 1.-smoothstep(.24,.36,now));
+        float reach = (.10+.085*Sea)*(.55+.9*Torn)*Open; // (no swell, no wash: over the flats of an inlet it came and went in sheets a hundred metres wide)
+        return float2(reach*up-.02*Open, 1.-smoothstep(.24,.36,now));
     }
 
     // For the mesh: how far each of its points is moved, m. spacingM: how far they lie apart here.
@@ -111,7 +113,7 @@ struct FCountrySea
         [branch] if (DepthM < 24.)
         {
             float age;
-            float dry = 1.-smoothstep(.02,.55,DepthM);
+            float dry = 1.-smoothstep(.02,lerp(.10,.55,Open),DepthM);
             whole.w += lerp(Surf(age).x, Sheet().x, dry)*(1.-smoothstep(14.,40.,spacingM));
         }
         return whole.xyz+Up*whole.w;

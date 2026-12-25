@@ -21,4 +21,5 @@ private:
 	TWeakObjectPtr<UPointLightComponent> Lamp;
 	FLinearColor Tint = FLinearColor::White;
 	float Flux = 0.f;
+	int32 Night = 0;	// how far it is turned down, in tenths of a stop
 };

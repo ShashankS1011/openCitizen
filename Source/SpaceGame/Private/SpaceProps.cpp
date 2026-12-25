@@ -4,6 +4,7 @@
 #include "SpaceCourierMotion.h"
 #include "SpaceGameMode.h"
 #include "SpaceShip.h"
+#include "SpaceWyvernSecond.h"
 #include "PlanetActor.h"
 
 #include "Components/PointLightComponent.h"
@@ -91,6 +92,7 @@ void ASpaceCrate::BeginPlay()
 	Kit->SetGenerateOverlapEvents(false);
 	Kit->SetCanEverAffectNavigation(false);
 	Kit->SetStaticMesh(Design);
+	wyvern2::Inside(Kit);	// (greys, no orange: it stands in her hold)
 	Kit->RegisterComponent();
 	Box->SetHiddenInGame(true,false);
 	Box->SetWorldScale3D(FVector(wyvern::courier::Depth,wyvern::courier::Width,wyvern::courier::Height)*.01);

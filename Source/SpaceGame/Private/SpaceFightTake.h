@@ -16,6 +16,7 @@ class APlanetActor;
  */
 struct FSpaceFightTake
 {
+	static void OverLand(AActor& Lens, const FVector& Up); // the film camera never lower than 30 cm over the land
 	FString HeroFile;    // the one picture that stands for the scene: taken in the middle of what it is about, not when it is over
 	bool bHero = false;
 	static constexpr int32 Tall = 789, Low = 790, Corner = 791, Moving = 792, Many = 793, Pressed = 794, Hurt = 795, Town = 796;
@@ -31,6 +32,7 @@ protected:
 	void Wall(UWorld& World, double AheadCm, double RightCm, double WideCm, double DeepCm, double HighCm, double TurnDeg = 0., bool bSeen = true);
 	/** Somewhere in the streets with things to get behind at both ends and a way to see from one to the other. */
 	bool FindStreet(ASpaceGameMode& Game, const TArray<FVector>& Around, FVector& From, FVector& To) const;
+	bool bSides = false; // the two sides told apart by what they wear: the watch on ours, working clothes on theirs
 	ASpaceNpc* Put(ASpaceGameMode& Game, ASpaceBattle* Battle, APlanetActor* Planet, int32 Faction, uint32 Seed, double AheadCm, double RightCm);
 	/** From their own side of what they are behind, so that both the waiting and the coming out are seen. */
 	bool Beside(ACameraActor& Lens, const ASpaceNpc& Who, double Dt);
@@ -59,7 +61,14 @@ protected:
 	FVector WasAt = FVector::ZeroVector;
 	FVector HeadWas[2] = {FVector::ZeroVector, FVector::ZeroVector}, HipsWas[2] = {FVector::ZeroVector, FVector::ZeroVector};
 	FVector LastFoot[2] = {FVector::ZeroVector, FVector::ZeroVector}, LastFace = FVector::ZeroVector;
-	bool bFootDown[2] = {false, false};
+	int32 FootDown[2] = {0, 0}; // for how many frames it has stood
+	double FootLow[2] = {0., 0.}; // and the lowest it was in them, over where it is to be: a foot that is drawn in the air still does not slide
+	TWeakObjectPtr<ASpaceBattle> Guns;
+	TWeakObjectPtr<APlanetActor> Ball;
+	int32 Sent = 0;      // how many have come since for those who are out of it
+	double GoneAt = -1.;
+	uint32 StarWas = 0; // whom it looked at the frame before
+	int32 StarFrame = 0; // and since when
 	bool bStruck = false;
 	FSpaceChaseShot Shot;
 	FVector SideAt = FVector::ZeroVector, SpotSeen = FVector::ZeroVector;

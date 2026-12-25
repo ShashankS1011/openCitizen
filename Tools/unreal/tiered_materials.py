@@ -1601,6 +1601,11 @@ def build_emissive_master(folder: str = ROOT_FOLDER):
     mul_emi = _expr(mat, unreal.MaterialExpressionMultiply, -140, 40)
     _connect(p_col, "", mul_emi, "A")
     _connect(p_str, "", mul_emi, "B")
+    # A ship's own lamps go down with the light outside (SpaceSeatLevel.cpp).
+    p_seat = _scalar_param(mat, "SeatLevel", 1.0, -420, 520)
+    mul_seat = _expr(mat, unreal.MaterialExpressionMultiply, 40, 40)
+    _connect(mul_emi, "", mul_seat, "A")
+    _connect(p_seat, "", mul_seat, "B")
 
     mul_base = _expr(mat, unreal.MaterialExpressionMultiply, -140, -120)
     _connect(p_col, "", mul_base, "A")
@@ -1608,7 +1613,7 @@ def build_emissive_master(folder: str = ROOT_FOLDER):
 
     _connect_prop(mul_base, "", mat, unreal.MaterialProperty.MP_BASE_COLOR)
     _connect_prop(p_metal, "", mat, unreal.MaterialProperty.MP_METALLIC)
-    _connect_prop(mul_emi, "", mat, unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    _connect_prop(mul_seat, "", mat, unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     _connect_prop(p_rough, "", mat, unreal.MaterialProperty.MP_ROUGHNESS)
     return _finish_material(mat, path)
 

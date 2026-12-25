@@ -15,6 +15,8 @@
 #include "SpaceDiegeticScreen.h"
 #include "SpaceGameMode.h"
 #include "SpaceShip.h"
+#include "SpaceWyvernSecond.h"
+#include "SpaceWyvernHelm.h"
 
 namespace
 {
@@ -30,9 +32,11 @@ namespace
 UMaterialInterface* FSpaceWyvernGlass::Coating()
 {
 	static const bool bUse = !FParse::Param(FCommandLine::Get(),TEXT("NoWyvernGlass"));
-	static const FString Package(TEXT("/Game/Art/Ships/V7/Wyvern/Refit/M_WyvernCanopy"));
+	// (The second ship's pane has another outline: with the first one's coat its contacts ran across the view.)
+	static const FString Own(TEXT("/Game/Art/Ships/V7/Wyvern/Second/M_Wyvern2Canopy"));
+	static const FString Package = wyvern2::Chosen() && FPackageName::DoesPackageExist(Own) ? Own : FString(TEXT("/Game/Art/Ships/V7/Wyvern/Refit/M_WyvernCanopy"));
 	if (!bUse || !FPackageName::DoesPackageExist(Package)) { return nullptr; }
-	return LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".M_WyvernCanopy")));
+	return LoadObject<UMaterialInterface>(nullptr,*(Package+TEXT(".")+FPackageName::GetShortName(Package)));
 }
 
 bool FSpaceWyvernGlass::Install(const UMaterialInstanceDynamic& Lens, TFunctionRef<UStaticMeshComponent*(const TCHAR*)> Mount)
@@ -89,7 +93,9 @@ void FSpaceWyvernGlass::Gauges(const ASpaceShip& Ship)
 			if (!IsValid(Display)) { continue; }
 			const double Stroke=I==Density ? Filter.Tint : Pane.Heat;
 			const auto& Mount=Display->GetRelativeTransform();
-			const FVector At=Mount.TransformPosition(FVector(1.2,(I==Density ? 1. : -1.)*(1.5+13.9*Stroke),12.4));
+			using FGlass = wyvern::helm::Glass;
+			const double Out = FGlass::bLarge ? FGlass::OutCm : 0., Down = FGlass::bLarge ? FGlass::DownCm : 0.;
+			const FVector At=Mount.TransformPosition(FVector(1.2,(I==Density ? 1. : -1.)*(1.5+13.9*Stroke-Out),12.4+Down));
 			if (!Marker->GetRelativeLocation().Equals(At,.002))
 			{
 				Marker->SetRelativeLocationAndRotation(At,Mount.GetRotation());

@@ -89,4 +89,16 @@ def illuminate(m):
     layout.lights(m,lamp,WHITE,IVORY,SEA,HONEY)
     for side in (-1,1):
         lamp("apron",m.end_x+20.,71.25+side*5.,5.499,11864,12.86,WHITE,.54)
+    if not m.industrial:
+        flood(m)
 
+
+# Floodlights on the hull, seen from a ship that comes in. SpaceSite lets a "work_light" reach further than the lamps of the rooms.
+FLOODS=(("mouth",-299.,27.,18.),("mouth",-299.,-27.,18.),("dock",30.,-66.,10.),("dock",-30.,-66.,10.),("yard",343.,-74.,28.),
+        ("yard",343.,-142.,28.),("wing",262.,76.,10.),("wing",262.,-76.,10.),("tower",31.,31.,66.),("tower",-31.,-31.,66.))
+
+
+def flood(m):
+    for place,x,y,z in FLOODS:
+        m.lights.append(dict(name=f"flood_{place}_{len(m.lights):03}",point=[x,y,z],colour=list(IVORY if place in ("yard","tower") else WHITE),
+             lumens_suggested=900000,radius_m=80.,source_radius_m=.8,work_light=True))

@@ -179,6 +179,9 @@ bool ASpaceNpc::PeekIsClean(const SpaceCoverGround::FSpot& Spot, const bool bOve
 	FCollisionQueryParams Query(FName(TEXT("PeekClean")), false, this);
 	Query.AddIgnoredActors(Everyone(GetWorld()));
 	FHitResult Hit;
+	// (Round the end of a generator there was room for the rifle, and two paces on the hose reels stood in the line: four looks out in fourteen seconds and not a shot.)
+	static const bool bPriorLine = FParse::Param(FCommandLine::Get(), TEXT("PriorPeekLine"));
+	if (!bPriorLine && Room >= 1. && GetWorld()->LineTraceSingleByChannel(Hit, Muzzle, Muzzle+Aim*FMath::Clamp((Chest-Muzzle) | Aim, 1., 260.), ECC_Visibility, Query)) { return false; }
 	return !GetWorld()->SweepSingleByChannel(Hit, Butt+Aim*6., Muzzle, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(static_cast<float>(6.*Room)), Query)
 		&& (bOver || !GetWorld()->SweepSingleByChannel(Hit, Elbow, Grip, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(static_cast<float>(5.5*Room)), Query));
 }

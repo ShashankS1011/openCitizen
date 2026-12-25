@@ -113,6 +113,12 @@ namespace
 
 int32 SpaceFightCharge::GoneOff() { return Gone; }
 
+void SpaceFightCharge::Sweep()
+{
+	for (FLoose& Each : Things) { if (Each.Thing.IsValid()) { Each.Thing->Destroy(); } }
+	Things.Reset();
+}
+
 int32 SpaceFightCharge::Take(ASpaceNpc& By)
 {
 	UWorld* World = By.GetWorld();

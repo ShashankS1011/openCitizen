@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 from hashlib import sha256
 import json
+import math
 
 from ..civic.finish import finish
 from ..walkin_survey import ROOT
@@ -31,6 +32,8 @@ KIT = ROOT / "SourceAssets/generated/loc_kit/meridian_harbour"
 LAYER = ROOT / "Content/Places/meridian_next_harbour_v1.json"
 SCHEMA = "meridian_harbour_v1"
 MANIFEST = "meridian_harbour.json"
+# Allowed drift of the sailing lanes, as in SpaceMeridianHarbour.h.
+SIDE, HEIGHT = 0.05, 0.5
 FOLDER = "/Game/Art/Modular/MeridianHarbour"
 MODULES = {
     "steps": landing.build,
@@ -89,14 +92,41 @@ def layer():
         data["instances"].append([ids.index(key), 0, *pose])
     if set(range(len(ids))) != {r[0] for r in data["instances"]}:
         raise ValueError("Unplaced component in harbour kit")
+    data["lanes"] = surveyed(json.loads(layout.BASE.read_bytes())["high_line"])
     return data
 
 
-def fingerprint(high_line, rows, lights):
-    """Runtime guard for the two boat passages and installed hardware.
+def courses(high_line):
+    """The six rounds of the boats, then the two of the ferry, as x, y, z."""
+    rounds = [v["track"] for v in high_line["harbour_traffic"]] + high_line["scenic"]["departures"]
+    return [[p[:3] for p in track] for track in rounds]
+
+
+def surveyed(high_line):
+    return [[[round(float(v), 2) for v in p] for p in track] for track in courses(high_line)]
+
+
+def drift(high_line, lanes):
+    """How far today's lanes lie from the surveyed ones: metres sideways and in height.
+
+    The game allows SIDE and HEIGHT: a larger world has a flatter sea, which
+    lifts the far ends of the lanes and changes nothing else.
+    """
+    now = courses(high_line)
+    if [len(t) for t in now] != [len(t) for t in lanes]:
+        raise ValueError("Other number of points in a sailing lane")
+    pairs = [pair for a, b in zip(now, lanes) for pair in zip(a, b)]
+    return (
+        max(math.hypot(p[0] - q[0], p[1] - q[1]) for p, q in pairs),
+        max(abs(p[2] - q[2]) for p, q in pairs),
+    )
+
+
+def fingerprint(rows, lights):
+    """Runtime guard for the installed hardware and its lamps.
 
     Quantise before folding. The inputs have five decimal places or less.
-    A mismatched survey falls back to the original city without this layer.
+    A mismatch leaves this layer out and is an error in the log.
     """
     value = 0xCBF29CE484222325
 
@@ -110,10 +140,6 @@ def fingerprint(high_line, rows, lights):
             for component in point:
                 word(component * 1e5)
 
-    for v in high_line["harbour_traffic"]:
-        fold(v["track"])
-    for course in high_line["scenic"]["departures"]:
-        fold(course)
     fold(rows)
     for lamp in lights:
         fold([lamp["point"], lamp["panels"][0]["point"]])

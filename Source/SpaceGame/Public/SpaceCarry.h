@@ -41,8 +41,8 @@ namespace SpaceCarry
 	inline FHand Off(FHand H) { return SpaceDaily::Mirror(H); }
 
 	/** A sack hangs over the shoulder: where a point along it goes when it is bent so much (0 to 1), and which way its skin looks there.
-	 * Tight over the top, and from there straight down before and behind. */
-	constexpr double SackRound = 12.5, SackHangs = 1.24;
+	 * Tight over the top, and from there straight down before and behind. (Seventy degrees were not down: the ends stood off chest and back like a bent pipe.) */
+	constexpr double SackRound = 11., SackHangs = 1.5;
 	constexpr double BarOut = 22.; // the push bar, back from the pallet's edge: room for the feet
 	inline void Drape(double Along, double Bent, double& OutAlong, double& OutUp, double& OutTurn)
 	{
@@ -136,6 +136,37 @@ namespace SpaceCarry
 	};
 
 	/** What the body and the load are to do this instant. The place where it stands is the caller's, in the person's own directions. */
+	/** Somebody who really lifted such a thing, walked with it and set it down. Seconds of each clip; the names as in SpaceDailyTakes.h. */
+	struct FLoadTake
+	{
+		ELoad Load = ELoad::None;
+		const char *Lift = nullptr, *Walk = nullptr, *Set = nullptr, *Hold = nullptr; // (hold: standing with it)
+		double Grip = 1., Up = 2.;  // of the lift: the hands have it; it is where it is carried
+		double Down = 1.;           // of the setting down: it stands, and the hands let go
+		double Ahead = 52.;         // from between their feet to the middle of it, as it stood
+		double From = 0., To = 0.;  // how high its underside was where they took it, and where they set it
+		double LiftLong = 0., SetLong = 0.; // filled in by the game once the clips are there
+		unsigned Has = 0;           // 1 lift, 2 walk, 4 set, 8 standing with it
+	};
+	inline FLoadTake* LoadTakes(int& Count)
+	{
+		static FLoadTake Table[] = {
+			// (One man's lifts and one man's walk for all three: CMU motion capture database. His palms were 40 cm up, so the thing stood on something low.)
+			{ELoad::Tote, "Acts/MH_Box_Lift", "Acts/MH_Box_Walk", "Acts/MH_Box_Set", "Acts/MH_Box_Hold", .97, 1.63, 1.13, 40.8, 16., 19.},
+			{ELoad::Crate, "Acts/MH_Box_Lift", "Acts/MH_Box_Walk", "Acts/MH_Box_Set", "Acts/MH_Box_Hold", .97, 1.63, 1.13, 40.8, 15., 18.},
+			{ELoad::Carton, "Acts/MH_Box_Lift", "Acts/MH_Box_Walk", "Acts/MH_Box_Set", "Acts/MH_Box_Hold", .97, 1.63, 1.13, 40.8, 32., 35.},
+		};
+		Count = static_cast<int>(sizeof(Table)/sizeof(Table[0]));
+		return Table;
+	}
+	inline const FLoadTake* LoadTakeOf(ELoad Load)
+	{
+		int Count = 0;
+		const FLoadTake* All = LoadTakes(Count);
+		for (int I = 0; I < Count; ++I) { if (All[I].Load == Load && All[I].Has) { return All+I; } }
+		return nullptr;
+	}
+
 	struct FWant
 	{
 		ELoad Load = ELoad::None;
@@ -151,6 +182,9 @@ namespace SpaceCarry
 		double Hoist = 0.;         // a jerk upward to get a better hold, cm
 		double Dip = 0.;           // the knees give, cm
 		SpaceDaily::FBody Body;    // on top of all that: a glance, a turn, a sway
+		/** The captured clip under it: 1 lifting, 2 walking or standing with it, 3 setting down; how much of it is asked for, and where it is. */
+		struct FClip { int Kind = 0; double Share = 0., At = 0.; } Clip, Old; // (Old: the one before, below it while it comes in)
+		double Lower = 0.; // how much lower than in the clip the thing stands
 		bool On() const { return Weight > .001 && Load != ELoad::None; }
 	};
 
@@ -207,7 +241,12 @@ namespace SpaceCarry
 	constexpr double TowBack = 43.; // the bar behind their hips, while they draw it
 
 	/** How far from the middle of it they stand to take it up or set it down: room for the knees. */
-	inline double StandOff(const FLoad& L) { return L.Hold == EHold::Side ? .5*L.Wide+30. : L.Hold == EHold::Push ? .5*L.Deep+BarOut+33. : L.Hold == EHold::Pull ? .5*L.Deep+BarOut+TowBack : .5*L.Deep+31.+5.*std::clamp((L.Mass-8.)/18., 0., 1.); }
+	inline double StandOff(const FLoad& L)
+	{
+		int Count = 0;
+		const FLoadTake* All = LoadTakes(Count);
+		for (int I = 0; I < Count; ++I) { if (All[I].Has&1u && &LoadOf(All[I].Load) == &L) { return All[I].Ahead; } }
+		return L.Hold == EHold::Side ? .5*L.Wide+30. : L.Hold == EHold::Push ? .5*L.Deep+BarOut+33. : L.Hold == EHold::Pull ? .5*L.Deep+BarOut+TowBack : .5*L.Deep+31.+5.*std::clamp((L.Mass-8.)/18., 0., 1.); }
 
 	/** They stand this far behind the middle of a trunk to take it up: the hand goes down beside the knee, not behind it. */
 	constexpr double TrunkAhead = 11.;
@@ -226,7 +265,7 @@ namespace SpaceCarry
 	/** How far ahead of the hips the middle of the load is carried. */
 	inline double AheadOf(const FLoad& L) { return .5*L.Deep+(L.Hold == EHold::Low ? 17.5 : 16.); }
 
-	inline FBodyNow BodyFor(const FStand& S, const FWant& W, const FVec& At, double Yaw, bool bWalking)
+	inline FBodyNow BodyFor(const FStand& S, const FWant& W, const FVec& At, double Yaw, bool bWalking, double Strides = 0.)
 	{
 		const FLoad& L = LoadOf(W.Load);
 		const FReachDown Down = DownTo(S, L, W.bMirrored ? FVec{-At.X,At.Y,At.Z} : At, W.bMirrored ? -Yaw : Yaw);
@@ -236,7 +275,7 @@ namespace SpaceCarry
 		const bool bFront = L.Hold == EHold::Low || L.Hold == EHold::Hug;
 		const double Against = L.Hold == EHold::Push ? .17 : bFront ? -.38*Share*AheadOf(L)/20.5 : L.Hold == EHold::Hip || L.Hold == EHold::Hand ? 0. : L.Hold == EHold::Pull ? .10 : .05;
 		B.Lean = Down.Lean*W.Bow+(W.bHas ? Against*Up : 0.)+W.Body.Lean;
-		B.Drop = Down.Drop*W.Knees+W.Dip+(W.bHas ? 9.*Share*Up : 0.);
+		B.Drop = Down.Drop*W.Knees+W.Dip*(1.-.5*Strides)+(W.bHas ? 9.*Share*Up*(1.-.7*Strides) : 0.); // (Strides: on the way legs carry a load nearly straight. Two or three centimetres made it a crouch of forty degrees.)
 		B.Back = HipsBack(Down.Lean*W.Bow, Down.Drop*W.Knees, W.bHas ? 9.*Share*(1.-Up)*(bFront ? 1. : .6) : 0.)-(W.bHas && bFront ? 11.*Share*Up : 0.);
 		const double Aside = L.Hold == EHold::Hip ? 1.4 : L.Hold == EHold::Shoulder ? 1.5 : L.Hold == EHold::Drape ? 2.1 : L.Hold == EHold::Side ? 2.6 : L.Hold == EHold::Hand ? 2.9 : 0.;
 		B.Side = Sign*(W.Body.Side-(W.bHas ? Aside*Up : 0.));
@@ -294,7 +333,7 @@ namespace SpaceCarry
 	}
 
 	/** Knees: where they are now, left first; the load keeps ahead of them. */
-	inline FLoadNow LoadFor(const FStand& S, const FWant& W, const FVec& At, double Yaw, const FBones& Bones, const FVec (&Knee)[2], double Lean)
+	inline FLoadNow LoadFor(const FStand& S, const FWant& W, const FVec& At, double Yaw, const FBones& Bones, const FVec (&Knee)[2], double Lean, const FVec& Held = {}, double Own = 0.)
 	{
 		const FLoad& L = LoadOf(W.Load);
 		FLoadNow Out;
@@ -369,6 +408,14 @@ namespace SpaceCarry
 		}
 		else { P = Mix(P, Goes, Arms); }
 		P.Z += W.Hoist;
+		if (Own > 0.)
+		{
+			// Somebody carried such a thing: it goes where their hands went with it, and leaves its place or comes to it on the way.
+			P = Mix(P, Mix(At, Held-FVec{0.,L.Pick[1].At.Y,L.Pick[1].At.Z}, Ease(W.Up/.6)), Own);
+			// (Theirs was not as deep: clear of the belly.)
+			P.Y += Own*std::max(0., Hip.Y+.5*L.Deep+13.5-P.Y)*Ease((W.Up-.4)/.5);
+			Pitch *= 1.-Own; Turned *= 1.-Own;
+		}
 		const double Lies = Yaw*(1.-Ease(W.Up/.6))+Turned;
 		if (L.Hold == EHold::Low || L.Hold == EHold::Hug || L.Hold == EHold::Hand || W.Up < .5)
 		{
@@ -435,6 +482,7 @@ namespace SpaceCarry
 		bool Holding() const { return P == EPhase::Hold; }
 		/** The feet stay where they are. */
 		bool Planted() const { return P != EPhase::Idle && P != EPhase::Hold; }
+		double Stands = 1.e9; // how high its place is above their feet, from the caller
 		double Pace() const { return LoadOf(W.Load).Pace*Mix(1.05, .93, Slow); }
 
 		void Take(ELoad Load, std::uint32_t Seed)
@@ -464,6 +512,7 @@ namespace SpaceCarry
 			Dt = std::clamp(Dt, 0., .1);
 			if (P == EPhase::Idle) { W.Weight = std::max(0., W.Weight-Dt/.4); return; }
 			Clock += Dt*(P == EPhase::Hold ? 1. : Tempo); Since += Dt;
+			Follow(Dt, bWalking);
 			const FLoad& L = LoadOf(W.Load);
 			const double Heavy = std::clamp((L.Mass-3.)/22., 0., 1.), T = std::clamp(Clock/For, 0., 1.);
 			const double Wide = Mix(1.5, 7.5, Heavy);
@@ -475,19 +524,24 @@ namespace SpaceCarry
 				W.Weight = 1.;
 				W.Body.Nod = .34*Ease(T*1.6); W.Body.Lean = .05*Ease(T);
 				Feet(Wide, T*For);
-				if (T >= 1. && T*For >= .92) { Phases(EPhase::Down, Mix(.72, 1.02, Heavy)); }
+				if (T >= 1. && T*For >= .92)
+				{
+					const FLoadTake* Real = LoadTakeOf(W.Load);
+					Taken = Real && Real->Has&1u && std::abs(Real->From-Stands-5.) < 20. ? Real : nullptr;
+					Phases(EPhase::Down, Taken ? std::max(Taken->Grip-Holds, .3) : Mix(.72, 1.02, Heavy));
+				}
 				else if (T >= 1.) { For = .93; }
 				break;
 			case EPhase::Down:
 				W.Body.Nod = Mix(.34, .20, Ease(T)); W.Body.Lean = .05*(1.-T);
 				W.Bow = Ease(T/.94); W.Knees = Ease((T-.06)/.94);
-				for (int I = 0; I < 2; ++I) { W.Take[I] = Ease((T-(I == First ? .16 : .24))/.76); }
-				if (T >= 1.) { W.Take[0] = W.Take[1] = 1.; Phases(EPhase::Grip, Mix(.18, .42, Heavy)+.15*Roll()); }
+				for (int I = 0; I < 2; ++I) { W.Take[I] = Taken ? Ease((Clock-For+.45)/.45) : Ease((T-(I == First ? .16 : .24))/.76); }
+				if (T >= 1.) { W.Take[0] = W.Take[1] = 1.; Phases(EPhase::Grip, Taken ? Holds : Mix(.18, .42, Heavy)+.15*Roll()); }
 				break;
 			case EPhase::Grip:
 				// They take the slack up: shoulders back a little before anything moves.
 				W.Bow = 1.-.035*Ease(T)*Heavy; W.Knees = 1.; W.Body.Nod = Mix(.20, .06, Ease(T));
-				if (T >= 1.) { W.bHas = true; Phases(EPhase::Lift, LiftTime(L)); }
+				if (T >= 1.) { W.bHas = true; Phases(EPhase::Lift, Taken ? std::max(Taken->Up-Taken->Grip, .3) : LiftTime(L)); }
 				break;
 			case EPhase::Lift:
 				W.Up = T; Lifted(L, T, Heavy, false);
@@ -517,21 +571,26 @@ namespace SpaceCarry
 			case EPhase::Eye:
 				W.Up = 1.; W.Body.Nod = .36*Ease(T*1.5);
 				Feet(Wide, Clock);
-				if (T >= 1. && Clock >= .92) { Phases(EPhase::Lower, LiftTime(L)*Mix(1.05, 1.2, Roll())); }
+				if (T >= 1. && Clock >= .92)
+				{
+					const FLoadTake* Real = LoadTakeOf(W.Load);
+					Taken = Real && Real->Has&4u && std::abs(Real->To-Stands-5.) < 20. ? Real : nullptr;
+					Phases(EPhase::Lower, Taken ? std::max(Taken->Down, .3) : LiftTime(L)*Mix(1.05, 1.2, Roll()));
+				}
 				else if (T >= 1.) { For = .93; }
 				break;
 			case EPhase::Lower:
 				W.Up = 1.-T; Lifted(L, 1.-T, Heavy, true);
 				W.Body.Nod = Mix(.36, .16, T);
-				if (T >= 1.) { W.Up = 0.; W.Bow = W.Knees = 1.; W.bHas = false; Phases(EPhase::Let, Mix(.20, .34, Heavy)); }
+				if (T >= 1.) { W.Up = 0.; W.Bow = W.Knees = 1.; W.bHas = false; Phases(EPhase::Let, Taken ? Holds : Mix(.20, .34, Heavy)); }
 				break;
 			case EPhase::Let:
 				W.Bow = W.Knees = 1.; W.Body.Nod = .16;
-				if (T >= 1.) { Phases(EPhase::Rise, Mix(.80, 1.12, Heavy)); }
+				if (T >= 1.) { Phases(EPhase::Rise, Taken ? std::max(Taken->SetLong-Taken->Down-Holds, .8) : Mix(.80, 1.12, Heavy)); }
 				break;
 			case EPhase::Rise:
 				W.Bow = 1.-Ease((T-.08)/.92); W.Knees = 1.-Ease(T/.90); W.Body.Nod = .16*(1.-Ease(T));
-				for (int I = 0; I < 2; ++I) { W.Take[I] = std::min(W.Take[I], 1.-Ease((T-(I == First ? 0. : .07))/.62)); if (W.Take[I] >= 1.) { W.Take[I] = .9999; } }
+				for (int I = 0; I < 2; ++I) { W.Take[I] = std::min(W.Take[I], 1.-Ease(Taken ? (Clock-(I == First ? 0. : .05))/.45 : (T-(I == First ? 0. : .07))/.62)); if (W.Take[I] >= 1.) { W.Take[I] = .9999; } }
 				Feet(Mix(Wide, 0., Ease((T-.7)/.02)), (T-.7)*For+.05);
 				W.Weight = 1.-Ease((T-.72)/.28);
 				if (T >= 1.) { const bool bM = W.bMirrored; W = {}; W.bMirrored = bM; P = EPhase::Idle; }
@@ -541,6 +600,38 @@ namespace SpaceCarry
 		}
 
 	private:
+		static constexpr double Holds = .12; // the hands on it, before it moves and after
+
+		/** The clip of whoever really did it keeps the time of the phases, so the sums above stay right where it is not shown. */
+		void Follow(double Dt, bool bWalking)
+		{
+			const FLoadTake* Real = LoadTakeOf(W.Load);
+			if (!Real && !W.Clip.Kind) { return; }
+			const bool bLifts = Taken && (P == EPhase::Down || P == EPhase::Grip || P == EPhase::Lift), bSets = Taken && (P == EPhase::Lower || P == EPhase::Let || P == EPhase::Rise);
+			const int Kind = bLifts ? 1 : bSets ? 3 : (P == EPhase::Hold || P == EPhase::Eye) && Real && Real->Has&10u ? 2 : 0;
+			auto& C = W.Clip;
+			// (Out in good time before the end: at the last frame they stand as they stand.)
+			const bool bOut = bSets && P == EPhase::Rise && For-Clock < .45;
+			if (C.Kind != Kind)
+			{
+				// (From one of theirs into another at once: by way of our own sums the box would bob.)
+				if (Kind) { if (C.Share > .001) { W.Old = C; } C = {Kind, 0., Kind == 2 ? Slow*9. : 0.}; }
+				else
+				{
+					C.Share -= Dt/.4; W.Old.Share -= Dt/.4;
+					if (C.Share <= 0.) { C = {}; W.Old = {}; }
+				}
+			}
+			else if (Kind) { C.Share = std::clamp(C.Share+(bOut ? -Dt : Dt)/.4, 0., 1.); }
+			if (C.Share >= 1.) { W.Old = {}; }
+			if (C.Kind == 2) { C.At += Dt; }
+			if (W.Old.Kind == 2) { W.Old.At += Dt; }
+			else if (W.Old.Kind == 1 && Real) { W.Old.At = std::min(W.Old.At+Dt*Tempo, std::max(Real->LiftLong-.04, 0.)); }
+			W.Lower = bLifts ? Taken->From-Stands : bSets ? Taken->To-Stands : 0.;
+			if (C.Kind == 1 && bLifts) { C.At = P == EPhase::Down ? std::min(Clock, For) : P == EPhase::Grip ? Taken->Grip-Holds+std::min(Clock, For) : Taken->Grip+std::min(Clock, For); }
+			if (C.Kind == 3 && bSets) { C.At = std::min((P == EPhase::Lower ? 0. : P == EPhase::Let ? Taken->Down : Taken->Down+Holds)+std::min(Clock, For), std::max(Taken->SetLong-.04, 0.)); }
+		}
+
 		static double LiftTime(const FLoad& L)
 		{
 			const double Heavy = std::clamp((L.Mass-3.)/22., 0., 1.);
@@ -594,6 +685,7 @@ namespace SpaceCarry
 		double Roll() { Dice ^= Dice << 13; Dice ^= Dice >> 17; Dice ^= Dice << 5; return (Dice&0xffffffu)/double(0x1000000); }
 
 		FWant W;
+		const FLoadTake* Taken = nullptr; // this lift or this setting down goes by somebody's own
 		EPhase P = EPhase::Idle;
 		double Clock = 0., For = 1., Since = 0., Tempo = 1., Slow = .5, Again = 6., HoistAt = -1., FootFrom[2] = {0.,0.};
 		int First = 1;

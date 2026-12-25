@@ -91,7 +91,8 @@ class TestNpcSpatialAndOutfitIntegrity(unittest.TestCase):
         self.assertIn("LineTraceMultiByChannel", mind)
         self.assertIn("HasWalkableFootprint", mind)
         self.assertIn("OverlapBlockingTestByChannel", mind)
-        self.assertIn("FCollisionShape::MakeCapsule(24.f, 60.f)", mind)
+        # Everybody fits a 24 cm capsule; only somebody working up close (at a counter, a wall) may stand with 17.
+        self.assertIn("FCollisionShape::MakeCapsule(bUpClose ? 17.f : 24.f, 60.f)", mind)
         self.assertIn("if (Hit.bStartPenetrating)", mind)
         self.assertIn("NearCm > 6500.0", mind)
         self.assertIn("NpcUnwedge", mind)

@@ -8,6 +8,8 @@
 #include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "SpaceMeridianEdge.h"
+#include "SpaceMeridianMends.h"
 #include "SpaceMeridianWindward.h"
 #include "SpaceMeridianRenewal.h"
 #include "SpacePlaceLayer.h"
@@ -119,7 +121,11 @@ namespace SpaceMeridianQuarters
 			TEXT("mktr_platform_bench_and_shelter_6m"), TEXT("mktr_ticket_holo_kiosk_2m"),
 			TEXT("mku_industrial_air_scrubber_3m"), TEXT("mku_worn_holo_menu_board_2m"),
 			TEXT("mkst_cafe_bistro_patio_set_3m"), TEXT("mkst_street_food_synth_cart_3m"),
-			TEXT("mkf_street_kiosk_counter_4m"), TEXT("mkst_public_comm_booth_pod_3m")
+			TEXT("mkf_street_kiosk_counter_4m"), TEXT("mkst_public_comm_booth_pod_3m"),
+			// Equal pieces that give way to different ones in the squares and streets.
+			TEXT("st2_civic_plaza_monument_16m"), TEXT("mkhs_holo_art_pedestal_2m"),
+			TEXT("mkhs_brass_wayfinding_monolith_3m"), TEXT("mkf_aeroponic_foliage_cluster"),
+			TEXT("mkl_holo_directory_kiosk")
 		};
 		int32 Prev = INDEX_NONE, Removed = 0;
 		for (const auto& Value : *Changes)
@@ -461,11 +467,18 @@ namespace SpaceMeridianQuarters
 
 	bool Requested()
 	{
-		// The published layout is part of Meridian NEXT. Legacy QA controls
-		// intentionally omit the layer when taking the base-city reference.
-		const TCHAR* Args = FCommandLine::Get();
-		return !FParse::Param(Args, TEXT("NoMeridianQuarters")) &&
-			(!FParse::Param(Args, TEXT("AutoQA")) || FParse::Param(Args, TEXT("MeridianQuarters")));
+		// The published layout is part of Meridian NEXT, in the checks as in the game.
+		// -NoMeridianQuarters shows the city beneath it, for comparison.
+		return !FParse::Param(FCommandLine::Get(), TEXT("NoMeridianQuarters"));
+	}
+
+	bool Matches()
+	{
+		if (OnTrial()) { return true; }
+		const FString Places = FPaths::ProjectContentDir() / TEXT("Places");
+		FString Base, Layout;
+		return FFileHelper::LoadFileToString(Base, *(Places / TEXT("meridian_next_v2.json"))) && Pinned(Base, SpaceQuarterStamp::Parent)
+			&& FFileHelper::LoadFileToString(Layout, *(Places / TEXT("meridian_next_quarters_v1.json"))) && Pinned(Layout, SpaceQuarterStamp::Layout);
 	}
 
 	bool FullDistricts()
@@ -484,9 +497,15 @@ namespace SpaceMeridianQuarters
 		TSharedPtr<FSpaceQuarterLights> Lights;
 		int32 Level = 3;
 		FParse::Value(FCommandLine::Get(), TEXT("MeridianQuarterLevel="), Level);
+		if (Level >= 3 && !OnTrial()) { SpaceMeridianEdge::Read(Directory, SpaceQuarterStamp::Layout); }
 		if (Level > 0 && !Assemble(Directory, Base, Report, FMath::Min(Level, 3), Lights, Streets))
 		{
 			UE_LOG(LogTemp, Error, TEXT("[quarters] REFUSED: base, kit or layout mismatch. Keeping existing blocks."));
+		}
+		else if (Level >= 3 && !OnTrial())
+		{
+			SpaceMeridianMends::Add(Directory, SpaceQuarterStamp::Layout, Report);
+			SpaceMeridianEdge::Apply(Report);
 		}
 		return Lights;
 	}
@@ -499,18 +518,39 @@ namespace SpaceMeridianQuarters
 	static void FitStreetRange(const FString& MeshPath, UHierarchicalInstancedStaticMeshComponent& Shapes)
 	{
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStreetRange"));
+		// The land round the city: huts, beds and tools go when they are three pixels wide, the hedges, which stand in rows, at one.
+		if (!bPrior && Shapes.GetStaticMesh() && SpaceMeridianEdge::Stands())
+		{
+			const double Wide = 2. * Shapes.GetStaticMesh()->GetBounds().SphereRadius;
+			const bool bHedge = MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianGalleries/SM_mg39_v_"));
+			if (bHedge || (Wide < 1600. && (MeshPath.StartsWith(TEXT("/Game/Art/Modular/EdgeYards/SM_ew03_")) || MeshPath.StartsWith(TEXT("/Game/Art/Modular/EdgeWorks/")))))
+			{
+				const double From = FMath::Clamp(Wide * (bHedge ? 900. : 300.), 20000., 400000.);
+				Shapes.SetCullDistances(FMath::RoundToInt32(From), FMath::RoundToInt32(From * 1.35));
+				Shapes.bCastFarShadow = false;
+				if (Wide < 250.) { Shapes.bAffectDistanceFieldLighting = false; }
+				return;
+			}
+		}
 		const FString Head = TEXT("/Game/Art/Modular/MeridianWorks/SM_ub49_");
 		if (bPrior || !Shapes.GetStaticMesh() || !MeshPath.StartsWith(Head)) { return; }
 		static const TCHAR* const Loose[] = {
 			TEXT("streetgoods_"), TEXT("streetlife_"), TEXT("verge_"), TEXT("quay_"), TEXT("square_"),
 			TEXT("courtgarden_"), TEXT("kitchen_"), TEXT("wash_"), TEXT("salvage."), TEXT("teabreak."),
 			TEXT("lathecart."), TEXT("porcelain."), TEXT("mender."), TEXT("roadster."),
-			TEXT("rooflife_"), TEXT("wallfront_") };
+			TEXT("rooflife_"), TEXT("wallfront_"), TEXT("plaza_") };
 		const FString Name = MeshPath.Mid(Head.Len());
 		// The windows of a whole wall and a whole roof belong to the building: they stay as long as it is more than a dot.
 		if (Name.StartsWith(TEXT("wallfront_sides_")) || Name.StartsWith(TEXT("rooflife_deck_")))
 		{
 			Shapes.SetCullDistances(450000, 600000);
+			Shapes.bCastFarShadow = false;
+			return;
+		}
+		// The rooms of the guildhouses are seen only through their gates and windows.
+		if (Name.StartsWith(TEXT("guildhall_")))
+		{
+			Shapes.SetCullDistances(60000, 80000);
 			Shapes.bCastFarShadow = false;
 			return;
 		}
@@ -529,11 +569,32 @@ namespace SpaceMeridianQuarters
 
 	void Configure(const FString& MeshPath, UHierarchicalInstancedStaticMeshComponent& Shapes)
 	{
+		// The country's own trees round the city: just as the planet draws them, in their own bark and leaves, and never cut off.
+		const bool bSways = MeshPath.StartsWith(TEXT("/Game/Planet/Wild/SM_Tree_"));
+		if (bSways || MeshPath.StartsWith(TEXT("/Game/BlackAlder/")))
+		{
+			Shapes.EmptyOverrideMaterials();
+			Shapes.SetCullDistances(0, 0);
+			Shapes.SetCastShadow(true);
+			Shapes.bCastFarShadow = false;
+			Shapes.bUseAsOccluder = false;
+			Shapes.bAffectDistanceFieldLighting = false;
+			Shapes.bAffectDynamicIndirectLighting = false;
+			// (The newer woods move in the wind, close by, by their own height.)
+			Shapes.bEvaluateWorldPositionOffset = bSways;
+			if (bSways && Shapes.GetStaticMesh())
+			{
+				Shapes.SetDefaultCustomPrimitiveDataFloat(0, static_cast<float>(Shapes.GetStaticMesh()->GetBounds().BoxExtent.Z * .02));
+				Shapes.WorldPositionOffsetDisableDistance = 11000;
+			}
+			return;
+		}
 		FitStreetRange(MeshPath, Shapes);
 		if (MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianPodia/SM_urb_dense_midrise_row_48m.")) ||
 			MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianPodia/SM_rf3_cracker_monolith_150m.")) ||
 			MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianWorks/SM_ub49_cracker_")) ||
 			MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianWorks/SM_ub49_office_")) ||
+			MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianWorks/SM_ub49_hood_")) ||
 			MeshPath.StartsWith(TEXT("/Game/Art/Modular/MeridianWorks/SM_ub49_gardenhouse_")))
 		{
 			Shapes.SetCullDistances(1500000, 1800000);
