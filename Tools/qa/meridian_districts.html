@@ -216,7 +216,7 @@ body.planning :is(#browse,#mapKey,#hours,#info,#composition){display:none}
 </dialog>
 <section><details><summary>How to read these plans</summary>
 <p id="help">Select a block or a mint street link to zoom in. Drag to pan and pinch or scroll to zoom. With the map focused, use the arrow keys to pan, + and − to zoom and Escape to fit all blocks.</p>
-<p>The map uses the building and street geometry from Meridian NEXT. The surrounding blue-gray footprints show the original city at a height of 1.75 m. A named landmark marks its plot only. Pale stripes mark dropped curbs. Mint links follow the checked routes between blocks. Each distance includes both approaches to the crossing.</p>
+<p>The map uses the building and street geometry from Meridian NEXT. The surrounding blue-gray footprints show the original city at a height of 1.75 m. Landmarks without numbers show the plot alone. Pale stripes mark dropped curbs. Mint links follow the checked routes between blocks. Each distance includes both approaches to the crossing.</p>
 <p id="method"></p><p id="extensions" hidden></p><p>Bare paving is excluded from designed area. Where present, terraces mark supported ground-level floors outside the retained walls. The earlier view shows the original building envelopes on the same plots. Each small white dot in Walks represents a usable doorway. The amber lines follow the walking network on all accessible levels. Zoom in and pick a white dot in Walks to plan a route to its public stop.</p>
 </details></section>
 <script>
@@ -235,7 +235,7 @@ let blocks,links,context,all,area
 const colors={outer:'#2e5157',walls:'#a6dacf',banks:'#bd946d',plot:'#31464f',previous:'#8ca4b1',retained:'#8da8bc',buildings:'#ece6d4',upper:'#f0b169',street:'#a47e51',
  gardens:'#548e73',water:'#548eb3',service:'#bc7755',furniture:'#ffc18e',shade:'#c893ae',links:'#68ffe2',walks:'#ffd589',doors:'#fafffc',sidewalks:'#475e69',roads:'#101c24',
  terraces:'#8c7570',drainage:'#5fb4d5'}
-const labels={outer:'Outer lots',walls:'Tower walls',banks:'Arcade shops',previous:'Earlier footprints',retained:'Retained buildings',buildings:'New wings',upper:'Upper plates',street:'Public paths',
+const labels={outer:'Outer lots',walls:'Tower walls',banks:'Arcade & street shops',previous:'Earlier footprints',retained:'Retained buildings',buildings:'New wings',upper:'Upper plates',street:'Public paths',
  gardens:data.blocks.some(b=>'water' in b.areas)?'Planting':'Beds & basins',water:'Basins',service:'Equipment bays',furniture:'Fixtures',shade:'Shade',links:'Street links',walks:'Path centerlines',doors:'Doorways',sidewalks:'Sidewalks',roads:'Roads',
  terraces:'Terraces',drainage:'Rain collectors'}
 const modes=[['Ground level','retained buildings street gardens furniture'],['Upper level','retained buildings upper shade'],['Walks','walks doors'],['Earlier buildings','previous']]
@@ -259,7 +259,13 @@ if(data.additional){
  const a=data.additional
  get('scope').hidden=get('extensions').hidden=false
  get('scope').textContent='The area totals cover the district plans and use their outer building envelopes. The walking map also shows the ground floor under each refitted tower and the surrounding lots.'
- get('extensions').textContent='A further '+fmt(a.routes)+' public walks serve '+fmt(a.venues)+' places across '+a.towers+' tower lots and '+(a.lots-a.towers)+' connecting court'+(a.lots-a.towers===1?'':'s')+'. The pale green sections show tower walls at standing height. The openings in each arcade shop match its installed doorway. Thresholds include the tower entrances and both ends of the through passages.'
+ get('extensions').textContent='Beyond the district plans, '+fmt(a.routes)+' public walks serve '+fmt(a.venues)+' places across '+a.lots+' outer lots. The pale green sections show tower walls at standing height. White thresholds include tower entrances and both ends of through passages.'
+ if(a.extensions){
+  const labels={counter:['lower shop','lower shops'],upper:['shop gallery','shop galleries'],lookout:['Lantern lookout','Lantern lookouts']}
+  const stops=Object.entries(labels).filter(([kind])=>a.extensions[kind]).map(([kind,pair])=>fmt(a.extensions[kind])+' '+pair[+(a.extensions[kind]!==1)])
+  get('extensions').textContent+=' Across the map, the new stops include '+new Intl.ListFormat('en').format(stops)+'.'
+  if(a.extensions.counter)get('extensions').textContent+=' Shop thresholds on lower streets sit below the raised plots.'
+ }
 }
 for(const kind of ['room','lobby','lookout'])get(kind+'Key').hidden=!data.visitor?.stops.some(row=>row[3]===kind)
 // Match the numbered in-game camera districts, largest first.
@@ -292,7 +298,7 @@ function setArea(a){
  get('address').replaceChildren(new Option('All blocks',''))
  for(const b of blocks.filter(b=>!b.annex))get('address').add(new Option(b.bid+' · '+b.name,b.bid))
  if(linked){
-  const group=document.createElement('optgroup');group.label='Tower streets & courts'
+  const group=document.createElement('optgroup');group.label='Outer streets & courts'
   for(const b of blocks.filter(b=>b.annex))group.append(new Option(b.bid+' · '+b.name,b.bid))
   get('address').append(group)
  }
@@ -339,6 +345,8 @@ function drawLot(b){
   if(s.walls){
    paint(s.base,'#213f48','#658f91',.9)
    paint(s.walls,mode===4?'#729c9b':colors.walls,'#203e43')
+  }
+  if(s.banks){
    paint(s.banks,mode===4?'#614f43':mode===2?'#674f45':colors.banks,'#10252e',Math.max(.9,.19*scale))
    if(scale>2)stroke(s.banks,'#efcea2',Math.max(.6,.082*scale))
   }
@@ -447,9 +455,19 @@ function info(){
   if(b.annex){
    get('sub').textContent=zone(b)+' · '+fmt(Math.round(b.areas.plot))+' m² plot'
    copy=mode===3?'The earlier outline shows the building envelopes before the ground-level refit.':
-    fmt(b.walks)+' public walks · '+b.gates+' pavement approaches · '+b.lobbies+' tower entrances · '+b.rooms+' retained rooms · '+b.counters+' counters.'
-   if(mode===1)copy+=' The tower section remains at ground level.'
-   if(mode!==3)button('adjacent','Walk here',()=>guide.open(b.bid,b.bid))
+    [fmt(b.walks)+' public walks',b.gates&&b.gates+' pavement approaches',b.lobbies&&b.lobbies+' tower entrances',
+     b.rooms&&b.rooms+' retained rooms',b.counters&&b.counters+' counters'].filter(Boolean).join(' · ')+'.'
+   if(mode===1&&b.lobbies)copy+=' The tower section remains at ground level.'
+   if(mode!==3&&b.name==='Lower street')copy+=' Open the walking map to see which public streets reach these counters.'
+   if(mode!==3){
+    if(b.landings){
+     const [from,start]=b.landings[0]
+     if(b.landings.length===2&&b.landings.every(leg=>leg[1]===start))copy+=' Both stairs start on the same pavement in block '+from+'.'
+     if(mode===2)copy+=' This view overlays all floors. Select a white doorway to follow its route.'
+     if(b.counters)button('adjacent','Walk to a shop',()=>guide.open(from,b.bid,String(start)))
+     b.landings.forEach(([lot,a,z],i)=>button('adjacent','Take stair '+(i+1),()=>guide.open(lot,b.bid,String(a),String(z))))
+    }else button('adjacent','Walk here',()=>guide.open(b.bid,b.bid))
+   }
   }else if(mode===3)copy='Earlier buildings covered '+fmt(Math.round(total('previous')))+' m². The new plan retains '+fmt(Math.round(total('retained')))+' m² and brings the total building footprint to '+percent('buildings')+'.'
   else{
    copy=(mode===1?fmt(Math.round(total('upper')))+' m² of upper plates. ':'')+

@@ -5,11 +5,14 @@
 #include "SpaceLog.h"
 #include "SpaceReview.h"
 #include "SpaceShipMeter.h"
+#include "SpaceSeatLevel.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "PBDRigidsSolver.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
+#include "SpaceEyeReading.h"
 #include "SpaceDaylight.h"
 #include "SpaceCloudscape.h"
+#include "SpaceDailyRain.h"
 #include "SpaceNightAir.h"
 #include "SpaceLunar.h"
 
@@ -25,6 +28,7 @@
 #include "SpaceSite.h"
 #include "SpaceOrbitalShuttle.h"
 #include "SpaceShuttle.h"
+#include "SpaceMeshWatch.h"
 #include "SpacePadArrival.h"
 #include "SpaceQuarterWalks.h"
 #include "SpaceMeridianQuarters.h"
@@ -86,6 +90,7 @@
 #include "TextureResource.h"
 #include "Components/CapsuleComponent.h"
 #include "UnrealClient.h"
+#include "SpaceMeridianChoice.h"
 #include "DynamicRHI.h"
 #include "RHIStats.h"
 #include "RenderTimer.h"
@@ -116,6 +121,25 @@ namespace
 	constexpr float CloudSurfaceFraction = .77f;
 	constexpr float ExteriorSkyIntensityDesert = 1.38f;
 	constexpr float ExteriorSkyIntensityAirless = 0.42f;
+
+	// The colour of the sky's light on the ground, and the gain that keeps its brightness.
+	// -ShadeTint=1 is a trial, off by default: on 24 December a neutral wall in Port Meridian showed 4.5 times more
+	// blue than red in clear noon shade and 1.9 in the evening. An eye used to the place sees such shade far less blue.
+	// Local: the same for one place alone (-CityShadeTint), from 0 to 1.5.
+	FLinearColor ExteriorSkyColour(bool bDesert, float& Gain, float Local = 0.f)
+	{
+		static const float Everywhere = []
+		{
+			float Value = 0.f;
+			FParse::Value(FCommandLine::Get(), TEXT("ShadeTint="), Value);
+			return FMath::Clamp(Value, 0.f, 1.5f);
+		}();
+		const float ShadeTint = FMath::Max(Everywhere, Local);
+		const FLinearColor Sky = bDesert ? FLinearColor(1.0f, 0.94f, 0.84f) : FLinearColor(1.0f, 0.98f, 0.95f);
+		const FLinearColor Tinted(Sky.R, Sky.G - 0.16f * ShadeTint, Sky.B - 0.35f * ShadeTint);
+		Gain = Sky.GetLuminance() / Tinted.GetLuminance();
+		return Tinted;
+	}
 
 	// Calibrated indoor exposure floor (EV100): below our calibrated interior EVs (7.8-8.4) so rooms
 	// self-expose naturally without clamping shadows or blowing out sconces.
@@ -177,13 +201,15 @@ namespace
 	//   Bright midday (>= 20):   11.5 .. 12.6 (sunlit ground stays crisp, never clipped to white)
 	double ComputeOutdoorMinExposureEV(const double SunElevDeg)
 	{
+		// -NightEV=3.2: the eye opens a stop less in the depth of night, where open land in moonlight looks like day. (2.2: as before.)
+		static const double Night = []() { float V = 2.2f; FParse::Value(FCommandLine::Get(), TEXT("NightEV="), V); return static_cast<double>(FMath::Clamp(V, 1.f, 4.f)); }();
 		if (SunElevDeg <= -12.0)
 		{
-			return 2.2;
+			return Night;
 		}
 		if (SunElevDeg < -2.0)
 		{
-			return FMath::Lerp(2.2, 4.0, (SunElevDeg + 12.0) / 10.0);
+			return FMath::Lerp(Night, 4.0, (SunElevDeg + 12.0) / 10.0);
 		}
 		if (SunElevDeg < 0.0)
 		{
@@ -644,6 +670,7 @@ void ASpaceGameMode::StartPlay()
 			Ship->SnapParts(1.0, bSavedRampShut ? 0.0 : 1.0);
 			Ship->bAutoGear = bSavedAutoGear;
 		}
+		SpaceMeshWatch::HoldArrival(*World); // -ArrivalHold: dark until the near meshes and the ground underfoot are there, 10 s at most
 	}
 	// Start terrain generation before the renderer's first frame. A fresh
 	// profile can spend several seconds in that frame loading other assets.
@@ -708,7 +735,9 @@ void ASpaceGameMode::SpawnSky()
 	{
 		// Clouds with an edge throw shadows with one.
 		SunLight->CloudShadowExtent = 32.f;
-		SunLight->CloudShadowMapResolutionScale = 4.f; // 2048 across: some thirty metres to a texel near the ground
+		// 1024 across: some sixty metres to a texel near the ground, and 6 ms instead of the 19 of twice as many. (Never by the engine's own way to
+		// carry shadows over from picture to picture, TemporalFiltering: a new view clears that store while the last one may still be drawn from it.)
+		SunLight->CloudShadowMapResolutionScale = FParse::Param(FCommandLine::Get(), TEXT("PriorCloudShadow")) ? 4.f : 2.f;
 		SunLight->CloudShadowRaySampleCountScale = 1.f;
 		SunLight->CloudShadowOnSurfaceStrength = 1.f;
 		SunLight->CloudShadowOnAtmosphereStrength = SpaceCloudscape::Beams();
@@ -1085,8 +1114,9 @@ void ASpaceGameMode::ApplyWorldEnvironment(const APlanetActor* ActiveWorld)
 			if (Atmo.bHasAtmosphere)
 			{
 				SkyComp->SetRealTimeCapture(true);
-				SkyComp->SetIntensity(bDesertWorld ? ExteriorSkyIntensityDesert : ExteriorSkyIntensityTemperate);
-				SkyComp->SetLightColor(bDesertWorld ? FLinearColor(1.0f, 0.94f, 0.84f) : FLinearColor(1.0f, 0.98f, 0.95f));
+				float Gain = 1.f;
+				SkyComp->SetLightColor(ExteriorSkyColour(bDesertWorld, Gain));
+				SkyComp->SetIntensity((bDesertWorld ? ExteriorSkyIntensityDesert : ExteriorSkyIntensityTemperate) * Gain);
 			}
 			else
 			{
@@ -1702,14 +1732,53 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 				if (Notes.Num() == 1)
 				{
 					const FVector& At = Notes[0].First.PositionM;
-					const double Level = At.Size() - Radius, Land = Planet->Terrain().heightAt(planet::normalized(planet::Vec3d(At.X, At.Y, At.Z)));
-					Say(FMath::Abs(Level - Notes[0].First.ElevationM) < 1. && Notes[0].Filed == 1, FString::Printf(TEXT("survey site at %s, %.1f m up (noted: %.1f m); the land there now: %.1f m"),
-						*Notes[0].First.Coordinates(), Level, Notes[0].First.ElevationM, Land));
+					const planet::Vec3d Dir = planet::normalized(planet::Vec3d(At.X, At.Y, At.Z));
+					const planet::TerrainSample Land = Planet->Terrain().sampleAt(Dir);
+					const double Level = At.Size() - Radius;
+					Say(FMath::Abs(Level - Notes[0].First.ElevationM) < 1. && FMath::Abs(Level - Land.heightM) < 2. && Land.heightM > .5 && !Land.underWater() && Notes[0].Filed == 1,
+						FString::Printf(TEXT("survey site at %s, %.1f m up (noted: %.1f m); the land there now: %.1f m, %s"),
+						*Notes[0].First.Coordinates(), Level, Notes[0].First.ElevationM, Land.heightM, Land.heightM > .5 && !Land.underWater() ? TEXT("dry") : TEXT("UNDER WATER")));
 				}
 				else { Say(false, FString::Printf(TEXT("%d survey sites"), Notes.Num())); }
 				// (On a larger world the land is another one: the old bearing is given up.)
 				const bool bSame = Move != TEXT("read") || Radius < 640001.;
 				Say(SurveyBook.Lead().IsSet() == bSame, SurveyBook.Lead().IsSet() ? TEXT("the bearing is still open") : TEXT("the bearing was given up"));
+				// The people of the town: written down at the end of the first run, looked for by name and trade in the later one.
+				FString Kept = TEXT("space"), Text;
+				FParse::Value(FCommandLine::Get(), TEXT("-SaveName="), Kept);
+				const FString Aside = FPaths::ProjectSavedDir() / TEXT("SaveGames") / (Kept + TEXT(".moved.json"));
+				TSharedPtr<FJsonObject> Root;
+				if (!FFileHelper::LoadFileToString(Text, *Aside) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root) { Say(false, TEXT("no kept game to compare with")); }
+				else if (Move == TEXT("write"))
+				{
+					Root->SetObjectField(TEXT("factions"), Factions.Save());
+					Root->SetStringField(TEXT("meridian"), SpaceMeridianChoice::Site());
+					Text.Reset();
+					FJsonSerializer::Serialize(Root.ToSharedRef(), TJsonWriterFactory<>::Create(&Text));
+					Say(FFileHelper::SaveStringToFile(Text, *Aside), TEXT("the people are written down, in ") + SpaceMeridianChoice::Site());
+				}
+				else if (const TSharedPtr<FJsonObject>* Then = nullptr; Root->TryGetObjectField(TEXT("factions"), Then))
+				{
+					int32 Were = 0, Stand = 0, Wait = 0;
+					for (const TSharedPtr<FJsonValue>& Value : (*Then)->GetArrayField(TEXT("people")))
+					{
+						const TSharedPtr<FJsonObject> Old = Value->AsObject();
+						if (Old->GetNumberField(TEXT("place")) != FSpaceSystem::Meridian || Old->GetNumberField(TEXT("spot")) < 0) { continue; }
+						++Were;
+						for (const FSpacePerson& Who : Factions.People())
+						{
+							if (Who.Place == FSpaceSystem::Meridian && Who.Name == Old->GetStringField(TEXT("name")) && Who.Role == Old->GetStringField(TEXT("role")))
+							{
+								++(Who.Spot >= 0 ? Stand : Wait);
+								break;
+							}
+						}
+					}
+					FString Town;
+					Root->TryGetStringField(TEXT("meridian"), Town);
+					Say(Were > 0 && Were == Stand + Wait, FString::Printf(TEXT("%d people of %s: %d stand in %s in their trade, %d are kept without a spot, %d lost"),
+						Were, Town.IsEmpty() ? TEXT("an older game") : *Town, Stand, *SpaceMeridianChoice::Site(), Wait, Were - Stand - Wait));
+				}
 				bOk &= bAll;
 			}
 			UE_LOG(LogSpaceGame, Display, TEXT("[%s] the kept game came back: at %s, %d cr, %d t of alloys, hull %.0f%%, fuel %.0f%%: %s"), LoadTestPlace >= 0 ? TEXT("loadaway") : TEXT("load"),
@@ -1891,7 +1960,8 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		if (IsValid(Resident)) { Resident->UpdateRemotePose(ViewCmNow); }
 	}
 	const double RainOrSnow = UpdatePrecipitation(ActiveWorld, ViewCmNow, -PlanetUnreal::Direction(FromSun), DeltaSeconds);
-	const SpaceDaylight::ShowerLight WeatherLight = SpaceDaylight::BelowCloud(RainOrSnow);
+	SpaceDaylight::ShowerLight WeatherLight = SpaceDaylight::BelowCloud(RainOrSnow);
+	WeatherLight.EyeEV += SpaceCloudscape::DustEV();
 	const FVector ActiveUpF = ActiveWorld ? ActiveWorld->UpAt(ViewCmNow) : PlanetUnreal::Direction(planet::normalized(ViewPlanetM));
 	const double SunDotUp = -FVector::DotProduct(ActiveUpF, PlanetUnreal::Direction(FromSun));
 	const double SunGain = ActiveWorld ? SpaceDaylight::SurfaceSunGain(SunDotUp, ActiveAltM,
@@ -1899,6 +1969,8 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 	static const bool bTraceNight = FParse::Param(FCommandLine::Get(), TEXT("TraceNight"));
 	SpaceLunar::FSky Evening;
 	double MoonHeight = -1.;
+	// -MoonLux=5: a weaker full moon. It lights land, sea and air, never the lamps of a town: the night grows darker and its lights do not.
+	static const double FullMoon = [] { float V = SpaceLunar::FullMoonLux; FParse::Value(FCommandLine::Get(), TEXT("MoonLux="), V); return static_cast<double>(FMath::Clamp(V, 0.f, 60.f)); }();
 	const auto PaleLamp = [this]
 	{
 		if (PaleLight || !(PaleLight = GetWorld()->SpawnActor<ADirectionalLight>())) { return; }
@@ -1924,7 +1996,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		MoonHeight = MoonUp;
 		ToMoon = ToPale;
 		const double PhaseCosine = ToPale.Dot(PlanetUnreal::Direction(FromSun));
-		Evening = SpaceLunar::Sample(SunDotUp,MoonUp,PhaseCosine,ActiveAltM,WeatherLight.Veil,SpaceLunar::FullMoonLux);
+		Evening = SpaceLunar::Sample(SunDotUp,MoonUp,PhaseCosine,ActiveAltM,WeatherLight.Veil,FullMoon);
 		if (Evening.Lux > .001)
 		{
 			PaleLamp();
@@ -1958,6 +2030,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			if (PaleLight) { PaleLight->SetActorRotation((-Pale.Toward).Rotation()); }
 		}
 		const APlayerCameraManager* const Seer = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->PlayerCameraManager.Get() : nullptr;
+		SpaceNightAir::Shade(*ActiveWorld, ViewCmNow, ActiveUpF, ToSun, ActiveAltM);
 		SpaceNightAir::Show(*ActiveWorld, ViewCmNow, bAutoQACameraActive && Camera ? Camera->GetActorForwardVector() : Seer ? Seer->GetCameraRotation().Vector() : FVector::ForwardVector, ToSun, ActiveAltM, Sky ? Sky->Stars() : nullptr);
 	}
 	if (PaleLight)
@@ -2018,6 +2091,15 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		}
 		CloudFilterSet = CloudFilter;
 	}
+	// The engine takes a step of more than 100 m between two frames for a cut and drops all it has gathered of the picture: above 3 km/s it did so in
+	// every frame, and clouds and coasts seen from orbit fell to blocks. From high up such a step hardly shows: a twentieth of the height is allowed.
+	static const bool bPriorCut = FParse::Param(FCommandLine::Get(), TEXT("PriorCameraCut"));
+	static IConsoleVariable* const CutAt = IConsoleManager::Get().FindConsoleVariable(TEXT("r.CameraCutTranslationThreshold"));
+	if (CutAt && !bPriorCut)
+	{
+		const float StepCm = static_cast<float>(FMath::Clamp(ActiveAltM * 5., 10000., 5.e7));
+		if (FMath::Abs(CutAt->GetFloat() - StepCm) > .02f * StepCm) { CutAt->Set(StepCm, ECVF_SetByCode); }
+	}
 	const bool bCloudscape = SpaceCloudscape::On();
 	if (bCloudscape && CloudActor && CloudLook && ActiveWorld && ActiveWorld->Visual().Atmo.bHasAtmosphere && ActiveWorld->Visual().Atmo.bHasClouds)
 	{
@@ -2030,7 +2112,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			SpaceCloudscape::Wear(*Clouds, *CloudLook, *ActiveWorld, ViewCmNow, SunNow);
 			static const bool bPriorPour = FParse::Param(FCommandLine::Get(), TEXT("PriorDownpour"));
 			if (!bPriorPour) { SpaceCloudscape::Swallow(*Clouds, *ActiveWorld, SpaceDaylight::UnderStorm(RainOrSnow) * (1. - FMath::SmoothStep(600., 1200., ActiveAltM))); }
-			if (Atmosphere && Atmosphere->GetComponent()) { SpaceCloudscape::ShadeAir(*Atmosphere->GetComponent(), *ActiveWorld); }
+			if (Atmosphere && Atmosphere->GetComponent()) { SpaceCloudscape::ShadeAir(*Atmosphere->GetComponent(), *ActiveWorld, ActiveAltM); }
 			SpaceCloudscape::SetHour(SunDotUp, MoonHeight, ActiveAltM);
 		}
 	}
@@ -2125,10 +2207,30 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 					SunLight->CloudShadowOnSurfaceStrength = Shade;
 					SunLight->MarkRenderStateDirty();
 				}
-				// The higher the eye, the softer the edge of a shade: the engine's own filter over the map, once near the ground, four times from far up.
+				// The engine calls it a filter, but each step of it halves the map. Four of them, meant to soften the shades seen from far up, left
+				// cells of two kilometres, and heaps lay on the land as one blue stain. From up there the bare map is soft enough.
 				static IConsoleVariable* Filter = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ShadowMap.SpatialFiltering"));
-				const int32 Soft = bPriorShade ? 1 : 1 + FMath::RoundToInt(3. * FMath::SmoothStep(1200., 9000., ActiveAltM));
+				static const bool bStain = !SpaceCloudscape::CloseShadeSteps() || FParse::Param(FCommandLine::Get(), TEXT("PriorShadeMap")); // an older engine patch looks too seldom for a bare map
+				const int32 Soft = bPriorShade ? 1 : bStain ? 1 + FMath::RoundToInt(3. * FMath::SmoothStep(1200., 9000., ActiveAltM)) : ActiveAltM > 2500. ? 0 : 1;
 				if (Filter && Filter->GetInt() != Soft) { Filter->Set(Soft, ECVF_SetByCode); }
+			}
+			if (bCloudscape && bWorldHasClouds)
+			{
+				// Through Arden's deep air a sun at half height is as yellow as ours near sunset, and with no eye to get used to it the clouds stood
+				// beige beside white ice. High sun is white by itself, and dawn and dusk keep their gold.
+				static const bool bPriorCloudTint = FParse::Param(FCommandLine::Get(), TEXT("PriorCloudTint"));
+				const double Yellow = bPriorCloudTint || ActiveWorld->Visual().Archetype == EPlanetArchetype::Desert ? 0.
+					: FMath::SmoothStep(.10, .30, SunDotUp) * (1. - FMath::SmoothStep(.55, .85, SunDotUp));
+				// Seen from a ship at noon they were the other way too much: burnt to paper, with no shape left in them.
+				static const float High = []() { float V = .78f; FParse::Value(FCommandLine::Get(), TEXT("CloudNoon="), V); return FParse::Param(FCommandLine::Get(), TEXT("PriorCloudTint")) ? 1.f : V; }();
+				const bool bSand = ActiveWorld->Visual().Archetype == EPlanetArchetype::Desert;
+				const float Noon = bSand ? 1.f : FMath::Lerp(1.f, High, static_cast<float>(FMath::RoundToDouble(20. * FMath::SmoothStep(.5, .85, SunDotUp)) * .05));
+				const FLinearColor White = Noon * FMath::Lerp(FLinearColor::White, FLinearColor(1.08f, 1.17f, 1.34f), static_cast<float>(FMath::RoundToDouble(20. * Yellow) * .05));
+				if (!SunLight->CloudScatteredLuminanceScale.Equals(White))
+				{
+					SunLight->CloudScatteredLuminanceScale = White;
+					SunLight->MarkRenderStateDirty();
+				}
 			}
 			const float Direct = static_cast<float>(WeatherLight.Veil);
 			// (Dust throws most of the light on forwards: a thin sheet of it takes little of the day away, where as much cloud would take all.)
@@ -2185,6 +2287,24 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		static const bool bNoFill = FParse::Param(FCommandLine::Get(), TEXT("NoFill"));
 		Fill->SetActorRotation(PlanetUnreal::Direction(Way).Rotation());
 		PlanetLightLux = bNoFill ? 0. : 2200. * FMath::SmoothStep(15000.,60000.,ActiveAltM);
+		// (A world is dark on its night side: there this lamp only grazed the land from the side.)
+		if (ActiveWorld) { PlanetLightLux *= SpaceNightAir::FromBelow(SunDotUp, ActiveAltM, ActiveWorld->Terrain().radiusM()); }
+		// -PlanetShine: as much as a sunlit world really throws back, a fifth of the sun and not a fiftieth, and from below. With shadows, or it would
+		// come up through the floors of stations and cockpits.
+		if (SpaceHullShine::Whole() > 0. && !bNoFill && ActiveWorld)
+		{
+			const bool bAir = ActiveWorld->Visual().Atmo.bHasAtmosphere;
+			const double Shine = .7 * SpaceHullShine::Whole() * FMath::SmoothStep(15000.,60000.,ActiveAltM) *
+				SpaceHullShine::GroundLux(ClearSunLux, ActiveAltM, ActiveWorld->Terrain().radiusM(), SunDotUp, bAir);
+			const double Share = Shine / FMath::Max(Shine + PlanetLightLux, 1.);
+			const planet::Vec3d Up = planet::normalized(FillUpPlanet * .92 + FromSun * -.25);
+			Fill->SetActorRotation(PlanetUnreal::Direction(planet::normalized(Way * (1. - Share) + Up * Share)).Rotation());
+			PlanetLightLux = FMath::Max(PlanetLightLux, Shine);
+			ULightComponent* Lamp = Fill->GetLightComponent();
+			Lamp->SetLightColor(FMath::Lerp(FLinearColor(.62f, .76f, 1.f), bAir ? FLinearColor(.84f, .92f, 1.f) : FLinearColor(1.f, .95f, .88f), static_cast<float>(Share)));
+			const bool bShade = Shine > (Lamp->CastShadows ? 1500. : 3000.);
+			if (static_cast<bool>(Lamp->CastShadows) != bShade) { Lamp->SetCastShadows(bShade); }
+		}
 	}
 	if (Sky)
 	{
@@ -2206,7 +2326,18 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		if (!bPriorDome && bHasAtmo) { StarShow *= FMath::Lerp(1.0, .20, FMath::SmoothStep(20000.0, 60000.0, ActiveAltM) * FMath::SmoothStep(-.30, -.05, SunDotUp)); }
 		// (-SkyRepair: the stars and the sun's glow after sunset put right on every world, to compare.)
 		static const bool bRepair = FParse::Param(FCommandLine::Get(), TEXT("SkyRepair"));
-		if (bHasAtmo && (bOnArden || (bRepair && SpaceCloudscape::On())))
+		// The giant is as bright by night as by day, but the eye is not: drawn for the open eye it would burn white. (A stop kept back, so that its bands show.)
+		if (!bHasAtmo) { Sky->DimGiant(1.); }
+		else
+		{
+			const double OpenEV = ComputeOutdoorMinExposureEV(FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(SunDotUp, -1., 1.))));
+			Sky->DimGiant(FMath::Lerp(FMath::Pow(2., FMath::Min(OpenEV - 12.6, 0.) - Night), 1., SpaceLunar::Ramp(ActiveAltM, 20000., 60000.)));
+		}
+		if (bHasAtmo && SpaceNightAir::Stars())
+		{
+			StarShow *= SpaceNightAir::StarGain(ComputeOutdoorMinExposureEV(FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(SunDotUp, -1., 1.)))), ActiveAltM);
+		}
+		else if (bHasAtmo && (bOnArden || (bRepair && SpaceCloudscape::On())))
 		{
 			StarShow *= SpaceLunar::DomeScale(SunDotUp,ActiveAltM,bOnArden ? SpaceLunar::StarStops : 4.6);
 		}
@@ -2275,6 +2406,12 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 				double SkyLoss = 0., TargetSkyLoss = 0.;
 				FVector LastEyeCm = FVector::ZeroVector;
 				bool bHasLastEye = false;
+				int32 RoofVote = 0; // slanted rays, of sixteen, that found a roof where the one straight up did not
+				int32 RoofHalf[2] = {-1, -1}, RoofLook = 0;
+				double HeldRoom = 0., HeldFor = 0., FloorEV = -99.;
+				SpaceDaylight::StreetEye Street;
+				bool bSunOnEye = false;
+				int32 ShadeAhead = -1, SunBearing = 0; // (for the log only)
 			};
 			static FIndoorExposureState IndoorState;
 			if (IndoorState.World.Get() != GetWorld())
@@ -2310,8 +2447,25 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 				IndoorState.TargetDeck = 0.;
 				IndoorState.TargetHull = 0.;
 				IndoorState.TargetBlocked = IndoorState.TargetSkyLoss = IndoorState.BrightOpening = 0.;
+				IndoorState.bSunOnEye = ActiveWorld && ActiveUpF.Dot(PlanetUnreal::Direction(FromSun)) < -.018 && !GetWorld()->LineTraceTestByChannel(Eye, Eye - PlanetUnreal::Direction(FromSun) * 20000., ECC_Visibility, RoofQuery);
 				IndoorState.ChamberDepth = 0.;
 				IndoorState.LastForward=ThroughView;
+				// Whoever stands in a strip of sun may look into a lane in shade: for the log, how many of three points 3, 6 and 10 m ahead are in
+				// shade (of those in sight), and from where the sun comes in the site's own axes.
+				static const bool bTraceAhead = FParse::Param(FCommandLine::Get(), TEXT("TraceExposure"));
+				if (bTraceAhead && ActiveWorld && IndoorState.bNearCity)
+				{
+					const FVector Key = -PlanetUnreal::Direction(FromSun), Level = FVector::VectorPlaneProject(ThroughView, ActiveUpF).GetSafeNormal();
+					IndoorState.ShadeAhead = 0;
+					for (const double Ahead : {300., 600., 1000.})
+					{
+						const FVector Point = Eye + Level * Ahead;
+						if (GetWorld()->LineTraceTestByChannel(Eye, Point, ECC_Visibility, RoofQuery)) { break; }
+						IndoorState.ShadeAhead += 10 + (GetWorld()->LineTraceTestByChannel(Point, Point + Key * 20000., ECC_Visibility, RoofQuery) ? 1 : 0);
+					}
+					const FVector Local = NearInteriorSite->GetActorQuat().UnrotateVector(Key);
+					IndoorState.SunBearing = FMath::RoundToInt32(FMath::RadiansToDegrees(FMath::Atan2(Local.Y, Local.X)));
+				}
 				if (!StationUp.IsZero() && PlanetLightLux > 0. && !bOldMeter)
 				{
 					// This source represents the large bright disk below the
@@ -2328,7 +2482,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 						}
 					}
 				}
-				const bool bCanopy = GetWorld()->LineTraceTestByChannel(Eye, Eye + Vertical * 4500., ECC_Visibility, RoofQuery);
+				bool bCanopy = GetWorld()->LineTraceTestByChannel(Eye, Eye + Vertical * 4500., ECC_Visibility, RoofQuery);
 				if (bOldMeter || bDedicatedInteriorShowcase)
 				{
 					IndoorState.TargetRoom = bInRoom || bCanopy || bDedicatedInteriorShowcase ? 1. : 0.;
@@ -2349,7 +2503,33 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 							Closed += GetWorld()->LineTraceTestByChannel(Eye, End, ECC_Visibility, RoofQuery) ? 1 : 0;
 						}
 					}
-					IndoorState.TargetRoom = SpaceDaylight::Enclosure(bCanopy, bInRoom, Closed, Sides);
+					// One ray straight up slipped out through every slit and skylight of a covered market: walls all round, no roof, and the picture
+					// went dark by up to five stops for a second or two. So how much of what is overhead is roof? Sixteen rays, undersides only, and
+					// a share, not yes or no: at an edge a vote went to and fro. Under open sky it is nothing, as before.
+					static const bool bPriorRoofVote = FParse::Param(FCommandLine::Get(), TEXT("PriorRoofVote"));
+					double Roofed = bCanopy ? 1. : 0.;
+					IndoorState.RoofVote = 0;
+					if (!bCanopy && !bPriorRoofVote && Closed > 0)
+					{
+						FVector First, Second;
+						Vertical.FindBestAxisVectors(First, Second);
+						// (Eight at each look, turn about: the other eight are those of the look before, a step back.)
+						const int32 Turn = ++IndoorState.RoofLook & 1;
+						const bool bBoth = bTeleported || IndoorState.RoofHalf[1 - Turn] < 0;
+						for (int32 Half = 0; Half < 2; ++Half) { if (bBoth || Half == Turn) { IndoorState.RoofHalf[Half] = 0; } }
+						for (int32 Ray = bBoth ? 0 : Turn; Ray < 16; Ray += bBoth ? 1 : 2)
+						{
+							const double Bearing = UE_TWO_PI * (Ray + .5) / 16., Aside = (Ray / 2) % 2 == 0 ? .30 : .75; // 17 and 37 degrees off
+							FHitResult Under;
+							IndoorState.RoofHalf[Ray % 2] += GetWorld()->LineTraceSingleByChannel(Under, Eye, Eye + (Vertical + (First * FMath::Cos(Bearing) + Second * FMath::Sin(Bearing)) * Aside) * 1900.,
+								ECC_Visibility, RoofQuery) && Under.ImpactNormal.Dot(Vertical) < -.35 ? 1 : 0;
+						}
+						IndoorState.RoofVote = IndoorState.RoofHalf[0] + IndoorState.RoofHalf[1];
+						Roofed = FMath::SmoothStep(3., 9., static_cast<double>(IndoorState.RoofVote));
+						bCanopy = Roofed > .5;
+					}
+					else { IndoorState.RoofHalf[0] = IndoorState.RoofHalf[1] = -1; }
+					IndoorState.TargetRoom = FMath::Lerp(SpaceDaylight::Enclosure(false, bInRoom, Closed, Sides), SpaceDaylight::Enclosure(true, bInRoom, Closed, Sides), Roofed);
 					// Keep the same eight probes on the street. Inside the
 					// chamber use the occupied volume and look far enough to
 					// distinguish the back wall from the open waterfront door.
@@ -2449,8 +2629,13 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 			IndoorState.Opening = bTeleported ? IndoorState.BrightOpening :
 				FMath::FInterpTo(IndoorState.Opening,IndoorState.BrightOpening,DeltaSeconds,
 					IndoorState.BrightOpening>IndoorState.Opening ? 5.1 : 2.9);
+			// Under a slit in the roof one is still under the roof: what was found is kept for two seconds, then given up slowly. Whoever stands in
+			// the sun is out, and nothing is kept.
+			static const bool bRoofMemory = !FParse::Param(FCommandLine::Get(), TEXT("PriorRoofMemory"));
+			if (!bRoofMemory || bTeleported || IndoorState.bSunOnEye || !IndoorState.bNearCity) { IndoorState.HeldRoom = IndoorState.TargetRoom; IndoorState.HeldFor = 0.; }
+			else { SpaceDaylight::HoldRoof(IndoorState.HeldRoom, IndoorState.HeldFor, IndoorState.TargetRoom, DeltaSeconds); }
 			IndoorState.SmoothRoom = bTeleported ? IndoorState.TargetRoom :
-				FMath::FInterpTo(IndoorState.SmoothRoom, IndoorState.TargetRoom, DeltaSeconds, 3.0);
+				FMath::FInterpTo(IndoorState.SmoothRoom, IndoorState.HeldRoom, DeltaSeconds, 3.0);
 			IndoorState.SmoothIndoor = bOldMeter ? IndoorState.SmoothRoom :
 				SpaceDaylight::SkyAttenuation(IndoorState.SmoothRoom);
 			IndoorState.SunBlocked = bTeleported ? IndoorState.TargetBlocked :
@@ -2538,8 +2723,12 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 					HullsNextS = Now + .25;
 				}
 				HullsInView = bTeleported ? HullsSeen : FMath::FInterpTo(HullsInView, HullsSeen, DeltaSeconds, 1.6);
-				const double SunlitHull = bPriorOrbit ? 0. : FMath::SmoothStep(-.30,-.05,SinSunElev) * FMath::Lerp(2.9, 4.3, bFromSeat ? HullsInView : 1.);   // (the meter's own bias opens a stop again)
+				// 4.3 was made for white paint; grey stations and dark hulls stood nearly black in full sun beside it. At 2.4 they have form and the
+				// white hull still holds (brightest hundredth 191 of 255). The seat keeps its 2.9. -SpaceEye=4.3 is the old way.
+				static const double OutsideStops = [] { float Told = 2.4f; FParse::Value(FCommandLine::Get(), TEXT("SpaceEye="), Told); return FMath::Clamp(static_cast<double>(Told), 1.5, 4.3); }();
+				const double SunlitHull = bPriorOrbit ? 0. : FMath::SmoothStep(-.30,-.05,SinSunElev) * (bFromSeat ? FMath::Lerp(2.9, FMath::Max(2.9, OutsideStops), HullsInView) : OutsideStops);   // (the meter's own bias opens a stop again)
 				const double OutdoorMinEV = FMath::Lerp(SurfaceOutdoorMinEV, 11.8 + FMath::Max(1.94*Disc + (Sand ? 1.1 : 0.)*Limb, SunlitHull), OrbitBlend);
+				FSpaceSeatLevel::Outside(OutdoorMinEV);
 
 				FPostProcessSettings& Meter = ExposureVolume->Settings;
 				// A speaker can stand in direct sun while the viewer is under a
@@ -2617,6 +2806,38 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 					const double Floor = Meter.AutoExposureMinBrightness + 1.1 * AboardInSpace;
 					Meter.AutoExposureMinBrightness = static_cast<float>(FMath::Lerp(Floor, FMath::Max(Floor, OutdoorMinEV - 3.), HullOutside));
 				}
+				// Between houses the least brightness moves with the roof alone: half a stop a second up; one down, more the
+				// further it still has to go: who walks into a dark hall has to see. Out in the sun it is free, and the
+				// meter itself still follows a bright picture as fast as ever.
+				if (!bRoofMemory || bTeleported || IndoorState.bSunOnEye || !IndoorState.bNearCity || (Ship && Ship->HasPilot()) || IndoorState.FloorEV < -90.)
+				{
+					IndoorState.FloorEV = Meter.AutoExposureMinBrightness;
+				}
+				else
+				{
+					const double Left = Meter.AutoExposureMinBrightness - IndoorState.FloorEV;
+					IndoorState.FloorEV += FMath::Clamp(Left, -FMath::Max(1., -Left) * DeltaSeconds, .5 * DeltaSeconds);
+					Meter.AutoExposureMinBrightness = static_cast<float>(IndoorState.FloorEV);
+				}
+				// How many stops the eye may open in a street in shade, at the most. (-ShadeEye=0: as before.)
+				static const double ShadeEye = []() { float V = 2.2f; FParse::Value(FCommandLine::Get(), TEXT("ShadeEye="), V); return static_cast<double>(FMath::Clamp(V, 0.f, 4.f)); }();
+				if (ShadeEye > 0.)
+				{
+					FSpaceEyeReading::Begin();
+					const bool bStreet = IndoorState.bNearCity && ActiveWorld && bHasAtmo && !(Ship && (Ship->HasPilot() || Ship->IsBelowDecks(Eye)));
+					const double Share = bStreet ? FMath::SmoothStep(0., .5, Day) * (1. - FMath::SmoothStep(.35, .75, Portrait)) : 0.; // a sunlit face close by keeps its light
+					IndoorState.Street.Look(Meter.AutoExposureMinBrightness - Meter.AutoExposureBias - FSpaceEyeReading::Scene(), Room, ShadeEye, Share, DeltaSeconds, bTeleported);
+					FSpaceEyeReading::Opened = IndoorState.Street.Opened;
+					Meter.AutoExposureMinBrightness -= static_cast<float>(IndoorState.Street.Opened);
+				}
+				// -EveningEye=2.7: between houses at a low sun the eye opened until the shaded street was as light as at noon: the sky went white and
+				// the town pale. The least brightness then lies so many stops higher, most of all from sunset to five degrees; off until seen as a pair.
+				static const double EveningEye = []() { float V = 0.f; FParse::Value(FCommandLine::Get(), TEXT("EveningEye="), V); return static_cast<double>(FMath::Clamp(V, 0.f, 4.f)); }();
+				if (EveningEye > 0. && IndoorState.bNearCity && ActiveWorld && bHasAtmo && !(Ship && (Ship->HasPilot() || Ship->IsBelowDecks(Eye))))
+				{
+					const double Low = FMath::SmoothStep(-6., 0., SunElevDeg) * (1. - FMath::SmoothStep(5., 11., SunElevDeg)) * (1. - Room) * (1. - OrbitBlend);
+					Meter.AutoExposureMinBrightness = FMath::Max(Meter.AutoExposureMinBrightness, static_cast<float>(FMath::Lerp(static_cast<double>(Meter.AutoExposureMinBrightness), OutdoorMinEV + EveningEye, Low)));
+				}
 				// Preserve the daylight slats of the skylight on the floor and
 				// fabric while retaining the low end in enclosed corridors.
 				static const bool bSoftDeck = !FParse::Param(FCommandLine::Get(),TEXT("PriorDeckHighlights"));
@@ -2646,14 +2867,20 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 				Meter.bOverride_AutoExposureBias = !bOldMeter;
 				if (!bOldMeter) { Meter.AutoExposureBias = static_cast<float>(1.0 - Day * (.28 - .18 * Room + .16 * Portrait) - .53*Disc + .32*Shade.Stops + .19 * IndoorState.Deck - .123 * DeckRollOff + Window.Bias - .36*Pane); }
 				static const bool bAuditLight = FParse::Param(FCommandLine::Get(),TEXT("TraceExposure"));
-				if (bAuditLight && (GFrameCounter % 60)==0)
+				// (-TraceExposureEvery=4: a dip of a third of a second falls between two lines otherwise.)
+				static const int32 AuditEvery = []() { int32 N = 60; FParse::Value(FCommandLine::Get(),TEXT("TraceExposureEvery="),N); return FMath::Max(1, N); }();
+				if (bAuditLight) { FSpaceEyeReading::Begin(); }
+				if (bAuditLight && (GFrameCounter % AuditEvery)==0)
 				{
+					UE_LOG(LogTemp,Display,TEXT("[eye] exposure=%.2f scene=%.2f stops, floor=%.2f bias=%.2f roof=%.2f key=%.2f vote=%d sun=%d blocked=%.2f skyloss=%.2f ahead=%d of %d in shade, sun from %d high %.0f"),
+						FSpaceEyeReading::Stops(),FSpaceEyeReading::Scene(),Meter.AutoExposureMinBrightness,Meter.AutoExposureBias,Room,Portrait,IndoorState.RoofVote,IndoorState.bSunOnEye,IndoorState.SunBlocked,IndoorState.SkyLoss,
+						IndoorState.ShadeAhead < 0 ? 0 : IndoorState.ShadeAhead % 10, IndoorState.ShadeAhead < 0 ? 0 : IndoorState.ShadeAhead / 10, IndoorState.SunBearing, SunElevDeg);
 					UE_LOG(LogTemp,Display,TEXT("[meter] roof=%.2f deck=%.2f hull=%.2f planet=%.0flx min=%.2f bias=%.2f disc=%.2f window=%.2f raw=%.2f pane=%.2f aim=%.2f limb=%.2f street=%.3f key=%.3f hulls=%.2f seat=%d"),
 						Room,IndoorState.Deck,IndoorState.Hull,PlanetLightLux,Meter.AutoExposureMinBrightness,Meter.AutoExposureBias,Disc,IndoorState.Opening,ExposureFloor,Pane,PaneAim,Limb,IndoorState.StreetFace,Portrait,HullsInView,bFromSeat);
 					if (bGroundMeter || bFrontMeter)
 					{
-						UE_LOG(LogTemp,Display,TEXT("[city-meter] ground=%d front=%d enabled=%d radial=%.1f area=%.3f smooth=%.3f close=%.3f lower=%.3f lift=%.3f dark=%.3f blocked=%.2f sky=%.2f"),
-							bGroundMeter,bFrontMeter,IndoorState.bObserveFront,ActiveAltM,IndoorState.TargetFacade,IndoorState.Facade,
+						UE_LOG(LogTemp,Display,TEXT("[city-meter] opened=%.2f gap=%.2f ground=%d front=%d enabled=%d radial=%.1f area=%.3f smooth=%.3f close=%.3f lower=%.3f lift=%.3f dark=%.3f blocked=%.2f sky=%.2f"),
+							IndoorState.Street.Opened,IndoorState.Street.Gap,bGroundMeter,bFrontMeter,IndoorState.bObserveFront,ActiveAltM,IndoorState.TargetFacade,IndoorState.Facade,
 							IndoorState.Close,Front.LowerEV,Front.ShadowLift,Meter.LocalExposureShadowContrastScale,IndoorState.SunBlocked,IndoorState.SkyLoss);
 					}
 				}
@@ -2667,6 +2894,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 						const float ExteriorSky = !bHasAtmo
 							? ExteriorSkyIntensityAirless
 							: (bActiveDesert ? ExteriorSkyIntensityDesert : ExteriorSkyIntensityTemperate);
+						float ShadeGain = 1.f, StreetTint = 0.f;
 						static const float SkyBounce = []()
 						{
 							float Value=0.f; // (0: as the place asks. -SkyBounce=1 is the plain sky of before.)
@@ -2681,11 +2909,59 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 								City->GetActorTransform().InverseTransformPositionNoScale(Eye),true);
 							SkyScale=SpaceDaylight::HarbourSky(Local.X,Local.Y,Local.Z,WeatherLight.Veil);
 						}
+						// -CityShadeTint=.5: shade less blue in the streets of Port Meridian by day, and nowhere else. (0: as before.) The colour goes the
+						// same way as the strength, without a new capture of the sky, so it may change in every frame.
+						static const float CityTint = []() { float V = 0.f; FParse::Value(FCommandLine::Get(), TEXT("CityShadeTint="), V); return FMath::Clamp(V, 0.f, 1.5f); }();
+						if (CityTint > 0.f && bHasAtmo && ActiveWorld==Planet.Get() && City && City->SiteName()==TEXT("meridian_next_v2"))
+						{
+							const FVector Local = ASpaceSite::SiteMetersFromLocalCm(City->GetActorTransform().InverseTransformPositionNoScale(Eye),true);
+							StreetTint = CityTint * static_cast<float>(Day * SpaceDaylight::MeridianStreets(Local.X,Local.Y,Local.Z));
+						}
+						if (bHasAtmo)
+						{
+							const FLinearColor Colour = ExteriorSkyColour(bActiveDesert, ShadeGain, StreetTint);
+							static bool bTinted = false;
+							if ((StreetTint > 0.f || bTinted) && SkyComp->LightColor != Colour.ToFColor(true)) { SkyComp->SetLightColor(Colour); }
+							bTinted = StreetTint > 0.f;
+						}
 						if (SkyBounce<=0.f && bHasAtmo) { SkyScale=SpaceDaylight::GroundSky(SkyScale); }
 						const double ReturnLight = Evening.Night>0. && City
 							? std::exp2(SpaceLunar::HarbourStops * Evening.Night * HarbourLights(City,ViewCmNow,WeatherLight.Veil)) : 1.;
-						const float TargetSky = ExteriorSky * static_cast<float>(WeatherLight.Sky * ReturnLight * SpaceCloudscape::DustLight() *
+						const float ClearSky = ExteriorSky * ShadeGain * static_cast<float>(WeatherLight.Sky * ReturnLight * SpaceCloudscape::DustLight() *
 							SpaceDaylight::SkyGain(SkyScale,Day,ActiveAltM-FVector::Dist(ViewCmNow,SkyFromCm)*.01,bHasAtmo));
+						// What is left of those gains under a closed sky of cloud, once the captured sky sees the whole of it: in the open as much light
+						// as before, under trees less, or a wood in cloud is paler than one in the sun. (-CloudSky=.4, or =open,wood: other values.)
+						static const FVector2f CloudSky = []()
+						{
+							const bool bWhole = SpaceCloudscape::WholeCapture();
+							FVector2f V(bWhole ? .7f : 1.f, bWhole ? .4f : 1.f); FString Text, Open, Wood;
+							if (FParse::Value(FCommandLine::Get(), TEXT("CloudSky="), Text, false))
+							{
+								if (Text.Split(TEXT(","), &Open, &Wood)) { V = FVector2f(FCString::Atof(*Open), FCString::Atof(*Wood)); }
+								else { V = FVector2f(FCString::Atof(*Text)); }
+							}
+							return V;
+						}();
+						static double Overhead = 0., Trees = 0.;
+						const double Above = ActiveWorld && bHasAtmo && ActiveAltM < 12000. ? SpaceCloudscape::Overhead(*ActiveWorld, ViewCmNow) : 0.;
+						Overhead = bTeleported ? Above : FMath::FInterpTo(Overhead, Above, DeltaSeconds, .4);
+						if (CloudSky.X != CloudSky.Y && Overhead > .05)
+						{
+							const double Now = ActiveWorld && bHasAtmo && ActiveAltM < 12000. ? SpaceCloudscape::UnderTrees(*ActiveWorld, ViewCmNow, bTeleported) : 0.;
+							Trees = bTeleported ? Now : FMath::FInterpTo(Trees, Now, DeltaSeconds, .4);
+						}
+						// (Over lying snow much more is left: the light goes back and forth between white land and white cloud. Without that, snow was grey at midday.)
+						static const double SnowGain = FParse::Param(FCommandLine::Get(), TEXT("NoSnowLight")) ? 0. : .75;
+						static double White = 0.;
+						White = bTeleported ? SpaceDailyRain::SnowLies : FMath::FInterpTo(White, SpaceDailyRain::SnowLies, DeltaSeconds, .4);
+						const double CloudLeast = FMath::Min(1., FMath::Lerp(static_cast<double>(CloudSky.X), static_cast<double>(CloudSky.Y), Trees) * (1. + SnowGain * White));
+						const float TargetSky = ClearSky * static_cast<float>(FMath::Lerp(1., SpaceDaylight::UnderCloud(Overhead, CloudLeast), Day));
+						if (bAuditLight && (GFrameCounter % AuditEvery)==0)
+						{
+							UE_LOG(LogTemp,Display,TEXT("[eye] sky light %.3f, clear %.3f, cloud overhead %.2f, trees %.2f: place %.3f shade %.3f weather %.3f (fall %.3f) night %.3f dust %.3f gain %.3f of %.3f"),
+								TargetSky,ClearSky,Overhead,Trees,ExteriorSky,ShadeGain,WeatherLight.Sky,RainOrSnow,ReturnLight,SpaceCloudscape::DustLight(),
+								SpaceDaylight::SkyGain(SkyScale,Day,ActiveAltM-FVector::Dist(ViewCmNow,SkyFromCm)*.01,bHasAtmo),SkyScale);
+						}
 						if (FMath::Abs(SkyComp->Intensity - TargetSky) > 0.002f)
 						{
 							SkyComp->SetIntensity(TargetSky);
@@ -2713,7 +2989,7 @@ void ASpaceGameMode::Tick(const float DeltaSeconds)
 		const FVector Look = bAutoQACameraActive && Camera ? Camera->GetActorForwardVector() :
 			Eyes && Eyes->PlayerCameraManager ? Eyes->PlayerCameraManager->GetCameraRotation().Vector() : FVector::ForwardVector;
 		SpaceHullShine::Tick(*GetWorld(), ActiveUpF, Look, ClearSunLux*WeatherLight.Sun*SpaceCloudscape::DustLight(), ActiveAltM, ActiveWorld->Terrain().radiusM(), SunDotUp,
-			ActiveWorld->Visual().Atmo.bHasAtmosphere);
+			ActiveWorld->Visual().Atmo.bHasAtmosphere, SpaceNightAir::Hulls() && ExposureVolume ? ExposureVolume->Settings.AutoExposureMinBrightness : 99.);
 	}
 	if (Fill && FMath::Abs(Fill->GetLightComponent()->Intensity-PlanetLightLux) > .01)
 	{
@@ -3978,34 +4254,8 @@ void ASpaceGameMode::SetUpPlaces()
 		|| FParse::Param(FCommandLine::Get(), TEXT("WeatheringParityShowcase"))
 		|| FParse::Param(FCommandLine::Get(), TEXT("PlanetAnimGymShowcase"))
 		|| FParse::Param(FCommandLine::Get(), TEXT("AnimGymShowcase"));
-	// NEXT is an opt-in replacement at the same world destination. Don't
-	// strand a player on an unfinished cook with only part of its ground.
-	bool bMeridianNext = FParse::Param(FCommandLine::Get(), TEXT("MeridianNext"));
-	if (bMeridianNext)
-	{
-		bMeridianNext = ASpaceSite::Exists(TEXT("meridian_next_v2"))
-			&& !FSpaceCityInteriorManifest::ResolveSidecarPath(TEXT("meridian_next_v2")).IsEmpty();
-		for (int32 Chunk = 0; bMeridianNext && Chunk < 33; ++Chunk)
-		{
-			bMeridianNext = FPackageName::DoesPackageExist(FString::Printf(
-				TEXT("/Game/Art/Modular/meridian_next_ground_kit/SM_meridian_next_chunk_%02d"), Chunk));
-		}
-		// A launch doubles as a walkable passenger cabin. Old terrain-only
-		// kits leave players standing over water when they board.
-		for (const TCHAR* Asset : {TEXT("coastal_launch"), TEXT("air_taxi"), TEXT("container_lighter"),
-			TEXT("tower_aerostat"), TEXT("tower_confluence"), TEXT("tower_consulate"), TEXT("tower_gatehouse"),
-			TEXT("tower_laguna"), TEXT("tower_mistral"), TEXT("tower_observatory"), TEXT("tower_solarium"),
-			TEXT("linden"), TEXT("olive_crown")})
-		{
-			if (!bMeridianNext) { break; }
-			bMeridianNext = FPackageName::DoesPackageExist(FString::Printf(
-				TEXT("/Game/Art/Modular/meridian_next_ground_kit/SM_meridian_next_%s"), Asset));
-		}
-		if (!bMeridianNext)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("[places] -MeridianNext requires the NEXT site, interior manifest, 33 ground tiles and harbour kit. Loading original Meridian."));
-		}
-	}
+	// The new Port Meridian, at the same place in the world; the old one if a part is missing or -MeridianOld asks for it.
+	const bool bMeridianNext = SpaceMeridianChoice::Next();
 	const bool bUseMeridianV2 = bMeridianNext || ASpaceSite::Exists(TEXT("meridian_v2"));
 	const FString CityAsset = bMeridianNext ? TEXT("meridian_next_v2") : (bUseMeridianV2 ? TEXT("meridian_v2") : TEXT("meridian"));
 	if (bPlaces && !bDedicatedShowcase && ASpaceSite::Exists(CityAsset))

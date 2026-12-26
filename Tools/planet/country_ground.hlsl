@@ -9,6 +9,35 @@
 // Scans are laid along the planet's own patch grid (whole tiles to a patch), and on steep ground along
 // its walls, with height as the other direction. Nothing here needs an absolute position.
 
+// What stands on the ground, as a picture lying on it: as much longer as the ground is seen flatter, along fixed ways, two at a time, that do not turn
+// with the eye (they would swim), by the slope the eye meets and not by the level.
+struct FUpright
+{
+    float3 along0, along1, across0, across1, lift; float into, step0, more;
+    void Set(float3 toEye, float3 N, float3 up, float3 axisU, float3 axisV, float tall)
+    {
+        float2 view = float2(dot(toEye,axisU),dot(toEye,axisV));
+        float turn = atan2(view.y,view.x)*(16./3.14159265), first = floor(turn), longer = clamp(log2(tall/max(abs(dot(toEye,N)),.015)),0.,3.);
+        into = smoothstep(.15,.85,turn-first); step0 = floor(longer); more = longer-step0; lift = up;
+        along0 = axisU*cos(first*(3.14159265/16.))+axisV*sin(first*(3.14159265/16.)); along1 = axisU*cos((first+1.)*(3.14159265/16.))+axisV*sin((first+1.)*(3.14159265/16.));
+        across0 = cross(up,along0); across1 = cross(up,along1);
+    }
+    float At(FPlanetTone Tone, float3 P, float size, float salt)
+    {
+        float cells = floor(TILE_CM/size+.5), two[2] = {0.,0.};
+        [unroll] for (int d=0;d<2;++d)
+        {
+            float3 along = d==0 ? along0 : along1; float x = dot(P,round(cells*(d==0 ? across0 : across1))); float2 one;
+            [unroll] for (int z=0;z<2;++z)
+            {
+                float part = exp2(-(step0+z)); // (whole numbers of cells round the tile, or a seam runs through the country)
+                one[z] = Tone.At(float3(x,dot(P,round(cells*part*along)),dot(P,round(cells*part*lift)))/cells,size,salt+z);
+            }
+            two[d] = lerp(one.x,one.y,more);
+        }
+        return lerp(two[0],two[1],into)-.5;
+    }
+};
 struct FGrain
 {
     float3 tint;   // the scan's colour over its own mean
@@ -24,13 +53,22 @@ struct FCountry
     float rise, riseX, riseY; // height in the same tiles
     float3 axisU, axisV, up;
     float wall;     // share of the wall projection
-    float alongU;   // which of the two walls: 1 along u, 0 along v
+    float alongU;   // how much of it is laid along u; the rest along v
     float size0, size1, fade; // the two sizes, as powers, and how far into the second
 
     // Whole-number turns keep the pattern joined from patch to patch: 3-4-5 triangles.
     float2 Turn(float2 p, float which) { return which < .5 ? p : which < 1.5 ? float2(3.*p.x+4.*p.y, 3.*p.y-4.*p.x)*.2 : float2(4.*p.x-3.*p.y, 4.*p.y+3.*p.x)*.2; }
     float2 Back(float2 g, float which) { return which < .5 ? g : which < 1.5 ? float2(3.*g.x-4.*g.y, 3.*g.y+4.*g.x)*.2 : float2(4.*g.x+3.*g.y, 4.*g.y-3.*g.x)*.2; }
 
+    void Side(Texture2D D, Texture2D N, Texture2D A, SamplerState S, float span, float w, float from, float on, float onX, float onY, float3 axis, inout FGrain g)
+    {
+        float2 uv = float2(from - span*floor(from/span) + on, -rise)/span, dx = float2(onX,-riseX)/span, dy = float2(onY,-riseY)/span;
+        g.tint += w*Texture2DSampleGrad(D,S,uv,dx,dy).rgb;
+        float2 n = Texture2DSampleGrad(N,S,uv,dx,dy).rg*2.-1.;
+        g.lean += w*(axis*n.x - up*n.y);
+        float4 a = Texture2DSampleGrad(A,S,uv,dx,dy);
+        g.ao += w*a.r; g.rough += w*a.g; g.high += w*a.a;
+    }
     void Tap(Texture2D D, Texture2D N, Texture2D A, SamplerState S, float size, float much, float tiles, inout FGrain g)
     {
         float span = exp2(2.*size)*tiles;
@@ -48,18 +86,8 @@ struct FCountry
             float4 a = Texture2DSampleGrad(A,S,uv,dx,dy);
             g.ao += w*a.r; g.rough += w*a.g; g.high += w*a.a;
         }
-        [branch] if (wall > .005)
-        {
-            float from = alongU > .5 ? corner.x : corner.y;
-            float2 uv = float2(from - span*floor(from/span) + (alongU > .5 ? at.x : at.y), -rise)/span;
-            float2 dx = float2(alongU > .5 ? atX.x : atX.y, -riseX)/span, dy = float2(alongU > .5 ? atY.x : atY.y, -riseY)/span;
-            float w = much*wall;
-            g.tint += w*Texture2DSampleGrad(D,S,uv,dx,dy).rgb;
-            float2 n = Texture2DSampleGrad(N,S,uv,dx,dy).rg*2.-1.;
-            g.lean += w*((alongU > .5 ? axisU : axisV)*n.x - up*n.y);
-            float4 a = Texture2DSampleGrad(A,S,uv,dx,dy);
-            g.ao += w*a.r; g.rough += w*a.g; g.high += w*a.a;
-        }
+        [branch] if (wall*alongU > .005) { Side(D,N,A,S,span,much*wall*alongU,corner.x,at.x,atX.x,atY.x,axisU,g); }
+        [branch] if (wall*(1.-alongU) > .005) { Side(D,N,A,S,span,much*wall*(1.-alongU),corner.y,at.y,atX.y,atY.y,axisV,g); }
     }
     // bold: how much of the scan's contrast is left at four times the size (a blade of grass is no hill, a crack in rock is one).
     FGrain Read(Texture2D D, Texture2D N, Texture2D A, SamplerState S, float tiles, float bold)
@@ -77,6 +105,12 @@ struct FCountry
 };
 
 #include_running
+// (The share of the ground a wood covers as seen from here, at a crown's trunk: the crown's own place on the patch's picture.)
+#define CROWN_WOOD Texture2D CrownMap, SamplerState CrownPoints, float2 hereUV, float2 cellUV, float2 mapTexels, float aslantBy,
+#define CROWN_STANDS(u,v) saturate(1.30*(1.-exp(-aslantBy*Texture2DSampleLevel(CrownMap,CrownPoints,(saturate(hereUV-float2(u,v)*cellUV)*(mapTexels-1.)+.5)/mapTexels,0.).a)))
+#include_crowns
+#include_tufts
+#include_grain
 float far = Dist*.01;
 float2 edgeUV = (UV3*(Texels-1.)+.5)/Texels;
 float4 finer = Texture2DSample(TDetail,TDetailSampler,edgeUV);
@@ -86,7 +120,7 @@ float4 layers = Texture2DSample(TLayers,TDetailSampler,countryUV);
 // Past the patch's edge hangs the strip that closes the gap to a coarser neighbour. The pictures end at the edge, and their last row
 // drawn down a strip is a fan of straight stripes: there only their broad means count, and the light falls on the drawn face.
 float2 past = max(-UV3,UV3-1.);
-float strip = step(.00001,max(past.x,past.y));
+float strip = step(.00001,max(past.x,past.y))*(1.-step(.9,W.r)); // (the rock skin may lean out over the edge)
 [branch] if (strip>.5)
 {
     finer = Texture2DSampleLevel(TDetail,TDetailSampler,edgeUV,4.);
@@ -96,7 +130,8 @@ float strip = step(.00001,max(past.x,past.y));
 // Finer pictures of the same patch come in over half a second: what stood there before goes on until then.
 [branch] if (Blend<.999)
 {
-    float2 oldUV = (UV3*(TexelsOld-1.)+.5)/TexelsOld, oldCountryUV = (UV3*(CountryTexelsOld-1.)+.5)/CountryTexelsOld;
+    float2 there = OldWindow.xy+UV3*OldWindow.z; // (a patch that takes the place of a larger one: which part of that one's pictures it covers)
+    float2 oldUV = (there*(TexelsOld-1.)+.5)/TexelsOld, oldCountryUV = (there*(CountryTexelsOld-1.)+.5)/CountryTexelsOld;
     finer = lerp(Texture2DSampleLevel(TDetailOld,TDetailSampler,oldUV,strip>.5 ? 4. : 0.),finer,Blend);
     country = lerp(Texture2DSampleLevel(TCountryOld,TDetailSampler,oldCountryUV,strip>.5 ? 3. : 0.),country,Blend);
     layers = lerp(Texture2DSampleLevel(TLayersOld,TDetailSampler,oldCountryUV,strip>.5 ? 3. : 0.),layers,Blend);
@@ -115,13 +150,24 @@ float3 drawn = cross(ddx(besideM),ddy(besideM));
 drawn = dot(drawn,drawn)>0. ? normalize(drawn) : N;
 drawn *= dot(drawn,N)<0. ? -1. : 1.;
 float skin = step(.9,W.r); // the rock of a steep face, drawn as a body of its own (PlanetCliff.h)
-strip *= 1.-skin;
 float hangs = (1.-skin)*(1.-smoothstep(.30,.50,abs(dot(drawn,up))))*(1.-smoothstep(.55,.75,dot(drawn,N)));
 N = normalize(lerp(N,drawn,max(hangs,strip*(1.-smoothstep(.80,.97,dot(drawn,N))))));
 [branch] if (skin>.5) { N = normalize(VN); }
 float level = dot(N,up);
 float height = UV2.y;
 float3 P = Tone.TileF3(fmod(WP.rgb,TILE_CM*.01)*100.+patchM*100.);
+// The country's points lie tens of metres apart, and far off the rim of a clearing runs smooth from one to the next. Looked up a little
+// aside, by the width of a stand and of a tree, it breaks into tongues, islands and single crowns as the planted one does.
+[branch] if (StandOn>.5 && far>1800. && max(skin,strip)<.5)
+{
+    float3 loose = Tone.TileF3(fmod(WP.rgb,TILE_CM*.08)*12.5+patchM*12.5);
+    float2 asideM = 95.*float2(Tone.At(loose,2400.,95.)-.5,Tone.At(loose,2400.,96.)-.5)+58.*float2(Tone.At(P,2600.,97.)-.5,Tone.At(P,2600.,98.)-.5);
+    float2 there = saturate(UV3+smoothstep(1800.,4200.,far)*asideM/max(Grid.z*TileM,1.));
+    float2 thereUV = (there*(CountryTexels-1.)+.5)/CountryTexels, wideX = ddx(countryUV), wideY = ddy(countryUV);
+    float4 other = Texture2DSampleGrad(TCountry,TDetailSampler,thereUV,wideX,wideY);
+    country = float4(other.rgb*other.rgb,other.a);
+    layers = Texture2DSampleGrad(TLayers,TDetailSampler,thereUV,wideX,wideY);
+}
 
 FCountry c;
 c.corner = Grid.xy;
@@ -130,9 +176,13 @@ c.atX = ddx(c.at); c.atY = ddy(c.at);
 c.rise = (GridW + dot(patchM-PatchOffsetM.rgb,Up.rgb))/TileM;
 c.riseX = ddx(c.rise); c.riseY = ddy(c.rise);
 c.axisU = AxisU.rgb; c.axisV = AxisV.rgb; c.up = up;
-float2 side = abs(float2(dot(N,AxisU.rgb),dot(N,AxisV.rgb)));
-c.alongU = side.y >= side.x ? 1. : 0.;
-c.wall = smoothstep(.62,.80,max(side.x,side.y));
+// (On the rock skin the face as it is drawn decides: at a broken edge the rounded one leans, and the scan ran down the side in streaks.)
+float3 laid = skin>.5 && dot(drawn,drawn)>.5 ? normalize(lerp(N,drawn*(dot(drawn,N)<0. ? -1. : 1.),.75*(1.-smoothstep(60.,220.,far)))) : N;
+float2 side = abs(float2(dot(laid,AxisU.rgb),dot(laid,AxisV.rgb)));
+// (How steep it is decides, not how squarely it faces one side of the grid: slopes that face a corner used to be painted from above up
+// to the upright, and the rock ran down them in streaks. Where a face turns from one side to the other the two cross over.)
+c.alongU = smoothstep(-.10,.10,side.y-side.x);
+c.wall = smoothstep(.60,.76,sqrt(saturate(1.-dot(laid,up)*dot(laid,up))));
 c.wall = Probe>3.5 ? 1. : c.wall; // (Probe draws one part of the ground bare, to find a fault; the game leaves it at nought)
 float size = clamp(.5*log2(max(far,.01)/4.5),0.,6.);
 c.size0 = floor(size);
@@ -194,9 +244,10 @@ float3 middleLean = 0., wide = 0.;
     wide = Tone.TileF3(fmod(WP.rgb,TILE_CM*.01*K)*(100./K)+patchM*(100./K));
     float texelM = TileM*Grid.z/max(CountryTexels-1.,1.);
     const float across[5] = {7.,17.,41.,100.,240.};
+    float enters = smoothstep(120.,220.,far);
     [unroll] for (int k=0;k<5;++k)
     {
-        float shown = (1.-smoothstep(.14,.40,point1/across[k]))*(1.-smoothstep(5.,14.,across[k]/texelM))*(k<2 ? smoothstep(120.,320.,far) : 1.);
+        float shown = (1.-smoothstep(.14,.40,point1/across[k]))*(1.-smoothstep(5.,14.,across[k]/texelM))*(k<2 ? smoothstep(120.,320.,far) : enters);
         [branch] if (shown>.01)
         {
             float4 one = Tone.AtGrad(wide,across[k]*(100./K),81.+k);
@@ -212,9 +263,32 @@ float3 middleLean = 0., wide = 0.;
     share = lerp(share,smoothstep(.34,.66,share-1.1*sum),sqrt(saturate(4.*share*(1.-share))));
     w[1] = loose*share; w[2] = loose*(1.-share);
 }
+// Close by too: from metre to metre the shares of sand and stones changed softly, and dry plains wore round spots of one size, light and dark
+// by turns. Wind leaves sheets and tongues with a frayed edge, small ones about the great.
+[branch] if (Arid>.5 && far<240. && w[1]+w[2]>.02)
+{
+    float loose = w[1]+w[2], share = w[1]/loose;
+    float frayed = .85*(tuftWide-.5)+.55*(tuft-.5)+.35*(Tone.At(P,95.,39.)-.5);
+    w[1] = loose*lerp(share,smoothstep(.36,.64,share+frayed),sqrt(saturate(4.*share*(1.-share)))*(1.-smoothstep(120.,240.,far)));
+    w[2] = loose-w[1];
+}
+// Under trees too the floor is no one brown: fern, bilberry and moss stand in patches of the middle sizes, close by of a stride's width.
+[branch] if (StandOn>.5 && w[4]>.01)
+{
+    float beds = lerp((tuftWide*.6+tuft*.4-.5)*.8,sum,smoothstep(120.,260.,far));
+    float under = (1.-Arid)*saturate(country.a*1.6)*(.55+.40*smoothstep(-.12,.12,beds));
+    // (Close by the ferns themselves stand there, and between them lies brown litter; the green is theirs as far as they are drawn.)
+    country.rgb = lerp(country.rgb,float3(.060,.070,.027),lerp(.22,1.,smoothstep(45.,190.,far))*under*w[4]/max(w[0]+w[1]+w[2]+w[3]+w[4]+w[5],.001));
+    // (It stays litter: counted as grass it was opened up like a meadow below, and the floor of every wood lay there as bare mud.
+    // Where nothing of the litter can be made out any more it reads as low green.)
+    float asGreen = under*smoothstep(160.,420.,far); w[3] += asGreen*w[4]; w[4] *= 1.-asGreen;
+}
 // How light each is beside the others; the patch's own colour is the mean of them.
-const float3 hue[6] = {float3(.92,.94,.97),float3(1.08,1.05,1.02),float3(1.65,1.42,1.12),float3(.80,1.10,.62),float3(.78,.60,.44),float3(.86,.70,.56)};
-const float bold[6] = {.97,.72,.55,.66,.55,.62};
+// (FieldTone.z, dry soil.) Where the land as a whole is no longer green its plants are straw, its soil a dull brown and little creeps over it. With the
+// green of a wet meadow in the mean, the mean came out right and the steppe wore pink soil and patches of lime, each with an edge like spilt paint.
+float parched = FieldTone.z*(1.-Arid)*(1.-smoothstep(.88,1.06,country.g/max(country.r,.01)))*(1.-smoothstep(.02,.20,country.a));
+const float3 hue[6] = {float3(.92,.94,.97),float3(1.08,1.05,1.02),float3(1.65,1.42,1.12),lerp(float3(.80,1.10,.62),float3(1.03,.98,.73),parched),lerp(float3(.78,.60,.44),float3(.90,.76,.56),parched),lerp(float3(.86,.70,.56),float3(.90,.78,.63),parched)};
+const float bold[6] = {.97,.72,.55,.66,.72,.62};
 
 float3 mean = 0.;
 int i;
@@ -231,22 +305,33 @@ w[5] += .62*opened; w[4] += .22*opened; w[3] -= .84*opened;
 float near = (1.-Arid)*(1.-smoothstep(90.,260.,far))*(1.-smoothstep(.08,.35,layers.b)*(1.-bed)); // (nothing creeps over a beach)
 float lush = saturate(country.a*.5+layers.a*.9+.9*(country.g/max(country.r,.01)-.72));
 float creep = Tone.At(P,120.,36.)*.30+tuft*.34+tuftWide*.36;
-float sown = near*w[5]*smoothstep(.62-.22*lush,.74-.18*lush,creep);
-float fallen = near*(w[5]-sown)*smoothstep(.50,.66,Tone.At(P,190.,37.)*.6+tuftWide*.4);
+float ragged = parched>.01 ? .34*(Tone.At(P,38.,38.)-.5)+.22*(Tone.At(P,11.,39.)-.5) : 0.; // (a crust breaks up toward its rim, plate by plate)
+float sown = near*w[5]*smoothstep(.62-.22*lush-.06*parched,.74-.18*lush+.16*parched,creep+parched*ragged)*(1.-.55*parched);
+float fallen = near*(w[5]-sown)*smoothstep(.50-.14*parched,.66+.08*parched,Tone.At(P,190.,37.)*.6+tuftWide*.4+parched*ragged); // (straw and dead stalks blow together there)
 w[3] += .82*sown; w[4] += .60*fallen; w[5] -= .82*sown+.60*fallen;
 float mossy = near*w[4]*smoothstep(.54-.10*bed,.70-.12*bed,Tone.At(P,340.,38.)*.55+tuft*.45)*max(lush,.7*bed);
 w[3] += .6*mossy; w[4] -= .6*mossy;
-float pebble = near*w[5]*smoothstep(.60,.78,Tone.At(P,150.,35.)*.55+tuftWide*.45);
+float pebble = near*w[5]*smoothstep(.60-.18*parched,.78-.06*parched,Tone.At(P,150.,35.)*.55+tuftWide*.45+parched*ragged);
 w[1] += .7*pebble; w[5] -= .7*pebble;
 
 FGrain g[6];
 [unroll] for (i=0;i<6;++i) { g[i] = (FGrain)0; }
 [branch] if (w[0]>.02) { g[0] = c.Read(TRockD,TRockN,TRockA,TRockDSampler,2.,bold[0]); }
 [branch] if (w[1]>.02) { g[1] = c.Read(TStonesD,TStonesN,TStonesA,TRockDSampler,1.,bold[1]); }
-[branch] if (w[2]>.02) { g[2] = c.Read(TSandD,TSandN,TSandA,TRockDSampler,1.,bold[2]); }
+[branch] if (w[2]>.02)
+{
+    g[2] = c.Read(TSandD,TSandN,TSandA,TRockDSampler,1.,bold[2]);
+    // (Dry sand is not rippled all over at one strength: the wind lays fields of ripples, and smooth sand between them.)
+    float field = smoothstep(.34,.66,.65*Tone.At(P,1700.,40.)+.35*tuftWide), kept = lerp(1.,lerp(.30,.80,field),Arid);
+    g[2].lean *= kept; g[2].tint = lerp(lerp(g[2].tint,1.,.6),g[2].tint,kept);
+}
 [branch] if (w[3]>.02) { g[3] = c.Read(TPlantsD,TPlantsN,TPlantsA,TRockDSampler,1.,bold[3]); }
 [branch] if (w[4]>.02) { g[4] = c.Read(TLitterD,TLitterN,TLitterA,TRockDSampler,1.,bold[4]); }
 [branch] if (w[5]>.02) { g[5] = c.Read(TSoilD,TSoilN,TSoilA,TRockDSampler,1.,bold[5]); }
+
+// What crept over soil or litter has the colour of moss on just that ground. Measured by the tables above it came out nearly twice as
+// green as the brown it lies on, and blue: mint-coloured patches on the floor of every wood.
+float3 ownGreen = lerp(hue[3],mean*lerp(float3(1.05,1.24,.62),float3(1.04,1.06,.84),parched),saturate((.82*sown+.6*mossy)/max(w[3],.001)));
 
 // The higher grain of two neighbours wins: stones stand out of sand, grass stands over soil.
 float top = 0.;
@@ -260,7 +345,7 @@ float rough = 0., ao = 0., high = 0.;
 [unroll] for (i=0;i<6;++i)
 {
     float s = stand[i]/max(all,.0001);
-    color += s*hue[i]*g[i].tint;
+    color += s*(i==3 ? ownGreen : hue[i])*g[i].tint;
     lean += s*g[i].lean; rough += s*g[i].rough; ao += s*g[i].ao; high += s*g[i].high;
 }
 color *= country.rgb/max(mean,.05);
@@ -271,21 +356,43 @@ float rock = stand[0]/max(all,.0001), sand = stand[2]/max(all,.0001);
 
 // Broad drifts of light and dark that no picture of the patch is fine enough to hold, close by only.
 float mottle = Tone.At(P,1900.,31.)*.6+Tone.At(P,430.,32.)*.4-.5;
-color *= 1.+.34*mottle*(1.-smoothstep(300.,1500.,far));
-// Bushes and tussocks past where they stand as plants: dark crowns with light between, denser where it is damp; one tone where they are
-// too small to tell apart. And the drier swells and damper hollows of the middle sizes.
+if (FieldTone.x>.001) { mottle *= 1.-saturate(layers.a*1.2)*smoothstep(.55*Reach.x,Reach.x,far); } // (a field has tufts there, and no blots)
+color *= 1.+lerp(.34,.07,sand)*mottle*(1.-smoothstep(300.,1500.,far)); // (on a dune it read as smudges out of focus)
+// Bushes past where they stand as plants: dark crowns with a lit side, one tone where they are too small to tell apart. They stand
+// where they are planted, about the woods (in dry country all over it); the open heath's own low plants are in the patch's colour. A
+// meadow has only its tussocks, soft: drawn like bushes they lay on every field as spots. And the drier swells and damper hollows.
 [branch] if (StandOn>.5 && far>120.)
 {
     float bushy = saturate(w[3]*.7+w[5]*.35+w[4]*.3)*smoothstep(.25,.75,saturate(.40+.35*lush+1.5*sum))*lerp(1.,.45,Arid)*smoothstep(280.,620.,far);
+    float planted = lerp(smoothstep(.02,.30,country.a),1.,Arid);
     float seenBush = 1.-smoothstep(.16,.42,point1/5.);
-    float crown = seenBush>.01 ? Tone.At(wide,520./K,91.)*.62+Tone.At(wide,230./K,92.)*.38 : .5;
-    float scrub = bushy*lerp(.30,smoothstep(.55,.68,crown+.16*sum),seenBush);
-    float strength = lerp(1.,.45,saturate(w[2]*1.4)); // (dunes stay calm)
+    float4 round5 = seenBush>.01 ? Tone.AtGrad(wide,520./K,91.) : float4(0.,0.,0.,.5);
+    float crown = seenBush>.01 ? round5.w*.62+Tone.At(wide,230./K,92.)*.38 : .5;
+    float scrub = planted*bushy*lerp(.30,smoothstep(.55,.68,crown+.16*sum),seenBush);
+    color *= 1.+.30*(crown-.5)*(1.-planted)*layers.a*smoothstep(120.,320.,far);
+    float sandy = saturate(w[2]*1.4/max(w[0]+w[1]+w[2]+w[3]+w[4]+w[5],.001)), strength = lerp(1.,.15,sandy); // (dunes stay calm)
     float m = clamp(sum,-.5,.5)*2.*strength;
     float3 dry = lerp(float3(1.20,1.10,.84),float3(1.14,1.02,.88),Arid), damp = lerp(float3(.66,.80,.66),float3(.82,.84,.88),Arid);
     color *= lerp(1.,m>0. ? dry : damp,saturate(abs(m))*.85);
-    color *= 1.-.50*scrub;
+    color = lerp(color*(1.-.50*scrub),lerp(color,lerp(float3(.017,.021,.010),float3(.036,.044,.019),saturate(.5+1.6*(crown-.62))),.80*scrub),1.-Arid);
+    lean -= round5.xyz*.30*scrub*seenBush*(1.-Arid);
     lean += middleLean*strength;
+    // What sand has instead: low ripples of the wind, long across it and bending, in three sizes. Round blotches made it look blurred.
+    [branch] if (sandy>.05)
+    {
+        const float crest[3] = {11.,29.,75.};
+        float swing = (Tone.At(wide,260.*(100./K),104.)-.5)*80.*(100./K);
+        [unroll] for (int s=0;s<3;++s)
+        {
+            float shown = sandy*(1.-smoothstep(.12,.34,point1/crest[s]))*smoothstep(120.,260.,far);
+            [branch] if (shown>.01)
+            {
+                float4 one = Tone.WindBed(wide,crest[s]*(100./K),.22,107.+s,swing);
+                lean -= shown*.040*one.xyz;
+                color *= 1.+shown*.09*(one.w-.5);
+            }
+        }
+    }
 }
 // Under standing grass the ground lies in its shade.
 float blades = layers.a*(1.-litter)*standing;
@@ -293,7 +400,90 @@ color *= 1.-.36*blades;
 // Where no blade is drawn any more the colour stands for the whole field, and a field is darker than its leaves: they shade one
 // another, most of all seen from the side, a little even from straight above.
 float aslant = 1.-saturate(abs(dot(normalize(Parameters.CameraVector),up)));
-color *= 1.-layers.a*(1.-litter)*(1.-standing)*(1.-Arid)*lerp(.14,.44,aslant*aslant);
+// Measured in the game from 30 m: a real field with its grass, .13; the paint right behind the last blade, .28 and even: a dark round lay about the
+// ship wherever it flew. Part of that was the grass, which lost the light of the sky with distance (build_groundcover.py); the rest is taken here:
+// the paint begins about as dark as a field is, with its tufts and pale gaps, and eases toward the open country's mean.
+float blooming = 1.-smoothstep(.84,1.02,far/max(Reach.x,1.));
+float field = saturate(layers.a*1.2)*(1.-litter)*(1.-blooming)*(1.-Arid);
+// (FarTuft: where the drawn blades begin to thin out and where the last one stands, and a plant's height, all in metres; 0: none.) Past them single tufts are looked
+// for along the view. They are a factor round 1 on the paint: its colour and lightness stay, and beyond the last tuft nothing changes.
+float3 tufted = 1.; float tuftShare = 0.;
+[branch] if (field>.004 && FarTuft.y>1. && far>FarTuft.x)
+{
+    float3 toEye = normalize(Parameters.CameraVector); FFarTufts blades;
+    blades.Look(c.corner,c.at,float3(dot(toEye,AxisU.rgb),dot(toEye,AxisV.rgb),dot(toEye,N)),TileM,field,FarTuft.z,point1,blades.Lush(c.corner,c.at),far,FarTuft.x,FarTuft.y);
+    tuftShare = blades.share;
+    tufted = lerp(1.,blades.tone*lerp(TuftLow,TuftHigh,blades.high)/max(lerp(TuftLow,TuftHigh,blades.mean),.001),blades.share*field);
+}
+[branch] if (field>.004 && FieldTone.x<=.001)
+{
+    float clumps = smoothstep(.34,.64,Tone.At(P,1900.,31.)*.5+Tone.At(P,610.,33.)*.5);
+    float shade = far<2500. ? lerp(.58,.64,saturate(log2(max(far,160.)/160.)/3.97)) : lerp(.64,.74,saturate(log2(far/2500.)/3.58));
+    color *= lerp(1.,shade*lerp(1.36,.64,clumps)*lerp(1.06,.94,aslant*aslant),field);
+}
+// (FieldTone: how light it begins, how far its tufts stand out.) Measured where real grass stands, from 15 and from 30 m: half as light as the paint
+// above, and its light and dark lies in the finest spots one can make out, less in each larger size. The paint had two sizes, 19 and 6 m, twice as
+// light here as there: dark smears out of focus from the last blade to the horizon.
+// A tuft stands up, so on the ground its picture is as much longer as the ground is seen flatter: drawn along fixed ways, two at a time, that do not
+// turn with the eye, and by the slope and not the level, or the far side of a valley ran down in streaks. Patches of the turf lie flat. Each size as long as it is some points wide.
+[branch] if (field>.004 && FieldTone.x>.001)
+{
+    float3 toEye = normalize(Parameters.CameraVector);
+    float2 view = float2(dot(toEye,AxisU.rgb),dot(toEye,AxisV.rgb));
+    float turn = atan2(view.y,view.x)*(16./3.14159265), first = floor(turn), into = smoothstep(.15,.85,turn-first), tufts = 0.;
+    float longer = clamp(log2(.5/max(abs(dot(toEye,N)),.015)),0.,3.), step0 = floor(longer), more = longer-step0;
+    const float stands[2] = {60.,190.}, bold2[2] = {1.9,1.3};
+    [unroll] for (int q=0;q<2;++q)
+    {
+        float shown = (1.-smoothstep(.22,.60,point1*100./stands[q]))*(1.-tuftShare); // (not both these and the tufts)
+        [branch] if (shown>.01)
+        {
+            float cells = floor(TILE_CM/stands[q]+.5);
+            [unroll] for (int d=0;d<2;++d)
+            {
+                float a = (first+d)*(3.14159265/16.);
+                float3 along = AxisU.rgb*cos(a)+AxisV.rgb*sin(a), X = round(cells*cross(up,along));
+                float2 one;
+                [unroll] for (int z=0;z<2;++z)
+                {
+                    float part = exp2(-(step0+z)); // (whole numbers of cells round the tile, or a seam runs through the country)
+                    one[z] = Tone.At(float3(dot(P,X),dot(P,round(cells*part*along)),dot(P,round(cells*part*up)))/cells,stands[q],141.+4.*q+z);
+                }
+                tufts += (d==0 ? 1.-into : into)*shown*bold2[q]*(lerp(one.x,one.y,more)-.5);
+            }
+        }
+    }
+    const float lies[3] = {520.,1450.,4100.}, much3[3] = {.80,.62,.50};
+    [unroll] for (int k=0;k<3;++k)
+    {
+        float points = point1*100./lies[k], shown = 1.-smoothstep(.20,.55,points);
+        [branch] if (shown>.01) { tufts += lerp(.35,1.,smoothstep(.03,.12,points))*shown*much3[k]*(Tone.At(P,lies[k],151.+k)-.5); }
+    }
+    float shade = far<2500. ? lerp(FieldTone.x,.64,saturate(log2(max(far,160.)/160.)/3.97)) : lerp(.64,.74,saturate(log2(far/2500.)/3.58)); // (evenly by doublings: no ring)
+    float3 heads = lerp(float3(.93,1.02,1.03),float3(1.08,1.02,.88),saturate(.5+tufts)); // (the heads are dry and pale, what lies between them green and in the shade)
+    color *= lerp(1.,shade*exp(clamp(2.*FieldTone.y*tufts,-1.3,.8)-.05*FieldTone.y)*heads,field);
+}
+color *= tufted;
+// (FieldGrain: how far light and dark of single points stand apart where the last blade ends, x 0: none; how wide a grain is, in picture points; where the blades end, in metres.
+// GrainHue: what the paint's red and blue are multiplied by against its green to have the drawn grass's hue, the lightness kept, and how much of that is done.) The groups of blades sink one by one from .70 of the way to their end.
+// Beyond, the grain goes by the size a tuft of half a metre has on the screen, one point at 480 m: near grass averaged by twos keeps .62 of its speckle at every doubling (899_05,
+// 899_08), and it runs out from two doublings to four (ended after the second one, a smooth strip stood
+// before the far woods). Wherever grass is drawn, golden or green: by the paint's colour the dry meadows got none (red to green 1.16 to 1.26 there, 25 December).
+float lens = clamp(ResolvedView.ViewSizeAndInvSize.x*abs(ResolvedView.ViewToClip[0][0])/1988.26,.5,2.), ended = FieldGrain.z*lens; // (as far_sward.py has it: a long lens carries the blades farther)
+float turf = field;
+[branch] if (turf>.004 && FieldGrain.x>.001 && far>.70*ended)
+{
+    float3 toEye = normalize(Parameters.CameraVector); FFieldGrain grain;
+    float comes = turf*smoothstep(.70,.98,far/ended), smaller = max(log2(far/(480.*lens)),0.), slant = abs(dot(toEye,N));
+    float3 like = color*float3(GrainHue.x,1.,GrainHue.y), sees = float3(.2126,.7152,.0722);
+    color = lerp(color,like*dot(color,sees)/max(dot(like,sees),1e-5),GrainHue.z*comes*(1.-saturate(smaller/3.)));
+    // (GrainSun: blades glow when one looks toward the sun, x at most and the narrower the larger y, and lie flat with it behind, z. 0: the paint's own light.)
+    float toSun = -dot(toEye,ResolvedView.AtmosphereLightDirection[0].xyz);
+    color *= 1.+comes*(GrainSun.x*pow(max(toSun,0.),GrainSun.y)-GrainSun.z*max(-toSun,0.));
+    // (Looked at from above a tuft hides less of the next: .23 in 899_06 against .45.)
+    float spread = FieldGrain.x*comes*pow(.62,smaller)*(1.-smoothstep(2.,4.,smaller))*lerp(1.,.5,smoothstep(.08,.60,slant));
+    [branch] if (spread>.004) { color *= grain.Light(grain.At(c.corner,c.at,float2(dot(toEye,AxisU.rgb),dot(toEye,AxisV.rgb)),slant,far*.001006/(lens*TileM),FieldGrain.y),spread); }
+}
 // Bare rock: beds of unlike stone where it was laid down, stains, and in moist country lichen and moss on what faces up.
 [branch] if (rock>.02)
 {
@@ -310,8 +500,11 @@ color *= 1.-layers.a*(1.-litter)*(1.-standing)*(1.-Arid)*lerp(.14,.44,aslant*asl
 
 // The woods past the last tree that is drawn as one: crowns, their light tops and dark gaps.
 // (Nearer too, where none stand yet or never will be drawn: the ship may be faster than the planting. PlanetCountryGround.inl keeps the map.)
-float gone = smoothstep(.70*Reach.y,Reach.y,far);
-[branch] if (StandOn>.5 && far<Reach.y && far>250.)
+float gone = StandOn>.5 ? saturate((far/Reach.y-.76)/.24) : smoothstep(.70*Reach.y,Reach.y,far); // (the quarter over which the trees grow fewer)
+// Paint that comes in as fast as the trees go is half there among half the trees, and crowns showed on only a quarter to half of the wood (measured from 4,500 m
+// at 7 to 9.5 km against trees to 12 km). With Reach.z the painted wood stands whole before the first tree goes, and the trees thin out over it.
+if (Reach.z>.01 && StandOn>.5) { gone = smoothstep(Reach.z-.14,Reach.z,far/Reach.y); }
+[branch] if (StandOn>.5 && gone<1. && far>250.)
 {
     float2 cell = (StandGrid.xy+saturate(UV3)*StandGrid.z)*64.-.5, part = frac(cell);
     int2 at = int2(floor(cell));
@@ -320,7 +513,77 @@ float gone = smoothstep(.70*Reach.y,Reach.y,far);
     gone = max(gone,(1.-stand)*smoothstep(250.,600.,far));
 }
 float woods = country.a*gone;
-[branch] if (woods>.004)
+[branch] if (woods>.004 && StandOn>.5)
+{
+    // What the trees that really stand there hide of the floor (woodRoof and canopyColour in PlanetSurface.cpp, the same numbers): more the
+    // flatter one looks, to some twenty degrees; below that the lit sides of the crowns make up for it (measured in the game: planted woods keep their tone). Each crown by itself while it is wider than some points of the screen, then their share.
+    float down = max(abs(dot(normalize(Parameters.CameraVector),up)),.05), aslant0 = min(sqrt(saturate(1.-down*down))/down,2.6);
+    float roof = 1.-exp(-country.a*clamp(1.+2.2*sum,.15,2.)*(.45+.27*aslant0));
+    // Tree by tree: each has its place, its width, its tone, a lit top and a shaded foot. (One noise cut off at a height was here before: the
+    // crowns ran together into flat dark blots with a hard edge, a soldier's coat laid over the country.) Seen aslant a crown is longer on the
+    // ground than it is wide: it stands.
+    float seen = 1.-smoothstep(1.6,4.5,far*.0011);
+    float share = gone*roof;
+    if (FarShape.y>.001) { share *= 1.-saturate(FarShape.y*finer.b); } // (water and its banks lie open: the wood ends before them)
+    float t = saturate(W.g)*2.;
+    float3 dark = t<1. ? lerp(float3(.0095,.0120,.0062),float3(.0118,.0130,.0053),t) : lerp(float3(.0118,.0130,.0053),float3(.0100,.0132,.0048),t-1.);
+    float3 pale = t<1. ? lerp(float3(.0160,.0190,.0092),float3(.0196,.0214,.0087),t) : lerp(float3(.0196,.0214,.0087),float3(.0170,.0218,.0078),t-1.);
+    float3 mass = lerp(dark,pale,saturate(.5+.8*sum)), leaves = mass;
+    [branch] if (seen>.004)
+    {
+        float tiles = max(round(7.6/TileM),1.);
+        float2 whole = floor(c.corner/tiles), q = (c.corner-whole*tiles+c.at)/tiles, base = floor(q);
+        float3 fromEye = -Parameters.CameraVector;
+        float2 view = float2(dot(fromEye,AxisU.rgb),dot(fromEye,AxisV.rgb)); view /= max(length(view),.001);
+        FFarCrowns trees;
+        trees.Grow(TCountry,TDetailSampler,UV3,tiles/Grid.zz,CountryTexels.xx,.45+.27*aslant0,int(whole.x+base.x),int(whole.y+base.y),q.x-base.x,q.y-base.y,tiles*TileM,
+            view.x,view.y,.7/down,1.+.55*(Tone.At(P,230.,42.)-.5)+.45*(Tone.At(P,95.,43.)-.5),1);
+        float top = trees.high, shade = trees.shade;
+        float edge = saturate(top/clamp(far*.0011*.35,.05,.5));
+        float3 tree = lerp(dark,pale,saturate(.10+1.05*top))*lerp(.62,1.34,trees.lotA)*lerp(1.,lerp(float3(.86,.97,1.08),float3(1.16,1.04,.82),trees.lotB),.7);
+        // Between them the ground in their shade; under a closed wood only dusk.
+        float dusk = smoothstep(.45,.85,roof);
+        color *= 1.-.45*shade*seen*gone*(1.-edge);
+        leaves = lerp(mass,lerp(dark*.7,tree,edge),seen);
+        share = gone*lerp(roof,max(edge,dusk),seen);
+        lean = lerp(lean,(AxisU.rgb*trees.outU+AxisV.rgb*trees.outV)*.85*edge*seen,share);
+    }
+    [branch] if (seen<=.004) { lean = lerp(lean,0.,share); }
+    // Past the last tree a wood is one tone here, where the trees in front of it still show light tops and dark gaps, and it was greyer than they
+    // are. Its hue, from above and seen flat, is measured against trees in the same place; its grain is what is left of single crowns when a point of
+    // the screen holds several: every size of clump, the wider the weaker, each until it is finer than a point.
+    float3 paint = lerp(FarTone.rgb,FarFlat.rgb,saturate((aslant0-.6)/2.));
+    [branch] if (FarGrain>.001 && far>900.)
+    {
+        const float wide[5] = {1300.,2700.,5600.,11600.,24000.}, much[5] = {1.,.62,.40,.27,.19}; // (cm)
+        float point1 = far*.11/sqrt(down), n = 0.; float3 tilt = 0.;
+        // (FarShape.x: a crown stands. Its grain lay flat on the ground, and from low down it was drawn out sideways into streaks.)
+        [branch] if (FarShape.x>.5)
+        {
+            FUpright crowns; crowns.Set(normalize(Parameters.CameraVector),N,up,AxisU.rgb,AxisV.rgb,.8);
+            [unroll] for (int q=0;q<2;++q)
+            {
+                float shown = much[q]*FarMix.x*(1.-smoothstep(.45,1.3,far*.11/(wide[q]*FarMix.z)));
+                [branch] if (shown>.004) { n += 1.15*shown*crowns.At(Tone,P,wide[q],161.+4.*q); }
+            }
+        }
+        // (FarMix: how strong the two finest sizes are, how strong the wide ones, and how much finer than a point a size may still be.)
+        [unroll] for (int k=0;k<5;++k)
+        {
+            float shown = much[k]*(k<2 ? FarMix.x : FarMix.y)*(1.-smoothstep(.45,1.3,point1/(wide[k]*FarMix.z)))*(k<2 && FarShape.x>.5 ? 0. : 1.);
+            [branch] if (shown>.004) { float4 one = Tone.AtGrad(P,wide[k],111.+k); n += shown*(one.w-.5); tilt += shown*one.xyz; }
+        }
+        float grain = FarGrain*(1.-seen);
+        paint *= clamp(exp(2.6*grain*n)*(1.-.12*grain),.30,2.2); // (dark gaps are narrower and deeper than light tops)
+        lean = lerp(lean,-.55*grain*tilt,share*(1.-seen));
+    }
+    leaves *= paint;
+    color = lerp(color,leaves,share);
+    rough = lerp(rough,.92,share);
+    ao = lerp(ao,.87,share);
+    rock *= 1.-share; sand *= 1.-share;
+}
+[branch] if (woods>.004 && StandOn<.5)
 {
     float footprint = far*.0011;
     float4 crown = Tone.AtGrad(P,1150.,41.);
@@ -358,11 +621,55 @@ cover = smoothstep(.36,.64,cover+.40*(drift-.5)*(1.-smoothstep(2000.,9000.,far))
 // Wet ground: beside rivers and in the wash of the sea, and after rain, with water standing in the low grain.
 float bank = (WA*255.-128.)*.02;
 float shore = max(1.-smoothstep(.02,.45,bank),(1.-smoothstep(.15,.9,height))*sand*(1.-Arid));
+// Rock at the sea is black and slippery as far up as the swell reaches, green with weed at the waterline, and a pale crust of barnacles ends it above.
+float reach = 1.15+1.5*Tone.At(P,1900.,71.)+.8*(Tone.At(P,260.,72.)-.5)+.5*(high-.5);
+float splash = rock*(1.-Arid)*(1.-smoothstep(.72*reach,1.05*reach,height))*step(-6.,height)*(1.-smoothstep(900.,4000.,far)), weed = splash*(1.-smoothstep(.10,.55*reach,height));
+float crust = rock*(1.-Arid)*smoothstep(.80*reach,1.0*reach,height)*(1.-smoothstep(1.1*reach,1.45*reach,height))*step(height,5.)*(1.-smoothstep(200.,900.,far));
+color = lerp(color,color*.35+float3(.010,.017,.006),.75*weed);
+color *= 1.+.22*crust*smoothstep(.35,.65,Tone.At(P,60.,73.));
+shore = max(shore,splash*(1.-.3*weed));
+// A tidal flat. The falling water leaves ripples in four sizes, stands in their troughs and in pools, and drains through threads that wind; weed lies in
+// torn mats, and shells where the ripples end. (The picture of a patch knows its colours only from metre to metre, which alone looked smeared.)
+float tideland = FarShape.z*(1.-Arid)*(1.-smoothstep(.80,1.25,height))*step(-2.5,height)*smoothstep(.9982,.9996,level)*(1.-rock)*(1.-smoothstep(900.,2600.,far));
+float tidepool = 0.;
+[branch] if (tideland>.01)
+{
+    const float crest[4] = {6.5,27.,150.,900.}, share[4] = {.42,.30,.30,.32}, rise4[4] = {.50,.30,.12,.05};
+    float swing = (Tone.At(P,5200.,141.)-.5)*900., trough = 0.;
+    float3 ribs = 0.;
+    [unroll] for (int s=0;s<4;++s)
+    {
+        float shown = (1.-smoothstep(.13,.36,far*.11/crest[s]))*lerp(.25,1.,smoothstep(.36,.58,Tone.At(P,crest[s]*23.,142.+s)));
+        [branch] if (shown>.01)
+        {
+            // (Crests are narrow and the troughs between them wide: the noise folded at its middle.)
+            float4 one = Tone.WindBed(P,crest[s],.13,146.+s,swing*min(1.,crest[s]/300.));
+            float fold = one.w*2.-1., edge4 = sqrt(fold*fold+.012);
+            ribs += shown*rise4[s]*(fold/edge4)*one.xyz; trough += shown*share[s]*(edge4*1.5-.5);
+        }
+    }
+    float basin = Tone.At(P,3300.,151.)*.55+Tone.At(P,870.,152.)*.45, broadly = Tone.At(P,14000.,153.);
+    float thread = abs(Tone.At(P+swing,2300.,154.)-.5)+.35*abs(Tone.At(P,520.,155.)-.5);
+    thread = (1.-smoothstep(.012,.050,thread))*smoothstep(.42,.60,broadly+.2*(basin-.5));
+    float lows = basin+.55*trough+.10*(broadly-.5)-.10*saturate(height);
+    tidepool = max(smoothstep(.575,.615,lows),.85*thread)*tideland;
+    float dryer = smoothstep(-.10,.16,-trough+.35*(broadly-.5)+.25*saturate(height)-.06);
+    // Weed: its edge torn, not blurred, and under it the mud's own colour.
+    float green = smoothstep(.92,1.30,country.g/max(country.r,.01)), mat = smoothstep(.44,.56,green+.55*(Tone.At(P,390.,156.)-.5)+.45*(Tone.At(P,105.,157.)-.5));
+    float3 mud = lerp(float3(.150,.126,.096),float3(.235,.198,.150),dryer)*lerp(.86,1.12,broadly);
+    color = lerp(color,mud*lerp(.92,1.08,Tone.At(P,33.,158.)),tideland*lerp(.55,1.,saturate(4.*green*(1.-green)+green)));
+    color = lerp(color,lerp(float3(.034,.043,.014),float3(.082,.090,.030),Tone.At(P,48.,159.)*.6+Tone.At(P,11.,160.)*.4),tideland*mat*.92);
+    float shell = smoothstep(.80,.86,Tone.At(P,5.,161.))*smoothstep(.55,.70,Tone.At(P,700.,162.))*(1.-smoothstep(9.,26.,far));
+    color = lerp(color,float3(.50,.46,.38),tideland*shell*(1.-mat)*(1.-tidepool));
+    lean = lerp(lean,lean*.6+ribs*(1.-.7*mat),tideland);
+    shore *= lerp(1.,1.-.62*dryer,tideland);
+}
 float rain = saturate(SurfaceWater.x);
 float dries = Running>.5 ? saturate(rain*1.25-.35*high*(1.-rain)) : rain; // (what stands high dries first)
 float damp = saturate(max(shore,dries*(1.-.5*cover)));
 color *= lerp(1.,lerp(.52,.80,cover),damp);
 rough = lerp(rough,lerp(.42,.30,sand),damp*.8);
+color *= lerp(1.,.66,tidepool); rough = lerp(rough,.05,tidepool); lean *= 1.-.95*tidepool;
 // Puddles fill from the lowest grain up and drain last where it is level; between showers dust settles on what faces the sky.
 float hollow = .55*(1.-high)+.45*(1.-Tone.At(P,520.,53.));
 // (In a downpour they grow together on level ground. After it the ground dries from its high grain down, and the pools last.)
@@ -406,6 +713,17 @@ color = lerp(color,lerp(color*1.15+.02,float3(.47,.31,.18),Arid),.55*dust);
 rough = lerp(rough,.95,dust);
 lean *= 1.-.9*max(pool,runs.x);
 lean += runLean*runs.x;
+
+// A river that the mesh is too coarse to carry: the same water in the same place, dark and smooth, from orbit down to where the
+// water's own surface takes over.
+float river = finer.b*finer.b*(1.-hangs)*(1.-skin)*(1.-cover);
+[branch] if (river>.003)
+{
+    float ruffle = Tone.At(P,900.,95.)*.6+Tone.At(P,260.,96.)*.4;
+    color = lerp(color,lerp(float3(.014,.026,.026),float3(.030,.044,.038),ruffle),river);
+    rough = lerp(rough,lerp(.10,.26,saturate(ruffle+.3*smoothstep(400.,6000.,far))),river);
+    lean *= 1.-river; ao = lerp(ao,1.,river); damp = max(damp,river); sand *= 1.-river;
+}
 
 #include_way
 

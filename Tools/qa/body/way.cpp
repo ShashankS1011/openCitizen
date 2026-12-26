@@ -1,0 +1,4 @@
+#include "tape.h"
+#include "SpaceBodyHold.h"
+using namespace SpaceBody;
+int main(int n,char**a){ FTape T; T.Read(a[1]); unsigned w=atoi(a[2]); int f0=atoi(a[3]),f1=atoi(a[4]); const FFrame*L=nullptr; for(auto&F:T.Frames) if(F.Who==w&&int(F.Frame)>=f0&&int(F.Frame)<=f1){ FQ q=FQ{F.In.WorldTurn[0],F.In.WorldTurn[1],F.In.WorldTurn[2],F.In.WorldTurn[3]}.Unit(); FV loc{}; double turn=0; if(L){ FV d{F.In.World[0]-L->In.World[0],F.In.World[1]-L->In.World[1],F.In.World[2]-L->In.World[2]}; loc=q.Inv().Turn(d)*(1./F.In.Dt); FQ p=FQ{L->In.WorldTurn[0],L->In.WorldTurn[1],L->In.WorldTurn[2],L->In.WorldTurn[3]}.Unit(); FV f=p.Inv().Turn(q.Turn(FV{0,1,0})); turn=std::atan2(f.X,f.Y)*57.3; } printf("f%u told %.0f goes %.0f, to their left by %.0f deg, turned %.1f  %s\n",F.Frame,F.In.Speed,loc.Size(),std::atan2(loc.X,loc.Y)*57.3,turn,T.Words[F.Label].c_str()); L=&F; } }

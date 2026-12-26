@@ -67,6 +67,27 @@ class Stair(unittest.TestCase):
             self.assertFalse(propose(base,SimpleNamespace(reserve=lambda _:plot.buffer(2.)))[0])
             self.assertEqual((tape,world),original)
 
+    def test_short_parallel_wall_ends_before_the_midpoint(self):
+        stair, plot, curb = flight()
+        stair['pavement'] = [3.912, 0., -1.736]
+        curb.update(p0=[1.82, 2.482, -.04], p1=[-53.02, 2.482, -.04], width_m=4.21)
+        original = deepcopy((stair, curb))
+        surface, bends = approaches.plate(stair, plot, [curb])
+        self.assertEqual((stair, curb), original)
+        self.assertAlmostEqual(surface[:,1].max(), .363)
+        self.assertLess(.42, bends[0][0])
+        self.assertLess(bends[0][0], bends[1][0])
+        self.assertAlmostEqual(bends[1][0], 1.82)
+        self.assertLess(bends[1][0], stair["pavement"][0]*.5)
+        pair = tuple(stair['terrace']), tuple(stair['pavement'])
+        tape = np.array([*pair, pair[0]])
+        bent, used = walkways._stair_points(tape, {pair:bends})
+        self.assertEqual(used, {pair})
+        np.testing.assert_allclose(bent, bent[::-1])
+        np.testing.assert_allclose(bent[::3], tape)
+        self.assertIsNone(approaches.plate(stair, plot, [dict(curb, p0=[.75, 2.482, -.04])]))
+        self.assertIsNone(approaches.plate(stair, plot, [dict(curb, p0=[3.843, 2.482, -.04])]))
+
     def test_long_curb_compares_only_the_segment_beside_the_stair(self):
         stair, plot, curb = flight()
         # Same 0.012 m drift over 104.4 m as the passage on 969.

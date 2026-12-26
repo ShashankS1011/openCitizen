@@ -1,4 +1,5 @@
 #include "SpaceQuarterLights.h"
+#include "SpaceQuarterLamps.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "Components/RectLightComponent.h"
@@ -7,7 +8,9 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SpacePlaceLayer.h"
+#include "SpaceMeridianEdge.h"
 #include "SpaceMeridianDistricts.h"
+#include "SpaceMeridianWindward.h"
 #include "SpaceSite.h"
 
 namespace QuarterLighting
@@ -68,11 +71,14 @@ TSharedPtr<FSpaceQuarterLights> FSpaceQuarterLights::Read(const TSharedPtr<FJson
 	FParse::Value(FCommandLine::Get(), TEXT("QuarterLumens="), Gain);
 	Gain = FMath::IsFinite(Gain) ? FMath::Clamp(Gain, 0.f, 20.f) : 3.4f;
 	// -QuarterLampReach=<m>: ceiling lamps carry at least this far. They hang about 3 m over the walks, and most end within 1 m of the floor.
-	float LampReach = 0.f;
+	// (-PriorStreetLamps: as far as each fitting says, like before.)
+	float LampReach = FParse::Param(FCommandLine::Get(), TEXT("PriorStreetLamps")) ? 0.f : 5.4f;
 	FParse::Value(FCommandLine::Get(), TEXT("QuarterLampReach="), LampReach);
 	LampReach = FMath::IsFinite(LampReach) ? FMath::Clamp(LampReach, 0.f, 7.5f) : 0.f;
+	const TSet<int32>& Gone = SpaceMeridianEdge::Gone();
 	for (int32 I = 0; I < Count; ++I)
 	{
+		if (Gone.Contains(I)) { continue; } // the new edge took this piece away
 		const auto& Row = (*Instances)[I]->AsArray();
 		const int32 Key = static_cast<int32>(Row[0]->AsNumber());
 		const FVector Base(Row[2]->AsNumber(), Row[3]->AsNumber(), Row[4]->AsNumber());
@@ -108,6 +114,7 @@ TSharedPtr<FSpaceQuarterLights> FSpaceQuarterLights::Read(const TSharedPtr<FJson
 		}
 	}
 	if (Result->Emitters.IsEmpty()) { return {}; }
+	Result->Lamps = FSpaceQuarterLamps::Read();
 	UE_LOG(LogTemp, Display, TEXT("[quarter-lights] sources=%d cells=%d limit=%d gain=%.2f"),
 		Result->Fixtures(), Result->Grid.Num(), Result->Budget, Gain);
 	return Result;
@@ -196,7 +203,7 @@ void FSpaceQuarterLights::Tick(ASpaceSite& Site, float DeltaSeconds)
 	auto* PC = Site.GetWorld() ? Site.GetWorld()->GetFirstPlayerController() : nullptr;
 	if (!PC || !PC->PlayerCameraManager || Site.IsHidden())
 	{
-		if (!Pool.IsEmpty()) { Stop(); }
+		if (!Pool.IsEmpty() || Lamps) { Stop(); }
 		return;
 	}
 	const FTransform& Origin = Site.GetActorTransform();
@@ -206,7 +213,9 @@ void FSpaceQuarterLights::Tick(ASpaceSite& Site, float DeltaSeconds)
 	{
 		const FVector Forward = PC->PlayerCameraManager->GetCameraRotation().Vector();
 		Select(Site, Eye, Origin.InverseTransformVectorNoScale(Forward));
+		SpaceMeridianWindward::RoomsAt(FSpaceQuarterLamps::SunHeight(Site));
 	}
+	if (Lamps) { Lamps->Tick(Site, DeltaSeconds, Eye, Origin.InverseTransformVectorNoScale(PC->PlayerCameraManager->GetCameraRotation().Vector())); }
 	for (auto& Slot : Pool)
 	{
 		if (Slot.Which == INDEX_NONE) { continue; }
@@ -236,5 +245,6 @@ void FSpaceQuarterLights::Stop()
 {
 	for (const auto& Slot : Pool) { if (auto* Light = Slot.Light.Get()) { Light->DestroyComponent(); } }
 	Pool.Reset();
+	if (Lamps) { Lamps->Stop(); }
 	Delay = 0.f;
 }

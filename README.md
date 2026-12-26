@@ -144,45 +144,41 @@ make test-orbit
 
 ### Option B: Play a Packaged Release — Windows & Linux (Single-File Downloads)
 
-Download a complete packaged `v0.4.0` build directly from **[Hugging Face](https://huggingface.co/datasets/adamstecklov/openCitizen-releases)** (**no Unreal Engine, Fab, or Megascans downloads required**):
+Download a complete packaged build directly from **[Hugging Face](https://huggingface.co/datasets/adamstecklov/openCitizen-releases)** (**no Unreal Engine, Fab, or Megascans downloads required**):
 
 | Platform | Renderer | Size | Single-File Download | Checksums |
 | --- | --- | --- | --- | --- |
-| **Windows 64-bit** | DirectX 12 SM6 | 18.38 GiB | **[OpenCitizen_v0.4.0_Windows.zip](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Windows.zip)** | [SHA256SUMS_WINDOWS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/SHA256SUMS_WINDOWS.txt) |
-| **Linux 64-bit** | Vulkan 1.3 SM6 | 18.4 GiB | **[OpenCitizen_v0.4.0_Linux.tar.zst](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Linux.tar.zst)** | [SHA256SUMS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/SHA256SUMS.txt) |
+| **Windows 64-bit, `v0.5.0`** | DirectX 12 SM6 | 29 GB | **[OpenCitizen_v0.5.0_Windows.zip](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/OpenCitizen_v0.5.0_Windows.zip)** | [SHA256SUMS_WINDOWS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/SHA256SUMS_WINDOWS.txt) |
+| **Linux 64-bit, `v0.5.0`** | Vulkan 1.3 SM6 | 29 GB | **[OpenCitizen_v0.5.0_Linux.tar.zst](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/OpenCitizen_v0.5.0_Linux.tar.zst)** | [SHA256SUMS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/SHA256SUMS.txt) |
 
-**Windows 64-bit Quick Start:**
-1. Extract `OpenCitizen_v0.4.0_Windows.zip` completely (Windows Explorer or 7-Zip).
-2. Double-click **`Play_OpenCitizen.bat`** to start in Port Meridian NEXT on Arden (or `Play_OpenCitizen_NoNPCs.bat` / `Play_OpenCitizen_MosKarris.bat`).
-3. *(If prompted for DirectX/VC++ DLLs on first run, run `Windows\Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe`.)*
+`v0.5.0` is the newest version: Arden and Kharis at 1,000 km radius, the full Port Meridian, and new Wyvern, Kestrel and Shrike. The Windows build of `v0.5.0` starts and loads, but nobody has played it on a graphics card yet. If it gives you trouble, please [tell us](https://github.com/adamkutak/openCitizen/issues) and use [`v0.4.0`](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0) meanwhile.
 
-**Linux 64-bit Quick Start:**
+**Windows 64-bit Quick Start (`v0.5.0`):**
+1. Extract `OpenCitizen_v0.5.0_Windows.zip` completely (Windows Explorer or 7-Zip).
+2. Double-click **`Play_OpenCitizen.bat`** to start in Port Meridian on Arden (or `Play_OpenCitizen_Valehaven.bat` / `Play_OpenCitizen_MosKarris.bat` / `Play_OpenCitizen_NoNPCs.bat`).
+3. *(If prompted for DirectX/VC++ DLLs on first run, run `Windows\Engine\Extras\Redist\en-us\vc_redist.x64.exe`.)*
+
+**Linux 64-bit Quick Start (`v0.5.0`):**
 ```bash
-curl -L -o OpenCitizen_v0.4.0_Linux.tar.zst \
-  https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Linux.tar.zst
-tar --zstd -xf OpenCitizen_v0.4.0_Linux.tar.zst
-cd SpaceGame_v0.4_Linux
+curl -L -o OpenCitizen_v0.5.0_Linux.tar.zst \
+  https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/OpenCitizen_v0.5.0_Linux.tar.zst
+tar --zstd -xf OpenCitizen_v0.5.0_Linux.tar.zst
+cd OpenCitizen_v0.5_Linux
 
-# Recommended launch (Port Meridian NEXT on Arden, full ground streaming & biome shaders)
-./play_spacegame.sh
+./play_opencitizen.sh       # Port Meridian on Arden; a saved game goes on where you left it
+./play_valehaven.sh         # meadows and woods on Arden
+./play_mos_karris.sh        # the desert town on Kharis
+./play_no_people.sh         # Port Meridian without people, faster
 ```
 
-*(Prefer GitHub Releases? Release notes and Linux split `< 2 GiB` mirror parts are also on **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0)**.)*
+The screen stays dark for one to two minutes while the game loads. Esc opens the menu, where all keys are listed.
 
-Or invoke `./Linux/SpaceGame.sh` (or `Windows\SpaceGame.exe`) directly with custom flags:
+*(Release notes and known faults are on **[GitHub Releases](https://github.com/adamkutak/openCitizen/releases/tag/v0.5.0)**.)*
 
-```bash
-./Linux/SpaceGame.sh \
-  -ResX=1920 -ResY=1080 -Windowed \
-  -StartPort=Meridian -MeridianNext \
-  -ArdenGround -ArdenGrassLOD=1 -FieldCover=3 -GrassFraction=1 \
-  -FullGrassM=158 -ForestStreamM=4500 \
-  -StrataLOD -StrataCliffs -BiomeShaders -RockSkin
-```
+All start scripts pass further flags on to the game, for example `./play_opencitizen.sh -ResX=1920 -ResY=1080 -Windowed`.
 
 **Useful Launch Flags:**
-- `-StartPort=Meridian` | `-StartPort=MosKarris` | `-StartPort=Valehaven` | `-StartPort=Highport` — choose starting location
-- `-MeridianNext` — enable the expanded Meridian NEXT city (Foundry, Calyx, Harbour Quays)
+- `-StartPort=Meridian` | `-StartPort=MosKarris` — choose the starting place of a new game (without it: Valehaven)
 - `-NoNpcs` — explore without city/outpost NPCs (faster FPS on lower-end GPUs)
 - `-NoVoices` — disable recorded `SVO2` dialogue audio (falls back to subtitles)
 - `-rdgasynccompute=0 -norhithread` — recommended stability flags on older NVIDIA Turing / Tesla T4 GPUs (Linux Vulkan)
@@ -269,7 +265,7 @@ sending a message (see the top of this page). Then read [CONTRIBUTING.md](CONTRI
 
 ## Where Contributors Can Help Most Right Now
 
-`main` is ahead of the packaged `v0.4.0` release. It is playable, and there is plenty to do:
+`v0.5.0` is built from `main` as of 25 December 2026. It is playable, and there is plenty to do:
 
 1. **Dense City Performance (Target: Stable 30+ FPS @ 1080p Native):** Open Arden flight reaches ~30 FPS on a Tesla T4, while dense populated Port Meridian & Mos Karris streets currently run ~18–26 FPS with full Lumen, Nanite, VSM, NPCs, and audio. BasePass, Nanite draw batching, and Lumen/shadow budgets in cities are high-leverage wins.
 2. **Planets up close and far away:** Arden and Kharis first. Trees, grass and rocks that hold up at every distance, better ground cover, water and coasts.

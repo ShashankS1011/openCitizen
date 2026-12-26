@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build & run PlanetCore unit tests (144 tests)
+      - name: Build & run PlanetCore unit tests
         run: make test CXX=clang++
 
       - name: Build & run Wyvern orbital approach tests

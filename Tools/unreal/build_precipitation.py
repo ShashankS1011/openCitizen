@@ -30,6 +30,12 @@ float PerPixel = fwidth(UV.x);
 float d = dot(p,p);
 float mask, sheen;
 float3 tint;
+// A flake is as bright as what lights it: a little less than the snow on the ground or, where none is in sight, than the clouds. In the light of a
+// clear day it was a hard white chip, brighter than the ground under a closed sky. (No single place of the picture decides: a lamp may stand there.)
+float3 Weigh = float3(.25,.6,.15);
+float LowA = dot(max(See6,0.), Weigh), LowB = dot(max(See7,0.), Weigh), LowC = dot(max(See8,0.), Weigh);
+float Ground = max(min(LowA, LowB), min(max(LowA, LowB), LowC)), HighUp = dot(max(See0,0.) + max(See1,0.) + max(See2,0.) + max(See3,0.) + max(See4,0.), Weigh)*.2;
+float FlakeLight = max(.88*Ground, .50*HighUp);
 if (Style > 81.5 && Style < 89.)
 {
     // Snowfall: the white-out by distance, thinner and thicker in gusts, snow driven low over the ground, and the flakes. The fraction of the
@@ -94,7 +100,7 @@ if (Style > 81.5 && Style < 89.)
     float whole = 1. - (1. - veil)*(1. - flakes);
     Alpha = saturate(whole*Payload.y);
     float3 mist = float3(.93,.985,1.06)*light*1.02*(1. - .10*clamp(tau, -1., 1.))*(.94 + .10*exp(-abs(rise)*4.))*(1. + .55*drift/(thick + 1.e-4));
-    return (mist*veil*(1. - flakes) + float3(1.,1.02,1.05)*light*1.75*flakes)/max(whole, 1.e-4);
+    return (mist*veil*(1. - flakes) + float3(1.,1.02,1.05)*min(light*1.75, FlakeLight)*flakes)/max(whole, 1.e-4);
 }
 if (Style > 79. && Style < 89.)
 {
@@ -111,7 +117,7 @@ if (Style > 79. && Style < 89.)
     for (int k = 0; k < 3; ++k)
     {
         float reach = (Dusty ? 9. : 70.)*pow(2.5, k), size = reach*(Dusty ? .60 : .13)*(1. - .08*k), high = reach*slope;
-        float2 q = (way*reach + Where.xy - Where.zw*high)/size + 7.3*k;
+        float2 q = (way*reach + Where.xy - (Dusty ? 0. : Where.zw)*high)/size + 7.3*k;
         if (Dusty) q += high/size*float2(.85, .6);
         q += .9*(float2(Noise.At(q*.55 + high/size*.12, k+3.), Noise.At(q*.61 - high/size*.16, k+5.)) - .5);
         float n = .60*Noise.At(q, k+1.7) + .28*Noise.At(q*2.3, k+2.9) + .12*Noise.At(q*5.1, k+4.3);
@@ -119,7 +125,8 @@ if (Style > 79. && Style < 89.)
     }
     // (In a full downpour the sky is closed too: where sunlit cloud showed through it stood a shaft of cream, grainy behind the moving streaks.)
     float lid = rise > 0. ? (Dusty ? .55 + 3.2*exp(-rise*4.) : .55 + .75*smoothstep(520., 160., Zenith.w) + 3.2*exp(-rise*4.2)) : 9.;
-    float path = min(max(off - (Dusty ? 2. : 14.), 0.)/max(Zenith.w, 1.), lid);
+    // (Dust comes on slowly with the distance: the stones before one's feet keep their colour and their shade, and stand out from what is behind.)
+    float path = min((Dusty ? off*off/(off + 9.) : max(off - 14., 0.))/max(Zenith.w, 1.), lid), wisps = 0.;
     float thick = path*clamp(1. + (Dusty ? .85 : .60)*tau, .2, 3.);
     if (Dusty)
     {
@@ -127,6 +134,22 @@ if (Style > 79. && Style < 89.)
         float up = max(abs(Axis.w) - 1., 0.)/1.1, fall = rise*off/1.1;
         float low = off*exp(-up)*(abs(fall) > .001 ? (1. - exp(min(-fall, up)))/fall : 1.);
         thick += min(low/30.*Earth.w, 3.)*clamp(1. + 1.2*tau, .1, 3.);
+        // Torn wisps race past, long with the wind and thin across it, at three distances, thickest near the ground. (Where.zw: the way of the wind.)
+        if (dot(Where.zw, Where.zw) > 1.e-9)
+        {
+            float2 blow = normalize(Where.zw);
+            for (int w = 0; w < 3; ++w)
+            {
+                float reach = 3.4*pow(2.1, w), high = reach*slope, above = max(high + max(abs(Axis.w) - 1., 0.), 0.);
+                float2 at = way*reach + Where.xy;
+                float2 q = float2(dot(at, blow)/(reach*.55 + 1.6), (high + .8*(blow.x*at.y - blow.y*at.x))/(reach*.085 + .10));
+                q.y += 1.6*(Noise.At(q*float2(.8, .22), w + 11.) - .5);
+                float n = .62*Noise.At(q, w + 12.3) + .38*Noise.At(q*float2(1.9, 2.7), w + 14.1);
+                wisps += smoothstep(.50, .86, n)*(.10 + .90*exp(-above*.75))*smoothstep(.95, 1.3, off/reach)*(.30 + .16*w);
+            }
+            wisps *= min(Earth.w, 1.6);
+            thick += wisps;
+        }
     }
     else if (Earth.w > .01)
     {
@@ -142,8 +165,14 @@ if (Style > 79. && Style < 89.)
     float3 grey = float3(.25,.6,.15);
     // It has the colour of the land it was lifted from, most of all low down.
     // Under a clear sky the sun lights it as it does the land ahead.
-    if (Dusty) mean = lerp(mean, Earth.rgb*max(dot(mean, grey), .6*dot(max(See5,0.), grey)), lerp(.60, .92, exp(-max(rise, 0.)*5.)));
-    if (Dusty) return mean*(1. + .24*clamp(tau, -1., 1.))*(.88 + .18*exp(-abs(rise)*3.));
+    // Fine dust in the air is yellower than the ground it left: in the ground's own red it was one card with it.
+    if (Dusty)
+    {
+        float3 fine = lerp(Earth.rgb, dot(Earth.rgb, .3333)*float3(1.27,1.08,.42), .45);
+        fine *= dot(Earth.rgb, grey)/max(dot(fine, grey), .01);
+        mean = lerp(mean, fine*max(dot(mean, grey), .6*dot(max(See5,0.), grey)), lerp(.80, .94, exp(-max(rise, 0.)*5.)));
+        return mean*(1. + .24*clamp(tau, -1., 1.) + .30*saturate(wisps/(thick + .05)))*(.88 + .18*exp(-abs(rise)*3.));
+    }
     // The middle of the logarithms: one bright gap in the storm does not light the whole veil.
     float dim = exp((log(dot(max(See0,1.e-5),grey)) + log(dot(max(See1,1.e-5),grey)) + log(dot(max(See2,1.e-5),grey)) + log(dot(max(See3,1.e-5),grey)) + log(dot(max(See4,1.e-5),grey)))*.2);
     dim = max(dim, .30*max(max(dot(See0,grey), dot(See1,grey)), max(dot(See2,grey), max(dot(See3,grey), dot(See4,grey)))));
@@ -177,9 +206,9 @@ else if (Style < .5)
 }
 else if (Style < 1.5)
 {
-    // Irregular rim and soft translucent core for tumbling ice.
+    // Irregular rim and soft translucent core for tumbling ice: no edge, and never closed.
     float corners = abs(p.x*p.x*p.x - 3.*p.x*p.y*p.y);
-    mask = 1.-smoothstep(.025,.94,d+corners*.54);
+    mask = .72*exp(-3.4*(d + corners*.54))*saturate(4.*(1. - d));
     sheen = 1.07 - .29*p.x + .12*p.y;
     tint = float3(.87,.94,1.);
 }
@@ -264,7 +293,9 @@ else if (Style > 5.5)
     float n = .5 + .28*sin(p.x*4.1 + s + 1.7*sin(p.y*3.3 + s*1.3)) + .22*sin(p.y*7.7 - p.x*4.9 + s*2.1);
     mask = pow(saturate(1.-r), 1.5)*(.45 + .85*n);
     sheen = .8;
-    tint = Earth.rgb*(Style > 6.99 ? .40 : .553); // coarse sand about its foot
+    // Coarse sand about its foot; fine dust in the sun is paler than the ground it was lifted from.
+    float3 fine = lerp(Earth.rgb, dot(Earth.rgb, .3333)*float3(1.25,1.02,.80), .45);
+    tint = Style > 6.99 ? Earth.rgb*.40 : fine*.62;
 }
 else if (Style > 4.5)
 {
@@ -316,6 +347,7 @@ if (Wet && Sheets > .5)
     light = lerp(dot(a, float3(.25,.6,.15)), a, Style > 69. ? 0. : .5);
     if (Style < .5) { sheen *= 1. + .5*saturate(SurfaceState.z); }
 }
+else if (!Snowy && Style > .5 && Style < 1.5 && Sheets > .5) { light = FlakeLight; sheen = 1. - .10*p.x + .06*p.y; tint = float3(.98,1.,1.03); }
 return tint * light * sheen;
 #undef Grain
 """

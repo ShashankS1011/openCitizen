@@ -1,4 +1,6 @@
 #include "SpaceTownsfolk.h"
+#include "SpaceFarCrowd.h"
+#include "SpaceDailyPose.h"
 #include "SpaceWardStreets.h"
 #include "SpaceQuarterPatrons.h"
 
@@ -101,6 +103,34 @@ static const FString& Head(const FString& Role, const uint32 Seed)
 	if (const FString* Have = Known.Find(Key)) { return *Have; }
 	if (Known.Num() > 4000) { Known.Reset(); }
 	return Known.Add(Key, SpaceMetaHuman::HeadOf(Role, static_cast<int32>(Seed)));
+}
+
+bool FSpaceTownsfolk::Strolls()
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStrollers"));
+	return !bPrior;
+}
+
+bool FSpaceTownsfolk::Goods()
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorGoods"));
+	return !bPrior;
+}
+
+FSpaceTownsfolk::EDoes FSpaceTownsfolk::Does(const ASpaceNpc& Who)
+{
+	const FSpaceDailyLife* Life = Who.Daily.Get();
+	if (const auto Job = FSpaceCarryErrand::Of(Who); Job && !Job->Over()) { return EDoes::Carry; }
+	const bool bAtSlot = Who.bHasSmartClaim && Who.bArrivedAtSmartSlot, bKeeps = Who.RawRole == TEXT("merchant") || Who.RawRole == TEXT("trader") || Who.RawRole == TEXT("bartender") || Who.RawRole == TEXT("barista");
+	if ((Life && Life->AtWork()) || (bAtSlot && Who.ActiveSmartClaim.SlotKindMask&(ESpaceSmartSlotKind::StandWorkbenchRepair|ESpaceSmartSlotKind::StandConsoleOperate))) { return EDoes::Work; }
+	if (Who.StreetVelocity.Size() > 25.) { return EDoes::Stroll; }
+	if (bAtSlot && (Who.ActiveSmartClaim.SlotKindMask&ESpaceSmartSlotKind::StandVendorCounter)) { return bKeeps ? EDoes::Work : EDoes::Buy; }
+	if (Life && Who.GetWorld() && Who.GetWorld()->GetTimeSeconds() < Life->InLineTill) { return EDoes::Buy; }
+	if (Who.Sitting > .5) { return EDoes::Rest; }
+	FVector Goods;
+	if ((Life && FSpaceDailyStreet::Before(Who, Goods, true)) || (bAtSlot && (Who.ActiveSmartClaim.SlotKindMask&ESpaceSmartSlotKind::StandKioskBrowse)) || (Who.Errand == ASpaceNpc::EErrand::Browse && Who.bThere && !Who.ChatWith.IsValid())) { return EDoes::Look; }
+	if ((Life && Life->Company()) || Who.ChatWith.IsValid()) { return EDoes::Talk; }
+	return bAtSlot || (Life && Life->Act() != SpaceDaily::EAct::None) ? EDoes::Rest : EDoes::Idle;
 }
 
 FSpaceTownsfolk::FNear FSpaceTownsfolk::Near(const ASpaceSite& Site, const FVector& Eye, const double RangeCm)
@@ -249,11 +279,51 @@ bool FSpaceTownsfolk::Unseen(const ASpaceSite& Site, const FVector& At) const
 bool FSpaceTownsfolk::Room(const ASpaceSite& Site, const FVector& At, const double Apart, FVector& Floor) const
 {
 	if (!Site.ValidateAndSnapSpawnFloor(At, Floor, false, true)) { return false; }
+	// (On the walk itself, not on what stands beside it: the snap takes a floor up to 60 cm higher, and somebody stood on the water of a raised pool. -PriorHighGround)
+	static const bool bPriorHigh = FParse::Param(FCommandLine::Get(), TEXT("PriorHighGround"));
+	if (!bPriorHigh && (Floor-At).Dot(Site.GetActorUpVector()) > 32.) { return false; }
 	return !Site.People.ContainsByPredicate([&](const TObjectPtr<AActor>& Actor)
 	{
 		const ASpaceNpc* Other = Cast<ASpaceNpc>(Actor.Get());
 		return IsValid(Other) && !Other->IsAway() && FVector::DistSquared(Floor, Other->FloorAt) < Apart*Apart;
 	});
+}
+
+bool FSpaceTownsfolk::TalkFits(const ASpaceSite& Site, const FVector& At, const AActor* A, const AActor* B) const
+{
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("TalkPlace")); // (until a film has shown it better)
+	if (!bOn) { return true; }
+	const FVector Up = Site.GetActorUpVector();
+	for (const TObjectPtr<AActor>& Actor : Site.People)
+	{
+		const ASpaceNpc* Who = Cast<ASpaceNpc>(Actor.Get());
+		if (!IsValid(Who) || Who == A || Who == B || Who->Way.IsEmpty() || !Who->Daily || !Who->Daily->Laden()) { continue; }
+		FVector From = Who->FloorAt;
+		double Gone = 0.;
+		for (const FVector& To : Who->Way)
+		{
+			if (FMath::Abs((To-At).Dot(Up)) < 250. && FMath::PointDistToSegment(At, From, To) < 170.) { return false; }
+			// (Further off than this, they are done talking before anybody comes.)
+			if ((Gone += FVector::Dist(From, To)) > 3000.) { break; }
+			From = To;
+		}
+	}
+	// Two who talk take up a metre and a half; whoever passes wants more than one beside them.
+	const FVector One = FVector::VectorPlaneProject(FMath::Abs(Up.X) < .9 ? FVector::ForwardVector : FVector::RightVector, Up).GetSafeNormal();
+	const FCollisionQueryParams Query(SCENE_QUERY_STAT(TalkPlace), false);
+	FCollisionResponseParams Scenery; Scenery.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	for (int32 I = 0; I < 4; ++I)
+	{
+		const FVector Dir = One.RotateAngleAxis(45.*I, Up)*420., Mid = At+Up*100.;
+		double Free = 0.;
+		for (const double Sign : {1., -1.})
+		{
+			FHitResult Hit;
+			Free += Site.GetWorld()->LineTraceSingleByChannel(Hit, Mid, Mid+Dir*Sign, ECC_Visibility, Query, Scenery) ? Hit.Distance : 420.;
+		}
+		if (Free < 420.) { return false; }
+	}
+	return true;
 }
 
 const TCHAR* FSpaceTownsfolk::Role(const ASpaceSite& Site)
@@ -289,11 +359,11 @@ uint32 FSpaceTownsfolk::Looks(const ASpaceSite& Site, const TCHAR* As, const FVe
 	return Second ? Second : Dice.GetUnsignedInt()|1u;
 }
 
-ASpaceNpc* FSpaceTownsfolk::Make(ASpaceSite& Site, const TCHAR* As, const FVector& Floor, const FVector& Facing)
+ASpaceNpc* FSpaceTownsfolk::Make(ASpaceSite& Site, const TCHAR* As, const FVector& Floor, const FVector& Facing, const uint32 Seed)
 {
 	ASpaceNpc* Who = Site.GetWorld()->SpawnActor<ASpaceNpc>();
 	if (!Who) { return nullptr; }
-	Who->Stand(As, Looks(Site, As, Floor), Floor, Facing, Site.GetActorUpVector(), -1, true);
+	Who->Stand(As, Seed ? Seed : Looks(Site, As, Floor), Floor, Facing, Site.GetActorUpVector(), -1, true);
 	Who->Settle(&Site, -1, true);
 	if (!Who->Daily) { Who->Daily = MakeShared<FSpaceDailyLife>(); }
 	Site.People.Add(Who);
@@ -461,9 +531,17 @@ int32 FSpaceTownsfolk::Stand(ASpaceSite& Site, const FVector& At, const double L
 	const FVector Up = Site.GetActorUpVector();
 	const FVector Way = FVector::VectorPlaneProject(FMath::Abs(Up.X) < .9 ? FVector::ForwardVector : FVector::RightVector, Up).GetSafeNormal().RotateAngleAxis(360.*Dice.FRand(), Up);
 	FVector A, B, C;
-	if (!Room(Site, At-Way*(.5*Apart), 250., A) || !Room(Site, At+Way*(.5*Apart), 250., B) || FMath::Abs((A-B).Dot(Up)) > 9.) { return 0; }
+	// Not beside a place somebody may come to: they ended up 60 cm apart, with their arms in each other.
+	static const bool bPriorApart = FParse::Param(FCommandLine::Get(), TEXT("PriorApart"));
+	const auto Alone = [&](const FVector& Spot)
+	{
+		bool bPlace = false;
+		if (!bPriorApart) { Site.SmartObjects().VisitOpenSlots(Spot, 1.15f, ~ESpaceSmartSlotKind::CoverAny, false, [&](int32, double) { bPlace = true; }); }
+		return !bPlace;
+	};
+	if (!Room(Site, At-Way*(.5*Apart), 250., A) || !Room(Site, At+Way*(.5*Apart), 250., B) || FMath::Abs((A-B).Dot(Up)) > 9. || !Alone(A) || !Alone(B) || !TalkFits(Site, At)) { return 0; }
 	const FVector Out = (Up^Way)*(Dice.FRand() < .5f ? 1. : -1.);
-	const bool bThree = Dice.FRand() < .36f && Room(Site, At+Out*(.86*Apart), 95., C) && FMath::Abs((C-A).Dot(Up)) < 9.;
+	const bool bThree = Dice.FRand() < .36f && Room(Site, At+Out*(.86*Apart), 95., C) && FMath::Abs((C-A).Dot(Up)) < 9. && Alone(C);
 	// (Everybody has somewhere to go on to: what they turn to when they have done talking.)
 	ASpaceNpc* Two[3] = {Make(Site, Role(Site), A, Way), Make(Site, Role(Site), B, -Way), bThree ? Make(Site, Role(Site), C, -Out) : nullptr};
 	int32 Made = 0;
@@ -496,6 +574,304 @@ int32 FSpaceTownsfolk::DownThere(ASpaceSite& Site)
 		if (const int32 Made = Stand(Site, At, 70.+110.*Dice.FRand())) { return Made; }
 	}
 	return 0;
+}
+
+int32 FSpaceTownsfolk::Corners(ASpaceSite& Site, const bool bFull, TFunctionRef<bool()> MakeRoom)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorCorners"));
+	if (bPrior || !Ward || Share < .4) { return 0; }
+	TArray<int32> Near;
+	for (const int32 I : LinesBy) { if (LineIs.IsValidIndex(I) && LineIs[I].Y > .1 && FVector::DistSquared(Lines[I].Key, Lines[I].Value) > 250.*250. && FMath::PointDistToSegmentSquared(Eye, Lines[I].Key, Lines[I].Value) < 1800.*1800.) { Near.Add(I); } }
+	if (Near.IsEmpty()) { return 0; }
+	const FVector Up = Site.GetActorUpVector();
+	const UWorld& World = *Site.GetWorld();
+	const APlayerController* PC = World.GetFirstPlayerController();
+	FCollisionQueryParams Sight(FName(TEXT("TownCorner")), false, PC ? PC->GetPawn() : nullptr);
+	FCollisionResponseParams Things; Things.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	const auto Blocked = [&](const FVector& A, const FVector& B) { return World.LineTraceTestByChannel(A, B, ECC_Visibility, Sight, Things); };
+	int32 Came = 0;
+	for (int32 Turn = 0; Turn < (bArrived ? 2*Near.Num() : 6) && Came < (bArrived ? 12 : 3); ++Turn)
+	{
+		CornerAt = (CornerAt+1)%(2*Near.Num());
+		const int32 Which = Near[CornerAt/2];
+		const auto& Line = Lines[Which];
+		const FVector Way = FVector::VectorPlaneProject(CornerAt%2 ? Line.Key-Line.Value : Line.Value-Line.Key, Up).GetSafeNormal();
+		if (Way.IsNearlyZero()) { continue; }
+		const FVector Floor = FMath::ClosestPointOnSegment(Eye, Line.Key, Line.Value), From = Floor+Up*165.;
+		FHitResult Hit;
+		const double Far = World.LineTraceSingleByChannel(Hit, From, From+Way*4500., ECC_Visibility, Sight, Things) ? Hit.Distance : 4500.;
+		if (Far < 1000.) { continue; } // (a wall: nobody looks that way for long)
+		// Somebody there already, at a size one sees them at?
+		const bool bThere = Site.People.ContainsByPredicate([&](const TObjectPtr<AActor>& Actor)
+		{
+			const ASpaceNpc* Who = Cast<ASpaceNpc>(Actor.Get());
+			if (!IsValid(Who) || Who->IsAway()) { return false; }
+			const FVector To = Who->FloorAt+Up*150.-From;
+			const double Off = To.Size();
+			return Off > 250. && Off < 3300. && To.Dot(Way) > .87*Off && !Blocked(From, From+To*(1.-50./Off));
+		});
+		if (bThere) { continue; }
+		const FVector Side = Up^Way;
+		bool bFilled = false, bRoom = !bFull;
+		for (int32 Try = 0; Try < 9 && !bFilled; ++Try)
+		{
+			const FVector Middle = Floor+Way*Dice.FRandRange(800.f, FMath::Min(Far-150., 2700.));
+			const FVector At = Middle+Side*((Dice.FRand() < .5f ? 1. : -1.)*Dice.FRandRange(.3f, .78f)*FMath::Clamp(HalfOf(Middle), 130., 600.));
+			// (Seen from the corner, and not from where one is now.)
+			if (Blocked(From, At+Up*150.)) { continue; }
+			if (bArrived ? FVector::DistSquared(At, Lens) < 420.*420. : FVector::DistSquared(At, Lens) < 700.*700. || !Blocked(Lens, At+Up*165.) || !Blocked(Lens, At+Up*60.)) { continue; }
+			if (!bRoom && !MakeRoom()) { break; } // (one goes for this view, not one for every try)
+			bRoom = true;
+			int32 Made = Dice.FRand() < .6f ? Stand(Site, At, 60.+110.*Dice.FRand()) : 0;
+			if (!Made)
+			{
+				// Or somebody on their way, towards the corner.
+				FVector A;
+				if (!Room(Site, At, 170., A)) { continue; }
+				ASpaceNpc* One = Make(Site, Role(Site), A, -Way);
+				if (!One) { return Came; }
+				Here.Add({One});
+				One->Pace = Dice.FRandRange(98.f, 140.f);
+				SetOff(Site, *One);
+				Made = 1;
+			}
+			Came += Made; bFilled = true;
+		}
+		(bFilled ? Filled : Bare) += 1;
+	}
+	return Came;
+}
+
+void FSpaceTownsfolk::Onward(const int32 Line, const bool bBack, TArray<TPair<int32, bool>, TInlineAllocator<8>>& Out) const
+{
+	const FVector End = bBack ? Lines[Line].Key : Lines[Line].Value;
+	for (const int32 I : LinesBy)
+	{
+		if (I == Line || !LineIs.IsValidIndex(I)) { continue; }
+		if (FVector::DistSquared(Lines[I].Key, End) < 130.*130.) { Out.Emplace(I, false); }
+		else if (FVector::DistSquared(Lines[I].Value, End) < 130.*130.) { Out.Emplace(I, true); }
+	}
+}
+
+int32 FSpaceTownsfolk::AtWall(ASpaceSite& Site, const FVector& At, const FVector& Side)
+{
+	const FVector Up = Site.GetActorUpVector();
+	FCollisionQueryParams Query(FName(TEXT("TownWall")), true);
+	FCollisionResponseParams Built; Built.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	for (const double Hand : {1., -1.})
+	{
+		FHitResult Hit;
+		const FVector From = At+Up*127., Out = Side*Hand;
+		if (!Site.GetWorld()->LineTraceSingleByChannel(Hit, From, From+Out*320., ECC_Visibility, Query, Built) || Hit.Distance < 20.) { continue; }
+		const FVector Front = FVector::VectorPlaneProject(-Hit.ImpactNormal, Up).GetSafeNormal();
+		if (Front.Dot(Out) < .9) { continue; }
+		FVector Floor;
+		if (!Room(Site, Hit.ImpactPoint-Up*127.-Front*51., 150., Floor)) { continue; }
+		// (A shop's open front has a wall too, four metres in: at the height of the knees there has to be one as well, and as near.)
+		FHitResult Low;
+		if (!Site.GetWorld()->LineTraceSingleByChannel(Low, Floor+Up*52., Floor+Up*52.+Front*90., ECC_Visibility, Query, Built) || FMath::Abs(Low.Distance-51.) > 14.) { continue; }
+		ASpaceNpc* One = Make(Site, Dice.FRand() < .6f ? TEXT("mechanic") : TEXT("worker"), Floor, Front);
+		if (!One) { return 0; }
+		Here.Add({One});
+		One->bOnWalks = true;
+		TArray<FVector> There{Floor};
+		One->Begin(ASpaceNpc::EErrand::Inspect, Floor, 50.+80.*Dice.FRand(), INDEX_NONE, &There);
+		One->ErrandFace = Front;
+		return 1;
+	}
+	return 0;
+}
+
+int32 FSpaceTownsfolk::Prepare(ASpaceSite& Site, int32 All, const int32 MostHere, TFunctionRef<bool()> MakeRoom)
+{
+	if (!Ward || Share < .3 || LinesBy.IsEmpty()) { return 0; }
+	const FVector Up = Site.GetActorUpVector();
+	const UWorld& World = *Site.GetWorld();
+	const double Now = World.GetTimeSeconds();
+	const APlayerController* PC = World.GetFirstPlayerController();
+	FCollisionQueryParams Sight(FName(TEXT("TownSeen")), false, PC ? PC->GetPawn() : nullptr);
+	FCollisionResponseParams Things; Things.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	const auto Blocked = [&](const FVector& A, const FVector& B) { return World.LineTraceTestByChannel(A, B, ECC_Visibility, Sight, Things); };
+	const auto Hidden = [&](const FVector& At)
+	{
+		const double Off = FVector::Dist(At, Lens);
+		if (bArrived) { return Off > 420.; }
+		if (Off > 1500. && Ahead.Dot((At-Lens)/Off) < .2) { return true; }
+		return Off > 700. && Blocked(Lens, At+Up*165.) && Blocked(Lens, At+Up*60.);
+	};
+	const auto Hides = [&](const FVector& At, const FVector& Side, const double Wide) { return Hidden(At) && (bArrived || (Hidden(At+Side*Wide) && Hidden(At-Side*Wide))); };
+	const auto Level = [&](const FVector& V) { return FVector::VectorPlaneProject(V, Up).GetSafeNormal(); };
+	// Which line one is on.
+	int32 On = INDEX_NONE;
+	double Best = 1500.*1500.;
+	for (const int32 I : LinesBy)
+	{
+		if (!LineIs.IsValidIndex(I) || FVector::DistSquared(Lines[I].Key, Lines[I].Value) < 30.*30.) { continue; }
+		if (const double Off = FMath::PointDistToSegmentSquared(Eye, Lines[I].Key, Lines[I].Value); Off < Best) { Best = Off; On = I; }
+	}
+	if (On == INDEX_NONE) { return 0; }
+
+	// Every place one can come to from here in forty metres, and the view on from it.
+	TArray<FView> Views, Front;
+	const FVector Foot = FMath::ClosestPointOnSegment(Eye, Lines[On].Key, Lines[On].Value);
+	for (const bool bBack : {false, true})
+	{
+		const FVector End = bBack ? Lines[On].Key : Lines[On].Value, Way = Level(bBack ? Lines[On].Key-Lines[On].Value : Lines[On].Value-Lines[On].Key);
+		Front.Add({Foot, Way, Way.Dot(Ahead) > 0. ? 0. : 700., FVector::Dist(Foot, End), On, bBack}); // (first the way they look)
+	}
+	TSet<int32> Done;
+	for (int32 I = 0; I < Front.Num() && I < 220 && Views.Num() < 40; ++I)
+	{
+		const FView V = Front[I];
+		if (V.On > 4500. || V.Way.IsNearlyZero()) { continue; }
+		if (!Views.ContainsByPredicate([&](const FView& W) { return FVector::DistSquared(W.At, V.At) < 500.*500. && W.Way.Dot(V.Way) > .94; })) { Views.Add(V); }
+		if (V.Left > 900.) { Front.Add({V.At+(( V.bBack ? Lines[V.Line].Key : Lines[V.Line].Value)-V.At).GetSafeNormal()*900., V.Way, V.On+900., V.Left-900., V.Line, V.bBack}); continue; }
+		TArray<TPair<int32, bool>, TInlineAllocator<8>> Next;
+		Onward(V.Line, V.bBack, Next);
+		for (const auto& [Line, bBack] : Next)
+		{
+			bool bWas = false;
+			Done.Add(2*Line+bBack, &bWas);
+			if (bWas) { continue; }
+			const FVector& From = bBack ? Lines[Line].Value : Lines[Line].Key; const FVector& To = bBack ? Lines[Line].Key : Lines[Line].Value;
+			Front.Add({From, Level(To-From), V.On+V.Left, FVector::Dist(From, To), Line, bBack});
+		}
+	}
+	Views.Sort([](const FView& A, const FView& B) { return A.On < B.On; });
+	if (Views.Num() > 16) { Views.SetNum(16); }
+
+	int32 Came = 0;
+	const int32 Allow = bArrived ? 12 : 2, Tries = bArrived ? 14 : 8; // (twice a second: no more than that in one frame)
+	const auto Makes = [&](const int32 Many) // room for so many more, one going for each
+	{
+		for (int32 I = 0; I < Many; ++I) { if (All+Came+I < MostHere) { continue; } if (!MakeRoom()) { ++NoRoomLeft; return I > 0; } --All; }
+		return true;
+	};
+	// Bare as they look now: somebody turns into it from a side way, or comes past from behind.
+	if (!bArrived && View > 1 && InView < .7*View && Now > CalledAt+2.)
+	{
+		for (int32 Try = 0; Try < 24; ++Try)
+		{
+			const int32 Which = LinesBy[Dice.RandRange(0, LinesBy.Num()-1)];
+			if (!LineIs.IsValidIndex(Which) || LineIs[Which].Y < .1) { continue; }
+			int32 Line = Which;
+			bool bBack = Dice.FRand() < .5f;
+			const FVector At = FMath::Lerp(Lines[Line].Key, Lines[Line].Value, Dice.FRand());
+			if (FVector::DistSquared(At, Eye) > 4500.*4500. || !Hidden(At)) { continue; }
+			const FVector Goes = Level(bBack ? Lines[Line].Key-Lines[Line].Value : Lines[Line].Value-Lines[Line].Key);
+			// Where they are after six and after twelve metres, going straight on.
+			FVector P = At;
+			bool bShows = false;
+			for (int32 Step = 0; Step < 2 && !bShows; ++Step)
+			{
+				double Left = 600.;
+				for (int32 Turn = 0; Turn < 12 && Left > 0.; ++Turn)
+				{
+					const FVector End = bBack ? Lines[Line].Key : Lines[Line].Value;
+					const double Far = FVector::Dist(P, End);
+					if (Far > Left) { P += (End-P)*(Left/Far); break; }
+					Left -= Far; 
+					const FVector Way = Level(bBack ? Lines[Line].Key-Lines[Line].Value : Lines[Line].Value-Lines[Line].Key);
+					TArray<TPair<int32, bool>, TInlineAllocator<8>> Next;
+					Onward(Line, bBack, Next);
+					P = End;
+					double Most = -.5; int32 To = INDEX_NONE; bool bTo = false;
+					for (const auto& [N, bN] : Next) { if (const double D = Way.Dot(Level(bN ? Lines[N].Key-Lines[N].Value : Lines[N].Value-Lines[N].Key)); D > Most) { Most = D; To = N; bTo = bN; } }
+					if (To == INDEX_NONE) { break; }
+					Line = To; bBack = bTo;
+				}
+				const FVector To = P+Up*150.-Lens;
+				const double Off = To.Size();
+				bShows = Off > 400. && Off < 3800. && To.Dot(Ahead) > .82*Off && !Blocked(Lens, Lens+To*(1.-50./Off));
+			}
+			FVector A;
+			if (!bShows || !Room(Site, At+(Up^Goes)*(Dice.FRandRange(-.5f, .5f)*LineIs[Which].X), 170., A) || !Hidden(A)) { continue; }
+			if (!Makes(1)) { break; }
+			const bool bBears = Dice.FRand() < .34f && !FSpaceCarryErrand::Enough(Site, A);
+			ASpaceNpc* One = Make(Site, bBears ? (Dice.FRand() < .5f ? TEXT("dockhand") : TEXT("worker")) : Role(Site), A, Goes);
+			if (!One) { break; }
+			Here.Add({One}); Here.Last().Serves = Now+8.;
+			One->Pace = Dice.FRandRange(112.f, 150.f);
+			if (SetOff(Site, *One) && bBears) { FSpaceCarryErrand::Haul(*One, 0., Dice.FRand()*.89); }
+			CalledAt = Now; ++Called; ++Came;
+			break;
+		}
+	}
+	for (int32 Turn = 0; Turn < (bArrived ? Views.Num() : FMath::Min(6, Views.Num())) && Came < Allow; ++Turn)
+	{
+		// (What they come to first is looked at every time, the rest in turn.)
+		const int32 Which = bArrived || Turn < 3 ? Turn : 3+(ViewAt++)%FMath::Max(1, Views.Num()-3);
+		if (!Views.IsValidIndex(Which)) { continue; }
+		const FView& V = Views[Which];
+		const double Busy = LineIs[V.Line].Y, Want = (Busy > .25 ? 10. : Busy > .1 ? 5. : 1.)*Share;
+		const FVector From = V.At+Up*165.;
+		FHitResult Hit;
+		const double Far = World.LineTraceSingleByChannel(Hit, From, From+V.Way*4000., ECC_Visibility, Sight, Things) ? Hit.Distance : 4000.;
+		if (Far < 900.) { continue; } // (a wall: nobody looks that way for long)
+		TArray<const ASpaceNpc*, TInlineAllocator<32>> Have;
+		for (const auto& Actor : Site.People)
+		{
+			const ASpaceNpc* Who = Cast<ASpaceNpc>(Actor.Get());
+			if (!IsValid(Who) || Who->IsAway()) { continue; }
+			const FVector To = Who->FloorAt+Up*150.-From;
+			const double Off = To.Size();
+			if (Off > 250. && Off < 3300. && To.Dot(V.Way) > .84*Off && !Blocked(From, From+To*(1.-50./Off))) { Have.Add(Who); }
+		}
+		for (FOne& One : Here) { if (Have.Contains(One.Who.Get())) { One.Serves = FMath::Max(One.Serves, Now); } }
+		if (Have.Num() >= .7*Want) { continue; }
+		// (From where they stand now: whatever is seen from here is in view already, and nobody is put there. Somebody walks in, above.)
+		if (!bArrived && FVector::DistSquared(V.At, Foot) < 250.*250.) { continue; }
+		bool bFilled = false;
+		for (int32 Try = 0; Try < Tries && !bFilled; ++Try)
+		{
+			const FVector Middle = V.At+V.Way*Dice.FRandRange(500.f, FMath::Clamp(Far-150., 700., 2800.));
+			int32 By = INDEX_NONE;
+			double Near = 900.*900.;
+			for (const int32 I : LinesBy) { if (LineIs.IsValidIndex(I)) { if (const double Off = FMath::PointDistToSegmentSquared(Middle, Lines[I].Key, Lines[I].Value); Off < Near) { Near = Off; By = I; } } }
+			if (By == INDEX_NONE) { continue; }
+			const FVector Along_ = Level(Lines[By].Value-Lines[By].Key), Side = Up^Along_;
+			if (Along_.IsNearlyZero()) { continue; }
+			const FVector At = FMath::ClosestPointOnSegment(Middle, Lines[By].Key, Lines[By].Value)+Side*((Dice.FRand() < .5f ? 1. : -1.)*Dice.FRandRange(.3f, .78f)*FMath::Min<double>(LineIs[By].X, 600.));
+			const FVector To = At+Up*150.-From;
+			if (To.Dot(V.Way) < .84*To.Size() || Blocked(From, At+Up*150.) || !Hides(At, Side, 90.)) { continue; }
+			// (Those who stand stay in the picture and those who walk leave it: with half of them made to stand, two of three stood.)
+			const bool bStrolls = Strolls();
+			const float What = Dice.FRand(), Talks = !bStrolls ? .5f : TalkShare > .26 ? 0.f : .22f, Mends = Talks+(bStrolls ? .08f : .18f), Bears = bStrolls ? Mends+.14f : .8f, Pairs = bStrolls ? .66f : .9f;
+			const int32 Many = What < Talks ? 2 : What >= Pairs ? 2 : 1;
+			FVector A, B;
+			if (!Room(Site, At, 170., A)) { continue; }
+			if (!Makes(Many)) { break; }
+			int32 Made = What < Talks ? Stand(Site, At, (bStrolls ? 30. : 60.)+(bStrolls ? 60. : 110.)*Dice.FRand()) : What < Mends ? AtWall(Site, At, Side) : 0;
+			if (!Made)
+			{
+				const FVector Goes = Along_*(Along_.Dot(V.Way) < 0. == Dice.FRand() < .65f ? 1. : -1.); // (two of three towards whoever comes)
+				const bool bBears = What < Bears && (!bStrolls || What >= Mends) && !FSpaceCarryErrand::Enough(Site, A);
+				ASpaceNpc* One = Make(Site, bBears ? (Dice.FRand() < .5f ? TEXT("dockhand") : TEXT("worker")) : Role(Site), A, Goes);
+				if (!One) { return Came; }
+				Here.Add({One});
+				One->Pace = Dice.FRandRange(98.f, 140.f);
+				Made = 1;
+				const bool bGoes = SetOff(Site, *One);
+				if (bGoes && bBears) { FSpaceCarryErrand::Haul(*One, 0., Dice.FRand() < .3f ? .95 : Dice.FRand()*.89); }
+				else if (bGoes && What >= Pairs && Room(Site, At+Side*68., 60., B) && FMath::Abs((A-B).Dot(Up)) < 12.)
+				{
+					if (ASpaceNpc* Two = Make(Site, Role(Site), B, One->Facing)) {
+						Here.Add({Two}); Two->Pace = One->Pace; SetOff(Site, *Two); FSpaceDailyStreet::SideBySide(*One, *Two, 60.+90.*Dice.FRand()); Made = 2;
+						// (And now and then a third on the other side.)
+						FVector C;
+						if (bStrolls && Dice.FRand() < .3f && Room(Site, At-Side*68., 60., C) && FMath::Abs((A-C).Dot(Up)) < 12. && Makes(3))
+						{
+							if (ASpaceNpc* Three = Make(Site, Role(Site), C, One->Facing)) { Here.Add({Three}); Three->Pace = One->Pace; SetOff(Site, *Three); FSpaceDailyStreet::AThird(*One, *Three); Made = 3; }
+						}
+					}
+				}
+			}
+			for (int32 I = Here.Num()-1; I >= FMath::Max(0, Here.Num()-Made); --I) { Here[I].Serves = Now+4.; }
+			Came += Made; bFilled = true;
+		}
+		(bFilled ? Filled : Bare) += 1;
+	}
+	return Came;
 }
 
 double FSpaceTownsfolk::HalfOf(const FVector& P, double* Busy) const
@@ -555,7 +931,7 @@ int32 FSpaceTownsfolk::Passing(ASpaceSite& Site, const bool bTwo)
 		FVector A, B;
 		if (!Room(Site, At, 170., A) || (bTwo && (!Room(Site, At+Side*68., 95., B) || FMath::Abs((A-B).Dot(Up)) > 12.))) { continue; }
 		// (Every third of those alone is taking something somewhere.)
-		const bool bBears = !bTwo && Dice.FRand() < .34f;
+		const bool bBears = !bTwo && Dice.FRand() < .34f && !FSpaceCarryErrand::Enough(Site, A);
 		ASpaceNpc* One = Make(Site, bBears ? (Dice.FRand() < .5f ? TEXT("dockhand") : TEXT("worker")) : Role(Site), A, Way);
 		if (!One) { return 0; }
 		Here.Add({One});
@@ -638,7 +1014,7 @@ int32 FSpaceTownsfolk::Along(ASpaceSite& Site, const bool bTwo)
 		// One in four of those alone has come for something at a stall on the way.
 		const FStall* Shop = nullptr;
 		const auto Kept = [&](const FVector& P) { return Site.People.ContainsByPredicate([&](const TObjectPtr<AActor>& Actor) { const ASpaceNpc* Who = Cast<ASpaceNpc>(Actor.Get()); return IsValid(Who) && (FVector::DistSquared(Who->FloorAt, P) < 150.*150. || FVector::DistSquared(Who->ErrandAt, P) < 90.*90.); }); };
-		if (!bTwo && Dice.FRand() < .28f)
+		if (!bTwo && Dice.FRand() < (Goods() && LookShare < .12 ? .5f : .28f))
 		{
 			for (const int32 I : StallsBy)
 			{
@@ -648,7 +1024,7 @@ int32 FSpaceTownsfolk::Along(ASpaceSite& Site, const bool bTwo)
 		}
 		FVector A, B;
 		if (!Room(Site, At, 170., A) || (bTwo && (!Room(Site, At+Side*68., 95., B) || FMath::Abs((A-B).Dot(Up)) > 12.))) { continue; }
-		const bool bBears = !bTwo && !Shop && Dice.FRand() < .36f;
+		const bool bBears = !bTwo && !Shop && Dice.FRand() < .36f && !FSpaceCarryErrand::Enough(Site, A);
 		ASpaceNpc* One = Make(Site, bBears ? (Dice.FRand() < .5f ? TEXT("dockhand") : TEXT("worker")) : Role(Site), A, S.Way*Goes);
 		if (!One) { return 0; }
 		Here.Add({One});
@@ -691,7 +1067,7 @@ void FSpaceTownsfolk::Meet(ASpaceSite& Site)
 			ASpaceNpc& A = *Here[I].Who; ASpaceNpc& B = *Here[J].Who;
 			const FVector Gap = B.FloorAt-A.FloorAt;
 			const double Far = Gap.Size();
-			if (Far < 165. || Far > 300. || A.Facing.Dot(Gap) < .75*Far || B.Facing.Dot(-Gap) < .75*Far) { continue; }
+			if (Far < 165. || Far > 300. || A.Facing.Dot(Gap) < .75*Far || B.Facing.Dot(-Gap) < .75*Far || !TalkFits(*A.Site, A.FloorAt+.5*Gap, &A, &B)) { continue; }
 			if (!FSpaceDailyStreet::Gather(A, B, 18.+40.*Dice.FRand(), Dice.RandRange(0, 96), Dice.FRand() < .3f)) { continue; }
 			Here[I].bMet = Here[J].bMet = true;
 			MetAt = Now;
@@ -723,6 +1099,108 @@ bool FSpaceTownsfolk::Wards(ASpaceSite& Site)
 	return true;
 }
 
+void FSpaceTownsfolk::FarAlong(ASpaceSite& Site, const TArray<int32>& Of)
+{
+	if (FSpaceFarCrowd::Asked() < 1 || LineIs.Num() != Lines.Num()) { return; }
+	BeginFar(Site, Of);
+}
+
+void FSpaceTownsfolk::BeginFar(ASpaceSite& Site, const TArray<int32>& Of)
+{
+	TArray<FSpaceFarCrowd::FWay> Ways;
+	for (const int32 I : Of) { if (Lines.IsValidIndex(I)) { Ways.Add({Lines[I].Key, Lines[I].Value, LineIs[I].X}); } }
+	if (Ways.IsEmpty()) { return; }
+	Far = MakeShared<FSpaceFarCrowd>();
+	auto& Does_ = Far->Town;
+	Does_.Call = [this, Here_ = TWeakObjectPtr<ASpaceSite>(&Site)](const TCHAR* As, const uint32 Seed, const FVector& At, const FVector& Ahead_, const double Speed, const bool bStands) -> AActor*
+	{
+		ASpaceSite* In = Here_.Get();
+		FVector Floor;
+		// (Not on top of something: somebody came to be on a planter, stood there with one foot over the edge and dropped off it.)
+		if (!In || !Room(*In, At, 60., Floor) || FMath::Abs((Floor-At).Dot(In->GetActorUpVector())) > 28.) { return nullptr; }
+		ASpaceNpc* Who = Make(*In, As, Floor, Ahead_, Seed);
+		if (!Who) { return nullptr; }
+		Here.Add({Who});
+		Who->Pace = Speed; Who->Daily->bPlain = true;
+		if (!bStands) { SetOff(*In, *Who); }
+		Who->SetActorHiddenInGame(true);
+		return Who;
+	};
+	Does_.Talk = [this](AActor& A, AActor& B) { FSpaceDailyStreet::Gather(*CastChecked<ASpaceNpc>(&A), *CastChecked<ASpaceNpc>(&B), 40.+80.*Dice.FRand(), Dice.RandRange(0, 96), Dice.FRand() < .3f); };
+	Does_.Walk = [this](AActor& A, AActor& B) { FSpaceDailyStreet::SideBySide(*CastChecked<ASpaceNpc>(&A), *CastChecked<ASpaceNpc>(&B), 50.+90.*Dice.FRand()); };
+	Does_.See = [](AActor& Actor)
+	{
+		ASpaceNpc& Who = *CastChecked<ASpaceNpc>(&Actor);
+		FSpaceFarCrowd::FBody Is;
+		Is.At = Who.FloorAt; Is.Facing = FVector::VectorPlaneProject(Who.Facing, Who.Up).GetSafeNormal(UE_SMALL_NUMBER, Who.Facing); Is.Speed = Who.StreetVelocity.Size();
+		Is.bDressed = Who.HasAppearance() && Who.Body && Who.Body->GetSkeletalMeshAsset();
+		if (Is.bDressed)
+		{
+			// (Unseen, their legs would stand still.)
+			if (Who.IsHidden()) { Who.Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones; }
+			Is.Split = (Who.Body->GetSocketLocation(TEXT("foot_l"))-Who.Body->GetSocketLocation(TEXT("foot_r"))).Dot(Is.Facing)/FMath::Max(.5, Who.GetActorScale3D().X);
+		}
+		const auto& Shown = Who.Daily ? Who.Daily->Shown().Shown : SpaceDaily::FShown{};
+		Is.bFree = Who.Mood == ASpaceNpc::EMood::Calm && !Who.IsOutOfIt() && !Who.bHasSmartClaim && !Who.InFocus() && !Who.InStreetTalk() && !Who.OnNeighbourWalk() && !Who.ChatWith.IsValid() && Who.Daily && !Who.Daily->Company() && !Who.Daily->Errand
+			&& Shown.Item[0] == SpaceDaily::EItem::None && Shown.Item[1] == SpaceDaily::EItem::None;
+		return Is;
+	};
+	Does_.Show = [](AActor& Actor)
+	{
+		ASpaceNpc& Who = *CastChecked<ASpaceNpc>(&Actor);
+		Who.SetActorHiddenInGame(false);
+		if (Who.Body && Who.HasDistantBody()) { Who.Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered; }
+	};
+	Does_.Pace = [](AActor& Actor, const double Speed, const double Seconds)
+	{
+		ASpaceNpc& Who = *CastChecked<ASpaceNpc>(&Actor);
+		if (const double Is = Who.StreetVelocity.Size(); Is > 60.) { Who.Pace = FMath::Clamp(Who.Pace+(Speed-Is)*FMath::Min(1., 1.5*Seconds), 70., 190.); }
+	};
+	Does_.Nudge = [](AActor& Actor, const FVector& By)
+	{
+		ASpaceNpc& Who = *CastChecked<ASpaceNpc>(&Actor);
+		if (FVector Floor; Who.FloorUnder(Who.FloorAt+By, Floor) && FMath::Abs((Floor-Who.FloorAt).Dot(Who.Up)) < 20.) { Who.WalkedFrom += Floor-Who.FloorAt; Who.FloorAt = Floor; }
+	};
+	Does_.LetGo = [this, Here_ = TWeakObjectPtr<ASpaceSite>(&Site)](AActor& Actor)
+	{
+		ASpaceNpc* Who = CastChecked<ASpaceNpc>(&Actor);
+		const int32 At = Here.IndexOfByPredicate([Who](const FOne& One) { return One.Who == Who; });
+		ASpaceSite* In = Here_.Get();
+		if (!In || At == INDEX_NONE || Who->Site != In) { return false; }
+		In->People.RemoveSingle(Who); Who->Destroy(); Here.RemoveAtSwap(At);
+		return true;
+	};
+	Does_.Hidden = [this, Here_ = TWeakObjectPtr<ASpaceSite>(&Site)](const FVector& At, const bool bWall)
+	{
+		const ASpaceSite* In = Here_.Get();
+		const FVector To = At-Lens;
+		const double Off = To.Size();
+		if (!In || Off < 400.) { return false; } // (their shadow, or their feet at the edge of the picture)
+		if (!bWall && Ahead.Dot(To/Off) < .2) { return true; }
+		const FVector Up = In->GetActorUpVector(), Side = 38.*FVector::CrossProduct(Up, To).GetSafeNormal();
+		const APlayerController* PC = In->GetWorld()->GetFirstPlayerController();
+		FCollisionQueryParams Sight(FName(TEXT("TownHidden")), false, PC ? PC->GetPawn() : nullptr);
+		for (const FVector& Part : {Up*165., Up*105.+Side, Up*105.-Side, Up*30.}) { if (!In->GetWorld()->LineTraceTestByChannel(Lens, At+Part, ECC_Visibility, Sight)) { return false; } }
+		return true;
+	};
+	Does_.Unseen = [this, Here_ = TWeakObjectPtr<ASpaceSite>(&Site)](const FVector& At) { const ASpaceSite* In = Here_.Get(); return In && Unseen(*In, At); };
+	const FString Region = Site.People.IsEmpty() || !Cast<ASpaceNpc>(Site.People[0]) ? FString() : Cast<ASpaceNpc>(Site.People[0])->WardrobeRegion();
+	// Company stands before stalls, a step behind whoever is served there, and by benches.
+	for (const FStall& Stall : Stalls)
+	{
+		if (Stall.For == EFor::Sell || Stall.Facing.IsNearlyZero()) { continue; }
+		const FVector Before = Stall.At+Stall.Facing.GetSafeNormal()*(Stall.For == EFor::Seat || Stall.For == EFor::Table ? 210. : -170.);
+		FVector Floor;
+		const bool bHere = Ways.ContainsByPredicate([&](const FSpaceFarCrowd::FWay& Way) { return FMath::PointDistToSegment(Before, Way.From, Way.To) < Way.Half+80.; });
+		if (bHere && !Far->Spots.ContainsByPredicate([&](const FVector& Each) { return FVector::DistSquared(Each, Before) < 900.*900.; }) && Room(Site, Before, 140., Floor)) { Far->Spots.Add(Floor); }
+	}
+	// (Three hundred on 150 m of street stood shoulder to shoulder. Three of them to five metres of way: whoever is near by comes on top. -FarDense: as many as asked for.)
+	double Long = 0.;
+	for (const auto& Way : Ways) { Long += .01*FVector::Dist(Way.From, Way.To); }
+	static const bool bDense = FParse::Param(FCommandLine::Get(), TEXT("FarDense"));
+	Far->Begin(*Site.GetWorld(), Site.GetActorUpVector(), Ways, bDense ? FSpaceFarCrowd::Asked() : FMath::Min(FSpaceFarCrowd::Asked(), FMath::RoundToInt32(Long*.6)), Region);
+}
+
 void FSpaceTownsfolk::Update(ASpaceSite& Site)
 {
 	const bool bBig = Site.QuarterPatrons.IsValid();
@@ -733,6 +1211,16 @@ void FSpaceTownsfolk::Update(ASpaceSite& Site)
 	if (bBig ? !Wards(Site) : false) { return; }
 	if (!bLearnt) { Learn(Site); }
 	if (!bOnGround || Lines.IsEmpty()) { return; }
+	if (bBig && !Far && FSpaceFarCrowd::Asked() > 0 && LineIs.Num() == Lines.Num())
+	{
+		TArray<int32> Ways;
+		for (int32 I = 0; I < Lines.Num(); ++I)
+		{
+			if (FVector::Dist(Lines[I].Key, Lines[I].Value) > 200. && FMath::PointDistToSegment(Eye, Lines[I].Key, Lines[I].Value) < 22000.) { Ways.Add(I); }
+		}
+		BeginFar(Site, Ways);
+	}
+	if (Far) { Far->SeenFrom(Lens); Far->Out(Abroad(Site.GetSiteTimeOfDayHours())); Far->Call(); }
 	const bool bJust = !LastEye.IsSet() || FVector::DistSquared(Eye, LastEye.GetValue()) > FMath::Square(6000.);
 	// (Flying over the streets: those come and go too fast for anybody to be put there.)
 	const bool bHastens = !bJust && FVector::DistSquared(Eye, LastEye.GetValue()) > 1300.*1300.;
@@ -797,6 +1285,14 @@ void FSpaceTownsfolk::Update(ASpaceSite& Site)
 	const int32 MostHere = Ward ? MostAllWard : MostAll;
 	Look(Site);
 	const FNear There = Near(Site, Eye, SeenCm);
+	TalkShare = There.All > 7 ? static_cast<double>(There.Talking)/There.All : 0.;
+	int32 Looking = 0;
+	for (const auto& Actor : Site.People)
+	{
+		const ASpaceNpc* Who = Cast<ASpaceNpc>(Actor.Get());
+		Looking += IsValid(Who) && !Who->IsAway() && !Who->IsOutOfIt() && !Who->IsHidden() && FVector::DistSquared(Who->FloorAt, Eye) < SeenCm*SeenCm && Does(*Who) == EDoes::Look;
+	}
+	LookShare = There.All > 7 ? static_cast<double>(Looking)/There.All : 0.;
 	OnStreet = 0;
 	for (const auto& Actor : Site.People)
 	{
@@ -807,8 +1303,8 @@ void FSpaceTownsfolk::Update(ASpaceSite& Site)
 	if (bJust || Now > SaidAt+Every)
 	{
 		SaidAt = Now;
-		UE_LOG(LogTemp, Display, TEXT("[town] %s, %.1f h: %.0f m of walk near, wanted %d, there %d (talking %d, walking %d, selling %d, seated %d, at something %d, with a load %d, of the same looks within 15 m %d, standing too close %d, in the street %d, in view down it %d of %d), ours %d; no room at %d counters, %d stalls, %d screens, %d tables"),
-			*Site.SiteName(), Hour, MetresNear, Wanted, There.All, There.Talking, There.Walking, There.Selling, There.Seated, There.Busy, There.Laden, There.Twins, There.Close, OnStreet, InView, View, Here.Num(), Refused[0], Refused[1], Refused[2], Refused[4]);
+		UE_LOG(LogTemp, Display, TEXT("[town] %s, %.1f h: %.0f m of walk near, wanted %d, there %d (talking %d, walking %d, selling %d, seated %d, at something %d, with a load %d, of the same looks within 15 m %d, standing too close %d, in the street %d, in view down it %d of %d), ours %d; empty views filled %d, not filled %d (called in from a side way %d, nobody free to go %d, out of the rooms %d); no room at %d counters, %d stalls, %d screens, %d tables"),
+			*Site.SiteName(), Hour, MetresNear, Wanted, There.All, There.Talking, There.Walking, There.Selling, There.Seated, There.Busy, There.Laden, There.Twins, There.Close, OnStreet, InView, View, Here.Num(), Filled, Bare, Called, NoRoomLeft, FromRooms, Refused[0], Refused[1], Refused[2], Refused[4]);
 	}
 	if (Wanted <= 0 || (Ward && bHastens)) { return; }
 	// Nobody comes strolling into a fight.
@@ -856,10 +1352,52 @@ void FSpaceTownsfolk::Update(ASpaceSite& Site)
 	const int32 Lack = bWet ? 0 : FMath::Clamp(View-InView, 0, MostHere-There.All);
 	// (Sixty of them within sixty metres, all but three behind the houses and in the shops: the town was full, and the street before one stayed empty.)
 	static const bool bPriorInSight = FParse::Param(FCommandLine::Get(), TEXT("PriorInSight"));
-	const bool bHidden = !bPriorInSight && !bWet && View-InView > 2 && There.All > MostHere-4;
+	static const bool bPriorSeen = FParse::Param(FCommandLine::Get(), TEXT("PriorSeen"));
+	const bool bSeen = Ward && !bPriorSeen && !bPriorInSight;
+	const bool bHidden = !bSeen && !bPriorInSight && !bWet && View-InView > 2 && There.All > MostHere-4;
 	if (Lack > 1 && FarTalk < (View > 6 ? 6 : 3) && Now > AheadAt+(bArrived ? 0. : 2.)) { AheadAt = Now; Room -= DownThere(Site); }
+	// First of all what one sees from here and from where one comes to next.
+	if (!bWet && bSeen)
+	{
+		Room -= Prepare(Site, There.All, MostHere, [&]()
+		{
+			// Whoever is furthest off, seen from none of those places, and out of sight now: behind the houses, in a shop, in a lane nobody looks into.
+			int32 Last = INDEX_NONE;
+			double Off = 900.*900.;
+			for (int32 I = 0; I < Here.Num(); ++I)
+			{
+				const ASpaceNpc* Who = Here[I].Who.Get();
+				if (!Who || Now-Here[I].Serves < 6. || !MayGo(Here[I]) || Who->InStreetTalk() || Who->OnNeighbourWalk() || Who->InFocus()) { continue; }
+				if (const double D = FVector::DistSquared(Who->FloorAt, Eye); D > Off && Unseen(Site, Who->FloorAt)) { Off = D; Last = I; }
+			}
+			if (Last != INDEX_NONE && Dismiss(Last)) { return true; }
+			static const bool bPriorLend = FParse::Param(FCommandLine::Get(), TEXT("PriorLend"));
+			const bool bLent = !bPriorLend && Site.Patrons() && Site.Patrons()->Lend(Site, Eye, [&](const FVector& At) { return Unseen(Site, At); });
+			FromRooms += bLent;
+			return bLent;
+		});
+	}
+	else if (!bWet)
+	{
+		Room -= Corners(Site, There.All >= MostHere, [&]()
+		{
+			// Whoever is furthest off and out of sight, and at nothing.
+			int32 Last = INDEX_NONE;
+			double Off = 2600.*2600.;
+			for (int32 I = 0; I < Here.Num(); ++I)
+			{
+				const ASpaceNpc* Who = Here[I].Who.Get();
+				if (!Who || Here[I].bPlaced || !MayGo(Here[I]) || (Who->Daily && Who->Daily->Company())) { continue; }
+				if (const double D = FVector::DistSquared(Who->FloorAt, Eye); D > Off && Unseen(Site, Who->FloorAt)) { Off = D; Last = I; }
+			}
+			return Last != INDEX_NONE && Dismiss(Last);
+		});
+	}
 	int32 Walk = bWet ? 0 : FMath::Clamp(FMath::Max(Street-OnStreet, (Lack+1)/2), 0, MostHere-There.All);
-	if (bOpen && !bWet && Groups*5 < Wanted && Now > MetAt+4.) { Meet(Site); }
+	// (Whoever is on the way to a street that is far from here is not in it yet: a town that wanted twenty-one had forty-two, all across its pad.)
+	static const bool bPriorTown = FParse::Param(FCommandLine::Get(), TEXT("PriorTownSum"));
+	if (!Ward && !bPriorTown) { Walk = FMath::Min(Walk, FMath::Max(0, Wanted+4-There.All)); }
+	if (bOpen && !bWet && Groups*5 < Wanted && Now > MetAt+4. && (!Strolls() || TalkShare < .26)) { Meet(Site); }
 	// Talks end and tables empty, and by then the town is full: two or three of those out of sight make way for others.
 	if (!bArrived && !bWet && Now > MixedAt+4. && ((bOpen && Room < 3 && (Groups*5 < Wanted || Tables*8 < Wanted)) || Street-OnStreet > Walk || bHidden))
 	{

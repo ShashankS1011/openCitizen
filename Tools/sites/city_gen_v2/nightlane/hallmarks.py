@@ -7,6 +7,8 @@ the other side of the street. No rectangular sign carrier.
 
 from __future__ import annotations
 
+from random import Random
+
 from .metal import cubic, radial
 
 
@@ -147,8 +149,75 @@ def badge(q, key, diameter, lens):
     MARKS[key](q, line)
 
 
-def word(q, title, width, h, ink, style="civic"):
-    """Dimensional enamel caps tied individually to common horizontal bars."""
+# One pen stroke or two for each letter of the harbour hand. X runs along the
+# line, Y is measured in x-heights. Nothing here is a Latin capital.
+_HAND = (
+    (0.86, (((0.0, 0.0), (0.05, 1.18), (0.71, 1.21), (0.67, 0.52)), ((0.67, 0.52), (0.62, -0.13), (0.21, -0.09), (0.86, 0.02)))),
+    (0.62, (((0.0, 0.02), (0.29, 0.21), (0.32, 1.02), (0.31, 1.62)), ((0.31, 1.62), (0.3, 0.62), (0.24, -0.11), (0.62, 0.01)))),
+    (0.94, (((0.0, 0.01), (0.21, 1.31), (0.41, 1.19), (0.44, 0.31)), ((0.44, 0.31), (0.51, 1.27), (0.88, 1.16), (0.94, 0.0)))),
+    (0.71, (((0.0, 0.0), (0.72, 0.29), (0.61, 1.14), (0.29, 0.93)), ((0.29, 0.93), (-0.07, 0.61), (0.19, -0.18), (0.71, 0.03)))),
+    (0.66, (((0.0, 0.0), (0.31, 0.12), (0.41, 0.71), (0.4, 0.98)), ((0.4, 0.98), (0.42, -0.02), (0.31, -0.74), (0.03, -0.55)), ((0.03, -0.55), (-0.1, -0.3), (0.4, -0.05), (0.66, 0.02)))),
+    (0.52, (((0.0, 0.0), (0.16, 0.29), (0.21, 0.71), (0.22, 0.97)), ((0.22, 0.97), (0.2, 0.31), (0.22, -0.09), (0.52, 0.0)))),
+)
+
+
+NUDGE = {"optic_2": 0.0011, "splice_1": 0.0011, "splice_2": 0.0011}
+
+
+def script(q, seed, x0, x1, base, height, z, tube, ink):
+    """A joined line of local handwriting, thin enough to read as a pen mark."""
+    rand = Random(4099 + 31 * seed)
+    first = rand.randint(3, 5)
+    total = first + rand.choice((0, 3, 4, 5))
+    x, last, n = x0, None, 0
+    run = []
+    while n < total:
+        choice = rand.choice([k for k in range(len(_HAND)) if k != last])
+        last = choice
+        step, strokes = _HAND[choice]
+        if x + step * height > x1:
+            break
+        for stroke in strokes:
+            bend = cubic(*((x + u * height, base + v * height) for u, v in stroke), 5)
+            run.extend(bend if not run else bend[1:])
+        if n == first - 1:
+            q.cable([(a, b, z) for a, b in run], tube, ink, 6)
+            run = []
+            x += 0.55 * height
+        x += step * height
+        n += 1
+    if len(run) > 1:
+        q.cable([(a, b, z) for a, b in run], tube, ink, 6)
+    return x
+
+
+def word(q, title, width, h, ink, style="civic", *, key=None):
+    """A slim enamel name plate with the trade's mark and one line of script."""
+    from .catalogue import LEGENDS
+
+    key = key or next(k for k, names in LEGENDS.items() if title in names)
+    turn = LEGENDS[key].index(title)
+    seed = 3 * list(LEGENDS).index(key) + turn
+    face = (q.slip, q.cobalt, q.timber, q.graphite, q.wine)[seed % 5]
+    height = max(0.168, 0.61 * h)
+    # Two fixing bars reach the original posts behind the plate.
     for y in (-0.231, 0.264):
-        q.box(0.0, y * h, -0.009, width * 0.961, 0.034, 0.031, q.tire, cut=0.007)
-    q.inscription(title, width, h, ink, q.steel, 0.038, style)
+        q.box(0.0, y * h, -0.016, width * 0.861, 0.026, 0.024, q.tire, cut=0.006)
+    q.plate(width * 0.941, height, 0.024, face, cut=height * (0.49 if turn == 1 else 0.17), edge=0.005, n=4)
+    q.banding(width * 0.941, height, 0.009, 0.029, q.brass, height * (0.49 if turn == 1 else 0.17), 4)
+    size = height * 0.67
+    side = -1.0 if turn != 2 else 1.0
+    x = side * (width * 0.4705 - height * 0.61)
+
+    def line(stroke, diameter, material=None):
+        q.cable([(x + a * size, b * size, 0.0265 + 0.0004 * (i % 2)) for i, (a, b, *_) in enumerate(stroke)], max(0.0075, diameter * size * 0.92), ink, 6)
+
+    MARKS[key](q, line)
+    left = -width * 0.4705 + (height * 1.21 if side < 0 else height * 0.38)
+    right = width * 0.4705 - (height * 1.21 if side > 0 else height * 0.38)
+    # (Three lines sit a hair further along: there one end cap lost its texture area when the engine rounded it.)
+    left += NUDGE.get(f"{key}_{turn}", 0.0)
+    end = script(q, seed, left, right, -0.12 * height, height * 0.315, 0.0265, 0.0082, ink)
+    # A quiet hairline takes up whatever length the name leaves over.
+    if right - end > 0.12:
+        q.beam((end + 0.05, -0.02 * height, 0.0255), (right, -0.02 * height, 0.0255), 0.006, q.brass, 0.008)

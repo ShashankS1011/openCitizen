@@ -10,6 +10,7 @@
 #include "SpaceDiegeticScreen.h"
 #include "SpaceMechAudio.h"
 #include "SpaceShip.h"
+#include "SpaceWyvernSecond.h"
 
 namespace
 {
@@ -60,6 +61,7 @@ TSharedPtr<FSpaceWyvernTransfer> FSpaceWyvernTransfer::Build(UStaticMeshComponen
 		Part->bAffectDynamicIndirectLighting = false;
 		Part->bAffectDistanceFieldLighting = false;
 		Part->SetStaticMesh(Models[I]);
+		wyvern2::Inside(Part);
 		if (bSwitch)
 		{
 			Part->SetRelativeLocation(ReleaseCm(I==StarboardRelease,0.));
@@ -77,11 +79,7 @@ TSharedPtr<FSpaceWyvernTransfer> FSpaceWyvernTransfer::Build(UStaticMeshComponen
 		Part->RegisterComponent();
 		Rig->Meshes[I]=Part;
 	}
-	if (!Rig->Lens[0].IsValid() || !Rig->Lens[1].IsValid())
-	{
-		Rig->Remove();
-		return {};
-	}
+	for (const auto& Lens : Rig->Lens) { wyvern2::Bound(Lens.IsValid(), TEXT("chair release"), TEXT("tag"), TEXT("MI_Wyv_Lock")); }
 	static const bool bLights=!FParse::Param(FCommandLine::Get(),TEXT("NoWyvernFootlight"));
 	if (bLights)
 	{
@@ -111,7 +109,7 @@ void FSpaceWyvernTransfer::Illuminate(const ASpaceShip& Ship,double Dt)
 {
 	const bool bOn=Ship.IsPowerPlantOnline() && !Ship.IsWrecked() && !Ship.IsHidden();
 	const bool bDim=Ship.CabinLightMode()==0;
-	const bool bRed=Ship.CabinLightMode()==2 || Ship.IsAlarmed();
+	const bool bRed=Ship.CabinLightMode()==2 || (Ship.IsAlarmed() && !wyvern2::Calm());
 	const bool bBoarding=Ship.PilotChairMoving() || (!Ship.HasPilot() && !Ship.IsRampShut());
 	const bool bActive=bOn && (Ship.HasPilot() || bBoarding);
 	const FLinearColor Alert(1.f,.216f,.071f);

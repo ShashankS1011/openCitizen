@@ -13,6 +13,8 @@ namespace SpaceMeridianQuarters
 {
 	bool Requested();
 	bool FullDistricts();
+	/** Whether the plan and the layout in this package are the ones this build was made for. */
+	bool Matches();
 	// The installed layout, or the one named by -QuarterTrial= in a test.
 	FString LayoutFile();
 	TSharedPtr<FSpaceQuarterLights> Apply(const FString& Name, const FString& Directory, const FString& Base,

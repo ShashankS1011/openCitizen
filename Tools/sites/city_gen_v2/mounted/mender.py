@@ -1,9 +1,9 @@
 """Pressing trolley beside the dye workers. Clothing is real folded fabric."""
 
-from math import sin
+from math import cos, exp, pi, sin
 from ..nightlane.metal import cubic
 from .bench import foot, pin
-from .sewn import fold, panel, runner
+from .sewn import fold, runner
 
 
 def bobbin(p, thread, r=0.041):
@@ -15,14 +15,76 @@ def bobbin(p, thread, r=0.041):
 
 def bolt(p, fabric, selvedge, h):
     # A slightly oval roll slipped off the core with hand-tied linen bands.
-    p.drum(0.0, 0.0, h * 0.5, 0.102, 0.098, h, fabric, 16)
+    p.drum(0.0, 0.0, h * 0.5, 0.102, 0.098, h, fabric, 28)
     for z in (0.111, h - 0.132):
-        p.ring(0.0, 0.0, z, 0.107, 0.107, 0.019, 0.05, selvedge, 16)
+        p.ring(0.0, 0.0, z, 0.107, 0.107, 0.019, 0.05, selvedge, 28)
         p.box(0.0, -0.102, z, 0.052, 0.035, 0.062, selvedge, cut=0.013)
     for i in range(2):
         r = 0.068 + 0.018 * i
-        p.ring(0.0, 0.0, h, r, r, 0.008, 0.015, selvedge, 14)
+        p.ring(0.0, 0.0, h, r, r, 0.004, 0.012, selvedge, 24)
     p.ring(0.0, 0.0, h, 0.046, 0.046, 0.019, 0.087, p.woodgrain, 12)
+
+
+def hang(p, width, length, cloth, edge, seed):
+    """A length of cloth on two rings: upright folds that begin at the rings and open downwards, a sagging top
+    edge between them, a thin double skin. Many columns and few rows, because the folds run down the cloth."""
+    ring, thick, columns = 0.129, 0.0025, 46
+    pleats = 3.6 + 0.45 * (seed % 3)
+    us = [0.0, 0.022] + [0.022 + 0.956 * i / columns for i in range(1, columns)] + [0.978, 1.0]
+    vs = (0.0, 0.03, 0.09, 0.2, 0.38, 0.6, 0.8, 0.905, 0.94, 1.0)
+
+    def point(u, v):
+        s = 2.0 * u - 1.0
+        x = 0.5 * width * s * (0.8 + 0.17 * v**0.7) + 0.034 * v * v * sin(1.7 + 2.1 * seed)
+        # Taut at the rings, slack between them and at the free corners.
+        near = exp(-(((abs(x) - ring) / 0.035) ** 2)) * (1.0 - v) ** 6
+        turn = 2.0 * pi * pleats * (u + 0.05 * sin(2.4 * u + 1.7 * seed) * (0.4 + v)) + 1.9 * seed + 0.7 * v
+        deep = (0.0075 + 0.0165 * min(1.0, v / 0.3) - 0.004 * v) * (1.0 - 0.7 * near)
+        calm = 0.62 + 0.38 * sin(5.1 * u + 2.3 * seed + 1.4 * v)  # some folds run out on the way down
+        fold = calm * sin(turn + 0.42 * sin(turn)) + (0.24 + 0.34 * v) * sin(0.47 * turn + 0.9 + 2.0 * seed)
+        y = -0.047 + deep * fold + 0.013 * sin(pi * 0.85 * v + 0.6 * seed)
+        inner = max(0.0, 1.0 - (x / ring) ** 2)
+        outer = max(0.0, abs(x) - ring) / 0.05
+        top = -0.091 - 0.047 * inner - 0.043 * outer * outer
+        low = -0.05 - length + 0.011 * fold + 0.02 * sin(2.1 * s + 1.3 * seed)
+        return x, y, top + (low - top) * v
+
+    front, back = [], []
+    for v in vs:
+        near, far = [], []
+        for u in us:
+            x, y, z = point(u, v)
+            x0, y0, _ = point(max(0.0, u - 0.004), v)
+            x1, y1, _ = point(min(1.0, u + 0.004), v)
+            size = 0.5 * thick / ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+            ox, oy = (y1 - y0) * size, -(x1 - x0) * size
+            near.append((x + ox, y + oy, z))
+            far.append((x - ox, y - oy, z))
+        front.append(near)
+        back.append(far)
+    last, end = len(vs) - 2, len(us) - 1
+    for j in range(last + 1):
+        for i in range(end):
+            slot = edge if i in (0, end - 1) or j == last - 1 else cloth
+            a, b = front[j], front[j + 1]
+            p.face((a[i], b[i], b[i + 1], a[i + 1]), slot)
+            a, b = back[j], back[j + 1]
+            p.face((a[i + 1], b[i + 1], b[i], a[i]), slot)
+        for i in (0, end):
+            pts = (front[j][i], back[j][i], back[j + 1][i], front[j + 1][i])
+            p.face(pts if i == 0 else pts[::-1], edge)
+    for i in range(end):
+        p.face((front[0][i], front[0][i + 1], back[0][i + 1], back[0][i]), edge)
+        p.face((back[-1][i], back[-1][i + 1], front[-1][i + 1], front[-1][i]), edge)
+    for i in range(1, 27):
+        x, y, z = point(i / 27.0, 1.0)
+        drop = 0.048 + 0.009 * cos(2.3 * i + seed)
+        p.cable(
+            [(x, y, z + 0.004), (x + 0.002 * sin(i), y, z - 0.5 * drop), (x + 0.007 * sin(1.7 * i), y + 0.004 * cos(i), z - drop)],
+            0.0028,
+            edge if i % 3 else cloth,
+            4,
+        )
 
 
 def samples(p, index, cloth, edge, length):
@@ -33,18 +95,7 @@ def samples(p, index, cloth, edge, length):
         a.section().ring(0.0, 0.0, 0.0, 0.049, 0.049, 0.016, 0.017, a.brass, 12)
         a.box(0.0, -0.039, -0.054, 0.044, 0.041, 0.107, a.steel, cut=0.011)
         pin(a.elevation(0.0, -0.057, -0.079), 0.026)
-    path = [(-0.041 - 0.039 * sin(1.312 * j + index), -0.056 - length * j / 14) for j in range(15)]
-    panel(
-        p,
-        0.357,
-        path,
-        cloth,
-        edge,
-        bias=0.067 if index == 1 else -0.041,
-        phase=1.132 * index,
-        amplitude=0.041,
-        fringe=0.074,
-    )
+    hang(p, 0.357, length, cloth, edge, index)
 
 
 def build(m):

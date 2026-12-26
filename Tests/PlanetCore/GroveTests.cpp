@@ -41,8 +41,8 @@ TEST(grove_no_change_to_native_forest_grid_or_sward) {
     CHECK(level-2==grove::level);
     const double edge=nodeEdgeLengthM({0,uint8_t(level),0,0},grove::radiusM);
     const int grid=int(std::lround(edge/13.8));
-    CHECK(grid==18);
-    CHECK_NEAR(edge*edge/(grid*grid),185.92372,.00001);
+    CHECK(grid==(grove::level==11 ? 14 : 18)); // cells of 192 m, or of 245: trees equally far apart
+    CHECK_NEAR(edge*edge/(grid*grid),grove::level==11 ? 187.58746 : 185.92372,.00001);
     CHECK_NEAR(forestLayer().scaleMin,.8,1e-6);
     CHECK_NEAR(forestLayer().scaleMax,1.35,1e-6);
     CHECK(meadow::width==128 && meadow::height==780 && meadow::count==99840);

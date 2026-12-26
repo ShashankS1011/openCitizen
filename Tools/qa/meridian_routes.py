@@ -27,10 +27,14 @@ COUNTERS = {
     "tn50_dive": "Blue Lung dive shop", "tn50_oven": "Solar Mill bakery",
 }
 PLAZA = {
+    "maintenance": "Pressure sampling station",
     "ticket": "Ticket counter", "claim": "Baggage claim", "waiting": "Waiting area",
     "tea": "Tea stall", "produce": "Produce stall", "coffee": "Coffee stand",
     "haul": "Cargo dolly", "supper": "Supper stall", "perch": "Street seating",
     "trolley": "Delivery trolley", "hoist": "Loading hoist", "orrery": "Orrery",
+    "tideclock": "Tide clock", "flywheel": "Foundry wheel", "gliders": "Flight sculpture",
+    "chimes": "Wind harps", "lanterns": "Lantern tree", "hanginggarden": "Hanging garden",
+    "fountain": "Cascade fountain",
     "bench": "Bench", "gallery": "Gallery", "reading": "Reading room", "mint": "Mint",
     "registry": "Registry", "observatory": "Observatory", "shrine": "Shrine",
     "lookout": "Lookout", "sculpture": "Sculpture",
@@ -61,7 +65,7 @@ def _pack(rows):
     return b64encode(output).decode("ascii")
 
 
-def _point(walk, knot, *, tower_gate=False):
+def _point(walk, knot, *, tower_gate=False, old_street=False):
     i = 2 + 3 * knot
     if knot < 0 or i + 3 > len(walk) or (len(walk) - 2) % 3:
         raise ValueError("Invalid walking knot")
@@ -71,7 +75,8 @@ def _point(walk, knot, *, tower_gate=False):
     # lookups. The height and all registered thresholds retain their grid.
     # Refitted tower approaches use the same kerb fit. Ordinary group 15
     # approaches and both endpoints still have to meet the authored grid.
-    interior = (walk[1] == 18 or (tower_gate and walk[1] == 15)) and i > 2 and i + 3 < len(walk)
+    interior = (walk[1] == 18 or (tower_gate and walk[1] == 15)
+                or (old_street and walk[1] == 14)) and i > 2 and i + 3 < len(walk)
     if not all(math.isfinite(v) and ((interior and axis < 2) or round(v, 5) == v)
                for axis, v in enumerate(xyz)):
         raise ValueError("Invalid signed walk precision")
@@ -153,6 +158,11 @@ def _thresholds(blocks, checked, walks, traffic, extra, node, nodes, stops):
             result[bid] = [nodes[p] for b, p in extra.entrances if b == bid]
             result[bid].extend(counter(i) for i, _, _ in extra.shops.get(bid, ()))
             result[bid].extend(nodes[p] for _, p, _ in extra.sills.get(bid, ()))
+        for bid, point in extra.entrances:
+            if bid not in extra.public:
+                result[bid].append(nodes[point])
+        for bid, fronts in extra.fronts.items():
+            result[bid].extend(node(route, 0) for route, _, _ in fronts)
     for bid, targets in result.items():
         if len(set(targets)) != len(targets) or any(public.get(i) != bid for i in targets):
             raise ValueError(f"Wrong destination at a surveyed doorway on {bid}")
@@ -170,7 +180,9 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
     labels = _labels(walks, blocks, checked, extra)
 
     def point(route, knot):
-        return _point(walks[route], knot, tower_gate=bool(extra and route in extra.gates))
+        graded = extra and (route in extra.gates or route in extra.graded)
+        return _point(walks[route], knot, tower_gate=bool(graded),
+                      old_street=bool(extra) and extra.labels.get(route, '').startswith('old '))
 
     nodes, points, names = {}, [], []
     for route, *knots in graph["points"]:
@@ -220,8 +232,16 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
             raise ValueError("Unsigned crossing")
         crossings.append([*steps[min(indices)], a, b, len(indices)])
 
+    if extra:
+        # A through walk on the same side names both blocks in the
+        # itinerary without increasing its number of marked crossings.
+        for route, (a, b) in extra.promenades.items():
+            steps = list(segments(route))
+            crossings.append([*steps[len(steps)//2], a, b, 0])
+
     portals = set(graph["portals"])
     stairs, gates, berth, ramps = set(), {}, {}, {}
+    approaches = []
     quay = None
     for route, name in labels.items():
         raw = walks[route]
@@ -241,11 +261,22 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
             if not approach or approach[0][0] == approach[-1][1]:
                 raise ValueError("Missing Skyport approach")
             ramps[name] = [approach[0][0], raw[0], name.removeprefix("apron "), "ramp"]
-        elif raw[1] == 14 and re.fullmatch(r"stair\d+(?: up)?|high street \d+ rise\d+", name):
+        elif extra and route in extra.landings:
+            # Multiple flights can start at the same public street knot.
+            # Each route ends at a distinct landing on the old concourse.
+            steps = list(segments(route))
+            stairs.update(tuple(sorted(steps[k])) for k in extra.flights[route])
+            start, landing = steps[0][0], steps[-1][1]
+            approaches.append((raw[0], start, landing, name))
+        elif ((raw[1] == 14 and re.fullmatch(r"stair\d+(?: up)?|high street \d+ rise\d+", name))
+              or (raw[1] == 15 and re.fullmatch(r"arcade \d+ gallery stair", name))
+              or (extra and route in extra.flights)
+              or (extra and route in extra.destinations and extra.destinations[route][1] in ('upper', 'lookout'))):
             # Ground approaches and flat landings can be shared by shops.
             # Tag only the sloped flights of these signed stair routes.
+            treads = extra.flights.get(route, ()) if extra else ()
             for i, (a, b) in enumerate(pairwise(raw[4::3])):
-                if abs(a - b) <= .5:
+                if abs(a - b) <= .5 and i not in treads:
                     continue
                 edge = tuple(sorted((node(route, i), node(route, i+1))))
                 if edge not in edge_set:
@@ -377,6 +408,12 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
             slot, use, appointment = places.pop(i, (-1, "", route))
             if slot >= 0 and walks[appointment][0] != bid:
                 raise ValueError("Activity and stop are on different blocks")
+            if extra and route in extra.destinations:
+                title, category = extra.destinations[route]
+                if kind != "square" or (category == "counter") != (slot >= 0):
+                    raise ValueError("Changed stop at a lower shop or lookout")
+                stops.append([i, bid, title, category, slot])
+                continue
             if extra and route in extra.rooms:
                 stops.append([i, bid, label, "room", slot])
                 continue
@@ -389,6 +426,8 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
                 name = PLAZA.get(code, code.replace("_", " ").capitalize())
             if extra and appointment in extra.addresses:
                 name += f" · T{extra.addresses[appointment]}"
+                if appointment in extra.bays:
+                    name += f" · {extra.bays[appointment]}"
             elif extra and route in extra.seats:
                 name = f"{TERRACE[use]} · seat {extra.seats[route][1]+1}"
             elif kind == "upper" and label.startswith("high street "):
@@ -411,6 +450,18 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
         if not 0 <= key < len(nodes):
             raise ValueError("Invalid street entrance")
         stops.append([key, names[key][0], "Street entrance", "gate"])
+    shortcuts = defaultdict(list)
+    if approaches:
+        owners = {p[0]: p[1] for p in stops}
+        for bid, start, landing, label in approaches:
+            if landing in owners:
+                raise ValueError("Ambiguous landmark stair landing")
+            if start not in owners:
+                owners[start] = names[start][0]
+                stops.append([start, owners[start], extra.landmarks[bid] + " approach", "gate"])
+            stops.append([landing, bid, label, "gate"])
+            owners[landing] = bid
+            shortcuts[bid].append((owners[start], start, landing))
     if len({stop[0] for stop in stops}) != len(stops):
         raise ValueError("Duplicate visitor stop")
     xyz = [(round(y*100000), round(-x*100000), round(z*100000)) for x, y, z in points]
@@ -418,6 +469,8 @@ def visitor_map(layout, blocks, checked, links, extra=None, traffic=None):
         raise ValueError("Drawing precision collapses distinct walking nodes")
     result = dict(points=_pack(xyz), edges=_pack(edges), stops=stops, stairs=sorted(stairs),
                   crossings=crossings, quay=quay)
+    if shortcuts:
+        result['landings'] = dict(shortcuts)
     if traffic:
         result['thresholds'] = _thresholds(blocks, checked, walks, traffic, extra, node, nodes, stops)
     return result

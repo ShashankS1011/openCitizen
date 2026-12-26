@@ -188,7 +188,7 @@ class Plan:
 
     def furnishings(self):
         self.put("mkf_tool_workbench_4m",(-373.29,742.876,LAND),90.)
-        self.put("mku_grimy_vending_kiosk_2m",(-373.654,733.042,LAND),-90.)
+        self.put("mku_grimy_vending_kiosk_2m",(-373.706,733.008,LAND),90.)
         self.put("mkvm_alley_crate_barrel_alcove_3m",(-369.17,746.357,LAND),71.)
         self.put("mku_metal_milk_crate_stack_1m",(-371.06,743.923,LAND),-21.)
         for x,y,h,a in ((-372.872,721.577,LAND,37.),(-355.98,745.716,LAND,82.),
@@ -214,9 +214,9 @@ class Plan:
             self.put(FOLD,(-351.761,732.404,z),33. if z==LOFT else -11.)
             self.put("mkl_potted_palm_planter",(-349.794,743.201,z),5.)
         self.put(HANDOFF,(-350.43,735.696,LOFT),-90.)
-        self.put("mku_grimy_vending_kiosk_2m",(-349.689,735.831,BALCONY),90.)
+        self.put("mku_grimy_vending_kiosk_2m",(-349.637,735.865,BALCONY),-90.)
         self.put(BAR,(-351.386,740.234,LAND),-90.)
-        self.put("mku_grimy_vending_kiosk_2m",(-350.331,731.783,LAND),90.)
+        self.put("mku_grimy_vending_kiosk_2m",(-350.279,731.817,LAND),-90.)
         self.put("mkl_potted_palm_planter",(-352.818,743.437,LAND))
         self.put("mkf_civic_planter_bench_4m",(-352.661,726.666,LAND),180.)
         self.put("mkst_cafe_bistro_patio_set_3m",(-348.009,725.733,LAND),-45.)

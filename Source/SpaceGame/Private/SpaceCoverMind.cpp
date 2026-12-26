@@ -1,4 +1,5 @@
 #include "SpaceCoverMind.h"
+#include "Components/SkeletalMeshComponent.h"
 
 #include "Engine/World.h"
 #include "SpaceSite.h"
@@ -58,4 +59,15 @@ bool SpaceCoverSquad::AskMove(const ASpaceNpc* Who, const int32 Side, const doub
 void SpaceCoverSquad::MoveDone(const ASpaceNpc* Who)
 {
 	for (auto It = Runs.CreateIterator(); It; ++It) { if (It->Value.Who.Get() == Who) { It.RemoveCurrent(); } }
+}
+
+void FSpaceCoverMind::Back(const USkeletalMeshComponent* Body, const double Dt)
+{
+	if (!Body || BackFrame == GFrameCounter) { return; }
+	const FVector Line = Body->GetSocketTransform(TEXT("clavicle_l"), RTS_Component).GetLocation()-Body->GetSocketTransform(TEXT("clavicle_r"), RTS_Component).GetLocation();
+	const bool bKnown = GFrameCounter-BackFrame < 3 && Dt > 1.e-3 && Line.SizeSquared2D() > 4.; // (lying on a side they point up, and say nothing)
+	const double Now = FMath::Atan2(Line.Y, Line.X);
+	BackRate = bKnown ? FMath::Clamp(FMath::FindDeltaAngleRadians(BackWas, Now)/Dt, -14., 14.) : 0.;
+	BackWas = Now;
+	BackFrame = GFrameCounter;
 }

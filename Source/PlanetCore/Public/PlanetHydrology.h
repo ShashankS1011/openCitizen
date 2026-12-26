@@ -46,7 +46,9 @@ struct HydrologyParams {
     double blendM = 0.;
 
     // Above 0: the rivers of a baked map with cells this wide, bent exactly as the map is.
+    bool squareCourse = false; // baked rivers with the corners their map gave them
     double naturalCellM = 0.;
+    double loops = 0.;         // 0..1: how far baked rivers swing from side to side where the land lets them (needs rounded courses)
 };
 
 // One stretch of a baked river, ends as unit directions.
@@ -59,7 +61,11 @@ struct RiverReach {
 PLANET_API Vec3d natureBend(const Vec3d& unitDir, double radiusM, double cellM, uint32_t seed, double minWavelengthM = 0.0);
 
 // What the place itself says of gorges, asked before the rivers are.
+// How much of a river a mesh can hold whose finest wave is this long: 1 all of it .. 0 none, and the ground's picture draws it.
+PLANET_API double riverCarried(double halfWidthM, double minWavelengthM);
+
 struct GorgeSite {
+    double waveM = 0.0;   // the finest wave of the mesh that asks
     double cut = 0.0;   // 0..1
     double liftM = 0.0; // how deep they are here beyond what the river's own size makes them
     double swayM = 0.0, jointsM = 0.0; // of the wall, to and fro
@@ -69,9 +75,11 @@ struct GorgeSite {
 struct RiverSample {
     bool found = false;       // false: no river within reach of this point
     double distanceM = 0.0;   // to the river's centre line
-    double halfWidthM = 0.0;  // of the water
+    double halfWidthM = 0.0;
+    double widen = 1.0;       // baked rivers run wider and narrower by turns: this times halfWidthM is what is drawn  // of the water
     double waterHeightM = 0.0; // of the river's surface, above sea level
     double depthM = 0.0;      // of the channel at its middle
+    double inner = 0.0;       // on the inside of a loop, where sand is laid down, up to 1; outside, where the bank is eaten, down to -1
     double corridorM = 0.0;   // distance out to which the river shapes the land
     // Of every river near, not the nearest alone, so that nothing built on them has a step where one river's ground meets another's:
     double benchAt = 1.0e9;    // how many steps of the plain up from the water (terraces)
@@ -79,7 +87,12 @@ struct RiverSample {
     double rimM = -1.0e9;      // the old floor a gorge is sawn into
     double slot = 1.0;         // 0 in the gorge's bottom .. 1 on its rim
     double gorge = 0.0;        // 0..1 how much of a gorge this is
+    // The river to cut into a mesh too coarse for brooks: the nearest it can hold. (A brook that is only painted there must not end the broad river's cut.)
+    double cutDistanceM = 1.0e30, cutHalfM = 0.0, cutWaterM = 0.0;
+    double clear = 1.0;       // 0 at the bank of any river near .. 1 where the last of them no longer reaches: room for hills (baked rivers)
     double floorM = -1.0e9;   // of the valley round this and every other river near: no land beside one lies lower (baked rivers)
+    double bankM = -1.0e9;    // only its bank, as steep as gravel stands: what a river may raise where the land lies far below it
+    double layM = 0.0;        // and how much the floor may raise beyond that, less and less toward the end of the river's reach
 };
 
 // The true free surface is level. Its signed reach is independent of
@@ -103,6 +116,7 @@ public:
     // Rivers worked out beforehand, in place of build().
     void restore(const std::vector<RiverReach>& reaches);
 
+    bool laidFor(double radiusM, uint32_t seed, bool square, double loops) const { return Params.radiusM == radiusM && Params.seed == seed && Params.squareCourse == square && Params.loops == loops; }
     bool isBuilt() const { return !FillM.empty() || !Segments.empty(); }
     int cellsPerFace() const { return Params.cellsPerFace; }
     int cellCount() const { return 6 * Params.cellsPerFace * Params.cellsPerFace; }
@@ -147,7 +161,17 @@ private:
         float waterB = 0.0f;
         float halfWidthA = 0.0f;
         float halfWidthB = 0.0f;
+        int32_t swing = -1; // into Swings
     };
+    // A river in flat country does not keep to the middle of its valley: it swings from side to side, some eleven widths from loop to loop. Laid out in
+    // pieces that would be millions; so a stretch keeps how far along it is, how far it swings, and how its side leans toward the common normal at the
+    // joint with the next (or the line would break there), and its curve is worked out where somebody asks.
+    // Inside or outside of a bend: the mean of all the pieces of river near, the nearest by far the most, so that nothing jumps where another becomes the nearest.
+    struct Side { double weight = 0.0, inner = 0.0; void add(double d2, double at) { const double q = 1.0 / (d2 + 9.0), q4 = q * q * q * q; weight += q4; inner += q4 * at; } };
+    struct Swing { float phaseA = 0.0f, phaseB = 0.0f, ampA = 0.0f, ampB = 0.0f, leanA = 0.0f, leanB = 0.0f; };
+    void swingRivers(const std::vector<RiverReach>& reaches, const std::vector<uint64_t>& ends);
+    double distanceToCourseM(const Vec3d& p, const Segment& segment, double& outT, Vec3d* outWay = nullptr, Side* side = nullptr) const;
+    std::vector<Swing> Swings;
 
     void binSegments(const std::vector<int>& segmentCell);
     int neighbor(int cell, int di, int dj) const;

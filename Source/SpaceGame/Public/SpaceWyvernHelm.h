@@ -22,6 +22,14 @@ namespace wyvern::helm
 		Count
 	};
 
+	// The displays of the armoured ship (wyvern2_dash.py, LARGE), measured on the glass they replace. Its centre lies further out
+	// and lower, and the switches below keep their distance from it; the two window controls moved out by Pod.
+	struct Glass
+	{
+		static constexpr double WideCm = 42.4, HighCm = 27.5, OutCm = 2.4, DownCm = 2.75, PodCm = 6.;
+		static inline bool bLarge = false;
+	};
+
 	constexpr bool Rotary(const int Index) { return Index == Limit || Index == Cabin || Index == Tint; }
 	constexpr int Display(const int Index) { return Index >= Tint ? Index - Tint : Index / 3; }
 	constexpr bool WindowControl(int Index) { return Index==Tint || Index==Demist; }
@@ -129,7 +137,11 @@ namespace wyvern::helm
 	{
 		// Window controls are on two outboard tabs below the sill.
 		// Match the physical carriers in build_wyvern_shade.
-		if (Index >= Tint) { return {2.7,Index==Tint ? 24.3 : -24.3,6.7}; }
+		if (Index >= Tint)
+		{
+			const double Side = Glass::bLarge ? 24.3+Glass::PodCm-Glass::OutCm : 24.3;
+			return {2.7,Index==Tint ? Side : -Side,Glass::bLarge ? 6.7+Glass::DownCm : 6.7};
+		}
 		const double OffsetCm = 11.6 - (Index % 3) * 10.8;
 		return {0., Display(Index) == 0 ? OffsetCm : -OffsetCm, -17.4};
 	}

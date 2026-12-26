@@ -284,7 +284,7 @@ def fit(jobs, *, folders=()):
     """Return an audit list. Never discard a failed route or move its doors."""
     rows, additions, removed, floors = _read(jobs)
     from . import fixture_refits
-    district = District(folders, additions, removed, floors, True, fixtures=fixture_refits.records(rows))
+    district = District(folders, additions, removed, floors, True, fixtures=fixture_refits.records(rows, folders=folders))
     edits = []
     for job in jobs:
         bid = job["bid"]

@@ -12,7 +12,7 @@ from ...quarters.publish import packed
 
 
 def install(district, data, galleries):
-    from .. import deck_pockets, high_streets
+    from .. import deck_pockets, high_streets, foundry_walls
     from . import fixtures, places, layout
 
     work = district.work
@@ -26,8 +26,30 @@ def install(district, data, galleries):
     parts, proposals, report = places.arrange(jobs, plans, open_sites)
     poses.extend(proposals)
     pieces = upper["parts"] + list(fixtures.export(work / "meridian_works", parts))
+    foundry_walls.extend(district, data, pieces, poses)
+    from .. import fixture_refits
+    if fixture_refits.on_boulevards(folders):
+        from ..lower_city import bake, quays
+        bake.extend(district, pieces, poses)
+        quays.extend(district, data, pieces, poses)
+        from .. import conservatories
+        conservatories.extend(district, data, pieces, poses)
+    from ..refinery import HOST
+    matched = HOST in data.get("tower_refits", {}).get("parts", ())
+    if matched:
+        from ..refinery import fit
+        fit.extend(district, data, pieces, poses)
+        from .. import shiftworks
+        shiftworks.extend(district, data, pieces, poses)
+        from .. import plantrooms
+        plantrooms.extend(district, data, pieces, poses)
+    from .. import arcade_returns, rainwalk
+    arcade_returns.extend(district, data, pieces, poses)
+    rainwalk.extend(district, data, pieces, poses, galleries)
     if pieces or poses:
         layout.attach(district, data, pieces, poses)
+    if matched:
+        fit.check(data)
     checks = places.prove(data, jobs, report, folders)
     summary = dict(
         settings=len(report),

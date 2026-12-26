@@ -3,6 +3,9 @@
 #include "SpacePieceFronts.h"
 
 #include "Components/SceneComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
@@ -10,6 +13,7 @@
 #include "Misc/Parse.h"
 #include "PlanetActor.h"
 #include "PlanetUnreal.h"
+#include "SpaceAnimInstance.h"
 #include "SpaceBodyThings.h"
 #include "SpaceCarryLife.h"
 #include "SpaceDailyStreet.h"
@@ -53,6 +57,13 @@ namespace
 	}
 }
 
+double FSpaceDailyLife::HandsOwn() const
+{
+	// (One hand held the other elbow, and that arm stayed stretched out over the counter for a minute and a half.)
+	static const bool bOn = FParse::Param(FCommandLine::Get(), TEXT("ActHands")); // (until a film has shown it better)
+	return !bOn || Routine.Idle() || AtHand(ActOf(Routine.Act())) ? 0. : FMath::Clamp(double(Routine.Now().Weight), 0., 1.);
+}
+
 void FSpaceDailyLife::Own(ASpaceNpc& Who, FVector& Want, const double Speed, const double Dt, const bool bArmed)
 {
 	FSpaceDailyLife* Life = Who.Daily.Get();
@@ -77,8 +88,33 @@ void FSpaceDailyLife::Own(ASpaceNpc& Who, FVector& Want, const double Speed, con
 	// (Somebody quite behind them they do not see.)
 	if (FMath::Abs(Round) > .05 && FMath::Abs(Round) < 2.2 && Life->Heed == 0.) { Life->Heed = FMath::Clamp(Round, -1.05, 1.05); }
 	// Spoken to, they finish properly and turn then.
+	// (Every frame, that was. With a tool box in the hand there is nothing in between two acts: each new one was cut off as soon as the hands were there, and the
+	// box went from hand to hand every second for as long as anybody talked to them. What only hangs from a hand is no reason to face the shop either.)
+	static const bool bPriorTalkBag = FParse::Param(FCommandLine::Get(), TEXT("PriorTalkBag"));
+	if (bTalks && !bPriorTalkBag && !Life->bDuty && !Life->Routine.Idle() && !AtHand(ActOf(Life->Routine.Act())))
+	{
+		const auto Hangs = [Life](const int32 Side) { const EItem Has = Life->Routine.Now().Item[Side]; return Has == EItem::Bag || Has == EItem::Toolbox; };
+		if (Hangs(0) || Hangs(1)) { Life->bFronts = false; return; }
+	}
 	if (bTalks) { Life->Enough(0.); }
 	Life->Wished = Want = Front;
+}
+
+double FSpaceDailyLife::Beyond() const
+{
+	return Errand && Errand->Busy() ? Errand->Beyond() : Laden() ? 13. : 0.;
+}
+
+FFeel FSpaceDailyLife::Feeling() const
+{
+	FFeel Has = FeelOf(Routine.Act());
+	Has.Strength *= FMath::Clamp(Routine.Now().Weight, 0., 1.);
+	// (Whoever has the point of a weapon on them, or a quarrel, has it in their face whatever the hands do.)
+	if (Wary > 0. && Has.Strength < .55) { Has = {EFeel::Fear, .55}; }
+	else if (bCross && Has.Kind != EFeel::Cross) { Has = {EFeel::Cross, bSaying ? .65 : .45}; }
+	else if (Has.Strength < .05 && Nodding > 0.) { Has = {EFeel::Smile, .3}; }
+	if (const double Strain = Errand ? Errand->Strain() : 0.; Strain > Has.Strength) { Has = {EFeel::Effort, Strain}; }
+	return Has.Strength > .02 ? Has : FFeel{};
 }
 
 /** Whether they stand where the act belongs, and face it: nobody begins on the way round. */
@@ -96,7 +132,12 @@ bool FSpaceDailyLife::UpTo(ASpaceNpc& Who, const FVector& Place, const double Sh
 	}
 	const ASpaceNpc* In = MakeWay(Who, Place);
 	if (In) { UE_LOG(LogTemp, Display, TEXT("[facing] %s is %.0f cm short of their place, %s stands in it"), *Who.GetName(), Short, *In->GetName()); return false; }
-	Who.Way = {Place}; Who.StuckFor = 0.; Who.bThere = false;
+	// (Six metres off it was a straight line as well, and that went through the door post: a waiter stood at it for half a minute with two plates.)
+	static const bool bPriorRound = FParse::Param(FCommandLine::Get(), TEXT("PriorWayRound"));
+	TArray<FVector> There;
+	if (!bPriorRound && Short > 150. && Who.Site) { There = Who.Site->Route(Who.FloorAt, Place); }
+	if (There.IsEmpty()) { There.Add(Place); }
+	Who.Way = MoveTemp(There); Who.StuckFor = 0.; Who.bThere = false;
 	return false;
 }
 
@@ -394,6 +435,45 @@ void FSpaceDailyLife::Afoot(ASpaceNpc& Who, const double Dt)
 	UE_LOG(LogTemp, Display, TEXT("[daily] %s stood on a ship that is gone: down %.0f cm"), *Who.GetName(), Ground);
 }
 
+void FSpaceDailyLife::Soles(const ASpaceNpc& Who, const double Speed)
+{
+	static const bool bCount = FParse::Param(FCommandLine::Get(), TEXT("PlaceFacing")) || FParse::Param(FCommandLine::Get(), TEXT("BodyTape"));
+	if (!bCount || Clock < SolesAt) { return; }
+	SolesAt = Clock+.2;
+	// (The body in detail: the simple one people have from afar does not feel for the ground.)
+	const USkeletalMeshComponent* Body = nullptr;
+	TInlineComponentArray<USkeletalMeshComponent*> Skins(&Who);
+	for (const USkeletalMeshComponent* Skin : Skins) { if (Skin->IsVisible() && Cast<USpaceAnimInstance>(Skin->GetAnimInstance())) { Body = Skin; break; } }
+	const UWorld* World = Who.GetWorld();
+	if (!Body || !World || Speed > 10. || Who.Sitting > .05 || Who.IsSeated() || Who.IsAway() || Who.IsOutOfIt() || Who.ShipAboard() || Rides.IsValid() || FSpaceDailyLife::SeenCm(Who) > 4000. || !Who.HasVisibleAppearance(.4f)) { OffSince = -1.; bOffTold = false; return; }
+	const double Tall = Who.GetActorScale3D().Z;
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(SpaceDailySoles), true, &Who);
+	FCollisionResponseParams Things; Things.CollisionResponse.SetResponse(ECC_Pawn, ECR_Ignore);
+	double Off[2] = {0., 0.};
+	FString On;
+	for (int32 L = 0; L < 2; ++L)
+	{
+		// Of heel and ball the one that comes nearer to the ground: a heel may be up, and on a hillside each has ground of its own.
+		double Best = 1.e6;
+		for (const TPair<const TCHAR*, double>& Part : {TPair<const TCHAR*, double>(L ? TEXT("foot_r") : TEXT("foot_l"), 8.8), TPair<const TCHAR*, double>(L ? TEXT("ball_r") : TEXT("ball_l"), 2.)})
+		{
+			const FVector At = Body->GetSocketLocation(Part.Key);
+			FHitResult Hit;
+			if (!World->LineTraceSingleByChannel(Hit, At+Who.Up*55., At-Who.Up*120., ECC_Visibility, Query, Things)) { continue; }
+			const double Gap = (At-Hit.ImpactPoint).Dot(Who.Up)-Part.Value*Tall;
+			if (FMath::Abs(Gap) < FMath::Abs(Best)) { Best = Gap; On = Hit.GetComponent() ? Hit.GetComponent()->GetName() : FString(); if (const UStaticMeshComponent* Piece = Cast<UStaticMeshComponent>(Hit.GetComponent()); Piece && Piece->GetStaticMesh()) { On = Piece->GetStaticMesh()->GetName(); } }
+		}
+		Off[L] = Best > 1.e5 ? 0. : Best;
+	}
+	if (FMath::Min(FMath::Abs(Off[0]), FMath::Abs(Off[1])) <= 5.) { OffSince = -1.; bOffTold = false; return; }
+	if (OffSince < 0.) { OffSince = Clock; }
+	if (bOffTold || Clock-OffSince < 1.) { return; }
+	bOffTold = true;
+	static int32 Told = 0;
+	UE_LOG(LogTemp, Warning, TEXT("[soles] %d: %u %s stands with the feet %.0f and %.0f cm off the ground (less than nothing: in it), on %s, %s, a place of its own %d, act %d, frame %llu"), ++Told, Who.GetUniqueID(), *Who.GetName(), Off[0], Off[1], *On,
+		Who.bThere ? TEXT("arrived") : TEXT("on the way"), Who.bHasSmartClaim ? 1 : 0, static_cast<int32>(Routine.Idle() ? EAct::None : Routine.Act()), GFrameCounter);
+}
+
 bool FSpaceDailyLife::ToSettle(ASpaceNpc& Who, const double Dt)
 {
 	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStandBuilt"));
@@ -430,6 +510,10 @@ void FSpaceDailyLife::Beside(ASpaceNpc& Who)
 		|| !Who.Way.Last().Equals(Who.ErrandAt, 6.) || FVector::DistSquared(Who.FloorAt, Who.ErrandAt) > 420.*420.) { return; }
 	// (Their own post is theirs, a seat is where it is, and whoever goes to talk to somebody means to be near.)
 	if (Who.Errand == ASpaceNpc::EErrand::Chat || Who.Errand == ASpaceNpc::EErrand::Leave || Who.UsedSpot >= 0) { return; }
+	// (A waiter who stopped beside a guest set cup and bowl down on the air, a step and a half from the table: there it is the others who make room.
+	// And in a line they stand as close as they mean to.)
+	static const bool bPriorDuty = FParse::Param(FCommandLine::Get(), TEXT("PriorDutyBeside"));
+	if (!bPriorDuty && Who.Daily && (Who.Daily->bDuty || Who.GetWorld()->GetTimeSeconds() < Who.Daily->InLineTill)) { return; }
 	const ASpaceNpc* Other = WhoStands(Who, Who.ErrandAt, 88.);
 	if (!Other) { return; }
 	const FVector Up = Who.Up.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);

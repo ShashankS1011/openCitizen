@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 
 from ..quarters import renewal, reserve, survey as city
-from . import commons, fabric, ground, habitat
+from . import commons, fabric, ground, habitat, public_art
 
 
 @lru_cache(maxsize=1)
@@ -82,6 +82,7 @@ class Source:
                else Path(observations).read_bytes())
         self.rows = _observations(json.loads(raw), blocks, plots)
         self.briefs, self.pairs = fabric.compose(self.rows.values())
+        self.civic = public_art.programme(self.rows, self.briefs)
         self.buildable = tuple(i for i in self.ids
                                if i not in habitat.FIXED and self.briefs[i]["form"] != "edge")
         self.omitted = {}
@@ -103,7 +104,8 @@ class Source:
             raise ValueError(f"Block {bid} was not surveyed for construction")
         if bid not in self.buildable:
             return None
-        district = commons.arrange(self.parcel(bid), self.briefs[bid])
+        brief = dict(self.briefs[bid], civic=self.civic[bid])
+        district = commons.arrange(self.parcel(bid), brief)
         if district is None:
             # The brief expected a viable street. Silently dropping a plan
             # here could leave its old buildings on the retirement list.

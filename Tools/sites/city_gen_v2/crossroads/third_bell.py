@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import math
 
-from .channels import cubic, legend, ribbon, set_type
+from .. import quiet_signs
+from .channels import cubic, legend, ribbon
 
 X,Y = 7.939,-2.237
 LIP = 2.359
@@ -107,8 +108,15 @@ def exchange(m):
     for side in (-1.,1.):
         for key,z in STACK:
             q=m.moved(X,Y,z,yaw=side*90.)
-            set_type(q.elevation(.0,-.021),key,.451,.359,.114,
-                     face=m.warm,edge=m.red,rim=m.brass,swell=.055)
+            e=q.elevation(.0,-.021)
+            if key=="e":
+                # The bowl sits where the three hangers meet the loop.
+                e.drum(.0,.0,.027,.074,.074,.062,m.brass,20)
+                quiet_signs.roundel(q.elevation(.0,-.076),"broth",.176,.038,m.bronze,m.brass,m.warm)
+                continue
+            # A small lit bead on a brass collar.
+            e.drum(.0,.0,.036,.052,.052,.072,m.brass,16)
+            e.drum(.0,.0,.079,.034,.034,.03,m.warm,16)
 
 
 def fittings(m):

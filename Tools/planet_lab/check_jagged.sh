@@ -21,6 +21,25 @@ case "$TABLE" in *"no baked country"*) echo "$TABLE"; exit 0;; esac
 if LAB_STAIRS=1 $LAB arden jagged > /dev/null; then echo "FAIL the check for jagged ground no longer sees teeth"; exit 1; fi
 # Nor does the land tear: walks over 1500 km of each world's mountains, asked for so coarsely that no cliff rises more than this in a metre.
 for WORLD in arden kharis; do
-  TABLE=$($LAB $WORLD jumps 60 18) || { echo "$TABLE"; echo "FAIL a tear in the ground: $WORLD"; exit 1; }
+  for HILLS in 0 1; do TABLE=$($LAB $WORLD jumps 60 10 2 $HILLS) || { echo "$TABLE"; echo "FAIL the ground is broken: it ends and goes on more than 10 m higher, or in more than two places: $WORLD"; exit 1; }; done
 done
+# The same for the worlds at 1000 km (their land files are larger, and not everywhere): at first the rivers there had sawn walls of 225 m, straight up.
+if [ -e Content/Terrain/Stamps/arden/arden_full.pnat ] && [ -e Content/Terrain/Stamps/kharis/kharis_full.pnat ]; then
+  FULL=1 bash Tools/planet_lab/lab.sh || exit 1
+  for WORLD in arden kharis; do
+    for HILLS in 0 1; do TABLE=$(${LAB}_full $WORLD jumps 60 10 2 $HILLS) || { echo "$TABLE"; echo "FAIL the ground is broken: it ends and goes on more than 10 m higher, or in more than two places: $WORLD at 1000 km"; exit 1; }; done
+  done
+else echo "steep ground at 1000 km: NOT CHECKED, its land files are not here"; fi
+# The rock that is carved into the walls (-RockWalls): twenty steep places of each world where it is on, on the meshes a walker stands beside.
+# (Arden's stays off until its last places are clean: TEETH_WORLDS="kharis arden" shows them.)
+for WORLD in ${TEETH_WORLDS:-kharis}; do
+  TABLE=$(bash Tools/planet_lab/more/run.sh rock_teeth $WORLD 20) || { echo "$TABLE"; echo "FAIL teeth in the carved rock: $WORLD"; exit 1; }
+done
+if SAWN=1 Intermediate/Standalone/more_rock_teeth kharis 1 > /dev/null; then echo "FAIL the check for teeth in the rock no longer sees them"; exit 1; fi
+# The crests of the dunes are clean lines, near and far. (The tiles before these had teeth of two metres on every distant crest: it must still see those.)
+DUNES=Content/Terrain/Stamps/Dunes
+TABLE=$(bash Tools/planet_lab/more/run.sh crest_teeth $DUNES/crests2.pdune) || { echo "$TABLE"; echo "FAIL teeth on the crests of the dunes"; exit 1; }
+if [ -e $DUNES/crests.pdune ] && Intermediate/Standalone/more_crest_teeth $DUNES/crests.pdune > /dev/null; then echo "FAIL the check for teeth on the crests no longer sees them"; exit 1; fi
+# A river of the plains lies in its meadows, not in a trench of bare rock.
+TABLE=$(bash Tools/planet_lab/more/run.sh gorge_where arden) || { echo "$TABLE"; echo "FAIL gorges in level country"; exit 1; }
 echo "steep ground: no rows of teeth, no tears"

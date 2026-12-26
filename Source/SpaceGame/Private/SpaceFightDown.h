@@ -70,4 +70,54 @@ namespace SpaceFightDown
 		K.Wrist[1] = {-.05, .15, .13};
 		return SpaceDowned::Lay(K, Scale);
 	}
+
+	/** By the wrists, the arms out past the head, the way anybody gets hold of somebody that heavy. (By the collar the hands that pulled came no further
+	 * than the face, and hauled them along by that.) */
+	/** Up: 0 hands just taken, near the ground, 1 drawn along; below nought as it was before anybody had been filmed at it, higher. */
+	inline double HaulBack(const double Up) { return Up < 0. ? 63. : 86.-13.*std::min(1., Up); }
+	/** Where a wrist is then, m: past the head from FloorAt, and over the floor. */
+	inline FPoint HaulWrist(const double Up) { const double U = std::min(1., Up); return Up < 0. ? FPoint{.165, 1.15, .74} : FPoint{.165, 1.34-.09*U, .41+.19*U}; }
+	inline FPose HauledByWrists(const double Scale, const double Way, const double Up = -1.)
+	{
+		SpaceDowned::FKeys K;
+		const double Jog = std::sin(Way*8.5);
+		K.Pelvis = {.012*std::sin(Way*4.2), -.43, .125};
+		K.Back = HaulBack(Up)+1.4*Jog;
+		K.Ankle[0] = {.15, .36, .09};
+		K.Ankle[1] = {-.20, .40, .085};
+		K.KneeUp = .65;
+		K.Splay[0] = .28+.03*Jog;
+		K.Splay[1] = .56;
+		K.Elbow[0] = {.235, .095, .715};
+		K.Wrist[0] = {.165, .22, .925};
+		K.Elbow[1] = {-.235, .095, .715};
+		K.Wrist[1] = {-.165, .22, .925};
+		return SpaceDowned::Lay(K, Scale);
+	}
+
+	/** From lying there to that and back: the arms go round by the side about the shoulder and the elbow, and do not grow shorter on the way. */
+	inline FPose Taken(const FPose& Lies, const FPose& Goes, const double T, const double Scale)
+	{
+		FPose P = Between(Lies, Goes, T);
+		const auto Turned = [](const FPoint& A, const FPoint& B, const FPoint& Out, const double U)
+		{
+			const double La = std::max(1.e-6, A.Size()), Lb = std::max(1.e-6, B.Size());
+			const FPoint Na = A*(1./La), Nb = B*(1./Lb);
+			// (Through a third way, out to the side, so that nearly opposite ones have one between them.)
+			const FPoint Mid = Na+Nb+Out*1.2;
+			const FPoint Via = Mid*(1./std::max(1.e-6, Mid.Size()));
+			const double V = 1.-U;
+			const FPoint Way = Na*(V*V)+Via*(2.*U*V*1.4)+Nb*(U*U);
+			return Way*((La*V+Lb*U)/std::max(1.e-6, Way.Size()));
+		};
+		for (int I = 0; I < 2; ++I)
+		{
+			const double Sign = I == 0 ? 1. : -1.;
+			const FPoint Joint = FPoint{Sign*.18, -.01, .47}*Scale, Out{Sign*.85, .45, .1};
+			const FPoint Upper = Turned(Lies.Elbow[I]-Joint, Goes.Elbow[I]-Joint, Out, T);
+			P.Elbow[I] = Joint+Upper;
+			P.Wrist[I] = P.Elbow[I]+Turned(Lies.Wrist[I]-Lies.Elbow[I], Goes.Wrist[I]-Goes.Elbow[I], FPoint{Sign*.3, .95, .1}, T);
+		}
+		return P;
+	}
 }

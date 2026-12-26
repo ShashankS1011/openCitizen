@@ -161,9 +161,14 @@ namespace SpaceDaily
 			S(PadUp, Pocket, {.02,-.02,-.55,.28,-.10}, .9, 4., 8., EDo::Still, 0, .6),
 		};
 		static const FStep CallEar[] = {
-			S(Free, AtEar, {.0,.0,.45,.02,.10,.06}, .9, 5., 10., EDo::Still),
-			S(M(Pocket), AtEar, {.02,.05,-.50,.10,-.20,.05}, .9, 5., 10.),
-			S(M(OpenLow), AtEar, {.0,-.03,.30,-.03,.22,.05}, .8, 2.5, 5., EDo::Speak, 0, .8, EWhen::Any, true),
+			S(Free, AtEar, {.0,.0,.45,.02,.10,.06}, .9, 5., 10., EDo::Still, 0, 1., EWhen::Stood),
+			S(M(Pocket), AtEar, {.02,.05,-.50,.10,-.20,.05}, .9, 5., 10., EDo::Still, 0, 1., EWhen::Stood),
+			S(M(OpenLow), AtEar, {.0,-.03,.30,-.03,.22,.05}, .8, 2.5, 5., EDo::Speak, 0, .8, EWhen::Stood, true),
+			// (On the way: a touch at the earpiece now and then, and on with it, the head up. Seven seconds of it looked like a headache.
+			// HandAtEar in SpaceDailyLife.h counts these steps.)
+			S(Free, AtEar, {.0,.0,.0,-.02,.08,.03}, .7, 1.6, 2.4, EDo::Still, 0, .4, EWhen::OnFoot),
+			S(Free, Free, {.0,.0,.0,-.02,-.16}, .8, 7., 13., EDo::Still, 0, 1., EWhen::OnFoot),
+			S(Free, Free, {.01,.0,.0,.02,.14}, .8, 5., 10., EDo::Still, 0, 1., EWhen::OnFoot),
 		};
 		static const FStep SipCup[] = {
 			S(Free, CupChest, {.0,.0,.50,.0,.06}, .8, 5., 11.),
@@ -249,6 +254,18 @@ namespace SpaceDaily
 			S(M(OnHip), BagLow, {.04,.0,-.50,.14,-.24}, .9, 3., 7.),
 			S(M(AtChin), BagLow, {.08,.03,.30,.17,.22}, .9, 3., 6.),
 			S(Free, BagLow, {.12,.0,.0,.20,.0}, .9, 3., 6.),
+		};
+		// (Whatever lies there hides how it comes into the hand, and how it goes back.)
+		static const FHand AmongGoods = H(EFrame::Work, {9.,12.,7.}, {-.14,.93,-.34}, {-.80,-.20,-.56}, .42, {.80,-.44,-.42});
+		static const FHand GoodsNear = M(Thing(EFrame::Chest, {-6.,28.,-21.}, {.80,-.60,0.}, {.16,.10,.98}, .44, {-.78,-.12,-.60}));
+		static const FStep ShopPick[] = {
+			S(M(OnHip), H(EFrame::Work, {8.,3.,15.}, {-.14,.90,-.40}, {-.80,-.20,-.56}, .22, {.80,-.44,-.42}), {.23,-.02,.15,.26,.06,.0,.03}, 1., 1.2, 2.4),
+			S(M(OnHip), AmongGoods, {.33,-.06,.20,.26,.08,.0,.07}, .8, .3, .5, EDo::Still, GetR),
+			S(Free, GoodsNear, {.03,.0,.35,.24,.04}, 1.1, 2.4, 4.2),
+			S(Free, M(Thing(EFrame::Chest, {-8.,31.,-15.}, {.55,-.83,0.}, {.30,-.14,.94}, .44, {-.78,-.12,-.60})), {.0,.02,-.30,.18,.10,.08}, .9, 1.8, 3.2),
+			S(M(Pocket), M(Thing(EFrame::Chest, {-9.,37.,-13.}, {.75,-.66,0.}, {.08,.06,1.}, .44, {-.78,-.16,-.60})), {.04,.0,.25,.02,-.06}, .9, 1.4, 2.4, EDo::Speak, 0, .7),
+			S(M(OnHip), AmongGoods, {.33,-.06,.20,.26,.08,.0,.07}, 1.1, .3, .5, EDo::Still, StowR),
+			S(M(FoldUnder), AtChin, {.03,.0,.50,.14,-.24,.05}, 1., 2.4, 5.),
 		};
 		static const FStep CarryBag[] = {
 			S(Free, Thing(EFrame::Hip, {24.5,2.,-49.}, {.06,1.,0.}, {0.,0.,1.}, .9, {.25,-.95,0.}), {.0,-.02,-.45,.0,.0}, .8, 8., 18.),
@@ -402,6 +419,14 @@ namespace SpaceDaily
 			S(M(Forearm), OnRest, {.12,.02,.0,.12,.06}, .9, .35, .6, EDo::Still, PutR),
 			S(M(Lap), Forearm, {.14,-.02,.0,.0,-.24}, .8, 3., 7., EDo::Still, 0, .7),
 			S(M(Forearm), Flat, {.06,.02,.0,.02,.26}, .8, 2., 5., EDo::Drum, 0, .6),
+		};
+		static const FStep TableCoffee[] = { // (they come with it in the hand: set down first, and now and then taken up)
+			S(M(Forearm), OnRest, {.12,.02,.0,.12,.06}, 1.0, .35, .6, EDo::Still, PutR),
+			S(M(Forearm), Forearm, {.12,.0,.0,.02,.12}, .8, 4., 9.),
+			S(M(Forearm), OnRest, {.12,.02,.0,.14,.08}, .8, .3, .7, EDo::Still, TakeR),
+			S(M(Forearm), CupMouth, {.05,.0,.0,-.05,.0}, .95, 1.6, 2.4, EDo::Sip),
+			S(M(Forearm), CupChest, {.08,.0,.0,-.02,-.16}, .8, 1.5, 5.),
+			S(M(Forearm), CupMouth, {.05,.0,.0,-.05,.0}, .85, 1.5, 2.2, EDo::Sip, 0, .4),
 		};
 		static const FHand FromSide = H(EFrame::Hip, {15.5,3.,4.}, {-.15,.30,-.94}, {-1.,0.,0.}, .5, {.55,-.80,.1});
 		static const FStep TableFlask[] = {
@@ -612,7 +637,8 @@ namespace SpaceDaily
 			S(TrayLow, Free, {.02,.0,-.45,-.04,.10}, .8, 20., 30.),
 		};
 		static const FStep TrayUnder[] = { // an empty tray against the side on the way back
-			S(Thing(EFrame::Hip, {-23.,3.,2.}, {0.,1.,0.}, {-1.,0.,.05}, .55, {-.5,-.86,0.}), Free, {.0,.0,.30,.0,.10}, .8, 9., 20.),
+			// (Its face against the hip and the flat of the hand on its back. The other way about the fingers came out through the middle of it.)
+			S(Thing(EFrame::Hip, {-22.,3.,-5.}, {0.,.62,-.78}, {1.,0.,.06}, .16, {-.5,-.86,0.}), Free, {.0,.0,.30,.0,.10}, .8, 9., 20.),
 		};
 		static const FStep TrayBack[] = {
 			S(TrayDown, TrayEdge, {.20,.0,.0,.16,.0,.0,.04}, 1., .3, .5, EDo::Still, PutL),
@@ -726,9 +752,9 @@ namespace SpaceDaily
 			S(OnKnee, H(EFrame::Chest, {6.,27.,-19.}, {-.42,.86,.10}, {-.90,-.42,0.}, .72), {-.22,.0,.0,.12,.0}, .8, 2., 4.),
 		};
 		static const FStep FloorPad[] = {
-			S(Thing(EFrame::Work, {-13.,-6.,40.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.80,-.35,-.46}), H(EFrame::Work, {-1.,-9.,44.}, {-.50,.72,-.46}, {-.20,-.50,-.84}, .40, {.84,-.36,-.40}), {-.22,-.03,.0,.12,-.10}, .8, 2.5, 5., EDo::Tap),
-			S(Thing(EFrame::Work, {-13.,-6.,40.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.80,-.35,-.46}), H(EFrame::Work, {9.,6.,5.}, {-.20,.80,-.56}, {-.30,-.52,-.80}, .45, {.84,-.36,-.40}), {.05,.03,.0,.06,.06}, .85, 2., 4., EDo::Press),
-			S(Thing(EFrame::Work, {-13.,-6.,40.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.80,-.35,-.46}), H(EFrame::Work, {13.,-9.,22.}, {-.30,.86,-.40}, {-.40,-.40,-.80}, .30), {-.26,.0,.0,-.10,.20}, .8, 2., 4.),
+			S(Thing(EFrame::Work, {-13.,-4.,46.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.97,-.10,.10}), H(EFrame::Work, {-1.,-7.,50.}, {-.50,.72,-.46}, {-.20,-.50,-.84}, .40, {.84,-.36,-.40}), {-.22,-.03,.0,.12,-.10}, .8, 2.5, 5., EDo::Tap),
+			S(Thing(EFrame::Work, {-13.,-4.,46.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.97,-.10,.10}), H(EFrame::Work, {9.,6.,5.}, {-.20,.80,-.56}, {-.30,-.52,-.80}, .45, {.84,-.36,-.40}), {.05,.03,.0,.06,.06}, .85, 2., 4., EDo::Press),
+			S(Thing(EFrame::Work, {-13.,-4.,46.}, {-1.,0.,0.}, {-.10,.50,-.86}, .20, {-.97,-.10,.10}), H(EFrame::Work, {15.,-7.,24.}, {-.30,.86,-.40}, {-.40,-.40,-.80}, .30, {.90,-.20,-.36}), {-.26,.0,.0,-.10,.20}, .8, 2., 4.),
 		};
 		static const FStep FloorBrush[] = {
 			S(Palmed, H(EFrame::Work, {5.,8.,2.8}, {-.30,.90,-.20}, {0.,-.20,-.98}, .20, {.84,-.40,-.34}), {.21,.02,.0,.02,.0}, .8, 3., 6., EDo::Wipe),
@@ -938,6 +964,7 @@ namespace SpaceDaily
 			SPACE_ACT(ShopThink, "making up their mind", Up, None, None, true, true),
 			SPACE_ACT(ShopPoint, "pointing at the goods", Up, None, None, true, true),
 			SPACE_ACT(ShopBag, "looking, a bag in hand", Up, Bag, None, true, true),
+			SPACE_ACT(ShopPick, "taking up one of the goods", Up, Pack, None, false, true),
 			SPACE_ACT(TrayTake, "taking up a tray", Up, None, Tray, false, false),
 			SPACE_ACT(TrayCarry, "carrying a tray", On, None, Tray, true, false),
 			SPACE_ACT(TrayHigh, "a tray at the shoulder", On, None, Tray, true, false),
@@ -987,6 +1014,7 @@ namespace SpaceDaily
 			Make(EAct::BarTea, "tea at the counter", Up, EItem::Tea, EItem::None, false, true, Acts::BarDrink, Size(Acts::BarDrink)),
 			Make(EAct::TableTea, "tea at the table", Seated, EItem::Tea, EItem::None, false, true, Acts::TableDrink, Size(Acts::TableDrink)),
 			Make(EAct::TableGlass, "a glass at the table", Seated, EItem::Glass, EItem::None, false, true, Acts::TableTalkCup, Size(Acts::TableTalkCup)),
+			SPACE_ACT(TableCoffee, "their own cup at the table", Seated, Coffee, None, false, true),
 			SPACE_ACT(ShiftBag, "a bag from hand to hand", Up, Bag, None, false, true),
 			SPACE_ACT(ShiftToolbox, "a tool box from hand to hand", Up, Toolbox, None, false, true),
 			SPACE_ACT(RestBag, "a bag stood down for a moment", Up, Bag, None, false, true),
@@ -1060,7 +1088,7 @@ namespace SpaceDaily
 			for (const FAct& Each : List) { Out.Of[static_cast<int>(Each.Id)] = Each; }
 			const auto At = [&Out](EAct Id) -> FAct& { return Out.Of[static_cast<int>(Id)]; };
 			// Things that stand on the table or the counter until they are taken up.
-			for (const EAct Id : {EAct::TableDrink, EAct::TableTalkCup, EAct::BarDrink, EAct::BarMug, EAct::BarTea, EAct::TableTea, EAct::TableGlass}) { At(Id).RestR = true; At(Id).PlaceR = {12.5,2.,0.}; }
+			for (const EAct Id : {EAct::TableDrink, EAct::TableTalkCup, EAct::BarDrink, EAct::BarMug, EAct::BarTea, EAct::TableTea, EAct::TableGlass, EAct::TableCoffee}) { At(Id).RestR = true; At(Id).PlaceR = {12.5,2.,0.}; }
 			// (Each kind of drink on a spot of its own: two stood one inside the other.)
 			for (const EAct Id : {EAct::BarTea, EAct::TableTea}) { At(Id).PlaceR = {19.,9.,0.}; }
 			for (const EAct Id : {EAct::BarDrink, EAct::TableGlass}) { At(Id).PlaceR = {10.,11.,0.}; }
@@ -1082,7 +1110,7 @@ namespace SpaceDaily
 			At(EAct::CookPan).Second = EItem::Hob; At(EAct::CookPan).PlaceSecond = {-5.,8.,0.};
 			At(EAct::Chop).Second = EItem::Slab; At(EAct::Chop).PlaceSecond = {-3.,7.,0.};
 			for (const EAct Id : {EAct::PanelGrind, EAct::PanelShield, EAct::PanelHeave, EAct::PanelPaint, EAct::PanelBuff}) { At(Id).Usual = {0.,50.,127.}; }
-			for (const EAct Id : {EAct::CookPan, EAct::Chop, EAct::PolishRow, EAct::ShelfSort}) { At(Id).Usual = {0.,42.,98.}; }
+			for (const EAct Id : {EAct::CookPan, EAct::Chop, EAct::PolishRow, EAct::ShelfSort, EAct::ShopPick}) { At(Id).Usual = {0.,42.,98.}; }
 			for (const EAct Id : {EAct::RailLean, EAct::RailElbow}) { At(Id).Usual = {0.,36.,104.}; }
 			for (const EAct Id : {EAct::Clasp, EAct::ClaspBoth, EAct::GiveOut, EAct::GiveTake, EAct::ShowPad, EAct::LookPad}) { At(Id).Usual = {0.,52.,106.}; }
 			return Out;
@@ -1091,3 +1119,5 @@ namespace SpaceDaily
 		return Table.Of[At > 0 && At < static_cast<int>(EAct::Count) ? At : 0];
 	}
 }
+
+#include "SpaceDailyTakes.h"

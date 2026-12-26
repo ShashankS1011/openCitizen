@@ -166,6 +166,8 @@ def document(g,extra=None,additional=(),placements=None):
         add(4,e.key+' at counter', [(*p,0.) for p in path])
     if b.outside and placements is None:
         activity.extend(vendors.opportunities(g,walks,labels,counters))
-    return dict(bid=b.id,walks=walks,counters=counters,labels=labels,activity=activity,removed=list(retired),
+    from . import passages
+    job = dict(bid=b.id,walks=walks,counters=counters,labels=labels,activity=activity,removed=list(retired),
             placements=list(placements if placements is not None else poses(b)))
+    return passages.attach(job)
 

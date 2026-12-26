@@ -38,7 +38,7 @@ namespace SpaceBody
 		}
 	};
 
-	enum class EStride : unsigned char { None, Start, Away, Stop, Corner, Back, Turn, Aside };
+	enum class EStride : unsigned char { None, Start, Away, Stop, Corner, Back, Turn, Step };
 
 	/** One take, thirty times a second. */
 	struct FStrideTake
@@ -87,10 +87,10 @@ namespace SpaceBody
 			size_t A = 0, B = Root.size()-1;
 			while (A+2 < B && !Stirs(A)) { ++A; }
 			while (B > A+2 && !Stirs(B)) { --B; }
-			const bool bFromRest = Kind == EStride::Start || Kind == EStride::Away || Kind == EStride::Turn || Kind == EStride::Aside, bToRest = Kind == EStride::Stop || Kind == EStride::Turn || Kind == EStride::Aside;
+			const bool bFromRest = Kind == EStride::Start || Kind == EStride::Away || Kind == EStride::Turn || Kind == EStride::Step, bToRest = Kind == EStride::Stop || Kind == EStride::Turn || Kind == EStride::Step;
 			Begins = bFromRest ? std::max(0., double(A)/Rate-.12) : 0.;
 			Ends = bToRest ? std::min(Length(), double(B)/Rate+.2) : Length();
-			Cruise = Kind == EStride::Turn || Kind == EStride::Aside ? 0. : Kind == EStride::Stop ? Speed(.3) : Speed(Length()-.3);
+			Cruise = Kind == EStride::Turn || Kind == EStride::Step ? 0. : Kind == EStride::Stop ? Speed(.3) : Speed(Length()-.3);
 			// Where it turns and where it gets up to its pace. What only walks on before and after that is the walk's own business.
 			size_t From = Root.size(), To = 0;
 			for (size_t I = 0; I+1 < Root.size(); ++I) { if (std::abs(Round(Root[I+1].Turn-Root[I].Turn))*Rate > .25) { From = std::min(From, I); To = I+1; } }
@@ -113,7 +113,7 @@ namespace SpaceBody
 	struct FWanted
 	{
 		EStride Kind = EStride::None;
-		FSpot To;             // Start and Away: only the turn; Stop and Aside: the place; Corner and Back: how far to the corner (Y) and how far round (Turn)
+		FSpot To;             // Start and Away: only the turn; Stop and Step: the place; Corner and Back: how far to the corner (Y) and how far round (Turn)
 		double Speed = 0.;    // at this pace now
 		double Pace = 0.;     // and at this one when they walk
 		double Straight = 0.; // free way after it, cm
@@ -125,6 +125,8 @@ namespace SpaceBody
 
 	/** How far a take may be bent to fit before it shows. */
 	struct FBend { static constexpr double Longer = 1.15, Shorter = .87, Round = .52, Slower = .74, Faster = 1.2, Aside = .16; };
+
+	inline bool bWalksOut = true; // (-PriorTakeEnd)
 
 	class FStride
 	{
@@ -154,11 +156,11 @@ namespace SpaceBody
 			for (const FStrideTake& T : Takes)
 			{
 				if (T.Kind != Want.Kind && !(Want.Kind <= EStride::Away && T.Kind <= EStride::Away)) { continue; }
-				const bool bRest = T.Kind == EStride::Start || T.Kind == EStride::Away || T.Kind == EStride::Turn || T.Kind == EStride::Aside;
+				const bool bRest = T.Kind == EStride::Start || T.Kind == EStride::Away || T.Kind == EStride::Turn || T.Kind == EStride::Step;
 				const double Last = T.Latest;
 				for (double At = T.Begins; At <= Last+1.e-6; At += 1./FStrideTake::Rate) { Weigh(T, At, Want, bRest); }
 			}
-			if (Take && (Take->Kind == EStride::Stop || Take->Kind == EStride::Aside))
+			if (Take && (Take->Kind == EStride::Stop || Take->Kind == EStride::Step))
 			{
 				// Turning on the way carries them off to one side: played through once or twice to end on the very spot.
 				for (int Try = 0; Try < 3; ++Try)
@@ -189,6 +191,13 @@ namespace SpaceBody
 			const auto Come = [this](double T) { const double U = std::clamp((T-From-.1)/.5, 0., 1.); return U*U*(3.-2.*U); };
 			const double By = bSoon ? Come(Then)-Come(Time) : Part, Yet = Skew+(bSoon ? More*(1.-Come(Time)) : 0.);
 			const double S = std::sin(Yet), C = std::cos(Yet);
+			// (It hardly ever ends just as a frame does. What is left of that frame is walked too: a part of a step passed for how fast they were, and they stumbled
+			// down to half their pace and had to get going again.)
+			if (const double Rest = Time+Dt*Quick-Take->Ends; bWalksOut && Rest > 1.e-9 && !bDone && (Take->Kind <= EStride::Away || Take->Kind == EStride::Corner || Take->Kind == EStride::Back))
+			{
+				const FSpot V = Seen(Take->At(Take->Ends-.1), Take->At(Take->Ends));
+				D.X += V.X*Rest*10.; D.Y += V.Y*Rest*10.;
+			}
 			D = {(D.X*C-D.Y*S)*Far*Size, (D.X*S+D.Y*C)*Far*Size, D.Turn+More*By};
 			Time = Then;
 			if (Time >= Take->Ends-1.e-6) { bDone = true; }
@@ -217,22 +226,28 @@ namespace SpaceBody
 
 		void Weigh(const FStrideTake& T, double At, const FWanted& Want, bool bRest)
 		{
-			const FSpot All = Seen(T.At(At), T.At(T.Ends));
-			const double Turned = [&] { double Sum = 0.; for (double S = At; S < T.Ends-1.e-9; S += 1./FStrideTake::Rate) { Sum += Round(T.At(std::min(T.Ends, S+1./FStrideTake::Rate)).Turn-T.At(S).Turn); } return Sum; }();
 			double Off = bRest ? 0. : T.Stance(At).Off(Want.Feet), Scale = 1., Extra = 0., Bent = 0.;
+			// (All that comes after only adds to it: most are out by their feet or by how far they go, and the way round is summed for the rest alone. It was
+			// summed for every beginning of every take, a quarter of a millisecond for eight of them.)
+			if (Off >= Cost) { return; }
+			const FSpot All = Seen(T.At(At), T.At(T.Ends));
 			const double Way = std::hypot(All.X, All.Y)*Size;
-			if (T.Kind == EStride::Stop || T.Kind == EStride::Aside)
+			if (T.Kind == EStride::Stop || T.Kind == EStride::Step)
+			{
+				if (Way < 4.) { return; }
+				if (const double Of = std::hypot(Want.To.X, Want.To.Y)/Way; Of > Stretch || Of < std::min(FBend::Shorter, 1./Stretch)) { return; }
+			}
+			const double Turned = [&] { double Sum = 0.; for (double S = At; S < T.Ends-1.e-9; S += 1./FStrideTake::Rate) { Sum += Round(T.At(std::min(T.Ends, S+1./FStrideTake::Rate)).Turn-T.At(S).Turn); } return Sum; }();
+			if (T.Kind == EStride::Stop || T.Kind == EStride::Step)
 			{
 				const double Goal = std::hypot(Want.To.X, Want.To.Y);
-				if (Way < 4.) { return; }
 				Scale = Goal/Way;
-				// (To the side for a side step: the way it goes has to be the way that is wanted.)
-				if (T.Kind == EStride::Aside && std::abs(Round(std::atan2(All.X, All.Y)-std::atan2(Want.To.X, Want.To.Y))) > .42) { return; }
-				Extra = T.Kind == EStride::Aside ? 0. : Want.To.Turn-Turned;
+				Extra = Want.To.Turn-Turned;
 				Bent = Round(std::atan2(-Want.To.X, Want.To.Y)-std::atan2(-All.X, All.Y));
 				if (std::abs(Bent) > Slants) { return; }
 				// (With a weapon on somebody, carried along to whichever side: the way it goes counts, and how fast they are.)
 				if (Want.bAside) { Off += 6.*std::abs(Bent)+.045*std::abs(T.Speed(At)*Size*Own-Want.Speed); }
+				if (T.Kind == EStride::Step) { Off += 6.*std::abs(Bent); }
 			}
 			else { Extra = Round(Want.To.Turn-Turned); }
 			if (Want.bAside && T.Kind <= EStride::Away)

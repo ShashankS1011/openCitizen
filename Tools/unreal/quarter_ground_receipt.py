@@ -1,4 +1,4 @@
-"""Check the ten paired Meridian street replacements before importing.
+"""Check the signed paired Meridian street replacements before importing.
 
 This module also runs in Unreal's Python environment. The pin covers both
 kit manifests and each individual source and output file, independently of
@@ -14,13 +14,24 @@ from pathlib import Path
 
 RECEIPT = "meridian_quarter_ground.json"
 SHA256 = "ff5033dde8952b39cf97748c80790a5d483b7ac1e9e2d548556b4f0df292ec83"
+BOULEVARD_SHA256 = "a0dcfcd89f81841d08512fb1c9addccb50e7d0c638d7a1d71aea228d6ddf5d53"
+# The same streets with the designed signs, and ferry piers at the sea of the full-size planet.
+COASTAL_SHA256 = "a548cf3c4adcb5ea55a9657409fe2e0dae1e52bcfcd9161ad3e76ce8c098db6d"
 
 
-def read_receipt(path: Path) -> dict:
+def _read(path: Path):
     data = path.read_bytes()
-    if sha256(data).hexdigest() != SHA256:
+    digest = sha256(data).hexdigest()
+    if digest not in (SHA256, BOULEVARD_SHA256, COASTAL_SHA256):
         raise ValueError(f"Unapproved Meridian ground receipt: {path}")
-    return json.loads(data)
+    return digest, json.loads(data)
+
+
+def read_receipt(path: Path, *, expected=None) -> dict:
+    digest, doc = _read(path)
+    if expected is not None and digest != expected:
+        raise ValueError(f"Unexpected Meridian ground generation: {path}")
+    return doc
 
 
 def _check_file(path, expected):
@@ -33,7 +44,7 @@ def _check_file(path, expected):
 
 
 def checked_kits(source, receipt, *, allow_original=False):
-    """Read only the two manifests and ten pairs needed from loc_kit.
+    """Read only the two manifests and signed pairs needed from loc_kit.
 
     A rebuild may use a complete archived or installed parent. Never mix
     generations, particularly between chunk 17 and the Tern House copy.
@@ -62,9 +73,14 @@ def checked_kits(source, receipt, *, allow_original=False):
     return docs
 
 
+def verified(source: Path) -> tuple[str, list[dict]]:
+    """Bind the exact approved receipt to its own parts in one read."""
+    source = Path(source)
+    digest, receipt = _read(source / RECEIPT)
+    checked_kits(source, receipt)
+    return digest, receipt["parts"]
+
+
 def validate(source: Path) -> list[dict]:
     """Return the approved part rows only after verifying the entire stage."""
-    source = Path(source)
-    receipt = read_receipt(source / RECEIPT)
-    checked_kits(source, receipt)
-    return receipt["parts"]
+    return verified(source)[1]

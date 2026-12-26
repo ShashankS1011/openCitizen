@@ -68,7 +68,14 @@ class DistrictSurvey(unittest.TestCase):
         self.assertEqual(len(views), len(plan["survey"]))
         # Older signed layouts have only the Foundry and Calyx film paths.
         expected = {i for i in (549, 550, 551, 561, 562, 563) if i in views}
-        districts = {key // 1000 for key in views if key % 1000 in IDS}
+        # Chapter 89 holds pictures of the city's outskirts, from the air: stills only, never a walk.
+        edge = [views[key] for key in views if key // 1000 == 89]
+        self.assertEqual([v[0] % 1000 for v in edge], list(IDS[:len(edge)]))
+        for view in edge:
+            self.assertEqual(len(view), 16)
+            self.assertTrue(all(map(math.isfinite, view)))
+            self.assertEqual(view[15], -1.)
+        districts = {key // 1000 for key in views if key % 1000 in IDS and key // 1000 != 89}
         self.assertEqual(districts, set(range(len(districts))))
         # Each route chapter has a complete walking trilogy. Append
         # still-only chapters for the physical layers present on this tape.

@@ -1,4 +1,4 @@
-"""Install the ten fitted Meridian mesh pairs alongside the original site.
+"""Install the fitted Meridian mesh pairs alongside the original site.
 
 A grade change must replace the Nanite visual and its walkable collision
 together. Source names are the exact material slots on the installed
@@ -29,13 +29,13 @@ def packages(parts):
     return sorted(f"{FOLDER}/SM_{p['id']}{suffix}" for p in parts for suffix in ("", "_c"))
 
 
-def layer(parts):
-    return dict(receipt=receipt.SHA256, parts=sorted(p["id"] for p in parts))
+def layer(parts, digest):
+    return dict(receipt=digest, parts=sorted(p["id"] for p in parts))
 
 
 def attach(plan, source):
-    parts = receipt.validate(source)
-    plan["ground_refits"] = layer(parts)
+    digest, parts = receipt.verified(source)
+    plan["ground_refits"] = layer(parts, digest)
     plan["required"] = sorted(set(plan["required"]) | set(packages(parts)))
     plan["package_count"] = len(plan["required"])
 
@@ -46,8 +46,8 @@ def validate(source=SOURCE, layout=LAYOUT):
         if plan.get("fixture_refits"):
             raise ValueError("Relocated fixtures require their matching ground")
         return []
-    parts = receipt.validate(source)
-    if (plan["ground_refits"] != layer(parts) or not plan.get("fixture_refits")
+    digest, parts = receipt.verified(source)
+    if (plan["ground_refits"] != layer(parts, digest) or not plan.get("fixture_refits")
             or packages(parts) != sorted(k for k in plan["required"] if k.startswith(FOLDER + "/"))
             or plan["package_count"] != len(plan["required"])):
         raise ValueError("Incomplete street visual and collision pairs")

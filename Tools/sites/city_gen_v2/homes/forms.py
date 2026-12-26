@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 from Tools.site_letters import outline
+from Tools.sites.city_gen_v2 import quiet_signs
 from Tools.sites.city_gen_v2.waterfront_mesh import oval,rect
 from Tools.world.orbital_decks.parts import Part
 
@@ -13,6 +14,8 @@ from .layout import HEIGHT,SOFFIT
 def mark(p,s,x,y,z,w,h,mat,style="civic"):
     if p.flip:
         raise ValueError("Lettering requires the actual face of the sign")
+    if quiet_signs.replaces(s,w,h,style):
+        return quiet_signs.draw(p.mesh,lambda u,v:p.pt(x+u,y,z+v),s,w,h,mat,style=style)
     points,indices=outline(s,w,h,style)
     pts=[(x+u,y,z+v) for u,v in points]
     for tri in indices:

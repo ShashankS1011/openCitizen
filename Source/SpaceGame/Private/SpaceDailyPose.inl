@@ -162,12 +162,17 @@ void SetDailyArms(FCompactPose& Pose, const SpaceDaily::FSolver& Solved, const S
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const FArm& Arm = Solved.Arm(Side);
-		if (Arm.bFree) { continue; }
+		// (The clip has the arm, and there is something in the hand: only the fingers close on it.)
+		const bool bGrips = Arm.bFree && Solved.Held(Side);
+		if (Arm.bFree && !bGrips) { continue; }
+		if (!bGrips)
+		{
 		OutShort[Side] = static_cast<float>(Arm.Short*Arm.Share); OutBent[Side] = static_cast<float>(Arm.Bent);
 		SolveTwoBoneLimbIK(Pose, Arms[Side][0], Arms[Side][1], Arms[Side][2], DailyTo(Arm.Wrist), DailyTo(Arm.Elbow-(Bones.Shoulder[Side]+Arm.Wrist)*.5).GetSafeNormal(), 1.f);
 		const double Way = Side ? 1. : -1.;
 		// The hand's own fingers are its -X and its palm looks along +Y, on the right; on the left the other way about.
 		SetBoneCompRotation(Pose, FindCompactBone(Pose, Arms[Side][2]), FRotationMatrix::MakeFromXY(DailyTo(Arm.Hand.F)*-Way, DailyTo(Arm.Hand.P)*Way).ToQuat());
+		}
 		const float Close = static_cast<float>(Arm.Close);
 		FHandFingerCurlSpec Curl;
 		const float Base[3] = {5.f, 7.f, 5.f}, Shut[3] = {52.f, 62.f, 34.f}, Thumb[3] = {16.f, 20.f, 18.f};
@@ -179,7 +184,7 @@ void SetDailyArms(FCompactPose& Pose, const SpaceDaily::FSolver& Solved, const S
 			Curl.RingDeg[Joint] = FMath::Lerp(Base[Joint]*1.3f, Shut[Joint]*1.05f, Close);
 			Curl.PinkyDeg[Joint] = FMath::Lerp(Base[Joint]*1.6f, Shut[Joint]*1.08f, Close);
 		}
-		ApplyOneHandFingerCurl(Pose, Side == 1, Curl, static_cast<float>(FMath::Clamp(Arm.Share, 0., 1.)));
+		ApplyOneHandFingerCurl(Pose, Side == 1, Curl, static_cast<float>(FMath::Clamp(FMath::Max(Arm.Share, Solved.Held(Side)), 0., 1.)));
 	}
 }
 
@@ -188,12 +193,15 @@ void ApplyDaily(FCompactPose& Pose, const FDailyIn& In, const bool bKneeling, fl
 {
 	using namespace SpaceDaily;
 	OutShort[0] = OutShort[1] = OutBent[0] = OutBent[1] = 0.f;
+	static const bool bBackFirst = BackFirst() = !FParse::Param(FCommandLine::Get(), TEXT("PriorKneesFirst"));
+	(void)bBackFirst;
 	if (In.SeatHeightCm > 1.) { SitDailyLegs(Pose, In.SeatHeightCm); }
 	// (Last, when the lean and the turn have had their share: what the act wants bent stays bent.)
+	const double Captured = Ease(In.Shown.Clip.Share); // (somebody's own knees are bent as they were)
 	const auto StandUp = [&](const double Drop)
 	{
 		if (In.Tall < .01f || bKneeling || In.bSeated) { return; }
-		const double Rise = FMath::Max(0., RoomToRise(Pose)-Drop)*In.Tall;
+		const double Rise = FMath::Max(0., RoomToRise(Pose)-Drop)*In.Tall*(1.-Captured);
 		if (Rise > .05) { MoveDailyTrunk(Pose, {}, true, Rise); }
 	};
 	if (!In.bOn || !In.Shown.On()) { StandUp(0.); return; }
@@ -215,7 +223,7 @@ void ApplyDaily(FCompactPose& Pose, const FDailyIn& In, const bool bKneeling, fl
 	{
 		const FSolver Try(In.Shown, Bones);
 		const double Short = FMath::Max(Hangs(0) ? 0. : Try.Arm(0).Short*Try.Arm(0).Share, Hangs(1) ? 0. : Try.Arm(1).Short*Try.Arm(1).Share);
-		if (Short < .3 || In.bWalking) { break; }
+		if (Short < .3 || In.bWalking || Captured > .5) { break; }
 		FTrunk More;
 		More.Lean = BendFor(Short); More.Nod = -.4*More.Lean;
 		MoveDailyTrunk(Pose, More, bPlanted);

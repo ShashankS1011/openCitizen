@@ -11,6 +11,7 @@
 #include "SpaceWyvernGlass.h"
 #include "SpaceWyvernLift.h"
 #include "SpaceWyvernNavigator.h"
+#include "SpaceWyvernSecond.h"
 
 namespace
 {
@@ -45,6 +46,7 @@ TSharedPtr<FSpaceWyvernFinish> FSpaceWyvernFinish::Build(ASpaceShip& Ship)
 	const auto Apply = [&Palette,&Kit](UStaticMeshComponent* Part, EFinishRole Role)
 	{
 		if (!Part) { return; }
+		if (Role==EFinishRole::Grip || Role==EFinishRole::Seat || Role==EFinishRole::Console) { wyvern2::Inside(Part); }
 		int32 Slots = 0;
 		for (int32 Index = 0; Index<Part->GetNumMaterials(); ++Index)
 		{
@@ -108,6 +110,7 @@ TSharedPtr<FSpaceWyvernFinish> FSpaceWyvernFinish::Build(ASpaceShip& Ship)
 		Apply(Instrument->Shroud(),EFinishRole::Console);
 	}
 	for (const auto& Cap : Ship.WyvernSwitches) { Apply(Cap,EFinishRole::Console); }
+	Kit->Cores.Find(*Ship.Hull);
 	UE_LOG(LogTemp,Display,TEXT("[Wyvern] Flight wear installed on %d exterior slots, %d interior slots"),
 		Kit->Painted,Kit->Trim);
 	return Kit;
@@ -126,6 +129,7 @@ void FSpaceWyvernFinish::Remove()
 		}
 	}
 	Outside.Reset();
+	Cores.Douse();
 }
 
 void FSpaceWyvernFinish::Tick(const ASpaceShip& Ship, const double Dt)
@@ -144,6 +148,7 @@ void FSpaceWyvernFinish::Tick(const ASpaceShip& Ship, const double Dt)
 	}
 	Weather.Heat = Ship.LeadingEdge().Skin;
 	Skin.Tick(Dt,Weather);
+	Cores.Tick(Dt, Ship.IsPowerPlantOnline() && !Ship.IsWrecked(), Ship.EngineSpoolProgress(), Ship.IsShieldsOnline() ? FMath::Max(Ship.Shield(), .001) : 0., FMath::Max(Ship.WyvernCoreGlow, 0.f));
 
 	Cooldown -= Dt;
 	if (Cooldown>0.) { return; }

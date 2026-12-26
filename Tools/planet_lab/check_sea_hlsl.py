@@ -25,12 +25,12 @@ import build_country_sea as sea
 AXES = "float2 AxisEast, AxisNorth, AxisPole; float Sounding, BasinDepth, SeaRadiusKm, IceLine, Dist, Fresh, BedStep; float3 VN; float4 BasinColor, ShelfColor;"
 NEAR = "float3 CamVec, SeaScattering, SeaAbsorption, DeepColor, ShallowColor, WindSea; float2 Drift; float Time, WaterDepth, LavaOcean, SlopeFilter, ShelfBlend;"
 
-WAVES = "float3 P1, SeaShare, SeaSwallow, SeaCloudy, " + ", ".join(sea.WAVES) + "; float4 SeaTall, SurfaceWater, SurfaceState;"
+WAVES = "float3 P1, SeaShare, SeaSwallow, " + ", ".join(sea.WAVES) + "; float4 SeaCloudy, SeaTall, SurfaceWater, SurfaceState;"
 PICTURES = "".join(f"Texture3D {n}; SamplerState {n}Sampler;\n" for n in sea.LOOPS) + "Texture2D Lace; SamplerState LaceSampler;\n"
 
 
 def whole(code, inputs, outs):
-    head = "#define GRASS_TARGET .1,.1,.05\nstruct FDFVector3 { float3 High, Low; };\nstruct FMaterialPixelParameters { float4 SvPosition; FDFVector3 AbsoluteWorldPosition; };\n"
+    head = "#define GRASS_TARGET .1,.1,.05\nstruct FDFVector3 { float3 High, Low; };\nstruct FMaterialPixelParameters { float4 SvPosition; FDFVector3 AbsoluteWorldPosition; };\nstruct FSun { float4 AtmosphereLightDirection[2]; }; cbuffer SunNow { FSun ResolvedView; };\n"
     head += f"#define TILE_CM {sea.content.TILE_CM}\nstatic FMaterialPixelParameters Parameters;\nfloat3 GetPositionPrimitiveSpace(FMaterialPixelParameters p) {{ return p.SvPosition.xyz; }}\n"
     head += f"cbuffer C {{ {AXES} {inputs} }};\n" + (PICTURES if "P1" in inputs else "")
     head += "float3 Water(" + ", ".join(f"out {kind} {name}" for name, kind in outs) + ")\n{\n"

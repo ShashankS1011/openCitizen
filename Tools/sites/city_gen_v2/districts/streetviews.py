@@ -15,7 +15,7 @@ TITLES = {
     "supper": "Supper terrace", "coffee": "Coffee outside the shops",
     "bench": "A seat on the promenade", "perch": "Workshop bench",
     "shrine": "Street shrine", "sculpture": "Public sculpture",
-    "haul": "Dock service", "trolley": "Tea cart",
+    "haul": "Dock service", "trolley": "Food cart",
 }
 
 
@@ -24,8 +24,16 @@ def _spots(job):
     parts = [(k, pose) for k, pose in job["placements"]
              if k.startswith(("ub49_streetlife_", "ub49_streetgoods_"))]
     for place in job.get("activity",()):
-        if place["kind"] not in TITLES:continue
-        key, pose = parts[int(place["id"].rsplit("/",1)[1])]
+        # The street designer numbers its furniture independently from
+        # verge seats, terrace tables and other later layers of this block.
+        if place["kind"] not in TITLES:
+            continue
+        owner, separator, index = place["id"].rpartition("/")
+        if not separator or owner != f"{job['bid']}/bay":
+            continue
+        if not index.isdecimal() or int(index)>=len(parts):
+            raise ValueError(f"Invalid street fixture {place['id']}")
+        key, pose = parts[int(index)]
         if not key.endswith("_"+place["kind"]):
             raise ValueError(f"Lost fixture for {place['id']}")
         yield place, pose

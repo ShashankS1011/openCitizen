@@ -7,15 +7,31 @@ from pathlib import Path
 from .....unreal import import_meridian_podia as receiver
 from ...quarters.publish import packed
 from ...urban_blocks import kit
-from . import banks, coffers, piers, survey, transfer
+from .. import rotundas, rowhouse, refinery
+from ..offices import ground
+from . import banks, coffers, piers, portico, survey, transfer
 
 
 def build(path):
     key = path.stem
     if sha256(path.read_bytes()).hexdigest() != receiver.SOURCES[key]:
         raise ValueError("Provide the original high-detail tower survey for "+key)
+    if key == rowhouse.HOST:
+        return rowhouse.shell(path)
+    if key == ground.HOST:                              # the office houses stand on its old ground floor
+        return ground.shell(path)
+    if key == rotundas.HOST:                            # and the round houses on its round lobby
+        from ..rotundas.ground import split
+        return split(path, False)
     m = kit.studio()
     m.mesh.bays = []
+    if key == refinery.HOST:
+        from ..refinery import core
+        core.retain(m, path)
+        return m
+    if key in portico.FAMILIES:
+        portico.build(m, path)
+        return m
     from . import aspire, ziggurat
     if key == aspire.KEY:
         aspire.build(m, path)
@@ -40,7 +56,12 @@ def generate(work):
     dest.mkdir(exist_ok=True, parents=True)
     parts = []
     for key, digest in sorted(receiver.SOURCES.items()):
-        path = receiver.SOURCE.parent/"meridian_survey"/(key+".glb")
+        stock = receiver.SOURCE.parent/"meridian_survey"
+        if key == rowhouse.HOST:
+            stock = receiver.SOURCE.parents[1]/"loc_kit"/"urban_street_kit"
+        if key in portico.FAMILIES:
+            stock = receiver.SOURCE.parents[1]/"loc_kit"/"meridian_next_chunks_kit"
+        path = stock/(key+".glb")
         mesh = build(path)
         if key in survey.HOSTS:
             from ..crowns import joints

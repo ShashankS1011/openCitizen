@@ -13,6 +13,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import shrike_hull as hull      # noqa: E402
+import shrike3_gear      # noqa: E402
 
 ROOT = HERE.parents[2]
 FILES = (ROOT/"Content/Ships/V7/shrike_v7_report.json", ROOT/"SourceAssets/generated/ships_v7/shrike_v7/shrike_v7_report.json")
@@ -41,7 +42,11 @@ def bring_up(doc):
         part = parts["service_hatch_piston_"+name]
         part["aim"] = {"from": _r(foot), "to": _r(head)}
         part["frame"] = {"x": _r(way, 6), "y": _r(np.cross((1., 0., 0.), way)*1., 6), "z": [1., 0., 0.]}
-    doc["lights"] = [q for q in doc["lights"] if q["kind"] != "footwell"]+[{"kind": "footwell", "point": [2.1, 0., .7]}]
+    # (The ship in fitted plates has a gear of her own, which moves in another way; the game takes these moves only with her.)
+    for name, moves in shrike3_gear.fitted().items():
+        parts[name]["fitted"] = moves
+    doc["lights"] = [q for q in doc["lights"] if q["kind"] != "footwell"]+[{"kind": "footwell", "point": p} for p in ([2.02, -.15, .5], [2.02, .15, .5], [1.74, 0., .74])]\
+        +[{"kind": "footwell", "point": [1.51, y, 1.06]} for y in (-.62, .62)]      # (under the sills: at night the labels can be read)
     return doc
 
 

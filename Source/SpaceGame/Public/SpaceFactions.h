@@ -267,6 +267,8 @@ public:
 	 * for. The same spot is always the same person.
 	 */
 	FSpacePerson& Staff(int32 Place, int32 Spot, const FString& Role, uint32 Seed);
+	/** A place was built anew since the game was kept: its people keep trade, name and memory, and take the next spot there for their trade. */
+	void Rehouse(int32 Place);
 	/** Someone not tied to a spot: crew, a raider in the field. */
 	FSpacePerson& Stranger(ESpaceFaction Faction, int32 Rank, const FString& Role, const FString& Model, uint32 Seed);
 	FSpacePerson* Person(int32 Id);
@@ -359,6 +361,7 @@ private:
 	TMap<int32, ESpaceFaction> Owners;
 	TIndirectArray<FSpacePerson> Folk; // (each stays where it is in memory as others are added)
 	TMap<int64, int32> BySpot;   // place and spot to person
+	TArray<int32> Moving;        // people of a place built anew who have no spot there yet
 	TArray<int32> Haunts;
 	TArray<FSpaceEvent> Events;
 	ESpaceFaction Joined = ESpaceFaction::None;

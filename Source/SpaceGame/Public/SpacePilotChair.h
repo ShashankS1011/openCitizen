@@ -14,7 +14,7 @@ namespace wyvern::chair
 	constexpr double SeatedForward = .08;
 	constexpr double BenchForward = .14;
 	constexpr double EyeAhead = -.07;
-	constexpr double RestPitch = -3.;
+	constexpr double RestPitch = -4.5;
 	constexpr double TravelX = .533;
 	constexpr double TravelY = .424;
 	constexpr double OpenYaw = 169.;

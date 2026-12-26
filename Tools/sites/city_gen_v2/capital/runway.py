@@ -7,6 +7,77 @@ from .motifs import balustrade, pile
 from .plan import APRON
 
 
+def plate(p,points,z,mat):
+    """A flat sheet with a free outline, 16 mm thick."""
+    p.loft([[(x,y,z+h) for x,y in points] for h in (-.008,.008)],mat)
+
+
+def wedge(p,r0,r1,a,b,z,mat,n=1):
+    """A piece of a flat round between two angles."""
+    for k in range(n):
+        u,v=a+(b-a)*k/n,a+(b-a)*(k+1)/n
+        plate(p,[(r*math.cos(w),r*math.sin(w)) for r,w in ((r0,u),(r1,u),(r1,v),(r0,v))],z,mat)
+
+
+def field(p):
+    """The landing deck: calm working plates, blast plates in the middle, one clear landing ring, supply trenches
+    and bounded loading areas. Nothing here collides or stands up; the solid breakwater lies below."""
+    for i in range(-5,6):
+        for j in range(-10,11):
+            x,y=i*9.84,j*9.589
+            if (abs(i)==5 and abs(j)==10) or math.hypot(x,y)<17.:
+                continue
+            # One long strip along each edge is a tone lighter; three plates were replaced and are still new.
+            mat=p.graphite if abs(i)>3 else p.slate if (i,j) in ((-2,7),(3,-4),(1,-8)) else p.deck
+            p.box(x,y,.004,9.80,9.549,.016,mat,cut=.21)
+    # Blast plates: two rounds of wedges with open joints, darkened by heat, held by a ring of tinted metal.
+    for r0,r1,n,mat,m in ((3.,13.2,12,p.tire,3),(13.4,24.6,24,p.graphite,2)):
+        for j in range(n):
+            wedge(p,r0,r1,math.tau*j/n+.004,math.tau*(j+1)/n-.004,.022,mat,m)
+    p.ring(.0,.0,.028,25.2,25.2,.62,.024,p.bronze,96)
+    p.ring(.0,.0,.028,2.9,2.9,.42,.024,p.bronze,32)
+    for w,d in ((2.2,.26),(.26,2.2)):
+        p.box(.0,.0,.02,w,d,.024,p.wall)
+    # The landing ring, open where the approach and the foot route cross it.
+    for q in range(4):
+        a=math.pi/2.*q+math.radians(9.)
+        wedge(p,35.1,36.7,a,a+math.radians(72.),.032,p.wall,18)
+        wedge(p,33.5,33.95,a,a+math.radians(72.),.032,p.orange,18)
+    for j in range(24):
+        a=math.tau*(j+.5)/24.
+        q=p.moved(38.3*math.cos(a),38.3*math.sin(a),yaw=math.degrees(a))
+        q.box(.0,.0,.026,.62,.30,.02,p.tire)
+        q.box(.0,.0,.036,.34,.14,.016,p.warm)
+    # From the sea to the ring: arrows that close up towards the landing place.
+    for j in range(4):
+        y,w=-88.+j*11.6,4.4-j*.6
+        for side in (-1.,1.):
+            p.beam((side*w,y,.036),(.0,y+w,.036),.9,p.wall,.016)
+    for side in (-1.,1.):
+        # Supply trench along the field, with lids, and a cross trench to the load balcony.
+        x=side*29.52
+        p.box(x,.0,.024,1.36,188.,.018,p.tire)
+        for j in range(-19,20):
+            p.box(x,j*4.82,.036,1.05,4.52,.012,p.trim)
+        for j in (-6,-2,2,6):
+            q=p.moved(x,j*14.46)
+            q.box(.0,.0,.040,2.5,2.9,.018,p.tire,cut=.3)
+            q.box(.0,.0,.050,1.7,2.1,.012,p.orange,cut=.2)
+            q.box(.0,.0,.057,1.45,1.85,.010,p.graphite,cut=.16)
+        p.box(side*41.6,78.,.024,22.8,1.1,.018,p.tire)
+        for j in range(5):
+            p.box(side*(32.2+j*4.6),78.,.036,4.3,.82,.012,p.trim)
+        # Loading areas beside the ring: a thin frame with open corners; hatching where nobody may stand.
+        for y0,y1 in ((-70.,-46.),(46.,70.)):
+            for y in (y0,y1):
+                p.box(side*36.,y,.030,7.4,.36,.016,p.wall)
+            for u in (31.4,40.6):
+                p.box(side*u,(y0+y1)/2.,.030,.36,18.,.016,p.wall)
+        for j in range(8):
+            y=-14.+j*4.
+            p.beam((side*44.6,y,.034),(side*46.8,y+2.2,.034),.85,p.orange,.016)
+
+
 def anchorage(p):
     """A 206 × 112 m breakwater. The 192 × 96 m protected area is inside."""
     p.taper(.0,.0,-2.167,112.,2.*APRON,8.2,[(.0,1.15),(.416,.181),(.903,.0),
@@ -34,38 +105,11 @@ def anchorage(p):
             for offset in (-1.,1.):
                 p.box(side*56.412,y+offset*.894,-3.911,.42,.41,4.486,p.tire,cut=.101)
             p.box(side*56.487,y,-1.284,.216,2.776,.555,p.orange)
-    # Each large plate has a gasket and recessed service plates. Nothing
-    # collidable is raised within the declared landing volume.
-    for i in range(-5,6):
-        for j in range(-10,11):
-            x=i*9.84
-            y=j*9.589
-            if abs(i)==5 and abs(j)==10:
-                continue
-            mat=p.deck if (13*i+27*j)%11 in (2,3,6) else p.armour
-            p.box(x,y,.004,9.798,9.54,.016,mat,cut=.372)
-            for side in (-1,1):
-                q=p.moved(x+side*4.306,y-3.863,.016)
-                q.box(.0,.0,.0,.547,1.176,.014,p.graphite,cut=.134)
-                q.box(.0,.0,.009,.469,1.075,.008,p.steel,cut=.104)
-                for k in (-1,0,1):
-                    q.box(.0,k*.27,.015,.315,.105,.007,p.slate)
-            if abs(i)<3 and not j%3:
-                p.box(x,y+4.177,.017,5.381,.148,.011,p.steel)
-    # Inset compass, centre plumb and a graduated line either side.
-    for r,w,tint in ((8.5,.181,p.orange),(18.08,.294,p.hull),(18.921,.193,p.orange),
-                     (36.,.592,p.hull),(37.391,.238,p.orange)):
-        p.ring(.0,.0,.019,r,r,w,.015,tint,112)
-    for j in range(36):
-        q=p.moved(yaw=j*10.)
-        q.box(.0,34.22,.044,.41 if j%3==0 else .174,2.344 if j%3==0 else .903,.014,p.hull)
-        q.box(.0,38.234,.048,2.45,.334,.019,p.warm if j%3==0 else p.slate)
-    p.box(.0,.0,.023,6.044,1.221,.012,p.hull)
+    field(p)
     for side in (-1.,1.):
         for j in range(-11,12):
             y=j*8.437
-            p.box(side*42.613,y,.03,.221,8.355,.02,p.hull)
-            p.box(side*43.152,y,.034,.419,5.577,.026,p.orange)
+            p.box(side*42.613,y,.03,.42,8.437,.02,p.wall)
             p.box(side*44.036,y,.035,.228,1.071,.022,p.white)
             p.box(side*47.682,y,.025,.149,8.422,.017,p.steel)
             p.box(side*51.617,y,.023,1.328,7.952,.036,p.graphite)
@@ -88,14 +132,14 @@ def anchorage(p):
             balustrade(p,(x,y,.0),(side*58.311,y,.0),industrial=True)
             p.beam((side*54.641,y,-4.764),(side*58.201,y,-1.466),.683,p.steel)
         for j in range(12):
-            p.box(side*(1.082+j*3.681),-97.674,.027,1.922,3.164,.022,p.hull)
+            p.box(side*(1.082+j*3.681),-97.674,.027,1.1,3.164,.022,p.wall)
             p.box(side*(1.082+j*3.681),-100.209,.032,1.874,.331,.023,p.cyan)
         # Marked foot route to/from the normal aft ramp.
-        p.box(side*2.894,73.939,.019,.16,55.341,.011,p.hull)
+        p.box(side*2.894,73.939,.026,.24,55.341,.014,p.wall)
         for j in range(13):
             p.box(side*3.267,98.561-j*4.095,.029,.183,1.794,.02,p.warm)
         for j in range(4):
-            p.beam((side*1.112,52.314+j*9.28,.038),(.0,53.269+j*9.28,.038),.209,p.hull,.018)
+            p.beam((side*1.112,52.314+j*9.28,.038),(.0,53.269+j*9.28,.038),.34,p.wall,.018)
         # Rear corner ladders and edge barriers keep a straight line to
         # each of the transfer readers. No poles intrude on the skybox.
         balustrade(p,(side*6.16,102.429,.0),(side*46.991,102.429,.0),industrial=True)
@@ -109,9 +153,6 @@ def anchorage(p):
             p.box(x,y,.558,4.17,.976,.214,p.orange,True,cut=.112)
             p.box(x,y,.697,3.847,.562,.123,p.steel)
             p.box(x,y,.801,2.122,.261,.146,p.white)
-        for j in range(11):
-            d=side*(15.879+j*6.691)
-            p.box(.0,d,.033,.489,3.13,.014,p.hull)
 
 
 def crane(p):

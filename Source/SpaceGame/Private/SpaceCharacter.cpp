@@ -1,6 +1,7 @@
 #include "SpaceCharacter.h"
 #include "SpaceFootHud.h"
 #include "SpaceBenchWorld.h"
+#include "SpaceRampHelp.h"
 #include "SpaceStreetcar.h"
 #include "SpaceShuttle.h"
 #include "SpaceRainHouse.h"
@@ -1654,7 +1655,8 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 		const bool bLetGo = !bPriorRunOut && !bPushes && !Commands.bJump && !Commands.bUse && !Commands.bMelee && !Commands.bToggleCrouch && !Commands.bToggleCover
 			&& !bManualCrouch && !bPlayerAiming && !Commands.bAim && !Carried && !IsInTacticalCover() && Movement->IsMovingOnGround();
 		if (!bLetGo || Runs < 8.) { RunOutA = 0.; }
-		else if (!bRunOutSpent && Runs > 456.)
+		// (Nor out of a jog: one step more, 40 cm at most (60 took .37 s: whoever lets go wants to stand). They stood within a hand's breadth.)
+		else if (static const bool bPriorJogOut = FParse::Param(FCommandLine::Get(), TEXT("PriorJogOut")); !bRunOutSpent && Runs > (bPriorJogOut ? 456. : 240.))
 		{
 			USpaceAnimInstance* Shown = GetMesh() ? Cast<USpaceAnimInstance>(GetMesh()->GetAnimInstance()) : nullptr;
 			if (const double Way = Shown ? Shown->RunOutCm(Runs) : 0.; Way > 1.) { RunOutA = Runs*Runs/(2.*Way); }
@@ -1665,6 +1667,9 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 		Movement->BrakingDecelerationWalking = RunOutA > 0. ? static_cast<float>(RunOutA) : 1400.f;
 		AddMovementInput(HeadingCm, static_cast<float>(Commands.Forward));
 		AddMovementInput(SideCm, static_cast<float>(Commands.Right));
+		// (Whoever pushes on along the ramp and does not get in is taken over what holds them.)
+		static FSpaceRampHelp RampHelp;
+		RampHelp.Tick(*this, Ship, HeadingCm * Commands.Forward + SideCm * Commands.Right, DeltaSeconds);
 		if (Commands.bJump)
 		{
 			Jump();
@@ -2203,11 +2208,14 @@ void ASpaceCharacter::UpdatePlayerCamera(const float DeltaTime, const bool bSnap
 		UStaticMeshComponent* Gun = Item == ESpaceItem::Rifle ? Rifle.Get() : Item == ESpaceItem::Pistol ? Pistol.Get() : nullptr;
 		if (Gun)
 		{
-			const double Share = FirstPersonAdsAlpha;
+			// (The hand carries it up and it leaves the hand only for the last of the way: going ahead of the hand, it was out of it for the first frames.)
+			static const bool bPriorHand = FParse::Param(FCommandLine::Get(), TEXT("PriorOwnGun"));
+			const double Share = bPriorHand ? FirstPersonAdsAlpha : FMath::Pow(static_cast<double>(FirstPersonAdsAlpha), 4.);
+			const double Round = bPriorHand ? Share : 1.-FMath::Square(1.-FirstPersonAdsAlpha); // (its place waits for the hand, its line does not)
 			const FTransform Base = Item == ESpaceItem::Rifle ? CachedRifleHandRelXf : CachedPistolHandRelXf;
 			AdsInBody = (AdsInView*FTransform(FinalCamRot, FinalCamPos)).GetRelativeTransform(GetMesh()->GetComponentTransform());
 			const FTransform Sighted = (AdsInView*FTransform(FinalCamRot, FinalCamPos)).GetRelativeTransform(GetMesh()->GetSocketTransform(Gun->GetAttachSocketName()));
-			Gun->SetRelativeTransform(FTransform(FQuat::Slerp(Base.GetRotation(), Sighted.GetRotation(), Share).GetNormalized(),
+			Gun->SetRelativeTransform(FTransform(FQuat::Slerp(Base.GetRotation(), Sighted.GetRotation(), Round).GetNormalized(),
 				FMath::Lerp(Base.GetLocation(), Sighted.GetLocation(), Share), Base.GetScale3D()));
 		}
 	}
@@ -2224,7 +2232,8 @@ float ASpaceCharacter::SightedGun(FTransform& InBody, FTransform& InHand) const
 	if (!bAdsTransformApplied || (Item != ESpaceItem::Rifle && Item != ESpaceItem::Pistol)) { return 0.f; }
 	InHand = Item == ESpaceItem::Rifle ? CachedRifleHandRelXf : CachedPistolHandRelXf;
 	InBody = AdsInBody;
-	return AdsInBody.Equals(FTransform::Identity) ? 0.f : FirstPersonAdsAlpha;
+	static const bool bPriorHand = FParse::Param(FCommandLine::Get(), TEXT("PriorOwnGun"));
+	return AdsInBody.Equals(FTransform::Identity) ? 0.f : bPriorHand ? FirstPersonAdsAlpha : 1.f-FMath::Square(1.f-FirstPersonAdsAlpha); // (where the gun was by then)
 }
 
 void ASpaceCharacter::CalcCamera(const float DeltaTime, FMinimalViewInfo& OutResult)

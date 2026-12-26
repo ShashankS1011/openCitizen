@@ -39,6 +39,7 @@ def azur():
     if shop["label"]!="HOTEL":
         raise ValueError("Crown W06 now belongs to another address")
     mesh=ChunkMesh(ground.SLOTS)
+    mesh.signage=ground.SIGNAGE  # the same drawing as in the tile it is cut from
     model=Model(mesh,ground.SLOT_IDX,point,True)
     quay_frontage._roof(model,shop,i)
     shop_windows._window(model,shop,i+502)

@@ -23,6 +23,20 @@ class KestrelSquare(unittest.TestCase):
         for body in hull.BODIES:
             self.assertLess(body.twist(), .004)
 
+    def test_doors_of_the_legs_have_straight_edges_and_are_solid(self):
+        from bigger_wheels import _labels
+        from kestrel_doors import _belongs
+        from wyvern_refit_mesh import Glb
+        legs = sorted((SOURCE/"parts").glob("kestrel_v7_gear_*.glb"))
+        self.assertEqual(len(legs), 4)
+        for leg in legs:
+            doc, plates = Glb(leg), []
+            for part in doc.doc["meshes"][0]["primitives"]:
+                p, f = np.array(doc.read(part["attributes"]["POSITION"]), float), np.asarray(doc.read(part["indices"])).reshape(-1, 3).astype(int)
+                of = _labels(p, f)
+                plates += [np.ptp(p[of == k], 0) for k in np.unique(of) if _belongs(p[of == k].min(0), p[of == k].max(0))]
+            self.assertFalse([s for s in plates if s[2] < .05 and s[1] > .1], leg.name)      # (the teeth of the old rear edge)
+
     def test_noses_are_broad_and_cut_off(self):
         for body, length, width in ((hull.CREW, 15.6, .65), (hull.GUNS, 13.5, .75), (hull.SPINE, 10.3, 1.5)):
             self.assertLess(body.bow, length)

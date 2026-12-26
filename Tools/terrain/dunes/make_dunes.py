@@ -4,7 +4,7 @@ Oriented waves whose phase is the argument of narrow-band complex noise (phasor 
 long way, bend, fork and end as real ones do, and any cross-section can be hung on them. Here it is a windward slope of some ten degrees,
 a sharp edge and a slip face at the angle at which sand slides. Where a dune is low it has run ahead of its higher neighbours: that bends
 crests into crescents with their horns down the wind (Bagnold). Small dunes ride on the windward sides of large ones and never on a slip face.
-Same file form as before (PlanetDunes.cpp): PDUNES01, kinds, size, cell, four tops, four fields of 16 bit.
+File form (PlanetDunes.cpp): PDUNES02, kinds, size, cell, four tops, four fields of 16 bit.
 """
 import struct
 import sys
@@ -138,16 +138,27 @@ def linear(rng):
 
 
 def star(rng):
-    """Winds from everywhere: long edges from three sides that meet in peaks, highest where they cross."""
-    parts = [ridges(rng, 1024., turn, 74., winding=.10, slack=.16, spread=.20, low=.30) for turn in (.25, 1.32, 2.38)]
-    h = np.sort(np.stack([q[0] for q in parts]), 0)
+    """Winds from everywhere: long edges from three sides that meet in peaks, highest where they cross. Three sizes, as in the Badain Jaran and Issaouane: a few
+    giants on broad bodies of sand, linked by long ridges; lesser ones in swarms about them; rows of small dunes on the open floor between."""
     late = lambda x: x * x / (x + 20.)  # (its foot comes in softly, or it shows as a line across the other's flank)
-    peak = h[2] + .6 * late(h[1]) + .4 * late(h[0])  # (a second edge lifts the first: the arms climb to the summit)
-    easy = np.where(np.argmax(np.stack([q[0] for q in parts]), 0) == 0, parts[0][2], np.where(np.argmax(np.stack([q[0] for q in parts]), 0) == 1, parts[1][2], parts[2][2]))
+    def meet(apart, turns, tall, **how):
+        parts = [ridges(rng, apart, turn, tall, **how) for turn in turns]
+        h = np.sort(np.stack([q[0] for q in parts]), 0)
+        who = np.argmax(np.stack([q[0] for q in parts]), 0)
+        return h[2] + .6 * late(h[1]) + .4 * late(h[0]), np.take_along_axis(np.stack([q[2] for q in parts]), who[None], 0)[0]
+    wide = step(-.75, 1.05, soft(rng, 1050.))
+    body = 46. * wide ** 1.6
+    great, easy = meet(1900., (.35, 1.30, 2.45), 122., winding=.085, slack=.22, spread=.26, low=.12)
+    great *= .10 + .90 * wide
+    swarm = step(-.35, .75, soft(rng, 620.))
+    lesser, easier = meet(840., (.05, 1.10, 2.15), 52., winding=.12, slack=.20, spread=.24, low=.25)
+    lesser *= .06 + .94 * swarm
+    top, second = np.maximum(great, lesser), np.minimum(great, lesser)
+    peak = body + top + .45 * late(second)
     low, calm, _ = rows(rng, 170.7, .085, .5, crescent=.4, length=.24, bend=.40)
-    free = 1. - step(3., 24., peak)
-    ride = riders(rng, easy * step(6., 26., peak) * (1. - step(50., 85., peak)) * step(-.3, .7, soft(rng, 380.)), 56., .040, 1.1)
-    return peak + low * free + ride + 3.
+    free = 1. - step(4., 26., top)
+    ride = riders(rng, np.where(great > lesser, easy, easier) * step(8., 30., top) * (1. - step(70., 120., top)) * step(-.3, .7, soft(rng, 380.)), 56., .040, 1.1)
+    return peak + low * free * step(-.4, .6, soft(rng, 700.)) + ride + 3.
 
 
 def main():
@@ -164,7 +175,7 @@ def main():
             h.astype(np.float32).tofile(f"{sys.argv[2]}/{name}.f32")
         fields.append(h)
     with open(out, "wb") as f:
-        f.write(b"PDUNES01" + struct.pack("<IIf4f", 4, N, CELL, *[float(h.max()) for h in fields]))
+        f.write(b"PDUNES02" + struct.pack("<IIf4f", 4, N, CELL, *[float(h.max()) for h in fields]))
         for h in fields:
             f.write(np.round(h / h.max() * 65535.).astype("<u2").tobytes())
 

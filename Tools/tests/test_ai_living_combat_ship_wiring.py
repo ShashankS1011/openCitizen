@@ -78,6 +78,17 @@ def _game_path_exists_on_disk(game_path: str) -> bool:
     return (CONTENT_ROOT / (rel + ".uasset")).is_file() or (CONTENT_ROOT / rel).is_dir()
 
 
+def _comes_with_the_asset_package(game_path: str) -> bool:
+    # Captured clips are never in the repository: an import script makes them for the package. Only while their folder is not installed here at all is the
+    # script's word taken for them; once it is, every clip in it must be there.
+    folder = "/Game/Animation/MetaHuman/Retargeted/Acts"
+    if not (game_path + "/").startswith(folder + "/") or (CONTENT_ROOT / folder[len("/Game/"):]).is_dir():
+        return False
+    name = game_path.split(".")[0][len(folder) + 1:]
+    scripts = [(REPO_ROOT / "Tools" / "unreal" / f).read_text(encoding="utf-8") for f in ("import_acts.py", "import_performances.py")]
+    return any(folder in s and (not name or f"/{name}\"" in s) for s in scripts)
+
+
 class TestAiLivingCombatShipWiring(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -134,7 +145,7 @@ class TestAiLivingCombatShipWiring(unittest.TestCase):
                         # Ignore pure directory prefixes ending in '_' used in dynamic Printf templates (none expected in live code).
                         if gp.endswith("_"):
                             continue
-                        if not _game_path_exists_on_disk(gp):
+                        if not (_game_path_exists_on_disk(gp) or _comes_with_the_asset_package(gp)):
                             missing.append(f"{rel_path}:L{lineno}: {gp}")
         self.assertEqual(missing, [], "Broken animation asset paths in live C++:\n" + "\n".join(missing))
 

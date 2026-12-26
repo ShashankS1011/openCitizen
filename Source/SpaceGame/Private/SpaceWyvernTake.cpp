@@ -10,15 +10,15 @@
 
 namespace
 {
-	constexpr double SeatX = 5.45, WalkFor = 24.; // where the aisle ends, metres; seconds allowed for it
+	constexpr double HoldX = -2.6, SeatX = 5.45, WalkFor = 24.; // where the aisle ends, metres; seconds allowed for it
 	constexpr double StillEach = 2.;
 }
 
 void FSpaceWyvernTake::Start(const int32 Id, ASpaceShip& Ship, ASpaceCharacter& Walker)
 {
 	*this = FSpaceWyvernTake();
-	Csv = Id == 912 ? TEXT("time,x,y,z\n") : TEXT("time,speed_mps,brake\n");
-	if (Id == 912)
+	Csv = Id != 913 ? TEXT("time,x,y,z\n") : TEXT("time,speed_mps,brake\n");
+	if (Id != 913)
 	{
 		Ship.SnapParts(1., 1.);
 		Walker.FaceAlong(Ship.GetActorForwardVector());
@@ -32,10 +32,11 @@ void FSpaceWyvernTake::Step(const int32 Id, ASpaceShip& Ship, ASpaceCharacter& W
 	// Eye and target in the ship's own metres: X forward, Y starboard, Z above the deck.
 	FVector EyeM, AtM;
 	float Fov = 62.f;
-	if (Id == 912)
+	double Due = (Stills+.75)*StillEach;
+	if (Id != 913)
 	{
 		const FVector Feet = Ship.ToShipM(Walker.GetActorLocation());
-		bThere |= Feet.X > SeatX;
+		bThere |= Feet.X > (Id == 901 ? HoldX : SeatX);
 		ASpaceCharacter::FCommands Walk;
 		Walk.bWalk = true;
 		if (Time > 2. && !bThere && Time < WalkFor)
@@ -49,8 +50,25 @@ void FSpaceWyvernTake::Step(const int32 Id, ASpaceShip& Ship, ASpaceCharacter& W
 		Walker.Script = Walk;
 		if (Time > 0.) { Csv += FString::Printf(TEXT("%.3f,%.3f,%.3f,%.3f\n"), Time, Feet.X, Feet.Y, Feet.Z); }
 		// The last pictures are of the rooms with the plant off: no lamp may stay lit.
-		if (!bDark && Time > Duration-6.) { bDark = true; Ship.SetPowerPlantOnline(false); }
+		static const bool bPlantOff = FParse::Param(FCommandLine::Get(), TEXT("FilmPlantOff"));
+		if (Id == 912 && bPlantOff && !bDark && Time > Duration-6.) { bDark = true; Ship.SetPowerPlantOnline(false); }
 		if (bDark) { EyeM = Time > Duration-3. ? FVector(-4.4, -.5, 1.75) : FVector(4.2, -.5, 1.72); AtM = Time > Duration-3. ? FVector(4., .1, 1.1) : FVector(-2., .2, 1.1); Fov = 82.f; }
+		else if (Id == 901 && Time >= RoomsAt)
+		{
+			// The same places as in the previews of the hold; the one who came aboard stands in them for the scale.
+			static const FVector From[] = {{-4.55, .35, 1.65}, {-2.95, .75, 1.6}, {-1.35, -.1, 1.65}, {-6.55, -.15, 1.65}, {-4.35, .52, 1.634}, {-.1, 0., 1.65}, {7.3, 0., 1.75}, {1.3, .7, 1.6}, {1.9, -.55, 1.6}}, To[] = {{-1.6, -.25, 1.15}, {-3.35, -1.2, 1.}, {-5., .05, 1.15}, {-2.5, .05, 1.25}, {-4.04, -.945, 1.634}, {3., 0., 1.25}, {4.9, 0., 1.25}, {1.3, -1.3, 1.05}, {2.7, 1.4, 1.1}};
+			static const float Wide[] = {87.f, 84.f, 87.f, 87.f, 62.f, 87.f, 84.f, 87.f, 87.f}; // (The fifth: the rack's screen from a metre and a half.)
+			const int32 Now = FMath::FloorToInt32((Time-RoomsAt)/RoomEach);
+			EyeM = From[Now%Rooms]; AtM = To[Now%Rooms]; Fov = Wide[Now%Rooms];
+			Due = RoomsAt+(FMath::Max(Stills-FMath::FloorToInt32(RoomsAt/StillEach), 0)+.85)*RoomEach;
+		}
+		else if (Id == 912 && bThere && Time > WalkFor-6.)
+		{
+			// Nine pictures of a back in a doorway told nothing: from the cockpit door aft through the cabin, from the hold's door aft, and from the ramp head forward.
+			static const FVector From[] = {{4.2, -.35, 1.68}, {-1.35, -.1, 1.65}, {-6.55, -.15, 1.65}}, To[] = {{-1.5, .1, 1.15}, {-5., .05, 1.15}, {-2.5, .05, 1.25}};
+			const int32 Now = FMath::Clamp(FMath::FloorToInt32((Time-(WalkFor-6.))/(Duration-(WalkFor-6.))*3.), 0, 2);
+			EyeM = From[Now]; AtM = To[Now]; Fov = 87.f;
+		}
 		else if (Feet.X < -8.6) { EyeM = FVector(-16.4, 2.6, 1.3); AtM = FVector(-6.8, 0., .7); Fov = 56.f; }
 		else { EyeM = FVector(FMath::Max(Feet.X-2.3, -10.2), .18, FMath::Max(1.72, Feet.Z+.72)); AtM = FVector(Feet.X+1.5, 0., Feet.Z+.05); Fov = 80.f; }
 	}
@@ -79,7 +97,7 @@ void FSpaceWyvernTake::Step(const int32 Id, ASpaceShip& Ship, ASpaceCharacter& W
 		Lens.SetActorLocationAndRotation(Eye, FRotationMatrix::MakeFromXZ(At-Eye, Hull.GetActorUpVector()).Rotator());
 		Lens.GetCameraComponent()->SetFieldOfView(Fov);
 	});
-	if (Time > 0. && Time >= (Stills+.75)*StillEach)
+	if (Time > 0. && Time >= Due)
 	{
 		IFileManager::Get().MakeDirectory(*ShotDir, true);
 		FScreenshotRequest::RequestScreenshot(ShotDir/FString::Printf(TEXT("wyvern_%d_%02d.png"), Id, Stills++), false, false);
@@ -93,9 +111,9 @@ bool FSpaceWyvernTake::Finish(const int32 Id, ASpaceShip& Ship, ASpaceCharacter&
 	Ship.Script = ASpaceShip::FCommands();
 	Walker.Script = ASpaceCharacter::FCommands();
 	FFileHelper::SaveStringToFile(Csv, *(ShotDir/FString::Printf(TEXT("wyvern_%d.csv"), Id)));
-	if (Id == 912)
+	if (Id != 913)
 	{
-		Note += FString::Printf(TEXT(" came to %.2f m along the ship (the seat's aisle ends at %.2f), longest stop %.1f s at %.2f m"), Furthest, SeatX, Stuck, StuckAt);
+		Note += FString::Printf(TEXT(" came to %.2f m along the ship (asked for %.2f), longest stop %.1f s at %.2f m"), Furthest, Id == 901 ? HoldX : SeatX, Stuck, StuckAt);
 		return bThere && Stuck < 1.5;
 	}
 	Note += FString::Printf(TEXT(" fastest %.0f m/s, %d pictures"), Fastest, Stills);

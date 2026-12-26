@@ -15,6 +15,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import import_v7_articulated_ships as v7
+import ship_shell_material as shell
 from import_wyvern_refit import put_in_place, slots_with_faces
 
 imk = v7.imk
@@ -27,7 +28,7 @@ SOLID = FOLDER+"/SM_shrike_refit_c"
 PAINT_PARENT, LIGHT_PARENT = imk.MI_ROOT+"/MI_PBR_SCHull_ChalkLight", imk.MI_ROOT+"/MI_Emissive_Cyan"
 GLASS = "/Game/Materials/PBR/Instances/MI_Glass_CanopyClear"
 # That one is white, and white glass in the sun is milk. The panes of these ships are nearly black: they only take and mirror.
-CLEAR = {"Roughness": .03, "Specular": .50, "Metallic": 0., "BaseOpacity": .045, "FresnelOpacity": .20, "RefractionIOR": 1.}, {"GlassTint": (.020, .034, .040, 1.)}
+CLEAR = {"Roughness": .03, "Specular": .50, "Metallic": 0., "BaseOpacity": .020, "FresnelOpacity": .07, "RefractionIOR": 1.}, {"GlassTint": (.020, .034, .040, 1.)}
 OWN_GLASS = True       # (the Wyvern's is found by its name and given a coat of its own)
 PARTS = v7.SHIPS_V7_SRC_ROOT/"shrike_v7/parts"
 OLD_PARTS = ("gear_nose_door", "gear_port_door", "gear_stbd_door", "gear_nose", "gear_port", "gear_stbd", "ladder")
@@ -44,9 +45,11 @@ SOLID_STERN = 1.      # (how far, in cm, its stern may lie from the old one's)
 SOLID_FILE = None      # (when the walked solid is not called <ship>_refit_c.glb)
 STAMP = "shrike-refit-v1"
 # Emissive colour (linear) and strength. Everything else in the palette is paint.
-LIGHTS = {"Lamp": ((1., .783, .495), 9.), "Amber": ((1., .236, .074), 6.), "Rose": ((1., .055, .085), 7.), "Port": ((1., .059, .012), 18.), "Drive": ((.10, .52, 1.), 14.), "Screen": ((.004, .020, .030), 1.), "Line": ((.12, .55, .65), 2.), "Stbd": ((.023, 1., .492), 17.)}
+LIGHTS = {"Lamp": ((1., .783, .495), 9.), "Amber": ((1., .236, .074), 6.), "Rose": ((1., .055, .085), 7.), "Port": ((1., .059, .012), 18.), "Drive": ((.10, .52, 1.), 14.), "Screen": ((.004, .020, .030), 1.), "Line": ((.12, .55, .65), 2.), "Stbd": ((.023, 1., .492), 17.), "Faint": ((1., .66, .34), .7)}
 WEAR = {}      # paints that are more rubbed than the others: name and share
 PANES = {"canopy_glass", "glass"}
+# The outer skin of the panes has the reflections; what is under it is seen from the seat and stays clear.
+SEE_THROUGH = {"Glass", "Shell"}
 SMOOTH = {"Seal", "Carbon", "Steel", "Gun", "Fastener", "Optic", "Worn", "Key", "Ink", "Dark", "Trim", "Grip", "Straw", "Blued"}
 # The chalk scan the paints are tinted from has this mean albedo; the tint is colour over scan.
 SCAN = .60
@@ -92,7 +95,7 @@ def prepare():
             if not all(a < x < b for corner, limits in zip((low, high), BOX) for x, a, b in zip(corner, *limits)):
                 raise ValueError(f"Check the hull's size and heading: {bounds}")
         materials = {slot.lower(): material_path(slot) for slot in slots}
-        if suffix not in PANES and {GLASS, f"{FOLDER}/{INSTANCE}Glass"} & set(materials.values()):
+        if suffix not in PANES and {GLASS, *(f"{FOLDER}/{INSTANCE}{k}" for k in SEE_THROUGH)} & set(materials.values()):
             raise ValueError(f"Glass in an opaque mesh: {filename}")
         items.append({"suffix": suffix, "glb": glb, "flat": flat, "slots": slots, "materials": materials, "count": count, "asset": f"{FOLDER}/SM_{SHIP}_refit_{suffix}"})
         _log(f"{suffix}: {count:,} triangles, {len(slots)} materials")
@@ -113,6 +116,9 @@ def _materials(items):
         if name == "Glass":
             if OWN_GLASS:
                 made[material_path(PREFIX+name)] = v7.sc_mats._create_mi(FOLDER, INSTANCE+name, _load(GLASS), CLEAR[0], CLEAR[1], {})
+            continue
+        if name == "Shell":
+            made[material_path(PREFIX+name)] = shell.build()
             continue
         if name in LIGHTS:
             rgb, strength = LIGHTS[name]

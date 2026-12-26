@@ -2,6 +2,8 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "SpaceCharacter.h"
 #include "SpaceShip.h"
 #include "SpaceSite.h"
@@ -62,8 +64,13 @@ namespace SpacePadArrival
 		// A diagonal sweep to its centre would cut through the raised
 		// edge of the ramp and miss the actual way in.
 		const FVector Lift=Pad.Up*(Height+14.);
-		const FVector StartOfTurn=Toe+(Base-Toe).GetSafeNormal()*435.;
-		const FVector Corner=Toe+Across*((Base-Toe).Dot(Across)>0. ? 190. : -190.);
+		// From ahead of the ship the way leads round its wing tip first.
+		const double Side=(Base-Pad.CentreCm).Dot(Across)>0. ? 1. : -1.;
+		const bool bAhead=(Base-Pad.CentreCm).Dot(Pad.Nose)>0.;
+		const FVector Beam=Pad.CentreCm+Across*(Side*1550.);
+		const FVector Behind=bAhead ? Pad.CentreCm-Pad.Nose*1550.+Across*(Side*1225.) : Base;
+		const FVector StartOfTurn=Toe+(Behind-Toe).GetSafeNormal()*435.;
+		const FVector Corner=Toe+Across*((Behind-Toe).Dot(Across)>0. ? 190. : -190.);
 		const auto Cross=[&](FVector From,FVector End)
 		{
 			FHitResult Hit;
@@ -76,7 +83,7 @@ namespace SpacePadArrival
 			}
 			return true;
 		};
-		Patch.bWalk=Cross(Base,StartOfTurn) && Cross(StartOfTurn,Corner) && Cross(Corner,Toe);
+		Patch.bWalk=(!bAhead || (Cross(Base,Beam) && Cross(Beam,Behind))) && Cross(Behind,StartOfTurn) && Cross(StartOfTurn,Corner) && Cross(Corner,Toe);
 		return Patch;
 	}
 
@@ -93,20 +100,23 @@ namespace SpacePadArrival
 			{3.99,-14.66}, {4.94,-14.17}, {3.51,-14.06}, {5.04,-14.74}, {3.85,-14.22}
 		};
 		const double Extent=FMath::Min(15.5,Pad.SizeM*.38);
+		// The first two stand ahead of the ship: its lit side with the city behind it. The others look past its stern, out to sea.
 		const double Quay[][2]={
-			{-Extent,.79*Extent}, {-Extent,-.79*Extent}, {-Extent,.58*Extent}, {-Extent,-.58*Extent}
+			{17.,-13.}, {17.,13.}, {-Extent,.79*Extent}, {-Extent,-.79*Extent}, {-Extent,.58*Extent}, {-Extent,-.58*Extent}
 		};
 		const int32 Count=bBasin ? UE_ARRAY_COUNT(Basin) : UE_ARRAY_COUNT(Quay);
 		FPatch Best;
 		int32 BestScore=-1;
-		for (int32 I=0; I<Count; ++I)
+		// -PriorArrivalView: behind the ship again. Only Port Meridian's quay has its city on that side.
+		const bool bCity=Site.SiteName()==TEXT("meridian_next_v2") && !FParse::Param(FCommandLine::Get(),TEXT("PriorArrivalView"));
+		for (int32 I=bBasin || bCity ? 0 : 2; I<Count; ++I)
 		{
 			const auto& Offset=bBasin ? Basin[I] : Quay[I];
 			const FVector Point=Pad.CentreCm+Pad.Nose*(100.*Offset[0])+Across*(100.*Offset[1]);
 			FPatch Test=Inspect(Site,Ship,Walker,Point);
 			Test.Index=I;
 			if (!Test.bSupport && bBasin) { Test.Floor=Point-Pad.Up*4.; }
-			const double Target=bBasin ? 99. : 650.;
+			const double Target=bBasin ? 99. : Offset[0]>0. ? -150. : 650.;
 			Test.Facing=(Pad.CentreCm+Pad.Nose*Target-Point).GetSafeNormal();
 			if (Test.Clear()) { return Test; }
 			// Some worlds have not finished registering all components

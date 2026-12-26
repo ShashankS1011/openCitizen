@@ -86,13 +86,13 @@ FVector SpaceBodyTape::Origin(const FVector& At)
 	return First;
 }
 
-void SpaceBodyTape::Put(const uint32 Who, const FString& Garment, const FString& Label, const SpaceBody::FInput& In, const SpaceBody::FPose& Before, const SpaceBody::FPose& After)
+void SpaceBodyTape::Put(const uint32 Who, const FString& Garment, const FString& Label, const SpaceBody::FInput& In, const SpaceBody::FPose& Before, const SpaceBody::FPose& After, const int32 Ago)
 {
 	FScopeLock Lock(&Guard);
 	if (!File) { return; }
 	if (GFrameCounter != LastFrame) { const double Now = FApp::GetCurrentTime(); if (LastFrame == 0) { Began = Now-In.Dt; } LastFrame = GFrameCounter; Seconds = Now-Began; } // (not a sum of what people were told: those looked at seldom are told more than a frame)
 	const uint16 G = Word(Garment), L = Word(Label);
-	Add(uint8('P')); Add(uint32(GFrameCounter)); Add(float(Seconds)); Add(Who); Add(G); Add(L);
+	Add(uint8('P')); Add(uint32(GFrameCounter-Ago)); Add(float(Seconds-Ago*In.Dt)); Add(Who); Add(G); Add(L);
 	Add(In);
 	AddPose(Before); AddPose(After);
 	static double Written = 0.;

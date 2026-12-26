@@ -1,4 +1,5 @@
 #include "SpaceCoverGround.h"
+#include "SpaceFightCost.h"
 
 #include "CollisionQueryParams.h"
 #include "Components/StaticMeshComponent.h"
@@ -160,6 +161,7 @@ namespace
 
 bool SpaceCoverGround::Shields(const FSpot& Spot, const FAsk& Ask)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Shields);
 	const FVector Gap = FVector::VectorPlaneProject(Ask.ThreatFloorCm-Spot.StandCm, Ask.Up).GetSafeNormal();
 	if ((Gap | -Spot.Normal) < .30) { return false; }
 	const FFace Face(Ask);
@@ -191,9 +193,26 @@ TArray<SpaceCoverGround::FSpot> SpaceCoverGround::Find(const FAsk& Ask, FFloor F
 	}
 	FFace Face(Ask);
 	TArray<FVector> Done;
-	for (const FVector& Point : From)
+	// (In a street every stool, post and kerb counted as a place that had been looked at. After sixteen of them the search was over, and people ran out onto a
+	// meadow to fight there, from right beside a counter as high as their chest.)
+	static const bool bPriorThin = FParse::Param(FCommandLine::Get(), TEXT("PriorThinSearch"));
+	int32 Useless = 0;
+	const int32 First = From.Num();
+	for (int32 I = 0; I < From.Num() || (!bPriorThin && I == First && Out.Num() < 3); ++I)
 	{
 		if (Out.Num() >= Most) { break; }
+		if (I == First && From.Num() == First)
+		{
+			// Hardly anything: between the places looked from so far.
+			for (const double Far : {200., 380., 590., 830., 1100.})
+			{
+				if (Far > Ask.RadiusCm) { break; }
+				const int32 Count = Far < 300. ? 8 : 12;
+				for (int32 K = 0; K < Count; ++K) { const double Angle = UE_TWO_PI*(K+.5+Ask.Turn+Far*.0031)/Count; From.Add(Ask.FloorCm+(Toward*FMath::Cos(Angle)+Across*FMath::Sin(Angle))*Far); }
+			}
+			if (From.Num() == First) { break; }
+		}
+		const FVector Point = From[I];
 		FHitResult Hit;
 		const FVector Eye = Point+Up*46.;
 		const FVector Way = FVector::VectorPlaneProject(Ask.ThreatFloorCm-Point, Up).GetSafeNormal();
@@ -206,8 +225,10 @@ TArray<SpaceCoverGround::FSpot> SpaceCoverGround::Find(const FAsk& Ask, FFloor F
 		Face.Base = Hit.ImpactPoint-Up*((Hit.ImpactPoint-Ground) | Up);
 		if (Done.ContainsByPredicate([&](const FVector& Each) { return FVector::DistSquared(Each, Face.Base) < 70.*70.; })) { continue; }
 		Done.Add(Face.Base);
-		if (Done.Num() > 16) { break; }
+		if (Done.Num()-Useless > 16 || Done.Num() > 60) { break; }
+		const int32 Had = Out.Num();
 		Measure(Face, Floor, Out);
+		Useless += !bPriorThin && Out.Num() == Had;
 	}
 	return Out;
 }

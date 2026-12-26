@@ -69,6 +69,10 @@ def record(b, key):
 
 
 def compose(bays):
+    return [record(b, key) for b, key in anchors(bays)]
+
+
+def anchors(bays):
     placed = defaultdict(list)
     rows = []
 
@@ -86,7 +90,7 @@ def compose(bays):
 
     def add(b, key):
         placed[bin_for(b)].append(b)
-        rows.append(record(b, key))
+        rows.append((b, key))
 
     for _, group in groupby(bays, key=lambda b: b.run):
         street = sorted(group, key=lambda b: b.station)

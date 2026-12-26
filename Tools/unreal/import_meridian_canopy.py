@@ -36,11 +36,15 @@ float linden = step(7.5, tile.x);
 float age = saturate((tile.x - 8. * linden) * (1./7.) + (TreeSeed - .5)*.26);
 float outer = saturate(tile.y * (1./3.));
 float young = saturate(.86*age + .14*outer + .094*(along-.5));
-float3 oldLeaf = lerp(float3(.043,.067,.017),float3(.023,.057,.018),linden);
-float3 newLeaf = lerp(float3(.118,.160,.047),float3(.094,.179,.039),linden);
+// Leaf values as in the country outside (hue about .77 : 1 : .35); the olive is greyer.
+float3 oldLeaf = lerp(float3(.056,.064,.036),float3(.050,.064,.023),linden);
+float3 newLeaf = lerp(float3(.098,.110,.060),float3(.088,.113,.036),linden);
 float3 base = lerp(oldLeaf,newLeaf,young) * (.83 + .20*outer + .063*along);
+// Every tree is a little lighter or darker than its neighbour, some lean to yellow.
+float lean = frac(TreeSeed*7.31);
+base *= lerp(.86,1.12,TreeSeed) * lerp(float3(1.,1.,1.),float3(1.16,1.03,.74),lean*lean*.7);
 float back = saturate(-LeafFace);
-base += back * lerp(float3(.024,.025,.027),float3(.012,.022,.010),linden);
+base += back * lerp(float3(.026,.027,.026),float3(.014,.016,.011),linden);
 float rib = 0.;
 #if PIXELSHADER
 // A soft midrib with staggered lateral veins, only while actually resolved.
@@ -52,8 +56,9 @@ float branches = 1. - smoothstep(.019,.106,ribs);
 rib = clear * (mainVein*(1.-.68*along) + .18*branches*(1.-saturate(side)));
 #endif
 base *= 1. - .083*saturate(side*side);
-base += float3(.044,.049,.012) * rib;
-Transmitted = base * (float3(.347,.489,.292) + .11*young) * (1. - .29*rib);
+base += float3(.030,.034,.012) * rib;
+Transmitted = base * float3(1.18,1.25,.69) * (.40 + .12*young) * (1. - .29*rib);
+Gloss = lerp(.46,.62,back);
 return base;
 """
 
@@ -106,12 +111,12 @@ def leaf_material(ue):
         ("TreeSeed", expr(mat, ue.MaterialExpressionPerInstanceRandom, -880, -30), ""),
         ("LeafFace", expr(mat, ue.MaterialExpressionTwoSidedSign, -880, 150), ""),
     ]
-    leaf = custom_node(mat, PIGMENT, color, inputs, -520, -200, extra_outputs=(("Transmitted", color),))
+    leaf = custom_node(mat, PIGMENT, color, inputs, -520, -200, extra_outputs=(("Transmitted", color), ("Gloss", ue.CustomMaterialOutputType.CMOT_FLOAT1)))
     props = ue.MaterialProperty
     connect_property(leaf, "", props.MP_BASE_COLOR)
     connect_property(leaf, "Transmitted", props.MP_SUBSURFACE_COLOR)
-    connect_property(constant(mat, 0.67, 270), "", props.MP_ROUGHNESS)
-    connect_property(constant(mat, 0.31, 440), "", props.MP_SPECULAR)
+    connect_property(leaf, "Gloss", props.MP_ROUGHNESS)
+    connect_property(constant(mat, 0.25, 440), "", props.MP_SPECULAR)
     connect_property(constant(mat, 0.0, 610), "", props.MP_METALLIC)
     finish(mat, path)
 

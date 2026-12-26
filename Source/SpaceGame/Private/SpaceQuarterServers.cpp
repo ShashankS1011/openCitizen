@@ -295,7 +295,34 @@ bool FSpaceQuarterPatrons::FindTable(ASpaceSite& Site, FRound& Round, ASpaceNpc&
 		}
 		Round.TableM = Seat.Point;
 		Round.FaceM = Metres(Best+Face*100.)-Metres(Best);
-		Round.BoardM = Metres(Best+Face*(Edge+15.)+Up*((Spot-Best).Dot(Up)+High));
+		FVector Middle = Best+Face*(Edge+15.)+Up*((Spot-Best).Dot(Up)+High);
+		// Two plates need room for two plates: a little to the side and further in, until neither hangs over the edge nor stands in a saucer. (A plate held on by a third of itself. -PriorPlates)
+		static const bool bPriorPlates = FParse::Param(FCommandLine::Get(), TEXT("PriorPlates"));
+		if (!bPriorPlates)
+		{
+			const FVector Over = Up^Face;
+			// (The city's cups are only drawn: no trace meets them, and a bowl came to stand in a saucer. -PlatesClear keeps away from where each guest has theirs, right before them.)
+			static const bool bClear = !FParse::Param(FCommandLine::Get(), TEXT("PriorPlatesClear"));
+			TArray<FVector, TInlineAllocator<8>> Cups;
+			if (bClear) { for (const auto& Slot : Places[Tables[T].Place].Slots) { Cups.Add(Site.ToWorld(Slot.Point+Slot.Facing*.47)); } }
+			const auto Top = [&](const FVector& At) { return World->LineTraceSingleByChannel(Hit, At+Up*125., At+Up*52., ECC_Visibility, Query) && Hit.ImpactNormal.Dot(Up) > .86 ? (Hit.ImpactPoint-Spot).Dot(Up) : 0.; };
+			double Most = -1.e9; FVector Shift = FVector::ZeroVector;
+			for (double X = -16.; X < 17.; X += 4.) for (double Y = -4.; Y < 17.; Y += 4.)
+			{
+				double Sum = -.05*(FMath::Abs(X)+FMath::Abs(Y));
+				for (const double Side_ : {-13., 13.}) for (int32 I = 0; I < 9; ++I)
+				{
+					const double Turn = UE_DOUBLE_TWO_PI*I/8.;
+					const double H = Top(Middle-Up*High+Over*(X+Side_+(I < 8 ? 10.5*FMath::Cos(Turn) : 0.))+Face*(Y+4.+(I < 8 ? 10.5*FMath::Sin(Turn) : 0.)));
+					Sum += H < High-1.5 ? -2. : H > High+1.4 ? -1. : 0.;
+				}
+				for (const FVector& Cup : Cups) for (const double Side_ : {-13., 13.}) { Sum -= .35*FMath::Max(0., 19.-FVector::VectorPlaneProject(Middle+Over*(X+Side_)+Face*(Y+4.)-Cup, Up).Size()); }
+				if (Sum > Most) { Most = Sum; Shift = Over*X+Face*Y; }
+			}
+			Middle += Shift;
+			if (bCalled) { UE_LOG(LogTemp, Display, TEXT("[patrons] room for two plates: %.0f cm over, %.1f short"), Shift.Size(), -Most); }
+		}
+		Round.BoardM = Metres(Middle);
 		return true;
 	}
 	Refused.FindOrAdd(TEXT("table: no board"))+= NoBoard; Refused.FindOrAdd(TEXT("table: no path"))+= NoWay; Refused.FindOrAdd(TEXT("table: too far"))+= TooLong;
@@ -427,6 +454,28 @@ bool FSpaceQuarterPatrons::NextRound(ASpaceNpc& Who)
 	{
 		for (int32 I = Round->WayM.Num()-2; I >= 0; --I) { Route.Add(Site.ToWorld(Round->WayM[I])); }
 		Route.Add(Site.ToWorld(Round->StandM));
+		// What they take next stands there ready, or they wait for it. (Two plates came out of nothing under a hand that lay on the counter.)
+		static const bool bPriorOrder = FParse::Param(FCommandLine::Get(), TEXT("PriorOrder"));
+		if (!bPriorOrder)
+		{
+			const bool bReady = Who.Daily && Who.Daily->LaidOut();
+			const double Rest = bReady ? 0. : 7.+Who.Chance()*4., Down = Round->bPlates ? 0. : bReady ? 1.9 : 3.;
+			const EAct Back = Round->bPlates ? EAct::None : EAct::TrayUnder;
+			if (Down > 0.) { There.Add({EAct::TrayAside, Down}); }
+			static const bool bPriorCall = FParse::Param(FCommandLine::Get(), TEXT("PriorCallsOrder"));
+			if (!bReady && !bPriorCall) { There.Add({EAct::BarPoint, 4.6}); } // (first they call the next order over: six seconds with a hand on the wood was somebody switched off)
+			if (!bReady) { There.Add({EAct::BarWait, 1.e4}); } // (their hands lie where the order comes to stand)
+			Round->bPlates = Round->bNextPlates;
+			if (bReady) { There.Add({Round->bPlates ? EAct::PlateTake : EAct::TrayTake, 3.4}); }
+			Round->Waits = bReady ? 0 : 1;
+			Round->bAtTable = false; Round->bAsked = false; Round->Sides = 0;
+			const FVector Goal = Route.Last();
+			Who.VisitRest = {Goal};
+			Who.Begin(ASpaceNpc::EErrand::Browse, Goal, Down+Rest+(bReady ? 3.2 : 0.), INDEX_NONE, &Route);
+			Who.ErrandFace = Site.ToWorldDirection(Home.Facing);
+			FSpaceDailyLife::Duty(Who, Back, MoveTemp(There), Frame(Round->CounterM, Home.Facing));
+			return true;
+		}
 		const double Rest = 6.+Who.Chance()*9.;
 		if (Round->bPlates) { There = {{EAct::BarWait, Rest+2.}}; }
 		else { There = {{Round->bAside && Who.Daily && Who.Daily->LaidOut() ? EAct::TrayAside : EAct::TrayBack, Rest}}; }
@@ -442,6 +491,21 @@ bool FSpaceQuarterPatrons::NextRound(ASpaceNpc& Who)
 		FSpaceDailyLife::Duty(Who, Back, MoveTemp(There), Frame(Round->CounterM, Home.Facing));
 		return true;
 	}
+	if (Round->Waits > 0)
+	{
+		const bool bReady = Who.Daily && Who.Daily->LaidOut();
+		// (The kitchen never brings it while somebody watches the counter. Then this was the last table for now.)
+		if (!bReady && ++Round->Waits > 6) { UE_LOG(LogTemp, Display, TEXT("[patrons] %s has waited long enough for an order"), *Who.GetName()); EndRound(Site, *Round); return false; }
+		Who.VisitRest = {Who.FloorAt};
+		Who.Errand = ASpaceNpc::EErrand::Browse;
+		Who.ErrandAt = Who.FloorAt; Who.ErrandFace = Site.ToWorldDirection(Home.Facing); Who.ErrandFor = bReady ? 3.2 : 6.+5.*Who.Chance(); Who.bThere = true;
+		if (bReady)
+		{
+			Round->Waits = 0;
+			FSpaceDailyLife::Duty(Who, EAct::None, {{Round->bPlates ? EAct::PlateTake : EAct::TrayTake, 3.4}}, Frame(Round->CounterM, Home.Facing));
+		}
+		return true;
+	}
 	if (Round->bKnown) { Round->bKnown = false; }
 	else if (!FindTable(Site, *Round, Who))
 	{
@@ -455,11 +519,13 @@ bool FSpaceQuarterPatrons::NextRound(ASpaceNpc& Who)
 	const EAct Out = Round->bPlates ? EAct::PlateCarry : Who.Chance() < .45 ? EAct::TrayHigh : EAct::TrayCarry;
 	if (Round->bPlates) { There = {{EAct::PlateSet, 7.}}; }
 	else { There = {{EAct::TraySet, 4.4}, {EAct::TraySetBowl, 6.}}; }
-	Round->bAtTable = true; Round->Sides = 0;
+	Round->bAtTable = true; Round->Sides = Round->Caught = 0;
 	++Round->Laps; Round->bAsked = false; Round->bNextPlates = Who.Chance() < .35;
 	const FVector Goal = Route.Last();
 	Who.VisitRest = {Goal};
-	Who.Begin(ASpaceNpc::EErrand::Browse, Goal, Round->bPlates ? 6.6 : 9.6, INDEX_NONE, &Route);
+	// (Both plates are down after three seconds: a word, and away.)
+	static const bool bPriorLinger = FParse::Param(FCommandLine::Get(), TEXT("PriorLinger"));
+	Who.Begin(ASpaceNpc::EErrand::Browse, Goal, Round->bPlates ? (bPriorLinger ? 6.6 : 4.9) : 9.6, INDEX_NONE, &Route);
 	Who.ErrandFace = Site.ToWorldDirection(Round->FaceM);
 	FSpaceDailyLife::Duty(Who, Out, MoveTemp(There), Frame(Round->BoardM, Round->FaceM));
 	return true;
@@ -497,6 +563,29 @@ bool FSpaceQuarterPatrons::AnotherSide(ASpaceNpc& Who)
 	};
 	const FVector Side = FVector::VectorPlaneProject(Floor-Middle, Up).GetSafeNormal(UE_SMALL_NUMBER, -Who.Facing);
 	const EAct Out = Round->bPlates ? EAct::PlateCarry : EAct::TrayCarry;
+	// Not at the table at all, but caught at a door post on the way: back to the last corner they came round, and on from there. (They looked at the post for thirteen seconds, a plate in each hand.)
+	static const bool bTries = FParse::Param(FCommandLine::Get(), TEXT("WaiterTries"));
+	if (bTries && FVector::VectorPlaneProject(Site.ToWorld(Round->WayM.Last())-Floor, Up).SizeSquared() > 130.*130. && Round->Caught < 2)
+	{
+		++Round->Caught;
+		int32 Leg = 0;
+		double Best = 1.e18;
+		for (int32 I = 0; I < Round->WayM.Num()-1; ++I)
+		{
+			if (const double Off = FMath::PointDistToSegmentSquared(Floor, Site.ToWorld(Round->WayM[I]), Site.ToWorld(Round->WayM[I+1])); Off < Best) { Best = Off; Leg = I; }
+		}
+		TArray<FVector> Route;
+		for (int32 I = Leg; I < Round->WayM.Num(); ++I) { Route.Add(Site.ToWorld(Round->WayM[I])); }
+		TArray<TPair<EAct, double>> There;
+		if (Round->bPlates) { There = {{EAct::PlateSet, 7.}}; } else { There = {{EAct::TraySet, 4.4}, {EAct::TraySetBowl, 6.}}; }
+		UE_LOG(LogTemp, Display, TEXT("[patrons] %s was caught on the way to the table, and goes on from the last corner"), *Who.GetName());
+		const FVector Goal = Route.Last();
+		Who.VisitRest = {Goal};
+		Who.Begin(ASpaceNpc::EErrand::Browse, Goal, Round->bPlates ? 4.9 : 9.6, INDEX_NONE, &Route);
+		Who.ErrandFace = Site.ToWorldDirection(Round->FaceM);
+		FSpaceDailyLife::Duty(Who, Out, MoveTemp(There), Frame(Round->BoardM, Round->FaceM));
+		return true;
+	}
 	const auto Go = [&](TArray<FVector>& Route, const FVector& FaceM, const FVector& AtM, TArray<TPair<EAct, double>>&& There, const double Stay)
 	{
 		const FVector Goal = Route.Last();
@@ -577,15 +666,19 @@ void FSpaceQuarterPatrons::UpdateRounds(ASpaceSite& Site, const FVector& Eye, co
 		// The kitchen stands the next table's order on the counter while they are out with this one, and when nobody looks.
 		static const bool bPriorPass = FParse::Param(FCommandLine::Get(), TEXT("PriorPass"));
 		const bool bLooked = (Counter-Eye).GetSafeNormal().Dot(Ahead) > .45 && FVector::DistSquared(Counter, Eye) < FMath::Square(3000.);
-		if (Each.bAtTable && Each.bAside && Off > 250. && !bLooked && !bPriorPass)
+		if (((Each.bAtTable && Off > 250.) || Each.Waits > 0) && Each.bAside && !bLooked && !bPriorPass)
 		{
 			const FVector Face = Site.ToWorldDirection(Plan->Places()[Each.Place].Slots[Each.HomeSlot].Facing);
-			if (FSpaceDailyLife::LayOut(Who, Each.bNextPlates ? EAct::PlateTake : EAct::TrayTake, FTransform(FRotationMatrix::MakeFromXZ(Face, Site.GetActorUpVector()).ToQuat(), Counter)))
+			if (FSpaceDailyLife::LayOut(Who, (Each.Waits > 0 ? Each.bPlates : Each.bNextPlates) ? EAct::PlateTake : EAct::TrayTake, FTransform(FRotationMatrix::MakeFromXZ(Face, Site.GetActorUpVector()).ToQuat(), Counter)))
 			{
-				UE_LOG(LogTemp, Display, TEXT("[patrons] %s: %s ready on the counter"), *Who.GetName(), Each.bNextPlates ? TEXT("two plates stand") : TEXT("a tray stands"));
+				UE_LOG(LogTemp, Display, TEXT("[patrons] %s: %s ready on the counter"), *Who.GetName(), (Each.Waits > 0 ? Each.bPlates : Each.bNextPlates) ? TEXT("two plates stand") : TEXT("a tray stands"));
+				if (Each.Waits > 0 && Who.bThere) { Who.ErrandFor = FMath::Min(Who.ErrandFor, .8+1.6*Who.Chance()); }
 			}
 		}
 		if (!Each.bAtTable && !Who.bThere && Off < 420. && !Each.bAsked && !bPriorPass) { Each.bAsked = true; FSpaceDailyLife::MakeWay(Who, Stand); }
+		// (And at the table, before they get there.)
+		static const bool bPriorDuty = FParse::Param(FCommandLine::Get(), TEXT("PriorDutyBeside"));
+		if (Each.bAtTable && !Who.bThere && !Each.bAsked && !bPriorDuty && FVector::DistSquared(Who.FloorAt, Who.ErrandAt) < 420.*420.) { Each.bAsked = true; FSpaceDailyLife::MakeWay(Who, Who.ErrandAt); }
 	}
 	if (Rounds.Num() >= Most) { return; }
 	const auto& Walks = *Site.PassageWalks();
@@ -644,10 +737,20 @@ void FSpaceQuarterPatrons::UpdateRounds(ASpaceSite& Site, const FVector& Eye, co
 		if (!Site.SmartObjects().ClaimSlotById(Stop.Slot, Person->SmartClaimantId, Claim, false)) { Refuse(TEXT("counter could not be claimed")); Person->Destroy(); continue; }
 		Round.Claim = Claim.ClaimHandle; Round.Claimant = Person->SmartClaimantId;
 		FVector Board = At+(Up^Face)*Along*.6+Face*(Edge+14.)+Up*High;
-		for (const double Shift : {0., 16., 32., -16.})
+		static const bool bPriorOrder = FParse::Param(FCommandLine::Get(), TEXT("PriorOrder"));
+		for (const double Shift : {0., 16., 32., -16., -32., 48., -48.})
 		{
 			if (!RoomBeside(*Site.GetWorld(), Board+(Up^Face)*Shift, Face, Up)) { continue; }
+			if (bPriorOrder && (Shift < -20. || Shift > 40.)) { continue; }
 			Round.bAside = true; At += (Up^Face)*Shift; Board += (Up^Face)*Shift; break;
+		}
+		if (!Round.bAside && !bPriorOrder)
+		{
+			// (Nowhere for the next order to stand: nobody is served from here.)
+			Refuse(TEXT("no room beside for the next order")); NoRound.Add(Stop.Slot, Now+600.);
+			Site.SmartObjects().ReleaseClaim(Claim.ClaimHandle, Person->SmartClaimantId);
+			Person->Destroy();
+			continue;
 		}
 		Round.StandM = Site.SiteMetersFromLocalCm(Site.GetActorTransform().InverseTransformPositionNoScale(At), true);
 		Round.CounterM = Site.SiteMetersFromLocalCm(Site.GetActorTransform().InverseTransformPositionNoScale(Board), true);

@@ -17,6 +17,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from Tools.qa import meridian_arcades
+from Tools.qa.meridian_landmarks import NAMES
 from Tools.qa.meridian_routes import visitor_map, waterfront
 from Tools.sites.city_gen_v2.districts.crossings_graph import _Streets
 from Tools.sites.city_gen_v2.districts.crossings import CENTRE_TOLERANCE, GROUP
@@ -148,9 +149,12 @@ def outer_lots(work, document, activity, extra, site, blocks):
                       banks=''.join(path(line) for _, _, line in banks))
         if bid in by_id:
             by_id[bid]['shapes'].update(shapes)
+            by_id[bid]['doors'].extend(xy(knot) for lot, knot in extra.entrances if lot == bid)
             continue
         towers = [h.address for h in extra.towers.get(bid, ())]
         name = ('Tower ' if len(towers) == 1 else 'Towers ') + ', '.join(map(str, towers))
+        if bid in extra.landmarks:
+            name = extra.landmarks[bid] + ' · ' + name
         x0, y0, x1, y1 = plot.bounds
         places = activity.get(bid, [])
         public = extra.public[bid]
@@ -159,7 +163,9 @@ def outer_lots(work, document, activity, extra, site, blocks):
         doors.extend(xy(sill) for _, sill, _ in banks)
         doors.extend(xy(sill) for sill, _, _ in extra.sills.get(bid, ()))
         yield plot, dict(bid=bid, zone=zone, annex=True, form='tower' if towers else 'court',
-                         name=name if towers else 'Connecting court',
+                         name=name if towers else ('Lower street' if bid in extra.fronts else
+                                                    'Lantern stair' if any(i in extra.destinations for i in public)
+                                                    else 'Connecting court'),
                          box=[xy((x1, y0)), xy((x0, y1))],
                          areas=dict(plot=plot.area, previous=before.area),
                          shapes=dict(plot=footprint(plot), previous=footprint(before.simplify(.06)),
@@ -183,7 +189,15 @@ def map_context(drawing, document, plots, added=None, quay=None, *, site=None, e
         for row in survey.chunks(world, 'terraces'):
             if row['block_id'] in extra.public:
                 plans[row['block_id']] = dict(zone=row['district'])
-    for ids in neighbourhoods(plots, links):
+    groups = list(neighbourhoods(plots, links))
+    if extra and extra.fronts:
+        # Remote shop runs are addresses on this same city map. Isolated
+        # strips need the common area selector and geographical context.
+        # This does not join components of the pedestrian graph.
+        ordinary = {p['bid'] for p in drawing['plans']}
+        if sum(bool(ordinary.intersection(ids)) for ids in groups) == 1:
+            groups = [sorted(plots)]
+    for ids in groups:
         area = s.union_all([plots[bid] for bid in ids])
         dock = waterfront(world) if quay in ids else None
         context, edges = streets(area, world, shells, network, added, dock)
@@ -191,7 +205,7 @@ def map_context(drawing, document, plots, added=None, quay=None, *, site=None, e
         zone = Counter(plans[bid]['zone'] for bid in ids).most_common(1)[0][0]
         name = zone.replace('_', ' ').title()
         landmarks = []
-        for bid, label in ((701, 'Calyx'), (113, 'Foundry')):
+        for bid, label in NAMES.items():
             site = sites[bid]
             if bid not in plots and site.distance(area) < 100:
                 landmarks.append(dict(name=label, bid=bid, plot=footprint(site), pos=xy(site.centroid.coords[0])))
@@ -407,7 +421,7 @@ def build(work, root, slug, title, sweep=None, arrival=None):
         b['paths'] = '' if document.get('walkways') else ''.join(path(line) for line in plan['routes'])
         blocks.append(b)
     traffic = read(work/'pedestrian.json')['traffic'] if (work/'pedestrian.json').is_file() else None
-    extra = meridian_arcades.load(work, document, drawing['jobs'], traffic)
+    extra = meridian_arcades.load(work, document, drawing['jobs'], traffic, checked)
     site = city_survey()
     if extra:
         for plot, b in outer_lots(work, document, activity, extra, site, blocks):
@@ -415,6 +429,12 @@ def build(work, root, slug, title, sweep=None, arrival=None):
                 raise ValueError("Duplicate tower parcel")
             plots[b['bid']] = plot
             blocks.append(b)
+        for b in blocks:
+            fronts = extra.fronts.get(b['bid'])
+            if fronts:
+                b['doors'].extend(xy(sill) for _, sill, _ in fronts)
+                b['counters'] += len(fronts)
+                b['shapes']['banks'] = b['shapes'].get('banks', '') + ''.join(path(row) for _, _, row in fronts)
         if set(activity) - plots.keys():
             raise ValueError("Activity without an atlas address")
     report = read(work/'crossings.json')
@@ -440,21 +460,29 @@ def build(work, root, slug, title, sweep=None, arrival=None):
             title = 'Meridian districts'
         elif drawing['plans'][0]['zone'] != 'maritime_harbor':
             title = areas[0]['name']
+    # The game sweeps every walk owned by the selected lots, including
+    # additional lower-street and lookout paths outside the offline audit.
+    native_count = numbers['route_count'] + (extra.supplements if extra else 0)
     proof = game_walk(sweep, work/'architecture/meridian_next_quarters_v1.json',
-                      len(checked), numbers['route_count'], arrival, ordinary=set(checked))
+                      len(checked), native_count, arrival, ordinary=set(checked))
     data = dict(title=title, blocks=blocks, links=links, areas=areas, photos=photos, proof=proof,
                 life=slug=='meridian-streetlife', **numbers)
     data['visitor'] = visitor_map(document, drawing['plans'], checked, links, extra, traffic)
     if data['visitor'] and traffic:
         data['doorLinks'] = True
         targets = data['visitor'].pop('thresholds')
+        landings = data['visitor'].pop('landings', {})
         for b in blocks:
+            if b['bid'] in landings:
+                b['landings'] = landings[b['bid']]
             for point, target in zip(b['doors'], targets[b['bid']], strict=True):
                 point.append(target)
     if extra:
         data['additional'] = dict(lots=len(extra.public), towers=len(extra.towers),
                                   routes=sum(map(len, extra.public.values())),
                                   venues=sum(len(activity.get(bid, ())) for bid in extra.public))
+        if extra.destinations:
+            data['additional']['extensions'] = Counter(kind for _, kind in extra.destinations.values())
     template = Path(__file__).with_suffix('.html').read_text()
     template = template.replace('/* VISITOR */', Path(__file__).with_name('meridian_routes.js').read_text())
     raw = json.dumps(data, separators=(',', ':'), allow_nan=False).replace('<', r'\u003c')

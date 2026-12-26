@@ -116,7 +116,8 @@ void ASpaceRaider::Launch(ASpaceBattle* InBattle, const int32 InJob, const uint3
 	Body->SetStaticMesh(FSpaceShipExterior::ResolveHull(Resolved));
 	Body->SetRelativeRotation(bModern ? FRotator::ZeroRotator : FRotator(0.0, -90.0, 0.0));
 	Body->EmptyOverrideMaterials();
-	Exterior.Build(*Body, Kind, FPackageName::ObjectPathToPackageName(Resolved), Side, false, Role == ESpaceCraftRole::Lander);
+	Exterior.Build(*Body, Kind, FPackageName::ObjectPathToPackageName(Resolved), Side, bModern && FSpaceRaiderPilot::Wanted(), Role == ESpaceCraftRole::Lander);
+	if (bModern) { Flyer.Seat(*Body, Kind, Side, PilotSeed); }
 	Muzzles = Kind.Muzzles;
 	NozzlesCm.Reset();
 	for (const FVector4& Each : Kind.NozzlesM)
@@ -621,6 +622,7 @@ void ASpaceRaider::Tick(const float DeltaSeconds)
 	}
 	SinceHit += Dt;
 	Life += Dt;
+	Flyer.Look(Prey.Get(), Dt);
 	HitsLately = FMath::Max(HitsLately - 6.0 * Dt, 0.0);
 	// Shields gone and the hull going: out of it, until the shields are back. A green raider keeps going.
 	// (Only the seasoned know to do it and come back; a green or middling raider, hurt that badly, is gone; the rest fight on.)

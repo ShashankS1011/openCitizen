@@ -3,12 +3,13 @@
 Call strip() at the start of assembly.remove_crossings, before removing any
 other fitted modules. Call install() after the pedestrian graph and restored
 approaches have been added in District.integrate. No new lights, scales,
-districts or per-lot geometry. Only the used designs become Works parts.
+districts or collision proxies for the optional terrace surfacing.
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,6 +17,7 @@ from ....quarters import survey
 from ....quarters.publish import KIT, Library, packed, read
 from ....urban_blocks import kit, publish
 from .. import select
+from ... import layers
 from . import beds, collection
 
 
@@ -35,10 +37,18 @@ def _start(doc):
     return first
 
 
+def _surfacing(name):
+    """Unpaired relief on a measured wall or walking surface."""
+    return bool(re.fullmatch(r"ub49_parvis_[1-9][0-9]*_grade|ub49_wallfront_[a-z]+_[a-z]+", name))
+
+
 def strip(doc):
-    """Remove this pass only, with both crowns of each bed. Verify the slice."""
+    """Remove this pass and the layers after it, with both crowns of each bed."""
+    layers.strip(doc)
     tag = doc.get("roadside")
-    keys = {r["id"] for r in doc["parts"] if r["id"].startswith(collection.PREFIX)}
+    # Overhead lines (districts.washlines) join the same signed batch.
+    late = collection.PREFIX, "ub49_wash_"
+    keys = {r["id"] for r in doc["parts"] if r["id"].startswith(late) or _surfacing(r["id"])}
     if not tag and not keys:
         return
     if not keys or not tag or tag.get("version") != 1:
@@ -81,7 +91,10 @@ def _attach(data, lib, doc, first, parts, poses):
     start = _street_tail(data, doc["placements"])
     before = data["package_count"]
     additions = set(parts)
-    if additions.intersection(data["block_part_ids"]) or not additions.issubset(lib.paired):
+    skins = {k for k in additions if _surfacing(k)}
+    solids = additions - skins
+    if (additions.intersection(data["block_part_ids"]) or
+            not solids.issubset(lib.paired) or skins.intersection(lib.paired)):
         raise ValueError("Unpaired or previously attached street fixture")
     expected = {name for name, _ in poses}
     if not additions <= expected or expected - additions - set(beds.ANGLES):
@@ -98,7 +111,7 @@ def _attach(data, lib, doc, first, parts, poses):
     i = start + first
     n = len(data["instances"])
     out["instances"][i:] = out["instances"][n:] + out["instances"][i:n]
-    expected = before + len(absent) + len(additions)
+    expected = before + len(absent) + len(solids)
     if (
         out["package_count"] != expected
         or out["cuts"][:-1] != data["cuts"][:-1]
@@ -115,7 +128,10 @@ def install(district, data, *, nursery=None, reserved=()):
     doc = _current(district,data)
     if 'roadside' in doc:
         raise ValueError("Already installed street fittings")
-    rows = select(data, folders=district.folders, bids=district.rows, reserved=reserved)
+    rows = select(
+        data, folders=district.folders, bids=district.rows, reserved=reserved,
+        towers={h.bid for h in getattr(district, "towers", ())},
+    )
     if not rows:
         return []
     parts, poses, report = collection.compose(data, rows, nursery)
@@ -126,6 +142,8 @@ def install(district, data, *, nursery=None, reserved=()):
 def extend(district,data,parts,poses,report,export):
     """Add the terrace furniture to the signed batch immediately before the spans."""
     doc = _current(district,data)
+    if doc.get("layers"):
+        raise ValueError("Take the late street layers off before extending the roadside pass")
     if "roadside" in doc:
         old = read(district.work/"roadside.json")
         previous = old.pop("sites")

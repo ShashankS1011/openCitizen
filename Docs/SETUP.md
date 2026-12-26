@@ -9,7 +9,7 @@ For people who have been invited and hold a private asset link. Only want to pla
 | --- | --- |
 | Engine | **Unreal Engine 5.8** (Epic Games Launcher on Windows and macOS, Epic's prebuilt download on Linux). You need an Epic account and must have accepted Epic's licence yourself. |
 | Graphics card | DirectX 12 or Vulkan 1.3 with Shader Model 6, 12 GB of memory or more. The target is 30 fps at 1080p on a card two to three times as fast as a Tesla T4. |
-| Disk | about 150 GB free on an SSD: 45 GB of assets, the rest for the engine and its shader cache |
+| Disk | about 200 GB free on an SSD: 54 GB of assets, the rest for the engine and its shader cache |
 | Memory | 32 GB, better 64 GB |
 | Tools | Git, Python 3.9 or newer. **Windows:** Visual Studio 2022 with "Game development with C++". **Linux:** the toolchain that comes with the engine. |
 
@@ -29,7 +29,7 @@ link**. Keep it in quotation marks:
 python Tools/get_dev_content.py "<private link>"
 ```
 
-- It fetches about 45 GB and can be stopped and started again at any time.
+- It fetches about 55 GB and can be stopped and started again at any time.
 - Run the same command again after `git pull`: it fetches only what has changed.
 - It does not include the source models for `Tools/blender` (ships, clothes, buildings). Ask for them if you need them.
 - **Do not pass on the link or the files, and never commit them.** `.gitignore` keeps the usual kinds out; look at
@@ -44,6 +44,13 @@ Epic's own shaders:
 ```bash
 python Tools/engine/patch_nanite_velocity.py "<folder of UE 5.8>"
 python Tools/engine/patch_cloud_steps.py "<folder of UE 5.8>"
+```
+
+**When you update an older copy:** the cloud patch has changed. If the build stops with "The cloud patch in this engine has number …",
+fetch the assets again (step 2), run this line once, and build:
+
+```bash
+python Tools/engine/patch_cloud_steps.py "<folder of UE 5.8>" --again
 ```
 
 `--undo` puts the original back. Close the editor first. On Windows the folder is usually `C:\Program Files\Epic Games\UE_5.8`,
@@ -66,13 +73,21 @@ The map in the editor is nearly empty, that is right: worlds, towns and people a
 start the game without the editor's windows:
 
 ```bash
-<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven -MeridianNext -ArdenGround -ArdenGrassLOD=1 -GrassFraction=1 -FullGrassM=158 -StrataLOD -StrataCliffs -BiomeShaders -RockSkin
+<UnrealEditor> "<path>/SpaceGame.uproject" -game -windowed -ResX=1920 -ResY=1080 -StartPort=Valehaven
 ```
 
-Give the whole line. Without the switches after `-StartPort=` the game still draws the older, emptier land and the smaller Port
-Meridian; they will become the default. For Play inside the editor, put the same switches after the project file when you start the editor.
+The new land and the full Port Meridian are the default now, the long line of switches from before is no longer needed. It does no harm.
 
-`-StartPort=` also takes `Meridian`, `MosKarris` and `Highport`. `-NoNpcs` leaves the people out on a slow card.
+`-StartPort=` also takes `Meridian` and `MosKarris`. `-NoNpcs` leaves the people out on a slow card.
+
+**Packaging on Windows** needs Epic's own C++ runtime first, or the cook runs for hours and is then marked as failed: run
+`<UE 5.8>\Engine\Extras\Redist\en-us\vc_redist.x64.exe` once. Then:
+
+```bat
+<UE 5.8>\Engine\Build\BatchFiles\RunUAT.bat BuildCookRun -project=<path>\SpaceGame.uproject -noP4 -platform=Win64 -clientconfig=Development -build -cook -iterate -stage -pak -prereqs -archive -archivedirectory=<output folder>
+```
+
+If it stops, start the same command again: with `-iterate` the finished parts are kept.
 
 ## 5. Check that all is well
 
@@ -97,5 +112,6 @@ Then make a branch and read [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Torn or very dark clouds | The engine is not patched for clouds (step 3, second line) |
 | The graphics card is lost on Linux after a jump | Start with `-rdgasynccompute=0` and tell us card and driver |
 
-> This guide has not yet been followed from start to end on a fresh Windows machine. If a step is wrong, please open a pull request
-> or an issue.
+> On Windows, building and packaging were done on a fresh server with the engine built from source (5.8.4, Visual Studio 2022 Build Tools
+> 14.44). The way through the Epic Games Launcher and the editor has not been followed from start to end there yet. If a step is wrong,
+> please open a pull request or an issue.

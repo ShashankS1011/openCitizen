@@ -347,8 +347,15 @@ def _bridge_openings(network):
             previous.append((a, b))
 
 
+# Set to "quiet" for the designed signs of quiet_signs.py. The published tiles
+# are pinned by hash in districts/quarter_ground_v2.json, so changing this
+# needs a new receipt.
+SIGNAGE = None
+
+
 def build_chunk(chunk: dict[str, Any], network: StreetNetwork) -> ChunkMesh:
     bm = ChunkMesh(SLOTS)
+    bm.signage = SIGNAGE
     ox, oy, oz = [float(v) for v in chunk["origin"]]
 
     m_sw = SLOT_IDX["mn_sidewalk_curb"]

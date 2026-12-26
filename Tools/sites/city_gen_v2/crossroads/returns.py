@@ -1,7 +1,8 @@
 """Upper lanterns and the back of the entrance, viewed from the reading floor."""
 from __future__ import annotations
 
-from .channels import cubic, legend, ribbon, set_type
+from .. import quiet_signs
+from .channels import cubic, ribbon
 
 
 def lamp(m):
@@ -49,10 +50,10 @@ def build(m):
         q.box(.0,-.089,z,3.386,.124,.046,m.bronze)
         for x in (-1.577,-.606,.606,1.577):
             q.box(x,-.051,z,.061,.164,.093,m.brass)
-    set_type(q.elevation(y=-.123),"ARDEN",3.651,.637,.139,
-             edge=m.cobalt,face=m.brass,track=.298)
-    legend(q.elevation(y=-.122,z=-.591),"CIVIC READING ROOM",3.53,.206,.106,
-           m.cobalt,side=m.brass)
+    quiet_signs.on(q.elevation(y=-.123),"ARDEN LIBRARY",3.651,.637,.045,m.brass)
+    # A linen plate caught between the two lower rails.
+    quiet_signs.on(q.elevation(y=-.122,z=-.591),"CIVIC READING ROOM",3.53,.206,.05,
+                   m.cobalt,look="enamel",coat="linen")
     for side in (-1.,1.):
         g=q.moved(side=side)
         spring=cubic((2.278,-1.916),(2.321,.633),(1.827,.857),(.0,.857),18)

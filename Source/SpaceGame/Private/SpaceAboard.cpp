@@ -24,6 +24,8 @@
 #include "Serialization/JsonSerializer.h"
 #include "SpaceAnimInstance.h"
 #include "SpaceBattle.h"
+#include "SpaceFallComponent.h"
+#include "SpaceFightActs.h"
 #include "SpaceCharacter.h"
 #include "SpaceGameMode.h"
 #include "SpaceLog.h"
@@ -364,7 +366,8 @@ namespace SpaceCrewOps
 			Telemetry.bHasFire
 			|| Telemetry.bHasBreach
 			|| Telemetry.HullLevel < DamageIntegrityThreshold
-			|| Telemetry.ShieldLevel < DamageIntegrityThreshold
+			// (A shield is empty too when the plant has been off or it has just been fitted: only in a fight does that mean somebody hits her.)
+			|| (Telemetry.ShieldLevel < DamageIntegrityThreshold && (Telemetry.bActionStations || Telemetry.bBoardersAboard || Telemetry.bHostileCombatNear))
 			|| Telemetry.PowerHealth < DamageIntegrityThreshold
 			|| Telemetry.CoolerHealth < DamageIntegrityThreshold
 			|| Telemetry.WorstSubsystemHealth < DamageIntegrityThreshold;
@@ -1784,13 +1787,17 @@ void ASpaceNpc::TickDuty(const double Dt, const double Speed)
 
 void ASpaceNpc::WearLaidPose(USpaceAnimInstance& Pose, const SpaceBerth::FPose& Way, const FVector& From, const FVector& AlongX, const FVector& AlongY, const FVector& AlongZ)
 {
-	const FTransform Hips = Body->GetSocketTransform(TEXT("pelvis"), RTS_Component);
+	// (Falling by their weight, the body is somewhere else than the clip that goes on under it: that one goes by what it was measured from last.)
+	FSpaceFightActs::FFell& Fell = Acts().Fell;
+	const bool bFallsNow = Fell.bLoose && Fall && Fall->IsLoose();
+	if (!bFallsNow) { Fell.HipsKept = Body->GetSocketTransform(TEXT("pelvis"), RTS_Component); Fell.CarriedKept = GetActorQuat().UnrotateVector(Body->GetSocketLocation(TEXT("pelvis")) - GetActorLocation()); }
+	const FTransform Hips = Fell.HipsKept;
 	const double Size = GetActorScale3D().Z;
 	const auto Along = [&](const SpaceBerth::FPoint& P) { return AlongX*P.X + AlongY*P.Y + AlongZ*P.Z; };
 	const FVector Ahead = Along(Way.Ahead).GetSafeNormal(), Crown = Along(Way.Up).GetSafeNormal();
 	const FVector Left = FVector::CrossProduct(Ahead, Crown);
 	const FQuat Turn = FRotationMatrix::MakeFromXZ(Ahead, Crown).ToQuat();
-	const FVector Carried = GetActorQuat().UnrotateVector(Body->GetSocketLocation(TEXT("pelvis")) - GetActorLocation());
+	const FVector Carried = Fell.CarriedKept;
 	SetActorLocationAndRotation(From + Along(Way.Pelvis)*100. - Turn.RotateVector(Carried), Turn);
 	FSpaceRidePose Laid;
 	Laid.bOn = true;
@@ -1824,6 +1831,7 @@ void ASpaceNpc::WearLaidPose(USpaceAnimInstance& Pose, const SpaceBerth::FPose& 
 	Pose.Bridge.HandIKAlpha = 0.f;
 	Pose.Bridge.HeldPropId = NAME_None;
 	ShowGun(bKeepLaidGun && GunBite > 0.0);
+	Pose.Ride.bGun = bKeepLaidGun && GunBite > 0.0;
 	if (const APlayerController* Viewer = GetWorld()->GetFirstPlayerController(); Viewer && Viewer->PlayerCameraManager)
 	{
 		Pose.Bridge.ViewerDistanceCm = static_cast<float>(FVector::Dist(Viewer->PlayerCameraManager->GetCameraLocation(), GetActorLocation()));
@@ -1913,10 +1921,23 @@ void ASpaceNpc::PickFall(const FVector& FromCm)
 		const FVector From = FVector::VectorPlaneProject(FromCm - FloorAt, Up).GetSafeNormal();
 		FCollisionQueryParams Query(TEXT("FallWay"), true, this);
 		Best = -1.e9;
+		// (And not across somebody who lies there already: whoever was shot tending one fell with their legs through them, and lay so for half a minute.)
+		static const bool bPriorOnto = FParse::Param(FCommandLine::Get(), TEXT("PriorFallsOnto"));
+		TArray<FVector, TInlineAllocator<32>> Lying;
+		if (!bPriorOnto && GetWorld())
+		{
+			for (TActorIterator<ASpaceNpc> It(GetWorld()); It; ++It)
+			{
+				if (*It == this || !It->IsOutOfIt() || !It->Body || FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) > FMath::Square(420.)) { continue; }
+				for (const TCHAR* Bone : {TEXT("head"), TEXT("spine_03"), TEXT("pelvis"), TEXT("calf_l"), TEXT("calf_r"), TEXT("foot_l"), TEXT("foot_r")}) { Lying.Add(FVector::VectorPlaneProject(It->Body->GetSocketLocation(Bone) - FloorAt, Up)); }
+			}
+		}
 		for (const double Turn : {0., .8, -.8, 1.57, -1.57, 2.4, -2.4, UE_DOUBLE_PI})
 		{
 			const FVector Ahead = FQuat(Up, Turn).RotateVector(Facing);
-			double Score = .9*Ahead.Dot(From) - .12*FMath::Abs(Turn);
+			double Nearest = 60.;
+			for (const FVector& Point : Lying) { Nearest = FMath::Min(Nearest, FMath::PointDistToSegment(Point, Ahead*45., -Ahead*130.)); }
+			double Score = -3.*(1. - Nearest/60.) + .9*Ahead.Dot(From) - .12*FMath::Abs(Turn);
 			for (const double Far : {60., 115.})
 			{
 				FVector Floor;
@@ -1957,6 +1978,7 @@ bool ASpaceNpc::TickRise(const double Dt)
 	USpaceAnimInstance* Pose = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
 	if (RiseFor <= 0. || !Pose) { return false; }
 	if (RiseFromGround(Dt)) { return true; }
+	if (RiseFor <= 0.) { return false; } // (up, and the fight goes on with them in this very frame)
 	RiseFor -= Dt;
 	if (bLaidDown && LayDown(DownedFor, true, 1. - FMath::Max(RiseFor, 0.) / SpaceDowned::RiseSec))
 	{
@@ -1996,6 +2018,9 @@ void ASpaceNpc::TickDowned(const double Dt)
 			Health = 0.5;
 			DeadFor = 30.0; // (they are on the deck already: no falling down a second time)
 			TakeHit(1000.0, GetActorLocation(), DownedBy.Get());
+			// (And on in the same pose at once: until they were next looked at they stood upright, for one frame.)
+			static const bool bPriorDead = FParse::Param(FCommandLine::Get(), TEXT("PriorLieDead"));
+			if (!bPriorDead && !Berth && IsDead()) { LieDead(); }
 			return;
 		}
 	}

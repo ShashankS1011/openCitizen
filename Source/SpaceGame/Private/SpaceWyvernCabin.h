@@ -78,6 +78,9 @@ private:
 	TSharedPtr<FSpaceCourierRack> Courier;
 	TArray<TWeakObjectPtr<USceneComponent>> Parts;
 	TStrongObjectPtr<UStaticMesh> CaseAssets[wyvern::cabin::Families];
+	TStrongObjectPtr<UStaticMesh> Sundries[3];
+	/** What lies in a place of the rack while it holds no freight (none before the armoured ship's rooms are imported). */
+	UStaticMesh* LooseIn(int32 Bay) const;
 	TWeakObjectPtr<UStaticMeshComponent> Cases[wyvern::cabin::CaseCount];
 	TWeakObjectPtr<UMaterialInstanceDynamic> Locks[wyvern::cabin::CaseCount];
 	TWeakObjectPtr<UMaterialInstanceDynamic> Chill[wyvern::cabin::CaseCount];
@@ -106,9 +109,11 @@ private:
 	TWeakObjectPtr<URectLightComponent> BellyBounce;
 	TWeakObjectPtr<URectLightComponent> PodBounce[2]; // the same under each engine pod, which lie beyond its reach
 	TWeakObjectPtr<UPointLightComponent> RampLamps[2];
+	TWeakObjectPtr<USpotLightComponent> EntryLamp;
 	double BellyWas = 0.;
 	void UpdateBelly(const FVector& EyeCm);
-	void UpdateRampLamps();
+	double EntryAboard = 0.;
+	void UpdateRampLamps(const FVector& EyeCm);
 	TWeakObjectPtr<UDirectionalLightComponent> Sun;
 	double CanopyWas = 0., CanopySaid = 0.;
 	double DoorwayWas = 0., DoorwaySaid = 0.;
@@ -130,6 +135,7 @@ private:
 	int32 CargoLine = 0;
 	int32 ServiceBay = 0;
 	int32 Lighting = INDEX_NONE;
+	float RoomGiven = 1.f, DoorGiven = 1.f;	// what of their strength the lamps have now (SpaceSeatLevel.h)
 	int32 ActiveDrawer = INDEX_NONE;
 	bool bAwaitingDrawer = false;
 	bool bCrewLowered = false; // one of the crew let the worktop down, and will put it up again

@@ -15,7 +15,7 @@ if (Alt < CloudTopM && Alt > -900.)
     // A texel of the map is a kilometre or two: stir the lookup so its grid never shows.
     float4 Stir = SKY_VOLUME(ShapeMap, Air * (SeaM / 23700.), 0.);
     float4 Fret = SKY_VOLUME(ShapeMap, Air * (SeaM / 7900.) + .61, 1.);
-    float4 Map = SKY_CUBE(WeatherMap, Air + ((float3(Stir.b, Stir.r, Stir.g) - .5) * 2600. + (float3(Fret.g, Fret.b, Fret.r) - .5) * 1100.) / SeaM, MapLod);
+    float4 Map = SKY_CUBE(WeatherMap, Air + ((float3(Stir.b, Stir.r, Stir.g) - .5) * 2600. + (float3(Fret.g, Fret.b, Fret.r) - .5) * 1100.) / SeaM, MapLod + MapSoft);
     Map.r *= CoverScale;
     Map.ba *= min(1., CoverScale);
     // Weather asked for by the story: a rain front over one place.

@@ -1,4 +1,5 @@
 #include "SpaceDailyStreet.h"
+#include "SpaceBodySteps.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
@@ -40,7 +41,26 @@ bool FSpaceDailyStreet::GiveRoom(ASpaceNpc& Who, const APawn* Player, const doub
 	const FVector Up = Who.Up, All = Them.At-Who.FloorAt, Gap = FVector::VectorPlaneProject(All, Up);
 	const double Far = Gap.Size();
 	Life.RoomWait -= Dt;
-	if (Far > 220. || FMath::Abs(All.Dot(Up)-90.) > 130.) { Life.RoomClose = 0.; Life.RoomLeft = 0.; return false; }
+	const bool bAsked = Life.bRoomAsked && Life.RoomLeft > 0. && Who.Mood == ASpaceNpc::EMood::Calm && Who.Sitting <= .05 && !Who.IsOutOfIt();
+	if (Life.RoomLeft > 0. && Who.Mood == ASpaceNpc::EMood::Calm && Who.Sitting <= .05 && !Who.IsOutOfIt())
+	{
+		const FVector Was = Who.FloorAt;
+		if (const FSpaceBodySteps::EAside Goes = FSpaceBodySteps::Captured(Who, Life.RoomWay*Life.RoomLeft, FVector::ZeroVector, Speed, Dt); Goes != FSpaceBodySteps::EAside::None)
+		{
+			if (Goes == FSpaceBodySteps::EAside::There) { Life.RoomLeft = 0.; }
+			Look = Who.Facing;
+			return true;
+		}
+		if (const FSpaceBodySteps::EAside Goes = FSpaceBodySteps::Over(Who, Life.RoomWay*Life.RoomLeft, Speed, Dt); Goes != FSpaceBodySteps::EAside::None)
+		{
+			Life.RoomLeft = FMath::Max(Life.RoomLeft-FVector::VectorPlaneProject(Who.FloorAt-Was, Up).Size(), .01);
+			if (Goes == FSpaceBodySteps::EAside::There) { Life.RoomLeft = 0.; }
+			Look = Who.Facing; // (they turned right round to go eighty centimetres, and back again after it)
+			return true;
+		}
+	}
+	if (!bAsked) { Life.bRoomAsked = false; }
+	if (!bAsked && (Far > 220. || FMath::Abs(All.Dot(Up)-90.) > 130.)) { Life.RoomClose = 0.; Life.RoomLeft = 0.; return false; }
 	if (Life.RoomLeft > 0.)
 	{
 		// (On their feet, begun and ended as a step is.)
@@ -79,6 +99,44 @@ bool FSpaceDailyStreet::GiveRoom(ASpaceNpc& Who, const APawn* Player, const doub
 			if (!Life.Company()) { Life.RoomWay = Ways[I]; Life.RoomLeft = Long; }
 			UE_LOG(LogTemp, Display, TEXT("[room] %s %s: %.0f cm off, %.0f beside the way"), *Who.GetName(), bInTheWay ? TEXT("steps aside") : TEXT("steps back"), Far, Off);
 			break;
+		}
+	}
+	return false;
+}
+
+bool FSpaceDailyLife::MeetsEye(const ASpaceNpc& Who, const double Now)
+{
+	// (A waiter with both hands at the counter smiled into the player's face for fifteen seconds.)
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorStares"));
+	if (bPrior || Who.bInDialogue) { return true; }
+	if (Now >= EyeFrom)
+	{
+		EyeTill = Now+(AtWork() ? 1.1+.9*Chance() : 1.7+1.5*Chance());
+		EyeFrom = EyeTill+(AtWork() ? 9.+9.*Chance() : 6.+8.*Chance());
+	}
+	return Now < EyeTill;
+}
+
+bool FSpaceDailyStreet::AskRoom(ASpaceNpc& Who, const ASpaceNpc& By, const FVector& Way, const TConstArrayView<FVector> Only)
+{
+	if (!Who.Daily || Who.Mood != ASpaceNpc::EMood::Calm || Who.bInDialogue || Who.bCrew || Who.ShipAboard() || Who.OnFlightDeck() || Who.Sitting > .05 || Who.IsOutOfIt()) { return false; }
+	FSpaceDailyLife& Life = *Who.Daily;
+	if (Who.StreetVelocity.SizeSquared() > 100. || Life.AtWork() || Life.bResting || Life.Errand || Who.bHasSmartClaim || Life.RoomWait > 0. || Life.RoomLeft > 0.) { return false; }
+	const FVector Side = Who.Up^Way;
+	const double Off = (Who.FloorAt-By.FloorAt).Dot(Side), To = Off < 0. ? -1. : 1.;
+	// (Away from the way first, then across it, then on ahead and out of it.)
+	const FVector Steps[] = {Side*(To*(88.-FMath::Min(FMath::Abs(Off), 60.))), Side*(-To*(88.+FMath::Abs(Off))), (Way+Side*To)*66., (Way-Side*To)*66.};
+	Life.RoomWait = 3.;
+	for (const FVector& Step : Only.IsEmpty() ? MakeArrayView(Steps) : Only)
+	{
+		FVector Floor;
+		const FVector At = Who.FloorAt+Step;
+		if (!Life.Company() && (!Who.FloorUnder(At, Floor) || FMath::Abs((Floor-At).Dot(Who.Up)) > 26.)) { continue; }
+		if (Life.Company() ? StepOver(Who, At) : Clear(Who, Who.FloorAt, At+Step.GetSafeNormal()*18.))
+		{
+			if (!Life.Company()) { Life.RoomWay = Step.GetSafeNormal(); Life.RoomLeft = Step.Size(); Life.bRoomAsked = true; }
+			UE_LOG(LogTemp, Display, TEXT("[room] %s lets %s by: %.0f cm off, %.0f beside the way"), *Who.GetName(), *By.GetName(), FVector::Dist(Who.FloorAt, By.FloorAt), Off);
+			return true;
 		}
 	}
 	return false;

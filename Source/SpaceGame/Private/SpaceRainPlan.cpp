@@ -3,10 +3,10 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpacePlaceLayer.h"
+#include "SpacePlaceSum.h"
 
 namespace RainPlan
 {
@@ -34,9 +34,7 @@ namespace RainPlan
 			|| !Plan->TryGetNumberField(TEXT("expected_staff"),Original) || Original!=130
 			|| !Plan->TryGetStringField(TEXT("interiors_sha1"),Expected)
 			|| !FFileHelper::LoadFileToArray(Bytes,*Manifest)) { return false; }
-		FSHAHash Actual;
-		FSHA1::HashBuffer(Bytes.GetData(),Bytes.Num(),Actual.Hash);
-		if (!Actual.ToString().Equals(Expected,ESearchCase::IgnoreCase)) { return false; }
+		if (!SpacePlaceSum::Same(TEXT("the water guild"),FPaths::GetCleanFilename(Manifest),Bytes,Expected)) { return false; }
 		for (const TCHAR* Key : {TEXT("blocks"),TEXT("block_part_ids"),TEXT("instances"),TEXT("walk_paths"),TEXT("npc_spots")})
 		{
 			const FRows *Old=nullptr,*More=nullptr;

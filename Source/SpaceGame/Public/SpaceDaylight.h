@@ -92,6 +92,30 @@ namespace SpaceDaylight
 		return .12 * Roof + (.145 + .735 * Roof) * Wall * Wall;
 	}
 
+	// Has the eye been set down somewhere else, or is it only travelling? Aboard a fast ship every frame is a long step. So a step counts as a jump
+	// only if it does not go on from the one before. After a real jump the next, small step is none.
+	struct EyeTravel
+	{
+		double X = 0., Y = 0., Z = 0.; // cm a second
+		bool Jumped(double StepX, double StepY, double StepZ, double Dt)
+		{
+			const double S = std::max(Dt, 1.e-4);
+			const double Step = std::sqrt(StepX*StepX + StepY*StepY + StepZ*StepZ);
+			const double Due = S * std::sqrt(X*X + Y*Y + Z*Z);
+			const double Off = std::sqrt((StepX-X*S)*(StepX-X*S) + (StepY-Y*S)*(StepY-Y*S) + (StepZ-Z*S)*(StepZ-Z*S));
+			X = StepX / S; Y = StepY / S; Z = StepZ / S;
+			return Step > 500. && Off > 500. + .5 * Due;
+		}
+	};
+
+	// What was found overhead a moment ago still counts for two seconds, then fades within one.
+	inline void HoldRoof(double& Held, double& For, double Found, double Dt)
+	{
+		if (Found >= Held - .02) { Held = Found; For = 0.; return; }
+		For += Dt;
+		if (For > 2.) { Held = std::max(Found, Held - Dt); }
+	}
+
 	// An occupied 36 x 27 m assembly hall is wider than the normal
 	// 13.7 m wall probes. Adapt through the open door over a walking
 	// distance. The portico, steps and the upper dome remain outside.
@@ -268,6 +292,15 @@ namespace SpaceDaylight
 		return 1.+(.54+.30*Ease(Veil))*Across*Inland*Low;
 	}
 
+	// How far one is in the streets of Port Meridian, in the site's metres: all of it to 3.8 km from its middle, nothing from 4.8 km on, and
+	// nothing from the air, where the land round the city is seen as well.
+	inline double MeridianStreets(double X, double Y, double Height)
+	{
+		if (!std::isfinite(X) || !std::isfinite(Y) || !std::isfinite(Height)) { return 0.; }
+		const auto Ease=[](double U){ U=std::clamp(U,0.,1.); return U*U*(3.-2.*U); };
+		return Ease((4800.-std::hypot(X,Y))/1000.) * Ease((900.-std::abs(Height))/600.);
+	}
+
 	// The same fill for every other place under a sky. With none, whatever stood in shade by day was close to black:
 	// a third of a parked ship, and people behind a wall. Harbour is what HarbourSky gives; where that has a say
 	// (it is above 1) it decides, and past the shore this takes over without a step.
@@ -276,6 +309,15 @@ namespace SpaceDaylight
 		if (!std::isfinite(Harbour)) { return 1.7; }
 		const double Share = std::clamp((Harbour-1.)/.54, 0., 1.);
 		return 1.7 + (Harbour-1.7)*Share;
+	}
+
+	// The two gains above lift the shade under a clear blue sky. The same on a sky full of white cloud lit the wood below brighter than the sun
+	// does, and all its colour went. So they go as clouds draw over; Least is what a closed sky keeps of them.
+	inline double UnderCloud(double Overhead, double Least)
+	{
+		if (!std::isfinite(Overhead) || !std::isfinite(Least)) { return 1.; }
+		const double U = std::clamp((Overhead-.06)/.62, 0., 1.);
+		return 1. + (std::clamp(Least,.05,1.)-1.)*U*U*(3.-2.*U);
 	}
 
 	// Diagnostic scale on the native captured sky. Vary it with the planet
@@ -442,6 +484,36 @@ namespace SpaceDaylight
 		Reading.ShadowLift+=.092*Mix;
 		return Reading;
 	}
+
+	// A lane between houses at noon: the whole picture in shade, and the least brightness still that of the open square, so people were black.
+	// The eye may open past it, as far as the picture asks. Gap: how many stops the picture stays below middle grey. Measured: 1.7 to 3.5 in the
+	// sun, in a wood and in a cabin, 5 to 7 in dark lanes. A soft start, then as much as is missing. Under a roof less: a hall is evenly lit.
+	inline double DarkStreet(double Gap, double Room, double Most)
+	{
+		if (!std::isfinite(Gap) || !std::isfinite(Room)) { return 0.; }
+		const double Over = std::max(0., Gap - 3.3 - 1.5*std::clamp(Room,0.,1.));
+		return std::min(std::max(0.,Most), Over < 2. ? .25*Over*Over : Over - 1.);
+	}
+
+	struct StreetEye
+	{
+		double Gap = 0., Opened = 0., Since = 0.;
+		bool Settled = false;
+
+		// Opens within two seconds and closes within half a one. The picture is measured over a second and a half, so that a turn of the head past a sunny
+		// gap does not pump; only a far brighter one (out into the sun) counts at once, a far darker one soon. After a jump shut until the light has come to rest.
+		void Look(double Now, double Room, double Most, double Share, double Dt, bool Jumped)
+		{
+			if (!std::isfinite(Now) || !(Dt > 0.)) { return; }
+			if (Jumped) { Gap = Now; Opened = Since = 0.; Settled = false; }
+			Since += Dt;
+			const double U = std::clamp(Now < Gap ? (Gap-Now-1.6)/1.2 : (Now-Gap-.5)/1.2, 0., 1.);
+			Gap += (Now-Gap) * -std::expm1(-Dt*(.7+(Now < Gap ? 7.3 : 2.8)*U*U*(3.-2.*U)));
+			Settled = Settled || (Since > 1.5 && std::abs(Now-Gap) < .12) || Since > 12.;
+			const double Want = Settled ? DarkStreet(Gap, Room, Most) * std::clamp(Share,0.,1.) : 0.;
+			Opened += (Want-Opened) * -std::expm1(-Dt*(Want > Opened ? 2. : 5.));
+		}
+	};
 
 	// Adapt daylit interiors less than a totally sealed room when openings
 	// occupy a large solid angle, while lifting short stretches of shade.

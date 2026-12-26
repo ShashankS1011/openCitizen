@@ -13,8 +13,13 @@ namespace wyvern::console
 	inline const FVector From(732., 0., 107.);
 	inline const FVector To(742., 0., 100.);
 
-	inline FTransform Placement()
+	// In the second ship (SCALE and TO of wyvern2_dash.py): both displays and their keys stand whole in the resting view.
+	constexpr double SecondScale = .74;
+	inline const FVector SecondTo(745., 0., 107.);
+
+	inline FTransform Placement(const bool bSecond = false)
 	{
-		return FTransform(FQuat::Identity, To - From*Scale, FVector(Scale));
+		const double Size = bSecond ? SecondScale : Scale;
+		return FTransform(FQuat::Identity, (bSecond ? SecondTo : To) - From*Size, FVector(Size));
 	}
 }

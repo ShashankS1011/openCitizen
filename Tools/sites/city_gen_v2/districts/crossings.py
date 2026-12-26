@@ -68,12 +68,12 @@ def _neighbours(ids, pairs, rows):
 
 
 class _Pavement:
-    def __init__(self, plan, margin):
+    def __init__(self, plan, margin, *, outside=.32):
         paths, zebra = [], []
         for arm,stations in plan.strips:
             a,b = arm.start
             c,d = arm.end
-            inner,outer = margin/arm.pavement,.32/arm.pavement
+            inner,outer = margin/arm.pavement,outside/arm.pavement
             corners = (lerp(a,b,inner),lerp(b,a,outer),lerp(d,c,outer),lerp(c,d,inner))
             shape = s.Polygon([p[:2] for p in corners])
             if shape.is_valid and shape.area > .20:
@@ -347,9 +347,10 @@ def connect(jobs, pairs, *, rows=None, folders=(), propose_markings=False):
     graph = plan.network(.255)
     lanes = {margin:_Pavement(plan,margin) for margin in (0., *EDGES)}
     district = District(folders,additions,removed,floors,True,
-                                     fixtures=fixture_refits.records(job['bid'] for job in jobs))
+                                     fixtures=fixture_refits.records((job['bid'] for job in jobs), folders=folders))
     results, failures = [], []
     cache = {}
+    corners = None
     for (a,b), facing in sorted(links.items()):
         options = _candidates(graph,by_block[a],by_block[b],facing)
         reasons = set()
@@ -386,6 +387,11 @@ def connect(jobs, pairs, *, rows=None, folders=(), propose_markings=False):
                 if link is None and options and reasons:
                     from .crossings_levels import repair as measure_grade
                     link = measure_grade(graph,gates,tree,district,cache,decks,lanes,options)
+                if link is None and fixture_refits.on_boulevards(folders):
+                    from .through_corners import survey_corners
+                    if corners is None:
+                        corners = survey_corners(world, plan, gates, district, jobs, removed, folders)
+                    link = corners.detour(graph, a, b)
                 if link is not None:
                     results.append(link)
                     continue

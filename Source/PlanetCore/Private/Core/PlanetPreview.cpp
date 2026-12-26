@@ -164,7 +164,7 @@ static GroundMix groundMix(const TerrainModel& terrain, const Vec3d& unitDir,
         mix.dryness = saturate(mix.dryness);
     }
     if (!detailOnly) {
-        mix.forest = forestCoverAt(terrain, unitDir, sample, slopeDeg, climate, biome);
+        mix.forest = forestCoverAt(terrain, unitDir, sample, slopeDeg, climate, biome, fineM);
     }
 
     double snow = snowCoverAt(terrain, unitDir, heightM, slopeDeg, climate);
@@ -237,8 +237,8 @@ static GroundMix groundMix(const TerrainModel& terrain, const Vec3d& unitDir,
     return mix;
 }
 
-GroundMix groundMixAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg) {
-    return groundMix(terrain, unitDir, sample, slopeDeg, false);
+GroundMix groundMixAt(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg, double fineM) {
+    return groundMix(terrain, unitDir, sample, slopeDeg, false, 0.0, fineM);
 }
 
 GroundDetail groundDetailAt(const TerrainModel& terrain, const Vec3d& unitDir,

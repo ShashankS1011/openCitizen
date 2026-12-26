@@ -270,7 +270,9 @@
 		static const FHand ClapHand = H(EFrame::Chest, {4.,30.,-20.}, {-.30,.86,.40}, {-.95,-.20,0.}, .12);
 		static const FStep LaughBack[] = {
 			S(Free, HeartHand, {-.19,.0,-.30,-.32,.05,.0}, .5, 1.5, 2.4, EDo::Laugh),
-			S(M(ClapHand), ClapHand, {.08,.0,.40,.0,.0,.06}, .5, 1., 1.6, EDo::Clap, 0, .8),
+			S(M(ClapHand), ClapHand, {.13,.0,.40,-.06,.0,.07}, .5, 1., 1.6, EDo::Clap, 0, .8),
+			// (It comes back to them once more. They were done after a second, and looked blank beside somebody who was bent double.)
+			S(M(Belt), HeartHand, {-.13,.06,-.45,-.22,.12,.05}, .6, 1.2, 1.9, EDo::Laugh),
 			S(Free, Free, {.03,.0,.45,.04,-.08,.05}, .8, 4., 8.),
 		};
 		// Down before somebody in a chair, one hand on their own knee and one held out to theirs.

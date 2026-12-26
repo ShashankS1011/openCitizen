@@ -18,6 +18,7 @@
 #include "SpaceNpcSchedule.h"
 #include "SpacePaint.h"
 #include "SpaceShip.h"
+#include "SpaceWyvernSecond.h"
 #include "SpaceShipReturn.h"
 #include "SpaceWyvernHelm.h"
 
@@ -284,7 +285,7 @@ void FSpaceWyvernNavigator::Tick(double Dt,const FVector& EyeCm)
 		}
 	}
 	Move();
-	const bool bRed=Craft->CabinLightMode()==2 || Craft->IsAlarmed();
+	const bool bRed=Craft->CabinLightMode()==2 || (Craft->IsAlarmed() && !wyvern2::Calm());
 	Signal(bBus,bRed);
 	const bool bPowered=bBus && LastPanel<78.;
 	if (bLit!=bPowered)

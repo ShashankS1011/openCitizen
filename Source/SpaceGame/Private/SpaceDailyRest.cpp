@@ -1,5 +1,7 @@
 #include "SpaceDailyStreet.h"
 
+#include "SpaceQuarterPatrons.h"
+#include "SpaceBodySteps.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "Misc/CommandLine.h"
@@ -132,11 +134,11 @@ bool FSpaceDailyStreet::Seek(ASpaceNpc& Who, const FVector* Toward, const bool b
 		if (!Who.FloorUnder(Foot+N*Off+Up*20., Spot) || !Who.FloorUnder(Foot+N*(Off+StepCm)+Up*20., Out)) { Why = TEXT("no floor before it"); continue; }
 		Why = Taken(Spot) ? TEXT("somebody is there") : !Clear(Who, Floor, Out) ? TEXT("no way to it") : TEXT("a place for something else");
 		if (FMath::Abs((Spot-Floor).Dot(Up)) > 16. || FMath::Abs((Out-Spot).Dot(Up)) > 3. || Taken(Spot) || !Clear(Who, Floor, Out)) { continue; }
-		if (Who.Site->PassageWalks())
+		if (const FSpaceStallPlaces* Known = Who.Site->Patrons() ? Who.Site->Patrons()->Places() : nullptr)
 		{
 			// Not in anybody's doorway, and not in a place that is for something else.
 			TArray<int32> Others;
-			Who.Site->PassageWalks()->Activity.Nearby(Who.Site->SiteMetersFromLocalCm(Who.Site->GetActorTransform().InverseTransformPositionNoScale(Spot), true), 1.3, Others);
+			Known->Nearby(Who.Site->SiteMetersFromLocalCm(Who.Site->GetActorTransform().InverseTransformPositionNoScale(Spot), true), 1.3, Others);
 			if (!Others.IsEmpty()) { continue; }
 		}
 		return Go(As, Spot, Out, Ahead, High, nullptr);
@@ -181,9 +183,10 @@ bool FSpaceDailyStreet::RestWith(FGroup& Group, FMember& Me, ASpaceNpc& Who, con
 		if (Far < 6.) { Next(1); break; }
 		if (Me.Stuck > .6 || Group.In > 9.) { LetGo(Group, Me); Life.StreetWait = 20.; return false; }
 		const FVector Was = Who.FloorAt;
-		if (!Who.Advance(To/Far, FMath::Min3(Who.Pace*Who.GetActorScale3D().X, 26.+1.9*Far, Far/FMath::Max(Dt, .001)), Dt)) { Me.Stuck += Dt; }
-		Speed = FVector::VectorPlaneProject(Who.FloorAt-Was, Up).Size()/FMath::Max(Dt, .001);
 		Look = Far > 45. ? To/Far : Ahead;
+		const double Pace = FSpaceBodySteps::Short(Who, To, FMath::Min(Who.Pace*Who.GetActorScale3D().X, 26.+1.9*Far), Dt, Look, Ahead);
+		if (Pace >= 1. && !Who.Advance(To/Far, FMath::Min(Pace, Far/FMath::Max(Dt, .001)), Dt)) { Me.Stuck += Dt; }
+		Speed = FVector::VectorPlaneProject(Who.FloorAt-Was, Up).Size()/FMath::Max(Dt, .001);
 		break;
 	}
 	case 1:

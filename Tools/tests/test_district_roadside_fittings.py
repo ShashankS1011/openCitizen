@@ -54,26 +54,31 @@ def library(initial, roots, stairs):
 
 
 class StreetFixtures(unittest.TestCase):
-    def test_all_twenty_visible_and_physical_meshes(self):
+    def test_all_twenty_four_visible_and_physical_meshes(self):
         forms = {
-            collection.PREFIX + role + "_" + f: (role, f) for role in collection.BUILDERS for f in beds.PAIR
+            collection.PREFIX + role + "_" + f: (role, f) for role in (*collection.BUILDERS, *collection.COVERED) for f in beds.PAIR
         }
-        self.assertEqual(20, len(forms))
+        self.assertEqual(24, len(forms))
         with TemporaryDirectory() as directory:
             folder = Path(directory)
             for p in collection.export(folder, forms):
                 with self.subTest(name=p["id"]):
                     self.assertFalse(p["lights"])
-                    self.assertLess(p["triangles"], 9000)
-                    self.assertLessEqual(p["collision_triangles"], 240)
+                    shelter = forms[p["id"]][0] in collection.COVERED
+                    self.assertLess(p["triangles"], 10000 if shelter else 9000)
+                    self.assertLessEqual(p["collision_triangles"], 288 if shelter else 240)
+                    spec = dict(bounds_min=[-0.7, -0.275, -0.14], bounds_max=[0.7, 0.275, 2.1])
+                    if shelter:
+                        spec = dict(bounds_min=[-1.54, -2.015, -0.14], bounds_max=[1.54, 0.275, 4.58])
                     for collision in (False, True):
                         faces = verify.faces(folder, p["id"], collision)
-                        verify.geometry(
-                            faces,
-                            dict(bounds_min=[-0.7, -0.275, -0.14], bounds_max=[0.7, 0.275, 2.1]),
-                            p["id"],
-                            solid=collision,
-                        )
+                        verify.geometry(faces, spec, p["id"], solid=collision)
+                        if shelter:
+                            clear = faces[faces[:, :, 2].min(axis=1) < 2.65]
+                            np.testing.assert_array_less(np.abs(clear[:, :, 0]), 0.70)
+                            np.testing.assert_array_less(np.abs(clear[:, :, 1]), 0.275)
+                            self.assertLess(faces[:, :, 1].min(), -1.75)
+                            self.assertGreater(faces[:, :, 2].max(), 3.2)
                         self.assertEqual(1, len(set(groups(faces))))
                         self.assertLess(float(faces[:, :, 2].min()), -0.131)
                     source = folder / (p["id"] + ".glb")

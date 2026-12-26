@@ -71,27 +71,48 @@ void CreekTree::build(Block& block) const {
             from = to;
         }
     };
-    // The great ones: every point to the lowest of its eight neighbours, if that lies lower.
-    constexpr int kReach = 4, kSide = 2 * kReach + 3;
+    // The great ones: every point to the lowest of its eight neighbours, if that lies lower. A pit in a flat would draw them in from all sides, a star: it runs
+    // over to the lowest within two rows of it, and where nothing there is lower either and it does not lie under the sea, none run to it at all.
+    constexpr int kReach = 4, kMore = 6, kSide = 2 * (kReach + kMore) + 1;
     Spot at[kSide * kSide];
     double high[kSide * kSide];
-    int first[kSide * kSide];
+    int first[kSide * kSide], runs[kSide * kSide];
     for (int j = 0; j < kSide; ++j) {
         for (int i = 0; i < kSide; ++i) {
             const int k = j * kSide + i;
-            at[k] = point(0, block.x + i - kReach - 1, block.y + j - kReach - 1);
+            at[k] = point(0, block.x + i - kReach - kMore, block.y + j - kReach - kMore);
             high[k] = Level(faceUvToDirection(block.face, at[k].x / ScaleM, at[k].y / ScaleM));
-            first[k] = -1;
+            first[k] = runs[k] = -1;
+        }
+    }
+    for (int j = 2; j + 2 < kSide; ++j) {
+        for (int i = 2; i + 2 < kSide; ++i) {
+            const int k = j * kSide + i;
+            for (int far = 1; far <= 2 && runs[k] < 0; ++far) {
+                int low = k;
+                for (int b = -far; b <= far; ++b) { for (int a = -far; a <= far; ++a) { if (const int q = k + b * kSide + a; high[q] < high[low]) { low = q; } } }
+                if (low != k) { runs[k] = low; }
+            }
         }
     }
     std::vector<std::pair<int, int>> joins; // (last piece of a line, the point it ends at)
-    for (int j = 1; j + 1 < kSide; ++j) {
-        for (int i = 1; i + 1 < kSide; ++i) {
-            const int k = j * kSide + i;
-            int low = k;
-            for (int b = -1; b <= 1; ++b) { for (int a = -1; a <= 1; ++a) { if (const int q = k + b * kSide + a; high[q] < high[low]) { low = q; } } }
-            if (low == k) { continue; }
-            const double sway = 0.44 * (chance(Seed, block.face, 0, block.x + i - kReach - 1, block.y + j - kReach - 1, 2) - 0.5);
+    for (int j = kMore; j + kMore < kSide; ++j) {
+        for (int i = kMore; i + kMore < kSide; ++i) {
+            const int k = j * kSide + i, low = runs[k];
+            if (low < 0) { continue; }
+            const int on = runs[low];
+            if (on < 0 && high[low] > -1.6) { continue; }
+            // (No more than three meet in one place, or it is a star again: the nearest.)
+            const auto off = [&](int q) { return std::hypot(at[q].x - at[low].x, at[q].y - at[low].y); };
+            int nearer = 0; const double own = off(k);
+            for (int b = -2; b <= 2; ++b) { for (int a = -2; a <= 2; ++a) { const int q = low + b * kSide + a; nearer += q != k && runs[q] == low && off(q) < own; } }
+            if (nearer >= 3) { continue; }
+            double sway = 0.44 * (chance(Seed, block.face, 0, block.x + i - kReach - kMore, block.y + j - kReach - kMore, 2) - 0.5);
+            if (on >= 0) {
+                // It comes in along the way the other goes on, as water does, not square to it.
+                const double dx = at[low].x - at[k].x, dy = at[low].y - at[k].y, ox = at[on].x - at[low].x, oy = at[on].y - at[low].y;
+                sway = clampd(0.55 * (dx * oy - dy * ox) / std::max(1.0, std::hypot(dx, dy) * std::hypot(ox, oy)), -0.42, 0.42) * -1.0 + 0.4 * sway;
+            }
             first[k] = int(all.size());
             run(at[k], at[low], 0, 6, sway, 0.55, 1.0, -1);
             joins.push_back({int(all.size()) - 1, low});

@@ -20,7 +20,12 @@ def registered(data):
     labels = [(route, k) for route,*knots in net['points'] for k in knots]
     starts = {tuple(data['walks'][route][2+3*k:5+3*k])
               for route,k in (labels[i] for i in net['portals'])}
-    entries = Counter({b['block']: b['entries'] for b in data['architecture']})
+    # The landmark concourses are published later. Their original entrance
+    # counts belong to their own survey. A new type-15 spur e.g. at Calyx
+    # can begin at a shop rather than a perimeter gate.
+    from ..habitat import FIXED
+    entries = Counter({b['block']: b['entries'] for b in data['architecture']
+                       if b['block'] not in FIXED})
     for i, row in enumerate(data['walks']):
         if row[1] == 15 and entries[row[0]] > 0:
             if tuple(row[2:5]) not in starts:

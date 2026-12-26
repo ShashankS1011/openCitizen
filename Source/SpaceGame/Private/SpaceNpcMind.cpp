@@ -5,6 +5,8 @@
 //
 // What they do with a quiet day is in SpaceNpcLife.cpp; what the crew do aboard is in SpaceSite.cpp.
 
+#include "SpaceBodyStairs.h"
+#include "SpaceTread.h"
 #include "SpaceBodySteps.h"
 #include "SpaceSite.h"
 #include "SpaceWalks.h"
@@ -40,7 +42,9 @@
 #include "SpaceDownedPose.h"
 #include "SpaceFightActs.h"
 #include "SpaceFightCharge.h"
+#include "SpaceFightCost.h"
 #include "SpaceFightDown.h"
+#include "SpaceFightSling.h"
 #include "SpaceFightWhy.h"
 #include "SpaceTraversalSystem.h"
 #include "SpaceGameMode.h"
@@ -518,12 +522,17 @@ namespace
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorEdgeFloor"));
 		const UStaticMeshComponent* Part = Cast<UStaticMeshComponent>(Hit.GetComponent());
 		if (bPrior || !Part || !Part->GetStaticMesh()) { return false; }
-		FVector Size = Part->GetComponentScale();
+		FTransform Own = Part->GetComponentTransform();
 		// (Laid by the dozen, each piece has a size of its own.)
 		const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(Part);
-		if (FTransform One; Many && Many->GetInstanceTransform(Hit.Item, One, true)) { Size = One.GetScale3D(); }
-		const FVector Big = Part->GetStaticMesh()->GetBounds().BoxExtent*2.*Size.GetAbs();
-		return FMath::Min(Big.X, Big.Y) > 150. && FMath::Max(Big.X, Big.Y) > 600. && Big.Z < 130.;
+		if (FTransform One; Many && Many->GetInstanceTransform(Hit.Item, One, true)) { Own = One; }
+		const FBoxSphereBounds Bounds = Part->GetStaticMesh()->GetBounds();
+		const FVector Size = Own.GetScale3D().GetAbs(), Big = Bounds.BoxExtent*2.*Size;
+		// How deep it goes says nothing: a road on a retaining wall three metres high was no paving, and at its edge they stood in it to the shins.
+		// What stands up from where they tread does.
+		static const bool bPriorDeep = FParse::Param(FCommandLine::Get(), TEXT("PriorDeepPaving"));
+		const double Over = bPriorDeep ? Big.Z : FMath::Min(Big.Z, (Bounds.Origin.Z+Bounds.BoxExtent.Z-Own.InverseTransformPosition(Hit.ImpactPoint).Z)*Size.Z);
+		return FMath::Min(Big.X, Big.Y) > 150. && FMath::Max(Big.X, Big.Y) > 600. && Over < 130.;
 	}
 
 	const FCollisionResponseParams& WalkableSurfaces(UWorld* World, FCollisionQueryParams& Query)
@@ -541,6 +550,22 @@ namespace
 			return Response;
 		}();
 		return Surfaces;
+	}
+
+	/** Steps nobody has listed: found under the feet wherever they are built. Until then only three houses had any, and in all others people waded through the flight on the ground beneath it. (-PriorTreads) */
+	bool FeelsTreads()
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorTreads"));
+		return !bPrior;
+	}
+
+	/** How high the floor is at a point, over its own height; false where there is none within a short step either way. */
+	bool TreadAt(const UWorld& World, const FVector& AtCm, const FVector& Up, const FCollisionQueryParams& Query, const FCollisionResponseParams& Surfaces, double& OutZ)
+	{
+		FHitResult Hit;
+		if (!World.LineTraceSingleByChannel(Hit, AtCm+Up*72., AtCm-Up*72., ECC_Visibility, Query, Surfaces) || Hit.bStartPenetrating || (Hit.ImpactNormal | Up) < .65) { return false; }
+		OutZ = (Hit.ImpactPoint-AtCm) | Up;
+		return true;
 	}
 
 	bool WalkingFlight(const ASpaceSite* Site, const FVector& FootCm, bool bTreadsOnly=false)
@@ -772,7 +797,14 @@ void ASpaceNpc::SyncHeldPropVisual(const FName InHeldPropId)
 	}
 
 	FName AttachSocket = NAME_None;
-	const FTransform RelTransform = SpaceMetaHuman::ResolveHeldPropAttachment(Body, Spec, AttachSocket);
+	FTransform RelTransform = SpaceMetaHuman::ResolveHeldPropAttachment(Body, Spec, AttachSocket);
+	// (Asked for again later in the same frame, the weapon was in the hand and on its way there from the back at once: two rifles, for a quarter of a second.)
+	const FNpcCombatRuntimeState* Fights = FindNpcCombatState(this);
+	const bool bInHand = !(Fights && Fights->Acts.InSwap() && Fights->Acts.bHandEmpty && (InHeldPropId == TEXT("weapon_rifle") || InHeldPropId == TEXT("weapon_pistol")));
+	if (SpaceFightSling::Close() && bIsMetaHumanBody && Spec.PropId == TEXT("weapon_rifle_holstered"))
+	{
+		if (const SpaceFightSling::FRig& Rig = SpaceFightSling::Of(Body); Rig.bHas) { AttachSocket = SpaceFightSling::Bone(); RelTransform = Rig.Long; }
+	}
 
 	if (HeldPropMeshComp
 		&& ActiveHeldPropId == Spec.PropId
@@ -782,9 +814,9 @@ void ASpaceNpc::SyncHeldPropVisual(const FName InHeldPropId)
 		&& HeldPropMeshComp->GetStaticMesh() != nullptr)
 	{
 		HeldPropMeshComp->SetRelativeTransform(RelTransform);
-		if (!HeldPropMeshComp->IsVisible())
+		if (HeldPropMeshComp->IsVisible() != bInHand)
 		{
-			HeldPropMeshComp->SetVisibility(true);
+			HeldPropMeshComp->SetVisibility(bInHand);
 		}
 		if (Gun && Gun != HeldPropMeshComp)
 		{
@@ -825,7 +857,7 @@ void ASpaceNpc::SyncHeldPropVisual(const FName InHeldPropId)
 		HeldPropMeshComp->AttachToComponent(Body, FAttachmentTransformRules::SnapToTargetNotIncludingScale, AttachSocket);
 	}
 	HeldPropMeshComp->SetRelativeTransform(RelTransform);
-	HeldPropMeshComp->SetVisibility(true);
+	HeldPropMeshComp->SetVisibility(bInHand);
 	ActiveHeldPropId = Spec.PropId;
 	ActiveHeldPropAttachSocket = AttachSocket;
 
@@ -882,13 +914,19 @@ void ASpaceNpc::ShowGun(const bool bShown)
 		&& ShowStatePtr->HolsterTimerSec > 0.0
 		&& ShowStatePtr->HolsterTimerSec <= ShowStatePtr->HolsterDurationSec * 0.5);
 
+	// On the back is where it stays as long as the fight and what comes after it last. (It was gone once the movement was over.)
+	static const bool bPriorSlung = FParse::Param(FCommandLine::Get(), TEXT("PriorStaysSlung"));
+	const bool bStaysSlung = !bPriorSlung && !bLaidDown && ShowStatePtr != nullptr && (ActiveHeldPropId == WeaponRifleHolstered || ActiveHeldPropId == WeaponPistolHolstered)
+		&& (Mood != EMood::Calm || ShowStatePtr->Acts.After != FSpaceFightActs::EAfter::None || ShowStatePtr->Acts.Help != FSpaceFightActs::EHelp::None);
+
 	bGunShown = bShown;
 	if (bShown)
 	{
 		SyncHeldPropVisual(bUsePistol ? WeaponPistol : WeaponRifle);
 		Gun = HeldPropMeshComp;
+		if (Gun && ShowStatePtr && ShowStatePtr->Acts.InSwap() && ShowStatePtr->Acts.bHandEmpty) { Gun->SetVisibility(false); }
 	}
-	else if (bHolsterMidpointReached && GunBite > 0.0)
+	else if ((bHolsterMidpointReached || bStaysSlung) && GunBite > 0.0)
 	{
 		// At midpoint of holster transition, attach weapon cleanly to its spine_03 back sling or thigh_r hip holster.
 		SyncHeldPropVisual(bUsePistol ? WeaponPistolHolstered : WeaponRifleHolstered);
@@ -940,6 +978,7 @@ void ASpaceNpc::CallOut(const FString& Words)
 
 bool ASpaceNpc::Sees(const AActor* Target, const double RangeCm, const bool bAllRound) const
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Sees);
 	if (!Target)
 	{
 		return false;
@@ -980,6 +1019,7 @@ void ASpaceNpc::Sense(const double Dt)
 	AActor* Best = nullptr;
 	double BestScore = 1.0e30;
 	bool bBestSeen = false;
+	static const bool bPriorUpon = FParse::Param(FCommandLine::Get(), TEXT("PriorUponThem"));
 	for (AActor* Each : Everyone(GetWorld()))
 	{
 		if (Each == this || !IsFoeOf(Each))
@@ -993,12 +1033,20 @@ void ASpaceNpc::Sense(const double Dt)
 		}
 		const bool bKnown = Each == Foe.Get();
 		const bool bSeen = Sees(Each, Range, !bCalm);
-		if (!bSeen && !bKnown)
+		// (Lost and being looked for, somebody is found again when they are seen, not because they are known: every look round put the searcher back into the
+		// fight, the next frame sent them searching anew, one step short, and it called all their friends to a contact nobody had.)
+		static const bool bPriorContact = FParse::Param(FCommandLine::Get(), TEXT("PriorTrueContact"));
+		if (!bSeen && (!bKnown || (!bPriorContact && !bUnarmedFighter && Mood != EMood::Fight && Mood != EMood::Flee)))
 		{
 			continue;
 		}
-		// The nearest, with a leaning toward whoever they are already fighting and whoever they can see.
-		const double Score = Far * (bSeen ? 1.0 : 2.5) * (bKnown ? 0.7 : 1.0);
+		// The nearest, with a leaning toward whoever they are already fighting and whoever they can see. Whoever they have only just taken aim at stays the
+		// one for a second and a half, unless somebody is upon them. (With two at much the same distance the rifle went right, left, right within three seconds.)
+		static const bool bPriorHoldsAim = FParse::Param(FCommandLine::Get(), TEXT("PriorHoldsAim"));
+		const FSpaceCoverMind* Settled = bKnown && bSeen && !bPriorHoldsAim ? CoverMind() : nullptr;
+		// (And somebody two steps off is upon them. Weighed against a man at eight metres they had just taken aim at he did not count, and two stood with
+		// their barrels crossed for three seconds while one of them was shot by somebody else.)
+		const double Score = !bPriorUpon && bSeen && Far < 320. ? Far*.05 : Far * (bSeen ? 1.0 : 2.5) * (Settled && GetWorld()->GetTimeSeconds()-Settled->AimSince < 1.5 ? 0.15 : bKnown ? 0.7 : 1.0);
 		if (Score < BestScore)
 		{
 			BestScore = Score;
@@ -1012,7 +1060,10 @@ void ASpaceNpc::Sense(const double Dt)
 		{
 			// A moment to take it in before the first shot: less for the practised.
 			React = FMath::Max(0.25, 0.85 - 0.1 * Skill) + Chance() * 0.35;
+			// (Already in a fight and with somebody that near nobody takes stock first.)
+			if (!bPriorUpon && !bCalm && FVector::Dist(Best->GetActorLocation(), GetActorLocation()) < 320.) { React = .12+.16*Chance(); }
 			Foe = Best;
+			if (OwnCoverFight()) { GetNpcCombatState(this).Cover.AimSince = GetWorld()->GetTimeSeconds(); }
 		}
 		if (Mood != EMood::Fight && Mood != EMood::Flee)
 		{
@@ -1061,7 +1112,26 @@ void ASpaceNpc::Warn(const FVector& AtCm, AActor* Who)
 	{
 		if (Who && IsFoeOf(Who))
 		{
-			if (!Foe.IsValid())
+			// Shots heard, or a friend's call, in the first seconds of a search: they go on, and towards that. (Every burst fetched them back behind
+			// the wall they had just left.) Struck or narrowly missed they look for cover at once, and so does whoever has been on the way for a while.
+			static const bool bPriorHears = FParse::Param(FCommandLine::Get(), TEXT("PriorHears"));
+			FSpaceFightActs& Mine = Acts();
+			const double Now = GetWorld()->GetTimeSeconds();
+			if (!bPriorHears && Mood == EMood::Search && MoodFor < 5. && GunBite > 0. && FightActsOn() && bIsMetaHumanBody && Mine.After == FSpaceFightActs::EAfter::None && Now-Mine.UnderFireAt > .5)
+			{
+				const bool bElsewhere = FVector::Dist(LastSeenCm, AtCm) > 900.;
+				Foe = Who;
+				LastSeenCm = AtCm;
+				if ((bElsewhere || bThere) && Now-Mine.HeardAt > 3.)
+				{
+					Mine.HeardAt = Now;
+					Mine.SearchMood = 1.e9; // (cut into stretches anew)
+					bThere = false;
+					GoTo(Abreast(AtCm));
+				}
+				return;
+			}
+			if (!Foe.IsValid() || (!bPriorHears && Mood == EMood::Search))
 			{
 				Foe = Who;
 				React = FMath::Max(0.3, 0.9 - 0.1 * Skill) + Chance() * 0.4;
@@ -1135,6 +1205,7 @@ void ASpaceNpc::Warn(const FVector& AtCm, AActor* Who)
 
 bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bRequireLanding) const
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Floor);
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpacePedestrianFloor);
 	const FVector SafeUp = Up.IsNearlyZero() ? FVector::UpVector : Up.GetSafeNormal();
 	// A floor that is built (a place's paving, a deck, the ground the player is on), or else the lie of the land.
@@ -1177,6 +1248,8 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 				static const double FootOffsets[4][2] = {{16.0, 0.0}, {-16.0, 0.0}, {0.0, 16.0}, {0.0, -16.0}};
 				int32 Supported = 0;
 				Held = 0;
+				const bool bTreads = !bRequireLanding && FeelsTreads();
+				SpaceTread::FFoot Foot;
 				for (int32 i = 0; i < 4; ++i)
 				{
 					const FVector ProbeBase = CandFloor + TanA * FootOffsets[i][0] + TanB * FootOffsets[i][1];
@@ -1188,7 +1261,8 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 						ECC_Visibility,
 						Query, Surfaces))
 					{
-						const double FootDeltaZ = FMath::Abs(FVector::DotProduct(FootHit.ImpactPoint - CandFloor, SafeUp));
+						const double FootZ = FVector::DotProduct(FootHit.ImpactPoint - CandFloor, SafeUp), FootDeltaZ = FMath::Abs(FootZ);
+						if (FVector::DotProduct(FootHit.ImpactNormal, SafeUp) >= 0.65) { Foot.Put(FootZ); }
 						if (FootDeltaZ <= FootRise && FVector::DotProduct(FootHit.ImpactNormal, SafeUp) >= 0.65)
 						{
 							Held = Supported+1;
@@ -1196,9 +1270,10 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 						}
 					}
 					// Two failed probes preclude a stable three-point footprint.
-					if (!bSlab && i + 1 - Supported >= 2) { return false; }
+					if (!bSlab && !bTreads && i + 1 - Supported >= 2) { return false; }
 				}
-				return false;
+				// (On a flight taken at a slant two of the four are a whole riser off.)
+				return bTreads && Foot.Holds();
 			};
 
 			double EdgeOff = 1.0e30;
@@ -1207,7 +1282,7 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 			double BestClearScore = 1.0e30;
 			FVector BestClearFloor = AtCm;
 
-			bool bFoundSupported = false;
+			bool bFoundSupported = false, bClearIsLand = false, bSupportedIsLand = false;
 			double BestSupportedScore = 1.0e30;
 			FVector BestSupportedFloor = AtCm;
 
@@ -1243,6 +1318,7 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 					BestSupportedScore = Score;
 					BestSupportedFloor = Hit.ImpactPoint;
 					bFoundSupported = true;
+					bSupportedIsLand = Hit.GetActor() && Hit.GetActor()->IsA<APlanetActor>();
 				}
 				// Require standing headroom/capsule clearance (rejects counter tops under awnings or inside props).
 				const FVector CapsuleCenter = Hit.ImpactPoint + SafeUp * 94.0;
@@ -1253,17 +1329,29 @@ bool ASpaceNpc::FloorUnder(const FVector& AtCm, FVector& OutFloor, const bool bR
 					BestClearScore = Score;
 					BestClearFloor = Hit.ImpactPoint;
 					bFoundClear = true;
+					bClearIsLand = Hit.GetActor() && Hit.GetActor()->IsA<APlanetActor>();
 				}
 			}
 
+			// Bare land away from the player may be drawn in finer pieces than the ones there are to walk on: those lay up to 84 cm lower, and people ran and stood
+			// in a meadow to the waist. Where the two differ by more than a hand's breadth it is the land itself that counts, coming in by degrees.
+			const auto OnLand = [&](const FVector& Met) -> FVector
+			{
+				static const bool bPriorTile = FParse::Param(FCommandLine::Get(), TEXT("PriorCoarseLand"));
+				const ASpaceGameMode* Realm = bPriorTile ? nullptr : GetWorld()->GetAuthGameMode<ASpaceGameMode>();
+				const APlanetActor* World = Realm ? Realm->BodyAt(Met) : nullptr;
+				if (!World) { return Met; }
+				const double High = (World->GroundUnder(Met)-Met) | SafeUp, Off = FMath::Abs(High);
+				return Off > 260. ? Met : Met+SafeUp*(High*FMath::SmoothStep(10., 30., Off));
+			};
 			if (bFoundClear)
 			{
-				OutFloor = BestClearFloor;
+				OutFloor = bClearIsLand ? OnLand(BestClearFloor) : BestClearFloor;
 				return true;
 			}
 			if (bFoundSupported && !bRequireLanding)
 			{
-				OutFloor = BestSupportedFloor;
+				OutFloor = bSupportedIsLand ? OnLand(BestSupportedFloor) : BestSupportedFloor;
 				return true;
 			}
 			if (EdgeOff < 1.0e29 && !bRequireLanding) { OutFloor = Edge; return true; }
@@ -1298,7 +1386,7 @@ double ASpaceNpc::Urge() const
 
 double ASpaceNpc::GatherSpeed(const double Told, const double Dt)
 {
-	const double Speed = Told*SpaceWalks::Pace(AppearanceSeed, Told, GetActorScale3D().Z, Daily && Daily->Laden(), Mood == EMood::Calm && !(Daily && Daily->Company()), Urge());
+	const double Speed = Told*SpaceWalks::Pace(AppearanceSeed, Told, GetActorScale3D().Z*SpaceWalks::LegShare(BodyMesh()), Daily && Daily->Laden(), Mood == EMood::Calm && !(Daily && Daily->Company()), Urge());
 	// (A walk begins with a step of its own; whoever is to run takes half a second to get there. Nobody sees it from far off.)
 	static const bool bPriorGather = FParse::Param(FCommandLine::Get(), TEXT("PriorGather"));
 	if (bPriorGather || Speed <= 200. || !bIsMetaHumanBody || FSpaceDailyLife::SeenCm(*this) > 6500.) { return Speed; }
@@ -1307,8 +1395,14 @@ double ASpaceNpc::GatherSpeed(const double Told, const double Dt)
 	return Gathered;
 }
 
-bool ASpaceNpc::Advance(const FVector& InWay, const double Speed, const double Dt, const bool bFollowFootsteps)
+static FVector PastLain(UWorld* World, const ASpaceNpc* Who, FSpaceFightActs& Mine, const FVector& At, const FVector& Way, const FVector& Up); // (SpaceFightActs.inl)
+bool ASpaceNpc::Advance(const FVector& InWay, const double Asked, const double Dt, const bool bFollowFootsteps)
 {
+	// Up first, then off. Running for it out of lying down they were at three metres a second with the hips at the height of a knee, and slid along the ground.
+	static const bool bPriorUpFirst = FParse::Param(FCommandLine::Get(), TEXT("PriorUpFirst"));
+	const FNpcCombatRuntimeState* Lay = bPriorUpFirst || Asked < 60. ? nullptr : FindNpcCombatState(this);
+	const double Speed = Lay && Lay->Acts.Prone > .08 && !Lay->Acts.bFloored ? Asked*(1.-FMath::SmoothStep(.08, .5, Lay->Acts.Prone)) : Asked;
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Step);
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpacePedestrianStep);
 	const FVector SafeUp = Up.IsNearlyZero() ? FVector::UpVector : Up.GetSafeNormal();
 	FVector Try = (InWay - SafeUp * FVector::DotProduct(InWay, SafeUp)).GetSafeNormal();
@@ -1316,6 +1410,7 @@ bool ASpaceNpc::Advance(const FVector& InWay, const double Speed, const double D
 	{
 		return true;
 	}
+	if (bFighter && Speed > 30. && bIsMetaHumanBody && !Berth) { if (FNpcCombatRuntimeState* Fights = const_cast<FNpcCombatRuntimeState*>(FindNpcCombatState(this))) { Try = PastLain(GetWorld(), this, Fights->Acts, FloorAt, Try, SafeUp); } }
 	const double Step = Speed * Dt;
 	// In a corner every step succeeds, along one wall and along the other, and they come to nothing: people in flight ran on one spot for as long
 	// as it lasted, round and back twenty times a second. Half a second that leads nowhere is no way, and is not tried again at once.
@@ -1352,7 +1447,21 @@ bool ASpaceNpc::Advance(const FVector& InWay, const double Speed, const double D
 			// risers ahead. Sweep the actual step and an extra centimetre
 			// here. Preserve the whole body shape and all support probes.
 			const FVector From = FloorAt + SafeUp * (bStair ? 98. : 92.);
-			if (GetWorld()->SweepSingleByChannel(Hit, From, From + Try * (Step + (bStair || bFollowFootsteps || bUpClose ? 1. : 26.)), StandQuat, ECC_Visibility, StandCapsule, Query, Surfaces))
+			bool bMet = GetWorld()->SweepSingleByChannel(Hit, From, From + Try * (Step + (bStair || bFollowFootsteps || bUpClose ? 1. : 26.)), StandQuat, ECC_Visibility, StandCapsule, Query, Surfaces);
+			// Felt for so far ahead, the second or third riser of any flight is a wall. Where steps lead up to it, only the step itself is asked about, as on the flights that are known.
+			if (bMet && !bStair && !Hit.bStartPenetrating && FeelsTreads())
+			{
+				const FVector Met = Hit.ImpactPoint-FloorAt;
+				const FVector Flat = FVector::VectorPlaneProject(Met, SafeUp), Toward = Flat.GetSafeNormal(UE_SMALL_NUMBER, Try); // (at a slant a shoulder meets the riser first)
+				if (SpaceTread::LeadsUp(Met | SafeUp, Flat.Size(), [&](const double Ahead, double& Z) { return TreadAt(*GetWorld(), FloorAt+Toward*Ahead, SafeUp, Query, Surfaces, Z); }))
+				{
+					double Next = 0.; // (at a run the step ends a tread higher: from the old height the riser after it is met)
+					TreadAt(*GetWorld(), FloorAt+Try*Step, SafeUp, Query, Surfaces, Next);
+					const FVector Over = FloorAt+SafeUp*(98.+FMath::Clamp(Next, 0., 2.*SpaceTread::MaxRise));
+					bMet = GetWorld()->SweepSingleByChannel(Hit, Over, Over+Try*(Step+1.), StandQuat, ECC_Visibility, StandCapsule, Query, Surfaces);
+				}
+			}
+			if (bMet)
 			{
 				if (Hit.bStartPenetrating)
 				{
@@ -1414,7 +1523,11 @@ void ASpaceNpc::Jostle(const double Dt, const double Speed, const FVector& Move)
 	FVector Aside = FVector::ZeroVector;
 	const FVector Side = FVector::CrossProduct(Up, Move);
 	// (Each used to give half: somebody walking into a customer moved them a metre along the counter, standing on both feet.)
-	const bool bStays = Speed <= 0.0 && FSpaceDailyLife::StaysPut(*this);
+	const bool bStays = Speed <= 0.0 && FSpaceDailyLife::StaysPut(*this), bCommits = FSpaceBodySteps::Commits(*this);
+	// (At a run they look a second ahead, and for a gap free of everybody: SpaceBodyLane.h.)
+	static const bool bPriorLane = FParse::Param(FCommandLine::Get(), TEXT("PriorRunRound"));
+	const bool bLooksAhead = !bPriorLane && Speed > 220.0 && !Move.IsNearlyZero() && !FSpaceDailyLife::GoesRound(*this);
+	TArray<SpaceBody::FInTheWay, TInlineAllocator<16>> InTheWay;
 	for (AActor* Other : Everyone(GetWorld()))
 	{
 		if (Other == this)
@@ -1428,6 +1541,15 @@ void ASpaceNpc::Jostle(const double Dt, const double Speed, const FVector& Move)
 		}
 		// (The player's location is the middle of their body, a little under a metre over their feet.)
 		FVector Gap = (Npc ? Npc->Feet() : Other->GetActorLocation() - Up * 90.0) - FloorAt;
+		if (bLooksAhead)
+		{
+			const double Ahead = FVector::DotProduct(Gap, Move);
+			if (Ahead > -20.0 && Ahead < 1.15 * Speed + 60.0 && FMath::Abs(FVector::DotProduct(Gap, Up)) < 150.0)
+			{
+				const FVector Goes = Npc ? Npc->StreetVelocity : Other->GetVelocity();
+				if (const double Beside = FVector::DotProduct(Gap, Side); FMath::Abs(Beside) < 330.0) { InTheWay.Add({Ahead, Beside, FVector::DotProduct(Goes, Move), FVector::DotProduct(Goes, Side), Npc ? 58.0 : 70.0}); }
+			}
+		}
 		if (Gap.SizeSquared() > 170. * 170. + 150. * 150.) { continue; }
 		const double Rise = FVector::DotProduct(Gap, Up);
 		if (FMath::Abs(Rise) > 150.0)
@@ -1453,14 +1575,14 @@ void ASpaceNpc::Jostle(const double Dt, const double Speed, const FVector& Move)
 			Push -= Dir * In * (!Npc || (bTheyStay && !bStays) ? 1.0 : bStays && !bTheyStay ? 0.0 : 0.5);
 		}
 		// In the way, ahead and close: step round them, on the side they are not. (Who has seen them in time is on the way round already.)
-		if (Speed > 0.0 && !(Npc && FSpaceDailyLife::GoesRound(*this)) && !Move.IsNearlyZero() && FVector::DotProduct(Dir, Move) > 0.7 && Far < (Speed > 250.0 ? 170.0 : 120.0) && !(Npc && FSpaceDailyStreet::Together(*this, *Npc)))
+		if (Speed > 0.0 && !bLooksAhead && !(Npc && FSpaceDailyLife::GoesRound(*this)) && !Move.IsNearlyZero() && FVector::DotProduct(Dir, Move) > 0.7 && Far < (Speed > 250.0 ? 170.0 : bCommits ? 75.0 : 120.0) && !(Npc && FSpaceDailyStreet::Together(*this, *Npc)))
 		{
 			Aside += Side * (FVector::DotProduct(Dir, Side) > 0.0 ? -1.0 : 1.0);
 		}
 	}
 	// (Begun and ended as a step is, and at a run a slant and not a leap.)
 	static const bool bPriorAside = FParse::Param(FCommandLine::Get(), TEXT("PriorAside"));
-	const FVector Slant = Aside.GetSafeNormal() * Speed * (bPriorAside || Speed < 250.0 ? 0.9 : 0.45);
+	const FVector Slant = bLooksAhead ? Side * RunLane.Choose(InTheWay.GetData(), InTheWay.Num(), Speed, Dt) : Aside.GetSafeNormal() * Speed * (bPriorAside || Speed < 250.0 ? 0.9 : 0.45);
 	SteppingAside = bPriorAside ? Slant : FMath::VInterpConstantTo(SteppingAside, Slant, Dt, 900.f);
 	Push += SteppingAside * Dt;
 	if (Push.IsNearlyZero())
@@ -1488,6 +1610,7 @@ void ASpaceNpc::Jostle(const double Dt, const double Speed, const FVector& Move)
 		const FVector Slide = Push - Facade * FMath::Min(FVector::DotProduct(Push, Facade), 0.0);
 		if (Facade.IsNearlyZero() || Slide.Size() < 0.5 || Blocked(Slide))
 		{
+			if (bLooksAhead) { RunLane.Blocked(FVector::DotProduct(Push, Side)); SteppingAside = FVector::ZeroVector; }
 			return;
 		}
 		Push = Slide;
@@ -1519,7 +1642,7 @@ bool ASpaceNpc::WalkPavement(const double Dt, double& Speed, FVector& Look)
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpacePavementWalk);
 	static const bool bReport = FParse::Param(FCommandLine::Get(), TEXT("TracePassers"));
 	using SpacePavement::FPair;
-	const double Desired = Speed*SpaceWalks::Pace(AppearanceSeed, Speed, GetActorScale3D().Z, Daily && Daily->Laden(), Mood == EMood::Calm && !(Daily && Daily->Company()), Urge());
+	const double Desired = Speed*SpaceWalks::Pace(AppearanceSeed, Speed, GetActorScale3D().Z*SpaceWalks::LegShare(BodyMesh()), Daily && Daily->Laden(), Mood == EMood::Calm && !(Daily && Daily->Company()), Urge());
 	Speed = 0.;
 	MoveDir = FVector::ZeroVector;
 	if (Dt <= 0. || !GetWorld() || Way.IsEmpty()) { return !Way.IsEmpty(); }
@@ -1675,7 +1798,7 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 		// away, everybody in the street jumped forward at every turn. (Unless something keeps them from the very spot.)
 		static const bool bPriorSnap = FParse::Param(FCommandLine::Get(), TEXT("PriorRouteSnap"));
 		const bool bSnaps = bPriorSnap || FSpaceDailyLife::SeenCm(*this) > 6500.;
-		const double Near = bStair ? 6. : bSoftSteps && !bSnaps && Way.Num() == 1 && StuckFor < .3 ? 4. : 30.;
+		const double Near = bStair ? 6. : bSoftSteps && !bSnaps && Way.Num() == 1 && StuckFor < .3 ? 4. : FMath::Max(30., FSpaceBodySteps::Early(*this, Speed));
 		if (Flat.Size() > FMath::Max(Near, Speed * Dt))
 		{
 			break;
@@ -1683,6 +1806,7 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 		if (bSoftSteps && !bStair && (bSnaps || Flat.Size() < FMath::Max(4.5, Speed * Dt + .5)))
 		{
 			FloorAt = Way[0];
+			PutBy = TEXT("a point of their way");
 		}
 		Way.RemoveAt(0);
 	}
@@ -1690,6 +1814,15 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 	{
 		return false;
 	}
+	// (Far off they go in straight lines from point to point, and stand on the last one. At the edge of the field one lay 84 cm in the land, and so did who had
+	// fled to it. In a fight or away from one each is brought onto the land as they set off for it; the calm keep to their own walks.)
+	static const bool bPriorLanded = FParse::Param(FCommandLine::Get(), TEXT("PriorSunk"));
+	if (!bPriorLanded && Mood != EMood::Calm && !Way[0].Equals(LandedCm, .1) && !OnFlightDeck() && !ShipAboard() && FSpaceDailyLife::SeenCm(*this) < 40000.)
+	{
+		Way[0] += Up*LandOver(Way[0]);
+		LandedCm = Way[0];
+	}
+	if (!bStair && (Mood == EMood::Search || Mood == EMood::Flee) && !RouteRound()) { StuckFor = 0.; Way.Reset(); return false; }
 	const FVector Gap = Way[0] - FloorAt;
 	const FVector Flat = (Gap - Up * FVector::DotProduct(Gap, Up));
 	FVector Dir = Flat.GetSafeNormal();
@@ -1701,6 +1834,7 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 		const FVector Onward = FloorAt + Gap * (Step / FMath::Max(Flat.Size(), 1.0));
 		FVector Floor;
 		FloorAt = FSpaceDailyLife::SeenCm(*this) < 12000.0 && FloorUnder(Onward, Floor) && FMath::Abs(FVector::DotProduct(Floor - Onward, Up)) < 45.0 ? Floor : Onward;
+		PutBy = FloorAt.Equals(Onward, .01) ? TEXT("the straight line to a point of their way") : TEXT("their own steps");
 		MoveDir = Dir;
 		return true;
 	}
@@ -1710,9 +1844,12 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 		// (Looking for somebody with the weapon in hand, they set off as in a fight.)
 		double Left = Flat.Size(), Pace = Coast.Goes().Size();
 		for (int32 I = 1; I < Way.Num(); ++I) { Left += FVector::Dist(Way[I], Way[I-1]); }
-		if (Strides(Dir, Flat, Left, Speed, Dir, FVector::ZeroVector, Pace, Dt) != EStrode::No) { StuckFor = 0.; return true; }
+		// (Barred, that step was none: counted as one, somebody set off into a chest-high wall every half second for eight seconds.)
+		const EStrode Strode = Strides(Dir, Flat, Left, Speed, Dir, FVector::ZeroVector, Pace, Dt);
+		if (Strode == EStrode::Yes || (Strode == EStrode::Blocked && !RoundsWalls())) { StuckFor = 0.; return true; }
 	}
 	double Goes = Speed;
+	if (!bStair) { FSpaceBodySteps::Rounds(*this, Dir, Flat.Size(), Goes, Dt); }
 	if (!bStair && !OnFlightDeck()) { FSpaceDailyLife::PassBy(*this, Dir, Goes, Dt); if (Way.IsEmpty()) { return false; } }
 	// About to go the other way they come round first, and go then: walking off at once, with the body still turning, was a squat with crossed legs.
 	static const bool bPriorRound = FParse::Param(FCommandLine::Get(), TEXT("PriorRoundFirst"));
@@ -1723,8 +1860,19 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 		RoundFor = May < .5 ? RoundFor+Dt : 0.;
 		if (RoundFor > 1.8) { May = 1.; } // (something else keeps them from turning)
 	}
-	const double Runs = bStair || OnFlightDeck() || ShipAboard() ? Goes : GatherSpeed(Goes, Dt);
+	double Runs = bStair || OnFlightDeck() || ShipAboard() ? Goes : GatherSpeed(Goes, Dt);
+	// (On an errand the body is exactly where they are, with no spring between: they set off over a step, not from one frame to the next. Told follows half as fast as this asks.)
+	static const bool bPriorErrandStart = FParse::Param(FCommandLine::Get(), TEXT("PriorErrandStart"));
+	if (!bPriorErrandStart && Daily && Daily->Errand && bIsMetaHumanBody && Mood == EMood::Calm && !bStair && !OnFlightDeck() && !ShipAboard() && Dt > 0. && Dt < .1) { Runs = FMath::Min(Runs, Coast.Told.Size()+12.+400.*Dt); }
+	// (Nobody takes three steps up at the pace of the street, two at a time with bent knees: SpaceBodyStairs.h.)
+	if (SpaceStairs::On() && Mood == EMood::Calm && bIsMetaHumanBody && Runs < 200.)
+	{
+		const USkeletalMeshComponent* Legs = BodyMesh();
+		const USpaceAnimInstance* Seen = Legs ? Cast<USpaceAnimInstance>(Legs->GetAnimInstance()) : nullptr;
+		if (Seen && Seen->FlightFrame+2 >= GFrameCounter) { Runs = FMath::Min(Runs, Seen->FlightPaceCm); }
+	}
 	const FVector Stood = FloorAt;
+	PutBy = TEXT("their own steps");
 	if (May < .02) { MoveDir = Dir; StuckFor = 0.; }
 	else if (Advance(Dir, Runs*May, Dt))
 	{
@@ -1798,8 +1946,76 @@ bool ASpaceNpc::FollowRoute(const double Speed, const double Dt)
 	return true;
 }
 
+double ASpaceNpc::LandOver(const FVector& AtCm) const
+{
+	const ASpaceGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ASpaceGameMode>() : nullptr;
+	const APlanetActor* Planet = Game ? Game->BodyAt(AtCm) : nullptr;
+	if (!Planet) { return 0.; }
+	const double High = (Planet->GroundUnder(AtCm)-AtCm) | Up;
+	if (FMath::Abs(High) < 20. || FMath::Abs(High) > 260.) { return 0.; }
+	// (On something built they stand rightly, however the land lies about it: a deck over it, a cellar under it.)
+	FCollisionQueryParams Query(FName(TEXT("NpcLand")), false, this);
+	const auto& Surfaces = WalkableSurfaces(GetWorld(), Query);
+	Query.AddIgnoredActor(Planet);
+	FHitResult Hit;
+	return GetWorld()->LineTraceSingleByChannel(Hit, AtCm+Up*60., AtCm-Up*45., ECC_Visibility, Query, Surfaces) || GetWorld()->LineTraceSingleByChannel(Hit, AtCm+Up*100., AtCm+Up*(FMath::Max(High, 0.)+230.), ECC_Visibility, Query, Surfaces) ? 0. : High;
+}
+
+/**
+ * The net under all that sets where somebody stands: whoever has come to a stand asks no more for the floor, and FloorUnder never looks for one more than 65 cm
+ * up. Somebody who had fled stood in a meadow to the waist for twenty seconds. It says who, how deep and what had put them there, so that it hides nothing.
+ */
+void ASpaceNpc::OntoDrawnLand(const double Dt, const double Speed)
+{
+	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorSunk")), bTrace = FParse::Param(FCommandLine::Get(), TEXT("CoverTrace"));
+	const bool bStops = Speed <= 0. && LandPace > 0.;
+	LandPace = Speed;
+	if (!GetWorld() || Berth || Sitting > 0. || OnFlightDeck() || ShipAboard() || IsOutOfIt()) { LandBy = 0.; return; }
+	LandIn -= Dt;
+	if (LandIn <= 0. || bStops)
+	{
+		LandIn = .8+.05*(GetUniqueID()%9);
+		LandBy = 0.;
+		if (FSpaceDailyLife::SeenCm(*this) > 12000.) { return; }
+		const double High = LandOver(FloorAt);
+		if (High == 0.) { return; }
+		if (bTrace)
+		{
+			const FNpcCombatRuntimeState* Fought = FindNpcCombatState(this);
+			// (And what the floor they asked for is made of, and where the land is drawn there: a coarse piece of it is a floor that lies too deep.)
+			const ASpaceGameMode* Game = GetWorld()->GetAuthGameMode<ASpaceGameMode>();
+			const APlanetActor* Planet = Game ? Game->BodyAt(FloorAt) : nullptr;
+			FCollisionQueryParams Query(FName(TEXT("NpcSunk")), false, this);
+			const auto& Surfaces = WalkableSurfaces(GetWorld(), Query);
+			FHitResult Hit;
+			const bool bMet = GetWorld()->LineTraceSingleByChannel(Hit, FloorAt+Up*400., FloorAt-Up*190., ECC_Visibility, Query, Surfaces);
+			double Drawn = 0.; int32 Level = -1;
+			const bool bDrawnLand = Planet && Planet->VisibleGround(FloorAt+Up*600., Drawn, Level);
+			UE_LOG(LogTemp, Display, TEXT("[sunk floor] %u: from above the first thing met is %s %s, %.0f cm over their feet; the land is drawn %.0f cm over them (%d, detail %d); feet at %s"), GetUniqueID(),
+				bMet ? *GetNameSafe(Hit.GetActor()) : TEXT("nothing"), bMet ? *GetNameSafe(Hit.GetComponent()) : TEXT(""), bMet ? (Hit.ImpactPoint-FloorAt) | Up : 0.,
+				bDrawnLand ? Drawn+600. : 0., bDrawnLand ? 1 : 0, Level, *FloorAt.ToCompactString());
+			UE_LOG(LogTemp, Display, TEXT("[sunk] %u %s %.0f cm %s the land, %s; put there by %s; mood %d, crouched %.1f, help %d, after %d; seen from %.0f m"), GetUniqueID(), bStops ? TEXT("comes to a stop") : Speed > 0. ? TEXT("walks") : TEXT("stands"), FMath::Abs(High),
+				High > 0. ? TEXT("in") : TEXT("over"), Body && Body->WasRecentlyRendered(.25f) ? TEXT("in view") : TEXT("not in view"), PutBy, static_cast<int32>(Mood), Crouch, Fought ? static_cast<int32>(Fought->Acts.Help) : -1, Fought ? static_cast<int32>(Fought->Acts.After) : -1, FSpaceDailyLife::SeenCm(*this)*.01);
+		}
+		if (Speed <= 0. && !bPrior) { LandBy = High; LandFor = 0.; }
+	}
+	if (FMath::Abs(LandBy) > .5 && Speed <= 0.)
+	{
+		// (At once only while nobody has them in the picture. In view they come up as one steps up, slow, quick and slow again, and never all at once.)
+		constexpr double Long = .62;
+		const bool bDrawn = Body && Body->WasRecentlyRendered(.25f);
+		const double Was = FMath::SmoothStep(0., 1., LandFor/Long);
+		LandFor = bDrawn ? LandFor+FMath::Min(Dt, .05) : Long;
+		const double Now = FMath::SmoothStep(0., 1., LandFor/Long), By = Now >= 1. || Was >= 1. ? LandBy : LandBy*(Now-Was)/(1.-Was);
+		FloorAt += Up*By;
+		LandBy -= By;
+	}
+}
+
 void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMove, const FVector& Look, const bool bArmed)
 {
+	OntoDrawnLand(Dt, Speed);
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Present);
 	TRACE_CPUPROFILER_EVENT_SCOPE(SpaceResidentPose);
 	TRACE_CPUPROFILER_EVENT_SCOPE_CONDITIONAL(SpaceResidentPoseFull, !bDistantBody);
 	const FVector Move = (InMove - Up * FVector::DotProduct(InMove, Up)).GetSafeNormal();
@@ -1815,7 +2031,9 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 	Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Want);
 	USpaceAnimInstance* Pose = Cast<USpaceAnimInstance>(Body->GetAnimInstance());
 	static const bool bLocalResponses = !FParse::Param(FCommandLine::Get(),TEXT("LegacyResidentAttention"));
+	static const bool bPriorStepOut = FParse::Param(FCommandLine::Get(), TEXT("PriorStepOut"));
 	bool bTurningToTalk = false;
+	const bool bLands = !bArmed && FSpaceBodySteps::Lands(*this, Speed, Want, Dt);
 	if (Pose)
 	{
 		Pose->bLocalAttention = bLocalResponses && bIsMetaHumanBody && !bRemotePosePaused && !bArmed
@@ -1831,11 +2049,12 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 			const bool bAddressed=bInDialogue || StreetPeer.IsValid() || Greeting.Held>=.18;
 			const double Angle=FMath::Atan2((Facing^Want).Dot(Up),Facing.Dot(Want));
 			double Delta=0.;
-			bTurningToTalk=Pose->Address.Advance(Dt,Angle,Speed,bAddressed,AppearanceSeed,Delta);
+			bTurningToTalk=Pose->Address.Advance(Dt,bLands && !Pose->Address.Turning ? 0. : Angle,bPriorStepOut ? Speed : FMath::Max(Speed,Coast.Goes().Size()),bAddressed,AppearanceSeed,Delta);
 			if (bTurningToTalk) { Facing=FQuat(Up,Delta).RotateVector(Facing); }
 		}
 		else { Pose->Address={}; }
 	}
+	if (Pose) { Pose->RoundFrame = GFrameCounter; Pose->RoundLeft = Speed <= 0. && !bArmed && Mood == EMood::Calm ? FMath::Acos(FMath::Clamp(Facing.Dot(Want), -1., 1.)) : -1.; }
 	const bool bByTake = FSpaceBodySteps::Owns(*this) || (Speed <= 0. && !bArmed && FSpaceBodySteps::Turns(*this, Want, Dt));
 	bool bByFight = GetNpcCombatState(this).Cover.Steps.Owns(); // (the first strides of a run: SpaceCoverFight.inl)
 	bool bWalksOn = false;
@@ -1857,7 +2076,7 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 		bWalksOn = bUpright && !bByFight;
 	}
 	if (!bByFight && Pose && Pose->Stepping.bArmed) { Pose->Stepping.Clip = nullptr; } // (over: from this frame on it is the gait again)
-	if (!bTurningToTalk && !bByTake && !bByFight)
+	if (!bTurningToTalk && !bByTake && !bByFight && !bLands)
 	{
 		double Turn = FMath::Min(1.0, (bArmed ? 7.0 : 4.5) * Dt);
 		const FSpaceCoverMind* Mind = CoverMind();
@@ -1867,10 +2086,16 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 			const double Left = FMath::Acos(FMath::Clamp(FVector::DotProduct(Facing, Want), -1.0, 1.0));
 			const double Sign = FVector::DotProduct(FVector::CrossProduct(Facing, Want), Up) < 0. ? -1. : 1.;
 			if (Mind->bTurnsLow && FSpaceFightSteps::Low()) { Turn = 0.; } // (the next moment the clip has them)
-			else if (!Mind->On() || Mind->Frame != GFrameCounter) { Turn = Left > .001 ? FMath::Clamp(GetNpcCombatState(this).Cover.TurnBy(Left*Sign, Dt, Speed)*Sign/Left, -1., 1.) : 1.; }
+			else if (GetNpcCombatState(this).Cover.Back(Body, Dt); !Mind->On() || Mind->Frame != GFrameCounter) { Turn = Left > .001 ? FMath::Clamp(GetNpcCombatState(this).Cover.TurnBy(Left*Sign, Dt, Speed)*Sign/Left, -1., 1.) : 1.; }
 		}
 		// (Whatever the mood: a guard who had just lowered the rifle was neither calm nor armed, and swung round in three frames.)
 		else { Turn = FSpaceDailyLife::EaseTurn(*this, FMath::Acos(FMath::Clamp(FVector::DotProduct(Facing, Want), -1.0, 1.0)), Turn, Dt, bArmed || Mood != EMood::Calm); }
+		// (Who has just stopped walks the last step out and turns then: turned side-on at a full pace, their calves went through each other.)
+		if (!bPriorStepOut && bIsMetaHumanBody && !bArmed && Mood == EMood::Calm && Speed <= 0.)
+		{
+			const FVector Going = FVector::VectorPlaneProject(Coast.Goes(), Up);
+			if (Going.Dot(Want) < Going.Dot(Facing)) { Turn *= 1.-FMath::SmoothStep(30., 85., Going.Size()); }
+		}
 		Facing = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Facing, Want), Turn).RotateVector(Facing).GetSafeNormal();
 	}
 	Facing = (Facing - Up * FVector::DotProduct(Facing, Up)).GetSafeNormal(UE_SMALL_NUMBER, Want);
@@ -1890,12 +2115,24 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 		const FVector Real = FVector::VectorPlaneProject(FloorAt-WalkedFrom, Up)/Dt;
 		if (Real.Size() < 450.+1.5*Speed) { Went = Real; }
 	}
+	// (On an errand their place is exact, and they may be slower than they were told, with a load or behind somebody: the legs go by the way they made as well. Close by the gait measures that itself.)
+	static const bool bPriorErrandPace = FParse::Param(FCommandLine::Get(), TEXT("PriorErrandPace"));
+	if (!bPriorErrandPace && bExact && !bByTake && !bByFight && bIsMetaHumanBody && Daily && Daily->Errand && Mood == EMood::Calm && Speed > 0. && Sitting <= 0. && !bAgainstCover && !GoingOver() && !bHasSmartClaim && !OnFlightDeck() && !ShipAboard() && Dt > 0. && Dt < .5)
+	{
+		const double Real = FVector::VectorPlaneProject(FloorAt-WalkedFrom, Up).Size()/Dt;
+		if (Real < 1.6*Speed) { Went = StreetVelocity.GetSafeNormal()*FMath::FInterpTo(Coast.Told.Size(), Real, Dt, 14.); }
+	}
 	// (Pushed out of a wall or off a kerb's edge their place leaps by a hand's breadth, and the next step may take it straight back: the body follows and does not leap.)
 	static const bool bPriorLeap = FParse::Param(FCommandLine::Get(), TEXT("PriorLeapEase"));
 	const FVector Leap = FVector::VectorPlaneProject(FloorAt-WalkedFrom, Up)-StreetVelocity*Dt;
 	const bool bLeaps = !bPriorLeap && !bPriorCoast && !bByTake && bIsMetaHumanBody && FSpaceDailyLife::SeenCm(*this) < 6500. && Dt > 0. && Dt < .1 && !OnFlightDeck() && !ShipAboard() && !bAgainstCover && !GoingOver() && Sitting <= 0.
 		&& !WalkingFlight(Site, FloorAt) && Leap.Size() > 5.+.5*Speed*Dt && Leap.Size() < 40.;
 	if (bLeaps) { Went = StreetVelocity; }
+	// (In a captured step they go as fast as that goes. Told the pace of their walk through all of a stop, they stood there and counted as walking: the next
+	// way they were given began with a second stop, a hop of a hand's breadth and back.)
+	static const bool bPriorTakeSpeed = FParse::Param(FCommandLine::Get(), TEXT("PriorTakeSpeed"));
+	// (Waiting to have stood before a turn counts as a step as well, and whoever has never taken one has none to ask: the game went down over it.)
+	if (!bPriorTakeSpeed && bByTake && bExact && Steps.IsValid()) { Went = Steps->Going(); }
 	WalkedFrom = FloorAt;
 	Coast.Go(Went, bExact ? 0. : 1., Dt);
 	if (bLeaps) { Coast.Off = (Coast.Off-Leap).GetClampedToMaxSize(40.); }
@@ -1946,7 +2183,14 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 		{
 			const FVector Gone = FloorAt-Kerb.StoodAt;
 			const double Rise = Gone | Up;
-			if (FMath::Abs(Rise) > 4. && FMath::Abs(Rise) < 32. && FVector::VectorPlaneProject(Gone, Up).Size() < 70.) { Kerb.StepOffCm = FMath::Clamp(Kerb.StepOffCm-Rise, -32., 32.); }
+			const FVector Along = FVector::VectorPlaneProject(Gone, Up).GetSafeNormal(UE_SMALL_NUMBER, Facing);
+			const auto OnFlight = [&]()
+			{
+				FCollisionQueryParams Query(FName(TEXT("NpcTreads")), false, this);
+				const auto& Surfaces = WalkableSurfaces(GetWorld(), Query);
+				return FeelsTreads() && SpaceTread::Flight([&](const double Ahead, double& Z) { return TreadAt(*GetWorld(), FloorAt+Along*Ahead, Up, Query, Surfaces, Z); });
+			};
+			if (FMath::Abs(Rise) > 4. && FMath::Abs(Rise) < 32. && FVector::VectorPlaneProject(Gone, Up).Size() < 70. && !OnFlight()) { Kerb.StepOffCm = FMath::Clamp(Kerb.StepOffCm-Rise, -32., 32.); }
 			Kerb.StepOffCm *= FMath::Exp(-13.*FMath::Max(Dt, 0.));
 		}
 		else { Kerb.StepOffCm = 0.; }
@@ -1985,7 +2229,8 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 		PresentState.EquipTimerSec = FMath::Max(0.0, PresentState.EquipTimerSec - Dt);
 	}
 
-	const bool bStowed = bBentToWork && FightActsOn() && Mood != EMood::Calm; // (both hands are wanted for somebody on the ground)
+	WearHarness();
+	const bool bStowed = (bBentToWork || PresentState.Acts.HaulsSlung()) && FightActsOn() && Mood != EMood::Calm; // (both hands are wanted for somebody on the ground)
 	const bool bDesiredGunDrawn = !bCqcUnarmedNow && bFighter && GunBite > 0.0
 		&& (bArmed || (!bStowed && (RawRole == TEXT("guard") || bHostile)) || PresentState.bCloseQuartersSidearm);
 	const bool bDesiredPistol = (GunBite > 0.0 && GunReach < 9000.0) || PresentState.bCloseQuartersSidearm;
@@ -2104,6 +2349,11 @@ void ASpaceNpc::Present(const double Dt, const double Speed, const FVector& InMo
 			ShapeBehindCover(false);
 			Pose->Cover.Weight = static_cast<float>(FMath::SmoothStep(0., 1., Mind.Weight));
 		}
+		else if (static const bool bPriorHeldOn = FParse::Param(FCommandLine::Get(), TEXT("PriorHeldOn")); !bPriorHeldOn && Mind.Weight <= 0. && Mind.Frame != GFrameCounter && Pose->Cover.Weight > 0.f)
+		{
+			// (Let go of all at once, by a fall, a blow or being put elsewhere, the pose was never told: somebody sat on the ground for two seconds at another's feet.)
+			Pose->Cover.Weight = FMath::Max(0.f, Pose->Cover.Weight-static_cast<float>(3.4*Dt));
+		}
 		DressFight(*Pose, Dt, Speed);
 	}
 }
@@ -2166,7 +2416,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 	const bool bKneeling = !bPriorKneel && bIsMetaHumanBody && bBentToWork && Crouch > .05 && !bEffectiveInSlot && !bArmed && Speed < 6. && !IsFleeing();
 	Pose->bKneelToJob = bKneltToWork = bKneeling;
 	// Nothing to fight with, and down: arms over the head, and whatever was in the hand is dropped.
-	Pose->bHuddled = bIsMetaHumanBody && Crouch > .3 && !bBentToWork && !bEffectiveInSlot && !bArmed && !bGunShown && !bInCover && Speed < 25.;
+	Pose->bHuddled = bIsMetaHumanBody && Crouch > .3 && !HasGivenUp() && !bBentToWork && !bEffectiveInSlot && !bArmed && !bGunShown && !bInCover && Speed < 25.;
 	const bool bAtJob = bKneeling || (bIsMetaHumanBody && Pose->IsAtWork());
 	if (bAtJob) { ResolvedHeldProp = bKneeling && Mood == EMood::Calm ? FName(TEXT("prop_wrench_tool")) : NAME_None; }
 	else if (Pose->bHuddled) { ResolvedHeldProp = NAME_None; }
@@ -2186,6 +2436,11 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 	static const bool bPriorFullHands = FParse::Param(FCommandLine::Get(), TEXT("PriorFullHands"));
 	const bool bStillCarries = !bPriorFullHands && bIsMetaHumanBody && bInSlot && !ActiveSmartClaim.bHasSeatHip && Sitting < .1 && (ResolvedHeldProp == PropCargoCrate || ResolvedHeldProp == PropCargoCrateLarge)
 		&& ActiveSmartClaim.SlotKindMask != ESpaceSmartSlotKind::StandCratePickupDrop;
+	// Nothing in reach that a hand could be laid on: they stand there like anybody who stands about. (The place went on asking for hands at work, and found
+	// no target for them: half a market held both of them out before the belly, over nothing.)
+	static const bool bStallHands = !FParse::Param(FCommandLine::Get(), TEXT("PriorStallHands")); // (SpaceDailyLife.cpp has the other half)
+	const bool bStandsFree = bStallHands && bIsMetaHumanBody && bInSlot && !ActiveSmartClaim.bHasSeatHip && Sitting < .1 && !bArmed && !bAtCheckout && !bServing && !bAtJob && Daily && Daily->NoBoard()
+		&& (ActiveSmartClaim.SlotKindMask & (ESpaceSmartSlotKind::StandKioskBrowse | ESpaceSmartSlotKind::StandVendorCounter)) != 0u;
 	static const FName PropCocktailGlass(TEXT("prop_cocktail_glass"));
 	static const FName PropCoffeeCup(TEXT("prop_coffee_cup"));
 	static const FName PropSpiceTeaCup(TEXT("prop_spice_tea_cup"));
@@ -2213,7 +2468,11 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 	const bool bSettledInCover = !OwnCoverFight() && (bInCover || (bDivisionCoverLive && DivSnap.CoverHeight != ESpaceCoverHeight::None)) && !bBoundingNow;
 	const bool bReloadingNow = (ReloadFor > 0.0) || bDivReloading;
 	// Nobody can aim behind them at a run. The arms gave up half way there and the rifle hung from one hand.
-	bGunAcross = bArmed && Speed >= 200.0 && FVector::DotProduct(Facing, LookFlat) < (bGunAcross ? .56 : .28);
+	// (With the other hand on a wound it hangs before them too: it was held level at the shoulder by one hand all the way across.)
+	static const bool bPriorWoundCarry = FParse::Param(FCommandLine::Get(), TEXT("PriorWoundCarry"));
+	const FSpaceCoverMind* Behind = CoverMind();
+	const bool bNurses = !bPriorWoundCarry && FightActsOn() && bIsMetaHumanBody && Acts().Body.Hand == SpaceFightBody::EHand::Wound && Acts().Body.HandWeight > (bGunAcross ? .12 : .35) && !(Behind && Behind->On());
+	bGunAcross = bArmed && (bNurses || (Mood == EMood::Search && Acts().bLowGun) || (Speed >= 200.0 && FVector::DotProduct(Facing, LookFlat) < (bGunAcross ? .56 : .28)));
 	const bool bHolsteringNow = (CombatStatePtr != nullptr && CombatStatePtr->HolsterTimerSec > 0.0);
 	const bool bEquippingNow = !bHolsteringNow && (CombatStatePtr != nullptr && CombatStatePtr->EquipTimerSec > 0.0);
 	const bool bCloseSidearmNow = (CombatStatePtr != nullptr && CombatStatePtr->bCloseQuartersSidearm);
@@ -2230,11 +2489,17 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 		const bool bHolsterPistol = (GunReach < 9000.0) || bCloseSidearmNow;
 		ResolvedHeldProp = bHolsterPistol ? WeaponPistolHolsteredId : WeaponRifleHolsteredId;
 	}
+	// (ShowGun has just left it on their back, and this took it off them again as soon as the movement was over: whoever tended somebody had no rifle any more.)
+	else if (static const bool bPriorKept = FParse::Param(FCommandLine::Get(), TEXT("PriorSlungKept")); !bPriorKept && !bDisarmed && GunBite > 0.0
+		&& (ActiveHeldPropId == TEXT("weapon_rifle_holstered") || ActiveHeldPropId == TEXT("weapon_pistol_holstered")))
+	{
+		ResolvedHeldProp = ActiveHeldPropId;
+	}
 
 	FSpaceLocomotionContext LocoCtx;
 	LocoCtx.Activity = ActiveScheduleDecision.Activity;
 	LocoCtx.ActiveSlotKind = SlotKindFName;
-	LocoCtx.bInActiveSlot = bEffectiveInSlot && !bStillCarries;
+	LocoCtx.bInActiveSlot = bEffectiveInSlot && !bStillCarries && !bStandsFree;
 	LocoCtx.bCarryingCargoCrate = (ResolvedHeldProp == PropCargoCrate || ResolvedHeldProp == PropCargoCrateLarge);
 	LocoCtx.bHoldingDrink = (ResolvedHeldProp == PropCocktailGlass
 		|| ResolvedHeldProp == PropCoffeeCup
@@ -2299,7 +2564,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 	// Let a resting shoulder settle without forcing a visitor's gaze.
 	// Work poses and seated gestures have their own spine and hand targets.
 	OutBridge.bStandingAtRest = !bArmed && !bSettledInCover && Speed < 13. && NearCm < 850. &&
-		Sitting < .1 && Crouch < .1 && (!bInSlot || bAtCheckout || bServing) && !IsFleeing();
+		Sitting < .1 && Crouch < .1 && (!bInSlot || bAtCheckout || bServing || bStandsFree) && !IsFleeing();
 	OutBridge.ReplyTime = 0.f;
 	OutBridge.Articulation = FVector3f::ZeroVector;
 	OutBridge.SpeechCue = {};
@@ -2384,6 +2649,8 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 		? FMath::Clamp(static_cast<float>(1.0 - CombatStatePtr->HolsterTimerSec / FMath::Max(CombatStatePtr->HolsterDurationSec, 0.05)), 0.0f, 1.0f)
 		: 0.0f;
 	Pose->bPlayingEquip = bEquippingNow;
+	Pose->SwapFor = CombatStatePtr != nullptr && CombatStatePtr->Acts.InSwap() && SpaceFightSling::Shows() ? static_cast<float>(CombatStatePtr->Acts.SwapFor) : -1.f;
+	Pose->bSwapToSide = CombatStatePtr != nullptr && CombatStatePtr->Acts.bSwapToSide;
 	Pose->EquipNormalizedTime = bEquippingNow
 		? FMath::Clamp(static_cast<float>(1.0 - CombatStatePtr->EquipTimerSec / FMath::Max(CombatStatePtr->EquipDurationSec, 0.05)), 0.0f, 1.0f)
 		: 0.0f;
@@ -2430,7 +2697,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 		OutBridge.ActiveCombatMontageSlot = NAME_None;
 	}
 
-	OutBridge.bInSmartObjectSlot = bEffectiveInSlot && !bStillCarries;
+	OutBridge.bInSmartObjectSlot = bEffectiveInSlot && !bStillCarries && !bStandsFree;
 	OutBridge.ActiveSlotKind = SlotKindFName;
 	OutBridge.ContextualAnimAssetPath = bInSlot ? ActiveSmartClaim.ContextualAnimPath : FString();
 	if (bInSlot && ActiveSmartClaim.bHasSeatHip)
@@ -2477,7 +2744,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 		Pose->LeftHandIKAlpha = 0.0f;
 	}
 
-	if (bInSlot && ActiveSmartClaim.bHasHandIK && !bStillCarries)
+	if (bInSlot && ActiveSmartClaim.bHasHandIK && !bStillCarries && !bStandsFree)
 	{
 		constexpr uint32 TwoHandMask =
 			ESpaceSmartSlotKind::StandWorkbenchRepair
@@ -2500,7 +2767,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 			OutBridge.LeftHandIKWorldCm = FVector::ZeroVector;
 			OutBridge.RightHandIKWorldCm = ActiveSmartClaim.HandIKTargetWorldCm;
 		}
-		OutBridge.HandIKAlpha = Daily && Daily->NoBoard() ? 0.f : SmartHandIKBlend;
+		OutBridge.HandIKAlpha = Daily && Daily->NoBoard() ? 0.f : SmartHandIKBlend*static_cast<float>(1.-(Daily ? Daily->HandsOwn() : 0.));
 	}
 	else
 	{
@@ -2614,6 +2881,13 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 	{
 		SpaceNpcSystemsBridge::ApplyLivingDirectorToAnimBridge(GetWorld(), SmartClaimantId, OutBridge);
 	}
+	// Goods they go by, slower for a few steps.
+	if (Pose->bLocalAttention && Daily && !OutBridge.bHasLookAtTarget && !bInConversation && !bInDialogue && !StreetPeer.IsValid() && Daily->Glances(GetWorld()->GetTimeSeconds()))
+	{
+		OutBridge.LookAtWorldCm=Daily->GlanceAt;
+		OutBridge.bHasLookAtTarget=true;
+		OutBridge.Attention=.75f;
+	}
 	if (Pose->bLocalAttention && Pose->Passer.Remaining>0. && !OutBridge.bHasLookAtTarget
 		&& !bInConversation && !bInDialogue && !StreetPeer.IsValid())
 	{
@@ -2635,7 +2909,7 @@ void ASpaceNpc::SyncAnimBridgeAndFaceLod(
 			RawRole == TEXT("mechanic") || RawRole == TEXT("engineer") || bAtCheckout || bServing;
 		const bool bReturningLook = -Approach.Dot(PlayerChar->InteractionAim()) > .83;
 		if (OutBridge.Encounter.Update(Dt,NearCm,Approach.Dot(Facing),bService,bReturningLook,AppearanceSeed,
-			[&]() { return ClearToSpeak(*PlayerChar,Visitor); }))
+			[&]() { return ClearToSpeak(*PlayerChar,Visitor); }) && (!Daily || Daily->MeetsEye(*this, GetWorld()->GetTimeSeconds())))
 		{
 			OutBridge.LookAtWorldCm = Visitor;
 			OutBridge.bHasLookAtTarget = true;
@@ -2963,6 +3237,10 @@ void ASpaceNpc::TickWorld(const double Dt)
 		// (In a fight these come in their order, after whoever they are up against: see TickFight.)
 		if (Mood != EMood::Fight && (TickFloored(Dt) || TickVault(Dt) || (Sitting < .1 && !IsArrivedAtSmartSlot() && !bAway && TickDodge(Dt)))) { return; }
 	}
+	if (Mood == EMood::Calm && Acts().WonAt > 0. && Sitting < .1) { MindsPrisoner(Dt); }
+	const FVector StoodCm = FloorAt;
+	const USpaceAnimInstance* Pose = Body ? Cast<USpaceAnimInstance>(Body->GetAnimInstance()) : nullptr;
+	const uint64 ShownBefore = Pose ? Pose->RoundFrame : 0;
 	switch (Mood)
 	{
 	case EMood::Fight: TickFight(Dt); break;
@@ -2984,6 +3262,16 @@ void ASpaceNpc::TickWorld(const double Dt)
 			TickCamp(Dt);
 		}
 		break;
+	}
+	// (A change of mind that returned early moved nobody in that frame: at a full run they stood still for one picture and went on in the next.)
+	static const bool bPriorHitch = FParse::Param(FCommandLine::Get(), TEXT("PriorHitch"));
+	if (!bPriorHitch && (Mood == EMood::Fight || Mood == EMood::Search) && Pose && Body && Body->GetAnimInstance() == Pose && Pose->RoundFrame != GFrameCounter && ShownBefore+1 == GFrameCounter && Acts().CarriedFrame+1 != GFrameCounter && StreetVelocity.Size() > 60. && FloorAt.Equals(StoodCm, .01)
+		&& bIsMetaHumanBody && FightActsOn() && !IsDead() && !bSurrendered && Sitting < .1 && !Berth && !OnFlightDeck() && !ShipAboard() && !bHasSmartClaim && !Acts().bFloored && !Acts().Vaulting() && Acts().ReelFor <= 0. && Acts().Body.Slide < .01 && Acts().Body.Prone < .01 && Acts().Body.ProneUp < .01)
+	{
+		Acts().CarriedFrame = GFrameCounter; // (one step, and not again in the next: whoever really holds them still is to have them)
+		const FVector Goes = StreetVelocity;
+		const bool bFree = Advance(Goes, Goes.Size(), Dt);
+		Present(Dt, bFree ? Goes.Size() : 0., Goes.GetSafeNormal(), Facing, true);
 	}
 }
 
@@ -3487,6 +3775,7 @@ void ASpaceNpc::FireAt(AActor* Target, const double Dt)
 
 void ASpaceNpc::TickFight(const double Dt)
 {
+	const FSpaceFightCost::FScope Cost(FSpaceFightCost::Fight);
 	AActor* Target = Foe.Get();
 	ASpaceGameMode* Game = GetWorld()->GetAuthGameMode<ASpaceGameMode>();
 	double TargetDistCm = Target ? FVector::Dist(Target->GetActorLocation(), GetActorLocation()) : 1.0e9;
@@ -3635,8 +3924,23 @@ void ASpaceNpc::TickFight(const double Dt)
 		}
 
 		double RepositionSpeed = CloseQuartersRepositionSpeedCm;
+		// (Not in the very frame they see them, nor at full pace at once: face to face both went backwards together like two on rails, and nobody was ever
+		// near enough to strike out. The braver of the two hardly gives way.)
+		static const bool bPriorGives = FParse::Param(FCommandLine::Get(), TEXT("PriorGivesWay"));
+		if (bKeepsArms && !bPriorGives)
+		{
+			FSpaceFightActs& Mine = Acts();
+			const ASpaceNpc* Them = Cast<ASpaceNpc>(Target);
+			const FSpaceCoverMind* Theirs = Them ? Them->CoverMind() : nullptr;
+			const bool bHolds = Theirs && Them->IsFighting() && (FightState.Cover.Nerve > Theirs->Nerve || (FightState.Cover.Nerve == Theirs->Nerve && PersonId > Them->PersonId));
+			Mine.CloseFor += Dt;
+			Mine.ClosePace = Mine.CloseFor < .25+.05*(PersonId % 6) ? 0. : FMath::FInterpConstantTo(Mine.ClosePace, bHolds && Mine.CloseFor < 2. ? 60. : CloseQuartersRepositionSpeedCm, Dt, 420.); // (nobody stands their ground like a post)
+			RepositionSpeed = Mine.ClosePace;
+		}
 		MoveDir = FVector::ZeroVector;
-		if (!Advance(EvadeDir * 100.0, RepositionSpeed, Dt))
+		bool bHoldsFire = false;
+		if (bKeepsArms) { AtArms(Dt, Target, EvadeDir, RepositionSpeed, bHoldsFire); }
+		if (RepositionSpeed > 1. && !Advance(EvadeDir * 100.0, RepositionSpeed, Dt))
 		{
 			if (!Advance(LateralVec * (SidestepSign * 100.0), 135.0, Dt))
 			{
@@ -3648,7 +3952,8 @@ void ASpaceNpc::TickFight(const double Dt)
 			}
 		}
 
-		if (FightState.HolsterTimerSec <= 0.0 && FightState.EquipTimerSec <= 0.0)
+		if (bHoldsFire) { BurstLeft = 0; }
+		else if (FightState.HolsterTimerSec <= 0.0 && FightState.EquipTimerSec <= 0.0)
 		{
 			FireAt(Target, Dt);
 		}
@@ -3658,6 +3963,8 @@ void ASpaceNpc::TickFight(const double Dt)
 		return;
 	}
 
+	Acts().CloseFor = Acts().ClosePace = 0.;
+	Acts().Arms = FSpaceFightActs::EArms::None;
 	if (FightState.bCloseQuartersSidearm || FightState.bTooClose || FightState.bInHandToHandCqc)
 	{
 		// Enemy disengaged beyond 2.8 m: seamlessly return to primary weapon & tactical cover cadence.
@@ -3672,7 +3979,10 @@ void ASpaceNpc::TickFight(const double Dt)
 	ReloadFor = FMath::Max(ReloadFor - Dt, 0.0);
 	// (Behind something they cannot see, and are not to be sent looking until they have been out and seen nobody.)
 	const bool bOwnCover = OwnCoverFight() && bIsMetaHumanBody && !IsCombatShowcaseMode();
-	if (LostFor > (bOwnCover && (FightState.Cover.On() || FightState.Cover.bSpot) && FightState.Cover.BlindLooks < 3 ? 16.0 : 6.0))
+	// (Whoever is on the way to a place gets there, and looks round from it, before they go looking: sixteen runs in one round were broken off in the open by this clock, some with the first step.)
+	static const bool bPriorGoesThere = FParse::Param(FCommandLine::Get(), TEXT("PriorGoesThere"));
+	const bool bUnderWay = !bPriorGoesThere && bOwnCover && FightState.Cover.bSpot && LostFor < 26. && (FightState.Cover.Phase == FSpaceCoverMind::EPhase::Dash || (FightState.Cover.Phase == FSpaceCoverMind::EPhase::Hold && FightState.Cover.PhaseFor < 1.5));
+	if (!bUnderWay && LostFor > (bOwnCover && (FightState.Cover.On() || FightState.Cover.bSpot) && FightState.Cover.BlindLooks < 3 ? 16.0 : 6.0))
 	{
 		if (bOwnCover) { LeaveCover(); }
 		// Out of sight too long: release cover claim cleanly and go look where they were last seen.
@@ -4124,7 +4434,7 @@ FVector ASpaceNpc::GiveRoom(const double Within) const
 
 void ASpaceNpc::TickSearch(const double Dt)
 {
-	if (TickAfter(Dt)) { return; }
+	if (TickAfter(Dt) || SearchInBounds(Dt)) { return; }
 	Crouch = FMath::FInterpConstantTo(Crouch, 0.0, Dt, 3.0);
 	const bool bWalking = !IsCrowding() && FollowRoute(TrotCm, Dt);
 	if (!bWalking && !bThere)
@@ -4249,7 +4559,19 @@ void ASpaceNpc::TickFlee(const double Dt)
 	bSoftSteps = Site != nullptr;
 	// (The last few metres: whoever is there already has the place, and the next one stops beside them. Four crouched in one another in one corner.)
 	const bool bFull = Way.Num() == 1 && FVector::Dist(Way[0], FloorAt) < 700. && IsCrowding();
-	const bool bRunning = !bThere && !bFull && FollowRoute(RunCm, Dt);
+	// (Frightened again in the corner they had run to, they dashed the last metre of it at full pace: a hop. No nearer than a pace, it is where they are; a few
+	// metres are gone at what those few metres allow.)
+	static const bool bPriorNear = FParse::Param(FCommandLine::Get(), TEXT("PriorFleeNear"));
+	double Pace = RunCm;
+	if (!bPriorNear && !bThere && Way.Num())
+	{
+		double Left = 0.;
+		FVector From = FloorAt;
+		for (const FVector& At : Way) { Left += FVector::Dist(At, From); From = At; }
+		if (Left < 110. && Coast.Told.Size() < 60.) { Way.Reset(); bThere = true; }
+		else if (Left < 420.) { Pace = FMath::Clamp(Left*.8, 105., RunCm); }
+	}
+	const bool bRunning = !bThere && !bFull && FollowRoute(Pace, Dt);
 	if (!bRunning)
 	{
 		bThere = true;
@@ -4267,6 +4589,20 @@ void ASpaceNpc::TickFlee(const double Dt)
 	Crouch = FMath::FInterpConstantTo(Crouch, bThere ? 1.0 : 0.0, Dt, bAside ? .35 : 2.5);
 	const ASpaceGameMode* Game = GetWorld()->GetAuthGameMode<ASpaceGameMode>();
 	const bool bStillOn = Game && Home >= 0 && Game->IsAlarmed(Home);
+	// (Nobody without a part in it strolls back through a fight that still goes on: down there they stay, and listen again every few seconds.)
+	static const bool bPriorHidden = FParse::Param(FCommandLine::Get(), TEXT("PriorStaysHidden"));
+	// (Nor somebody who has just run from it, rifle or no rifle: two of them came strolling back between those who still shot.)
+	static const bool bPriorGone = FParse::Param(FCommandLine::Get(), TEXT("PriorStaysGone"));
+	if (!bPriorHidden && MoodFor > 28. && bThere && !bStillOn && (!bPriorGone || !bFighter) && !bCrew && FightActsOn())
+	{
+		for (AActor* Each : Everyone(GetWorld()))
+		{
+			const ASpaceNpc* Npc = Cast<ASpaceNpc>(Each);
+			if (!Npc || Npc == this || !Npc->IsFighting() || !Npc->IsArmed() || Npc->IsOutOfIt() || FVector::Dist(Npc->FloorAt, FloorAt) > 8000.) { continue; }
+			MoodFor = 28.-4.-3.*Chance();
+			break;
+		}
+	}
 	if (MoodFor > 28.0 && bThere && !bStillOn)
 	{
 		Mood = EMood::Calm;
@@ -4281,7 +4617,7 @@ void ASpaceNpc::TickFlee(const double Dt)
 	// (Somebody with a rifle keeps it in their hands down there. Put away for flight, it hung beside the knee, and the arm that reached across for
 	// it went through the breastplate for as long as they stayed: nineteen seconds of it.)
 	static const bool bPriorFlee = FParse::Param(FCommandLine::Get(), TEXT("PriorFleeGun"));
-	Present(Dt, bRunning ? RunCm : bAside ? 110. : 0.0, MoveDir, bRunning ? MoveDir : ThreatCm - FloorAt, !bPriorFlee && !bRunning && bFighter && bIsMetaHumanBody && IsArmed());
+	Present(Dt, bRunning ? Pace : bAside ? 110. : 0.0, MoveDir, bRunning ? MoveDir : ThreatCm - FloorAt, !bPriorFlee && !bRunning && bFighter && bIsMetaHumanBody && IsArmed());
 }
 
 // --- the open ground: raiders about their camp ------------------------------------------------

@@ -23,6 +23,7 @@ from Tools.sites.city_gen_v2.districts.high_streets import (
 )
 from Tools.sites.city_gen_v2.quarters.renewal_space import Corridors
 from Tools.sites.city_gen_v2.urban_blocks.plans import Axis
+from Tools.tests.source_models import needs_models
 
 
 def _index(m, visual):
@@ -74,6 +75,7 @@ def _proposal():
 
 
 class ArcadeFitting(TestCase):
+    @needs_models("modular_master_registry.json")
     def test_ordinary_and_ornamental_frames_preserve_the_same_public_clearance(self):
         for span in survey.PROFILES:
             keys = routes.studios(span, dict(bid=711, placements=[]), "capitol_civic")
@@ -204,3 +206,27 @@ class ArcadeRegistration(TestCase):
         r["activity"][0]["id"] = "old"
         with self.assertRaisesRegex(ValueError, "Repeated"):
             high._validate(job, r)
+
+
+class ServiceReveals(TestCase):
+    def test_rear_fittings_bear_on_the_actual_walls_and_clear_the_rail(self):
+        for room in (False, True):
+            m = colonnade.kit.studio()
+            f = colonnade.finish(m, "jade")
+            if room:
+                colonnade._landing_return(m.moved(5.929, -3.81, yaw=-90.0), f)
+            else:
+                colonnade._pair_return(m.moved(0.0, -2.494), f)
+            groups = m.mesh.triangles()
+            self.assertFalse(any(solid for _, solid in groups))
+            xyz = np.vstack(list(groups.values())).reshape(-1, 3)
+            self.assertGreater(xyz[:, 2].min(), 0.0)
+            self.assertLess(xyz[:, 2].max(), 4.32)
+            if room:
+                self.assertGreater(xyz[:, 0].min(), 5.84)
+                self.assertGreater(xyz[:, 0].max(), 5.93)
+                self.assertLess(xyz[:, 0].max(), 5.98)
+            else:
+                self.assertGreater(xyz[:, 1].min(), -2.75)
+                self.assertGreater(xyz[:, 1].max(), -2.5125)
+                self.assertLess(xyz[:, 1].max(), -2.42)

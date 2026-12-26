@@ -2625,6 +2625,7 @@ const TerrainModel::Site& TerrainModel::addTerracedCitySite(const Vec3d& unitDir
             existing.terraceField = field;
             existing.padPatches = padPatches;
             existing.terraceMaxReachM = siteMaxReachM;
+            markSteepShores();
             return existing;
         }
     }
@@ -2641,7 +2642,35 @@ const TerrainModel::Site& TerrainModel::addTerracedCitySite(const Vec3d& unitDir
     site.padPatches = padPatches;
     site.terraceMaxReachM = siteMaxReachM;
     Sites.push_back(std::move(site));
+    markSteepShores();
     return Sites.back();
+}
+
+void TerrainModel::markSteepShores() {
+    Quays.nodes.clear();
+    // (Down to nodes of 300 to 600 m: finer ones the usual rule asks for by itself.)
+    int deepest = 0;
+    while (deepest < 20 && nodeEdgeLengthM(NodeId{0, static_cast<uint8_t>(deepest + 1), 0, 0}, Params.radiusM) > 300.0) { ++deepest; }
+    for (const Site& site : Sites) {
+        const SiteTerraceField& f = site.terraceField;
+        if (site.gradeMode != ESiteGradeMode::TerracedCityField || f.gridW < 2 || f.gridH < 2) { continue; }
+        const double plate = Params.radiusM + site.heightM;
+        for (int j = 0; j + 1 < f.gridH; ++j) {
+            for (int i = 0; i + 1 < f.gridW; ++i) {
+                const auto at = [&](int a, int b) { return static_cast<size_t>(j + b) * static_cast<size_t>(f.gridW) + static_cast<size_t>(i + a); };
+                if (f.weights.size() == f.heightsM.size() && f.weights[at(0, 0)] < 128) { continue; }
+                const double e = f.originEastM + (i + 0.5) * f.gridResM, n = f.originNorthM + (j + 0.5) * f.gridResM;
+                double low = 1.e9, high = -1.e9;
+                for (const size_t k : {at(0, 0), at(1, 0), at(0, 1), at(1, 1)}) { low = std::min(low, static_cast<double>(f.heightsM[k])); high = std::max(high, static_cast<double>(f.heightsM[k])); }
+                const double sea = site.heightM - f.datumZM + (e * e + n * n) / (2.0 * plate); // (what the plate's own height adds: gradeSites)
+                if (high - low < 0.13 * f.gridResM || low + sea > 2.0 || high + sea < -12.0) { continue; }
+                NodeId node = nodeContaining(normalized(site.dir * plate + site.east * e + site.north * n), deepest);
+                for (;; --node.level, node.x >>= 1, node.y >>= 1) { Quays.nodes.push_back(packNodeId(node)); if (node.level == 0) { break; } }
+            }
+        }
+    }
+    std::sort(Quays.nodes.begin(), Quays.nodes.end());
+    Quays.nodes.erase(std::unique(Quays.nodes.begin(), Quays.nodes.end()), Quays.nodes.end());
 }
 
 double TerrainModel::siteAt(const Vec3d& unitDir) const {

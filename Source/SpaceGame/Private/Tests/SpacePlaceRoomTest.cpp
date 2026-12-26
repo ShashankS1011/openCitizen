@@ -78,6 +78,16 @@ bool FSpacePlaceRoomTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("free, still before the stall, and as far from it"), Test(*World, FVector::UpVector, Along) == EIs::Free && FMath::Abs(Along.EntryStandWorldCm.Y) < 150. && FMath::IsNearlyEqual(Along.EntryStandWorldCm.X, -50., .1));
 	Along = Customer;
 	TestFalse(TEXT("but not where somebody has a place already"), Beside(*World, FVector::UpVector, Along, [](const FVector&) { return true; }));
+	{
+		// A counter with a shelf in it, and a seller's place in the middle of both.
+		Clear();
+		Put(TEXT("floor"), FVector(-600., -600., -20.), FVector(600., 600., 0.));
+		Put(TEXT("shelf"), FVector(-90., -80., 50.), FVector(-20., 80., 57.));
+		Put(TEXT("top"), FVector(-90., -80., 92.), FVector(-20., 80., 96.));
+		FSpaceSmartObjectClaim Within = Customer;
+		Within.SlotKindMask = ESpaceSmartSlotKind::StandVendorCounter; Within.EntryStandWorldCm = FVector(-55., 0., 0.); Within.bHasHandIK = false;
+		Is(TEXT("somebody in a counter, its shelf is not the floor"), Within, EIs::Blocked);
+	}
 	FSpaceSmartObjectClaim Seller = Customer;
 	Seller.SlotKindMask = ESpaceSmartSlotKind::StandVendorCounter;
 	TestFalse(TEXT("a seller does not move along the front"), Beside(*World, FVector::UpVector, Seller, Nobody));

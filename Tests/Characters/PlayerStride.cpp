@@ -165,10 +165,10 @@ int main()
 	for (int K=0; K<40; ++K)
 	{
 		State={}; P=K/40.;
-		const FFrame Sprint{1./60.,650./60.,0.,650.,650.,1.,true};
-		for (int I=0; I<30; ++I) { P+=Sprint.Travel/318.59; State.Advance(Sprint,318.59,P); }
+		const FFrame Fast{1./60.,650./60.,0.,650.,650.,1.,true};
+		for (int I=0; I<30; ++I) { P+=Fast.Travel/318.59; State.Advance(Fast,318.59,P); }
 		const double Way=FRunOut::Way(P-std::floor(P),650.), Brake=650.*650./(2.*Way);
-		assert(Way>=108.-1e-6 && Way<=145.+1e-6 && 2.*Way/650.<=.4501);
+		assert(Way>=100.-1e-6 && Way<=126.+1e-6 && 2.*Way/650.+2./60.<=.4501); // (the two frames until it takes hold among the .45 s)
 		double V=650., Last=0., Ran=0., Off=0.; bool Stood=false;
 		for (int I=0; I<150; ++I)
 		{
@@ -184,4 +184,27 @@ int main()
 		assert(Stood && Last>1.5 && std::abs(Ran-Way)<12.);
 		printf("phase %.2f: %.0f cm, %.2f s, slide at most %.1f cm a frame\n",K/40.,Ran,2.*Ran/650.,Off);
 	}
+	// The end of a jog: one step more, 40 cm at most (60 took .37 s: whoever lets go wants to stand).
+	double Worst=0., Odd=0.;
+	for (int K=0; K<40; ++K)
+	{
+		State={}; P=K/40.;
+		const FFrame Jogs{1./60.,320./60.,0.,320.,320.,1.,true};
+		for (int I=0; I<30; ++I) { P+=Jogs.Travel/245.81; State.Advance(Jogs,245.81,P); }
+		const double Way=FRunOut::Way(P-std::floor(P),320.), Brake=320.*320./(2.*Way);
+		assert(Way>=30.-1e-6 && Way<=40.+1e-6);
+		double V=320., Last=0., Ran=0., Off=0.; bool Stood=false;
+		for (int I=0; I<150; ++I)
+		{
+			const double Was=V; V=std::max(0.,V-Brake/60.); const double Go=.5*(V+Was)/60.; P+=Go/245.81; Ran+=Go;
+			const auto S=State.Advance({1./60.,Go,0.,V,320.,1.,false,V*V/(2.*Brake)},245.81,P);
+			if (I==0) { assert(S.Stops() && S.RunsOut && S.Crossfade>0.); assert(S.Take==ETake::RunStopL || S.Take==ETake::RunStopR); Odd=std::max(Odd,State.Stretch); Last=S.Time; continue; }
+			if (S.Weight<=0.) { Stood=true; break; }
+			assert(S.RunsOut && S.Time>Last && S.Time-Last<3./60.+1e-9);
+			if (V>40.) { const bool L=S.Take==ETake::RunStopL; Off=std::max(Off,std::abs((FRunOut::ToGo(L,Last,true)-FRunOut::ToGo(L,S.Time,true))*S.Steps-Go)); }
+			Last=S.Time;
+		}
+		assert(Stood && Last>1.4 && std::abs(Ran-Way)<8.); Worst=std::max(Worst,Off); if (std::getenv("SAY")) { printf("%.2f way %.0f enters at stretch %.2f slide %.1f\n",K/40.,Way,State.Stretch,Off); }
+	}
+	printf("out of a jog: slide at most %.1f cm a frame, the performer's steps at most %.2f times as long\n",Worst,Odd);
 }

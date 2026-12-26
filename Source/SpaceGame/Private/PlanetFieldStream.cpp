@@ -27,13 +27,33 @@ namespace FieldStream
 	namespace Geo = planet::grass;
 	using FGround = TSharedPtr<const Geo::PagePatch, ESPMode::ThreadSafe>;
 	constexpr int32 GroupCount=24, Direct=GroupCount, Cards=Direct+3, Bins=Cards+3;
-	constexpr double WholeM=46., BlendOutM=240., CardEndM=272.;
+	constexpr double BlendOutM=240., CardEndM=272.;
+	// Out to here every plant is drawn by itself, with the material of the near grass; past it the baked groups begin. (-FieldWholeM= for comparison)
+	double WholeM()
+	{
+		static const double Whole=[]() { double M=46.; FParse::Value(FCommandLine::Get(),TEXT("FieldWholeM="),M); return FMath::Clamp(M,20.,200.); }();
+		return Whole;
+	}
+	// Three numbers after a switch, or what stands here.
+	FLinearColor Three(const TCHAR* Switch,FLinearColor V)
+	{
+		FString Text; TArray<FString> Parts;
+		if (FParse::Value(FCommandLine::Get(),Switch,Text,false) && Text.ParseIntoArray(Parts,TEXT(","))==3) { V=FLinearColor(FCString::Atof(*Parts[0]),FCString::Atof(*Parts[1]),FCString::Atof(*Parts[2])); }
+		return V;
+	}
 	// The shallow and overhead WPO fades finish at 158 m and 224 m.
 	static_assert(BlendOutM>=224.+16.);
 	static_assert(CardEndM>=248.+16. && CardEndM>=BlendOutM);
 	// Include the largest focal scale and both the planner and blend guards.
 	constexpr double EmptyAltitudeM=1000.;
 	static_assert(EmptyAltitudeM>2.*CardEndM+34.);
+	// How far the groups stand. (-PriorFieldGrass: the material and the end of before 25 Dec; -FieldEndM= for comparison; -FieldSeen=gain,root,ambient from above)
+	bool OldGrass() { static const bool bOld=FParse::Param(FCommandLine::Get(),TEXT("PriorFieldGrass")); return bOld; } // (the brown leaf past 46 m)
+	double GroupsEndM()
+	{
+		static const double End=[]() { double M=OldGrass() ? BlendOutM : 480.; if (!OldGrass()) { FParse::Value(FCommandLine::Get(),TEXT("FieldEndM="),M); } return FMath::Clamp(M,120.,960.); }();
+		return End;
+	}
 	constexpr int32 MaxRecords=6500000;
 	constexpr int32 MaxPages=70000;
 	constexpr uint8 AsRoots=1, AsGroups=2, AsCards=4;
@@ -45,7 +65,7 @@ namespace FieldStream
 	// notifications, never the number or density of requested plants.
 	bool TouchesWindow(TConstArrayView<uint64> Keys,planet::Vec3d Eye,double RadiusM)
 	{
-		constexpr double ReachM=2.*CardEndM+18.+6.;
+		const double ReachM=2.*FMath::Max(CardEndM,GroupsEndM())+18.+6.;
 		const double RangeM=planet::length(Eye);
 		if (RangeM<=ReachM) { return true; }
 		const auto Direction=planet::normalized(Eye);
@@ -77,6 +97,10 @@ namespace FieldStream
 		}
 		return true;
 	}
+
+	// When a tile of ground gives way to finer ones, its grass stays as it stands until the new pages are there, and both change in one frame. It used to go at once,
+	// and in flight a bare patch of forty metres ran before the eye at every exchange. (A new patch begins in the shape of the old one, so nothing floats.)
+	bool HoldsPages() { static const bool bHold=!FParse::Param(FCommandLine::Get(),TEXT("PriorFieldSwap")); return bHold; }
 
 	// A terrain edit clears the stream. Within one model, the ancestor or
 	// first L16 child uniquely identifies all contacts in an L15 page.
@@ -175,8 +199,19 @@ namespace FieldStream
 		int32 Length[Bins];
 	};
 
+	// A page that could not be laid. It alone stays bare until its ground changes, which asks for it again.
+	struct FRefusal
+	{
+		planet::NodeId Page;
+		int32 PatchLevel=0;
+		const char* Why="";
+		double Miss=0.;
+	};
+
 	struct FQuery
 	{
+		TArray<FRefusal> Refused;
+		bool bSift=false; // leave out patches that are no ground, before anything is asked of the rest
 		TSharedPtr<const planet::TerrainModel, ESPMode::ThreadSafe> Terrain;
 		TArray<FGround> Sources;
 		TMap<uint64,FResident> Existing;
@@ -212,10 +247,10 @@ namespace FieldStream
 			// Whole pages overlap each optical transition. Leave several
 			// extra metres for drift, height, crowns and a moving observer.
 			const double Margin=34.;
-			const double NearM=WholeM + ((Previous&AsRoots) ? 5. : 0.);
+			const double NearM=WholeM() + ((Previous&AsRoots) ? 5. : 0.);
 			uint8 Form=0;
 			if (Range<NearM) { Form=AsRoots; }
-			else if (Scheme==4 || Range < BlendOutM*FocalScale+Margin) { Form=AsGroups; }
+			else if (Scheme==4 || Range < GroupsEndM()*FocalScale+Margin) { Form=AsGroups; }
 			if (Scheme==2 && Range > 68.*FocalScale-Margin && Range<CardEndM*FocalScale+Margin)
 			{
 				Form|=AsCards;
@@ -285,8 +320,9 @@ namespace FieldStream
 		// Game thread, after Done. A new horizon tile must not cancel a
 		// whole field build. Keep the slices still on their original ground
 		// and compact just the affected uploads before assigning ISM handles.
-		void Reconcile(const FVisible& Visible,const TMap<uint64,FPage>& Active)
+		void Reconcile(const FVisible& Visible,const TMap<uint64,FPage>& Active,bool bMoving)
 		{
+			TSet<uint64> Held; // (their ground changed again meanwhile: the old plants wait for the next plan. Not in a bank that must be empty for its new origin.)
 			int32 Write[Bins]={};
 			int32 Kept=0;
 			for (FSlice& Slice:Add)
@@ -294,6 +330,8 @@ namespace FieldStream
 				if (!Supported(Visible,Slice.Page.Identity.Owner) || (Slice.Keep && !Active.Contains(Slice.Key)))
 				{
 					if (Slice.Keep) { Existing.FindChecked(Slice.Key).Replacement=INDEX_NONE; }
+					const FPage* Stands=HoldsPages() ? Active.Find(Slice.Key) : nullptr;
+					if (Stands && !(bMoving && Stands->Bank==Bank)) { Held.Add(Slice.Key); }
 					continue;
 				}
 				for (int32 I=0; I<Bins; ++I)
@@ -326,8 +364,19 @@ namespace FieldStream
 				Batch[I].Values.SetNum(Write[I]*Floats(I),EAllowShrinking::No);
 				Count+=Write[I];
 			}
-			Retire.RemoveAll([&Active](const FRemoval& Entry){ return !Active.Contains(Entry.Key); });
+			Retire.RemoveAll([&Active,&Held](const FRemoval& Entry){ return !Active.Contains(Entry.Key) || Held.Contains(Entry.Key); });
 			for (auto& Entry:Retire) { Entry.Replacement=Existing.FindChecked(Entry.Key).Replacement; }
+		}
+
+		static bool Sound(const Geo::PagePatch& Patch)
+		{
+			const int32 N=Patch.resolution;
+			if (N<1 || N>1024 || Patch.vertices.size()!=size_t(N+1)*size_t(N+1) || Patch.node.level>Geo::pageLevel+1) { return false; }
+			for (const auto& V:Patch.vertices)
+			{
+				if (!FMath::IsFinite(V.offset.x+V.offset.y+V.offset.z) || !FMath::IsFinite(V.density+V.pasture+V.forest+V.flow)) { return false; }
+			}
+			return true;
 		}
 
 		Geo::PageResult Run()
@@ -337,11 +386,19 @@ namespace FieldStream
 			const auto Start=FPlatformTime::Seconds();
 			std::vector<const Geo::PagePatch*> Snapshot;
 			Snapshot.reserve(Sources.Num());
-			for(const auto& Ground:Sources) { Snapshot.push_back(Ground.Get()); }
+			for(const auto& Ground:Sources) { if (!bSift || Sound(*Ground)) { Snapshot.push_back(Ground.Get()); } }
+			if (bSift)
+			{
+				// Four children or none: a page with three of its quarters cannot be laid.
+				TMap<uint64,int32> Quarters;
+				const auto Parent=[](const planet::NodeId& N) { return planet::packNodeId({N.face,uint8(N.level-1),N.x>>1,N.y>>1}); };
+				for (const auto* Each:Snapshot) { if (Each->node.level==Geo::pageLevel+1) { ++Quarters.FindOrAdd(Parent(Each->node)); } }
+				std::erase_if(Snapshot,[&](const Geo::PagePatch* Each) { return Each->node.level==Geo::pageLevel+1 && Quarters[Parent(Each->node)]!=4; });
+			}
 			std::vector<Geo::PageRequest> Wanted;
-			const double Reach=(Mode==2?CardEndM:BlendOutM)*Scale;
+			const double Reach=(Mode==2?CardEndM:GroupsEndM())*Scale;
 			const auto Status=Mode==4
-				? Geo::visiblePages(Snapshot,{Lens,1.,.9,planet::kPi/120.,WholeM,6.},MaxPages,Wanted)
+				? Geo::visiblePages(Snapshot,{Lens,1.,.9,planet::kPi/120.,WholeM(),6.},MaxPages,Wanted)
 				: Geo::nearbyPages(Snapshot,{Lens.eye,Terrain->radiusM(),Reach+18.,6.},MaxPages,Wanted);
 			Selection=FPlatformTime::Seconds()-Start;
 			if (Status!=Geo::PageResult::Ready) { return Status; }
@@ -367,7 +424,9 @@ namespace FieldStream
 				const uint8 Build=uint8(Form & ~Keep);
 				if (Build && !Geo::buildPage(*Terrain,Request.page,Request.source,Tile,bShelter))
 				{
-					return Geo::PageResult::Invalid;
+					// (Once this ended the grass of the whole world until the game was started again.)
+					Refused.Add({Request.page,Request.source.quadrants[0]->node.level,Tile.why,Tile.miss});
+					continue;
 				}
 				FSlice& Slice=Add.Emplace_GetRef();
 				Slice.Key=Key;
@@ -427,7 +486,7 @@ namespace FieldStream
 				for(int32 I=0;I<UE_ARRAY_COUNT(Species);++I)
 				{
 					// Material for the grouped blades, independent of the ground shader.
-					Materials[I]=Add(FString(TEXT("/Game/Planet/Growth/MI_Sward27_"))+Species[I]);
+					Materials[I]=Add(FString(OldGrass() ? TEXT("/Game/Planet/Growth/MI_Sward27_") : TEXT("/Game/Planet/Growth/MI_Sward42_"))+Species[I]);
 				}
 			}
 			if(Mode==2)
@@ -457,6 +516,8 @@ struct FPlanetFieldStream
 	FWork Work;
 	FieldStream::FFieldAssets Assets;
 	bool bRetryAllCards=false;
+	int32 Unready=0, Refusals=0; // plans in a row without a usable answer; pages left out so far
+	double NextAsk=0.;
 	TOptional<planet::grass::Lens> Published;
 	uint64 TerrainRevision=1, PublishedRevision=0;
 	planet::Vec3d Anchor;
@@ -486,6 +547,7 @@ void APlanetActor::FieldTerrainChanged(TConstArrayView<uint64> ChangedTiles)
 	{
 		FPage& Page=It.Value();
 		if (Supported(ShownChunks,Page.Identity.Owner)) { continue; }
+		if (HoldsPages()) { S.Dirty.Add(It.Key()); continue; }
 		FieldGroups-=Page.Groups;
 		FieldRoots-=Page.Roots;
 		FieldCards-=Page.Sheaves;
@@ -562,6 +624,10 @@ bool APlanetActor::StreamField()
 		return true;
 	};
 
+	// (To see the older grass beside this: what stood when a page had been refused.)
+	static const bool bOlder=FParse::Param(FCommandLine::Get(),TEXT("NativeGrass"));
+	if (bOlder) { return Fail(TEXT("asked for by -NativeGrass")); }
+
 	TOptional<Geo::Lens> View=GrassLens;
 	int32 Width=FieldPixels.X;
 	if(!View)
@@ -623,6 +689,7 @@ bool APlanetActor::StreamField()
 	{
 		if (S.Published && S.PublishedRevision==S.TerrainRevision && S.Dirty.IsEmpty() && Focal==S.Scale &&
 			Matches(S.Published.GetValue(),View.GetValue(),FieldMode)) { return true; }
+		if (S.Unready && FPlatformTime::Seconds()<S.NextAsk) { return false; }
 		const int32 Bank=TargetBank(View->eye,S.Anchor,S.Bank);
 		const bool bRebase=Bank!=S.Bank;
 		auto Query=MakeShared<FQuery,ESPMode::ThreadSafe>(View.GetValue(),Focal,bRebase ? View->eye : S.Anchor,FieldMode);
@@ -631,12 +698,20 @@ bool APlanetActor::StreamField()
 		Query->Terrain=Model;
 		Query->TerrainRevision=S.TerrainRevision;
 		Query->Sources.Reserve(ShownChunks.Num());
+		Query->bSift=S.Unready>0;
+		int32 Missing=0;
 		for (const auto& Visible:ShownChunks)
 		{
 			if (!Supported(ShownChunks,Visible.Key)) { continue; }
 			auto* Found=FieldGround.Find(Visible.Key);
-			if (!Found || !*Found) { return Fail(TEXT("no ground snapshot for a visible tile")); }
+			if (!Found || !*Found) { ++Missing; continue; }
 			Query->Sources.Add(*Found);
+		}
+		if (Missing)
+		{
+			static double Told=-1.e9;
+			if (FPlatformTime::Seconds()-Told>10.) { Told=FPlatformTime::Seconds(); UE_LOG(LogTemp,Warning,TEXT("[field-pages] %d visible tiles without ground for the grass, left out"),Missing); }
+			Query->bSift=true;
 		}
 		if (Query->Sources.IsEmpty()) { return false; }
 		Query->Existing.Reserve(S.Active.Num());
@@ -675,9 +750,31 @@ bool APlanetActor::StreamField()
 	S.bRetryAllCards=false;
 	for(auto Key:Query.Changed) { S.Dirty.Remove(Key); }
 	if(Query.Result==Geo::PageResult::Overflow) { return Fail(TEXT("field exceeds the geometry budget")); }
-	if(Query.Result!=Geo::PageResult::Ready) { return Fail(TEXT("inconsistent terrain input")); }
+	if(Query.Result!=Geo::PageResult::Ready)
+	{
+		// The grass that stands stays. It is asked again, without the patches that are no ground, first soon and then every two seconds.
+		++S.Unready;
+		S.NextAsk=FPlatformTime::Seconds()+FMath::Min(2.,.05*(1<<FMath::Min(S.Unready,6)));
+		for (auto Key:Query.Changed) { S.Dirty.Add(Key); }
+		if (S.Unready<=3 || S.Unready%30==0)
+		{
+			UE_LOG(LogTemp,Warning,TEXT("[field-pages] plan not usable (%s, %d patches), asked again: %d in a row"),
+				Query.Result==Geo::PageResult::Invalid ? TEXT("bad ground") : TEXT("ground not complete"),Query.Sources.Num(),S.Unready);
+		}
+		Pending.Reset();
+		return false;
+	}
+	S.Unready=0;
+	for (const auto& Each:Query.Refused)
+	{
+		if (++S.Refusals>200) { break; }
+		const planet::Vec3d At=planet::nodeCenterDirection(Each.Page);
+		UE_LOG(LogTemp,Warning,TEXT("[field-pages] REFUSED page %d at %.5f %.5f, %.0f m from the eye, on a patch of %.0f m: %hs, off by %.5f; it stays bare until its ground changes"),S.Refusals,
+			FMath::RadiansToDegrees(FMath::Asin(At.z)),FMath::RadiansToDegrees(FMath::Atan2(At.y,At.x)),planet::length(At*planet::length(Query.Lens.eye)-Query.Lens.eye),
+			planet::nodeEdgeLengthM({0,uint8(Each.PatchLevel),0,0},Model->radiusM()),Each.Why,Each.Miss);
+	}
 
-	if (Query.TerrainRevision!=S.TerrainRevision) { Query.Reconcile(ShownChunks,S.Active); }
+	if (Query.TerrainRevision!=S.TerrainRevision) { Query.Reconcile(ShownChunks,S.Active,Query.Bank!=S.Bank); }
 	int64 Remain=FieldRoots+FieldGroups+FieldCards;
 	for(const auto& Removal:Query.Retire)
 	{
@@ -718,6 +815,27 @@ bool APlanetActor::StreamField()
 			if (FieldMode!=4)
 			{
 				Override=Cast<UMaterialInterface>(Assets.Materials[Type].ResolveObject());
+				if (Override && !OldGrass())
+				{
+					static const FLinearColor Seen=Three(TEXT("-FieldSeen="),FLinearColor(1.35f,.52f,.74f));
+					auto* Own=UMaterialInstanceDynamic::Create(Override,this);
+					Own->SetVectorParameterValue(TEXT("FieldEnds"),FLinearColor(float(.62*GroupsEndM()),float(GroupsEndM()-8.),0.f));
+					Own->SetVectorParameterValue(TEXT("FieldSeen"),Seen);
+					// The groups were once lighter than single plants and got a darker, browner leaf for it (install_sward.py: .785 .722 .68). Since then
+					// the near grass was given its light and its pale straw, and from 46 m on the field stood brown beside it. So they start from the near
+					// plant's own leaf again. (-FieldHue=r,g,b times that: solved against every plant standing by itself to 120 m, 881_13, 881_14 and 899_05. -FieldTall=: a group's short plants count as so much taller, or they are all foot and shade.)
+					FLinearColor Leaf,Shape; const UMaterialInterface* Near=Understory.FindRef(Source).Get();
+					static const FLinearColor Hue=Three(TEXT("-FieldHue="),FLinearColor(.840f,.879f,.858f));
+					static const float Tall=[]() { float V=1.f; FParse::Value(FCommandLine::Get(),TEXT("FieldTall="),V); return FMath::Clamp(V,.5f,4.f); }();
+					if (Near && Near->GetVectorParameterValue(FMaterialParameterInfo(TEXT("Chlorophyll")),Leaf) && Override->GetVectorParameterValue(FMaterialParameterInfo(TEXT("Profile")),Shape))
+					{
+						Own->SetVectorParameterValue(TEXT("Chlorophyll"),Leaf*Hue);
+						Own->SetVectorParameterValue(TEXT("Profile"),FLinearColor(Shape.R,Shape.G*Tall,Shape.B,Shape.A));
+						UE_LOG(LogTemp,Display,TEXT("[field-pages] %s: leaf %.3f %.3f %.3f, foot %.1f cm, height %.1f cm / %.2f; single plants to %.0f m, groups to %.0f m"),*Suffix,Leaf.R*Hue.R,Leaf.G*Hue.G,Leaf.B*Hue.B,Shape.R,1.f/FMath::Max(Shape.G,1.e-4f),Tall,WholeM(),GroupsEndM());
+					}
+					else { UE_LOG(LogTemp,Error,TEXT("[field-pages] %s: the near plant's leaf was not found, the groups stay dark"),*Suffix); }
+					Override=Own;
+				}
 			}
 		}
 		if (!Mesh || !Override || (!bCard && !Mesh->HasValidNaniteData()))

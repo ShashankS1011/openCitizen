@@ -903,6 +903,7 @@ private:
 	TSharedPtr<FSpaceWyvernAero> WyvernAero;
 	TSharedPtr<FSpaceWyvernEntry> WyvernEntry;
 	friend struct FSpaceWyvernFinish;
+	friend struct FSpaceSeatLevel;
 	TSharedPtr<FSpaceWyvernFinish> WyvernFinish;
 	friend struct FSpaceCourierRack;
 	bool bCourierIssued = false;
@@ -1060,6 +1061,8 @@ private:
 	FVector MoveThroughWorld(const FVector& From, const FVector& To, const FQuat& Attitude);
 	/** What is under the gear: how far below, and which way its surface faces. False if nothing within reach. */
 	bool SurfaceBelow(const FVector& At, const FQuat& Attitude, double ReachCm, double& OutBelowCm, FVector& OutNormal) const;
+	/** How many of her feet have nothing under them where she is. (Only ships whose feet are known, SpaceShipStance.h.) */
+	int32 HangingFeet(const FVector& At, const FQuat& Attitude) const;
 
 	FSpaceSystem* System = nullptr;
 
@@ -1279,6 +1282,7 @@ private:
 	bool bWasLanded = true;
 	int32 Bellies = 0;
 	double ScrapeClock = 0.0;
+	double NoRoomClock = 0.0; // for how long the pilot has pressed down on something that does not take her wheels
 	// Fighting and digging.
 	UPROPERTY()
 	TObjectPtr<ASpaceBattle> Battle;

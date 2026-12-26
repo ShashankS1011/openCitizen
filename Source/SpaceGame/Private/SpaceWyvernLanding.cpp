@@ -9,6 +9,7 @@
 #include "Misc/Parse.h"
 #include "PlanetActor.h"
 #include "SpaceShipSystems.h"
+#include "SpaceWyvernSecond.h"
 
 namespace
 {
@@ -16,8 +17,8 @@ namespace
 
 	UStaticMesh* LandingMesh(const TCHAR* Suffix)
 	{
-		const FString Name = FString(TEXT("SM_wyvern_v7_refit_landing_"))+Suffix;
-		const FString Package = TEXT("/Game/Art/Ships/V7/Wyvern/Refit/")+Name;
+		const FString Package = wyvern2::Package(*(FString(TEXT("landing_"))+Suffix));
+		const FString Name = FPackageName::GetShortName(Package);
 		return FPackageName::DoesPackageExist(Package)
 			? LoadObject<UStaticMesh>(nullptr,*(Package+TEXT(".")+Name)) : nullptr;
 	}
@@ -107,6 +108,8 @@ TSharedPtr<FSpaceWyvernLanding> FSpaceWyvernLanding::Build(const FSpaceShipClass
 	UStaticMesh* Boot = LandingMesh(TEXT("seal"));
 	UStaticMesh* Link = LandingMesh(TEXT("link"));
 	UStaticMesh* Door = LandingMesh(TEXT("door"));
+	UStaticMesh* Broad = LandingMesh(TEXT("shoe_main"));      // (the armoured ship stands on broader feet at the wings)
+	if (!Broad) { Broad = Shoe; }
 	if (!Frame || !Piston || !Shoe || !Boot || !Link || !Door) { return nullptr; }
 
 	for (auto& Leaf : Rig->Doors) { Leaf.Cover->SetStaticMesh(Door); }
@@ -128,7 +131,7 @@ TSharedPtr<FSpaceWyvernLanding> FSpaceWyvernLanding::Build(const FSpaceShipClass
 			return Extra;
 		};
 		Foot.Piston = Add(Piston);
-		Foot.Sole = Add(Shoe);
+		Foot.Sole = Add(&Foot==&Rig->Feet[0] ? Shoe : Broad);
 		Foot.Seal = Add(Boot);
 		Foot.Upper = Add(Link);
 		Foot.Lower = Add(Link);

@@ -6,10 +6,10 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
-#include "Misc/SecureHash.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SpacePlaceLayer.h"
+#include "SpacePlaceSum.h"
 
 namespace MeridianHomes
 {
@@ -34,9 +34,7 @@ namespace MeridianHomes
 			|| !Plan->TryGetStringField(TEXT("site"),City) || City!=Name
 			|| !Plan->TryGetStringField(TEXT("interiors_sha1"),Hash)
 			|| !FFileHelper::LoadFileToArray(Bytes,*FSpaceCityInteriorManifest::ResolveSidecarPath(Name))) { return false; }
-		FSHAHash Digest;
-		FSHA1::HashBuffer(Bytes.GetData(),Bytes.Num(),Digest.Hash);
-		if (!Digest.ToString().Equals(Hash,ESearchCase::IgnoreCase)) { return false; }
+		if (!SpacePlaceSum::Same(TEXT("the homes"),Name+TEXT(" interiors"),Bytes,Hash)) { return false; }
 		for (const TCHAR* Key : {TEXT("blocks"),TEXT("block_part_ids"),TEXT("instances")})
 		{
 			const FRows *Before=nullptr, *After=nullptr;

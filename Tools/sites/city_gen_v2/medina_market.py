@@ -101,7 +101,7 @@ def gallery_detail(street,grid):
             elif program==CART:
                 add(CART,wp(x,d-2.73*sign,base),facing,1.,3)
             else:
-                add(KIOSK,wp(x-.88,d-2.76*sign,base),facing+180.,1.,1)
+                add(KIOSK,wp(x-.88,d-2.81*sign,base),facing,1.,1)   # its glass is on -Y too: to the promenade
                 add(POWER,wp(x+.87,d-2.83*sign,base),facing,1.,1)
                 add(RAIL,wp(x,d-3.68*sign,base),yaw,.93,1)
             cuts[side].append((x-1.988,x+1.988))

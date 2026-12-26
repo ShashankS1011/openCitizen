@@ -1,3 +1,4 @@
+#include "PlanetChunkMesh.h"
 #include "PlanetCubeSphere.h"
 #include "PlanetNoise.h"
 #include "PlanetQuadtree.h"
@@ -164,6 +165,77 @@ TEST(quadtree_leaves_cover_every_face_exactly_once) {
         for (int face = 0; face < kFaceCount; ++face) {
             CHECK_NEAR(area[face], 1.0, 1e-12);
         }
+    }
+}
+
+TEST(quadtree_draws_a_coast_finer_from_afar_and_nothing_else) {
+    // A coast that runs straight across one face, on a map of 1024 cells.
+    CoastMarks coast;
+    for (int l = 0; l < 11; ++l) { coast.levels.push_back(std::vector<uint64_t>(((size_t{6} << (2 * l)) + 63) / 64, 0)); }
+    for (uint32_t x = 0; x < 1024; ++x) { for (int l = 0; l < 11; ++l) { coast.set(0, l, (x << l) >> 10, (300u << l) >> 10); } }
+    LodParams lod; lod.radiusM = 640000.0; lod.minLevel = 4; lod.maxLevel = 16; lod.splitDistanceFactor = 1.3; lod.horizonCulling = false;
+    const Vec3d eye = faceUvToDirection(0, 0.1, -0.4) * (lod.radiusM + 40000.0);
+    std::vector<NodeId> plain, fine;
+    selectLeaves(eye, 0.0, lod, plain);
+    lod.coast = &coast;
+    selectLeaves(eye, 0.0, lod, fine);
+    CHECK(fine.size() > plain.size() && fine.size() < 3 * plain.size());
+    double area = 0.0;
+    for (const NodeId& n : fine) {
+        area += std::pow(4.0, -static_cast<double>(n.level));
+        bool was = false, inside = false;
+        for (const NodeId& p : plain) {
+            was = was || p == n;
+            inside = inside || (n.level >= p.level && n.face == p.face && (n.x >> (n.level - p.level)) == p.x && (n.y >> (n.level - p.level)) == p.y);
+        }
+        CHECK(was || inside);                                // finer than before or the same, never coarser
+        if (!was) {                                          // and finer only beside the coast, down to the size that was asked for
+            NodeId up = n; --up.level; up.x >>= 1; up.y >>= 1;
+            CHECK(coast.has(up));
+            CHECK(nodeEdgeLengthM(up, lod.radiusM) > lod.coastFinestM);
+        }
+    }
+    CHECK(std::fabs(area - 6.0) < 1.0e-9);                   // the whole world, once
+}
+
+// A city's ground, level to its quay, 6 m down every 16 m to a sea floor 20 m deep; along the quay the drawn tiles must meet the water in a line.
+TEST(quays_of_a_city_are_a_line_and_not_teeth_from_3_and_12_km) {
+    TerrainParams p = makeEarthlikeParams(1000000.0, 42);
+    TerrainModel t(p);
+    Vec3d at = normalized(Vec3d(0.86, 0.05, -0.5));
+    for (int i = 0; i < 4000 && std::fabs(t.heightAt(at) - 1.0) > 3.0; ++i) { const double z = 1 - 2 * (i + .5) / 4000, s = std::sqrt(1 - z * z); at = Vec3d(s * std::cos(i * 2.399963), s * std::sin(i * 2.399963), z); }
+    TerrainModel::SiteTerraceField f;
+    f.gridW = f.gridH = 257; f.gridResM = 16.0; f.originEastM = f.originNorthM = -2048.0; f.innerRadiusM = 4000.0; f.blendM = 600.0;
+    const double shift = t.heightAt(at), lean = 0.35; // (a quay that runs neither along the tiles nor across them)
+    for (int j = 0; j < 257; ++j) { for (int i = 0; i < 257; ++i) { const double out = (i * 16.0 - 2048.0) * std::cos(lean) + (j * 16.0 - 2048.0) * std::sin(lean); f.heightsM.push_back(static_cast<float>(std::max(-20.0, out < 0 ? 3.0 : 3.0 - 0.38 * out) - shift)); } }
+    f.weights.assign(f.heightsM.size(), 255);
+    const TerrainModel::Site site = t.addTerracedCitySite(at, normalized(cross(at, cross(Vec3d(0, 0, 1), at))), f);
+    CHECK(!t.steepShores().nodes.empty() && t.steepShores().nodes.size() < 400);
+    for (const double up : {3000.0, 12000.0}) {
+        double spread[2] = {}; size_t tiles[2] = {};
+        for (int now = 0; now < 2; ++now) {
+            LodParams lod; lod.radiusM = p.radiusM; lod.minLevel = 4; lod.maxLevel = 16; lod.splitDistanceFactor = 1.3; lod.quays = now ? &t.steepShores() : nullptr;
+            std::vector<NodeId> leaves; selectLeaves(at * (p.radiusM + up), 0.0, lod, leaves); tiles[now] = leaves.size();
+            std::vector<ChunkMesh> mesh(leaves.size()); double sum = 0, square = 0; int seen = 0;
+            for (double along = -1200.0; along <= 1200.0; along += 7.0) {
+                for (double out = -90.0; out < 90.0; out += 1.0) { // (from the land outward: where the drawn ground goes under)
+                    const double e = out * std::cos(lean) - along * std::sin(lean), n = out * std::sin(lean) + along * std::cos(lean);
+                    const Vec3d d = normalized(site.dir * (p.radiusM + site.heightM) + site.east * e + site.north * n);
+                    size_t k = 0; while (!nodeContains(leaves[k], d)) { ++k; }
+                    if (mesh[k].positions.empty()) { ChunkMeshParams q; q.heightsOnly = true; q.skirts = false; q.resolution = landscapeResolution(t, leaves[k]); buildChunkMesh(t, leaves[k], q, mesh[k]); }
+                    const NodeBounds b = nodeBounds(leaves[k]); const FaceUv uv = directionToFaceUv(d); const int res = landscapeResolution(t, leaves[k]), side = res + 1;
+                    const double u = clampd((uv.u - b.u0) / b.size, 0, .99999) * res, v = clampd((uv.v - b.v0) / b.size, 0, .99999) * res; const int i = static_cast<int>(u), j = static_cast<int>(v); const double a = u - i, c = v - j;
+                    const auto high = [&](int g, int h) { return static_cast<double>(mesh[k].heights[static_cast<size_t>((j + h) * side + i + g)]); };
+                    const double h = a + c < 1 ? high(0, 0) + a * (high(1, 0) - high(0, 0)) + c * (high(0, 1) - high(0, 0)) : high(1, 1) + (1 - a) * (high(0, 1) - high(1, 1)) + (1 - c) * (high(1, 0) - high(1, 1));
+                    if (h < 0.0) { sum += out; square += out * out; ++seen; break; }
+                }
+            }
+            CHECK(seen > 300); spread[now] = std::sqrt(std::max(0.0, square / seen - sum / seen * (sum / seen)));
+        }
+        std::printf("    quay from %2.0f km: its waterline strays by %.1f m with %zu tiles, %.1f m with %zu\n", up / 1000, spread[0], tiles[0], spread[1], tiles[1]);
+        CHECK(spread[1] < spread[0] / 3.0);         // today, without the quays named: 5 m from 3 km, 17 m from 12 km
+        CHECK(spread[1] < (up < 5000 ? 2.5 : 4.5)); // a line, to a picture point or two
+        CHECK(tiles[1] < tiles[0] + 200);
     }
 }
 

@@ -22,9 +22,9 @@ def take():
     yard.SOURCE = yard.v7.SHIPS_V7_SRC_ROOT/"kestrel_square"
     yard.MESHES = {"glass": "kestrel_square_glass.glb", "hull_static": "kestrel_square.glb"}
     yard.SOLID_FILE = "kestrel_square_c.glb"
-    # The pale edges take the knocks, the doors of the legs what the wheels throw up.
-    yard.WEAR = {"Stone": .55, "Skid": .70}
-    yard.SOLID_BOW = (1525., 1545.)
+    # The pale edges take the knocks, the underside what the wheels throw up.
+    yard.WEAR = {"Stone": .55, "Skid": .40}
+    yard.SOLID_BOW = (1442., 1462.)
 
 
 if __name__ == "__main__":

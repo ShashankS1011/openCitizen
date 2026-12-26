@@ -141,7 +141,7 @@ def local(M):return np.stack([np.swapaxes(M[:,PAR[i]],1,2)@M[:,i] if PAR[i]>=0 e
 def mean(M):
     u,_,v=np.linalg.svd(M.mean(0));d=np.linalg.det(u@v);u[...,-1]*=d[...,None];return u@v
 FINGERS=mean(local(C['MH_M_Relaxed_Walk_Loop_F'][2]))
-CUTS={r['STYLE_NAME']:r for r in csv.DictReader(open(BVH/'Frame_Cuts.csv'))}
+CUTS={r['STYLE_NAME']:r for r in csv.DictReader(open(BVH/'Frame_Cuts.csv'))} if (BVH/'Frame_Cuts.csv').exists() else {}  # (captured/ only borrows the skeleton)
 def heading(G):
     # which way the hips and the chest look, together
     v=G[:,0][:,:2,1]+G[:,4][:,:2,1];return np.unwrap(np.arctan2(-v[:,0],v[:,1]))

@@ -84,7 +84,10 @@
 #include "SpaceMeridianBark.h"
 #include "SpaceMeridianNursery.h"
 #include "SpaceMeridianTopiary.h"
+#include "SpaceFarCity.h"
+#include "SpaceHallGlass.h"
 #include "SpaceMedinaSteps.h"
+#include "SpaceStationNight.h"
 #include "SpaceStreetLife.h"
 #include "SpaceMeridianSockets.h"
 #include "SpaceStreetcar.h"
@@ -93,6 +96,8 @@
 #include "SpaceOrbitalShuttle.h"
 #include "SpaceShuttle.h"
 #include "SpaceResidentRoster.h"
+#include "SpaceChangeOver.h"
+#include "SpaceNearPeople.h"
 #include "SpaceResidentRange.h"
 #include "SpacePadWalk.h"
 #include "SpaceLocalCasting.h"
@@ -1121,6 +1126,7 @@ void ASpaceSite::Tick(const float DeltaSeconds)
 	StepElevators(DeltaSeconds);
 	if (GuestHouses) { GuestHouses->Tick(*this, SlidingDoorRuntimes); }
 	StepSlidingDoors(DeltaSeconds);
+	FSpaceStationNight::Tick(*this, DeltaSeconds);
 	TickLivingWorldDirector(DeltaSeconds);
 	if (OrbitalShuttle) { OrbitalShuttle->Tick(*this, DeltaSeconds); }
 	if (MarketRun) { MarketRun->Tick(*this); }
@@ -1781,18 +1787,22 @@ void ASpaceSite::UpdateResidentVisibility()
 	const int32 ResidentCount = People.Num() + StreamedInteriorNpcs.Num();
 	const bool bSmallDock = SpaceResidentRange::IsSmallDock(bHasCityInteriorManifest, ResidentCount);
 	const bool bStreet = bRoomBudget && !bSmallDock;
+	// Up to 32 full bodies near the eye, chosen by their size in the picture, a long lens counted in. In the market the 16th person
+	// is ten metres away: with fewer, painted faces stand right before one. -PriorPeople: five.
+	static const bool bPriorChoice = FParse::Param(FCommandLine::Get(), TEXT("PriorPeople"));
 	const double Lens = FMath::Clamp(1. / FMath::Tan(FMath::DegreesToRadians(
-		FMath::Clamp(static_cast<double>(PC->PlayerCameraManager->GetFOVAngle()), 20., 100.) * .5)), 1., 1.8);
+		FMath::Clamp(static_cast<double>(PC->PlayerCameraManager->GetFOVAngle()), 20., 100.) * .5)), 1., bPriorChoice ? 1.8 : 5.);
 	static const int32 PortraitBudget = []()
 	{
-		int32 Count = 5;
+		int32 Count = bPriorChoice ? 5 : 32;
 		FParse::Value(FCommandLine::Get(), TEXT("ResidentBudget="), Count);
 		return FMath::Clamp(Count, 1, 64);
 	}();
 	static const bool bPrior=FParse::Param(FCommandLine::Get(),TEXT("PriorResidentRange"));
 	const SpaceResidentRange::FPolicy PortraitRange{
 		bSmallDock,
-		bPrior,Lens,PortraitBudget};
+		bPrior,Lens,PortraitBudget,FMath::Max(1.,Lens/1.8)};
+	const double PictureEdge = FMath::Min(PC->PlayerCameraManager->GetFOVAngle()*.5+6., 80.);
 	auto Consider = [&](ASpaceNpc* Person, bool bInterior)
 	{
 		if (!IsValid(Person) || Person->OnDayTrip()) { return; }
@@ -1831,7 +1841,14 @@ void ASpaceSite::UpdateResidentVisibility()
 			const bool bScreened = bIndoorLOD && DistSq < FMath::Square(4200.) && DistSq > FMath::Square(RoomRadius)
 				&& !Person->InFocus() && !Person->IsFighting() && Person->BehindBuilding(Eye, Now);
 			double Priority = bScreened ? DistSq + FMath::Square(18500.) : DistSq * Hold;
-			if (bStreet && !bScreened && DistSq > FMath::Square(565.) && !Person->IsFighting())
+			if (!bPriorChoice && bStreet && !bScreened && DistSq > FMath::Square(565.) && !Person->IsFighting())
+			{
+				// By the size in the picture. Whoever is outside it counts as if they stood 1.7 times as far off, or as far as the
+				// lens makes them seem near, with a soft edge so that a turning head does not swap people at its border.
+				const double Aside = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Gap, Forward)/FMath::Sqrt(DistSq), -1., 1.)));
+				Priority *= FMath::Lerp(1., 3.*FMath::Square(Lens), FMath::SmoothStep(0., 24., Aside-PictureEdge));
+			}
+			else if (bStreet && !bScreened && DistSq > FMath::Square(565.) && !Person->IsFighting())
 			{
 				// Break ties in favour of faces in the frame. A full turn
 				// must not replace a nearby person or block a conversation.
@@ -1876,14 +1893,18 @@ void ASpaceSite::UpdateResidentVisibility()
 		const FVector Along = (Up*High-ToSun)*(1./High); // (how far a shadow reaches for each centimetre of height)
 		return Shows(Feet+Along*60., 60.) || Shows(Feet+Along*130., 60.) || Shows(Feet+Along*180., 60.);
 	};
+	static double PeopleTold = 0.;
+	const bool bTell = SpaceNearPeople::Wanted() && FMath::Abs(Now-PeopleTold) > 1.;
+	if (bTell) { PeopleTold = Now; }
 	for (int32 Rank = 0; Rank < Nearby.Num(); ++Rank)
 	{
 		ASpaceNpc* Person = Nearby[Rank].Person;
+		if (bTell && Nearby[Rank].DistSq < FMath::Square(3000.*Lens)) { SpaceNearPeople::Log(*Person, FMath::Sqrt(Nearby[Rank].DistSq), Rank, InPicture(*Person), PC->PlayerCameraManager->GetFOVAngle()); }
 		const double Distance = FMath::Sqrt(Nearby[Rank].DistSq);
 		const bool bPortrait = Person->HasAppearance() && !Person->HasDistantBody();
 		const bool bSocial = Person->InStreetTalk() && !Nearby[Rank].bBehindWall;
 		const double KeepRadius = bStreet && !Person->IsFighting() && !bSocial
-			? (bPortrait ? 765. : 620.) * Lens : 1250.;
+			? (bPortrait ? 765. : 620.) * FMath::Min(Lens, 1.8) : 1250.;
 		bool bDistant = Nearby[Rank].Priority > FMath::Square(PortraitRange.FullRadius(Rank))
 			|| (Rank >= PortraitBudget && Distance > KeepRadius && !Person->InFocus());
 		// Stage near rigs in the background. While packages are in flight,
@@ -1902,12 +1923,16 @@ void ASpaceSite::UpdateResidentVisibility()
 		{
 			bDistant=true;
 		}
-		if (Changes < 4 && (!Person->HasAppearance() || Person->HasDistantBody() != bDistant))
+		// (In the picture it takes a moment: SpaceChangeOver.h.)
+		if (Changes < 4 && (!Person->HasAppearance() || Person->HasDistantBody() != bDistant)
+			&& (!bDistant || !bPortrait || !InPicture(*Person) || SpaceChangeOver::Covered(*Person, Person->WardrobeRegion())))
 		{
 			const double Before = bProfile ? FPlatformTime::Seconds() : 0.;
+			const auto Kept = !bDistant && Person->HasAppearance() && InPicture(*Person) ? SpaceChangeOver::Keep(*Person) : SpaceChangeOver::FKept();
 			if (Person->HasAppearance()) { Person->ReleaseAppearance(true); }
 			const double Released = bProfile ? FPlatformTime::Seconds() : 0.;
 			Person->BuildAppearance(bDistant);
+			SpaceChangeOver::Dissolve(*Person, Kept);
 			if (!bDistant) { LastResidentRigFrame = GFrameCounter; }
 			if (bProfile && !bDistant)
 			{
@@ -1925,6 +1950,12 @@ void ASpaceSite::UpdateResidentVisibility()
 			Person->SetAppearanceDetail(Distance, Nearby[Rank].bBehindWall, bUnseen);
 			Unseen += bUnseen; UnseenFull += bUnseen && !Person->HasDistantBody(); Shown += !bUnseen; ShownFull += !bUnseen && !Person->HasDistantBody();
 		}
+	}
+	if (SpaceNearPeople::Parts() && ShownFull > 0)
+	{
+		TArray<ASpaceNpc*> Full;
+		for (const FNearby& Each : Nearby) { if (Each.Person->HasAppearance() && !Each.Person->HasDistantBody()) { Full.Add(Each.Person); } }
+		SpaceNearPeople::Weigh(Full, Now);
 	}
 	static const bool bCounts = FParse::Param(FCommandLine::Get(), TEXT("CarryDay"));
 	static double Counted = 0.;
@@ -5263,6 +5294,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			{
 				Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Blocks/SM_%s.SM_%s"), *Name, *Name));
 			}
+			Mesh = SpaceHallGlass::Room(Mesh);
 			Charge(FillTimes.Mesh);
 			ReadAhead.After(Mesh != nullptr);
 			if (!Mesh)
@@ -5317,7 +5349,9 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 			// "bench", and a roof lantern can span 14 m. Use the same bounds
 			// rules as their shelf, compressor and collector counterparts.
 			const bool bUseWorksBounds =
-				NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_vault_cabinet_"))
+				// ("Cabins" does too: the blocks of flats on Highport's ring were gone from 220 m on.)
+				NameLow.StartsWith(TEXT("/game/art/modular/orbitaldecks/sm_od01_cabins."))
+				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_vault_cabinet_"))
 				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_drydock_vanebench."))
 				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_roof_lantern"))
 				|| NameLow.StartsWith(TEXT("/game/art/modular/meridianworks/sm_ub49_lantern_"))
@@ -6241,6 +6275,7 @@ bool ASpaceSite::BuildBlocks(const TSharedPtr<FJsonObject>& Report)
 	// Filtered entries (e.g. replaced lamps) consume no index. Close any
 	// associated partial groups before post-layout work needs their bounds.
 	for (auto& Pair : Fills) { FinishFill(Pair.Value); }
+	SpaceHallGlass::Fit(*this, Blocks);
 	if (Fronts.Known) { UE_LOG(LogTemp, Display, TEXT("[town] %s: turned %d of %d stalls, tables, booths and benches to face their street, %d left as planned for want of room"), *SiteKeyName, Fronts.Turned, Fronts.Known, Fronts.Stayed); }
 	Charge(FillTimes.Other);
 	// Synthesize permanent walkable civic plaza & landing-pad decks where needed:
@@ -7009,7 +7044,10 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 			// maintenance lamp does not also light the pavement across a wall.
 			double EmitterM = .75;
 			const bool bFittedSource = Object->TryGetNumberField(TEXT("source_radius_m"), EmitterM);
-			Lamp->SetAttenuationRadius(static_cast<float>(FMath::Clamp(RadiusM * 100.0, bFittedSource ? 100.0 : 1400.0, 2200.0)));
+			// (The floodlights on a station's hull: seen from a ship that is still a kilometre away.)
+			bool bWorkLight = false;
+			Object->TryGetBoolField(TEXT("work_light"), bWorkLight);
+			Lamp->SetAttenuationRadius(static_cast<float>(FMath::Clamp(RadiusM * 100.0, bFittedSource ? 100.0 : 1400.0, bWorkLight ? 9000.0 : 2200.0)));
 			Lamp->SetSourceRadius(static_cast<float>(FMath::Clamp(EmitterM * 100., 3., 90.)));
 			Lamp->SetCastShadows(false);
 			// A lamp lights its local street block (~120 m draw distance, smooth 30 m fade) so dense
@@ -7026,8 +7064,8 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 			{
 				bInOrbit = true;
 			}
-			Lamp->MaxDrawDistance = bInOrbit ? 42000.f : 12000.f;
-			Lamp->MaxDistanceFadeRange = bInOrbit ? 8000.f : 3000.f;
+			Lamp->MaxDrawDistance = bWorkLight ? 250000.f : bInOrbit ? 42000.f : 12000.f;
+			Lamp->MaxDistanceFadeRange = bWorkLight ? 60000.f : bInOrbit ? 8000.f : 3000.f;
 			Lamp->RegisterComponent();
 			++Lamps;
 		}
@@ -7254,6 +7292,7 @@ bool ASpaceSite::Build(const FString& Name, const int32 Place, const FString& Ti
 	if (Fitted) { BuildDiegeticTerminals(); }
 	UE_LOG(LogTemp, Display, TEXT("[site] %s: %d pads, %d lamps, %d places for people, %d paths, %d elevators, %d diegetic terminals"),
 		*Title, LandingPads.Num(), Lamps, Spots.Num(), Paths.Num(), ElevatorRuntimes.Num(), DiegeticTerminals.Num());
+	if (QuarterLighting) { SpaceFarCity::Raise(*this); }
 	return true;
 }
 
@@ -13592,7 +13631,14 @@ void ASpaceSite::BuildNav()
 	// before checking knee clearance or stitching doorways to walks.
 	const FVector NavUp = GetActorUpVector();
 	const bool bGradeWalks = !Passages.IsEmpty() && Paths.Num() < 150;
-	const auto SurfaceAt = [this, NavUp, bGradeWalks](const FVector& Raw) -> FVector
+	// A trial, off unless asked for: lays walks over open land onto the land. The two looks below miss many decks and terraces (3141 points
+	// of the old Meridian were moved, up to the limit), and no point of Fallow, which it was written for, was more than 18 cm off.
+	static const bool bLayWalks = FParse::Param(FCommandLine::Get(), TEXT("LayWalks"));
+	const ASpaceGameMode* LandGame = GetWorld() ? GetWorld()->GetAuthGameMode<ASpaceGameMode>() : nullptr;
+	const APlanetActor* Land = LandGame && !OrbitalShuttle && !bNextSurvey && bLayWalks ? LandGame->BodyAt(GetActorLocation()) : nullptr;
+	int32 LandMoved = 0;
+	double LandMost = 0.;
+	const auto SurfaceAt = [&](const FVector& Raw) -> FVector
 	{
 		if (bGradeWalks)
 		{
@@ -13600,6 +13646,17 @@ void ASpaceSite::BuildNav()
 			if (Trace(Hit, Raw + NavUp * 78., Raw - NavUp * 62.) && Hit.ImpactNormal.Dot(NavUp) > .64)
 			{
 				return Hit.ImpactPoint;
+			}
+		}
+		if (Land)
+		{
+			const double High = (Land->GroundUnder(Raw)-Raw).Dot(NavUp);
+			FHitResult Built;
+			if (FMath::Abs(High) > 5. && FMath::Abs(High) < 260. && !Trace(Built, Raw+NavUp*60., Raw-NavUp*45.) && !Trace(Built, Raw+NavUp*100., Raw+NavUp*(FMath::Max(High, 0.)+230.)))
+			{
+				if (FMath::Abs(High) > 20.) { ++LandMoved; }
+				if (FMath::Abs(High) > FMath::Abs(LandMost)) { LandMost = High; }
+				return Raw+NavUp*High;
 			}
 		}
 		return Raw;
@@ -13807,6 +13864,7 @@ void ASpaceSite::BuildNav()
 			}
 		}
 	}
+	if (Land) { UE_LOG(LogTemp, Display, TEXT("[walks] %s: %d of %d points of its walks brought more than 20 cm onto the land, the worst by %.0f cm"), *SiteName(), LandMoved, Nodes.Num(), LandMost); }
 	WalkIndex->Graph.Build(Nodes.Num(), [this](int I) { return FSpaceSiteRouting::Point(Nodes[I]); },
 		[&Links](int I) -> const TArray<int32>& { return Links[I]; });
 	if (QuarterWalks)

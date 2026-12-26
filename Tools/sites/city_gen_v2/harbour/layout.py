@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from ..walkin_survey import ROOT
-from ..coastal_service import tide
+from ..coastal_service import PLAN_RADIUS_M, tide
 
 SOURCE = ROOT / "Content/Data/World/meridian_next_geometry.json"
 BASE = ROOT / "Content/Places/meridian_next_v2.json"
@@ -65,7 +65,7 @@ def jetty():
     quay = bank(14, 31)
     if not quay.q.get("has_dock_landing") or quay.q.get("widened") or quay.q.get("apron_mouth_m"):
         raise ValueError("Expected the existing west pilot stair")
-    if math.dist(quay.mid, (-2.14, 259.095, 3.71)) > 0.001 or abs(quay.wet + 4.12246) > 0.01:
+    if math.dist(quay.mid, (-2.14, 259.095, 3.71)) > 0.001 or abs(tide(*quay.mid[:2], PLAN_RADIUS_M) - quay.mid[2] + 4.12246) > 0.01:
         raise ValueError("Changed slope or shoreline")
     return quay
 

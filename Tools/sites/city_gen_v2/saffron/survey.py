@@ -67,7 +67,9 @@ def standing(site,layer):
         if pid==ORIGINAL_BAR and slot["slot_name"]=="bar_stool_1":
             continue
         if pid!=layout.CARD:
-            yield f"{i}_{pid}_{slot['slot_name']}",entry,.351
+            # Staff stand still in the gap behind the counter.
+            radius=.25 if slot["slot_name"]=="bartender_station" else .351
+            yield f"{i}_{pid}_{slot['slot_name']}",entry,radius
 
 
 def circle(centre):

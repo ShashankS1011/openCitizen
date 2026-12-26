@@ -11,6 +11,7 @@ from Tools.qa.mesh_uv_report import measure
 from Tools.sites.city_gen_v2.districts import assembly, station_yards
 from Tools.sites.city_gen_v2.districts.crossings_traffic import Traffic
 from Tools.sites.city_gen_v2.districts.station_yards import (
+    datum,
     foundations,
     passages,
     places,
@@ -153,12 +154,16 @@ class EasternStations(unittest.TestCase):
         # A few centimetres of exposed support on a step can clear a
         # walking capsule yet still protrude into the top of the tread.
         for flight in ([p.stair] if p is DELTA else [p.stair, p.opposite]):
-            points = np.array([p.world(*xyz) for xyz in flight.down()])
-            for level, row in enumerate(np.split(points, len(flight.rests) + 1)):
-                noses = row[1:-1]
-                middle = 0.5 * (noses[:-1] + noses[1:])
-                riser = level * flight.rise_count + np.arange(1, flight.rise_count)
-                middle[:, 2] = p.origin[2] + flight.top - riser * flight.rise
+            # Navigation samples now sit inside the step, away from a shared
+            # edge. Independently probe the exact middle of each physical
+            # tread, including the first and last on every flight.
+            axis = (flight.x, flight.y, 0.0, flight.yaw)
+            for start, level, _ in flight.flights():
+                middle = np.array([
+                    p.world(*datum.point(axis, start + (k - 0.5) * flight.going,
+                                         0.0, level - k * flight.rise))
+                    for k in range(1, flight.rise_count)
+                ])
                 for surface in scenes:
                     np.testing.assert_allclose(contact(surface, middle), 0.0, atol=0.002)
         count = 0

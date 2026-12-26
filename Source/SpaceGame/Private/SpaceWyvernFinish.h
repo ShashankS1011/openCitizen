@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "SpaceHullWeather.h"
+#include "SpaceWyvernCores.h"
 
 class ASpaceShip;
 class UStaticMeshComponent;
@@ -26,5 +27,6 @@ private:
 	int32 Trim = 0;
 	int32 Broadcasts = 0;
 	double Cooldown = 0.;
+	FWyvernCores Cores;
 };
 

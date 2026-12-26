@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 from Tools.site_letters import outline
+from Tools.sites.city_gen_v2 import quiet_signs
 from Tools.sites.city_gen_v2.waterfront_mesh import rect
 from Tools.world.orbital_decks.parts import Part
 
@@ -23,6 +24,8 @@ def face(m,x,y,z,w,h,slot,corner=0.,segments=2):
 def legend(m,text,x,y,z,width,height,slot,style="civic"):
     if m.flip:
         raise ValueError(f"Reversed legend {text}")
+    if quiet_signs.replaces(text,width,height,style):
+        return quiet_signs.draw(m.mesh,lambda u,v:m.pt(x+u,y+v,z),text,width,height,slot,style=style)
     points,indices=outline(text,width,height,style)
     vertices=[(x+u,y+v,z) for u,v in points]
     for tri in indices:

@@ -22,6 +22,8 @@ namespace SpaceResidentRange
 		bool Prior;
 		double Lens;
 		int Limit;
+		// A telescope or a rifle's sight brings people nearer than any step does: how much further everything reaches then.
+		double Zoom = 1.;
 
 		double KeepAround(bool Detailed) const
 		{
@@ -32,7 +34,7 @@ namespace SpaceResidentRange
 
 		double PrepareRadius() const
 		{
-			return Prior ? 3550. : (SmallDock ? 5600. : 4640.);
+			return Prior ? 3550. : (SmallDock ? 5600. : 4640.)*Zoom;
 		}
 
 		// On small docks a sprint covers the gap to a greeter in a
@@ -43,7 +45,7 @@ namespace SpaceResidentRange
 		{
 			if (Prior) { return 2850.; }
 			if (SmallDock && Rank < std::min(3,Limit)) { return 4650.; }
-			return std::min(3450., 2850.*Lens);
+			return std::min(3450.*Zoom, 2850.*Lens);
 		}
 
 		// A heavy groom can arrive several frames after the CPU build.

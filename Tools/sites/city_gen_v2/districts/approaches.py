@@ -70,13 +70,17 @@ def plate(stair, plot, alleys):
         near = edge-.014
         shift = np.sign(y[0])*(near-radius)*.5
         if (bends or near <= 0. or radius+near < .86 or abs(shift) > .55 or
-                not flight.length*.5 < end < flight.length-.34):
+                not inside.length+.45 < end < flight.length-.34):
             return None
         if y[0] > 0:
             quad[2:] += (near-radius)*flank
         else:
             quad[:2] -= (near-radius)*flank
-        bends = tuple(tuple(a+(b-a)*t+shift*flank) for t in (.5, end/flight.length))
+        # A short alley can end on the upper half of a long stair.
+        # Reach the offset before the wall ends and hold it past the
+        # lip. Retain the usual midpoint on longer parallel runs.
+        lead = min(flight.length*.5, end-.14)
+        bends = tuple(tuple(a+(b-a)*(x/flight.length)+shift*flank) for x in (lead, end))
     return quad, bends
 
 

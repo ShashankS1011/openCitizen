@@ -131,7 +131,7 @@ class Headwear(atelier.Atelier):
     def __init__(self, role, face):
         self.role, self.line = role, "frontier"
         self.p, self.w, self.f, self.mat, self.smooth = [], [], [], [], []
-        self.hands, self.pack = {}, range(0)
+        self.hands, self.pack, self.thread, self.seams = {}, range(0), set(), []
         self.j = face.joints
         self.h = Head(face)
         self.s = self.h.s
@@ -296,14 +296,18 @@ class Headwear(atelier.Atelier):
             # A little more cloth than head: it stands at the brow, folds in over the band and sinks behind.
             full = smooth(v, .04, .34)*(1.-smooth(v, .62, 1.)*.72)
             slump = (abs(sin(3.*a+8.*v+self.seed*.4))**.65-.55)*.42*full+(abs(sin(7.*v+1.5*sin(a*2.+self.seed))))**.7*.22*full
-            p = h.at(a, e, .95+(1.05+.55*front(a))*full+slump)
+            # Each panel fills out between its seams, or the cap looks like a bare skull.
+            pinch = .34*(abs(sin(2.*a))**.45-.75)*smooth(v, .06, .3)*(1.-smooth(v, .84, 1.))
+            p = h.at(a, e, .95+(1.05+.55*front(a))*full+slump+pinch)
             flat = h.eye+(crown+.9)*s
             if p.z > flat-1.6*s:                # flattened on top, with a soft shoulder
                 p.z = flat-1.6*s+1.6*s*(1.-exp(-(p.z-flat+1.6*s)/(1.6*s)))
             return p
         self.shell(body, "Drill", 132, 40, .3, crown=True)
         for a in (0., .5*pi, pi, 1.5*pi):       # seams of the four panels, up to the button
-            self.duct([body((a/tau) % 1., v)+(body((a/tau) % 1., v)-h.c).normalized()*.02*s for v in np.linspace(.10, .985, 34)], .06*s, "Shell", ON_HEAD, 5)
+            self.duct([body((a/tau) % 1., v)+(body((a/tau) % 1., v)-h.c).normalized()*.02*s for v in np.linspace(.10, .985, 34)], .08*s, "Shell", ON_HEAD, 5)
+            for side in (-.011, .011):
+                self.stitches(lambda q, a=a, side=side: (lambda p: p+(p-h.c).normalized()*.035*s)(body((a/tau+side/max(cos(.5*pi*(.12+.70*q)), .3)) % 1., .12+.70*q)), 30)
         self.drum(body(0., 1.)+Z*.10*s, Z, .4*s, .62*s, .62*s, "Shell", ON_HEAD, n=16)
 
         def strip(u, v):
@@ -358,7 +362,7 @@ class Headwear(atelier.Atelier):
             a = tau*u
             e = h.level(a, h.rim(a)+.5)
             e += (pi/2.-e)*v
-            rib = .13*(abs(sin(ribs*.5*a))**.8-.5)*(1.-smooth(v, .72, .96))
+            rib = .19*(abs(sin(ribs*.5*a))**.8-.5)*(1.-smooth(v, .72, .96))
             slack = smooth(v, .30, .75)
             roll = (abs(sin(9.*v+1.3*sin(a+q)+q))**.7-.6)*.45*slack*(1.-smooth(v, .8, 1.))
             p = h.at(a, e, .75+rib+roll+.75*slack)
@@ -371,7 +375,7 @@ class Headwear(atelier.Atelier):
             a = tau*u
             low = h.level(a, h.rim(a)-.1)
             high = h.level(a, h.rim(a)+4.6+.35*sin(2.*a+q))
-            rib = .20*(abs(sin(ribs*.5*a))**.8-.5)
+            rib = .26*(abs(sin(ribs*.5*a))**.8-.5)
             return h.at(a, low+(high-low)*v, 1.22+rib+.30*sin(pi*v)**.6)
         self.shell(turned, "Second", ribs*6, 12, .45)
         self.goggles()
@@ -430,15 +434,16 @@ class Headwear(atelier.Atelier):
             r = np.hypot(q.x, q.y/1.12)/s
             return h.eye+(dome(r)-.75)*s
         self.hood("Second", .60, brow=4.3, crease=2.2, under=pressed)
-        # The scarf goes on down behind, loose over the nape.
+        # The scarf goes on down behind and lies on the nape. (It moves with the head alone: longer and looser it stood off the neck like a
+        # plate as soon as its owner looked down.)
         edge = 1.25
 
         def fall(u, v):
             a = edge+(tau-2.*edge)*u
             top = 3.5-1.5*(1.-front(a))
-            z = top+(-8.8+4.2*(1.-sin(pi*u)**.5)-top)*v
-            loose = .85+(1.5*v**1.5)*sin(pi*u)**.6
-            flute = (abs(sin(5.*a+.9*sin(3.*v+q)+q))**.65-.5)*.75*smooth(v, .05, .8)
+            z = top+(-6.7+2.4*(1.-sin(pi*u)**.5)-top)*v
+            loose = .80+(.35*v**1.5)*sin(pi*u)**.6
+            flute = (abs(sin(5.*a+.9*sin(3.*v+q)+q))**.65-.5)*.60*smooth(v, .05, .8)
             return h.at(a, h.level(a, max(z, -8.8), 0.), loose+flute)
         self.shell(fall, "Second", 110, 22, .25, around=False)
         self.line_over(lambda t: fall(t, .985), .10, "Accent", 90, False)

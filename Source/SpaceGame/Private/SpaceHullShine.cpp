@@ -5,6 +5,8 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SpaceBattle.h"
@@ -30,6 +32,17 @@ namespace SpaceHullShine
 		}
 	}
 
+	double Whole()
+	{
+		static const double Share = []
+		{
+			float Told = 1.f;
+			if (FParse::Value(FCommandLine::Get(), TEXT("PlanetShine="), Told)) { return FMath::Clamp(static_cast<double>(Told), 0., 2.); }
+			return FParse::Param(FCommandLine::Get(), TEXT("PlanetShine")) ? 1. : 0.;
+		}();
+		return Share;
+	}
+
 	double GroundLux(const double SunLux, const double AltitudeM, const double RadiusM, const double SunUp, const bool bClouds)
 	{
 		if (RadiusM <= 0. || SunLux <= 0.) { return 0.; }
@@ -41,7 +54,7 @@ namespace SpaceHullShine
 	}
 
 	void Tick(UWorld& World, const FVector& Up, const FVector& Look, const double SunLux, const double AltitudeM, const double RadiusM,
-		const double SunUp, const bool bClouds)
+		const double SunUp, const bool bClouds, const double EyeEV)
 	{
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorHullShine")) || FParse::Param(FCommandLine::Get(), TEXT("NoFill"));
 		if (bPrior) { return; }
@@ -67,8 +80,9 @@ namespace SpaceHullShine
 
 		// Ground from below; and from behind the camera a little of the whole sky's light, so that a hull turned
 		// away from everything is dark and still a hull. (A camera ship's lamp, as it were.)
-		const double Ground = GroundLux(SunLux, AltitudeM, RadiusM, SunUp, bClouds);
-		const double Stars = SunLux*.05*FMath::SmoothStep(8000., 60000., AltitudeM);
+		// (With the world's light on everything, a third of it is left here: the soft part from the viewer's side.)
+		const double Ground = GroundLux(SunLux, AltitudeM, RadiusM, SunUp, bClouds)*(Whole() > 0. ? FMath::Lerp(1., .33, FMath::SmoothStep(15000., 60000., AltitudeM)) : 1.);
+		const double Stars = FMath::Min(SunLux*.05*FMath::SmoothStep(8000., 60000., AltitudeM), 1.4*FMath::Pow(2., FMath::Min(EyeEV, 40.)));
 		// In air, the sky all round.
 		const double Sky = SunLux*.085*FMath::Clamp(SunUp*2.5+.2, 0., 1.)*(1.-FMath::SmoothStep(12000., 50000., AltitudeM));
 		// The ground fills half of all that an upright side sees: a lamp straight below would leave that side black, so it comes a little from the viewer's side too.
@@ -90,6 +104,19 @@ namespace SpaceHullShine
 		SinceSweep = 0.;
 		const bool bOn = Clear > 0.;
 		for (TActorIterator<ASpaceRaider> It(&World); It; ++It) { Take(**It, bOn); }
-		for (TActorIterator<ASpaceShip> It(&World); It; ++It) { Take(**It, bOn && It->IsThirdPersonCamera()); }
+		// In space also for an eye that stands outside without being the ship's own camera: somebody afloat, or a film. (It was black there.)
+		const APlayerController* Eyes = World.GetFirstPlayerController();
+		const APlayerCameraManager* Lens = Eyes ? Eyes->PlayerCameraManager.Get() : nullptr;
+		for (TActorIterator<ASpaceShip> It(&World); It; ++It)
+		{
+			bool bOutside = It->IsThirdPersonCamera();
+			if (!bOutside && Lens && AltitudeM > 15000.)
+			{
+				FVector Middle, Half;
+				It->GetActorBounds(true, Middle, Half);
+				bOutside = !Half.IsNearlyZero() && !FBox(Middle-Half, Middle+Half).IsInsideOrOn(Lens->GetCameraLocation());
+			}
+			Take(**It, bOn && bOutside);
+		}
 	}
 }

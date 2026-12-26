@@ -84,24 +84,47 @@ def _above_shoe(faces, v):
     return faces[~(flat & flush)]
 
 
+def _broad_phase(lo, hi, volumes):
+    # Road tiles can span a kilometre. Index the smaller set of test boxes
+    # and query batches of triangles. Keep exactly the same inclusive Z test.
+    if len(volumes) > 128 and len(volumes) * lo.shape[1] > 2500000:
+        lower = np.stack([v.lo for _, v in volumes])
+        upper = np.stack([v.hi for _, v in volumes])
+        index = s.STRtree(s.box(lower[:, 0], lower[:, 1], upper[:, 0], upper[:, 1]))
+        for start in range(0, lo.shape[1], 4096):
+            a, b = lo[:, start:start+4096], hi[:, start:start+4096]
+            tri, boxes = index.query(s.box(a[0], a[1], b[0], b[1]))
+            keep = (a[2, tri] <= upper[boxes, 2]) & (b[2, tri] >= lower[boxes, 2])
+            if not keep.any():
+                continue
+            tri, boxes = start + tri[keep], boxes[keep]
+            order = boxes.argsort(kind="stable")
+            keys, offsets = np.unique(boxes[order], return_index=True)
+            for j, ids in zip(keys, np.split(order, offsets[1:]), strict=True):
+                yield volumes[j][0], volumes[j][1], tri[ids]
+        return
+    for i, v in volumes:
+        mask = (
+            (lo[0] <= v.hi[0]) & (hi[0] >= v.lo[0])
+            & (lo[1] <= v.hi[1]) & (hi[1] >= v.lo[1])
+            & (lo[2] <= v.hi[2]) & (hi[2] >= v.lo[2])
+        )
+        if mask.any():
+            yield i, v, mask
+
+
 def _contacts(faces, volumes, *, course=False):
     lo = np.ascontiguousarray(faces.min(1).T)
     hi = np.ascontiguousarray(faces.max(1).T)
-    for i, v in volumes:
-        mask = (
-            (lo[0] <= v.hi[0])
-            & (hi[0] >= v.lo[0])
-            & (lo[1] <= v.hi[1])
-            & (hi[1] >= v.lo[1])
-            & (lo[2] <= v.hi[2])
-            & (hi[2] >= v.lo[2])
-        )
-        if not mask.any():
+    accepted = set()
+    for i, v, mask in _broad_phase(lo, hi, list(volumes)):
+        if i in accepted:
             continue
         candidates = faces[mask]
         if course and i[1] == "fixture":
             candidates = _above_shoe(candidates, v)
         if len(candidates) and _box_hit((candidates - v.center) @ v.frame, v.half):
+            accepted.add(i)
             yield i
 
 
@@ -193,7 +216,17 @@ def clear(stock, bays):
     bays = _deck(stock, bays)
     if not bays:
         return []
-    tests = list(_tests(bays))
+    hits = obstructions(stock, list(_tests(bays)))
+    for i, b in enumerate(bays):
+        b.wall = (i, "wall") in hits
+        b.seat &= (i, "seat") not in hits
+    return [b for i, b in enumerate(bays) if (i, "fixture") not in hits]
+
+
+def obstructions(stock, tests):
+    """Test both the installed mesh and its playable body at each candidate."""
+    if not tests:
+        return set()
     i, actors = stock.index.query([v.plan for _, v in tests], predicate="intersects")
     jobs = defaultdict(lambda: defaultdict(list))
     for j, a in zip(i, actors):
@@ -221,7 +254,4 @@ def clear(stock, bays):
                     hits.update(_contacts(faces, pending, course=key in stock.courses and path == stock.assets.files.get(key)))
                     del faces
             del raw
-    for i, b in enumerate(bays):
-        b.wall = (i, "wall") in hits
-        b.seat &= (i, "seat") not in hits
-    return [b for i, b in enumerate(bays) if (i, "fixture") not in hits]
+    return hits

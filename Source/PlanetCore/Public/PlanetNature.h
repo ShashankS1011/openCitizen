@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "PlanetHydrology.h"
+#include "PlanetQuadtree.h"
 #include "PlanetSizes.h"
 #include "PlanetTypes.h"
 
@@ -72,22 +73,46 @@ struct NatureParams {
     double outcropM = 1.0;       // strength of the surveyed rock relief laid over the slopes
     double rollM = 26.0;         // rolling ground in the lowlands
     double washes = 0.0;         // how deep, in metres, storm water has cut its tracks into open plains
-    double mosaic = 0.0;         // 1: woods with glades, reeds and tussocks by the old river beds, scrub on cones and mounds; 0: the plainer rule before it
-    double greatDunes = 0.0;     // 1: dunes with sharp crests and slip faces (Dunes/crests.pdune), in the basins only: mountainsides keep their rock; 0: the softer ones before them
+    double greatDunes = 1.0;     // 1: dunes with sharp crests and slip faces (Dunes/crests.pdune), in the basins only: mountainsides keep their rock; 0: the softer ones before them
     double rockWalls = 0.0;      // 1: steep ground is drawn as rock with beds, ledges, blocks and scree of its own (PlanetCliff.h); 0: as the height function has it, with rocks set into it
-    double stoneHerds = 0.0;     // 1: desert stones lie together, gravel round stones round boulders, with bare lanes between; 0: each size by itself
+    double soilHidesStones = 1.0; // 1: on soil and under trees a stone is rare, half sunk, mossy and dark with age; 0: groups of clean ones on every plain
+    double stoneHerds = 1.0;     // 1: desert stones lie together, gravel round stones round boulders, with bare lanes between; 0: each size by itself
+    double hills = 0.0;          // in how much of the low country hills and low ridges stand (hillsAt); the rest stays plain
+    double gladeGrass = 1.0;     // 1: grass in the light gaps of a wood, by the trees that stand; 0: by the mean cover of the wood
+    double bumps = 0.0;          // 1: swells, hummocks, old channels, windthrow and tussocks by the kind of country (bumpsAt), as lively as surveyed ground; 0: one even waviness on plains
+    double turf = 1.0;           // strength of the turf's own relief: hummocks, tussocks, torn edges, worn humps (-TurfRelief=)
+    double draws = 0.0;          // small valleys with flanks, floors and old stream beds along the lines in which water gathers (drawsAt), 1: up to 24 m deep; 0: those lines are only coloured
     double hummocks = 0.0;       // swells and mounds of a stride to a hundred metres on the same plains, 1 as in a stony desert
 
     // What tells one region from another (PlanetLandforms.inl): the share of the world that shows each, 0 none .. 1 all.
     double regionM = 130000.0;
     double craters = 0.0, craterM = 9000.0; // the widest
     double lava = 0.0, cones = 0.0;         // lava fields; how thickly cinder cones stand in them
+    double lavaGrowth = 0.0;     // 1: where it rains moss grows over a lava sheet, and heath and sedge fill its cracks and hollows, whatever its age; 0: young lava is bare
     double yardangs = 0.0;       // keels cut by the wind
     double tors = 0.0;           // rock piles on worn hilltops
+    double riverLoops = 0.0;     // 0..1: how far rivers swing from side to side in flat valleys
+    double seatSlabs = 0.0;      // 1: a slab whose cut border would stand clear of the wall is turned and sunk until it does not; 0: only its middle is set in
+    double heathTurf = 0.0;      // 1: turf fills the ground that heather and bracken leave open outside the woods; 0: they get a third and a fifth of a meadow's grass, and soil shows
+    double freshGrass = 0.0;     // 1: among lush fern and sedge the grass is green, not straw; 0: straw everywhere the tall kinds stand
+    double rockTufts = 1.0;      // how much of its grass a steep face of bare rock keeps between its cracks: 1 all, by the slope alone; 0: only the pockets and seams of the rock hold tufts
+    double thickTurf = 0.0;      // 1: short tufts stand .85 closer and spread by half, tall ones .35 and a fifth, so that the turf closes; 0: soil shows between them; 2: the lean patches of open turf are filled up too, and tall stands end in a ragged seam
+    double tallMeadow = 0.0;     // share of tall grass in a middling meadow, in stands of 5 to 40 m with short flowery turf between them; 0: by the plant community alone
+    double fullFloor = 0.0;      // 1: herbs, moss and fallen leaves fill the wood's floor between the clumps too; 0: bare brown soil shows there
+    double oldWoods = 0.0;       // 1: closed old stands of beech with a few wide veterans, dead and fallen trees in the gaps; 0: one storey of like trees
+    double greenLedges = 0.0;    // 1: heath and moss on the ledges of steep rock where it rains
+    double gorgeLedges = 0.0;    // 1: a spur cut by a river's bend lies back by ledges above the slot's wall; 0: sheer to its top
+    double snowfields = 0.0;     // 1: snow lies in the gullies and thins out over ribs and steep rock (wildSnow); 0: its edge follows a noise
+    double woodEdges = 0.0;      // 1: single trees, thickets and young growth before the edge of a wood and beside outcrops
+    double outcrops = 0.0;       // in how much of the country hard beds break through the ground, whole families along one band (outcropBandAt, scatterFieldRocks)
+    bool evenSites = true;       // as many outcrops to a square kilometre whatever the size of the world; false: one lot to a tile, as wide as it happens to be
     double strand = 0.0;         // creeks, bars and beach ridges where a low coast meets the sea
     double shores = 0.0;         // 1: an open low coast has one clean waterline with a beach, a berm, dunes and a bar of sand before it (shoreForm); 0: fine relief and all, as it falls
     double stacks = 0.0;         // pillars off the headlands (not a share of the world but of the cliffs)
     double gorges = 0.0;         // stretches where a river has sawn a slot into its valley's floor
+    double plains = 0.0;         // how much level country is marked by its drainage, its soils and its pans; 0: one tone, as before 24 December
+    double flats = 0.0;          // in how much of the sand seas the pale hard floor lies bare between the dunes; 0: sand of one colour, as before 24 December
+    bool priorRivers = false;    // rivers with cornered courses, and with gorges in level country too, as before 24 December
     double canyons = 0.0, canyonM = 640.0; // great dry canyons through the tablelands, and how deep they are
     double terraces = 0.0;       // old river levels stepping up from the plain's channel
 };
@@ -97,6 +122,10 @@ PLANET_API NatureParams kharisNature();
 // By name, for loaders and tools; false for a world that has none.
 // The file its baked map is kept in, beside its stamps: a world of another size has another map.
 inline std::string natureFile(const std::string& world) { return world + (SPACE_FULL_SIZE_WORLDS ? "_full.pnat" : ".pnat"); }
+// Where a hard bed breaks through: line crosses 0 along its middle (about 1/300 a metre to either side), the answer is how much of it stands here, 0..1.
+// The bands run with the hills' strike, so that one outcrop lies in line with the next.
+PLANET_API double outcropBandAt(const NatureParams& nature, const Vec3d& unitDir, double& line);
+
 PLANET_API bool natureOf(const std::string& world, NatureParams& out);
 
 // A cell of the map with standing water in it or on its shore, and the level of that water.
@@ -110,6 +139,7 @@ struct NatureSample {
     Vec3d uphill;            // rise over run, along the ground
     double flow = 0.0;       // 0 crest .. 1 great river; logarithm of the land drained
     double sandM = 0.0;      // loose sand lying on it
+    double sandy = 1.0;      // of the map's sand, the share that has not been handed over to the rock of a mountainside
     double alluvium = 0.0;   // 0 bare .. 1 deep gravel and silt: valley floors, fans, plains
     double rain = 0.5;       // 0 desert .. 1 rain forest
     double rock = 0.5;       // which kind of rock, 0..1 in broad provinces
@@ -145,8 +175,11 @@ public:
     struct Crest { double liftM = 0.0, offM = 1.0e9, sure = 0.0; Vec3d uphill; };
     Crest crestAt(const Vec3d& unitDir, double reachM, double roundM = 0.0) const;
     double lakeAt(const Vec3d& unitDir) const;
+    // 0 in a cell that holds a lake .. 1 a whole cell away from any: room for hills, without a step where the lake's cells end.
+    double clearOfLakes(const Vec3d& unitDir) const;
     const std::vector<LakeCell>& lakes() const { return Lakes; }
     const std::string& path() const { return Path; } // of the file it was read from
+    const CoastMarks& coast() const { return Coast; }
 
     // Cube grid with cells of nearly even size: a in [-1, 1] across a face is an angle.
     static Vec3d cellDirection(int n, int face, double i, double j);
@@ -163,6 +196,7 @@ private:
     std::vector<RiverReach> Reaches;
     std::vector<LakeCell> Lakes;     // sorted by cell
     std::string Path;
+    CoastMarks Coast;
     std::vector<uint64_t> LakeBlocks; // a bit for every 8 by 8 cells: nearly all of the world has none
     int FirstMarks = 0;
     double RadiusM = 0.0, CellM = 0.0, LowM = 0.0, HighM = 0.0;

@@ -23,7 +23,7 @@ from . import fixture_refits
 from ..urban_blocks import kit
 from ..urban_blocks.verify.design import simplify
 from ..urban_blocks.verify.geometry import Triangles
-from ..urban_blocks.verify.replay import contact, measure
+from ..urban_blocks.verify.replay import SHOE, contact, measure
 from ..walkin_survey import read_triangles
 from . import approaches, crossings, verify_walks
 from .crossings_grade import footprint, smooth_grade, seat
@@ -142,8 +142,12 @@ def _adjust(deck,points,base):
         # The old foot can already sit above a lower tread beside a kerb.
         # Measure its true support so the two step allowances never add.
         support = levels+np.maximum(contact(base,samples),contact(deck,samples))
+        # A new apron can support the sole while a higher edge of the old
+        # pavement touches the side of the foot. Check both sets of faces
+        # along the chord, reserving room for rounding and simplification.
         sphere = footprint(deck,samples)
-        desired = np.maximum(support,sphere+.006)
+        existing = footprint(base,samples)
+        desired = np.maximum.reduce((support,sphere+.006,existing-SHOE+.012))
         levels[:] = np.maximum(levels,np.minimum(support+.119,desired))
         knots[-1] = samples[0]
         knots.extend(samples[1:])
@@ -232,7 +236,7 @@ def stage(work,jobs,result,*,folders=(),plans=()):
     plates, resident = {}, {}
     if plans:
         district = crossings.District(folders,additions,removed,floors,True,
-                                     fixtures=fixture_refits.records(job['bid'] for job in jobs))
+                                     fixtures=fixture_refits.records((job['bid'] for job in jobs), folders=folders))
         plates,resident = approaches.propose(district,world,plans,traffic,gates)
         approaches.street_sills(plates,district,world,traffic,gates,parsed,result["crossings"])
     groups = defaultdict(list)
@@ -260,7 +264,7 @@ def stage(work,jobs,result,*,folders=(),plans=()):
     for crossing,walk,quad in _joints(plan,result["crossings"],parsed):
         if district is None:
             district = crossings.District(folders,additions,removed,floors,True,
-                                     fixtures=fixture_refits.records(job['bid'] for job in jobs))
+                                     fixtures=fixture_refits.records((job['bid'] for job in jobs), folders=folders))
         if _supported(district,walk,quad):
             joints[crossing["a"]].append((crossing,quad))
     shares = Shares(requests)
@@ -340,7 +344,7 @@ def stage(work,jobs,result,*,folders=(),plans=()):
     if faces or links:
         if district is None:
             district = crossings.District(folders,additions,removed,floors,True,
-                                     fixtures=fixture_refits.records(job['bid'] for job in jobs))
+                                     fixtures=fixture_refits.records((job['bid'] for job in jobs), folders=folders))
         floor = s.union_all(footprints)
         deck = Triangles()
         if faces:

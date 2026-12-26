@@ -43,7 +43,12 @@ def stage(work, data, jobs, towers, *, folders, supports, refits):
     atlas = Map(folders)
     existing = {r['block_id'] for r in cadastral.chunks(
         json.loads(cadastral.GEOMETRY.read_bytes()), "terrace_access")}
-    updates = regrade.stage(work, folders=folders, atlas=atlas)
+    repairs = regrade.REFACE
+    if 797 in lots:
+        # The observatory stair ends inside the coping on Pier 17.
+        # Its last exposed riser was 219 mm above the previous tread.
+        repairs = (*repairs, (797, 0))
+    updates = regrade.stage(work, folders=folders, atlas=atlas, refits=repairs)
     dest = work/'meridian_works'
     proposals = []
     for bid, hosts in sorted(lots.items()):

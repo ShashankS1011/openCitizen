@@ -16,6 +16,7 @@
 #include "PlanetUnreal.h"
 #include "SpaceEffects.h"
 #include "SpaceGameMode.h"
+#include "SpaceSeatLevel.h"
 #include "SpaceShipSky.h"
 #include "SpaceWyvernPressure.h"
 
@@ -27,7 +28,7 @@ namespace
 		TEXT("Wyvern drive luminance, from 0 to 2. 0 restores the standard ship exhaust."));
 
 	constexpr int32 MistFloats = 7;
-	constexpr int32 ExhaustFloats = 16;
+	constexpr int32 ExhaustFloats = 18;
 	planet::Vec3d WakeAxes(const FVector& P) { return {P.X,P.Y,P.Z}; }
 	FVector LiftLocal(const planet::Vec3d& P) { return FVector(P.x,P.y,P.z); }
 
@@ -79,8 +80,9 @@ TSharedPtr<FSpaceWyvernLift> FSpaceWyvernLift::Build(UStaticMeshComponent& Hull,
 	const TArray<FVector4>& NozzlesM, const bool bWarm, const bool bLocalLights)
 {
 	static const bool bOff = FParse::Param(FCommandLine::Get(),TEXT("NoWyvernLift"));
-	if (bOff || !Hull.GetOwner() || !Hull.GetStaticMesh() ||
-		Hull.GetStaticMesh()->GetFName()!=TEXT("SM_wyvern_v7_refit_hull_static")) { return {}; }
+	if (bOff || !Hull.GetOwner() || !Hull.GetStaticMesh()) { return {}; }
+	if (Hull.GetStaticMesh()->GetFName()==TEXT("SM_wyvern3_hull_static")) { return bLocalLights ? BuildAirOnly(Hull,NozzlesM) : nullptr; }
+	if (Hull.GetStaticMesh()->GetFName()!=TEXT("SM_wyvern_v7_refit_hull_static")) { return {}; }
 	auto* Cowl = LoadLiftAsset<UStaticMesh>(TEXT("SM_wyvern_v7_refit_lift"));
 	if (!Cowl) { return {}; }
 	auto* Bell = LoadLiftAsset<UStaticMesh>(TEXT("SM_wyvern_v7_refit_lift_bell"));
@@ -172,6 +174,47 @@ TSharedPtr<FSpaceWyvernLift> FSpaceWyvernLift::Build(UStaticMeshComponent& Hull,
 	}
 	UE_LOG(LogTemp, Verbose, TEXT("[Wyvern] Lift hardware active, eddies=%d exhaust=%d"),
 		Rig->Fog.IsValid() ? 1 : 0,Rig->Exhaust.IsValid() ? 1 : 0);
+	return Rig;
+}
+
+TSharedPtr<FSpaceWyvernLift> FSpaceWyvernLift::BuildAirOnly(UStaticMeshComponent& Hull, const TArray<FVector4>& NozzlesM)
+{
+	// (-PriorJets: the plain cone she flew with before. -PriorLandingDust: nothing stirs beneath her.)
+	const bool bJets = ASpaceEffects::HasJets();
+	static const bool bDust = !FParse::Param(FCommandLine::Get(),TEXT("PriorLandingDust"));
+	if (!bJets && !bDust) { return {}; }
+	auto Rig = MakeShared<FSpaceWyvernLift>();
+	Rig->Root = &Hull;
+	Rig->bAirOnly = true;
+	const auto MakeBatch = [&Hull,&Rig](const TCHAR* Material, const TCHAR* Mesh, const int32 Channels) -> UInstancedStaticMeshComponent*
+	{
+		auto* Skin = LoadLiftAsset<UMaterialInterface>(Material);
+		auto* Card = LoadObject<UStaticMesh>(nullptr,Mesh);
+		if (!Skin || !Card) { UE_LOG(LogTemp, Warning, TEXT("[Wyvern] %s is missing: she flies without it"),Material); return nullptr; }
+		auto* Batch = NewObject<UInstancedStaticMeshComponent>(Hull.GetOwner());
+		Batch->SetupAttachment(&Hull);
+		Batch->SetMobility(EComponentMobility::Movable);
+		Batch->SetStaticMesh(Card);
+		Batch->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Batch->SetGenerateOverlapEvents(false);
+		Batch->SetCanEverAffectNavigation(false);
+		Batch->SetCastShadow(false);
+		Batch->bAffectDistanceFieldLighting = false;
+		Batch->bAffectDynamicIndirectLighting = false;
+		Batch->SetRemoveSwap();
+		Batch->SetNumCustomDataFloats(Channels);
+		Batch->SetMaterial(0,Skin);
+		Batch->RegisterComponent();
+		Rig->Parts.Add(Batch);
+		return Batch;
+	};
+	if (bDust) { Rig->Fog = MakeBatch(TEXT("M_WyvernMist"), TEXT("/Engine/BasicShapes/Plane.Plane"), MistFloats); }
+	if (bJets && !NozzlesM.IsEmpty())
+	{
+		Rig->Exhaust = MakeBatch(TEXT("M_WyvernExhaust"), TEXT("/Engine/BasicShapes/Cube.Cube"), ExhaustFloats);
+		Rig->RearM = NozzlesM;
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Wyvern] the new hull: fire of the engines %d, landing dust %d"),Rig->Exhaust.IsValid() ? 1 : 0,Rig->Fog.IsValid() ? 1 : 0);
 	return Rig;
 }
 
@@ -306,12 +349,12 @@ void FSpaceWyvernLift::DrawExhaust(const FTransform& Pose, const FCommand& Pilot
 			static_cast<float>(LocalZ.X),static_cast<float>(LocalZ.Y),static_cast<float>(LocalZ.Z),
 			static_cast<float>(Aspect),static_cast<float>(RadiusCm/SizeCm),static_cast<float>(2100./RadiusCm),
 			static_cast<float>(Level)*Scale,static_cast<float>(Boost),Atmosphere,static_cast<float>(Seed),Amber,
-			static_cast<float>(SleeveCm/SizeCm),static_cast<float>(Coil)});
+			static_cast<float>(SleeveCm/SizeCm),static_cast<float>(Coil),static_cast<float>(Level),0.f});
 	};
 	if (Pilot.MainDrive > .022 && !Pilot.bLanded)
 	{
 		const double Level = Pilot.MainDrive;
-		const double Tail = 50.+472.*Level+146.*Pilot.Boost+(1.-Atmosphere)*100.*Level;
+		const double Tail = 125.+540.*Level+146.*Pilot.Boost+(1.-Atmosphere)*100.*Level;
 		for (int32 I=0; I<RearM.Num(); ++I)
 		{
 			const FVector4& Port = RearM[I];
@@ -329,13 +372,25 @@ void FSpaceWyvernLift::DrawExhaust(const FTransform& Pose, const FCommand& Pilot
 				if (Jet.Level>=.022) { LengthM[Side]=Length*.01; }
 				continue;
 			}
+			if (bAirOnly)
+			{
+				// Her nozzles are wider and nearly round (wyvern2_hull.NOZZLE); the main fire starts at the hoops inside.
+				Emit(FVector(bMain ? -965. : -770.,Port.Y*100.,Port.Z*100.),-FVector::ForwardVector,Port.W*(bMain ? 86.+8.*Level : 69.+9.*Level),bMain ? 1.064 : 1.,
+					Tail*(bMain ? 1. : .236),bMain ? Level : Level*.81,Pilot.Boost,.113+.192*I,bMain ? 82. : 0.);
+				if (auto* Show = bMain ? ASpaceEffects::Get(Into) : nullptr)
+				{
+					Show->HotAir(Pose.TransformPositionNoScale(FVector(-965.,Port.Y*100.,Port.Z*100.)),Pose.TransformVectorNoScale(-FVector::ForwardVector),
+						Pose.TransformVectorNoScale(FVector::RightVector),Port.W*90.,Level,Atmosphere);
+				}
+				continue;
+			}
 			const double Radius = Port.W*(69.+9.*Level);
 			const FVector Mouth(bMain ? -963. : -789.,Port.Y*100.,bMain ? 151.3 : Port.Z*100.);
 			Emit(Mouth,-FVector::ForwardVector,Radius,bMain ? 1.297 : 1.,Tail*(bMain ? 1. : .236),
 				bMain ? Level : Level*.81,Pilot.Boost,.113+.192*I);
 		}
 	}
-	for (int32 I=0; I<spaceflight::lift::Wells; ++I)
+	for (int32 I=0; I<spaceflight::lift::Wells && !bAirOnly; ++I)	// (no bells under the new hull for these to come out of)
 	{
 		const auto& Jet = Move.Jets[I];
 		if (Jet.Thrust < .022) { continue; }
@@ -445,12 +500,13 @@ void FSpaceWyvernLift::Tick(const double Dt, const FCommand& Pilot)
 	In.Particles = Camera && Fog.IsValid() && Gain>0.f && Range < 27000.*27000.
 		&& (!bCockpit || In.Height < 25.);
 	// Sediment can collect on the hull even with translucent mist hidden.
-	if (Planet && !In.Landed && (In.Particles || (Pilot.bDirect && In.Height < 26.)))
+	const bool bGround = !bAirOnly || Fog.IsValid();
+	if (Planet && !In.Landed && bGround && (In.Particles || (Pilot.bDirect && In.Height < 26.)))
 	{
 		Surface(*Planet,Centre,Dt,In,Pilot.bDeck);
 	}
 	Move.Step(Dt,In);
-	if (Pilot.bDirect && Planet && !Planet->IsBare() && !Pilot.bDeck && !In.Landed && In.Height<23.)
+	if (bGround && Pilot.bDirect && Planet && !Planet->IsBare() && !Pilot.bDeck && !In.Landed && In.Height<23.)
 	{
 		Field = Move.Footprint(In);
 		SampleFrame = GFrameCounter;
@@ -470,13 +526,14 @@ void FSpaceWyvernLift::Tick(const double Dt, const FCommand& Pilot)
 		LastGlow=Glow;
 	}
 
-	const float Level = FMath::Clamp(WyvernExhaustGain.GetValueOnGameThread(),0.f,2.f);
+	// (By night the fire follows the eye like everything else on her that glows.)
+	const float Level = FMath::Clamp(WyvernExhaustGain.GetValueOnGameThread(),0.f,2.f) * (bAirOnly ? 1.5f*FSpaceSeatLevel::Fire() : 1.f);
 	bExhaust = Level>0.f && Exhaust.IsValid() && Range < 32000.*32000.;
 	if (bExhaust || JetsDrawn())
 	{
 		DrawExhaust(Pose,Pilot,In.Density,bExhaust && !bCockpit ? Level : 0.f);
 	}
-	auto* Show = (Move.Jets[0].Thrust>.035 && !bCockpit && !bExhaust) ? ASpaceEffects::Get(Mount) : nullptr;
+	auto* Show = (!bAirOnly && Move.Jets[0].Thrust>.035 && !bCockpit && !bExhaust) ? ASpaceEffects::Get(Mount) : nullptr;
 	for (int32 I=0; I<spaceflight::lift::Wells; ++I)
 	{
 		auto* Bell = Unit[I].Get();

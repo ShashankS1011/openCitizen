@@ -10,6 +10,7 @@
 #include "PlanetChunkMesh.h"
 #include "PlanetCubeSphere.h"
 #include "PlanetQuadtree.h"
+#include "PlanetSizes.h"
 #include "PlanetStamps.h"
 #include "PlanetTerrain.h"
 #include "Serialization/JsonReader.h"
@@ -541,7 +542,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetTerrainAdaptiveSiteTest, "SpaceGame.Plan
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPlanetTerrainAdaptiveSiteTest::RunTest(const FString& Parameters)
 {
-	// 1. Tangent-plane spherical curvature compensation (+d^2 / (2*R0)) on Arden (640 km) and Kharis (380 km).
+	// 1. Tangent-plane spherical curvature compensation (+d^2 / (2*R0)) on Arden and Kharis at the size they have in this build.
 	auto VerifyCurvatureFlush = [this](const TCHAR* WorldName, planet::TerrainParams Params, const double TestDistM)
 	{
 		Params.rivers = false;
@@ -567,14 +568,14 @@ bool FPlanetTerrainAdaptiveSiteTest::RunTest(const FString& Parameters)
 		}
 	};
 
-	VerifyCurvatureFlush(TEXT("Arden 640km"), planet::makeEarthlikeParams(640000.0, 42u), 1000.0);
-	VerifyCurvatureFlush(TEXT("Kharis 380km"), planet::makeDesertParams(380000.0, 77u), 850.0);
+	VerifyCurvatureFlush(TEXT("Arden"), planet::makeEarthlikeParams(planet::kArdenRadiusM, 42u), 1000.0);
+	VerifyCurvatureFlush(TEXT("Kharis"), planet::makeDesertParams(planet::kKharisRadiusM, 77u), 850.0);
 
 	// 2. PerFootprintMicroGrade with bInteriorCutGuard = true on a naturally sloped Kharis hillside:
 	//    Strictly enforces terrain <= FloorZ - 0.18 m everywhere inside the footprint (+1.2 m guard band),
 	//    while leaving natural sloping terrain 25 m outside 100% untouched!
 	{
-		planet::TerrainParams KharisParams = planet::makeDesertParams(380000.0, 77u);
+		planet::TerrainParams KharisParams = planet::makeDesertParams(planet::kKharisRadiusM, 77u);
 		KharisParams.rivers = false;
 		KharisParams.enableLidarStamps = false;
 		planet::TerrainModel KharisTerrain(KharisParams);

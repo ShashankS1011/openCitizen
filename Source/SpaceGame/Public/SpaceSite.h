@@ -16,7 +16,10 @@
 #include "SpacePanelTouch.h"
 #include "SpaceSeaLegs.h"
 #include "SpaceBodyCoast.h"
+#include "SpaceBodyLane.h"
 #include "SpaceSite.generated.h"
+
+namespace SpaceFightRise { struct FTake; }
 
 class FJsonObject;
 namespace SpaceBerth { struct FPose; }
@@ -1051,7 +1054,7 @@ public:
 	/** Makes them a person of the game's own: who they are, by name, and what they are called for their rank. */
 	void Bind(int32 InPerson, const FString& InName, const FString& InRank);
 	int32 Person() const { return PersonId; }
-	uint32 GaitSeed() const { return AppearanceSeed; }
+	uint32 GaitSeed() const { return AppearanceSeed; } uint32 FaceSeed() const { return PortraitSeed; }
 	const struct FSpaceDailyLife* DailyLife() const { return Daily.Get(); }
 	double StreetVelocityCm() const { return StreetVelocity.Size(); }
 	/** The hours they keep, in their own words. */
@@ -1141,6 +1144,7 @@ private:
 	friend struct FSpaceDailyLife;
 	friend struct FSpaceDailyTake;
 	friend struct FSpaceBodyTake;
+	friend struct FSpaceLookTake;
 	friend struct FSpaceBodySteps;
 	friend struct FSpaceCarryErrand;
 	friend struct FSpaceCarryTake;
@@ -1166,7 +1170,7 @@ private:
 	void TickCover(double Dt, AActor* Target);
 	bool PlanCover(AActor* Target, bool bBack, bool bAnyShelter = false);
 	bool PlanOpen(AActor* Target);
-	void LeaveCover();
+	void LeaveCover(int32 Line = __builtin_LINE()); // (from where: for the log)
 	/** Shots meet the body where it is, kneeling or leaning, not a tall shape that stands up over the wall. */
 	void ShapeBehindCover(bool bOn);
 	TWeakObjectPtr<UCapsuleComponent> CoverShape;
@@ -1181,6 +1185,9 @@ private:
 	void KnockDown(const FVector& FromCm, double SpeedCm);
 	bool TickFightActs(double Dt, AActor* Target);
 	bool TickFloored(double Dt);
+	static bool RoundsWalls() { static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorRoundsWalls")); return !bPrior; }
+	bool RouteRound();
+	void SettleLoose();
 	void StandOnBuilt(double Dt);
 	double LeastLowCm() const;
 	void TickDownedGround(double Dt);
@@ -1189,9 +1196,20 @@ private:
 	bool WearGround(const SpaceBerth::FPose& Way, double Turned, double Flat);
 	bool PickRise(bool bArmed);
 	bool TickStrike(double Dt, AActor* Target);
+	bool AtArms(double Dt, AActor* Target, FVector& Goes, double& Pace, bool& bHoldsFire); // two steps from somebody: what to do about it
 	void WearRise(const SpaceBerth::FPose& Lies, double T, bool bArmed);
 	void StandRisen();
 	void MeasureLaid();
+	void LieStill();
+	// Down as somebody was filmed going down, and up again no higher than a crouch (SpaceFightFall.h).
+	bool PickTaken(const FVector& FromCm, bool bWounded);
+	bool WearTaken(double Dt);
+	void LayClip(double Weight);
+	void FrameLaid(const SpaceFightRise::FTake* Take = nullptr);
+	bool RiseBy(const SpaceFightRise::FTake& Take, double Quick, bool bAnyway = false);
+	void BeginRise();
+	void KneelRisen();
+	bool ShotsAbout() const;
 	FVector GroundTilt(const FVector& AheadWay) const;
 	bool TickHelp(double Dt, AActor* Target);
 	void LetGoOfMate();
@@ -1201,6 +1219,7 @@ private:
 	bool SwapArms(const AActor* Target, bool bPacks);
 	void TickSwap(double Dt);
 	void SlingLong(bool bSlung);
+	void WearHarness();
 	void PoseEveryFrame(bool bWanted);
 	void PutSidearmAway();
 	bool TickDodge(double Dt);
@@ -1212,6 +1231,7 @@ private:
 	bool GoingOver() const;
 	/** On a knee over somebody, or kneeling with their hands up: whoever comes by goes round them. */
 	bool KneelsThere() const;
+	bool WalksOff(double Dt);
 	void StandWhereSeen();
 	bool ShouldYield(const AActor* Target);
 	void ChooseGoing(const AActor* Target, const TArray<FVector>& Legs, bool bBack, int32 Friends);
@@ -1220,6 +1240,11 @@ private:
 	bool PeekIsClean(const SpaceCoverGround::FSpot& Spot, bool bOver, const FVector& OutCm, const FVector& Chest, double Room = 1.) const;
 	bool FitPeek(const FVector& Chest);
 	void OffTheWall(double Dt);
+	double LandOver(const FVector& AtCm) const;   // how high the land lies over a place in the open; 0 on or under anything built
+	void OntoDrawnLand(double Dt, double Speed);  // standing in the land, or over it: onto it
+	double LandIn = 0., LandBy = 0., LandFor = 0., LandPace = 0.;
+	FVector LandedCm = FVector::ZeroVector;       // the point of their way last brought onto the land
+	const TCHAR* PutBy = TEXT("their own steps"); // what last set where they stand without asking for the floor
 	double PaceBack(double Dt);
 	bool StepRound(const FVector& Gap, double Speed, double Dt); // towards something, and round what stands between
 	void PickLie();                             // how they are going to lie, wounded
@@ -1232,6 +1257,9 @@ private:
 	void TickGivenUp(double Dt);
 	void BeginAfter();
 	bool TickAfter(double Dt);
+	bool BackIntoIt(double Dt);
+	bool MindsPrisoner(double Dt);
+	bool SearchInBounds(double Dt);
 	void DressFight(class USpaceAnimInstance& Pose, double Dt, double Speed);
 	bool bBlastHit = false, bKeepLaidGun = false;
 	void FireFromCover(AActor* Target, const FVector& Chest, double Dt, bool bBlind);
@@ -1252,6 +1280,7 @@ private:
 	 */
 	void Jostle(double Dt, double Speed, const FVector& Move);
 	FVector SteppingAside = FVector::ZeroVector; // how fast they are going round somebody
+	SpaceBody::FLane RunLane; // and at a run, which way round
 	SpaceBody::TCoast<FVector> Coast;            // where the body itself is, against the place it is walking to
 	FVector WalkedFrom = FVector::ZeroVector;    // that place a frame ago
 	TSharedPtr<struct FSpaceBodySteps> Steps;    // takes that move them (SpaceBodySteps.h)

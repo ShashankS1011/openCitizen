@@ -7,7 +7,7 @@ from math import dist
 from ....quarters.wards import field, unit
 from ....urban_blocks import kit
 
-from . import beds
+from . import beds, shelters
 from .hardware import finish
 from .beacons import beacon
 from .guards import guard
@@ -17,6 +17,7 @@ from .utilities import utility
 
 
 BUILDERS = {"perch": perch, "guard": guard, "planter": planter, "beacon": beacon, "utility": utility}
+COVERED = {"shelter": shelters.shelter}
 PREFIX = "ub49_streetlife_roadside_"
 
 
@@ -53,7 +54,7 @@ def compose(layout, rows, nursery):
     report = []
     for r in rows:
         role = r["role"]
-        if role not in BUILDERS:
+        if role not in BUILDERS and role not in COVERED:
             raise ValueError(("Unknown street fitting", role))
         kind = choose(r, wards[r["bid"]])
         # Match the finish across both pieces of a split guard.
@@ -75,10 +76,17 @@ def compose(layout, rows, nursery):
 def export(folder, parts):
     for name, (role, kind) in sorted(parts.items()):
         m = kit.studio()
-        BUILDERS[role](m, finish(m, kind))
+        builder = COVERED[role] if role in COVERED else BUILDERS[role]
+        builder(m, finish(m, kind))
         record = kit.export(m, name, folder)
         for key in ("", "collision_"):
             lo, hi = record[key + "bounds_min"], record[key + "bounds_max"]
+            if role in COVERED:
+                # The entire underside must stay above the walk. Its triangles
+                # were checked against both surveyed prisms by the builder.
+                if not (-0.14 <= lo[2] < -0.131 and 3.2 < hi[2] <= shelters.WING[5]):
+                    raise ValueError(("Incomplete roadside shelter", name, lo, hi))
+                continue
             if not (
                 -0.70 <= lo[0] <= hi[0] <= 0.70
                 and -0.275 <= lo[1] <= hi[1] <= 0.275

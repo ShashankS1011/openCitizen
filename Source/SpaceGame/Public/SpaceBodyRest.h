@@ -57,6 +57,9 @@ namespace SpaceBody
 		bool bPriorTall = false;
 		double Yields = 0.; // to a captured fidget that shifts the weight itself, 0 to 1
 		double Load = 0.; // (for the log: -1 all on the right foot, 1 all on the left)
+		// People who wait: more weight on the one leg, hip and trunk turned off the line of the feet. The people who were recorded waiting stood square, as one does
+		// between two takes. Whose recording shifts its weight, Led: the leg goes by that, and by the clock only where it never does.
+		bool bAtEase = false, bLed = false;
 
 		void Solve(FPose& P, const FInput& In)
 		{
@@ -77,9 +80,16 @@ namespace SpaceBody
 				const FV Mid = (L+R)*.5, Hip = P.B[Pelvis].T-Mid;
 				// They come to rest on the foot they stopped over.
 				if (Side == 0) { Side = Hip.Dot(Between) >= 0. ? 1 : -1; Next = Wait(); }
-				if ((Next -= Dt) <= 0.) { Side = -Side; Next = Wait(); }
+				if (bAtEase && bLed)
+				{
+					Leans += (std::clamp(Hip.Dot(Between)/std::max(Between.Dot(Between), 25.), -.5, .5)-Leans)*(1.-std::exp(-1.6*Dt));
+					if (Side*Leans < -.07 && Since > 4.) { Side = -Side; Next = 1.5*Wait(); Since = 0.; }
+					Since += Dt;
+				}
+				if ((Next -= Dt) <= 0.) { Side = -Side; Next = Wait(); Since = 0.; }
 			}
-			Over.Go(Side*(.62+.13*Roll(3)), 2.9+.5*Own, Dt);
+			Ease1 += ((bAtEase ? 1. : 0.)-Ease1)*(1.-std::exp(-2.*Dt));
+			Over.Go(Side*(.62+.10*Ease1+.13*Roll(3)), 2.9+.5*Own-.5*Ease1, Dt);
 			Load = Over.At*Share.At;
 			if (std::abs(Load) < .004 && Share.At < .01 && Up.At < .02 && Still <= .5) { return; }
 
@@ -89,16 +99,19 @@ namespace SpaceBody
 			// (From where the pose has them between the feet: what a clip and the older small shifts do every few seconds is mostly taken up, or
 			// they would rock on the one leg they stand on.)
 			const double Is = std::clamp((P.B[Pelvis].T-(L+R)*.5).Dot(Between)/std::max(Between.Dot(Between), 25.), -.5, .5);
-			FV Shift = (Between*(.5*Load-.8*Is*Share.At)).Capped(9.);
+			FV Shift = (Between*(.5*Load-.8*Is*Share.At)).Capped(9.+3.*Ease1);
 			Shift.Z = -.35*std::abs(Load)-.9*Moving; // (through the middle on softer knees)
-			const FV Tilt{0., -.095*Load, -.055*Load}; // the side that carries up, the free one a little forward
+			// (At ease the hips turn as well, some people more and some less, and part of it stays in the shoulders.)
+			const double Much = 1.+.35*Roll(21), Round = -Load*Mix(.055, .13+.07*Roll(22), Ease1);
+			const FV Tilt{0., -Load*Mix(.095, .125*Much, Ease1), Round}; // the side that carries up, the free one a little forward
 			for (FX& B : P.B) { B.T += Shift; }
 			const FQ Turn = FQ::Of(Tilt); const FV O = P.B[Pelvis].T;
 			for (FX& B : P.B) { B = {(Turn*B.R).Unit(), O+Turn.Turn(B.T-O)}; }
 			// The back brings the shoulders round again and a little beyond; neck and head give that back.
 			static const double Bow[4] = {.42, .40, .34, .26};
-			for (int I = 0; I < 4; ++I) { TurnFrom(P, Spine1+I, FQ::Of(FV{0., -Tilt.Y*Bow[I], -Tilt.Z*Bow[I]*.62})); }
+			for (int I = 0; I < 4; ++I) { TurnFrom(P, Spine1+I, FQ::Of(FV{0., -Tilt.Y*Bow[I], -Tilt.Z*Bow[I]*Mix(.62, .30+.28*Roll(23), Ease1)})); }
 			TurnFrom(P, Neck1, FQ::Of({0., Tilt.Y*.20, 0.})); TurnFrom(P, Head, FQ::Of({0., Tilt.Y*.14, 0.}));
+			if (Ease1 > .001) { double Left = Tilt.Z*Ease1; for (int I = 0; I < 4; ++I) { Left -= Tilt.Z*Bow[I]*Mix(.62, .30+.28*Roll(23), Ease1)*Ease1; } TurnFrom(P, Neck1, FQ::Of({0., 0., -.4*Left})); TurnFrom(P, Head, FQ::Of({0., 0., -.5*Left})); }
 			// Both feet stay where they are (a stride keeps the reach it had); where a leg would come out too short the hips come down.
 			double Short = 0.;
 			for (int S = 0; S < 2; ++S)
@@ -128,11 +141,12 @@ namespace SpaceBody
 	private:
 		struct FOne { double At = 0., Speed = 0.; void Go(double Goal, double Rate, double Dt) { const double E = std::exp(-Rate*Dt), Off = At-Goal, C = Speed+Off*Rate; At = Goal+(Off+C*Dt)*E; Speed = (Speed-C*Rate*Dt)*E; } };
 		FOne Share, Over, Up;
+		double Ease1 = 0., Leans = 0., Since = 0.;
 		int Side = 0; unsigned Times = 0;
 		double Next = 0., Still = 0.;
 		FV Between;
 
-		FRest Kept() const { FRest New; New.Own = Own; New.Times = Times; New.bPriorTall = bPriorTall; New.Yields = Yields; return New; }
+		FRest Kept() const { FRest New; New.Own = Own; New.Times = Times; New.bPriorTall = bPriorTall; New.Yields = Yields; New.bAtEase = bAtEase; New.bLed = bLed; New.Ease1 = bAtEase; return New; }
 		double Roll(unsigned Salt) const { const unsigned H = (unsigned(std::int64_t((Own+2.)*1.e6))+Salt*7919u+Times*104729u)*2654435761u; return (H>>16)/32767.5-1.; }
 		/** Restless people every seven seconds or so, calm ones after half a minute; never on the beat. */
 		double Wait() { ++Times; return (16.+7.*Own)*(1.+.45*Roll(1)); }

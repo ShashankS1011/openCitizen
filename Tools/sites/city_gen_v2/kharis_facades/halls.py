@@ -130,6 +130,16 @@ class Seat:
         return tuple(round(float(q), 6) for q in (*venue.centre + offset, angle))
 
 
+# The same shells with their stairs mended (kit meridian_stairs), surveyed again with every facade piece on 25 December;
+# on 26 December without its doubled faces, as the game shows it: the layer comes out the same.
+MENDED = {
+    "cdi3_interior_blackmarket_smuggler_den_18m": (
+        "8d8dcfa270d77a06f2de6d4ccea34d24ff6b91b5ffac636b92676cf75d9d0aca",
+        "6afea13684733a1403568c9d7be4169e8b94ec0234edf97ee2a51cb1dd29d8cd",
+    ),
+}
+
+
 def dimensions(part, face):
     kind, w, d, h, _ = SOURCES[part]
     return (kind, d, w, h) if face % 2 else (kind, w, d, h)
@@ -157,7 +167,7 @@ def loading(file):
     which might touch any of the proposed work, including blade signs.
     """
     raw = file.read_bytes()
-    if sha256(raw).hexdigest() != SOURCES[file.stem][-1]:
+    if sha256(raw).hexdigest() not in (SOURCES[file.stem][-1], *MENDED.get(file.stem, ())):
         raise ValueError("Resurvey changed shell " + file.stem)
     tri = read_triangles(raw)
     for face in range(4):

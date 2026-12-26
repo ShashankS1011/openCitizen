@@ -38,21 +38,35 @@ PLANET_API Vec3d prevailingWind(const Vec3d& unitDir, double radiusM, uint32_t s
 // What grows in the open country where no tree shades it, as shares of the ground; the rest is bare. One answer for the
 // colour from the air and for the plants that a walker meets.
 struct Flora {
-    double turf = 0, straw = 0, heath = 0, bracken = 0, sedge = 0; // short grass, tall dry grass, dwarf shrubs, fern, rushes and wet grass
+    double turf = 0, straw = 0, heath = 0, bracken = 0, sedge = 0, scrub = 0; // short grass, tall dry grass, dwarf shrubs, fern, rushes and wet grass, grey bushes of dry country
     double scuff = 0;  // soil laid bare inside them
     double grass() const { return turf + straw + 0.75 * sedge + 0.30 * heath + 0.18 * bracken; }
     double tall() const { return straw + sedge; }
     double rise = 0.0; // -1 where water stands between the swells and old beds of a plain .. 1 on their dry backs
 };
-// The old beds of a river in its valley floor, one beside the other along it and fewer farther off: 1 on a dry bank between two of
-// them, -1 in the bed, where water stands longest. slope: rise over run.
-PLANET_API double valleyBeds(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slope, double fineM);
+// How much of a lava sheet has caught soil enough for roots, 0..1 of the rock's own share: its cracks and hollows, where it is neither dry nor frozen.
+PLANET_API double lavaSoil(const TerrainModel& terrain, const Landform& form, const Climate& climate);
 PLANET_API Flora wildFlora(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double slopeDeg,
                            const Climate& climate, double flow, double fineM);
 
 // The trees from above, by their tone (above) and by how open the stand is, 0..1.
+// How much of a texel wideM across a river covers, at its true width; nought in the sea, and where running water is ice.
+PLANET_API double riverShare(const TerrainModel& terrain, const Vec3d& unitDir, const TerrainSample& sample, double wideM);
+// Which band of kinds a stand draws its trees from, 0..1.
+PLANET_API double standDrawAt(const TerrainModel& terrain, const Vec3d& unitDir);
+// How much more or less a wood hides here than one of full-grown trees; from afar, where a stand is less than a texel, their mean.
+PLANET_API double standCoverAt(const TerrainModel& terrain, const Vec3d& unitDir, double warmC, double moisture, double fineM);
 PLANET_API double canopyToneAt(const TerrainModel& terrain, const Vec3d& unitDir, double heightM);
 PLANET_API Vec3d canopyColour(double tone, double stand);
+// How much of what one sees is crowns, over a wood of this cover (0..1): the trees really planted, 52 a hectare where it is closed, each
+// hiding some 90 square metres from above with its shadow, and more the flatter one looks (aslant: metres across for each metre down).
+// Used for colour from the air and, in the same words, by country_ground.hlsl.
+PLANET_API double woodRoof(double cover, double aslant);
+// How far the wood of a place is one of needles, 0..1: by its warmth, and in patches of 300 to 900 m, so that kinds stand together. The planting asks
+// the same as the colour seen from afar.
+PLANET_API double needleShare(const TerrainModel& terrain, const Vec3d& unitDir, double warmC, double fineM = 0.0);
+// The floor under trees: fern, bilberry and moss over most of the ground's own colour. beds: -.5 .. .5, where they stand thinner or thicker.
+PLANET_API Vec3d woodFloor(const Vec3d& ground, double trees, double beds);
 
 // A picture of one patch's ground: first and last texels lie on its edges, so neighbours agree there.
 struct ChunkCountry {

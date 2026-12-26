@@ -15,6 +15,7 @@ import shapely as s
 
 from . import construction, journeys, measure
 from .survey import Source
+from .streetgoods import supply
 from ..quarters.publish import LAYOUT, packed, read
 from ..urban_blocks import kit
 
@@ -26,17 +27,21 @@ def remove_crossings(data):
     generation or for replay. Keep only permanent station exits after the
     per-block rows. Bearings, kerbs and bonded relief are fitted to the new geometry.
     """
+    from .fittings.install import restore as old_units
     from .roadside import fittings
     from . import podia
     from .lookouts import layout
+    old_units(data)
     fittings.strip(data)
     layout.strip(data)
     # A shared tower on the edge of the batch can have dozens of original
     # tenant kits in the tail. Refit them from the same address as its lamp.
     podia.strip(data)
+    from .rowhouse import plant
+    plant.restore(data)
     curbs = {p['id'] for p in data['parts']
              if (p['id'].startswith('ub49_lot') and p['id'].endswith('_curb')) or
-                p['id'].startswith(('ub49_span_', 'ub49_foot_', 'ub49_upper_', 'ub49_riser_', 'ub49_crown_',
+                p['id'].startswith(('ub49_span_', 'ub49_foot_', 'ub49_upper_', 'ub49_office_', 'ub49_rotunda_', 'ub49_riser_', 'ub49_crown_',
                                     'ub49_apron_', 'ub49_causeway_', 'ub49_station_',
                                     'ub49_stoop_', 'ub49_gradebank_'))}
     if curbs:
@@ -95,13 +100,17 @@ def generate(work, source):
         jobs.append(job)
         parts.extend(construction.export_parts(b, folder))
         for key, build in construction.shared([b]):
-            if key not in seen:
+            if key not in seen and key not in supply.DEFAULTS:
                 seen.add(key)
                 mesh = kit.studio()
                 build(mesh)
                 parts.append(kit.export(mesh, key, folder))
         print(bid, g.d.key, "walks", len(job["walks"]), "placements", len(job["placements"]),
               "parts so far", len(parts), flush=True)
+    for key, build in supply.supply(jobs, source.rows).items():
+        mesh = kit.studio()
+        build(mesh)
+        parts.append(kit.export(mesh, key, folder))
     assemblies = {a["block"]: a for a in current["assemblies"] if a["block"] in landmarks}
     assemblies.update({j["bid"]: dict(block=j["bid"], placements=j["placements"]) for j in jobs})
     rows = [assemblies[bid] for bid in sections]

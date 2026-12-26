@@ -28,7 +28,7 @@ MAP_SRC := $(wildcard Tools/planet_map/*.cpp)
 .PHONY: test test-all test-biomes test-orbit map clean
 
 test: $(OUT)/core_tests
-	$(OUT)/core_tests
+	@python3 Tools/qa/run_core_tests.py $(OUT)/core_tests
 	@bash Tools/planet_lab/check_jagged.sh
 	@python3 Tools/qa/check_thread_tables.py
 

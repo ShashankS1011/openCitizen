@@ -1,0 +1,377 @@
+{
+ "schema": "meridian-far-list-1",
+ "layout": "1a1939f8c2bc2b97999d57c8b97a4f706d7acc67",
+ "tile_m": 768.0,
+ "take_over_m": 6000,
+ "fade_m": 2000,
+ "tiles": [
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm5_ym1.SM_mf41_far_xm5_ym1",
+   "origin": [
+    -3456.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm5_yp0.SM_mf41_far_xm5_yp0",
+   "origin": [
+    -3456.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm5_yp1.SM_mf41_far_xm5_yp1",
+   "origin": [
+    -3456.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm5_yp2.SM_mf41_far_xm5_yp2",
+   "origin": [
+    -3456.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm4_ym1.SM_mf41_far_xm4_ym1",
+   "origin": [
+    -2688.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm4_yp0.SM_mf41_far_xm4_yp0",
+   "origin": [
+    -2688.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm4_yp1.SM_mf41_far_xm4_yp1",
+   "origin": [
+    -2688.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm4_yp2.SM_mf41_far_xm4_yp2",
+   "origin": [
+    -2688.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm3_ym1.SM_mf41_far_xm3_ym1",
+   "origin": [
+    -1920.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm3_yp0.SM_mf41_far_xm3_yp0",
+   "origin": [
+    -1920.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm3_yp1.SM_mf41_far_xm3_yp1",
+   "origin": [
+    -1920.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm3_yp2.SM_mf41_far_xm3_yp2",
+   "origin": [
+    -1920.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm3_yp3.SM_mf41_far_xm3_yp3",
+   "origin": [
+    -1920.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm2_ym1.SM_mf41_far_xm2_ym1",
+   "origin": [
+    -1152.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm2_yp0.SM_mf41_far_xm2_yp0",
+   "origin": [
+    -1152.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm2_yp1.SM_mf41_far_xm2_yp1",
+   "origin": [
+    -1152.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm2_yp2.SM_mf41_far_xm2_yp2",
+   "origin": [
+    -1152.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm2_yp3.SM_mf41_far_xm2_yp3",
+   "origin": [
+    -1152.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm1_ym1.SM_mf41_far_xm1_ym1",
+   "origin": [
+    -384.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm1_yp0.SM_mf41_far_xm1_yp0",
+   "origin": [
+    -384.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm1_yp1.SM_mf41_far_xm1_yp1",
+   "origin": [
+    -384.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm1_yp2.SM_mf41_far_xm1_yp2",
+   "origin": [
+    -384.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xm1_yp3.SM_mf41_far_xm1_yp3",
+   "origin": [
+    -384.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp0_yp0.SM_mf41_far_xp0_yp0",
+   "origin": [
+    384.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp0_yp1.SM_mf41_far_xp0_yp1",
+   "origin": [
+    384.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp0_yp2.SM_mf41_far_xp0_yp2",
+   "origin": [
+    384.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp0_yp3.SM_mf41_far_xp0_yp3",
+   "origin": [
+    384.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp1_ym1.SM_mf41_far_xp1_ym1",
+   "origin": [
+    1152.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp1_yp0.SM_mf41_far_xp1_yp0",
+   "origin": [
+    1152.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp1_yp1.SM_mf41_far_xp1_yp1",
+   "origin": [
+    1152.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp1_yp2.SM_mf41_far_xp1_yp2",
+   "origin": [
+    1152.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp1_yp3.SM_mf41_far_xp1_yp3",
+   "origin": [
+    1152.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp2_ym1.SM_mf41_far_xp2_ym1",
+   "origin": [
+    1920.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp2_yp0.SM_mf41_far_xp2_yp0",
+   "origin": [
+    1920.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp2_yp1.SM_mf41_far_xp2_yp1",
+   "origin": [
+    1920.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp2_yp2.SM_mf41_far_xp2_yp2",
+   "origin": [
+    1920.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp2_yp3.SM_mf41_far_xp2_yp3",
+   "origin": [
+    1920.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_ym2.SM_mf41_far_xp3_ym2",
+   "origin": [
+    2688.0,
+    -1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_ym1.SM_mf41_far_xp3_ym1",
+   "origin": [
+    2688.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_yp0.SM_mf41_far_xp3_yp0",
+   "origin": [
+    2688.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_yp1.SM_mf41_far_xp3_yp1",
+   "origin": [
+    2688.0,
+    1152.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_yp2.SM_mf41_far_xp3_yp2",
+   "origin": [
+    2688.0,
+    1920.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp3_yp3.SM_mf41_far_xp3_yp3",
+   "origin": [
+    2688.0,
+    2688.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp4_ym1.SM_mf41_far_xp4_ym1",
+   "origin": [
+    3456.0,
+    -384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp4_yp0.SM_mf41_far_xp4_yp0",
+   "origin": [
+    3456.0,
+    384.0,
+    0.0
+   ]
+  },
+  {
+   "path": "/Game/Art/Modular/MeridianFar/far41/SM_mf41_far_xp4_yp1.SM_mf41_far_xp4_yp1",
+   "origin": [
+    3456.0,
+    1152.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -151,6 +151,15 @@ class Geometry(unittest.TestCase):
                     self.assertGreater(np.cross(up,right)[0]*origin[0],0.)
         self.assertEqual(len(words.call_args_list),4)
 
+    def test_quiet_alley_signs(self):
+        # The two Meridian alley signs carry a quiet inlay instead of capitals.
+        for name,box in (("mku_vertical_neon_blade_sign_3m",((-.1161,-.424,.86),(.1161,.024,2.62))),
+                         ("mku_flicker_noodle_sign_2m",((.08,-.1831,.75),(.8,-.17,1.14)))):
+            for material,pts,faces in alley_signs(name):
+                self.assertTrue(material.startswith("mku_neon_"))
+                self.assertTrue((np.array(pts)>=np.array(box[0])).all() and (np.array(pts)<=np.array(box[1])).all())
+                self.assertEqual(len(pts),3*len(faces))
+
     def test_painted_pad_and_shop_signs(self):
         emit=Mock()
         station=functions("blender/loc_kit/shanty_components.py","_emit_deck_numeral_pad01")
@@ -161,8 +170,7 @@ class Geometry(unittest.TestCase):
         low,high=np.min(call.args[0],axis=0),np.max(call.args[0],axis=0)
         self.assertTrue(np.all(low>=[-1.85,4.8,.004]))
         self.assertTrue(np.all(high<=[1.85,5.7,.016]))
-        for name,n in (("mku_vertical_neon_blade_sign_3m",6),
-                       ("mku_flicker_noodle_sign_2m",2),("mkf_neon_blade_sign_unit",4)):
+        for name,n in (("mkf_neon_blade_sign_unit",4),):
             panels=list(alley_signs(name))
             self.assertEqual(len(panels),n)
             for material,pts,faces in panels:

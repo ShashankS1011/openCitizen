@@ -44,6 +44,9 @@ struct FSpaceChaseShot
 	/** Stands where it is and only turns after them, until they are too far or hidden: carried along at their side it went through whatever they passed. */
 	bool bStays = false;
 
+	/** The work of the hands is what it is for: a place that shows them counts for more. */
+	bool bHands = false;
+
 	/** Inside something that can be seen and not felt? Much of what stands about in a shop has no collision. */
 	static bool Amid(const UWorld& World, const FVector& Eye)
 	{
@@ -109,7 +112,7 @@ struct FSpaceChaseShot
 		int32 Many = 0;
 		for (const double Turn : {-22., 0., 22.}) for (const double Tilt : {-9., 9.})
 		{
-			const FVector End = Eye+Look.RotateAngleAxis(Tilt, Side).RotateAngleAxis(Turn, Up)*130.;
+			const FVector End = Eye+Look.RotateAngleAxis(Tilt, Side).RotateAngleAxis(Turn, Up)*175.;
 			FHitResult Met;
 			Many += World.LineTraceSingleByChannel(Met, Eye, End, ECC_Visibility, Query) || Veiled(Veils, Eye, End) > 0;
 		}
@@ -123,7 +126,17 @@ struct FSpaceChaseShot
 	{
 		const FVector Up = UpOf(Who), Feet = Who.FloorPoint(), Ahead = FVector::VectorPlaneProject(Who.GetActorForwardVector(), Up).GetSafeNormal(1.e-3, Who.GetActorUpVector());
 		if (Subject != &Who) { Subject = &Who; Offset = FVector::ZeroVector; Middle = Feet; }
-		Middle = FMath::VInterpTo(Middle, Feet, static_cast<float>(Dt), 6.f);
+		// (Fallen, they lie a metre from where they stood and a metre lower than the lens looked: at the bottom edge of the picture, or out of it.)
+		FVector Lie = Feet;
+		double Lies = 0.;
+		if (const USkeletalMeshComponent* Body = bByBody ? Who.BodyMesh() : nullptr; Body && Body->DoesSocketExist(TEXT("spine_04")))
+		{
+			const FVector Hips = Body->GetSocketLocation(TEXT("pelvis")), Half = (Hips+Body->GetSocketLocation(TEXT("head")))*.5;
+			Lies = 1.-FMath::SmoothStep(30., 62., (Half-Feet) | Up);
+			Lie = Feet+FVector::VectorPlaneProject(Half-Feet, Up)*Lies;
+		}
+		Lower = FMath::FInterpTo(Lower, 58.*Lies, Dt, 4.);
+		Middle = FMath::VInterpTo(Middle, Lie, static_cast<float>(Dt), 6.f);
 		if (bStays && !Offset.IsNearlyZero())
 		{
 			Offset = StandsAt-Feet;
@@ -137,7 +150,7 @@ struct FSpaceChaseShot
 		Hidden = Hidden > 8. ? Hidden : !Offset.IsNearlyZero() && (Seen(Who, Feet+Offset) < 3.
 			// (Or behind something that can be seen and not felt.)
 			|| (bStays && (Veiled(Kept, Feet+Offset, Feet+Up*158.)+Veiled(Kept, Feet+Offset, Feet+Up*108.) > 1
-				|| Crowded(*Who.GetWorld(), Kept, Feet+Offset, Feet+Up*88., Up, &Who) > 2))) ? Hidden+Dt : 0.;
+				|| Crowded(*Who.GetWorld(), Kept, Feet+Offset, Feet+Up*88., Up, &Who) > 1))) ? Hidden+Dt : 0.; // (two of six: a third of the picture was the edge of a shelf)
 		const double Bear = bByBody && !Upright.IsNearlyZero() ? .35 : .5;
 		Since += Dt;
 		const bool bBack = bFromAhead && !Offset.IsNearlyZero() && FVector::VectorPlaneProject(Offset, Up).GetSafeNormal().Dot(Ahead) < -.35;
@@ -161,6 +174,9 @@ struct FSpaceChaseShot
 					// Three quarters on is best; straight ahead of them hides what the hands do, behind them hides everything.
 					double Score = 2.2*Seen(Who, Feet+Eye)-FMath::Abs(Turn-42.)*.030-(High > 200. ? .7 : 0.)-(Way < Near+1. ? .3 : 0.)-.9*(Out | Sun);
 					Score = !bBoth ? Score : 2.2*Seen(Who, Feet+Eye)-FMath::Abs(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(-(Out | There), -1., 1.)))-40.)*.05-(High < 150. ? .5 : 0.)-.3*(Out | Sun)+(Open(*Who.GetWorld(), Feet+Eye, Toward+Up*125., &Who, 90.) ? 2.5 : 0.);
+					// (The head where it really is: whoever bends over their work had it behind a post.)
+					if (bHands && Who.BodyMesh()) { const FVector Head = Who.BodyMesh()->GetSocketLocation(TEXT("head"))+Up*8.; Score += Open(*Who.GetWorld(), Feet+Eye, Head, &Who) && !Veiled(Round, Feet+Eye, Head) ? 0. : -4.; }
+					if (bHands && Who.BodyMesh()) { for (const TCHAR* Hand : {TEXT("hand_l"), TEXT("hand_r")}) { const FVector Held = Who.BodyMesh()->GetSocketLocation(Hand); Score += Open(*Who.GetWorld(), Feet+Eye, Held, &Who) && !Veiled(Round, Feet+Eye, Held) ? 1.8 : 0.; } }
 					if (!Round.IsEmpty() && Score > Best) { Score -= 2.5*Veiled(Round, Feet+Eye, Feet+Up*158.)+1.5*Veiled(Round, Feet+Eye, Feet+Up*108.); }
 					if (bStays && Score > Best) { Score -= 1.3*Crowded(*Who.GetWorld(), Round, Feet+Eye, Feet+Up*88., Up, &Who); }
 					if (Score > Best && (!bStays || !Amid(*Who.GetWorld(), Feet+Eye))) { Best = Score; Pick = Eye; }
@@ -175,7 +191,7 @@ struct FSpaceChaseShot
 		const FVector Eye = bStays ? StandsAt : Middle+Offset;
 		// (From nearer it looks a little higher: the head stays in the picture, the feet need not.)
 		const double Close = FMath::Clamp((330.-FVector::VectorPlaneProject(Eye-Middle, Up).Size())/100., 0., 1.);
-		FVector At = Middle+Up*(88.+(bStays ? 32.*Close : 0.));
+		FVector At = Middle+Up*(88.-Lower+(bStays || !bByBody ? 32.*Close : 0.));
 		if (bBoth)
 		{
 			// Half way between the two, as far as the nearer one stays in the picture.
@@ -215,7 +231,7 @@ private:
 
 	const ASpaceNpc* Subject = nullptr;
 	FVector Offset = FVector::ZeroVector, Middle = FVector::ZeroVector, StandsAt = FVector::ZeroVector;
-	double Hidden = 0., Since = 0., Turned = 0., Turns = 0.;
+	double Hidden = 0., Since = 0., Turned = 0., Turns = 0., Lower = 0.;
 	bool bHadBoth = false;
 	TArray<FVeil> Kept; // round the place where it stands
 };

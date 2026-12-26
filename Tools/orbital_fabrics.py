@@ -6,7 +6,6 @@ Keep the surface index stable when adding materials to this list.
 from __future__ import annotations
 
 import math
-import os
 
 # role, sRGB, roughness, metallic, weave amplitude, emission in scene-linear units
 SWATCHES = (
@@ -215,8 +214,8 @@ FRONTIER_FORMS = tuple(f for f in FORMS if not f.startswith("heavyset")) + (
     "pilot", "guard", "dock_master", "engineer", "mechanic", "colonist", "medbay_medic",
     "trader", "merchant", "meridian_citizen_a", "senate_aide")
 FRONTIER_CUTS = ("rigger", "drifter", "broker", "hand", "tunic", "fitter", "tabard")
-# Cut and drawn, but their models are not exported yet: only their own builds see them. Empty this when they are.
-PENDING_CUTS = () if os.environ.get("SPACEGAME_PENDING_CUTS") else ("tunic", "fitter", "tabard")
+# Cuts whose models are not exported yet: only their own builds (SPACEGAME_PENDING_CUTS) see them.
+PENDING_CUTS = ()
 FRONTIER_WEAR = {}
 for index, body in enumerate(FRONTIER_FORMS):
     for turn, cut in enumerate(FRONTIER_CUTS):
@@ -299,7 +298,8 @@ def aged(hex_colour: str, room: float = .058) -> str:
 
 
 # The knitted front under the long coat. It was one mint for everybody, and four such people stood in one street.
-KNITS = ("b9ab90", "4f342f", "3d4851", "8d6b3b", "64705c", "33373a", "8f6a5b")
+# (No clay and no ochre: between the open halves of a coat they are a bare belly.)
+KNITS = ("b9ab90", "4f342f", "3d4851", "87773a", "64705c", "33373a", "6f7f78")
 
 
 def palette(role: str) -> dict[str, tuple]:

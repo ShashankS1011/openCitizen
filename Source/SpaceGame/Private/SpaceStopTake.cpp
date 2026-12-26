@@ -4,6 +4,9 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -15,7 +18,7 @@
 namespace
 {
 	enum class EGait : uint8 { Walk, Jog, Sprint };
-	enum class EThen : uint8 { Stand, Back, Aside, Crouch, Aim, Jump };
+	enum class EThen : uint8 { Stand, Back, Aside, Crouch, Aim, Jump, Reload };
 	struct FStopLeg { int32 Stage; EGait Gait; double Goes; EThen Then; const TCHAR* Name; };
 	const FStopLeg StopLegs[] = {
 		{810, EGait::Walk, 260., EThen::Stand, TEXT("walk")}, {810, EGait::Jog, 620., EThen::Stand, TEXT("jog")}, {810, EGait::Sprint, 1050., EThen::Stand, TEXT("sprint")}, {810, EGait::Sprint, 1130., EThen::Stand, TEXT("sprint")},
@@ -24,6 +27,9 @@ namespace
 		// (The platform ends at 680; the wall at its near end is at -720.)
 		{812, EGait::Sprint, 1230., EThen::Stand, TEXT("sprint, 1 m to the edge")}, {812, EGait::Sprint, 1230., EThen::Stand, TEXT("sprint, 1 m to the wall")},
 		{813, EGait::Sprint, 1050., EThen::Stand, TEXT("sprint, first person")}, {813, EGait::Jog, 620., EThen::Stand, TEXT("jog, first person")},
+		{816, EGait::Walk, 300., EThen::Stand, TEXT("walk, looking down")}, {816, EGait::Jog, 620., EThen::Stand, TEXT("jog, looking down")}, {816, EGait::Sprint, 1050., EThen::Stand, TEXT("sprint, looking down")},
+		{817, EGait::Walk, 300., EThen::Aim, TEXT("walk with a rifle, then aim")}, {817, EGait::Sprint, 1050., EThen::Aim, TEXT("sprint with a rifle, then aim")},
+		{817, EGait::Jog, 620., EThen::Reload, TEXT("jog with a rifle, then a fresh magazine")}, {817, EGait::Sprint, 1050., EThen::Reload, TEXT("sprint with a rifle, then a fresh magazine")},
 	};
 	const FStopLeg* LegOf(int32 Stage, int32 Leg) { for (const FStopLeg& Each : StopLegs) { if (Each.Stage == Stage && !Leg--) { return &Each; } } return nullptr; }
 }
@@ -56,6 +62,24 @@ void FSpaceStopTake::Begin(const int32 Id, ASpaceSite& Site, const FVector& Floo
 
 void FSpaceStopTake::End() { if (AActor* Stand = Set.Get()) { Stand->Destroy(); } }
 
+void FSpaceStopTake::Weigh(ASpaceCharacter& Walker)
+{
+	const UStaticMeshComponent* Gun = nullptr;
+	for (const USceneComponent* Child : Walker.GetMesh()->GetAttachChildren())
+	{
+		const UStaticMeshComponent* Piece = ::Cast<UStaticMeshComponent>(Child);
+		if (Piece && Piece->GetStaticMesh() && Piece->GetStaticMesh()->GetName().Contains(TEXT("rifle")) && Piece->GetAttachSocketName().ToString().Contains(TEXT("hand"))) { Gun = Piece; break; }
+	}
+	if (!Gun) { return; }
+	if (Phase == 0) { Grip = Gun->GetRelativeLocation(); return; }
+	const double Gap = FVector::Dist(Gun->GetRelativeLocation(), Grip);
+	const double Points = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Gun->GetForwardVector(), Walker.LookDirection()), -1., 1.)));
+	Off = FMath::Max(Off, Gap); OffFrames += Gap > 1.;
+	Aimed = Walker.IsAiming() ? Aimed+1. : 0.;
+	if (Aimed > 14.) { Barrel = FMath::Max(Barrel, Points); }
+	if (Aimed > 0. && Aimed < 17.) { Row += FString::Printf(TEXT(" %.1f/%.1f"), Gap, Points); }
+}
+
 void FSpaceStopTake::Step(ASpaceCharacter& Walker, ACameraActor& Camera, const double Time, const double Dt)
 {
 	ASpaceCharacter::FCommands Cmd;
@@ -65,8 +89,11 @@ void FSpaceStopTake::Step(ASpaceCharacter& Walker, ACameraActor& Camera, const d
 	else if (Is)
 	{
 		const double Way = Leg & 1 ? -1. : 1., Runs = Goes.Y*Way;
-		const bool bRifle = Is->Then == EThen::Aim;
+		const bool bRifle = Is->Then == EThen::Aim || Is->Then == EThen::Reload;
 		Clock += Dt;
+		if (Stage == 817) { Weigh(Walker); }
+		const double Holds = Stage == 817 ? 1.7 : .7, Stays = Stage == 817 ? (Is->Then == EThen::Reload ? 4.2 : 2.8) : Is->Then == EThen::Stand ? 1.9 : 2.4;
+		if (Stage == 816 && Bowed < 1.08) { const double By = FMath::Min(1.08-Bowed, 2.7*Dt); Cmd.PitchRad = -By; Bowed += By; }
 		if (Phase == 0)
 		{
 			// Right about, and a moment's rest.
@@ -88,7 +115,8 @@ void FSpaceStopTake::Step(ASpaceCharacter& Walker, ACameraActor& Camera, const d
 			if (Is->Then != EThen::Stand && Clock >= .1)
 			{
 				if (Clock < .1+Dt) { Asked = Runs; Cmd.bToggleCrouch = Is->Then == EThen::Crouch; Cmd.bJump = Is->Then == EThen::Jump; }
-				if (Clock < .7) { Cmd.Forward = Is->Then == EThen::Back ? -1. : 0.; Cmd.Right = Is->Then == EThen::Aside ? 1. : 0.; Cmd.bAim = Is->Then == EThen::Aim; }
+				if (Stage == 817) { Cmd.bFire = Is->Then == EThen::Aim ? Clock > .8 && Clock < 1.1 : Clock < .4; Cmd.bReload = Is->Then == EThen::Reload && Clock >= .7 && Clock < .7+Dt; }
+				if (Clock < Holds) { Cmd.Forward = Is->Then == EThen::Back ? -1. : 0.; Cmd.Right = Is->Then == EThen::Aside ? 1. : 0.; Cmd.bAim = Is->Then == EThen::Aim; }
 				if (Is->Then == EThen::Crouch && Clock >= 1.5 && Clock < 1.5+Dt) { Cmd.bToggleCrouch = true; }
 			}
 			if (const APlayerController* Whose = Walker.GetWorld()->GetFirstPlayerController(); Whose && Whose->PlayerCameraManager)
@@ -107,8 +135,14 @@ void FSpaceStopTake::Step(ASpaceCharacter& Walker, ACameraActor& Camera, const d
 				UE_LOG(LogTemp, Display, TEXT("[stop] %s"), *Line);
 				Said += Line+TEXT("; ");
 			}
-			if (Clock > (Is->Then == EThen::Stand ? 1.9 : 2.4))
+			if (Clock > Stays)
 			{
+				if (Stage == 817)
+				{
+					UE_LOG(LogTemp, Display, TEXT("[gun] %s: %.1f cm off the grip at the most, %d frames over 1 cm; with the sight up the barrel is %.2f deg off the look at the most; from the first frame of aiming, cm/deg:%s"),
+						Is->Name, Off, OffFrames, Barrel, *Row);
+					Off = Barrel = Aimed = 0.; OffFrames = 0; Row.Reset();
+				}
 				UE_LOG(LogTemp, Display, TEXT("[stop] %s: stands %.0f cm on, %.0f cm from the height they started at; the view went %.1f down and %.1f up"), Is->Name, (At.Y-From)*Way,
 					At.Z-Walker.GetCharacterMovement()->GetCharacterOwner()->GetDefaultHalfHeight()-(Stage == 812 ? High : 0.), -Low, Top);
 				++Leg; Phase = 0; Clock = Turned = 0.;

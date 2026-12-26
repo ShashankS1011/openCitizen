@@ -9,7 +9,8 @@ from __future__ import annotations
 
 from itertools import pairwise
 
-from .channels import cubic, legend, ribbon, set_type
+from .. import quiet_signs
+from .channels import cubic, legend, ribbon
 
 
 def rail(m):
@@ -45,12 +46,12 @@ def _title(q, word, width, height, gap, posts):
             q.box(x,-.009,z,.158,.069,.216,q.brass,cut=.021)
     face=q.elevation(.0,-gap-.024)
     if word=="ARDEN LIBRARY":
-        # Optical centre on the book's spine. Keep the two cap heights
-        # and stroke weights aligned despite different character counts.
-        set_type(face.moved(-5.542), "ARDEN", 9.962, 1.733, depth, track=.311, aspect=1.017)
-        set_type(face.moved(5.542), "LIBRARY", 9.962, 1.733, depth, track=.184, aspect=.881)
+        # Two words of tube writing meet above the door. The rails run on
+        # to either side as plain lines.
+        quiet_signs.rooftop(face,"ARDEN",height*.94,depth*.4,q.white,key="book",stop=-1.12)
+        quiet_signs.rooftop(face,"LIBRARY",height*.94,depth*.4,q.white,start=1.12)
     else:
-        set_type(face,word,width,height,depth,track=.218)
+        quiet_signs.rooftop(face,word,height*.94,depth*.4,q.white,key="book")
 
 
 def _brackets(m):
@@ -228,7 +229,7 @@ def porches(m):
         _pendant(m.section(x,y,z))
         for side in (-1.,1.):
             q=m.moved(x,y,z,yaw=90.*side)
-            set_type(q.elevation(.0,-.031),"14",1.399,.832,.106,face=m.white)
+            quiet_signs.on(q.elevation(.0,-.031),"14",1.399,.832,.02,m.white,look="enamel",mark="book")
     # Existing jamb sconces used to sit on the broad blue plates.
     # The building now carries them directly on gilded steel lugs.
     for s in (-1.,1.):

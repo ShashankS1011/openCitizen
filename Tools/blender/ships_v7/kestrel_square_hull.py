@@ -28,7 +28,7 @@ CHEEKS = ((11.75, -6.22, .48), (10.90, -3.50, .36))
 TURRET = (10.45, -4.80, -.44)
 GEAR = ((10.20, 3.80), (-4.60, 3.80), (-3.80, -4.80), (5.80, -4.80))
 LOCK = (3.15, 5.15, 1.05)               # the well of the airlock in the belly: x from, to, half-width
-NOSE = 15.40                            # the flat end of the crew's boom
+NOSE, TIP = 14.30, 14.57                # where the planes of the crew's boom end, and the flat end of the bevels before them
 STEP = 5.40                             # where the deck ends and the wedge begins
 SLOT = (5.66, 6.26)                     # the slot across the wedge, along the ship
 YOKES = (-6.55, -1.25, 3.55)            # the middles of the three yokes that tie the booms to the back
@@ -43,8 +43,8 @@ CREW = Prism([
     (+9.500, 0.895, -0.328, 1.271, 0.442, 0.981, 1.024, 0.611, 2.117),
     (+11.000, 0.823, -0.261, 1.150, 0.408, 0.894, 0.921, 0.567, 1.889),
     (+13.000, 0.666, -0.144, 0.869, 0.271, 0.634, 0.742, 0.591, 0.871),
-    (+15.400, 0.575, +0.012, 0.699, 0.265, 0.594, 0.475, 0.562, 0.568)],
-    ((-13.70, 3.10), (-9.00, 3.80), (15.40, 3.80)))
+    (+14.300, 0.6167, -0.0595, 0.7769, 0.2677, 0.6123, 0.5974, 0.5753, 0.7069)],
+    ((-13.70, 3.10), (-9.00, 3.80), (14.30, 3.80)))
 GUNS = Prism([
     (-12.300, 0.739, +0.301, 1.058, 0.814, 0.892, 1.464, 0.651, 1.582),
     (-8.000, 1.192, -0.355, 1.846, 0.695, 1.535, 1.907, 0.827, 2.254),
@@ -79,7 +79,7 @@ def _well(skin, body, x, wide=.52, long=1.95):
     at, z = body.under, float(body.section(x, 0.)[1][1])
     k = float(np.interp(x, body.rows[:, 0], body.rows[:, 1]))
     s = wide/k
-    at.panel(skin, [(x-long/2., -s), (x+long/2., -s), (x+long/2., s), (x-long/2., s)], "Skid", lift=.020, edge=.012, gap=0.)
+    at.panel(skin, [(x-long/2., -s), (x+long/2., -s), (x+long/2., s), (x-long/2., s)], "Slate", lift=.020, edge=.012, gap=0.)
     at.panel(skin, [(x-.46, -s*.62), (x+.46, -s*.62), (x+.46, s*.62), (x-.46, s*.62)], "Seal", lift=.022, edge=.001, deep=.001, gap=0.)
     c = np.array((x, float(body.line(x)), z-.022))
     for r, tone, d in ((.40, "Carbon", .010), (.31, "Steel", .012), (.27, "Seal", .014)):
@@ -106,8 +106,8 @@ def _pit(skin, corners, out, deep, tone="Seal", slats=0, lean=.5):
         bar(skin, a-n*deep*.42, b-n*deep*.42, .035, deep*.62, "Carbon", up=n+way*lean)
 
 
-def _skin(skin, body, cuts, tones, *, glass=None, belly="Graphite", windows=(), bare=()):
-    """The plates of one body: long fields between the cuts, a dark belly, a pale line along the chine."""
+def _skin(skin, body, cuts, tones, *, glass=None, belly="Skid", windows=(), bare=()):
+    """The plates of one body: long fields between the cuts, a grey belly, a pale line along the chine."""
     body.dark(skin, windows)
     for half in body.halves:
         for s0, s1, tone in ((2., 3., "Slate"), (3., 4., "Ash")):
@@ -122,25 +122,25 @@ def _skin(skin, body, cuts, tones, *, glass=None, belly="Graphite", windows=(), 
             body.back.lay(skin, a0, a1, 4., 6., tones.get((a0, 4.), "Ash"))
 
 
-def _ledge(skin, half, a0, a1, out=.10, high=.10, tone="Stone"):
-    """A straight strake along the chine that stands off the flank and throws a hard shadow on what is below it."""
-    cuts = [a0, *(k for k in half.folds[0] if a0 < k < a1), a1]
+def _ledge(skin, half, a0, a1, out=.10, high=.10, tone="Stone", run=1.5):
+    """A straight strake along the chine that stands off the flank and throws a hard shadow on what is below it. Over the last
+    stretch it runs out to a point: cut off square it looked like a strip that had been stuck on."""
+    cuts = sorted({a0, a1-run, a1, *(k for k in half.folds[0] if a0 < k < a1)})
+    size = lambda u: float(np.clip((a1-u)/run, .04, 1.))
     for u0, u1 in zip(cuts[:-1], cuts[1:]):
         a, b = half.at(np.array((u0, u1)), np.array((2., 2.)))
         side = np.array((0., math.copysign(1., a[1]-half.at(np.array(u0), np.array(5.))[1]), 0.))
-        # (Its front end runs out into the hull.)
-        w0, w1 = out, out*(.25 if u1 >= a1-1.e-6 else 1.)
-        rows = [np.array([p+side*w+Z*high*.30, p+side*w-Z*high*.55, p-side*.05-Z*high*.55, p-side*.05+Z*high*1.1]) for p, w in ((a, w0), (b, w1))]
+        rows = [np.array([p+side*out*k+Z*high*.30*k, p+side*out*k-Z*high*.55*k, p-side*.05*k-Z*high*.55*k, p-side*.05*k+Z*high*1.1*k]) for p, k in ((a, size(u0)), (b, size(u1)))]
         _tube(skin, rows, tone, cap=(0, -1))
 
 
 def _under(skin, body, cuts, skip=()):
     for a0, a1 in zip(cuts[:-1], cuts[1:]):
         if (a0, a1) not in skip:
-            body.under.lay(skin, a0, a1, -1., 1., "Slate")
-    # Under a dark ship only what is lighter reads: a strip over each joint, and one long door in every second field.
+            body.under.lay(skin, a0, a1, -1., 1., "Skid")
+    # In its own shade only a light underside is seen at all: a middle grey, dark where the fields meet, one long pair of doors in every second one.
     for a in cuts[1:-1]:
-        body.under.panel(skin, [(a-.045, -.96), (a+.045, -.96), (a+.045, .96), (a-.045, .96)], "Skid", lift=.022, edge=.006, gap=0.)
+        body.under.panel(skin, [(a-.045, -.96), (a+.045, -.96), (a+.045, .96), (a-.045, .96)], "Slate", lift=.012, edge=.006, gap=0.)
     for a0, a1 in list(zip(cuts[:-1], cuts[1:]))[1::2]:
         if (a0, a1) not in skip and a1-a0 > 1.6 and not any(a0-1. < x < a1+1. for x, _ in GEAR):
             m, l = (a0+a1)/2., min(a1-a0-.8, 2.6)/2.
@@ -149,22 +149,53 @@ def _under(skin, body, cuts, skip=()):
 
 
 def _face(skin, b):
-    """The cut end of the nose: a frame as thick as the plating, in it a wide window for the seeker between two landing lamps."""
-    y, x = float(b.line(NOSE)), NOSE
-    s = np.arange(1., 10.)
-    ring = b._over(np.full(9, x), s)
+    """The end of the nose: bevels as broad as a hand on every side, and in the flat face between them a low deep bay for the
+    seeker, with a landing lamp at each end."""
+    y = float(b.line(NOSE))
+    ring = b._over(np.full(9, NOSE), np.arange(1., 10.))
     c = ring.mean(0)
-    grow = lambda k, dx: np.column_stack((np.full(9, x+dx), *(c+(ring-c)*k)[:, 1:].T))
-    rows = [ring, grow(.985, .035), grow(.86, .035), grow(.84, -.05)]
-    _tube(skin, rows[:3], "Stone")
-    _tube(skin, rows[2:], "Seal", inward=True)
-    p = rows[3]
-    i = np.arange(1, 8)
-    skin.flat("Carbon", np.stack((np.repeat(p[:1], 7, 0), p[i], p[i+1]), 1), np.tile(X, (7, 1)))
-    slab(skin, [(x-.045, y+a, z) for a, z in ((-.30, .13), (.30, .13), (.34, .27), (.28, .43), (-.28, .43), (-.34, .27))], "Optic", X, gap=0., edge=.010, deep=.01, lift=.03)
+    at = lambda x, wide, high: np.column_stack((np.full(9, x), c[1]+(ring[:, 1]-c[1])*wide, c[2]+(ring[:, 2]-c[2])*high))
+    i = np.arange(9)
+    j = (i+1) % 9
+
+    def band(a, d, tones, way):
+        for k, tone in zip(i, tones):
+            q = np.array([(a[k], a[j[k]], d[j[k]]), (a[k], d[j[k]], d[k])])
+            skin.flat(tone, q, way((a[k]+a[j[k]])/2., q))
+    outwards = lambda m, q: np.tile((m-c)*(0., 1., 1.)+X*.05, (2, 1))
+    inwards = lambda m, q: np.tile(-(m-c)*(0., 1., 1.), (2, 1))
+    ahead = lambda m, q: np.tile(X, (2, 1))
+    # (A groove where the plates of the boom end.)
+    lip, root, end = at(NOSE+.012, .985, .985), at(NOSE+.024, .985, .985), at(TIP, .80, .62)
+    tones = ("Skid", "Slate", "Ash", "Ash", "Ash", "Ash", "Slate", "Skid", "Skid")
+    band(ring, lip, ("Seal", )*9, outwards)
+    band(lip, root, ("Seal", )*9, outwards)
+    band(root, end, tones, outwards)
+    frame, mouth, floor = at(TIP, .775, .585), at(TIP, .64, .36), at(TIP-.17, .62, .34)
+    band(end, frame, ("Stone", )*9, ahead)
+    band(frame, mouth, ("Graphite", )*9, ahead)
+    band(mouth, floor, ("Seal", )*9, inwards)
+    k = np.arange(1, 8)
+    skin.flat("Carbon", np.stack((np.repeat(floor[:1], 7, 0), floor[k], floor[k+1]), 1), np.tile(X, (7, 1)))
+    # Three eyes in square housings, the largest in the middle.
+    z = float(floor[:, 2].min()+floor[:, 2].max())/2.
+    high = float(np.ptp(floor[:, 2]))/2.
+    for dy, w, r, out in ((0., .088, .070, .125), (-.185, .062, .044, .085), (.185, .062, .044, .085)):
+        q = lambda x, w_, h_: box8(x, (y+dy, z), w_, h_, .018)
+        x0 = TIP-.17
+        w1, h1 = w, min(w, high*.92)
+        _tube(skin, [q(x0, w1, h1), q(x0+out-.012, w1, h1), q(x0+out, w1-.012, h1-.012)], "Slate")
+        front = q(x0+out, w1-.012, h1-.012)
+        m = np.arange(1, 7)
+        skin.flat("Graphite", np.stack((np.repeat(front[:1], 6, 0), front[m], front[m+1]), 1), np.tile(X, (6, 1)))
+        eye = (y+dy, z)
+        _tube(skin, [_round(eye, r, x0+out, 20), _round(eye, r, x0+out+.016, 20), _round(eye, r-.010, x0+out+.016, 20)], "Steel")
+        _tube(skin, [_round(eye, r-.010, x0+out+.016, 20), _round(eye, (r-.010)*.75, x0+out+.022, 20), _round(eye, .004, x0+out+.026, 20)], "Optic")
+    # Landing lamps: a dark housing with two narrow bars of light. A whole bright plate would glare white in full sun.
     for side in (-1., 1.):
-        slab(skin, [(x-.045, y+side*a, z) for a, z in ((.385, .16), (.50, .17), (.575, .27), (.50, .42), (.385, .42))], "Lamp", X, gap=0., edge=.008, deep=.01, lift=.03)
-        bar(skin, (x-.03, y+side*.365, .12), (x-.03, y+side*.365, .44), .05, .022, "Steel", up=X)
+        slab(skin, [(TIP-.10, y+side*a, z+h) for a, h in ((.315, -high*.76), (.395, -high*.76), (.425, 0.), (.395, high*.76), (.315, high*.76))], "Slate", X, gap=0., edge=.008, deep=.06, lift=.0)
+        for h in (-.36, .36):
+            slab(skin, [(TIP-.099, y+side*a, z+high*h+k) for a, k in ((.328, -.014), (.392, -.014), (.392, .014), (.328, .014))], "Lamp", X, gap=0., edge=.004, deep=.004, lift=.006)
 
 
 def _crew(skin):
@@ -286,7 +317,7 @@ def _spine(skin):
         at.lay(skin, n0, n1, 4., 4.10, "Ash")
     p = b.back.at(np.array((n1, n1, n0, n0)), np.array((4.10, 5.90, 5.90, 4.10)))
     _pit(skin, p[[1, 2, 3, 0]], X+Z, .40, slats=15, lean=0.)
-    b.back.lay(skin, n1, 9.84, 4., part, "Ash", lift=.075, edge=.030, deep=.09)
+    b.back.lay(skin, n1, 9.84, 4., part, "Ash", lift=.034, edge=.026, deep=.09)      # (higher, its shadow along the whole edge broke into teeth)
     b.back.lay(skin, 9.84, 10.20, 4., part, "Slate")
     for a0, a1, c0, c1 in ((n1, b0, part, 6.), (b0, b1, part, s0), (b0, b1, s1, 6.), (b1, 10.20, part, 6.)):
         b.back.lay(skin, a0, a1, c0, c1, "Slate")
@@ -307,8 +338,19 @@ def _spine(skin):
     for half in b.halves:
         half.lay(skin, LOCK[0], LOCK[1], q, 1., "Skid")
     for a0, a1 in ((2.60, LOCK[0]), (LOCK[1], STEP+.3)):
-        b.under.lay(skin, a0, a1, -1., 1., "Slate")
+        b.under.lay(skin, a0, a1, -1., 1., "Skid")
     b.close(skin, 10.20, "Seal")
+    # The dark front breathes: broad blades across it and two posts, or it looks like an empty slot.
+    ring = b._over(np.full(9, 10.20), np.arange(1., 10.))
+    half = ring[:4][np.argsort(ring[:4, 2])]
+    wide = lambda z: float(np.interp(z, half[:, 2], np.abs(half[:, 1])))
+    low, top = float(ring[:, 2].min()), float(ring[:, 2].max())
+    for k in range(5):
+        z = low+(top-low)*(k+.5)/5.
+        w = min(wide(z-.03), wide(z+.03))-.07
+        bar(skin, (10.235, -w, z), (10.235, w, z), .085, .022, "Slate", up=Z+X*.75)
+    for y in (-.52, .52):
+        bar(skin, (10.225, y, low+.03), (10.225, y, top-.03), .05, .05, "Graphite", up=X)
     # The deck: four slabs of armour with a trench between them, and in front the slot that breathes, under their edge.
     high = lambda x: float(np.interp(x, b.rows[:, 0], b.rows[:, 8]))
     w = .48
@@ -406,7 +448,7 @@ def _wing(skin, blade, root, plate_):
     for at, over in ((blade.over, True), (blade.beneath, False)):
         lead = lambda k: .16/blade.chord(k)
         for u0, u1 in zip(u[:-1], u[1:]):
-            tone = "Ash" if over else "Graphite"
+            tone = "Ash" if over else "Skid"
             at.panel(skin, [(0., u0), (lead(u0), u0), (lead(u1), u1), (0., u1)], "Stone", edge=.004)
             at.panel(skin, [(lead(u0), u0), (a, u0), (a, u1), (lead(u1), u1)], tone)
             at.panel(skin, [(a, u0), (b, u0), (b, u1), (a, u1)], tone)
@@ -492,7 +534,7 @@ def canopy_glass():
             q = np.array([(a0, s0), (a1, s0), (a1, s1), (a0, s1)])
             p = at.at(q[:, 0], q[:, 1])
             _, n, _, _ = at.frame(q.mean(0)[None])
-            skin.flat("Glass", [(p[0], p[1], p[2]), (p[0], p[2], p[3])], np.tile(n[0], (2, 1)))
+            skin.flat("Shell", [(p[0], p[1], p[2]), (p[0], p[2], p[3])], np.tile(n[0], (2, 1)))
             p = p-n[0]*.012
             skin.flat("Glass", [(p[0], p[1], p[2]), (p[0], p[2], p[3])], np.tile(-n[0], (2, 1)))
     return skin

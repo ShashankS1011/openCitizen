@@ -144,6 +144,9 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 		{
 			// Traffic with a visible pilot gets the same tint as the playable
 			// ship. Distant fighter silhouettes carry a reflective sunshield.
+			// (A pane with an outer skin of its own has its tint and its reflections there.)
+			const bool bSkinned = Layer->GetMaterialSlotNames().ContainsByPredicate([](const FName Slot) { return Slot.ToString().EndsWith(TEXT("_Shell"), ESearchCase::IgnoreCase); });
+			if (bSkinned && bHasPilot) { Layer->RegisterComponent(); Layers.Add(Layer); return Layer; }
 			for (int32 I = 0; I < Layer->GetNumMaterials(); ++I)
 			{
 				const UMaterialInterface* Surface = Layer->GetMaterial(I);
@@ -151,9 +154,9 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 				{
 					if (UMaterialInstanceDynamic* Glass = Layer->CreateDynamicMaterialInstance(I))
 					{
-						Glass->SetVectorParameterValue(TEXT("GlassTint"), FLinearColor(.057f, .164f, .225f));
-						Glass->SetScalarParameterValue(TEXT("BaseOpacity"), bHasPilot ? .117f : .32f);
-						Glass->SetScalarParameterValue(TEXT("FresnelOpacity"), bHasPilot ? .34f : .59f);
+						Glass->SetVectorParameterValue(TEXT("GlassTint"), bSkinned ? FLinearColor(.010f, .018f, .022f) : FLinearColor(.057f, .164f, .225f));
+						Glass->SetScalarParameterValue(TEXT("BaseOpacity"), bSkinned ? .62f : bHasPilot ? .117f : .32f);
+						Glass->SetScalarParameterValue(TEXT("FresnelOpacity"), bSkinned ? .70f : bHasPilot ? .34f : .59f);
 					}
 				}
 			}
@@ -174,7 +177,8 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 		PaintFlight(Hull, Layers, Faction);
 		return;
 	}
-	const bool bRefit = Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern_v7_refit_hull_static") || Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern2_hull_static");
+	const bool bRefit = Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern_v7_refit_hull_static") || Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern2_hull_static")
+		|| Hull.GetStaticMesh()->GetName() == TEXT("SM_wyvern3_hull_static");
 	Model = Kind.Id;
 	Moving.SetNum(Kind.Parts.Num());
 	for (int32 I = 0; I < Kind.Parts.Num(); ++I)
@@ -193,7 +197,7 @@ void FSpaceShipExterior::Build(UStaticMeshComponent& Hull, const FSpaceShipClass
 			Mount(*Leaf, Source + TEXT("_glass"), true);
 		}
 		Moving[I] = Leaf;
-		if (bRefit && Leaf && Part.Category == TEXT("ramp"))
+		if (bRefit && Leaf && Part.Category == TEXT("ramp") && !wyvern2::Armoured())      // (her new ramp is one piece)
 		{
 			wyvern2::Repaint(Mount(*Leaf, wyvern2::Package(TEXT("ramp"))));
 		}
@@ -286,6 +290,7 @@ void FSpaceShipExterior::Pose(const double Gear, const double Ramp, const double
 				PartPose.AddToTranslation(FVector(0., 0., StrokeM * 100.));
 			}
 			Layer->SetRelativeTransform(PartPose);
+			if (Kind.Parts[I].Category == TEXT("gear_strut")) { Layer->SetHiddenInGame(shrike::HidesLeg(Kind.Id, Kind.Parts[I].Category, Gear)); }
 		}
 	}
 	if (Gear != LastGear && Reactor.IsValid())

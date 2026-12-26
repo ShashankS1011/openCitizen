@@ -5,13 +5,16 @@ from __future__ import annotations
 from collections import Counter
 import json
 import math
+from pathlib import Path
 import unittest
 
 import numpy as np
 
+from ..sites.city_gen_v2.coastal_service import PLAN_RADIUS_M, tide
 from ..sites.city_gen_v2.harbour import kit, layout
 from ..sites.city_gen_v2.walkin_survey import ROOT, read_triangles
 from ..unreal import import_meridian_harbour as importer
+from .source_models import needs_models
 
 
 def read_layer():
@@ -66,7 +69,7 @@ class Harbour(unittest.TestCase):
         service = report["high_line"]
         del report
         added = read_layer()
-        self.assertEqual(set(added), {"schema", "blocks", "required", "block_part_ids", "lights", "instances"})
+        self.assertEqual(set(added), {"schema", "blocks", "required", "block_part_ids", "lights", "instances", "lanes"})
         names = added["block_part_ids"]
         self.assertEqual(names[:14], ["hp38_" + k for k in kit.MODULES])
         self.assertEqual(names[14:], ["cp36_plant_iris", "cp36_plant_rush", "cp36_plant_cascade"])
@@ -76,16 +79,24 @@ class Harbour(unittest.TestCase):
         self.assertEqual(len(rows), 48)
         self.assertEqual(sum(r[0] < 14 for r in rows), 25)
         self.assertTrue(all(len(r) == 6 and r[1] == 0 for r in rows))
-        expected = 0xA2623B58A8F1350D
-        self.assertEqual(kit.fingerprint(service, rows, added["lights"]), expected)
-        # A revision of either the fixed location or the sailing lane must
-        # be surveyed again before it is allowed through the runtime gate.
+        expected = 0x4068630440FBD122
+        self.assertEqual(kit.fingerprint(rows, added["lights"]), expected)
         changed = [[*r] for r in rows]
         changed[5][2] += 0.01
-        self.assertNotEqual(kit.fingerprint(service, changed, added["lights"]), expected)
-        service["scenic"]["departures"][1][104][1] += 0.01
-        self.assertNotEqual(kit.fingerprint(service, rows, added["lights"]), expected)
+        self.assertNotEqual(kit.fingerprint(changed, added["lights"]), expected)
+        # The lanes may rise and fall with the curve of a larger world, but a
+        # boat must not come nearer to the pieces.
+        source = (Path(__file__).resolve().parents[2] / "Source/SpaceGame/Private/SpaceMeridianHarbour.h").read_text()
+        self.assertIn(f"SideM = {kit.SIDE:.2f}".replace("0.", "."), source)
+        self.assertIn(f"HeightM = {kit.HEIGHT:.1f}".replace("0.", "."), source)
+        self.assertIn(f"0x{expected:016x}ULL", source)
+        side, height = kit.drift(service, added["lanes"])
+        self.assertLessEqual(side, kit.SIDE)
+        self.assertLessEqual(height, kit.HEIGHT)
+        service["scenic"]["departures"][1][104][1] += 0.1
+        self.assertGreater(kit.drift(service, added["lanes"])[0], kit.SIDE)
 
+    @needs_models("loc_kit/meridian_harbour")
     def test_only_paired_shapes_and_real_scanned_surfaces(self):
         parts = importer.validate(kit.KIT)
         self.assertEqual(len(parts), 14)
@@ -99,6 +110,7 @@ class Harbour(unittest.TestCase):
             self.assertTrue(all(name.startswith(("MI_PBR_", "MI_Emissive_")) for name in p["materials"]))
             self.assertGreater(refs[i], 0)
 
+    @needs_models("loc_kit/meridian_harbour")
     def test_sailing_rail_and_pad_clearance(self):
         repo = ROOT / "SourceAssets/generated/loc_kit"
         d = read_layer()
@@ -138,6 +150,7 @@ class Harbour(unittest.TestCase):
         for line in high["lines"]:
             self.assertGreater(swept_gap(bounds, line["track"], 7.2), 5.0)
 
+    @needs_models("loc_kit/meridian_harbour")
     def test_permanent_landing_and_original_floor(self):
         b = read_layer()
         pose = b["instances"][0][2:]
@@ -166,6 +179,7 @@ class Harbour(unittest.TestCase):
                 self.assertGreater(cap, 0.005)
                 self.assertLess(cap, 0.0151)
 
+    @needs_models("loc_kit/meridian_harbour")
     def test_opposite_diaphragm_stops_before_bridge_and_berth(self):
         # Coordinates are relative to the original octagon. The first
         # quadrant cut at x+y=76 and the bridge opening are invariant.
@@ -181,6 +195,7 @@ class Harbour(unittest.TestCase):
                     d = cast(t, np.array([x, 57.0, height]), np.array([0.0, -1.0, 0.0]))
                     self.assertLess(d, 57.0 - 54.56)
 
+    @needs_models("loc_kit/meridian_harbour")
     def test_short_lights_hit_open_air_from_their_visible_fittings(self):
         layer = read_layer()
         self.assertEqual(layer["lights"], list(kit.lamps.installed()))
@@ -212,13 +227,27 @@ class Harbour(unittest.TestCase):
                     self.assertGreater(cast(t, q, w), 1.5, tag)
 
 
+@needs_models("loc_kit/meridian_harbour")
 class HarbourBuild(unittest.TestCase):
     def test_repeatable_geometry_and_metric_uvs(self):
         # The same export and half-float UV checks as the existing viaduct.
         from .test_meridian_viaduct import Export, area, triangles
 
         files = Export()
-        self.assertEqual(kit.layer(), read_layer())
+        built, installed = kit.layer(), read_layer()
+        # The installed lanes are those of the planned sea. Since then only the sea's curve may have changed.
+        # The ferry's two recorded trips (the last lanes) kept their planned height: at most 7 cm under today's sea.
+        lanes = list(zip(built.pop("lanes"), installed.pop("lanes"), strict=True))
+        self.assertEqual(len(lanes), 8)
+        for new, old in lanes[6:]:
+            self.assertEqual(new, old)
+            self.assertLess(max(tide(*p[:2]) - tide(*p[:2], PLAN_RADIUS_M) for p in new), 0.07)
+        for new, old in lanes[:6]:
+            self.assertEqual([p[:2] for p in new], [p[:2] for p in old])
+            for p, q in zip(new, old):
+                rise = tide(*p[:2]) - tide(*p[:2], PLAN_RADIUS_M)
+                self.assertLess(abs(p[2] - q[2] - rise), 0.0106)  # both are written to the centimetre
+        self.assertEqual(built, installed)
         parts = kit.compile_kit(files)
         self.assertEqual(importer.validate(files), parts)
         for name, blob in files.data.items():

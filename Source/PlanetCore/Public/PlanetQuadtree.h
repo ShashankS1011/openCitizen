@@ -5,6 +5,7 @@
 // the camera, large ones far away, nothing behind the horizon.
 #pragma once
 
+#include <algorithm>
 #include <vector>
 
 #include "PlanetTypes.h"
@@ -48,6 +49,27 @@ PLANET_API NodeId nodeContaining(const Vec3d& unitDir, int level);
 PLANET_API void nodesWithinRange(const Vec3d& unitDir, double radiusM, int level, double rangeM,
                                  std::vector<NodeId>& outNodes);
 
+// Which nodes the line between land and sea runs through, a bit for each, down to `levels.size() - 1`; a finer node is asked by its ancestor there.
+struct CoastMarks {
+    std::vector<std::vector<uint64_t>> levels;
+    bool has(const NodeId& node) const {
+        if (levels.empty()) { return false; }
+        const int last = static_cast<int>(levels.size()) - 1, up = node.level > last ? node.level - last : 0, level = node.level - up;
+        const uint64_t k = ((static_cast<uint64_t>(node.face) << level | (node.y >> up)) << level) | (node.x >> up);
+        return levels[static_cast<size_t>(level)][static_cast<size_t>(k >> 6)] >> (k & 63u) & 1u;
+    }
+    void set(int face, int level, uint32_t x, uint32_t y) {
+        const uint64_t k = ((static_cast<uint64_t>(face) << level | y) << level) | x;
+        levels[static_cast<size_t>(level)][static_cast<size_t>(k >> 6)] |= uint64_t{1} << (k & 63u);
+    }
+};
+
+// The nodes in which built ground falls steeply through the waterline (TerrainModel::steepShores), sorted, with all nodes above them.
+struct SteepShores {
+    std::vector<uint64_t> nodes;
+    bool has(const NodeId& node) const { return std::binary_search(nodes.begin(), nodes.end(), packNodeId(node)); }
+};
+
 struct LodParams {
     double radiusM = 50000.0;
     // Height bounds of the visible surface, used by horizon culling. On a planet with oceans
@@ -59,6 +81,14 @@ struct LodParams {
     // A node splits while the camera is closer than this many node-edge-lengths.
     double splitDistanceFactor = 2.0;
     bool horizonCulling = true;
+    // A shore is drawn where the mesh cuts the sea: from afar triangles hundreds of metres wide made saw teeth of it. Nodes with a coast split from
+    // farther away, as long as they are wider than coastFinestM. (A coast is a line: twice as fine costs twice the nodes on it, not four times.)
+    const CoastMarks* coast = nullptr;
+    double coastDistanceFactor = 3.8, coastFinestM = 2500.0;
+    // A quay is steeper than any beach: its foot lies 20 m down and 50 m out, and points 48 m apart made teeth of it that one saw from 12 km. Its nodes go on splitting,
+    // from so many edges away, as long as they are wider than quayFinestM. (Only the few that TerrainModel::steepShores names.)
+    const SteepShores* quays = nullptr;
+    double quayDistanceFactor = 8.5, quayFinestM = 250.0;
 };
 
 // Optional second eye while spooling a jump. Select one non-overlapping

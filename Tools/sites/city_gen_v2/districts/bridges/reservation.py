@@ -91,6 +91,24 @@ def receivers(folders, *, return_host=None):
                  and (return_host is None or p.closure == "short"))
 
 
+def nose_clearance(frame, z, reserved):
+    """Recess only projecting trim along the protected width of a skyway.
+
+    The arcade lintel and roof fascia stand proud of a correctly reserved
+    building footprint. Intersect each continuous moulding with the oriented
+    sleeve at its real height. The columns, walls and their physics stay put.
+    """
+    def fit(pose, half, projection, bottom, top):
+        run = frame.subframe(pose.x, pose.y, pose.angle)
+        strip = run.box(-half, -projection, half, 0.)
+        setback = 0.
+        for sleeve in reserved.near(strip, z + bottom, z + top):
+            _, _, _, face = run.local_geometry(strip.intersection(sleeve.shape)).bounds
+            setback = max(setback, projection + face + .018)
+        return min(projection, round(setback, 4))
+    return fit
+
+
 def clip_wall(facet, frame, z, reserved):
     """Trim the framing too, leaving whole parapets and cassettes around the opening."""
     from ..casings import sheets

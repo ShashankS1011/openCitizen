@@ -18,7 +18,39 @@ void FightSlide(FCompactPose& Pose, const FFight& Now)
 		Leg[L] = Foot[L].GetLocation()-GetBoneCompTransform(Pose, T).GetLocation();
 	}
 	const FVector Way = Now.SlideWay.GetSafeNormal2D(1.e-4, FVector(0., 1., 0.)), Left = Way^FVector::UpVector;
+	// (Laid over the run as it came, the hips went with it: as the run beneath changed from ahead to sideways they whipped ten degrees a frame to and fro on the ground.
+	// They lie the way they slide now, and the back takes up what is left between them and the chest, which stays with the weapon.)
+	static const bool bPriorSwing = FParse::Param(FCommandLine::Get(), TEXT("PriorSlideSwing"));
+	static const FName Spine[] = {FName(TEXT("spine_01")), FName(TEXT("spine_02")), FName(TEXT("spine_03")), FName(TEXT("spine_04")), FName(TEXT("spine_05"))};
+	const FCompactPoseBoneIndex Top = FindCompactBone(Pose, Spine[4]);
+	const bool bLies = !bPriorSwing && Top.IsValid();
+	if (bLies)
+	{
+		const auto RestOf = [&Pose](FCompactPoseBoneIndex Each) { FQuat Out = FQuat::Identity; for (; Each.IsValid(); Each = Pose.GetParentBoneIndex(Each)) { Out = Pose.GetBoneContainer().GetRefPoseTransform(Each).GetRotation()*Out; } return Out; };
+		const FTransform At = GetBoneCompTransform(Pose, Hips);
+		const FQuat Chest = GetBoneCompTransform(Pose, Top).GetRotation();
+		const FVector Move = FVector(0., 0., (27.-At.GetLocation().Z)*W)-Way*(5.*W);
+		const FCompactPoseBoneIndex Above = Pose.GetParentBoneIndex(Hips);
+		Pose[Hips].AddToTranslation(Above.IsValid() ? GetBoneCompTransform(Pose, Above).InverseTransformVector(Move) : Move);
+		const FQuat Round = FQuat(FVector::UpVector, FMath::Atan2(-Way.X, Way.Y)), HipsRest = RestOf(Hips), ChestRest = RestOf(Top);
+		const FQuat Lies = FQuat::MakeFromRotationVector(Left*.58-Way*.20)*Round*HipsRest;
+		SetBoneCompRotation(Pose, Hips, FQuat::Slerp(At.GetRotation(), Lies, W).GetNormalized());
+		// The chest: as it came, leaned back with the hips, and never further round from them than a back turns.
+		FQuat Swing, Turn;
+		(Chest*(Round*ChestRest).Inverse()).ToSwingTwist(FVector::UpVector, Swing, Turn);
+		const double Off = FMath::UnwindRadians(Turn.GetTwistAngle(FVector::UpVector));
+		const FQuat Goes = FQuat::MakeFromRotationVector(Left*.38)*Swing*FQuat(FVector::UpVector, FMath::Clamp(Off, -.85, .85))*Round*ChestRest;
+		const FQuat Wants = FQuat::Slerp(Chest, Goes, W).GetNormalized();
+		for (int32 I = 0; I < 5; ++I)
+		{
+			const FQuat Remains = Wants*GetBoneCompTransform(Pose, Top).GetRotation().Inverse();
+			ApplyCompSpaceDeltaRotation(Pose, Spine[I], FQuat::Slerp(FQuat::Identity, Remains, 1./(5-I)));
+		}
+		ApplyCompSpaceDeltaRotation(Pose, TEXT("neck_01"), FQuat::MakeFromRotationVector(Left*(-.16*W)));
+		ApplyCompSpaceDeltaRotation(Pose, TEXT("head"), FQuat::MakeFromRotationVector(Left*(-.16*W)));
+	}
 	// Down first, and the back goes over behind the hips; over onto the right thigh a little.
+	else
 	{
 		const FVector At = GetBoneCompTransform(Pose, Hips).GetLocation();
 		const FVector Move = FVector(0., 0., (27.-At.Z)*W)-Way*(5.*W);
@@ -33,7 +65,7 @@ void FightSlide(FCompactPose& Pose, const FFight& Now)
 	}
 	// Sideways on, the hips go round to the way they slide, or one thigh lies across the other. The back gives that back: the weapon stays where it points.
 	static const bool bPriorTurn = FParse::Param(FCommandLine::Get(), TEXT("PriorSlideHips"));
-	if (const double Round = FMath::Clamp(FMath::Atan2(-Way.X, Way.Y), -.95, .95)*W; !bPriorTurn && FMath::Abs(Round) > .02)
+	if (const double Round = FMath::Clamp(FMath::Atan2(-Way.X, Way.Y), -.95, .95)*W; !bLies && !bPriorTurn && FMath::Abs(Round) > .02)
 	{
 		ApplyCompSpaceDeltaRotation(Pose, TEXT("pelvis"), FQuat(FVector::UpVector, Round));
 		for (const TCHAR* Bone : {TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04")}) { ApplyCompSpaceDeltaRotation(Pose, Bone, FQuat(FVector::UpVector, -.25*Round)); }

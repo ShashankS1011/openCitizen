@@ -11,6 +11,9 @@ namespace SpaceDailyRain
 	/** How hard it rains or snows where the player is, 0 to 1. Said by the game mode as it draws it. */
 	inline double Falling = 0.;
 
+	/** How much of the ground round the player is white, 0 to 1: lying snow throws the light of the sky back up. */
+	inline double SnowLies = 0.;
+
 	/** For the tests: no weather at all, for as long as this is set (APlanetActor::Climate). */
 	inline bool bHoldDry = false;
 

@@ -20,6 +20,9 @@
 #include "SpaceTraversalSystem.h"
 #include "SpaceCoverBody.h"
 #include "SpaceFightBody.h"
+#include "SpaceBodyTalk.h"
+#include "SpaceBodyStep.h"
+#include "SpaceBodyLittle.h"
 #include "SpaceAnimInstance.generated.h"
 
 class UAnimSequence;
@@ -37,9 +40,14 @@ struct FSpaceRidePose
 	bool bOn = false;
 	bool bLegsOnly = false;   // only the legs are laid (a crouch): the rest of the body keeps what its clips give it
 	bool bThrown = false;     // laid on the ground by a fight: gone into, and out of, from however they were
+	bool bGun = false;        // and with a weapon still in the hand
+	bool bStill = false;      // and has come to rest: whatever arm still stands up goes down
 	FVector HipsCm = FVector::ZeroVector;   // and then: where the hips belong in the world,
 	FVector HipsFrom = FVector::ZeroVector; // and where in the body they were taken to be for the limbs below
 	FVector FloorCm = FVector::ZeroVector, FloorUp = FVector::ZeroVector; // the ground they come down on, in the world
+	const class UAnimSequence* Clip = nullptr; // going down as somebody was filmed doing it: which clip, how far into it, how much of it, and how the hips are turned, in the world
+	float ClipAt = 0.f, ClipWeight = 0.f;
+	FQuat ClipHips = FQuat::Identity;
 	float LeanDeg = 0.f;      // how far the back leans forward
 	FVector Knee[2] = {FVector::ZeroVector, FVector::ZeroVector};   // left, right
 	FVector Ankle[2] = {FVector::ZeroVector, FVector::ZeroVector};
@@ -173,6 +181,8 @@ class SPACEGAME_API USpaceAnimInstance : public UAnimInstance
 	GENERATED_BODY()
 
 public:
+	/** Which captured wait they stand in (INDEX_NONE: none), where in it, and how much of them it has: for the face. */
+	float WaitShown(int32& Wait, float& At) const { Wait = OwnWait; At = OwnWaitAt; return OwnWait >= 0 ? OwnStandBlend : 0.f; }
 	/** Velocity over the ground, metres a second, forward and to the right of where the body faces. */
 	FVector2D GroundVelocity = FVector2D::ZeroVector;
 	/** Where a resident's body was, and how much something keeps it from going where its legs go (0 to 1). */
@@ -194,10 +204,20 @@ public:
 		FVector Feet[2] = {FVector::ZeroVector, FVector::ZeroVector};
 		bool On() const { return Clip && Frame && GFrameCounter-Frame <= 1; }
 	} Stepping;
+	// How far they still have to come round to where they want to face, rad, and how long they have stood since they last walked (SpaceBodyLittle.h).
+	uint64 RoundFrame = 0;
+	double RoundLeft = 0., StoodFor = 9.;
+	SpaceBody::FLittle Little;
+	// Somebody who stands takes one step over to a place beside them: how far they were moved for it since the last picture, and what is still to go (FSpaceBodySteps::Over).
+	uint64 OverFrame = 0;
+	FVector OverWent = FVector::ZeroVector, OverLeft = FVector::ZeroVector;
 	// One-frame camera guide from the local player's terrain probes.
 	uint64 FootingFrame = 0;
 	double FootingCenterCm = 0.;
 	double FootingRiseCmPerSec = 0.;
+	// What somebody in no hurry goes on the steps before them or under them (SpaceBodyStairs.h).
+	uint64 FlightFrame = 0;
+	double FlightPaceCm = 0.;
 	bool bInAir = false;
 	/** Where the eye is looking: radians above (positive) or below level. */
 	float AimPitchRad = 0.f;
@@ -209,6 +229,10 @@ public:
 
 	/** Set while the character sits astride a vehicle (speeder bike); retired for Smart-Object slots. */
 	FSpaceRidePose Ride;
+	/** How their weight left them lying, bone by bone in the mesh's own order, and the hips in the world: the clips take it up from there. */
+	TArray<FTransform> LooseLocal;
+	FTransform LooseHips;
+	uint32 LooseSerial = 0;
 
 	/** Phase B Seam A runtime bridge (populated by SpaceNpcLife / SpaceCharacter / showcases). */
 	FSpaceNpcAnimBridgeState Bridge;
@@ -305,6 +329,7 @@ public:
 	SpaceBench::FSample Bench;
 	/** Behind something solid in a fight, and out from it to shoot. */
 	SpaceCoverBody::FPose Cover;
+	uint64 PutFrame = 0; // (a test scene has set them down elsewhere: no leap, and nothing to ease)
 	/** What the fight is doing to them: hits, the kick of the weapon, wounds, what the free hand is about. */
 	SpaceFightBody::FPose Fight;
 	/** The two rails share one rigid frame. The proxy converts the frame
@@ -445,6 +470,8 @@ public:
 
 	/** How far the barrel is off its mark because the body could not follow it (degrees; SpaceBodyHold.h). For the game's thread: nobody fires with more than about 3. */
 	float BarrelOffDeg = 0.f;
+	/** Going down or up, how far of the way the hips are shown to have come: 0 just setting off, 1 there (SpaceBodySink.h; always 1 without -CalmSquat). As of the last picture. */
+	float HipsThere = 1.f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "SpaceAnim|MotionMatching")
 	FName BpMotionMatchedClipName = NAME_None;
@@ -467,6 +494,13 @@ public:
 
 	UPROPERTY(BlueprintReadWrite, Category = "SpaceAnim|UpperBody")
 	float EquipNormalizedTime = 0.f;
+
+	/** Putting one weapon away and drawing the other: seconds since it began, or less than none. The arms alone, whatever the rest is at. */
+	float SwapFor = -1.f;
+	bool bSwapToSide = false;
+	/** Throwing with all of the body, by the clip. */
+	bool FightThrows() const { return !bInAir && Fight.bOn && Fight.Haul == 0 && (Fight.Throws == 1 || Fight.Throws == 2) && GFrameCounter <= Fight.LiveFrame+2; }
+	const UAnimSequence* SwapClip(const bool bPistol) const { return Clips[bPistol ? 1 : 2].Equip; }
 
 	UPROPERTY(BlueprintReadWrite, Category = "SpaceAnim|UpperBody")
 	bool bPlayingUnequip = false;
@@ -778,6 +812,9 @@ public:
 		return (LowBlend > .001f && LowBlend < .999f) || (MoveBlend > .055f && MoveBlend < .945f)
 			|| (AirBlend > .03f && AirBlend < .97f);
 	}
+	/** They stand as somebody captured did: a search for the ordinary way to stand would put that in its place. */
+	bool StandsAsCaptured() const { return bStandsAsCaptured; }
+	bool bStandsAsCaptured = false;
 	bool HasMeleeMocapBase() const { return bHasMeleeMocapBase; }
 	bool HasArmedMocapBase() const { return bHasArmedMocapBase; }
 	bool HasDeathMocapClip() const { return !DeathClips.IsEmpty(); }
@@ -914,6 +951,8 @@ private:
 	float FallTime = 0.f;
 	float AirBlend = 0.f;      // 0 on the ground .. 1 falling
 	float MoveBlend = 0.f;     // 0 standing .. 1 moving
+	SpaceBody::FStepPace StepPace; // how long a step is at their pace
+	float StepTakes = 0.f;     // how far a captured start, turn or stop had them last
 	float FireTime = -1.f;     // seconds since the last shot; negative when none is playing
 	float DryFireTime = -1.f;  // seconds since the last empty-chamber click; negative when none is playing
 	float Direction = 0.f;     // radians, 0 forward, positive to the right; held while standing
@@ -950,15 +989,24 @@ private:
 	const UAnimSequence* ActiveHitReactClip = nullptr;
 	float HitReactElapsedSec = 0.f;
 	float UpperBodyGestureBlend = 0.f;
+	SpaceBody::FTalkHands PassingHands; // a word in passing (-PriorPassingTalk)
 	float UpperBodyWeaponIKSuppressAlpha = 0.f;
 
 	float NextIdleBreakCooldownSec = 8.f;
 	const UAnimSequence* ActiveIdleBreakClip = nullptr;
 	float IdleBreakElapsedSec = 0.f;
 	bool bNewBody = true; // nothing has been shown yet: they are met in the middle of whatever they do, and do not begin with it
+	const UAnimSequence* ActWalk = nullptr; // the walk of a captured act (SpaceDailyCapture keeps the clips)
 	const UAnimSequence* OwnStand = nullptr; // how they stand when they have nothing to do, as they walk (SpaceWalks keeps the clips)
 	int32 OwnStandKind = INDEX_NONE;
 	float OwnStandBlend = 0.f;
+	int32 OwnWait = INDEX_NONE; // that stand is one of the captured waits (SpaceBodyWaits.h), and where they are in it
+	float OwnWaitAt = 0.f;
+	float OwnWaitFor = 0.f; // for how long they have been at it
+	float WaitUnder = 0.f; // 0..1, the wait goes on under something their hands do (SpaceWaits::Under)
+	float WaitRan = 0.f, WaitLacks = 0.f; // -WaitTrace: for how long it has been on
+	bool bWaitDrawn = false; // for this stop
+	bool bWaitOver = false; // enough of this one: out of it, and into another
 	float IdleBreakYield = 0.f; // 0..1, on the way out because the hands are wanted
 	const UAnimSequence* SeatedNow = nullptr; // the clip a sitter is in, and the one they were in before it
 	const UAnimSequence* SeatedBefore = nullptr;
