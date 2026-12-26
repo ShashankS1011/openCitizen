@@ -29,6 +29,21 @@ bool FSpaceRampHelpTest::RunTest(const FString&)
 	TestFalse(TEXT("not at the foot of the ramp"), FSpaceRampHelp::ByHinge(FVector(-4.5, 0., -1.45), 0., 1.19));
 	TestFalse(TEXT("not under the ship"), FSpaceRampHelp::ByHinge(FVector(0., 0., -1.45), 0., 1.19));
 	TestFalse(TEXT("not in the hold"), FSpaceRampHelp::ByHinge(FVector(2., 0., 0.), 0., 1.19));
+	// Somebody sits down while they are being carried, and walks again a minute later: that is over, they are not put back at the ramp.
+	Help = {};
+	double Now = 100.;
+	Help.Lapsed(Now, 1./60.);
+	Help.Carried = .2;
+	Help.Pushed = 1.;
+	TestFalse(TEXT("from one frame to the next it goes on"), Help.Lapsed(Now += 1./60., 1./60.));
+	TestTrue(TEXT("and they are still carried"), Help.Carried == .2 && Help.Pushed == 1.);
+	TestFalse(TEXT("a slow frame is no pause"), Help.Lapsed(Now += .4, .4));
+	TestTrue(TEXT("nor does it end the carrying"), Help.Carried == .2);
+	TestTrue(TEXT("a minute in a seat is one"), Help.Lapsed(Now += 60., 1./60.));
+	TestTrue(TEXT("nobody is carried after it, and the pushing begins anew"), Help.Carried < 0. && Help.Pushed == 0.);
+	TestFalse(TEXT("it is said once"), Help.Lapsed(Now += 1./60., 1./60.));
+	Help.Carried = .2;
+	TestTrue(TEXT("another world, whose clock begins anew, ends it too"), Help.Lapsed(1., 1./60.) && Help.Carried < 0.);
 	const TArray<FVector2D> Tries = FSpaceRampHelp::Tries();
 	TestTrue(TEXT("the nearest place straight on comes first"), Tries.Num() > 20 && Tries[0].Y == 0. && Tries[0].X < .5);
 	for (int32 I = 1; I < Tries.Num(); ++I) { if (Tries[I].X < Tries[I-1].X) { AddError(TEXT("a nearer place comes after a farther one")); break; } }

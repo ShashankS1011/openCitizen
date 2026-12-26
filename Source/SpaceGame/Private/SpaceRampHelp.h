@@ -20,7 +20,9 @@ struct FSpaceRampHelp
 	static constexpr double WaitSeconds = 1.5, StuckCmPerS = 25.0, CarrySeconds = 0.45;
 	static constexpr double PersonSeconds = 4.0; // somebody who stands there may still step aside
 
-	double Pushed = 0.0, Carried = -1.0;
+	static constexpr double GapSeconds = 0.2; // not asked for longer than this: something else had them meanwhile
+
+	double Pushed = 0.0, Carried = -1.0, LastSec = -1.0;
 	FVector FromM = FVector::ZeroVector, ToM = FVector::ZeroVector; // where the feet were and are to be, in the ship
 
 	/** Is this place (metres from the hinge: in, across, over the doorway's floor) one where the ramp can hold somebody up? */
@@ -35,6 +37,18 @@ struct FSpaceRampHelp
 		const bool bStuck = FMath::Abs(Along) > 0.5 && SpeedCmPerS < StuckCmPerS;
 		Pushed = bStuck ? Pushed + Dt : 0.0;
 		return Pushed >= WaitSeconds;
+	}
+
+	/**
+	 * Asked again after a pause (a seat, a lift, another world)? Then what was begun before it no longer holds: nobody is put back at the ramp.
+	 * The frame's own length does not count, or it would never help anybody on a slow machine.
+	 */
+	bool Lapsed(const double NowSec, const double Dt)
+	{
+		const bool bGap = LastSec >= 0.0 && (NowSec < LastSec || NowSec - LastSec > GapSeconds + Dt);
+		if (bGap) { *this = {}; }
+		LastSec = NowSec;
+		return bGap;
 	}
 
 	/** Places to try, nearest first: straight on, then a little to one side or the other. Metres on along the ramp, and across it. */
@@ -54,6 +68,8 @@ struct FSpaceRampHelp
 		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorRampHelp"));
 		UCharacterMovementComponent* Movement = Who.GetCharacterMovement();
 		const UCapsuleComponent* Capsule = Who.GetCapsuleComponent();
+		const bool bWasCarried = Carried >= 0.0;
+		if (Lapsed(Who.GetWorld()->GetTimeSeconds(), Dt) && bWasCarried && Movement && Movement->MovementMode == MOVE_None) { Movement->SetMovementMode(MOVE_Falling); }
 		if (bPrior || !IsValid(Ship) || !Ship->IsLanded() || !Ship->HasRampDoor() || !Ship->IsRampOpen() || !Movement || !Capsule)
 		{
 			if (Carried >= 0.0 && Movement) { Movement->SetMovementMode(MOVE_Falling); }
