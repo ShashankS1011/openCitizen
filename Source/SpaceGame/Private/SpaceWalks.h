@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class UAnimSequence;
+struct FCompactPose;
 class USkeletalMeshComponent;
 
 /** How people walk: nine in ten of our residents went by the same three captured loops, all at the same pace, like a parade. Everybody has a manner of
@@ -22,6 +23,7 @@ namespace SpaceWalks
 		bool bOnBody;      // they lie on the body on purpose
 		const TCHAR* Stand; // how they stand when they have nothing to do; none: as everybody did
 		double Most = 1.;   // how much of the clip shows, the rest is the ordinary walk: a performer who acts tired is bent double by it
+		double Low = 14.;   // how far the head has to come up in the clip itself, degrees: LiftOf (tired: half of it shows, the face 8 degrees below level then)
 	};
 	enum EKind : int32 { Relaxed, Brisk, Plain, Proud, Tired, Pockets, Folded, BehindBack, CallLeft, CallRight, Count };
 	const FKind& Kind(int32 I);
@@ -38,6 +40,11 @@ namespace SpaceWalks
 	uint32 SeedOf(int32 Kind, uint32 From);
 	const UAnimSequence* Clip(int32 Kind);
 	const UAnimSequence* StandClip(int32 Kind);
+	/** How far neck and head have to come up in one of these clips, rad; 0 for any other. The performer's markers were zeroed with the head tipped, so on our skeleton all of
+	 * them looked at the ground 5 m ahead, on the phone and proud alike, and by turns. Any thread. (-PriorNape) */
+	float LiftOf(const UAnimSequence* Clip);
+	/** The same lift on a clip's own pose, for whoever plays it without our anim instance (SpaceFarCrowd.cpp): from the foot of the neck .57 of it, the rest half-way up, as LiftHead does. */
+	void Lift(FCompactPose& Pose, const UAnimSequence* Clip);
 	/** What a step of theirs is of a step in the clips. A clip turns joints, so on shorter legs it goes less far; with one distance for everybody the feet were
 	 * pulled 70 cm apart on legs of 75 cm as on legs of 92, and short people lunged along. 1 with -PriorLegStride. */
 	double StepShare(const USkeletalMeshComponent* Body);

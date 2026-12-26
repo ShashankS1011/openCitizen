@@ -621,6 +621,14 @@ namespace
 		}
 	}
 
+	/** A clip whose head hangs (SpaceWalks::LiftOf): more of it from the foot of the neck, which came too far forward as well. */
+	void LiftHead(FCompactPose& Pose, const float Rad)
+	{
+		static const TCHAR* const Neck[] = {TEXT("neck_01"), TEXT("neck_02")};
+		static const float Shares[] = {.57f, .43f};
+		if (Rad != 0.f) { ApplyDistributedLookAt(Pose, 0.f, Rad, Neck, Shares, 2); }
+	}
+
 	// In a close conversation an authored glance away should carry the hands
 	// and shoulders, with the eyes returning to the visitor. Work in mesh space
 	// (+Y faces forward) so the correction also holds on the far side of a moon.
@@ -5894,6 +5902,7 @@ namespace
 					if (AccumulatedWeight <= 0.f)
 					{
 						Sample.Clip->GetAnimationPose(OutPoseData, FAnimExtractContext(static_cast<double>(Sample.Time), true));
+						LiftHead(OutPoseData.GetPose(), SpaceWalks::LiftOf(Sample.Clip));
 					}
 					else
 					{
@@ -5904,6 +5913,7 @@ namespace
 						Curve.InitFrom(Output.Curve);
 						FAnimationPoseData Next(Pose, Curve, Attributes);
 						Sample.Clip->GetAnimationPose(Next, FAnimExtractContext(static_cast<double>(Sample.Time), true));
+						LiftHead(Pose, SpaceWalks::LiftOf(Sample.Clip));
 						FAnimationRuntime::BlendTwoPosesTogetherInPlace(
 							OutPoseData,
 							Next,

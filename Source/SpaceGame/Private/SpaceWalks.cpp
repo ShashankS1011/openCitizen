@@ -1,5 +1,7 @@
 #include "SpaceWalks.h"
+#include "Algo/Count.h"
 #include "Animation/AnimSequence.h"
+#include "BonePose.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Misc/CommandLine.h"
@@ -15,7 +17,7 @@ namespace
 		{nullptr, 14, 142., 160., true, false, false, nullptr},
 		{TEXT("MH_Walk_Plain_Loop_F"), 17, 106., 130., false, false, false, TEXT("MH_Stand_Plain_Loop")},
 		{TEXT("MH_Walk_Proud_Loop_F"), 16, 124., 146., false, false, false, TEXT("MH_Stand_Proud_Loop")},
-		{TEXT("MH_Walk_Tired_Loop_F"), 4, 92., 102., false, false, false, TEXT("MH_Stand_Tired_Loop"), .5},
+		{TEXT("MH_Walk_Tired_Loop_F"), 4, 92., 102., false, false, false, TEXT("MH_Stand_Tired_Loop"), .5, 66.},
 		{TEXT("MH_Walk_Pockets_Loop_F"), 15, 108., 128., false, true, true, TEXT("MH_Stand_Pockets_Loop")},
 		{TEXT("MH_Walk_Folded_Loop_F"), 3, 100., 114., false, true, true, TEXT("MH_Stand_Folded_Loop")},
 		{TEXT("MH_Walk_BehindBack_Loop_F"), 10, 95., 112., false, true, true, TEXT("MH_Stand_BehindBack_Loop")},
@@ -113,6 +115,8 @@ uint32 SpaceWalks::SeedOf(const int32 Want, const uint32 From)
 
 namespace
 {
+	const UAnimSequence* Low[2*SpaceWalks::Count] = {}; // (written once, before anybody can play one of them)
+
 	/** All of them at once, for everybody: small clips, and nobody waits for a file when a stranger comes round the corner. */
 	const UAnimSequence* Kept(const int32 I, const bool bStand)
 	{
@@ -129,14 +133,39 @@ namespace
 				{
 					Clips[K%2][K/2].Reset(LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("/Game/Animation/MetaHuman/Retargeted/Locomotion/Manners/%s.%s"), Name, Name)));
 					if (!Clips[K%2][K/2]) { UE_LOG(LogTemp, Warning, TEXT("[walks] %s is missing: the ordinary clip in its place"), Name); }
+					Low[K] = Clips[K%2][K/2].Get();
 				}
 			}
+			if (!FParse::Param(FCommandLine::Get(), TEXT("PriorNape"))) { UE_LOG(LogTemp, Display, TEXT("[walks] heads come up in %d clips"), Algo::CountIf(Low, [](const UAnimSequence* One) { return One != nullptr; })); }
 		}
 		return Clips[bStand][I].Get();
 	}
 }
 
 const UAnimSequence* SpaceWalks::Clip(const int32 I) { return On() && I >= 0 && I < Count ? Kept(I, false) : nullptr; }
+
+float SpaceWalks::LiftOf(const UAnimSequence* Clip)
+{
+	static const bool bOn = !FParse::Param(FCommandLine::Get(), TEXT("PriorNape"));
+	for (int32 K = 0; bOn && Clip && K < 2*Count; ++K) { if (Low[K] == Clip) { return static_cast<float>(FMath::DegreesToRadians(Kinds[K/2].Low)); } }
+	return 0.f;
+}
+
+void SpaceWalks::Lift(FCompactPose& Pose, const UAnimSequence* Clip)
+{
+	const float Rad = LiftOf(Clip);
+	if (Rad == 0.f) { return; }
+	const FBoneContainer& Bones = Pose.GetBoneContainer();
+	for (const TPair<const TCHAR*, float>& Each : {TPair<const TCHAR*, float>{TEXT("neck_01"), .57f}, TPair<const TCHAR*, float>{TEXT("neck_02"), .43f}})
+	{
+		const int32 Mesh = Bones.GetPoseBoneIndexForBoneName(FName(Each.Key));
+		const FCompactPoseBoneIndex Bone = Mesh == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Mesh));
+		if (!Bone.IsValid()) { continue; }
+		FQuat Above = FQuat::Identity;
+		for (FCompactPoseBoneIndex Parent = Pose.GetParentBoneIndex(Bone); Parent.IsValid(); Parent = Pose.GetParentBoneIndex(Parent)) { Above = Pose[Parent].GetRotation()*Above; }
+		Pose[Bone].SetRotation((Above.Inverse()*FQuat(FVector::ForwardVector, Rad*Each.Value)*Above*Pose[Bone].GetRotation()).GetNormalized());
+	}
+}
 
 const UAnimSequence* SpaceWalks::StandClip(const int32 I)
 {
