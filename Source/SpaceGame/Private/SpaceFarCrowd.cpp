@@ -776,6 +776,9 @@ void FSpaceFarCrowd::Read(const FClip& Clip, const double At, TArray<FTransform>
 	UE::Anim::FStackAttributeContainer Attributes;
 	FAnimationPoseData Data(Pose, Curve, Attributes);
 	Clip.Loop->GetAnimationPose(Data, FAnimExtractContext(At, false, {}, true));
+	// (Their heads as high as near by, or they come up with a jerk when somebody gets their full body.)
+	static const bool bPriorNape = FParse::Param(FCommandLine::Get(), TEXT("PriorFarNape"));
+	if (!bPriorNape) { SpaceWalks::Lift(Pose, Clip.Loop.Get()); }
 	Out.SetNumUninitialized(Bones);
 	for (int32 I = 0; I < Bones; ++I)
 	{
