@@ -9,7 +9,7 @@ For people who have been invited and hold a private asset link. Only want to pla
 | --- | --- |
 | Engine | **Unreal Engine 5.8** (Epic Games Launcher on Windows and macOS, Epic's prebuilt download on Linux). You need an Epic account and must have accepted Epic's licence yourself. |
 | Graphics card | DirectX 12 or Vulkan 1.3 with Shader Model 6, 12 GB of memory or more. The target is 30 fps at 1080p on a card two to three times as fast as a Tesla T4. |
-| Disk | about 150 GB free on an SSD: 45 GB of assets, the rest for the engine and its shader cache |
+| Disk | about 200 GB free on an SSD: 54 GB of assets, the rest for the engine and its shader cache |
 | Memory | 32 GB, better 64 GB |
 | Tools | Git, Python 3.9 or newer. **Windows:** Visual Studio 2022 with "Game development with C++". **Linux:** the toolchain that comes with the engine. |
 
@@ -78,7 +78,16 @@ start the game without the editor's windows:
 
 The new land and the full Port Meridian are the default now, the long line of switches from before is no longer needed. It does no harm.
 
-`-StartPort=` also takes `Meridian`, `MosKarris` and `Highport`. `-NoNpcs` leaves the people out on a slow card.
+`-StartPort=` also takes `Meridian` and `MosKarris`. `-NoNpcs` leaves the people out on a slow card.
+
+**Packaging on Windows** needs Epic's own C++ runtime first, or the cook runs for hours and is then marked as failed: run
+`<UE 5.8>\Engine\Extras\Redist\en-us\vc_redist.x64.exe` once. Then:
+
+```bat
+<UE 5.8>\Engine\Build\BatchFiles\RunUAT.bat BuildCookRun -project=<path>\SpaceGame.uproject -noP4 -platform=Win64 -clientconfig=Development -build -cook -iterate -stage -pak -prereqs -archive -archivedirectory=<output folder>
+```
+
+If it stops, start the same command again: with `-iterate` the finished parts are kept.
 
 ## 5. Check that all is well
 
@@ -103,5 +112,6 @@ Then make a branch and read [CONTRIBUTING.md](../CONTRIBUTING.md).
 | Torn or very dark clouds | The engine is not patched for clouds (step 3, second line) |
 | The graphics card is lost on Linux after a jump | Start with `-rdgasynccompute=0` and tell us card and driver |
 
-> This guide has not yet been followed from start to end on a fresh Windows machine. If a step is wrong, please open a pull request
-> or an issue.
+> On Windows, building and packaging were done on a fresh server with the engine built from source (5.8.4, Visual Studio 2022 Build Tools
+> 14.44). The way through the Epic Games Launcher and the editor has not been followed from start to end there yet. If a step is wrong,
+> please open a pull request or an issue.

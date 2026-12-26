@@ -148,15 +148,15 @@ Download a complete packaged build directly from **[Hugging Face](https://huggin
 
 | Platform | Renderer | Size | Single-File Download | Checksums |
 | --- | --- | --- | --- | --- |
-| **Windows 64-bit, `v0.4.0`** | DirectX 12 SM6 | 18.38 GiB | **[OpenCitizen_v0.4.0_Windows.zip](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/OpenCitizen_v0.4.0_Windows.zip)** | [SHA256SUMS_WINDOWS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.4.0/SHA256SUMS_WINDOWS.txt) |
+| **Windows 64-bit, `v0.5.0`** | DirectX 12 SM6 | 29 GB | **[OpenCitizen_v0.5.0_Windows.zip](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/OpenCitizen_v0.5.0_Windows.zip)** | [SHA256SUMS_WINDOWS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/SHA256SUMS_WINDOWS.txt) |
 | **Linux 64-bit, `v0.5.0`** | Vulkan 1.3 SM6 | 29 GB | **[OpenCitizen_v0.5.0_Linux.tar.zst](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/OpenCitizen_v0.5.0_Linux.tar.zst)** | [SHA256SUMS.txt](https://huggingface.co/datasets/adamstecklov/openCitizen-releases/resolve/main/v0.5.0/SHA256SUMS.txt) |
 
-`v0.5.0` is the newest version: Arden and Kharis at 1,000 km radius, the full Port Meridian, and new Wyvern, Kestrel and Shrike. It is out for Linux; Windows is still at `v0.4.0` until its build is ready.
+`v0.5.0` is the newest version: Arden and Kharis at 1,000 km radius, the full Port Meridian, and new Wyvern, Kestrel and Shrike. The Windows build of `v0.5.0` starts and loads, but nobody has played it on a graphics card yet. If it gives you trouble, please [tell us](https://github.com/adamkutak/openCitizen/issues) and use [`v0.4.0`](https://github.com/adamkutak/openCitizen/releases/tag/v0.4.0) meanwhile.
 
-**Windows 64-bit Quick Start (`v0.4.0`):**
-1. Extract `OpenCitizen_v0.4.0_Windows.zip` completely (Windows Explorer or 7-Zip).
-2. Double-click **`Play_OpenCitizen.bat`** to start in Port Meridian NEXT on Arden (or `Play_OpenCitizen_NoNPCs.bat` / `Play_OpenCitizen_MosKarris.bat`).
-3. *(If prompted for DirectX/VC++ DLLs on first run, run `Windows\Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe`.)*
+**Windows 64-bit Quick Start (`v0.5.0`):**
+1. Extract `OpenCitizen_v0.5.0_Windows.zip` completely (Windows Explorer or 7-Zip).
+2. Double-click **`Play_OpenCitizen.bat`** to start in Port Meridian on Arden (or `Play_OpenCitizen_Valehaven.bat` / `Play_OpenCitizen_MosKarris.bat` / `Play_OpenCitizen_NoNPCs.bat`).
+3. *(If prompted for DirectX/VC++ DLLs on first run, run `Windows\Engine\Extras\Redist\en-us\vc_redist.x64.exe`.)*
 
 **Linux 64-bit Quick Start (`v0.5.0`):**
 ```bash
