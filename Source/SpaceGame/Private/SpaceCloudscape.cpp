@@ -1,4 +1,5 @@
 #include "SpaceCloudscape.h"
+#include "SpaceRainSpeed.h"
 
 #include "Async/Async.h"
 #include "Async/ParallelFor.h"
@@ -943,12 +944,15 @@ double SpaceCloudscape::DustEV()
 	return bPrior || !On() ? 0. : 1.4 * FMath::SmoothStep(.35, .95, static_cast<double>(DustAtEye));
 }
 
+namespace { double Hidden = 0.; } // what the veil of rain or snow hides just now
+void SpaceCloudscape::Veiled(const double Opacity) { Hidden = Opacity; }
+
 void SpaceCloudscape::Swallow(UVolumetricCloudComponent& Clouds, const APlanetActor& World, const double Pour)
 {
 	if (!On() || !NewForm()) { return; }
 	// (Ending the clouds at twelve kilometres left a ruled edge eight degrees above the horizon: the rain's own veil hides what is far now.)
 	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("NoSwallow"));
-	Store().UnderCore = bOff ? 0.f : static_cast<float>(Pour);
+	Store().UnderCore = bOff ? 0.f : static_cast<float>(SpaceRainSpeed::HazeTaken(Pour, Hidden));
 }
 
 void SpaceCloudscape::Wear(UVolumetricCloudComponent& Clouds, UMaterialInstanceDynamic& Look, const APlanetActor& World, const FVector& ViewCm, const FVector& ToSun)

@@ -1,0 +1,35 @@
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+
+// What speed may change about falling rain, snow and dust, and what it may not. Until 25 December everything faded from 75 m/s on and was gone at
+// 185, the grey veil that ends one's sight as well: a storm seen from a ship in flight was another one than from the same ship at rest.
+namespace SpaceRainSpeed
+{
+	inline double Ramp(double From, double To, double X)
+	{
+		const double U = std::clamp((X-From) / (To-From), 0., 1.);
+		return U*U*(3.-2.*U);
+	}
+
+	// Single drops and sheets of them: long faint lines in fast flight, never nothing.
+	inline double Drops(double Mps) { return 1. - .62*Ramp(75., 260., Mps); }
+
+	// How long a drop's line may be, metres, and what is left of its brightness then: the same light on more of the picture.
+	inline double Trail(double Slowest, double Mps) { return Slowest * (1. + 1.8*Ramp(60., 420., Mps)); }
+	inline double Thinned(double Slowest, double Drawn) { return Drawn > Slowest ? std::pow(Slowest / Drawn, .8) : 1.; }
+
+	// The veil that ends the sight in a downpour: by its density and the height over the land. Speed is no part of it, on purpose.
+	inline double Veil(double Pour, double Gain, double HighM) { return Ramp(.05, .6, Pour) * Gain * (1. - Ramp(900., 1400., HighM)); }
+
+	// The eye moves after the rain was laid out about its last place. In flight, and after a cut, the whole field goes along to where the eye is now.
+	// At a walk it stays, for splashes lie on the ground, and only the veil is put down one step ahead. (Off: how far the eye is now from
+	// where it was; Due: from where its last step would have brought it; metres.)
+	constexpr double Strolls = 12., Sheet = .6;
+	inline bool Goes(double Mps, double Due) { return Mps > Strolls || Due > .25; }
+	inline bool SheetStands(double BeforeM) { return BeforeM > .05 && BeforeM < 1.; }
+
+	// The usual haze is left out of the picture where a veil hides what is far, and only as much as that veil really hides.
+	inline double HazeTaken(double Storm, double VeilDrawn) { return std::clamp(Storm, 0., 1.) * std::clamp(VeilDrawn, 0., 1.); }
+}

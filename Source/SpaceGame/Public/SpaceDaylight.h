@@ -92,6 +92,22 @@ namespace SpaceDaylight
 		return .12 * Roof + (.145 + .735 * Roof) * Wall * Wall;
 	}
 
+	// Has the eye been set down somewhere else, or is it only travelling? Aboard a fast ship every frame is a long step. So a step counts as a jump
+	// only if it does not go on from the one before. After a real jump the next, small step is none.
+	struct EyeTravel
+	{
+		double X = 0., Y = 0., Z = 0.; // cm a second
+		bool Jumped(double StepX, double StepY, double StepZ, double Dt)
+		{
+			const double S = std::max(Dt, 1.e-4);
+			const double Step = std::sqrt(StepX*StepX + StepY*StepY + StepZ*StepZ);
+			const double Due = S * std::sqrt(X*X + Y*Y + Z*Z);
+			const double Off = std::sqrt((StepX-X*S)*(StepX-X*S) + (StepY-Y*S)*(StepY-Y*S) + (StepZ-Z*S)*(StepZ-Z*S));
+			X = StepX / S; Y = StepY / S; Z = StepZ / S;
+			return Step > 500. && Off > 500. + .5 * Due;
+		}
+	};
+
 	// What was found overhead a moment ago still counts for two seconds, then fades within one.
 	inline void HoldRoof(double& Held, double& For, double Found, double Dt)
 	{

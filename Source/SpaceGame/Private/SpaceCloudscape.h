@@ -74,6 +74,8 @@ namespace SpaceCloudscape
 	void Live(UMaterialInstanceDynamic& Look, const APlanetActor& World, const FVector& ViewCm, double SunDotUp, double Seconds);
 	// How much of a downpour it is at the eye (0..1): no sun reaches the air under its cloud.
 	void Swallow(UVolumetricCloudComponent& Clouds, const APlanetActor& World, double Pour);
+	/** What the veil of rain or snow really hides in this frame, 0 to 1: only that much of the usual haze is left out (SpaceRainSpeed.h). */
+	void Veiled(double Opacity);
 	// How much of the sky's light comes through the dust at the eye, the same for land, ships and people: 1 without dust. Told by the precipitation.
 	void Dusty(double Dust, double Seconds, bool bAtOnce);
 	/** Rain and wind at the eye (0..1, m/s): morning mist needs still air. Told by the precipitation. */
