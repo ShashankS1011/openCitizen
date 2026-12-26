@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "Intermediate/Build/Mac"
+# (A second checkout may borrow the settings of one that has been built: SPACE_MAC_BUILD=<that checkout>/Intermediate/Build/Mac.)
+BUILD = Path(os.environ.get("SPACE_MAC_BUILD") or ROOT / "Intermediate/Build/Mac").resolve()
 PLUGINS = ["Animation/PoseSearch", "Animation/MotionTrajectory", "Animation/MotionWarping", "Animation/IKRig", "Animation/RigLogic",
            "Animation/ControlRig", "Chooser", "ChaosCloth", "ChaosClothAsset", "FX/Niagara", "Runtime/HairStrands", "Runtime/RigVM"]
 RUNTIME = ["AnimGraphRuntime", "VectorVM"]
@@ -67,7 +68,8 @@ def main():
     saved = BUILD / "arm64/UnrealEditor/Development/SpaceGame/SpaceBattle.cpp.o.rsp"
     if not saved.exists():
         sys.exit("no saved compile settings: the editor has never been built on this Mac")
-    settings = saved.read_text().split("\n")
+    # The settings name full paths: this checkout's sources and headers are to be read, not those of the one that was built.
+    settings = saved.read_text().replace(f"{BUILD.parents[2]}/Source", f"{ROOT}/Source").split("\n")
     engine = Path(os.environ.get("UNREAL_ENGINE") or "/Users/Shared/Epic Games/UE_5.8") / "Engine"
     if not engine.is_dir():
         sys.exit(f"no engine at {engine}: set UNREAL_ENGINE")
