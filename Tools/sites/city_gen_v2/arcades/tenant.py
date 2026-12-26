@@ -278,6 +278,9 @@ def frontage(p,t,side):
     back=dict(tempo="SERVICING",trundle="STORES",selvedge="PATTERNS",
               clement="KITCHEN",lucent="STONES",orchid="REMEDIES")
     p.text(back[t.key],side*8.106,.53,3.35,1.547,.167,p.lit)
+    # The small glass blade hangs from the ceiling on two rods.
+    for d in (-.61,.61):
+        p.box(side*8.106+d,.547,3.722,.011,.011,.72,p.bronze)
     p.text("COLLECT",side*a.TILL[0],-5.515,.714,.65,.107,p.lit)
     # The counter has its own department panel under the far window.
     p.text(t.title,side*11.428,-.038,2.878,3.583,.43,k)

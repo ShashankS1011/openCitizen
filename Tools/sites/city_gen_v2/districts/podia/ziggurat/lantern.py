@@ -40,27 +40,10 @@ def borders(q):
         y = -87.252 + 5.269 * i
         inset(q, 0.0, y, 10.63, 5.114, INKSTONE, 0.016, 0.351)
         inset(q, 0.0, y, 9.984, 4.597, TILE, 0.024, 0.291)
-    # Turn on the inside of the retained diagonal foundation.
-    for side in (-1.0, 1.0):
-        p = q.moved(side=side)
-        for start, thick, coat in (
-            (-79.0, 0.292, BRASS),
-            (-78.421, 0.785, INKSTONE),
-            (-72.0, 0.179, BRASS),
-            (-71.67, 0.317, INKSTONE),
-        ):
-            inset(p, 22.025, start, 25.114, thick, coat)
-        for i in range(5):
-            x = 12.168 + 4.826 * i
-            inset(p, x, -75.26, 4.514, 4.559, SLATE, 0.013, 0.344)
-            inset(p, x, -75.26, 4.217, 4.329, TILE, 0.021, 0.456)
-        for i in range(5):
-            inset(p, 9.492 + i * 11.0, -90.217, 0.133, 3.794, INKSTONE)
+    # The return walk is now set into the stone in ambulatory.sector.
     p = q.moved(56.5, -56.5, yaw=45.0)
     for i in range(-3, 4):
         x = 5.18 * i
-        inset(p, x, 0.0, 4.947, 4.753, INKSTONE, 0.014, 0.474)
-        inset(p, x, 0.0, 4.616, 4.379, TILE, 0.023, 0.419)
         # A turn in the coffers above the orbital dial. The two soffit
         # panels end before the original foot of the tower.
         p.box(x, 0.026, 10.716, 4.925, 8.799, 0.514, SLATE, True, cut=0.57)
@@ -68,9 +51,6 @@ def borders(q):
         for y in (-2.698, 2.698):
             p.box(x, y, 10.232, 3.385, 0.676, 0.238, BRASS, cut=0.19)
             p.box(x, y, 10.084, 2.68, 0.298, 0.103, HONEY)
-    for sign in (1.0, -1.0):
-        inset(p, 0.0, sign * 2.654, 56.0 + sign * 2.0, 0.43, INKSTONE)
-        inset(p, 0.0, sign * 2.65, 56.0 + sign * 2.0, 0.153, BRASS, 0.022)
 
 
 def rotunda(m):

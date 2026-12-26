@@ -17,19 +17,22 @@ from Tools.sites.city_gen_v2.streets import clearance,plan,survey,terraces
 from Tools.sites.city_gen_v2.walkin_survey import read_triangles
 from Tools.unreal import import_meridian_archive as importer
 from Tools.world.orbital_decks import clearance as cc
+from Tools.tests.source_models import needs_models
 
 
 def _load():
     directory=kit.KIT
     places=kit.PLACES
-    if not directory.exists() and not places.exists():
+    if not directory.exists():
         # Archive art is optional. A clean source checkout can run all
-        # tests without publishing the kit into the project.
+        # tests without publishing the kit into the project: it is built
+        # for the test, and the plan of the checkout is held against it.
         temp=tempfile.TemporaryDirectory()
         unittest.addModuleCleanup(temp.cleanup)
         directory=Path(temp.name)/"kit"
-        places=directory.parent/places.name
-        kit.compile_kit(directory,places)
+        built=directory.parent/places.name
+        kit.compile_kit(directory,built)
+        places=places if places.exists() else built
     return directory,json.loads(places.read_text()),importer.validate(directory)
 
 
@@ -102,6 +105,7 @@ class Artwork(unittest.TestCase):
             self.assertFalse(panel.get("shadow",False))
             self.assertLess(math.dist(fixture["point"],plan.LIBRARY[:3]),18.)
 
+    @needs_models("loc_kit/meridian_streets")
     def test_headroom_and_swept_press(self):
         # The public stairs, entry and both side passages retain full
         # headroom. A caption is the only element within standing height
@@ -163,6 +167,7 @@ class Artwork(unittest.TestCase):
         self.assertEqual(checked,6)
 
 
+@needs_models("modular_master_registry.json", "loc_kit/meridian_next_chunks_kit")
 class RealStreets(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

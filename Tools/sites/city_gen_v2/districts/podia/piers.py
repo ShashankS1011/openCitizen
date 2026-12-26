@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from ..crowns.saddle import (
-    ALLOY, DARK, INK, IRON, SLATE, SPAR, _slot
-)
+from ..crowns.saddle import ALLOY, DARK, INK, IRON, SLATE, SPAR, _slot
+from . import shopfront
 
 STONE = _slot("MI_PBR_TerrazzoTile")
 TILE = _slot("MI_PBR_CeramicSlateTile")
@@ -15,9 +14,8 @@ WALK = .157
 def foundation(m, r):
     # The original bottom is retained at -20 m, well below the street.
     # At the road a shallow 17 mm nosing ends on the public terrace.
-    m.taper(0., 0., -20., r.x*2., r.y*2., r.r,
-            [(0., .246), (20.067, .246), (20.135, .24), (20.+WALK, .335)],
-            TILE if r.tag in ("ridge", "cape") else STONE, True, n=r.n)
+    dark = r.tag in ("ridge", "cape")
+    shopfront.standard(m, r, WALK, TILE if dark else STONE, STONE if dark else MATT)
     # Flooring is expressed as flush insets with no raised collision seams.
     for x, y, angle in ((r.x, r.y, 0.), (r.y, r.x, 90.)):
         q = m.moved(yaw=angle)
@@ -80,16 +78,12 @@ def axes(m, r):
 
 def sides(m, r):
     for q, u, v, yaw in axes(m, r):
-        x0 = r.span+1.573
         # Space each bay out from the mouth of the arcade. Never stretch a
         # decorative module to its new pitch or place a pier on the diagonal.
-        distance = u-r.r+.355-x0
-        count = max(1, round(distance/9.6))
-        for j in range(count+1):
-            x = x0 + j*distance/count
+        for j, x in enumerate(shopfront.stations(r, u-r.r)):
             for sign in (-1., 1.):
-                pier(q.moved(sign*x, -v+2.884), r, 1.218 if not j else .917)
-        p = q.moved(0., -v+2.884)
+                pier(q.moved(sign*x, -v+shopfront.BEARING), r, 1.218 if not j else .917)
+        p = q.moved(0., -v+shopfront.BEARING)
         length = (u-r.r)*2.+2.
         p.box(0., 0., r.clear-.21, length, 1.73, .493, IRON, True, cut=.16)
         p.box(0., -.937, r.clear-.255, length, .182, .472, r.cladding, cut=.083)

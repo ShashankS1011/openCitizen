@@ -18,17 +18,54 @@ def panel(title, center, width, height, face, style):
     return [(xc - dy*x + dx*d, yc + dx*x + dy*d, zc+y) for x,y,d in cast],shell
 
 
+def _loose(sheet):
+    for (slot,_),faces in sheet.faces.items():
+        yield sheet.materials[slot][0],[p for tri in faces for p in tri],[(i,i+1,i+2) for i in range(0,3*len(faces),3)]
+
+
+def _quiet():
+    """The city's drawn marks. Blender's kit scripts load this package from inside Tools, without the repository root."""
+    if (__package__ or "").startswith("Tools."):
+        from ..sites.city_gen_v2 import quiet_signs as quiet
+    else:
+        from pathlib import Path
+        import sys
+        root = str(Path(__file__).resolve().parents[2])
+        if root not in sys.path:
+            sys.path.append(root)
+        from Tools.sites.city_gen_v2 import quiet_signs as quiet
+    return quiet
+
+
+def _marks(cells, ink):
+    """One line mark in each cell of the blade, on both of its faces."""
+    quiet = _quiet()
+    for (key,h),slot in zip(cells,ink):
+        sheet=quiet.Loose(slot,gap=.006)
+        for side in (-1,1):
+            f=quiet.Face(sheet,lambda u,v:(side*.116,-.2+side*u,h+v))
+            f.back=-.007
+            for path,d in quiet.mark(key):
+                f.strip([(.35*a,.35*b) for a,b in path],.35*d,.0,0)
+        yield from _loose(sheet)
+
+
 def alley_signs(name):
     """Yield (material, vertices, shell) on the original hardpoints."""
     if name == "mku_vertical_neon_blade_sign_3m":
-        for sx,f in ((-.11,"-X"),(.11,"+X")):
-            # A vertical wordmark reads on both faces from level or below.
-            for glyph,h,ink in (("L",2.42,"mku_neon_amber"),("U",1.74,"mku_neon_cyan"),
-                                ("X",1.06,"mku_neon_amber")):
-                yield ink, *panel(glyph,(sx,-.2,h),.446,.405,f,"civic")
+        # Lamp, bowl and star: a bed, a meal and an open door at night.
+        yield from _marks((("lamp",2.42),("broth",1.74),("star",1.06)),
+                          ("mku_neon_amber","mku_neon_cyan","mku_neon_amber"))
     elif name == "mku_flicker_noodle_sign_2m":
-        yield "mku_neon_amber", *panel("NOODLE",(.44,-.177,1.045),.708,.139,"-Y","civic")
-        yield "mku_neon_cyan", *panel("BAR",(.44,-.177,.855),.555,.144,"-Y","civic")
+        # The bowl on the left of the board already is the trade mark.
+        quiet = _quiet()
+        sheet=quiet.Loose("mku_neon_amber","mku_neon_cyan",gap=.006)
+        for title,h,w,slot in (("NOODLE LANE",1.0,.708,0),):
+            quiet.draw(sheet,lambda u,v:(.44+u,-.183,h+v),title,w,.26,slot,full=True,mark=None,look="ink")
+        line=quiet.Face(sheet,lambda u,v:(.44+u,-.183,.81+v))
+        line.back=-.007
+        line.rule(-.33,.33,.0,.0085,-.003,1)
+        yield from _loose(sheet)
     elif name == "mkf_neon_blade_sign_unit":
         for sx,f in ((-.10,"-X"),(.10,"+X")):
             yield "mk_emissive_cyan", *panel("SUN",(sx,-.16,1.42),1.153,.41,f,"copper")

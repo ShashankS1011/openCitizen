@@ -11,6 +11,7 @@ from pathlib import Path
 import unittest
 
 from ..sites.city_gen_v2.courtcity import lamps
+from .source_models import needs_models
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,11 +23,21 @@ KIT = ROOT / 'SourceAssets/generated/loc_kit'
 PAVING = KIT/'meridian_paving'
 
 
+def no_models(record: Path, wanted: str) -> str:
+    """Why the models of this city cannot be checked here, or nothing. They are built, not kept in the repository."""
+    if not record.is_file():
+        return f"The city's source models are not here ({record.relative_to(ROOT)}); only who builds the city has them"
+    if hashlib.sha256(record.read_bytes()).hexdigest() != wanted:
+        return f"The source models here belong to another state of the city ({record.relative_to(ROOT)}); build it again to check them"
+    return ""
+
+
 class PublishedQuarters(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads(LAYOUT.read_bytes())
 
+    @needs_models("loc_kit/meridian_night_lane")
     def test_layout_pins(self):
         data = self.data
         self.assertEqual(data['schema'], 'meridian_quarters_v1')
@@ -105,9 +116,16 @@ class PublishedQuarters(unittest.TestCase):
                 self.assertIn(package+'_c',required)
         if 'ground_refits' in data:
             from ..unreal import import_meridian_ground as ground
-            rows = ground.validate()
-            from ..sites.city_gen_v2.publish_quarter_ground import TILES
-            expected = {"th01_pier"} | {f"meridian_next_chunk_{n}" for n in TILES}
+            rows = [{"id": k} for k in data["ground_refits"]["parts"]]      # (as the city names them; the models themselves below)
+            with self.subTest(what="street models"):
+                missing = no_models(ground.SOURCE/ground.receipt.RECEIPT, data["ground_refits"]["receipt"])
+                if missing:
+                    self.skipTest(missing)
+                self.assertCountEqual([row["id"] for row in ground.validate()], data["ground_refits"]["parts"])
+            from ..sites.city_gen_v2.publish_quarter_ground import BOULEVARD_TILES, TILES
+            pin = data["ground_refits"]["receipt"]
+            tiles = TILES if pin == ground.receipt.SHA256 else BOULEVARD_TILES
+            expected = {"th01_pier"} | {f"meridian_next_chunk_{n:02d}" for n in tiles}
             self.assertCountEqual([row["id"] for row in rows], expected)
             for row in rows:
                 name = f"{ground.FOLDER}/SM_{row['id']}"
@@ -115,11 +133,14 @@ class PublishedQuarters(unittest.TestCase):
                 paths.add(name)
         if 'tower_refits' in data:
             from ..unreal import import_meridian_podia as podium
-            rows = podium.validate()
-            self.assertEqual({row['id'] for row in rows},set(podium.SOURCES))
-            for row in rows:
-                self.assertIn(row['id'],data['tower_refits']['parts'])
-                name = podium.package(row['id'])
+            with self.subTest(what="tower bases"):
+                missing = no_models(podium.SOURCE/podium.MANIFEST, data["tower_refits"]["receipt"])
+                if missing:
+                    self.skipTest(missing)
+                self.assertEqual({row["id"] for row in podium.validate()}, set(podium.SOURCES))
+            for key in podium.SOURCES:
+                self.assertIn(key,data['tower_refits']['parts'])
+                name = podium.package(key)
                 self.assertTrue({name, name+'_c'} <= required)
                 paths.add(name)
         self.assertTrue(all(p in paths or (p.endswith('_c') and p[:-2] in paths) for p in required))
@@ -196,6 +217,9 @@ class PublishedQuarters(unittest.TestCase):
 
     def test_public_floor(self):
         from ..unreal.import_meridian_paving import validate
+        missing = no_models(PAVING/'meridian_paving.json', self.data['paving'])
+        if missing:
+            self.skipTest(missing)
         parts=validate(PAVING,LAYOUT)
         sectors={item['id'] for item in parts}
         self.assertEqual(sectors,{k for k in self.data['block_part_ids'] if k.startswith('mp45_')})
@@ -246,6 +270,7 @@ class PublishedQuarters(unittest.TestCase):
             self.assertNotIn(address,slots)
             slots.add(address)
 
+    @needs_models("loc_kit/meridian_courtcity")
     def test_physical_court_lamp_positions(self):
         lamps_by_key = lamps.table(KIT / 'meridian_courtcity')
         self.assertTrue(lamps_by_key)

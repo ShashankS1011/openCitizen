@@ -109,6 +109,7 @@ def kiosk(m, span, f):
     # The service ends are built into the last bay, from the shop wall to
     # the overhanging coping. Do not cover the shop's own decoration.
     a = 6.16 if span.east == 8 else 5.92
+    _landing_return(m.moved(a + 0.009, -3.81, yaw=-90.0), f)
     for i in (-1.0, 1.0):
         end = m.moved(a, -3.81 + i * 2.0, yaw=0.0 if i < 0 else 180.0, side=-i)
         for x, w in ((0.797, 1.395), (2.526, 0.748)) if span.east < 8 else ((1.50, 2.848),):
@@ -290,6 +291,9 @@ def _bar(m, w, f):
         h = (0.206, 0.312, 0.147)[(i + 1) % 3]
         q.drum(0.0, 0.0, h * 0.5, 0.081, 0.081, h, f.fold if i % 2 else f.body, 10)
         q.drum(0.0, 0.0, h, 0.089, 0.089, 0.041, f.edge, 10)
+        # Copper suspension collar overlaps both the dispenser and the
+        # lintel. In front of this hatch the staff turn needs full headroom.
+        q.drum(0.0, 0.0, 0.901, 0.088, 0.088, 0.062, f.edge, 10)
         q.drum(0.0, 0.0, 0.703, 0.096, 0.096, 0.367, m.bronze, 10)
         q.drum(0.0, 0.0, 0.693, 0.097, 0.097, 0.019, m.honey, 10)
     for i in range(4):
@@ -386,6 +390,7 @@ def crown(m, span, f):
             t.box(j * 0.173, 0.0, 0.058, 0.069, 0.265 + (3 - abs(j)) * 0.631, 0.064, f.seam, cut=0.024)
             t.box(j * 0.173, 0.0, 0.093, 0.034, 0.17 + (3 - abs(j)) * 0.526, 0.025, f.light, cut=0.014)
     if span.west == 4 and span.east == 4:
+        _pair_return(m.moved(0.0, -2.494), f)
         m.box(0.0, 1.286, 3.765, 11.506, 1.435, 0.231, f.body, cut=0.199)
         m.box(0.0, 1.326, 3.874, 11.642, 1.397, 0.085, f.edge, cut=0.163)
         m.box(0.0, 1.366, 3.659, 11.485, 1.303, 0.046, f.seam, cut=0.15)
@@ -453,3 +458,67 @@ def hood(m, length, f):
                 0.088,
             )
     m.box(length * 0.5, 0.0, 4.32, length + 0.087, 0.16, 0.09, f.fold, cut=0.036)
+
+
+def _landing_return(m, f):
+    """The stair-side maintenance cover has 8 cm of reserved depth.
+    Take the air return up from the side access panels to the plenum."""
+    p = m.elevation(0.0, 0.0, 2.041)
+    p.box(0.0, 0.0, 0.024, 3.882, 3.843, 0.052, f.seam, cut=0.106)
+    p.rim(0.0, 0.0, 0.036, 3.85, 3.758, 0.069, 0.151, 0.023, f.body)
+    for k in range(3):
+        q = p.moved((k - 1) * 1.197)
+        q.box(0.0, -0.615, 0.049, 1.12, 2.075, 0.019, f.body, cut=0.076)
+        q.rim(0.0, -0.652, 0.052, 0.982, 1.849, 0.027, 0.091, 0.012, f.edge)
+        q.box(0.277, -0.628, 0.061, 0.047, 0.429, 0.012, f.seam)
+        for j in range(8):
+            q.box(0.0, 0.616 + 0.128 * j, 0.054, 1.067, 0.066, 0.029, f.fold)
+        q.box(0.0, 0.483, 0.056, 1.094, 0.046, 0.021, f.edge)
+
+
+def _pair_return(m, f):
+    """Share an air circuit between the two low workrooms. The wall is
+    2.5125 m behind the centreline. Keep every fitting inside the 2.76 m
+    surveyed envelope and clear of the guard at 2.75 m."""
+    p = m.elevation()
+    p.box(0.0, 2.046, 0.03, 8.137, 3.882, 0.082, f.seam, cut=0.086)
+    for x in (-4.042, 0.0, 4.042):
+        p.box(x, 2.09, 0.098, 0.149, 3.84, 0.136, f.body, cut=0.039)
+        p.box(x, 2.09, 0.158, 0.044, 3.616, 0.034, f.edge)
+    for z, h, t, slot in (
+        (0.292, 0.408, 0.134, f.body),
+        (0.526, 0.037, 0.155, f.edge),
+        (3.862, 0.171, 0.184, f.body),
+        (3.973, 0.036, 0.177, f.edge),
+    ):
+        p.box(0.0, z, 0.054, 8.18, h, t, slot, cut=0.024)
+    # A bank of deep, sloping fins behind the nearest access rail.
+    for side in (-1.0, 1.0):
+        q = p.moved(side * 3.199, 1.986)
+        q.box(0.0, 0.0, 0.088, 1.282, 2.55, 0.069, f.body, cut=0.108)
+        q.box(0.0, 0.0, 0.125, 1.091, 2.399, 0.027, m.tire, cut=0.054)
+        q.rim(0.0, 0.0, 0.101, 1.162, 2.463, 0.047, 0.121, 0.065, f.edge)
+        for i in range(13):
+            q.moved(0.0, (i - 6) * 0.172, 0.171).pitched(-29.0).box(
+                0.0, 0.0, 0.0, 1.077, 0.106, 0.047, m.slate, cut=0.009
+            )
+        for i in (-1.0, 1.0):
+            q.box(0.225 * i, -1.111, 0.16, 0.283, 0.036, 0.042, f.light)
+    # Twin intake drums above the shop sills. The return pipes are
+    # held on the same mounting rail by a series of clamps.
+    for side in (-1.0, 1.0):
+        q = p.moved(side * 1.268, 1.937)
+        q.rim(0.0, 0.0, 0.057, 2.139, 2.197, 0.082, 0.443, 0.074, f.body, 4)
+        q.drum(0.0, 0.0, 0.098, 0.928, 0.928, 0.079, f.body, 32)
+        q.drum(0.0, 0.0, 0.143, 0.793, 0.793, 0.028, m.tire, 32)
+        q.ring(0.0, 0.0, 0.157, 0.863, 0.863, 0.051, 0.039, f.edge, segments=32)
+        for i in range(10):
+            c = q.moved(yaw=i * 36.0)
+            c.beam((-0.108 * side, 0.221, 0.179), (0.115 * side, 0.697, 0.177), 0.146, f.fold, 0.033)
+        q.drum(0.0, 0.0, 0.183, 0.242, 0.242, 0.047, f.seam, 18)
+        q.ring(0.0, 0.0, 0.207, 0.18, 0.18, 0.028, 0.019, f.edge, segments=18)
+    for i in range(3):
+        z = 3.376 + i * 0.141
+        p.beam((-3.811, z, 0.136), (3.811, z, 0.136), 0.083, f.edge if i == 1 else f.body, n=8)
+    for i in range(-3, 4):
+        p.box(i * 1.139, 3.511, 0.134, 0.082, 0.44, 0.127, f.fold, cut=0.026)

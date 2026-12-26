@@ -9,7 +9,7 @@ from bisect import bisect_left
 from itertools import pairwise
 import math
 
-from Tools.site_letters import outline
+from ..quiet_signs import Face, mark
 
 # Real clearances on the taper in meridian_next_chunk_14. The boundary
 # of the girder runs between (2.30, 2.10) and (2.70, 1.90) in plan.
@@ -75,54 +75,30 @@ def _cloth(m, i, rows):
                    m.brass if k%3==0 else m.linen,depth=.009)
 
 
-def _half(poly, u, right):
-    row=[]
-    for (a,b),(c,d) in pairwise((*poly,poly[0])):
-        if (a>=u if right else a<=u):
-            row.append((a,b))
-        if (a<u<c) or (c<u<a):
-            row.append((u,b+(d-b)*(u-a)/(c-a)))
-    return row
-
-
-def _thread(m, i, grid, rows, text):
-    """Clip the word into strips, giving it the exact folds of the weave."""
+def _stitch(m, i, grid, rows, key):
+    """One mark in raised thread, laid along the exact folds of the weave."""
     def point(x,z,thickness):
         k=bisect_left(grid,x)
         t=(x-grid[k-1])/(grid[k]-grid[k-1])
         y=(1.-t)*rows[k-1][7][1]+t*rows[k][7][1]
         return x,y-depth(i,z)+depth(i,1.548)-thickness,z
-    vertices,faces=outline(text,1.099,.277 if i<2 else .241)
-    points=[(x,z+1.391) for x,z in vertices]
-    edges=set()
-    for a,b,c in faces:
-        for p,q in ((a,b),(b,c),(c,a)):
-            if (q,p) in edges:
-                edges.remove((q,p))
-            else:
-                edges.add((p,q))
-        tri=[points[a],points[b],points[c]]
-        for u in grid:
-            if not tri:
-                break
-            face=_half(tri,u,False)
-            if len(face)>2:
-                m.face([point(x,z,.004) for x,z in face],m.linen)
-            tri=_half(tri,u,True)
-    for a,b in sorted(edges):
-        (x,y),(u,v)=points[a],points[b]
-        path=[(x,y)]+[(t,y+(v-y)*(t-x)/(u-x)) for t in grid if min(x,u)<t<max(x,u)]+[(u,v)]
-        if x!=u:
-            path.sort(reverse=x>u)
-        for p,q in pairwise(path):
-            m.face([point(*p,-.002),point(*q,-.002),
-                    point(*q,.004),point(*p,.004)],m.linen)
+    f=Face(m.mesh,lambda u,v:m.pt(u,.0,v))
+    f.pt=lambda u,v,z:m.pt(*point(u,1.391+v,.004+z))
+    f.back=-.006
+    size=.46
+    for path,width in mark(key):
+        fine=[]
+        for (a,b),(c,d) in pairwise(path):
+            n=max(1,math.ceil(size*math.hypot(c-a,d-b)/.036))
+            fine.extend(((a+(c-a)*j/n)*size,(b+(d-b)*j/n)*size) for j in range(n))
+        fine.append(tuple(size*q for q in path[-1]))
+        f.strip(fine,max(.011,width*size*.8),.0,m.linen)
 
 
 def hang(m,i,badge):
     grid,rows=_folds(i)
     _cloth(m,i,rows)
-    _thread(m,i,grid,rows,("TEA","TEA","TRADE","SPICE")[i])
+    _stitch(m,i,grid,rows,("broth","jar","crown","petal")[i])
     d=depth(i,2.684)
     m.beam((-.752,-d-.076,2.684),(.752,-d-.076,2.684),.055,m.brass,n=10)
     for x in (-.704,.704):

@@ -31,7 +31,9 @@ ICE=(.692,.844,1.)
 
 
 def piece():
-    return Part(ChunkMesh(tuple(PALETTE.values())+INLAYS))
+    mesh=ChunkMesh(tuple(PALETTE.values())+INLAYS)
+    mesh.signage="quiet"
+    return Part(mesh)
 
 
 def lamp(pos,look,size,lm,radius,colour=SHELL,axis=(1.,.0,.0)):

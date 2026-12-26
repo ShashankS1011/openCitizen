@@ -17,24 +17,13 @@ from ...crowns.saddle import (
     SLATE,
     SPAR,
 )
-from .stones import IVORY, LOW, TILE, VAULT, WALK, sides
+from . import causeway
+from .stones import IVORY, LOW, VAULT, sides
 
 
 def foundation(m):
     # The original buried skirt meets the chamfered bearing plinth.
-    m.loft(
-        [
-            rect(0.0, 0.0, z, 2 * w, 2 * w, r)
-            for z, w, r in (
-                (-28.0, 97.9352, 22.0),
-                (-0.27, 93.278, 21.39),
-                (0.238, 93.19, 21.32),
-                (WALK, 93.04, 21.26),
-            )
-        ],
-        TILE,
-        True,
-    )
+    causeway.plinth(m)
     # One structural transfer over the open public halls. The eight
     # lower shoulders of the retained upper body penetrate this cap.
     m.loft(
@@ -171,15 +160,15 @@ def lightwell(q, width, tag, spans):
 def wing(q, sector):
     for sign in (-1.0, 1.0):
         p = q.moved(side=sign)
-        for i, x in enumerate((16.0, 40.0, 64.0)):
-            pier(p.moved(x, -85.649), i)
+        for i, x in enumerate(causeway.PIERS):
+            pier(p.moved(x, causeway.STREET), i)
         lightwell(
             p.moved(39.5, -86.5, LOW),
             52.98,
             sector + 2 * (sign > 0),
             [(-11.5, 20.782, 4, 3), (12.5, 20.782, 4, 3)],
         )
-        for x in (16.0, 40.0, 64.0):
+        for x in causeway.PIERS:
             # A load path from the rib through the curb storeys.
             p.box(x, -87.19, 15.849, 2.346, 2.773, 11.532, SLATE, True, cut=0.583)
             for u in (-0.746, 0.746):

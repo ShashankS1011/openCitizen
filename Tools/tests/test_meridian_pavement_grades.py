@@ -64,6 +64,33 @@ class CornerTests(unittest.TestCase):
             np.testing.assert_array_equal(q[-2:], last)
             np.testing.assert_array_equal(seat(road, q, first, last), q)
 
+    def test_new_paving_alongside_an_older_riser(self):
+        """A sole on a new deck can still clip an old corner to one side."""
+        from Tools.sites.city_gen_v2.districts import crossings_kerbs as kerbs
+        from Tools.sites.city_gen_v2.urban_blocks.verify.layout import Walk
+        from Tools.sites.city_gen_v2.urban_blocks.verify.replay import measure
+        from Tools.sites.city_gen_v2.urban_blocks.verify.tests.test_geometry import quad
+
+        obstacle = quad(
+            (-0.089, 0.12, 0.256),
+            (0.073, 0.12, 0.256),
+            (0.073, 0.699, 0.256),
+            (-0.089, 0.699, 0.256),
+        )
+        base = scene(floor(-2.0, 2.0) + obstacle)
+        deck = scene(floor(-2.0, 2.0, 0.163, 0.163))
+        combined = kerbs._Joined(base, deck)
+        line = np.array([[-1.0, 0.0, 0.17], [1.0, 0.0, 0.17]])
+        self.assertTrue(measure(combined, [Walk(0, 18, line, None)])["failures"])
+        for path in (line, line[::-1]):
+            fitted = kerbs._adjust(deck, path, base)
+            np.testing.assert_array_equal(fitted[[0, -1]], path)
+            np.testing.assert_array_equal(fitted[:, 1], 0.0)
+            self.assertFalse(list(floor_gaps(combined, fitted)))
+            self.assertLess(fitted[:, 2].max(), 0.20)
+            self.assertGreater(fitted[:, 2].max(), 0.17)
+            self.assertFalse(measure(combined, [Walk(0, 18, fitted, None)])["failures"])
+
     def test_surface_search_rejects_lower_level_and_disconnected_platforms(self):
         tiles = scene(floor(-5, -0.70) + floor(0.70, 5) + floor(-5, 5, -2.0, -2.0))
         ramp = scene(floor(-5, 5, -0.15, 0.15) + floor(-5, 5, -2.0, -2.0))

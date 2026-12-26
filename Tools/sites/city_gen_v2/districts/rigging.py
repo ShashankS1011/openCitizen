@@ -11,6 +11,8 @@ from math import ceil, dist, floor, atan2, degrees
 
 import shapely as s
 
+from . import public_art
+
 from ..urban_blocks.plans import Axis, edges, union
 from . import planting
 from .verge import tea
@@ -137,7 +139,7 @@ def plan(out):
     # An overhead traverse can pass a low awning. The hoist, sculpture,
     # trees, planted arbors and upper stairs each own their airspace.
     forbidden = [p.reserve for p in out.shelters]
-    forbidden.extend(q.canopy for q in out.stands if q.key.endswith(('_hoist','_orrery')))
+    forbidden.extend(q.canopy for q in out.stands if q.key.endswith('_hoist') or q.key in public_art.EXHIBITS)
     forbidden.extend(s.Point(a.x,a.y).buffer(3.) for key,a,_ in planting.plant(out)
                      if key == planting.LINDEN)
     forbidden.extend(q.base for q in out.machines)

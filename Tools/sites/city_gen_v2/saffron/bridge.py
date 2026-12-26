@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 
+from .. import quiet_signs
 from ..capital.motifs import arrow
 from .craft import canopy, lanterns, panel, rail, shade
 from .plan import (ALLEY, BALCONY, BASE, CLOCK_1, CLOCK_2, DECK, DOWN, END, GOING, LAND,
@@ -112,8 +113,7 @@ def _cables(p):
             for s in (-1.,1.):
                 q=p.moved(X+s*2.433,y-.221,z+2.188,0. if s>0. else 180.)
                 panel(q,.673,2.108)
-                for j,ch in enumerate("WALK" if s>0. else "RAIL"):
-                    q.text(ch,.0,-.149,.659-.433*j,.263,.353,p.cyan)
+                quiet_signs.column(q,.0,-.149,.0,.263,1.652,"RAIL WALK",p.cyan)
 
 
 def rise(p):

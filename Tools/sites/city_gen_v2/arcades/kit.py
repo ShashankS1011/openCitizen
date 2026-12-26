@@ -41,6 +41,9 @@ def compile_kit(directory=a.KIT,selection=None):
         if selection and name not in selection:
             continue
         p=Part()
+        p.mesh.signage="quiet"
+        if name.startswith("ap01_name_"):
+            p.mesh.sign_gap=.0075  # to the fascia of the arcade house behind it
         build(p)
         for entry in p.export(name,directory):
             print(entry['id'],entry['triangles'],entry.get('collision_triangles',0),len(entry["materials"]),flush=True)

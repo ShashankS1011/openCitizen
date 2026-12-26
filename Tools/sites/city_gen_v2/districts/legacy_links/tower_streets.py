@@ -81,6 +81,7 @@ def install(district, data, traffic, approaches):
     shops = arcades.install(data, traffic, approaches.hosts, folders=district.folders)
     (district.work/"tower_arcades.json").write_bytes(packed(shops))
     print("Outer tower shops", shops["summary"], flush=True)
-    from .. import terrace_life
-    terrace_life.install(district,data,traffic,approaches.hosts,points)
+    from .. import parvis, terrace_life
+    furniture = terrace_life.install(district,data,traffic,approaches.hosts,points)
+    parvis.install(district, data, approaches.hosts, batch, furniture["sites"])
     return batch

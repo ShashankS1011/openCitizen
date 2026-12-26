@@ -200,7 +200,24 @@ def _drape(scene, u, v):
     return pts[grade.simplify(pts[:, 2], 0.004)]
 
 
-def _fit(district, route, trial, *, obstacles=None):
+def _pin_ends(points, first, last):
+    """Carry the descent from a fixed sill back onto its adjoining pavement.
+
+    The upward grade envelope can lift a registered address when the first
+    sample is very close to a raised traction plate. Keep its exact XYZ.
+    Limit the approach from both ends. A candidate still needs full interval
+    support, both body sweeps and a new grade check after quantisation.
+    """
+    result = points.copy()
+    result[0], result[-1] = first, last
+    for leg in (result, result[::-1]):
+        for i in range(1, len(leg) - 1):
+            rise = .655 * math.dist(leg[i, :2], leg[i - 1, :2])
+            leg[i, 2] = min(leg[i, 2], leg[i - 1, 2] + rise)
+    return result
+
+
+def _fit(district, route, trial, *, obstacles=None, pin_addresses=False):
     a, b = route.a, route.b
     walk = c.Walk(0, c.GROUP, np.vstack((a[::-1], trial, b)), None)
     scene = district.scene([walk])
@@ -219,6 +236,10 @@ def _fit(district, route, trial, *, obstacles=None):
         path.extend(piece[1:])
     points = np.array([*path[:-1], *b])
     grade.smooth_grade(points[len(a) - 1 : len(points) - len(b) + 1])
+    if pin_addresses and len(a) == len(b) == 1 and (
+        not np.array_equal(points[0], a[0]) or not np.array_equal(points[-1], b[0])
+    ):
+        points = _pin_ends(points, a[0], b[0])
     try:
         points = grade.seat(scene, np.round(points, 5), a, b)
     except ValueError:

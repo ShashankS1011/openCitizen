@@ -105,6 +105,7 @@ def compile_kit(directory=KIT,selection=None):
         if selection is not None and name not in selection:
             continue
         part=Part()
+        part.mesh.signage="quiet"
         assemble(part)
         for entry in part.export(name,directory):
             pid=entry["id"]

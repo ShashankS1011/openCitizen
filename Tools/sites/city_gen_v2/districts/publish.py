@@ -108,6 +108,8 @@ class District:
         upper = uppers.stage(self.work, preview, self.jobs, folders=self.folders,
                              supports=self.supports, refits=self.refits)
         self.jobs = upper['jobs']
+        from .rowhouse import plant
+        upper['summary']['roof_slots'] = plant.integrate(self.assemblies, self.jobs)
         _with_curbs(self.assemblies, upper)
         apron = skyport.stage(self.work, self.jobs)
         self.jobs = apron['jobs']
@@ -145,7 +147,7 @@ class District:
                 stairs=self.stairs, summary=banks["summary"], placements=banks["placements"])))
             print("Street walls and stairs", banks["summary"], flush=True)
         self.assemblies['placements'].extend(self.shared)
-        podia.mark(self.assemblies, self.towers, towers["shared"])
+        podia.mark(self.assemblies, self.towers, towers["shared"], jobs=towers["jobs"])
         if self.towers:
             self.assemblies['placements'].extend(banks["placements"])
             self.shared.extend(banks["placements"])
@@ -173,7 +175,7 @@ class District:
         data['survey_walks'].extend(self.films)
         data['span_refits'] = self.refits
         from . import fixture_refits
-        fixtures = fixture_refits.records(self.rows)
+        fixtures = fixture_refits.records(self.rows, folders=self.folders)
         if fixtures:
             from ....unreal import import_meridian_ground
             data['fixture_refits'] = fixtures
@@ -181,8 +183,7 @@ class District:
         if self.towers:
             from ....unreal import import_meridian_podia
             from . import podia
-            from .crowns import frames
-            frames.check(data, self.towers)
+            podia.check_frames(data, self.towers)
             import_meridian_podia.attach(data, self.work/"meridian_podia")
             entrances = podia.connect(data, self.jobs, self.towers, folders=self.folders)
             (self.work/"towers.json").write_bytes(packed(entrances))
@@ -205,6 +206,22 @@ class District:
                   "added", sum("walk" in r for r in galleries), flush=True)
         from . import lookouts
         lookouts.install(self, data, galleries)
+        from .verge import seating
+        seats = seating.connect(data, self.jobs, self.plans, self.rows, folders=self.folders)
+        (self.work / "street_seats.json").write_bytes(packed(seats))
+        print("Street bench and tea visits", seats["summary"], flush=True)
+        from . import through_streets
+        links = ()
+        if fixture_refits.on_boulevards(self.folders):
+            links = through_streets.connect(data, self.jobs, self.crossings, folders=self.folders)
+            from . import through_infill
+            links.extend(through_infill.connect(data, self.jobs, self.plans, self.crossings,
+                                                folders=self.folders))
+        if links:
+            report = read(self.work / "crossings.json")
+            report["crossings"] = self.crossings
+            (self.work / "crossings.json").write_bytes(packed(report))
+            print("Additional through streets", len(links), "total", len(self.crossings), flush=True)
         offsets = {}
         data["activity"] = dict(version=1, places=[])
         for job, plan in zip(self.jobs, self.plans, strict=True):
@@ -281,13 +298,27 @@ class District:
         data['walkways'] = network
         (self.work/'aisles.json').write_bytes(packed(aisles.audit(data, lanes)))
         from .roadside import fittings
-        from .legacy_links import tower_streets
+        from itertools import chain
+        from .legacy_links import landmarks, tower_streets
         forecourts = tower_streets.prepare(self, data)
         nursery = self.work / "meridian_nursery"
+        preserved, stairways = landmarks.reserve(self, data)
+        lanes = chain(forecourts.lanes(), stairways)
+        vaults = fixture_refits.on_boulevards(self.folders)
+        if vaults:
+            from .lower_city import tenants
+            from . import public_lanes
+            lanes = chain(lanes, tenants.verges(), public_lanes.reserve())
         streets = fittings.install(self, data, nursery=nursery if nursery.exists() else None,
-                                   reserved=forecourts.lanes())
+                                   reserved=lanes)
         print("Street furniture settings", len(streets), flush=True)
         batch = tower_streets.install(self, data, traffic, forecourts)
+        from .rowhouse import lookout
+        lookout.install(self, data, traffic, forecourts.hosts)
+        landmarks.install(self, data, traffic, expected=preserved)
+        if vaults:
+            tenants.install(self, data, traffic)
+            public_lanes.install(self, data, traffic)
         network = data["walkways"]
         (self.work/'pedestrian.json').write_bytes(packed(dict(traffic=traffic, grades=grades)))
         if grades["unresolved"]:

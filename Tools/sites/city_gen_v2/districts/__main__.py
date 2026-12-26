@@ -30,8 +30,12 @@ def build(argv=None):
     cli.add_argument('--block', type=int, action='append', default=[], help='Include an ordinary lot')
     cli.add_argument('--around', type=int, nargs=2, action='append', default=[], metavar=('LOT','RINGS'))
     cli.add_argument('--compact', action='store_true', help='Use the original three clusters without the connecting streets')
+    cli.add_argument('--add', type=int, metavar='N',
+                     help='Continue the current signed street plan by N lots (default 0)')
     cli.add_argument('--grow', type=int, metavar='N',
-                     help='Add N ordinary addresses to the production streets, infill first')
+                     help='Start a fresh sequence on the original streets or --extend-from baseline')
+    cli.add_argument('--extend-from', type=Path, metavar='PRIOR',
+                     help='Use the signed walks of a previous district build to plan --grow')
     cli.add_argument('--hold', type=int, action='append', default=[], metavar='LOT',
                      help='Defer a pending lot during --grow without waiving a street link')
     cli.add_argument('--ground-source', type=Path, help='Archived loc_kit for the seven fitted streets')
@@ -39,8 +43,16 @@ def build(argv=None):
     action.add_argument('--list', action='store_true', help='Print addresses only')
     action.add_argument('--publish', action='store_true', help='Install after the final collision audit')
     args = cli.parse_args(argv)
+    if args.add is not None and (args.add < 0 or args.grow is not None or
+                                 args.compact or args.block or args.around):
+        cli.error('--add requires a nonnegative count on the current production streets')
     if args.grow is not None and (args.grow < 0 or args.compact or args.block or args.around):
         cli.error('--grow requires a nonnegative count and the complete production streets')
+    if args.extend_from is not None:
+        if args.grow is None or args.work.resolve() == args.extend_from.resolve():
+            cli.error('--extend-from requires --grow and a separate work directory')
+        if args.observations is None:
+            args.observations = args.extend_from / 'observations.json'
     if args.hold and args.grow is None:
         cli.error('--hold requires --grow')
     for root in args.folder:
@@ -54,9 +66,17 @@ def build(argv=None):
     rows = {r['bid']:r for r in json.loads(data)}
     ids = (precincts.select(rows, args.block, args.around)
            if args.block or args.around else precincts.select(rows, compact=args.compact))
-    if args.grow is not None:
+    plan = None
+    if args.extend_from is not None:
+        from . import infill
+        plan = infill.read(rows, args.extend_from)
+        ids = plan.select(args.grow, held=args.hold)
+    elif args.grow is not None:
         from .growth import Growth
         ids = Growth(rows, base=ids).select(args.grow, held=args.hold)
+    elif not (args.block or args.around or args.compact):
+        from . import infill
+        plan, ids = infill.production(rows, args.add or 0)
     batches = precincts.components(rows, ids)
     for i, sites in enumerate(batches, start=1):
         print('District', i, 'has', len(sites), 'blocks', *sites, flush=True)
@@ -80,6 +100,9 @@ def build(argv=None):
     source = Source(ids, survey, folders=(*args.folder, overlay) if overlay else args.folder)
     if source.buildable != ids:
         raise ValueError('Reserved sites changed since the survey')
+    if plan is not None:
+        exchanges = infill.prepare(source, plan, held=args.hold)
+        print('Frontage exchanges', len(exchanges), exchanges, flush=True)
     sections = sorted([*habitat.FIXED, *ids])
     layers.generate(SimpleNamespace(library=[], stairs=True, section=sections,
                                     publish=False, block=[], work=work))

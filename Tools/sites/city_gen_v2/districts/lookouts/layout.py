@@ -16,7 +16,7 @@ from ...quarters.publish import KIT, Library, packed
 from ...urban_blocks import kit, publish
 from ..roadside import fittings
 
-PREFIXES = ("ub49_highwalk_", "ub49_streetlife_deck_")
+PREFIXES = ("ub49_highwalk_", "ub49_streetlife_deck_", "ub49_foot_foundry_", "ub49_vault_", "ub49_gardenhouse_", "ub49_cracker_", "ub49_shift_", "ub49_plantroom_", "ub49_rainwalk_", "ub49_archivolt_")
 
 
 def _digest(poses):

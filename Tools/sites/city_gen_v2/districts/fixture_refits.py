@@ -7,14 +7,26 @@ an optional change of yaw. A missing target deactivates only this address.
 from __future__ import annotations
 
 import math
+from pathlib import Path
+
+from . import pavement_refits, terrace_fixtures
 
 TREE = "mkst_tree_grate_planter_bed_4m"
 CROWN = "meridian_next_olive_crown"
 BENCH = "mkf_civic_planter_bench_4m"
 OLIVE = "mkhs_sculpted_olive_tree_planter_3m"
 CORE = "sub_vertical_transfer_core_12m"
+LAMP = "mkst_tall_civic_streetlamp_7m"
 ALLOWED = {CORE, TREE, CROWN, BENCH, OLIVE, "mkf_water_cistern_pod", "mkl_vending_dispenser_unit",
            "mkst_solar_shade_pergola_6m", "mku_grimy_vending_kiosk_2m", "mkst_terraced_amphitheater_bench_6m"}
+ALLOWED.update(key for _, key, _, _ in terrace_fixtures.REFITS)
+# Pieces with a front may also be turned to the street they serve. See street_fronts.py.
+TURNED = {"mkst_parcel_drop_locker_bank_4m", "mkst_cafe_bistro_patio_set_3m", "mkst_street_food_synth_cart_3m",
+          "mkf_street_kiosk_counter_4m", "mkst_public_comm_booth_pod_3m", BENCH,
+          "mkl_vending_dispenser_unit", "mku_grimy_vending_kiosk_2m", "mktr_ticket_holo_kiosk_2m"}
+ALLOWED.update(TURNED)
+# Equal pieces that give way to different ones, see plazas and wayside.
+ALLOWED.update(("st2_civic_plaza_monument_16m", "mkhs_holo_art_pedestal_2m", "mkhs_brass_wayfinding_monolith_3m", "mkf_aeroponic_foliage_cluster", "mkl_holo_directory_kiosk"))
 
 # (address, original part ID, old pose, destination). Keep each crown directly
 # over its matching planter, including the original planting depth and scale.
@@ -76,9 +88,21 @@ ROAD_CORES = (
 )
 
 
-def records(bids):
+def on_boulevards(folders):
+    """Use the most recent staged ground that would win the mesh lookup."""
+    from ....unreal import quarter_ground_receipt as receipt
+    for folder in reversed(tuple(folders)):
+        path = Path(folder) / receipt.RECEIPT
+        if path.is_file():
+            return receipt.read_receipt(path)["schema"] == "meridian_quarter_ground_v2"
+    return False
+
+
+def records(bids, *, folders=()):
     rows = (*ROAD_CORES, *BRIDGES, *CROSSINGS) if {87, 112} <= set(bids) else ()
-    return [[i, key, list(old), list(new)] for i, key, old, new in sorted(rows)] if rows else ()
+    if rows and on_boulevards(folders):
+        rows = (*rows, *terrace_fixtures.REFITS, *pavement_refits.records())
+    return [[i, key, list(old), list(new)] for i, key, old, new in sorted(rows, key=lambda r: r[0])] if rows else ()
 
 
 def _pose(v, sizes):
@@ -103,9 +127,11 @@ def corrections(active, changes):
         if key == CORE and (i, key, list(old), list(new)) not in ROAD_CORES:
             raise ValueError(f"Unsurveyed transfer core change at address {i}")
         actual, row = active[i]
-        if (actual != key and (key, actual) != (CROWN, "cy01_olive")) or list(row[2:]) != list(old):
+        alias = {CROWN: "cy01_olive", LAMP: "ft01_boulevard_lamp"}
+        if actual not in (key, alias.get(key, key)) or list(row[2:]) != list(old):
             raise ValueError(f"Stale street fixture at address {i}")
-        if new and (not 0. < math.dist(old[:3], new[:3]) <= 80. or abs(new[2]-old[2]) > 2.1
+        turned = key in TURNED and len(new) == 4 and new[3] != old[3]
+        if new and (not (turned or 0. < math.dist(old[:3], new[:3])) or math.dist(old[:3], new[:3]) > 80. or abs(new[2]-old[2]) > 2.1
                     or len(new) == 4 and not -360. <= new[3] <= 360.):
             raise ValueError(f"Unreasonable relocation at address {i}")
         output[i] = (actual, [*row[:2], *new, *row[2+len(new):]] if new else [])
@@ -113,7 +139,7 @@ def corrections(active, changes):
     return output
 
 
-def unseat(chunks, matching_tiles):
+def unseat(chunks, matching_tiles, *, boulevards=False):
     """Remove these bearings from ORIGINAL tape, preserving unrelated indices.
 
     For tile 14 (and 17/18), also apply streets.plinths.refit to the original
@@ -145,5 +171,10 @@ def unseat(chunks, matching_tiles):
                 (i, j) in skipped):
             raise ValueError(f"Stale bearing {i}:{j} for fixture {host}")
         skipped.add((i, j))
+    if boulevards:
+        extra = set(pavement_refits.bearings(chunks))
+        if skipped & extra or not {i for i, j in extra} <= selected:
+            raise ValueError("Unexpected boulevard fixture bearing")
+        skipped.update(extra)
     return [dict(ch, plinths=[v for j, v in enumerate(ch["plinths"]) if (i, j) not in skipped])
             if i in selected else ch for i, ch in enumerate(chunks)]

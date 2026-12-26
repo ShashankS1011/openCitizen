@@ -35,6 +35,7 @@ def stage(work, plan, jobs, *, folders=(), supports=(), refits=()):
     assets = Sources(folders)
     rows = list(clearance.context(assets, plan, jobs, supports, refits))
     from .. import podia
+    from ..rowhouse import mounts
 
     hosts = list(podia.hosts(jobs))
     fits = list(clearance.candidates(assets, rows))
@@ -46,6 +47,12 @@ def stage(work, plan, jobs, *, folders=(), supports=(), refits=()):
         skyline, count = crowns.select(assets, rows, paths, fits, hosts=hosts)
         fits.extend(skyline)
         pairs += count
+        if hosts:
+            # See the complete standing buildings, footings and bridge sockets
+            # before splitting their base meshes in podia.stage.
+            midrises, count = mounts.select(assets, rows, paths, fits)
+            fits.extend(midrises)
+            pairs += count
     if list(assets.changed()):
         raise ValueError("City changed during upper survey")
     accepted = [f for f in fits if not f.blocked]
@@ -58,10 +65,17 @@ def stage(work, plan, jobs, *, folders=(), supports=(), refits=()):
         blocks=len({f.bid for f in accepted}),
         approved=len(accepted),
         crowns=sum(
-            f.part.name.startswith(crowns.PREFIX) and not f.part.name.endswith("_stock")
+            f.part.name.startswith(crowns.PREFIX)
+            and not f.part.name.startswith(mounts.PREFIX)
+            and not f.part.name.endswith("_stock")
             for f in accepted
         ),
         shafts=sum(crowns.is_top(f.part.name) for f in accepted),
+        midrises=sum(f.part.name.startswith(mounts.PREFIX) for f in accepted),
+        midrises_rebuilt=sum(
+            f.part.name.startswith(mounts.PREFIX) and not f.part.name.endswith("_kept")
+            for f in accepted
+        ),
         shared=len(shared),
         held=len(fits) - len(accepted),
         checks=pairs,

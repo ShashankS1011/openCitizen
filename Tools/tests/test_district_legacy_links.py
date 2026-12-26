@@ -71,6 +71,15 @@ class Walks(unittest.TestCase):
         self.assertEqual(lanes.reachable(rows, held), [stairs, room])
         self.assertEqual(sum(held.values()),3)
 
+    def test_late_landmark_visits_are_not_quarter_gate_anchors(self):
+        layout = dict(architecture=[dict(block=701, entries=6), dict(block=88, entries=1)],
+                      walks=[[701,15,0,2,4, 0,3,4], [88,15,1,3,2, 1,4,2]],
+                      walkways=dict(points=[[0,0,1],[1,0,1]],portals=[2]))
+        self.assertEqual(list(dict(streets.registered(layout))),[(-1,1)])
+        layout['walkways']['portals'] = [1]
+        with self.assertRaisesRegex(ValueError, "graph portal"):
+            list(streets.registered(layout))
+
     def test_connect_around_a_court_but_not_over_a_void(self):
         court = s.box(0,0,10,10).difference(s.box(4,0,6,7))
         island = s.box(12,0,14,3)

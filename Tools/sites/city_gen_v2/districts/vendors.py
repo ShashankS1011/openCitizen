@@ -19,7 +19,8 @@ from ..urban_blocks.verify.design import sample_floor
 from ..urban_blocks.verify.geometry import body_hits
 from ..urban_blocks.verify.layout import Walk
 from ..urban_blocks.verify.replay import HEIGHT, RADIUS, REACH, SHOE
-from . import squares, street_trade
+from . import squares, street_kitchens, street_trade
+from .lower_city import merchants as vault_stalls
 from .formation import LIFT
 from .streetscape import HOURS
 
@@ -35,7 +36,15 @@ BOOTHS = {
 MARKETS = {"ub49_square_tea": "tea", "ub49_square_produce": "produce", "ub49_square_kettle": "tea"}
 # The terminal is laid out on the host apron. Only plaza stalls belong to
 # MARKETS, whose members all require a square footprint and queue policy.
-WORKTOPS = {**MARKETS, "ub49_apron_hall_ticket": "ticket", "ub49_apron_hall_tea": "tea", "ub49_highwalk_tea": "tea"}
+WORKTOPS = {
+    **MARKETS,
+    **{vault_stalls.PREFIX + name: name for name in vault_stalls.KINDS},
+    "ub49_apron_hall_ticket": "ticket",
+    "ub49_apron_hall_tea": "tea",
+    "ub49_highwalk_tea": "tea",
+    "ub49_foot_foundry_kettle": "tea",
+    **street_kitchens.WORKTOPS,
+}
 
 
 def _slot(t, a, floor, use, point, approach, *, reverse=False):

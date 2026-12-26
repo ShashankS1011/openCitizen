@@ -31,6 +31,7 @@ def compile_kit(directory=KIT):
     sections=[]
     for name,make in PIECES.items():
         body=Part()
+        body.mesh.signage="quiet"
         make(body)
         for part in body.export(name,directory):
             signature=hashlib.sha256((directory/(part["id"]+".glb")).read_bytes())

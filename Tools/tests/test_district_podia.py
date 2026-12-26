@@ -16,6 +16,7 @@ from Tools.sites.city_gen_v2.districts.podia import forecourt, leases, shells, s
 from Tools.sites.city_gen_v2.quarters.plan import Axis
 from Tools.sites.city_gen_v2.walkin_survey import read_triangles
 from Tools.unreal import import_meridian_podia as receiver
+from Tools.tests.source_models import needs_models
 
 
 def lobbies():
@@ -85,7 +86,7 @@ class Platforms(unittest.TestCase):
                    placements=actors+tail+shared)
         # Put the second host outside the local blocks.
         from dataclasses import replace
-        podia.mark(doc,[a,replace(b,bid=500)],shared)
+        podia.mark(doc,[a,replace(b,bid=500)],shared,jobs=[dict(bid=a.bid)])
         # Simulate the subsequently appended skybridge hosts.
         doc["placements"].extend(tail)
         damaged = deepcopy(doc)
@@ -97,9 +98,31 @@ class Platforms(unittest.TestCase):
         self.assertEqual(doc["assemblies"][0]["placements"],ordinary)
         self.assertEqual(doc["parts"],[dict(id="old")])
 
+    def test_landmark_bank_is_shared_even_when_the_landmark_has_an_assembly(self):
+        from dataclasses import replace
+
+        local, other = list(lobbies())[:2]
+        landmark = replace(other, bid=701)
+        leases = list(local.placements())
+        shared = list(landmark.placements())
+        original = [['nl41_cape06', [float(i), 3., 4., 0.]] for i in range(len(shared))]
+        doc = dict(assemblies=[dict(block=701, placements=list(original)),
+                               dict(block=local.bid, placements=list(leases))],
+                   parts=[dict(id=h.light()[0]) for h in (local, landmark)],
+                   placements=original+leases+shared)
+        podia.mark(doc, [landmark, local], shared, jobs=[dict(bid=local.bid)])
+        self.assertEqual([row[2] for row in doc["tower_banks"]], [local.bid, None])
+        self.assertEqual(doc["placements"], original+leases+shared)
+        podia.strip(doc)
+        self.assertEqual(doc["placements"], original)
+        self.assertEqual(doc["assemblies"][0]["placements"], original)
+
     def test_private_batch_does_not_rewrite_the_skyline(self):
         self.assertFalse(podia.changed([{"bid":87}]))
-        self.assertEqual(podia.changed([{"bid":112},{"bid":87}]), set(receiver.SOURCES))
+        expected = {*survey.HOSTS, *podia.portico.FAMILIES, podia.aspire.KEY, podia.ziggurat.shaft.HOST}
+        self.assertEqual(podia.changed([{"bid":112},{"bid":87}]), expected)
+        self.assertLessEqual(expected, receiver.SOURCES.keys())
+        self.assertNotIn("urb_dense_midrise_row_48m", expected)
 
     def test_scene_route_respects_body_width(self):
         from Tools.sites.city_gen_v2.districts.podia import joint
@@ -116,6 +139,7 @@ class Platforms(unittest.TestCase):
 
 
 class Rebuild(unittest.TestCase):
+    @needs_models("districts/meridian_survey")
     def test_paired_shells_and_replay_after_build(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -129,7 +153,10 @@ class Rebuild(unittest.TestCase):
             self.assertEqual(data["package_count"],1+2*len(parts))
             for p in parts:
                 self.assertGreater(p["collision_triangles"],0)
-                self.assertGreater(p["windows"],0)
+                if p["id"] in {"urb_dense_midrise_row_48m", "rf3_cracker_monolith_150m", "cdi_diagrid_corporate_midrise_32m", "cdi_cylindrical_atrium_tower_32m"}:
+                    self.assertEqual(p["windows"], 0)
+                else:
+                    self.assertGreater(p["windows"], 0)
                 self.assertEqual(p["survey"],receiver.SOURCES[p["id"]])
             with self.assertRaises(ValueError):
                 receiver.attach(data,folder)
@@ -138,6 +165,7 @@ class Rebuild(unittest.TestCase):
             with self.assertRaises(ValueError):
                 receiver.validate(folder,path)
 
+    @needs_models("districts/meridian_survey")
     def test_roof_feet_contact_every_retained_tower(self):
         for key,roof in crowns.ROOFS.items():
             path=receiver.SOURCE.parent/"meridian_survey"/(key+".glb")

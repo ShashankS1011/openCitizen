@@ -165,9 +165,7 @@ def install(work):
     if plan.get("tower_refits"):
         from ....unreal import import_meridian_podia as podium
         from ..districts import podia
-        from ..districts.crowns import frames
-        removed = {row[0] for row in plan["renewal"]["rows"]}
-        frames.check(plan, podia.surviving(podium.SOURCES, removed))
+        podia.check_frames(plan)
         towers = work / podium.SOURCE.name
         parts = podium.validate(towers, path)
         podium.SOURCE.mkdir(parents=True, exist_ok=True)

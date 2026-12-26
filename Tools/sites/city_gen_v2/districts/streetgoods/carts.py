@@ -130,6 +130,11 @@ def _drawbar(q):
 
 def haul(m):
     """A rotary compressor lashed to a short-wheelbase dock dolly."""
+    loaded(m, _capsule)
+
+
+def loaded(m, cargo):
+    """Common powered frame. The top is 449 mm above the paving."""
     q = m.moved(y=0.54)
     for yaw in (0, 180):
         side = q.moved(yaw=yaw)
@@ -154,7 +159,7 @@ def haul(m):
         n=3,
     )
     q.solid(0, 0, 0.333, 2.065, 0.99, 0.221, cut=0.11)
-    _capsule(q)
+    cargo(q)
     _drawbar(q)
 
 
@@ -196,7 +201,14 @@ def _stack(q, number):
 
 def trolley(m):
     """The upper rail carries a tea urn, a lidded hamper and serving bowls."""
+    q = catering(m)
+    _tea(q)
+
+
+def catering(m, paint=None):
+    """Serving cart with insulated under-counter storage and folding handles."""
     q = m.moved(y=0.42)
+    paint = q.blue if paint is None else paint
     for yaw in (0, 180):
         f = q.moved(yaw=yaw)
         for x in (-0.462, 0.462):
@@ -204,7 +216,7 @@ def trolley(m):
             _wheel(wheel, 0.102, q.brass, 12)
             wheel.solid(0, 0.017, 0.104, 0.157, 0.102, 0.232, cut=0.027)
             f.drum(x, -0.283, 0.489, 0.027, 0.027, 0.652, q.brass, 8)
-            f.drum(x, -0.283, 0.291, 0.044, 0.044, 0.113, q.blue, 8)
+            f.drum(x, -0.283, 0.291, 0.044, 0.044, 0.113, paint, 8)
         f.box(0, -0.323, 0.386, 1.033, 0.026, 0.043, q.brass, cut=0.012)
     for z in (0.22, 0.816):
         q.taper(
@@ -215,7 +227,7 @@ def trolley(m):
             0.702,
             0.126,
             [(-0.08, 0.049), (-0.044, 0), (0.012, 0), (0.022, 0.012)],
-            q.blue,
+            paint,
             n=3,
         )
         q.box(0, 0, z + 0.024, 1.112, 0.644, 0.021, q.timber, cut=0.083, segments=3)
@@ -226,7 +238,7 @@ def trolley(m):
         case.taper(
             0, 0, 0, 0.434, 0.504, 0.078, [(-0.008, 0.034), (0.044, 0), (0.34, 0), (0.39, 0.04)], q.graphite
         )
-        case.box(0, 0, 0.362, 0.447, 0.51, 0.052, q.blue, cut=0.071, segments=2)
+        case.box(0, 0, 0.362, 0.447, 0.51, 0.052, paint, cut=0.071, segments=2)
         eye(case.elevation(0, -0.244, 0.274), 0.201, 0.046, q.brass)
     q.cable(
         [
@@ -246,6 +258,10 @@ def trolley(m):
     q.beam((0.677, -0.18, 1.051), (0.677, 0.18, 1.051), 0.055, q.tire, n=8)
     q.solid(0, 0, 0.508, 1.132, 0.682, 0.686, cut=0.107)
     q.solid(0.572, 0, 0.93, 0.171, 0.556, 0.242, cut=0.053)
+    return q
+
+
+def _tea(q):
     _urn(q.moved(-0.281, 0.053, 0.848, yaw=-9))
     tray = q.moved(0.221, 0.117, 0.849, yaw=-3)
     tray.taper(0, 0, 0, 0.48, 0.333, 0.101, [(-0.006, 0.017), (0.16, 0), (0.183, 0.014)], q.timber, n=3)
