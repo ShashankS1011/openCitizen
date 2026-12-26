@@ -1,6 +1,7 @@
 #include "SpaceCharacter.h"
 #include "SpaceFootHud.h"
 #include "SpaceBenchWorld.h"
+#include "SpaceRampHelp.h"
 #include "SpaceStreetcar.h"
 #include "SpaceShuttle.h"
 #include "SpaceRainHouse.h"
@@ -1666,6 +1667,9 @@ void ASpaceCharacter::Tick(const float DeltaSeconds)
 		Movement->BrakingDecelerationWalking = RunOutA > 0. ? static_cast<float>(RunOutA) : 1400.f;
 		AddMovementInput(HeadingCm, static_cast<float>(Commands.Forward));
 		AddMovementInput(SideCm, static_cast<float>(Commands.Right));
+		// (Whoever pushes on along the ramp and does not get in is taken over what holds them.)
+		static FSpaceRampHelp RampHelp;
+		RampHelp.Tick(*this, Ship, HeadingCm * Commands.Forward + SideCm * Commands.Right, DeltaSeconds);
 		if (Commands.bJump)
 		{
 			Jump();
