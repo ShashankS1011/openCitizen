@@ -550,6 +550,11 @@ def solid():
         for face in blade.faces:
             face.grid(side, "Carbon", np.array((0., .06, .2, .4, .7, 1.)), blade.span)
         blade.shut(side)
+    # The belly rises aft and would stand 6 cm over the deck inside the ramp's door, a step nobody gets over: within the deck's box it ends
+    # just under the boots.
+    for tris in skin.p["Carbon"]:
+        inside = (tris[:, :, 0] < -5.99).all(1) & (abs(tris[:, :, 1]) < 1.6).all(1) & (tris[:, :, 2] < .1).all(1) & (tris[:, :, 2].max(1) > 0.)
+        tris[inside, :, 2] = np.minimum(tris[inside, :, 2], -.02)
     x, centre, wide, high = NOZZLE
     _tube(side, [loop(x, centre, wide*1.05, high*1.05, 2.5, 16), loop(EXHAUST, centre, wide*1.1, high*1.1, 2.5, 16)], "Carbon", cap=(0,))
     return skin.add(side).add(side.mirrored())

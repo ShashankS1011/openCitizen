@@ -7,7 +7,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"Tools/blender/ships_v7"))
+import wyvern2_hull
 import wyvern3_hold as hold
+import wyvern3_lines as lines
 import wyvern3_stow as stow
 
 
@@ -35,6 +37,15 @@ class Hold(unittest.TestCase):
         p = self.inside(-4.80, -.80)
         floor = p[(np.abs(p[:, 1]) < .90) & (p[:, 2] < 1.)]
         self.assertLess(float(floor[:, 2].max()), .006)
+
+    def test_nothing_solid_stands_in_the_way_aboard(self):
+        """From a step outside the ramp's hinge to the hold nothing one walks against: a lip of 6 cm there once kept people outside."""
+        with lines.laid():
+            solid = wyvern2_hull.solid()
+        t = np.concatenate([np.concatenate(k) for k in solid.p.values()])
+        low, high = t.min(1), t.max(1)
+        way = (low[:, 0] < -4.9) & (high[:, 0] > -7.6) & (low[:, 1] < .9) & (high[:, 1] > -.9) & (low[:, 2] < 1.9) & (high[:, 2] > .004)
+        self.assertEqual(t[way].round(2).tolist(), [])
 
     def test_the_catches_lie_in_the_wells(self):
         text = (ROOT/"Source/SpaceGame/Private/SpaceWyvernCabin.cpp").read_text()
