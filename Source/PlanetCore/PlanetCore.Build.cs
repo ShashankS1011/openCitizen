@@ -7,6 +7,7 @@ public class PlanetCore : ModuleRules
     public PlanetCore(ReadOnlyTargetRules Target) : base(Target)
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        bUseUnity = false; // every file has helpers of its own under the same names; merged into one they clash
         PublicDependencyModuleNames.AddRange(new[] { "Core" });
     }
 }

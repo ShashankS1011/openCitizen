@@ -21,7 +21,8 @@ public:
     bool hides(const NodeId& node) const;
 
 private:
-    static constexpr int Rays = 240, Rings = 56;
+    static constexpr int Rays = 240;
+    static constexpr int Rings = 56;
     Vec3d Eye, Up, North, East;
     double RadiusM = 0.0, FirstM = 0.0, Growth = 1.0; // the rings' distances: FirstM * Growth^k
     std::vector<uint8_t> Seen;                      // Rays x Rings
