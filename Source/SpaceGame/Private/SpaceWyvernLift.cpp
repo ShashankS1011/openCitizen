@@ -179,9 +179,9 @@ TSharedPtr<FSpaceWyvernLift> FSpaceWyvernLift::Build(UStaticMeshComponent& Hull,
 
 TSharedPtr<FSpaceWyvernLift> FSpaceWyvernLift::BuildAirOnly(UStaticMeshComponent& Hull, const TArray<FVector4>& NozzlesM)
 {
-	// (-PriorJets: the plain cone she flew with before. -LandingDust: dust, spray, vapour; off until a film of it has been compared.)
+	// (-PriorJets: the plain cone she flew with before. -PriorLandingDust: nothing stirs beneath her.)
 	const bool bJets = ASpaceEffects::HasJets();
-	static const bool bDust = FParse::Param(FCommandLine::Get(),TEXT("LandingDust"));
+	static const bool bDust = !FParse::Param(FCommandLine::Get(),TEXT("PriorLandingDust"));
 	if (!bJets && !bDust) { return {}; }
 	auto Rig = MakeShared<FSpaceWyvernLift>();
 	Rig->Root = &Hull;
