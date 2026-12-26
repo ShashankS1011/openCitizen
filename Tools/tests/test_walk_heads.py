@@ -37,7 +37,7 @@ def looks(clip, lift=0.):
     return sorted(out)[len(out)//2]
 
 
-@unittest.skipUnless(CLIPS.is_file(), "the captured walks come with the asset download (Docs/SETUP.md)")
+@unittest.skipUnless(CLIPS.is_file(), "SourceAssets/captured/100style/walks.json is neither in the repository nor in the asset download")
 class WalkHeads(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
