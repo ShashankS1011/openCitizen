@@ -5,6 +5,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/VolumeTexture.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/PackageName.h"
@@ -117,6 +118,40 @@ double SpaceNightAir::StarGain(const double NightEV, const double AltM)
 	return FMath::Pow(2., .9 * FMath::Min(FMath::Lerp(NightEV, 11.8, Space(AltM)) - 11.8, 0.));
 }
 
+// The camera moves after these were put down about its last place: at a few hundred metres a second the card stood behind the lens, and the edge of a
+// world's shadow lay beside the ship. So both go along once the camera has its place. (-PriorEyeOrder: they stay. SpacePrecipitation.cpp has the same.)
+namespace
+{
+	FVector LaidAt = FVector::ZeroVector;
+
+	void FollowEye(UWorld* Of, ELevelTick, float)
+	{
+		const APlayerController* PC = Of ? Of->GetFirstPlayerController() : nullptr;
+		if (!PC) { return; }
+		FVector Eye;
+		FRotator Turn;
+		PC->GetPlayerViewPoint(Eye, Turn);
+		AStaticMeshActor* const Lies = Card.Get();
+		if (Lies && Lies->GetWorld() == Of && Lies->GetStaticMeshComponent()->IsVisible())
+		{
+			const FVector Look = Turn.Vector();
+			Lies->SetActorLocationAndRotation(Eye + Look * 60., FRotationMatrix::MakeFromZ(-Look).Rotator());
+		}
+		AStaticMeshActor* const Dark = Screen.Get();
+		if (Dark && Dark->GetWorld() == Of && Dark->GetStaticMeshComponent()->IsVisible() && !LaidAt.IsZero())
+		{
+			Dark->SetActorLocation(Dark->GetActorLocation() + Eye - LaidAt);
+		}
+		LaidAt = FVector::ZeroVector; // (once for each time it is put down)
+	}
+
+	void Follows()
+	{
+		static const bool bOnce = [] { if (!FParse::Param(FCommandLine::Get(), TEXT("PriorEyeOrder"))) { FWorldDelegates::OnWorldPostActorTick.AddStatic(&FollowEye); } return true; }();
+		(void)bOnce;
+	}
+}
+
 void SpaceNightAir::Shade(const APlanetActor& World, const FVector& ViewCm, const FVector& Up, const FVector& ToSun, const double AltM)
 {
 	static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorWorldShade"));
@@ -152,6 +187,8 @@ void SpaceNightAir::Shade(const APlanetActor& World, const FVector& ViewCm, cons
 	constexpr double FarCm = 200000., HalfCm = 400000.;
 	Screen->SetActorLocationAndRotation(ViewCm + ToSun * FarCm + Down * (HalfCm - FarCm * FMath::Tan(FMath::Clamp(Deep, -.05, 1.))), FRotationMatrix::MakeFromZX(ToSun, Down).Rotator());
 	Screen->SetActorScale3D(FVector(2. * HalfCm / 100.)); // (the plane is a metre wide)
+	LaidAt = ViewCm;
+	Follows();
 }
 
 void SpaceNightAir::Show(const APlanetActor& World, const FVector& ViewCm, const FVector& Ahead, const FVector& ToSun, const double AltM, UMaterialInstanceDynamic* Dome)
@@ -216,5 +253,6 @@ void SpaceNightAir::Show(const APlanetActor& World, const FVector& ViewCm, const
 	// A card over the whole view; the material looks past it.
 	Card->SetActorLocationAndRotation(ViewCm + Ahead * 60., FRotationMatrix::MakeFromZ(-Ahead).Rotator());
 	Card->SetActorScale3D(FVector(9.));
+	Follows();
 	Tell(*Paint, Above);
 }

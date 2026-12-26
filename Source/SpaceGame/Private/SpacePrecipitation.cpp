@@ -28,6 +28,7 @@
 #include "SpaceShip.h"
 #include "SpaceCloudscape.h"
 #include "SpaceDaylight.h"
+#include "SpaceRainSpeed.h"
 #include "SpaceStorm.h"
 
 namespace
@@ -47,6 +48,7 @@ namespace
 // The camera translates through the field. Turning never rotates the field.
 struct FSpacePrecipitation
 {
+	~FSpacePrecipitation() { FWorldDelegates::OnWorldPostActorTick.Remove(Following); }
 	using FParticle = planet::precipitation::Particle;
 	static constexpr int32 Quads = 6800;
 	static constexpr int32 Columns = 23;
@@ -82,6 +84,14 @@ struct FSpacePrecipitation
 	planet::Vec3d EyeM;
 	double Time = 0.;
 	double Speed = 0.;
+	double Whole = 1.;     // how much of what hides the distance is drawn: the same at any speed (Gain, for the single drops, falls with it)
+	double VeilDrawn = 0.; // what the veil of rain or snow really hides in this frame
+	SpaceDaylight::EyeTravel Travel;
+	FDelegateHandle Following;
+	FVector Stands = FVector::ZeroVector, Glass = FVector::ZeroVector; // where the field was put down, and the veil's middle from there
+	FVector Stepped = FVector::ZeroVector; // the eye's last step, m
+	double Before = 0., ToldBehind = 0.;   // how far before the lens the veil really stood
+	int32 VeilAt = -1;                     // its first corner
 	double GridAge = 0.;
 	double Floor = -400.;
 	int32 Used = 0, Rendered = 0, Blocked = 0, Splashes = 0, Queries = 0;
@@ -126,6 +136,13 @@ struct FSpacePrecipitation
 	double WhereX = 0., WhereY = 0.; // the eye in the air that the wind carries along, m
 	FVector2D Went = FVector2D::ZeroVector, Gone = FVector2D::ZeroVector; // how far the eye has gone, and the wind, m
 	uint32 DevilsMade = 0;
+
+	// (For comparison: all of it fades from 75 m/s on.)
+	static bool PriorSpeed()
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorRainSpeed"));
+		return bPrior;
+	}
 
 	planet::Vec3d ToLocal(const FVector& V) const
 	{
@@ -186,8 +203,46 @@ struct FSpacePrecipitation
 		static const bool bNoVeil = FParse::Param(FCommandLine::Get(), TEXT("NoRainVeil"));
 		bKnowsVeil = bKnowsPour && !bNoVeil && Look->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Zenith")), Any);
 		Particles.Reset(3050);
+		FWorldDelegates::OnWorldPostActorTick.Remove(Following); // (a new world makes a new mesh)
+		Following = FWorldDelegates::OnWorldPostActorTick.AddLambda([this, Mine = TWeakObjectPtr<UWorld>(&World)](const UWorld* Of, ELevelTick, float) { if (Of == Mine.Get()) { Follow(*Of); } });
 		for (uint32 I = 0; I < 3050; ++I) { Particles.Emplace(I); }
 		return true;
+	}
+
+	// The camera moves after all this was laid out about its last place: from ten metres a second on, at seventeen pictures a second, the veil half a
+	// metre before the eye stood behind the lens, and a storm in flight had lost its grey. In flight everything goes along with the camera. (On foot
+	// splashes belong to the ground: there only the veil is put down one step ahead, see Shroud.)
+	static bool PriorPlace()
+	{
+		static const bool bPrior = FParse::Param(FCommandLine::Get(), TEXT("PriorEyeOrder"));
+		return bPrior;
+	}
+
+	void Follow(const UWorld& World)
+	{
+		const APlayerController* PC = World.GetFirstPlayerController();
+		if (!bActive || !Mesh.IsValid() || !PC) { return; }
+		FVector Eye;
+		FRotator Turn;
+		PC->GetPlayerViewPoint(Eye, Turn);
+		const FVector Off = (Eye - Stands) * .01, Look = Turn.Vector();
+		const bool bLeft = PriorPlace(), bGoes = !bLeft && SpaceRainSpeed::Goes(Speed, (Off - Stepped).Size());
+		if (bGoes) { Mesh->SetWorldLocation(Eye); }
+		// (After a cut the lens may look another way altogether, and the veil would stand at its back. And one laid a step ahead for a walk is too far off when all goes along.)
+		if (!bLeft && VeilAt >= 0 && (Look.Dot(View) < .96 || (bGoes && !SpaceRainSpeed::Goes(Speed, 0.))))
+		{
+			FVector Across, Rise;
+			Look.FindBestAxisVectors(Across, Rise);
+			Glass = Look*SpaceRainSpeed::Sheet + (bGoes ? FVector::ZeroVector : Off);
+			for (int32 I = 0; I < 4; ++I) { Points[VeilAt + I] = (Glass + Across*(I == 1 || I == 2 ? 3. : -3.) + Rise*(I > 1 ? 3. : -3.)) * 100.; }
+			Mesh->UpdateMeshSection(0, Points, {}, UV, Payload, {}, {}, {}, {});
+		}
+		Before = (Glass - (bGoes ? FVector::ZeroVector : Off)).Dot(Look);
+		if (VeilAt >= 0 && !SpaceRainSpeed::SheetStands(Before) && Time > ToldBehind)
+		{
+			ToldBehind = Time + 2.;
+			UE_LOG(LogTemp, Warning, TEXT("[Weather] the veil stands %.2f m before the eye at %.0f m/s: it is not to be seen"), Before, Speed);
+		}
 	}
 
 	void Quad(const FVector& At, const FVector& Across, const FVector& Along, double Style, double Opacity)
@@ -204,9 +259,9 @@ struct FSpacePrecipitation
 	// In a downpour things go grey from a hundred and fifty metres and are gone at some hundreds, and sooner in a dust storm: a form over
 	// the whole view, just before the eye, that knows the depth of every pixel (M_Precipitation, styles 80 to 82).
 	enum class EVeil : uint8 { Rain, Dust, Snow };
-	void Shroud(const EVeil What, const double SightM, const planet::Vec3d& Wind, const double Opacity, const double Low = 0., const double Flakes = 0.)
+	double Shroud(const EVeil What, const double SightM, const planet::Vec3d& Wind, const double Opacity, const double Low = 0., const double Flakes = 0.)
 	{
-		if (!bKnowsVeil || !Paint.IsValid() || Opacity < .01) { return; }
+		if (!bKnowsVeil || !Paint.IsValid() || Opacity < .01) { return 0.; }
 		Paint->SetVectorParameterValue(TEXT("Zenith"), FLinearColor(FVector4f(FVector3f(Up), static_cast<float>(SightM))));
 		const double High = FMath::Clamp(EyeM.z - Floor, 0., 200.);
 		static const bool bNoSpray = FParse::Param(FCommandLine::Get(), TEXT("NoLowSpray"));
@@ -220,7 +275,10 @@ struct FSpacePrecipitation
 			static_cast<float>(Wind.x * (bRain ? -.045 : bSnowing ? 1. : .001)), static_cast<float>(Wind.y * (bRain ? -.045 : bSnowing ? 1. : .001)))); // (dust: only which way; so little is nothing to an older material)
 		FVector Across, Rise;
 		View.FindBestAxisVectors(Across, Rise);
-		Quad(View*.6, Across*3., Rise*3., bRain ? 80. : What == EVeil::Dust ? 81. : 82. + .87*FMath::Clamp(Flakes, 0., 1.), Opacity);
+		Glass = View*SpaceRainSpeed::Sheet + (PriorPlace() || SpaceRainSpeed::Goes(Speed, 0.) ? FVector::ZeroVector : Stepped);
+		VeilAt = Used < Quads ? 4*Used : -1;
+		Quad(Glass, Across*3., Rise*3., bRain ? 80. : What == EVeil::Dust ? 81. : 82. + .87*FMath::Clamp(Flakes, 0., 1.), Opacity);
+		return Opacity;
 	}
 
 	FColumn& Column(const FIntPoint& Cell)
@@ -362,9 +420,9 @@ struct FSpacePrecipitation
 			if (At.Dot(View) < Range*.1) { continue; }
 			const FVector Sight = At / Range, Across = Sight.Cross(Up).GetSafeNormal();
 			Quad(At, Across*(150. + 130.*S.Seed + .16*Range), Across.Cross(Sight)*(38. + 34.*S.Seed + .05*Range), 60. + .98*S.Seed,
-				.8*Pour*Pour*smoothstep(ScudReach, 480., Range)*smoothstep(.12, .34, High/Range)*Gain);
+				.8*Pour*Pour*smoothstep(ScudReach, 480., Range)*smoothstep(.12, .34, High/Range)*Whole);
 		}
-		Shroud(EVeil::Rain, FMath::Lerp(1100., 150., Pour), Wind, FMath::SmoothStep(.05, .6, Pour)*Gain*smoothstep(1400., 900., EyeM.z - Floor), Pour * (.45 + 1.1*FMath::Clamp(Air.gust, 0., 1.)));
+		VeilDrawn = Shroud(EVeil::Rain, FMath::Lerp(1100., 150., Pour), Wind, SpaceRainSpeed::Veil(Pour, Whole, EyeM.z - Floor), Pour * (.45 + 1.1*FMath::Clamp(Air.gust, 0., 1.)));
 		if (bNoSheets) { return; }
 		if (!bKnowsVeil) for (FSheet& S : Curtains)
 		{
@@ -377,7 +435,7 @@ struct FSpacePrecipitation
 			if (At.Dot(View) < Range*.2) { continue; }
 			const FVector Across = (At/Range).Cross(Up).GetSafeNormal();
 			Quad(At, Across*(30. + .20*Range), Up*High - Blow*(.024*High), 50. + .98*S.Seed,
-				.5*Pour*smoothstep(60., 120., Range)*smoothstep(CurtainReach, CurtainReach*.7, Range)*Gain);
+				.5*Pour*smoothstep(60., 120., Range)*smoothstep(CurtainReach, CurtainReach*.7, Range)*Whole);
 		}
 		for (FSheet& S : Sheets)
 		{
@@ -448,7 +506,8 @@ struct FSpacePrecipitation
 		const double Streak = Velocity.Size() * .5 * Exposure;
 		const double AngularWidth = (bSnow ? .00084 : .00068) * Range;
 		const double Width = P.scale * (bSoftFlake ? .0072 : bSnow ? .0105 : .0023) + AngularWidth;
-		const double Trail = FMath::Clamp(Streak, Width, bSnow ? .32 : .67 + .3*Pour);
+		const double Slowest = bSnow ? .32 : .67 + .3*Pour, Longest = PriorSpeed() ? Slowest : SpaceRainSpeed::Trail(Slowest, MoveMps.Size());
+		const double Trail = FMath::Clamp(Streak, Width, Longest);
 		const FVector Axis = Streak > .0001 ? Velocity.GetSafeNormal() : Wind;
 		FVector Across = Sight.Cross(Axis).GetSafeNormal();
 		if (Across.IsNearlyZero()) { Across = FVector::ForwardVector; }
@@ -456,7 +515,7 @@ struct FSpacePrecipitation
 		const double Glint = bSnow ? .76 + .22*FMath::Sin(Time*6.7 + P.phase)
 			: (.69 + .26*FMath::Sin(Time*4.34 + P.phase)) * (.64 + .36/(1. + 7.*Trail));
 		const double Sharp = bSnow ? (.47 + .14*P.speed) : (.155 + .115*P.speed) * (1. + 2.4*Pour);
-		const double Fade = Sharp * Glint * Weight * Soft * FMath::Clamp(1.42 - .047*Range, .43, 1.)
+		const double Fade = SpaceRainSpeed::Thinned(Slowest, Trail) * Sharp * Glint * Weight * Soft * FMath::Clamp(1.42 - .047*Range, .43, 1.)
 			* (bSoftFlake ? FMath::Pow(Width / Trail, .75) * FMath::Lerp(.25, .85, FMath::SmoothStep(.7, 2.4, Range)) : 1.); // (and one right before the eye is out of focus)
 		Quad(At, Across*Width, Along*Trail, bSnow ? 1. : 0., Fade);
 	}
@@ -692,7 +751,7 @@ struct FSpacePrecipitation
 			static const bool bEven = FParse::Param(FCommandLine::Get(), TEXT("PriorDustFoot"));
 			DustGust = FMath::Lerp(FMath::Clamp(Air.gust, 0., 1.), DustGust, FMath::Exp(-Dt * 1.1));
 			const double Sight = bEven ? 34. : 32. * FMath::Lerp(1.6, .5, FMath::SmoothStep(.2, .85, DustGust));
-			Shroud(EVeil::Dust, FMath::Lerp(420., Sight, Thick), Wind, FMath::SmoothStep(0., .35, Thick)*Gain);
+			Shroud(EVeil::Dust, FMath::Lerp(420., Sight, Thick), Wind, FMath::SmoothStep(0., .35, Thick)*Whole);
 			return;
 		}
 		if (Banks.IsEmpty())
@@ -727,7 +786,7 @@ struct FSpacePrecipitation
 			if (Range < 5. || At.Dot(View) < Range*.1) { continue; }
 			const FVector Across = (At/Range).Cross(Up).GetSafeNormal();
 			Quad(At, Across*((7. + .42*Range)*(.8 + .5*S.Seed)), Up*High, 70. + .98*S.Seed,
-				.75*Thick*smoothstep(5., 12., Range)*smoothstep(R*(R > 100. ? 1. : 1.3), R*.8, Range)*Gain);
+				.75*Thick*smoothstep(5., 12., Range)*smoothstep(R*(R > 100. ? 1. : 1.3), R*.8, Range)*Whole);
 		}
 	}
 
@@ -859,7 +918,9 @@ struct FSpacePrecipitation
 		const FVector& ToSun, const AActor* Ignore, bool bCabin, bool bWeather, double Dt)
 	{
 		const FVector Delta = (Eye - LastEye) * .01;
-		const bool bArrival = Body != LastBody.Get() || Delta.SizeSquared() > 3600.;
+		// (Set down somewhere else, or only flying? At 1 km/s every step is longer than sixty metres, and each brought the storm of one who stands still.)
+		const bool bLeapt = Travel.Jumped(Delta.X * 100., Delta.Y * 100., Delta.Z * 100., Dt) || PriorSpeed();
+		const bool bArrival = Body != LastBody.Get() || (Delta.SizeSquared() > 3600. && bLeapt);
 		const FVector Vertical = Body ? Body->UpAt(Eye) : Up;
 		const double Sunlight = Vertical.Dot(ToSun);
 		const double Day = FMath::SmoothStep(-.092, .38, Sunlight) * (.56 + .44*FMath::Clamp(Sunlight, 0., 1.));
@@ -875,16 +936,20 @@ struct FSpacePrecipitation
 		bRoof = false;
 		bSheltered = false;
 		Speed = bArrival || Dt < .0001 ? 0. : Delta.Size() / Dt;
-		const double Gain = FMath::Clamp(static_cast<double>(LocalFallGain.GetValueOnGameThread()), .0, 2.)
-			* (1.-FMath::SmoothStep(75., 185., Speed));
+		Stepped = bArrival ? FVector::ZeroVector : Delta;
+		const double Fall = FMath::Clamp(static_cast<double>(LocalFallGain.GetValueOnGameThread()), .0, 2.);
+		const double Gain = Fall * (PriorSpeed() ? 1.-FMath::SmoothStep(75., 185., Speed) : SpaceRainSpeed::Drops(Speed));
+		Whole = PriorSpeed() ? Gain : Fall;
+		VeilDrawn = 0.;
+		VeilAt = -1;
 		const bool bFalling = Air.shower >= .006 && Gain >= .008;
 		const double Snowy = Speed > 40. ? 0. : SnowOf(Body, Eye, Dt, bArrival);
 		Sandy = Speed > 40. ? 0. : FMath::Max(SandOf(Air, Body), Snowy);
 		Kind = Snowy > 0. ? 10. : 0.;
 		Whirls = WhirlsOf(Air, Body, Sunlight);
 		if (bArrival) { Devils.Reset(); }
-		const bool bDry = Sandy < .01 && Whirls < .01 && Devils.IsEmpty();
-		if (!Body || (!bFalling && bDry && Ground.film + Ground.frost < .025) || Speed > 185. || !Create(World))
+		const bool bDry = Sandy < .01 && Whirls < .01 && Devils.IsEmpty() && (PriorSpeed() || Air.dust < .2);
+		if (!Body || (!bFalling && bDry && (Ground.film + Ground.frost < .025 || Speed > 185.)) || (PriorSpeed() && Speed > 185.) || !Create(World))
 		{
 			if (bActive && Mesh.IsValid()) { Mesh->SetVisibility(false); }
 			bActive = bHasGrid = false;
@@ -894,7 +959,8 @@ struct FSpacePrecipitation
 
 		bSheltered = bCabin;
 		View = Ahead;
-		const bool bReset = !bHasGrid || bArrival || Delta.SizeSquared() > 144. ||
+		const bool bNew = !bHasGrid || bArrival;
+		const bool bReset = bNew || (PriorSpeed() && Delta.SizeSquared() > 144.) ||
 			(Eye-Origin).SizeSquared() > FMath::Square(41000.) || Vertical.Dot(Up) < .999995;
 		if (bReset)
 		{
@@ -915,9 +981,10 @@ struct FSpacePrecipitation
 		}
 		const auto& Overhead = Column(CellOf(EyeM));
 		bRoof = Overhead.Cell == CellOf(EyeM) && Overhead.Top > EyeM.z + .06;
-		const auto Shift = bReset ? planet::Vec3d{} : ToLocal(Delta);
+		const bool bStill = PriorSpeed() ? bReset : bNew; // (a new origin on the way is no reason to take the rain for that of one who stands still)
+		const auto Shift = bStill ? planet::Vec3d{} : ToLocal(Delta);
 		const auto Wind = ToLocal(PlanetUnreal::Direction(Air.windMps));
-		const FVector MoveMps = bReset || Dt < .0001 ? FVector::ZeroVector : Delta / Dt;
+		const FVector MoveMps = bStill || Dt < .0001 ? FVector::ZeroVector : Delta / Dt;
 		WhereX = FMath::Fmod(WhereX + Shift.x - Wind.x*.9*Dt, 50000.);
 		WhereY = FMath::Fmod(WhereY + Shift.y - Wind.y*.9*Dt, 50000.);
 		// The eye's way and the wind's, each by itself (short enough for a float to know a millimetre).
@@ -940,14 +1007,14 @@ struct FSpacePrecipitation
 		const double White = Air.shower * Air.snowFraction, Hard = FMath::SmoothStep(4., 14., planet::length(Wind) * (.7 + .6*FMath::Clamp(Air.gust, 0., 1.)));
 		if (White > .02 && Pour < .05 && !bSheltered && !bNoSnowVeil && Detail > 0)
 		{
-			Shroud(EVeil::Snow, FMath::Lerp(1800., FMath::Lerp(200., 42., Hard), FMath::SmoothStep(.05, .85, White)), Wind,
-				FMath::SmoothStep(.02, .20, White)*Gain*planet::smoothstep(1400., 900., EyeM.z - Floor), 1.4*Hard*White, bRoof || Speed > 25. ? 0. : FMath::SmoothStep(.03, .8, White));
+			VeilDrawn = Shroud(EVeil::Snow, FMath::Lerp(1800., FMath::Lerp(200., 42., Hard), FMath::SmoothStep(.05, .85, White)), Wind,
+				FMath::SmoothStep(.02, .20, White)*Whole*planet::smoothstep(1400., 900., EyeM.z - Floor), 1.4*Hard*White, bRoof || Speed > 25. ? 0. : FMath::SmoothStep(.03, .8, White));
 		}
 		Rendered = Used;
 		Earthen(Body, Eye, Wind, Dt, bArrival);
 		if (Body) { Smother(*Body, Eye, Shift, Wind, Dt, Gain); }
 		Sand(MoveMps, Shift, Wind, Dt, Gain * (1. - .6 * FMath::SmoothStep(.35, .9, Air.dust))); // (in the thick of a dust storm no sun falls on it)
-		if (Body) { Whirl(*Body, Eye, Wind, Dt, Gain); }
+		if (Body) { Whirl(*Body, Eye, Wind, Dt, Whole); } // (seen from far off, like a tree)
 		const double Rain = Air.shower * (1. - Air.snowFraction) * Gain;
 		if (Rain > .18 && Detail > 0 && Speed < 10. && !bSheltered)
 		{
@@ -969,6 +1036,7 @@ struct FSpacePrecipitation
 		}
 		for (int32 I = 4*Used; I < 4*LastUsed; ++I) { Points[I] = FVector::ZeroVector; }
 		LastUsed = Used;
+		Stands = Eye;
 		Mesh->SetWorldLocation(Eye);
 		Mesh->UpdateMeshSection(0, Points, {}, UV, Payload, {}, {}, {}, {});
 		if (!bActive) { Mesh->SetVisibility(true); }
@@ -993,6 +1061,7 @@ double ASpaceGameMode::UpdatePrecipitation(const APlanetActor* Body, const FVect
 	Precipitation->Frame(*GetWorld(), Body, Eye, Rotation.Vector(), ToSun, Walker.Get(), bCabin,
 		bCirculation, FMath::Max(0., Dt));
 	Precipitation->Shimmer(*this, Body, Eye, ToSun, bCabin, FMath::Max(0., Dt));
+	SpaceCloudscape::Veiled(Precipitation->PriorSpeed() ? 1. : Precipitation->VeilDrawn);
 	SpaceStorm::Tick(*GetWorld(), Eye, FMath::Max(0., Dt), bCabin);
 	SpaceDailyRain::Falling = Precipitation->Air.shower;
 	SpaceDailyRain::SnowLies = Precipitation->White(Body, Eye, FMath::Max(0., Dt));
@@ -1000,8 +1069,8 @@ double ASpaceGameMode::UpdatePrecipitation(const APlanetActor* Body, const FVect
 	if ((Told -= Dt) <= 0. && Precipitation->Air.shower + Precipitation->Air.dust > .05)
 	{
 		Told = 5.;
-		UE_LOG(LogTemp, Display, TEXT("[Weather] at the eye: rain %.2f pour %.2f dust %.2f wind %.1f m/s, %d forms drawn"),
-			Precipitation->Air.shower, Precipitation->Pour, Precipitation->Air.dust, planet::length(Precipitation->Air.windMps), Precipitation->Used);
+		UE_LOG(LogTemp, Display, TEXT("[Weather] at the eye: rain %.2f pour %.2f dust %.2f wind %.1f m/s, %d forms drawn, veil %.2f, %.2f m before the eye, at %.0f m/s"),
+			Precipitation->Air.shower, Precipitation->Pour, Precipitation->Air.dust, planet::length(Precipitation->Air.windMps), Precipitation->Used, Precipitation->VeilDrawn, Precipitation->Before, Precipitation->Speed);
 	}
 	return Precipitation->Air.shower;
 }
