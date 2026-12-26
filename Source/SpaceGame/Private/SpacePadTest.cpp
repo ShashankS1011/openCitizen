@@ -2,6 +2,8 @@
 
 #include "Camera/CameraActor.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "Misc/CommandLine.h"
@@ -107,6 +109,25 @@ namespace SpacePadTest
 			Walk.Forward = FMath::Clamp(Want.Dot(Walker.GetActorForwardVector()), -1., 1.);
 			Walk.Right = FMath::Clamp(Want.Dot(Walker.GetActorRightVector()), -1., 1.);
 		};
+		// What stands in the way when the way in should long be over: said once, with a picture.
+		const auto HeldUp = [&]()
+		{
+			if (State.bTold) { return; }
+			State.bTold = true;
+			const FVector At = Walker.GetActorLocation(), Way = Ship.GetActorForwardVector();
+			FCollisionQueryParams Not(FName(TEXT("PadTest")), false, &Walker);
+			TArray<FHitResult> Hits;
+			Ship.GetWorld()->SweepMultiByChannel(Hits, At, At + Way * 150., Walker.GetActorQuat(), ECC_Pawn, FCollisionShape::MakeCapsule(32., 86.), Not);
+			UE_LOG(LogSpacePad, Display, TEXT("[pad] held up at %.2f/%.2f, feet %.3f m, in the ship; she stands %+.3f m, gear in by %.3f m; ramp %s, doors %s, %d things ahead"), InShip.X, InShip.Y, InShip.Z - HalfM, HighM, Ship.GearStrokeM(), Ship.IsRampOpen() ? TEXT("down") : TEXT("NOT DOWN"), Ship.AreDoorsLocked() ? TEXT("locked") : TEXT("not locked"), Hits.Num());
+			for (const FHitResult& Hit : Hits)
+			{
+				const UPrimitiveComponent* What = Hit.GetComponent();
+				const FVector Where = Ship.ToShipM(Hit.ImpactPoint);
+				UE_LOG(LogSpacePad, Display, TEXT("[pad]   %s %s of %s, %.0f cm ahead at %.2f/%.2f/%.3f, its face looks %.2f forward and %.2f up"), Hit.bBlockingHit ? TEXT("STOPPED BY") : TEXT("touches"),
+					*GetNameSafe(What), *GetNameSafe(Hit.GetActor()), Hit.Distance, Where.X, Where.Y, Where.Z, Hit.ImpactNormal.Dot(Way), Hit.ImpactNormal.Dot(Ship.GetActorUpVector()));
+			}
+			Picture(TEXT("7_held_up"));
+		};
 		const auto SetDown = [&](const TCHAR* How)
 		{
 			S.Check(FMath::Abs(HighM) < .35 && AsideM < .5 * Pad.SizeM - 6. && Ship.GetActorUpVector().Dot(Pad.Up) > .998,
@@ -137,11 +158,26 @@ namespace SpacePadTest
 		case EStep::Board:
 		case EStep::Return:
 			Watch(false);
+			// (-CityLandingCrate: on the way back a box as high as a chest stands in the hatch. The ramp's help has to take them over it.)
+			if (static const bool bCrate = FParse::Param(FCommandLine::Get(), TEXT("CityLandingCrate")); bCrate && State.Step == EStep::Return && T < 3. && !State.bTold)
+			{
+				State.bTold = true;
+				UStaticMeshComponent* Box = NewObject<UStaticMeshComponent>(&Ship);
+				Box->SetMobility(EComponentMobility::Movable);
+				Box->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+				Box->SetCollisionProfileName(TEXT("BlockAll"));
+				Box->SetupAttachment(Ship.GetRootComponent());
+				Box->SetRelativeLocation((Ship.Class().DoorM + FVector(.18, 0., .5)) * 100.);
+				Box->SetRelativeScale3D(FVector(.7, .7, 1.));
+				Box->RegisterComponent();
+				UE_LOG(LogSpacePad, Display, TEXT("[pad] a box stands in the hatch"));
+			}
 			if (T < 3.) { Walker.FaceAlong(Ship.GetActorForwardVector()); break; }
 			Say(TEXT("going aboard"), 2.);
 			if (!State.bPressed)
 			{
 				Along(1.);
+				if (T > 14. && InShip.X < SeatM - 1.) { HeldUp(); }
 				if (InShip.X >= SeatM || T > 40.) { Walk = {}; Walk.bUse = State.bPressed = true; }
 				break;
 			}
@@ -205,13 +241,15 @@ namespace SpacePadTest
 		case EStep::Leave:
 			Watch(true);
 			if (T > 2. && !State.bPressed) { State.bPressed = true; Fly.bRamp = !Ship.IsRampOpen(); }
-			if (T > 7. && !State.bTold)
+			// The ramp takes seven and a half seconds.
+			if ((Ship.IsRampOpen() || T > 14.) && T > 3. && !State.bTold)
 			{
 				State.bTold = true;
+				State.LogAt = T;
 				S.Check(Ship.IsRampOpen(), TEXT("the ramp came down on the deck"));
 				Fly.bLeave = true;
 			}
-			if (T > 9.)
+			if (State.bTold && T > State.LogAt + 2.)
 			{
 				S.Check(!Ship.HasPilot(), TEXT("got out of the seat"));
 				if (Ship.HasPilot()) { return false; }
