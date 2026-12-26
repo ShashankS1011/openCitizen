@@ -22,7 +22,7 @@ FOLDER = '/Game/Art/Modular/MeridianWorks'
 MANIFEST = 'meridian_works.json'
 SCHEMA = 'meridian_works_v1'
 OVERLAY = {'ub49_grade', 'ub49_intake', 'ub49_diffuser'}
-HALLS = ('ub49_loft_', 'ub49_sorting_', 'ub49_upper_', 'ub49_riser_')
+HALLS = ('ub49_wallfront_', 'ub49_loft_', 'ub49_sorting_', 'ub49_upper_', 'ub49_riser_')
 SHELL = {'ub49_' + key for key in (
     'manifold', 'stair', 'support', 'extractor', 'interchanger',
     'landing1', 'landing2', 'landing3', 'structure1', 'structure2',

@@ -154,6 +154,8 @@ def import_kit(unreal,parts,source,folder,version,label,*,opaque_overlay=None,st
             mk._configure_nanite_mesh(visual,fallback_pct=.85)
         save(visual,final)
         imported += 1
+        if imported%100 == 0:       # A city has thousands of parts. Let the finished ones go.
+            unreal.SystemLibrary.collect_garbage()
         unreal.log(f"[{label}] saved {name} materials={count} collision={int(paired)} glass={int(p['glass'])}")
     unreal.log(f"[{label}] complete imported={imported} current={skipped} parts={len(parts)}")
 
