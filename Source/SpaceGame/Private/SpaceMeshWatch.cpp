@@ -29,16 +29,52 @@
 // members may be used as arguments of an explicit instantiation; they are read only, on the render thread between two updates.
 namespace SpaceMeshWatchPrivate
 {
-	template <typename Tag, auto Member> struct TReach { friend constexpr auto Reach(Tag) { return Member; } };
-#define MESH_WATCH_REACH(Name) struct F##Name { friend constexpr auto Reach(F##Name); }; template struct TReach<F##Name, &Nanite::FStreamingManager::Name>;
-	MESH_WATCH_REACH(RootPageInfos)
-	MESH_WATCH_REACH(RegisteredVirtualPages)
-	MESH_WATCH_REACH(ResidentVirtualPages)
-	MESH_WATCH_REACH(NumPendingPages)
-	MESH_WATCH_REACH(MaxPendingPages)
-	MESH_WATCH_REACH(StatVisibleSetSize)
-	MESH_WATCH_REACH(StatStreamingPoolPercentage)
-#undef MESH_WATCH_REACH
+	// Every function names its result, because MSVC takes no friend whose result is deduced elsewhere.
+	using FStream = Nanite::FStreamingManager;
+	struct FRootPages { const Nanite::FResources* Resources = nullptr; uint32 Roots = 0, Total = 0, First = 0; };
+
+	void RootPages(const FStream& Stream, TArray<FRootPages>& Out);
+	bool IsAsked(const FStream& Stream, int32 Page);
+	bool IsHere(const FStream& Stream, int32 Page);
+	uint32 CountAsked(const FStream& Stream);
+	uint32 CountHere(const FStream& Stream);
+	uint32 PendingPages(const FStream& Stream);
+	uint32 MostPendingPages(const FStream& Stream);
+	uint32 WantedPages(const FStream& Stream);
+	float PoolShare(const FStream& Stream);
+
+	template <auto Roots, auto Asked, auto Here, auto Pending, auto MostPending, auto Wanted, auto Share> struct TReach
+	{
+		friend void RootPages(const FStream& Stream, TArray<FRootPages>& Out)
+		{
+			for (const auto& Root : Stream.*Roots)
+			{
+				FRootPages& One = Out.AddDefaulted_GetRef();
+				One.Resources = Root.Resources; One.Roots = Root.NumRootPages; One.Total = Root.NumTotalPages; One.First = Root.VirtualPageRangeStart;
+			}
+		}
+		friend bool IsAsked(const FStream& Stream, int32 Page) { return (Stream.*Asked).IsValidIndex(Page) && (Stream.*Asked)[Page].RegisteredPageIndex != INDEX_NONE; }
+		friend bool IsHere(const FStream& Stream, int32 Page) { return (Stream.*Here).IsValidIndex(Page) && (Stream.*Here)[Page].ResidentPageIndex != MAX_uint16; }
+		friend uint32 CountAsked(const FStream& Stream)
+		{
+			uint32 Count = 0;
+			for (const auto& Page : Stream.*Asked) { Count += Page.RegisteredPageIndex != INDEX_NONE; }
+			return Count;
+		}
+		friend uint32 CountHere(const FStream& Stream)
+		{
+			uint32 Count = 0;
+			for (const auto& Page : Stream.*Here) { Count += Page.ResidentPageIndex != MAX_uint16; }
+			return Count;
+		}
+		friend uint32 PendingPages(const FStream& Stream) { return Stream.*Pending; }
+		friend uint32 MostPendingPages(const FStream& Stream) { return Stream.*MostPending; }
+		friend uint32 WantedPages(const FStream& Stream) { return Stream.*Wanted; }
+		friend float PoolShare(const FStream& Stream) { return Stream.*Share; }
+	};
+	template struct TReach<&Nanite::FStreamingManager::RootPageInfos, &Nanite::FStreamingManager::RegisteredVirtualPages,
+		&Nanite::FStreamingManager::ResidentVirtualPages, &Nanite::FStreamingManager::NumPendingPages, &Nanite::FStreamingManager::MaxPendingPages,
+		&Nanite::FStreamingManager::StatVisibleSetSize, &Nanite::FStreamingManager::StatStreamingPoolPercentage>;
 
 	struct FNear
 	{
@@ -118,30 +154,29 @@ bool SpaceMeshWatch::Look(UWorld& World, const FVector& Eye, const FVector& Ahea
 	ENQUEUE_RENDER_COMMAND(MeshWatchLook)([&Parts, &Pool](FRHICommandListImmediate&)
 	{
 		const Nanite::FStreamingManager& Stream = Nanite::GStreamingManager;
-		const auto& Roots = Stream.*Reach(FRootPageInfos());
-		const auto& Asked = Stream.*Reach(FRegisteredVirtualPages());
-		const auto& Here = Stream.*Reach(FResidentVirtualPages());
+		TArray<FRootPages> Roots;
+		RootPages(Stream, Roots);
 		Pool.Pages = Stream.GetMaxStreamingPages();
 		Pool.Quality = Stream.GetQualityScaleFactor();
-		Pool.Wanted = Stream.*Reach(FStatVisibleSetSize());
-		Pool.Share = Stream.*Reach(FStatStreamingPoolPercentage());
-		Pool.Pending = Stream.*Reach(FNumPendingPages());
-		Pool.MostPending = Stream.*Reach(FMaxPendingPages());
+		Pool.Wanted = WantedPages(Stream);
+		Pool.Share = PoolShare(Stream);
+		Pool.Pending = PendingPages(Stream);
+		Pool.MostPending = MostPendingPages(Stream);
 		TMap<const Nanite::FResources*, int32> Which;
 		for (int32 I = 0; I < Parts.Num(); ++I) { Which.Add(Parts[I].Mesh, I); }
-		for (const auto& Page : Asked) { Pool.Asked += Page.RegisteredPageIndex != INDEX_NONE; }
-		for (const auto& Page : Here) { Pool.Here += Page.ResidentPageIndex != MAX_uint16; }
-		for (const auto& Root : Roots)
+		Pool.Asked = CountAsked(Stream);
+		Pool.Here = CountHere(Stream);
+		for (const FRootPages& Root : Roots)
 		{
 			const int32* At = Root.Resources ? Which.Find(Root.Resources) : nullptr;
 			if (!At || Parts[*At].Pages > 0) { continue; }
 			FNear& Part = Parts[*At];
-			for (uint32 P = Root.NumRootPages; P < Root.NumTotalPages; ++P)
+			for (uint32 P = Root.Roots; P < Root.Total; ++P)
 			{
-				const int32 V = int32(Root.VirtualPageRangeStart + P);
+				const int32 V = int32(Root.First + P);
 				++Part.Pages;
-				Part.Asked += Asked.IsValidIndex(V) && Asked[V].RegisteredPageIndex != INDEX_NONE;
-				Part.Here += Here.IsValidIndex(V) && Here[V].ResidentPageIndex != MAX_uint16;
+				Part.Asked += IsAsked(Stream, V);
+				Part.Here += IsHere(Stream, V);
 			}
 		}
 	});
@@ -195,9 +230,9 @@ namespace SpaceMeshWatchPrivate
 		ENQUEUE_RENDER_COMMAND(MeshWatchClock)([&Pool](FRHICommandListImmediate&)
 		{
 			const Nanite::FStreamingManager& Stream = Nanite::GStreamingManager;
-			Pool.Wanted = Stream.*Reach(FStatVisibleSetSize());
-			Pool.Pending = Stream.*Reach(FNumPendingPages());
-			for (const auto& Page : Stream.*Reach(FResidentVirtualPages())) { Pool.Here += Page.ResidentPageIndex != MAX_uint16; }
+			Pool.Wanted = WantedPages(Stream);
+			Pool.Pending = PendingPages(Stream);
+			Pool.Here = CountHere(Stream);
 		});
 		FlushRenderingCommands();
 		FString Land;
@@ -233,12 +268,10 @@ namespace SpaceMeshWatchPrivate
 		ENQUEUE_RENDER_COMMAND(MeshWatchQueue)([](FRHICommandListImmediate&)
 		{
 			const Nanite::FStreamingManager& Stream = Nanite::GStreamingManager;
-			uint32 Here = 0;
-			for (const auto& Page : Stream.*Reach(FResidentVirtualPages())) { Here += Page.ResidentPageIndex != MAX_uint16; }
-			Queue.Pending = Stream.*Reach(FNumPendingPages());
-			Queue.Most = FMath::Max(1u, uint32(Stream.*Reach(FMaxPendingPages())));
-			Queue.Wanted = Stream.*Reach(FStatVisibleSetSize());
-			Queue.Here = Here;
+			Queue.Pending = PendingPages(Stream);
+			Queue.Most = FMath::Max(1u, MostPendingPages(Stream));
+			Queue.Wanted = WantedPages(Stream);
+			Queue.Here = CountHere(Stream);
 			++Queue.Looks;
 		});
 	}
