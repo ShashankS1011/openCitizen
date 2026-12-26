@@ -9,16 +9,19 @@ from ...quarters import renewal, survey as city
 from ...quarters.publish import read
 from ...urban_blocks import kit
 from .. import fixture_refits
-from . import aspire, coffers, leases, shells, survey, ziggurat
+from . import aspire, coffers, leases, portico, shells, survey, ziggurat
 
 
 PREFIX = "ub49_lantern_"
+# Only these shells replace their ground-floor layout. The receiver also
+# installs split buildings that retain their original streets and tenants.
+LOBBY_HOSTS = frozenset((*survey.HOSTS, *portico.FAMILIES, aspire.KEY, ziggurat.shaft.HOST))
 
 
 def changed(jobs):
     """Only a complete district uses the signed replacement bases."""
     if fixture_refits.records(j["bid"] for j in jobs):
-        return frozenset(receiver.SOURCES)
+        return LOBBY_HOSTS
     return frozenset()
 
 
@@ -42,15 +45,31 @@ def surviving(keys, removed):
         bid = registry.block(i)
         if bid not in plots:
             raise ValueError(f"Tower {i} has no parcel")
-        if key in survey.HOSTS:
+        if key in survey.HOSTS or key in portico.FAMILIES:
             if len(row) != 6 and tuple(row[6:]) != (0., 0., 1.):
                 raise ValueError("The standard shop banks require a level, full-scale host")
-            yield leases.Lobby(i, bid, key, plots[bid], tuple(row[2:6]))
+            builder = portico.Lobby if key in portico.FAMILIES else leases.Lobby
+            yield builder(i, bid, key, plots[bid], tuple(row[2:6]))
         elif key in (aspire.KEY, ziggurat.shaft.HOST):
             model = aspire if key == aspire.KEY else ziggurat
             yield model.Lobby(i, bid, plots[bid], tuple(row[2:]))
         else:
             raise ValueError("Missing fit for "+key)
+
+
+def check_frames(plan, buildings=None):
+    """Check both structural registers during assembly and again on install."""
+    from ..crowns import frames
+    from ..rowhouse import mounts
+
+    if buildings is None:
+        # The final Works tape includes the foundry upper structures. The
+        # earlier validation pass deliberately precedes this late assembly.
+        from ..refinery import fit
+        fit.check(plan)
+        retired = {row[0] for row in plan["renewal"]["rows"]}
+        buildings = surviving(LOBBY_HOSTS, retired)
+    return frames.check(plan, buildings), mounts.check(plan)
 
 
 def _lanterns(work, buildings):
@@ -63,7 +82,11 @@ def _lanterns(work, buildings):
             continue
         seen.add(key)
         m = kit.studio()
-        coffers.lantern(m, host.section, finish)
+        if isinstance(host, portico.Lobby):
+            from .portico import lightwork
+            lightwork.build(m, host.section, finish)
+        else:
+            coffers.lantern(m, host.section, finish)
         yield kit.export(m, key, work/"meridian_works")
 
 
@@ -93,6 +116,8 @@ def scene(data, folders):
 
 
 def branches(tower):
+    if isinstance(tower, portico.Lobby):
+        return portico.branches(tower)
     if isinstance(tower, leases.Lobby):
         return leases.branches(tower)
     model = aspire if tower.key == aspire.KEY else ziggurat
@@ -142,7 +167,20 @@ def connect(data, jobs, buildings, *, folders):
         if expected - actual:
             raise ValueError(f"Missing tenants at {host.address}")
         knots = set(_targets(job, host.pose[2]))
-        seams = joint.outlets(district, host, knots, count=3, limit=32.)
+        from .. import solarium_walk
+        if host.address == solarium_walk.ADDRESS:
+            # This address has a single door through a bent pressure corridor.
+            # A ray toward a nearby pavement knot would pass through its lining.
+            import numpy as np
+            p = np.asarray(solarium_walk.path())
+            gate = host.xyz(*host.portals()[solarium_walk.PORTAL])
+            if (host.bid != solarium_walk.BLOCK or tuple(p[0]) != gate
+                    or tuple(p[-1]) not in knots
+                    or not joint._both(district.scene([joint.Walk(0, 15, p, None)]), p)):
+                raise ValueError("Solarium gallery no longer reaches its street and tower")
+            seams = [(solarium_walk.PORTAL, p)]
+        else:
+            seams = joint.outlets(district, host, knots, count=3, limit=32.)
         if not seams:
             raise ValueError(f"No ground connection to tower {host.address} in {host.bid}")
         connections = [(f"threshold tower{host.address}.{side}", path) for side,path in seams]
@@ -161,11 +199,13 @@ def _digest(rows):
     return sha256(packed(rows)).hexdigest()
 
 
-def mark(doc, buildings, shared):
+def mark(doc, buildings, shared, *, jobs):
     """Record the tenant suffixes so a replay retains unrelated original shops."""
     if not buildings:
         return
-    blocks = {r["block"] for r in doc["assemblies"]}
+    # Match stage(): retained landmarks are assemblies too, but only a
+    # district job receives local leases. Other hosts are in the shared tail.
+    blocks = {job["bid"] for job in jobs}
     counts = Counter()
     for host in buildings:
         if host.bid in blocks:

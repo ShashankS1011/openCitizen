@@ -131,7 +131,7 @@ def _contact(world, gates, roads, item):
     if world.occupants.intersects(path):
         return
     ends = SimpleNamespace(a=path[:1], b=path[-1:])
-    fitted = crossings_missing._fit(Local(world.scene([path])),ends,trial)
+    fitted = crossings_missing._fit(Local(world.scene([path])),ends,trial,pin_addresses=True)
     if fitted is None or not np.array_equal(fitted[[0,-1]],path[[0,-1]]):
         return
     line = s.LineString(fitted[:,:2])

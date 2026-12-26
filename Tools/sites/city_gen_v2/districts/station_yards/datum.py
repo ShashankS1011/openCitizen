@@ -43,19 +43,23 @@ class Stair:
             start += self.span + rest
 
     def down(self):
-        """Sample slightly above the lower of the two treads at a riser.
+        """Plan landings inside each tread and preserve a steady descent.
 
-        On a vertical edge the floor trace may select either face. Both
-        must support the foot, including between knots in either direction.
+        The leading edge of a box stair is shared by two independent collision
+        hulls. A vertical ray on that edge can miss both in Chaos. Move each
+        target down the same grade as the noses, leaving the walk clear of
+        the lip and the joins between meshes. Keep the two landing anchors.
         """
+        shift = 0.38
         for start, level, _ in self.flights():
 
             def at(t, z):
                 return point((self.x, self.y, 0.0, self.yaw), start + t, 0.0, level + z)
 
             yield at(-self.going, 0.013)
+            yield at(-0.42 * self.going, 0.013)
             for k in range(self.rise_count):
-                yield at(k * self.going, 0.123 - (k + 1) * self.rise)
+                yield at((k + shift) * self.going, 0.123 - (k + 1 + shift) * self.rise)
             yield at(self.span + self.going, 0.013 - self.rise_count * self.rise)
 
 

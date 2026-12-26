@@ -8,12 +8,18 @@ from __future__ import annotations
 import math
 
 if __package__:
+    from . import world_size
     from .skyline import object_path
 else:
+    import world_size
     from skyline import object_path
 
 
-RADIUS_M = 640000.
+RADIUS_M = world_size.radius("Arden")
+# The streets were surveyed round piers laid out for the first, smaller planet.
+# Their plan and number of steps stay. Only the height of the steps follows the sea.
+PLAN_RADIUS_M = 640000.
+SLACK = .05
 SEA_LEVEL = -.36
 FREEBOARD = 2.12
 FERRY = "meridian_next_coastal_launch"
@@ -24,13 +30,14 @@ LANDING_DEPTH = 11.
 DECK_TO_LAUNCH = 6.86
 
 
-def tide(x,y):
-    return SEA_LEVEL+math.sqrt(RADIUS_M*RADIUS_M-x*x-y*y)-RADIUS_M
+def tide(x,y,radius=None):
+    r = RADIUS_M if radius is None else radius
+    return SEA_LEVEL+math.sqrt(r*r-x*x-y*y)-r
 
 
-def stair_profile(drop):
+def stair_profile(drop,plan=None):
     """A resting place every sixteen risers or less, including the outer ports."""
-    count = math.ceil(drop/.165)
+    count = math.ceil((drop if plan is None else plan)/.165)
     flights = math.ceil(count/16)
     stride = max(.392,10.2/count)
     start = 0.
@@ -51,11 +58,15 @@ def plan_slips(docks):
         x,y,z = dock["centre"]
         edge = dock["size"]*.5+10.
         for _ in range(4):
-            drop = round(z-tide(x,y)-FREEBOARD,3)
+            drop = round(z-tide(x,y,PLAN_RADIUS_M)-FREEBOARD,3)
             run = round(list(stair_profile(drop))[-1][1],3)
             end = round(edge+run+LANDING_DEPTH,3)
             launch = round(end+DECK_TO_LAUNCH,3)
             x,y,_ = transform(dock["centre"],dock["yaw_deg"],(0.,-launch,0.))
+        rise = tide(x,y)-tide(x,y,PLAN_RADIUS_M)
+        plan,drop = drop,round(drop-(rise if rise>SLACK else 0.),3)
+        if not .5*plan <= drop <= plan*1.005:
+            raise ValueError("The pier stairs need a new plan for this sea level")
         slips = []
         adjacent = [by_coast[i-1],by_coast[(i+1)%len(by_coast)]]
         # Local departures in each direction plus one direct return to
@@ -65,7 +76,7 @@ def plan_slips(docks):
             slips.append({"number":key, "name":target["label"], "x":(-9.72,9.72,-5.72)[j],
                           "service":"COAST" if j<2 else "DIRECT"})
         express = by_coast[-1] if dock["number"]==1 else docks[0]
-        dock["ferry"] = {"express":{"name":express["label"],"number":express["number"]},"edge":edge, "stair_x":edge-11.82, "run":run, "drop":drop,
+        dock["ferry"] = {"express":{"name":express["label"],"number":express["number"]},"edge":edge, "stair_x":edge-11.82, "run":run, "drop":drop, "plan_drop":plan,
                          "end":end, "launch":launch, "gates":slips}
 
 
@@ -85,7 +96,7 @@ def public_piers(docks,appoint,lamp,hero_walks,spots):
             lamp(at(dock,sign*9.49,-end+4.,3.62),"ferry_terminal",sign<0)
             if main or sign<0:
                 route = [at(dock,x,-f["edge"]+3.,f["drop"])]
-                for a,b,z in stair_profile(f["drop"]):
+                for a,b,z in stair_profile(f["drop"],f["plan_drop"]):
                     route.append(at(dock,x,-f["edge"]-.5*(a+b),z+f["drop"]))
                 route.extend([at(dock,x,-end+5.9), at(dock,sign*13.,-end+5.9),
                               at(dock,sign*9.72,-end+3.38)])
@@ -100,7 +111,7 @@ def public_piers(docks,appoint,lamp,hero_walks,spots):
         appoint("officer",at(dock,7.7,-end+3.2),yaw-42.,"Coast patrol")
         spots["next_launch"] = anchor(at(dock,0.,-end+5.24),forward(yaw-90.),"Crescent Bay waterbus")
         spots["next_ferry"] = anchor(at(dock,-9.72,-end+3.88),forward(yaw-90.),"Crown Quay ferry reader")
-        a,b,level = next((a,b,h) for a,b,h in stair_profile(f["drop"]) if b-a>1.)
+        a,b,level = next((a,b,h) for a,b,h in stair_profile(f["drop"],f["plan_drop"]) if b-a>1.)
         step = at(dock,-f["stair_x"],-f["edge"]-(a+b)*.5,f["drop"]+level)
         eye = [*step[:2],step[2]+1.66]
         spots["next_pier"] = anchor(step,look(eye,at(dock,-4.7,-f["launch"],1.62)),

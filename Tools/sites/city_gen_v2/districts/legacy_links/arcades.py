@@ -22,7 +22,7 @@ def _entrances(data, traffic):
     return result
 
 
-def _check_layout(data, district, hosts, jobs):
+def _check_layout(data, district, hosts, jobs, *, landmarks=()):
     existing = {p["id"] for p in data["activity"]["places"]}
     if any(p["id"] in existing for j in jobs for p in j["activity"]):
         raise ValueError("Duplicate tower activity")
@@ -32,7 +32,10 @@ def _check_layout(data, district, hosts, jobs):
     if missing := expected - actual:
         raise ValueError(("Missing fitted lease", next(iter(missing))))
     poses = {f"base[{h.address}]": h for h in hosts}
-    if len(poses) != len(hosts) or any(h.bid in data["sections"] for h in hosts):
+    if landmarks:
+        if len(poses) != len(hosts) or not {h.bid for h in hosts} <= set(landmarks) <= set(data["sections"]):
+            raise ValueError("Expected distinct original landmark towers")
+    elif len(poses) != len(hosts) or any(h.bid in data["sections"] for h in hosts):
         raise ValueError("Expected distinct outer towers only")
     for role, (k, row) in zip(district.roles, district.rows, strict=True):
         if role in poses:
@@ -191,7 +194,7 @@ class _Append:
         traffic.update(routes)
 
 
-def install(data, traffic, towers, *, folders=()):
+def install(data, traffic, towers, *, folders=(), landmarks=()):
     """Append measured local routes in one transaction. Return a QA sidecar."""
     hosts = list(towers)
     if not hosts:
@@ -199,7 +202,7 @@ def install(data, traffic, towers, *, folders=()):
     entrances = _entrances(data, traffic)
     jobs = [podia.branches(h) for h in hosts]
     world = geometry.Geometry(data, folders)
-    _check_layout(data, world.district, hosts, jobs)
+    _check_layout(data, world.district, hosts, jobs, landmarks=landmarks)
     survey = arcade_checks.Survey(world, hosts, jobs, data, traffic)
     result = _Append(data, traffic, survey)
     for host, job in zip(hosts, jobs, strict=True):

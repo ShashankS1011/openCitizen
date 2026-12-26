@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 
+from .. import quiet_signs
 from ..capital.motifs import arrow
 from .craft import canopy, lanterns, panel, rail, shade
 from .plan import ALLEY, LAND, NOODLE, PRIZE, WEST, X
@@ -115,8 +116,7 @@ def atelier(p):
         q.box(x,.0,3.64,.131,.212,7.28,p.graphite,True)
         q.box(x,.0,.373,.332,.359,.746,p.slate,True,cut=.068)
     q.box(.0,.0,5.17,1.459,.454,4.942,p.red,True,cut=.118)
-    for k,ch in enumerate("MARKET"):
-        q.text(ch,.0,-.241,7.11-k*.761,.458,.559,p.warm)
+    quiet_signs.column(q,.0,-.241,5.2075,.458,4.364,"SAFFRON NIGHT MARKET",p.warm)
     q.box(.0,.0,7.63,1.743,.743,.132,p.wood,cut=.053)
     panel(q.moved(y=-.133,z=2.161),1.894,.684,"TEA RUN",p.cyan)
     arrow(q,.0,-.233,1.502,True,p.warm)

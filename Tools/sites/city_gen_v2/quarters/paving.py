@@ -118,9 +118,9 @@ def courses(plan):
         yield inward(plan.strip,.19),side,.023,angle
 
 
-def chart_block(plan):
+def chart_block(plan, relief=courses):
     draw = defaultdict(list)
-    for area,finish,lift,angle in courses(plan):
+    for area,finish,lift,angle in relief(plan):
         if area is None or area.is_empty:
             continue
         tri = triangulate(panel(area))
@@ -165,11 +165,11 @@ def store_piece(chart, data, finish, centre):
                                                          metallicFactor=0.,roughnessFactor=.8)))
 
 
-def sector(name,plans,directory,centre):
+def sector(name,plans,directory,centre,*,relief=courses):
     chart=_GLB(name)
     mesh=defaultdict(list)
     for p in plans:
-        for mat,piece in chart_block(p).items():
+        for mat,piece in chart_block(p,relief).items():
             mesh[mat].append(piece)
     for k,group in sorted(mesh.items()):
         store_piece(chart,group,FACES[k],centre)

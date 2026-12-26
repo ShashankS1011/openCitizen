@@ -44,7 +44,7 @@ def supported(scene, points):
 class Furnishings:
     """Venue art can protrude past a proxy, particularly stock behind a counter."""
 
-    def __init__(self, district, jobs):
+    def __init__(self, district, jobs, *, extra=()):
         self.assets = district.assets
         self.meshes, self.poses = {}, []
         boxes = []
@@ -53,6 +53,7 @@ class Furnishings:
                 if not (
                     key in vendors.WORKTOPS
                     or key in vendors.BOOTHS
+                    or key.startswith(extra)
                     or key.startswith(("ub49_streetlife_", "ub49_streetgoods_", "ub49_apron_hall_"))
                 ):
                     continue
@@ -67,15 +68,15 @@ class Furnishings:
                 self.poses.append((key, pos, turn.T))
         self.tree = s.STRtree(boxes)
 
-    def obstruction(self, points):
+    def obstruction(self, points, *, shoe=SHOE, height=HEIGHT):
         for i in sorted(self.tree.query(s.LineString(points), predicate="dwithin", distance=RADIUS)):
             key, pos, turn = self.poses[i]
             if key not in self.meshes:
                 mesh = self.meshes[key] = Triangles()
                 mesh.index_faces(self.assets.triangles(self.assets.files[key]))
-            feet = (points - pos) @ turn + [0.0, 0.0, SHOE]
+            feet = (points - pos) @ turn + [0.0, 0.0, shoe]
             if next(
-                body_hits(self.meshes[key], list(zip(feet, feet[1:])), RADIUS, HEIGHT, tolerance=0.0),
+                body_hits(self.meshes[key], list(zip(feet, feet[1:])), RADIUS, height, tolerance=0.0),
                 None,
             ):
                 return key

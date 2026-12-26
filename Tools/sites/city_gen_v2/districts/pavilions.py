@@ -5,6 +5,7 @@ from math import cos, sin, tau
 
 from ..nightlane.metal import BULB, COOL, MINT, cubic, louvres, radial
 from . import courtyard
+from .public_art import PREFIX, arbours, flight, machinery
 
 
 def canopy(m, cloth, lamp):
@@ -184,3 +185,7 @@ MODELS = {'ub49_square_tea': bar,
           'ub49_square_hoist': hoist,
           'ub49_square_orrery': orrery,
           'ub49_square_kettle': lambda m: bar(m, sheltered=True)}
+MODELS.update({PREFIX + fn.__name__: fn for fn in (
+    machinery.tideclock, machinery.flywheel, flight.chimes, flight.gliders,
+    arbours.hanginggarden, arbours.lanterns, arbours.fountain,
+)})

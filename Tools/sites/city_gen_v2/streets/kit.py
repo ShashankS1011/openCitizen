@@ -30,6 +30,7 @@ def compile_kit(directory=p.KIT,selection=None):
         if selection and name not in selection:
             continue
         mesh=Part()
+        mesh.mesh.signage="quiet"
         build(mesh)
         for entry in mesh.export("sl01_"+name,directory):
             key=entry['id']

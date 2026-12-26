@@ -25,6 +25,8 @@ def compile_kit(directory=KIT):
         model=Part()
         if name in medina.RECIPE or name in hoist.RECIPE:
             model.mesh.lettering_style = "copper"
+        else:
+            model.mesh.signage = "quiet"
         build(model)
         for part in model.export(name,directory):
             names=[part["id"]+".glb"]

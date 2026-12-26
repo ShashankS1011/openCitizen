@@ -78,9 +78,9 @@ def pedestrians(tree, low, high, paths):
     return blocked
 
 
-def placements(assets, plan, jobs, supports, refits):
+def placements(assets, plan, jobs, supports, refits, *, folders=()):
     removed = {q[0] for q in plan['renewal']['rows']}
-    fixtures = plan.get('fixture_refits') or fixture_refits.records(j['bid'] for j in jobs)
+    fixtures = plan.get('fixture_refits') or fixture_refits.records((j['bid'] for j in jobs), folders=folders)
     yield from old.retained(assets,removed,plan.get('concourse_floors',()),
                             refits or plan.get('span_refits',()),fixtures)
     names = plan['block_part_ids']
@@ -150,7 +150,7 @@ def neighbors(assets, rows, slots, tree, low, high, blocked):
 
 def fit(plan, jobs, *, folders, supports=(), refits=(), plans=()):
     assets = Sources(folders)
-    rows = list(placements(assets,plan,jobs,supports,refits))
+    rows = list(placements(assets,plan,jobs,supports,refits,folders=folders))
     by_label = {tag:(k,row) for k,row,tag in rows if tag.startswith('base[')}
     from .. import podia
     replaced = podia.changed(jobs)

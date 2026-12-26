@@ -43,6 +43,7 @@ def compile_kit(directory=KIT):
     result=[]
     for name,assemble in PIECES.items():
         part=Part()
+        part.mesh.signage="quiet"
         assemble(part)
         for entry in part.export(name,directory):
             pid=entry["id"]

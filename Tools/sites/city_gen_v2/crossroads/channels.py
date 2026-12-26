@@ -14,6 +14,7 @@ import numpy as np
 from scipy.spatial import Delaunay
 
 from Tools.site_letters import outline
+from Tools.sites.city_gen_v2 import quiet_signs
 
 
 # Original capitals for this building. One cap is 100 units. An extra pair
@@ -176,6 +177,9 @@ def set_type(m, title, width, height, relief, track=.21, blank=.68,
 
 def legend(m, title, width, height, depth, face, side=None):
     """The city's small type, closed with metal returns on its own channel."""
+    if quiet_signs.replaces(title, width, height):
+        # A slim plate seated on the rails which carried the channel letters.
+        return quiet_signs.on(m, title, width, height, min(depth, .04), face, look="enamel")
     pts, faces = outline(title, width, height)
     edges = set()
     for a,b,c in faces:

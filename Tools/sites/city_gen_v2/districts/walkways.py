@@ -53,7 +53,7 @@ def _flood(paths, start):
     return seen
 
 
-def _junctions(paths, branches, start):
+def _junctions(paths, branches, start, attachments=()):
     """A sill may terminate *between* two knots of a through street.
 
     Match only its actual contact on a connected segment in the same block.
@@ -79,6 +79,12 @@ def _junctions(paths, branches, start):
                 target, j, p, q = streets[k]
                 if target != source and min(math.dist(foot, p), math.dist(foot, q)) >= .001:
                     splits.append(((target, j, t[k]), [target, j, source]))
+
+    # Ground shop and stair approaches can cross real bench promenades.
+    # Admit only the selected, remeasured branch end, never every near miss.
+    if attachments:
+        from .verge.seat_links import joins
+        splits.extend(joins(paths, branches, attachments))
 
     # Validate the exact topology that the consumer constructs, including
     # branches to retained lobbies and every turn on a gate approach.
@@ -137,7 +143,7 @@ def build(data, jobs, plans, result, *, folders=()):
             if group != 15 and not (group == 14 and all(abs(h-z) < .5 for h in row[4::3])):
                 continue
             local[i] = paths[i] = _points(row)
-            if group == 14 and label.startswith('square '):
+            if group == 14 and label.startswith(('square ', 'refill ', 'sampler ')):
                 market.append(i)
             if group == 15:
                 if label.startswith('entrance '):
@@ -156,7 +162,13 @@ def build(data, jobs, plans, result, *, folders=()):
         start = local[min(entries.values())][0]
         # Prove the ground floor on its own first. A disconnected pavement
         # cannot be excused by a detour through someone's upstairs shop.
-        splits.extend(_junctions(local, streets, start))
+        attached = [(offset+a, j, offset+b) for a, j, b in job.get("seat_links", ())]
+        if any(t not in local or p not in local or data["walks"][t][1] != 14 or p not in stops
+               for t, _, p in attached):
+            raise ValueError("Invalid promenade contact")
+        from .passages import contacts
+        attached.extend((offset+a, j, offset+b) for a, j, b in contacts(job))
+        splits.extend(_junctions(local, streets, start, attached))
         gallery = {i for i,row in enumerate(job['walks']) if row[1]==14 and offset+i not in local}
         for door in check['doors']:
             if not door['address'].startswith(f'block[{bid}].'):

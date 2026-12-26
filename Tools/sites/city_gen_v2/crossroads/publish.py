@@ -119,6 +119,7 @@ def stage(output, source=plan.ROOT):
         doc,entries=verify_sources(old,tier,names)
         for pid in names:
             m=Part() if tier is plan else detail.piece()
+            m.mesh.signage="quiet"
             info=generate(pid,makers[pid],m,old,new,entries)
             print(f'{pid}  {info["triangles"]} triangles  {len(info["materials"])} slots',flush=True)
             del m

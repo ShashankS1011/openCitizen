@@ -65,9 +65,9 @@ def _rail(m,a,b,h=.99,light=False):
         m.box(u,v,z+h*.5,.116,.116,h,m.slate,True)
 
 
-def _way_down(m,x,drop):
+def _way_down(m,x,drop,plan=None):
     """Continuous rail, tactile nosings and concealed lights at every flight."""
-    flights = list(stair_profile(drop))
+    flights = list(stair_profile(drop,plan))
     first = 0.
     high = 0.
     for i,(a,b,level) in enumerate(flights):
@@ -134,7 +134,7 @@ def _terminal(m,dock):
     n.box(0.,-.13,-.35,X*2.-1.29,.06,.134,m.teal)
     for side in (-1.,1.):
         x = side*f["stair_x"]
-        _way_down(m.moved(0.,-edge,0.),x,f["drop"])
+        _way_down(m.moved(0.,-edge,0.),x,f["drop"],f.get("plan_drop"))
         _rail(n,(side*2.23,.14,0.),(side*(X-.4),.14,0.),light=True)
         _rail(n,(side*(X-.17),.28,0.),(side*(X-.17),10.7,0.))
         _rail(n,(side*(X-.38),10.89,0.),(x+side*2.3,10.89,0.))

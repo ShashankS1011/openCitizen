@@ -8,7 +8,10 @@ from ..nightlane.metal import radial
 import shapely as s
 
 
-def arcade(f,w,station):
+def arcade(f,w,station,inset=0.):
+    columns=f
+    if inset:
+        f=f.moved(y=inset)
     # The shop lintel is continuous across the individual tenancies. The
     # connector above it seats the rim of the shared floor plate.
     f.box(0.,-.138,4.133,w+.008,.421,.374,f.graphite)
@@ -25,7 +28,7 @@ def arcade(f,w,station):
         for sign in (-1,1):
             q.box(sign*(a*.5-.124),-.38,4.051,.138,.09,.342,q.tire)
     for sign in (-1,1):
-        q=f.moved(sign*(w*.5-.046),-.138)
+        q=columns.moved(sign*(w*.5-.046),-.138)
         q.box(0,0,2.04,.123,.397,4.08,q.tire)
         q.box(0,-.212,2.29,.084,.084,3.58,q.steel)
         q.box(0,-.014,.421,.179,.461,.842,q.slate,cut=.038)
@@ -116,7 +119,7 @@ def aisle(m,a,length,width,floor):
               (.17,.56,1.)if floor else (1.,.486,.164))
 
 
-def core(m,town,j,*,entries=None,wall=None):
+def core(m,town,j,*,entries=None,wall=None,fit=None):
     spine=town.footings[j]
     if spine is not None and not isinstance(spine,list) and not spine.is_empty:
         plate(m,spine,-.271,CLEAR,m.slate,CONCRETE,m.tire,True)
@@ -124,7 +127,8 @@ def core(m,town,j,*,entries=None,wall=None):
         if f.level==j:
             p=at(m,f.axis)
             if f.purpose=='arcade':
-                arcade(p,f.length,n)
+                inset=fit(f.axis,f.length*.5+.011,.426,3.876,4.332) if fit else 0.
+                arcade(p,f.length,n,inset)
     # Dress only walls that actually face open streets.
     for k,pose,w in faces(town,j):
         if wall is None:

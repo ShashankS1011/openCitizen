@@ -19,7 +19,7 @@ from .plans import Axis, Let, PITCH
 from .sections import KIT
 from .fabrication import studio
 from . import deck, spines, steps, east_foundry, bearing, stalls, streets, kiln
-from .finish import finish
+from .finish import finish, soil
 from .precision import mapped
 
 
@@ -51,9 +51,10 @@ def export(m,name,folder,study=False, *, window_bays=()):
     for slot in sorted({k for k,_ in groups if k>=0}):
         faces=np.concatenate([t for (k,_),t in groups.items() if k==slot])
         if (name in ('ub49_stair','ub49_extractor','ub49_interchanger','ub49_support') or
-                name.startswith(('ub49_loft_', 'ub49_sorting_', 'ub49_verge_', 'ub49_quay_',
+                name.startswith(('ub49_wallfront_', 'ub49_loft_', 'ub49_sorting_', 'ub49_verge_', 'ub49_quay_',
                                  'ub49_streetgoods_', 'ub49_streetlife_', 'ub49_drydock_',
-                                 'ub49_apron_hall_', 'ub49_station_')) or
+                                 'ub49_apron_hall_', 'ub49_courtgarden_', 'ub49_station_',
+                                 'ub49_wash_', 'ub49_guildhall_', 'ub49_hood_', 'ub49_plaza_')) or
                 name == soundhall.KEY or name in boarding.KEYS or name.removeprefix('ub49_') in mounted.SPACE):
             from ..tenants50.publish import center
             document.primitive(faces,m.mesh.materials[slot],smooth_cos=.745)
@@ -63,6 +64,7 @@ def export(m,name,folder,study=False, *, window_bays=()):
         visible.append(faces)
     if not study:
         finish(document)
+        if getattr(m,'grime',None): soil(document,m.grime)
     if window_bays:
         # The dedicated room charts must not receive metre projections or wear masks.
         from ..windward import panes

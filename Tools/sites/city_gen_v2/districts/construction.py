@@ -17,7 +17,7 @@ from .massing import skyline
 from .section import section
 from .formation import Formation,LIFT
 from . import casings,courtyard,fascia,verge,gardens,fronts,pavements,surfacing,rainwater
-from . import squares, pavilions, rigging, pendants, streetscape
+from . import squares, pavilions, rigging, pendants, streetscape, public_art
 
 
 @dataclass
@@ -54,6 +54,8 @@ def full(d):
     b.outside.stands=squares.arrange(g)
     from . import workyards
     b.outside=workyards.plan(b.outside)
+    if "civic" in d.brief:
+        b.outside.stands = public_art.assign(b.outside.stands, d.brief["civic"])
     b.outside=replace(b.outside,details=streetscape.plan(b.outside))
     b.outside.margins=list(rainwater.fit(b.outside))
     b.outside.equipment=list(courtyard.install(b.outside))
@@ -65,7 +67,7 @@ def full(d):
     return g
 
 
-def crown(m,b,town):
+def crown(m,b,town,fit=None):
     """The roof of a low street, with a deep continuous head over the bays."""
     body=b.plate
     plate(m,body,CLEAR,PITCH,m.weathered,m.graphite,m.tire,True)
@@ -73,7 +75,12 @@ def crown(m,b,town):
     plate(m,lip,PITCH-.01,PITCH+.23,m.slate,m.tire)
     bands(m,body,PITCH+.015,[(.23,None),(.54,m.slate),(.692,GRATE),(.765,m.steel)])
     for i,(a,n) in enumerate(edges(body)):
-        deck.edge(at(m,a,PITCH),n,False,i)
+        p=at(m,a,PITCH)
+        if fit:
+            inset=fit(a,n*.5,.223,PITCH-.883,PITCH-.016)
+            if inset:
+                p=p.moved(y=inset)
+        deck.edge(p,n,False,i)
 
 
 def structure(m,block,entries,spans):
@@ -81,10 +88,23 @@ def structure(m,block,entries,spans):
     site=block.district.site
     apron_overlays.cast(m.moved(z=-LIFT,yaw=-site.axis.angle),block.district.parcel.repairs,
                          (site.axis.x,site.axis.y,site.z))
+    fit=None
+    if block.district.parcel.sources:
+        from .bridges import reservation
+        fit=reservation.nose_clearance(site.axis,site.z+LIFT,
+                                       reservation.index(block.district.parcel.sources))
     if t.footings:
-        spines.core(m,t,0,entries=entries,wall=return_walls.Street(t,site.district))
+        from . import passages, solarium_walk, winter_gardens
+        shell, rooms = winter_gardens.open_rooms(t)
+        shell, gallery = solarium_walk.open_room(shell)
+        shell, passage = passages.open_shell(shell)
+        spines.core(m,shell,0,entries=entries,wall=return_walls.Street(shell,site.district),fit=fit)
+        winter_gardens.dress(m, shell, rooms)
+        passages.dress(m, passage, site.district)
+        if gallery:
+            solarium_walk.dress(m, shell, gallery)
     for b in block.wings:
-        if not b.flights:crown(m,b,t)
+        if not b.flights:crown(m,b,t,fit)
     pendants.light(m,spans)
     if t.footings and block.outside:
         # Tenant lights are shades on the beams above, with no new light actors.

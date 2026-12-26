@@ -13,7 +13,7 @@ from math import ceil
 import shapely as s
 
 from ..urban_blocks.plans import Axis, union
-from . import gardens, pavements
+from . import gardens, pavements, public_art
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ SIZES = {
     'ub49_square_tea': Size(3.55, 2.13, 5.06, 1.82, 5.35),
     'ub49_square_produce': Size(3.55, 2.13, 5.06, 1.82, 5.35),
     'ub49_square_hoist': Size(3.26, 2.65, 3.86, 1.43, 6.01),
-    'ub49_square_orrery': Size(3.85, 3.85, 4.52, .45, 6.24),
+    **dict.fromkeys(sorted(public_art.EXHIBITS), Size(3.85, 3.85, 4.52, .45, 6.24)),
     'ub49_square_kettle': Size(3.55, 2.13, 3.59, .13, 2.77),
 }
 

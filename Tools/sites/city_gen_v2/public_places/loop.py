@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from ..coastal_service import FERRY, FREEBOARD, tide
+from ..coastal_service import FERRY, FREEBOARD, PLAN_RADIUS_M, tide
 from ..next_routes import transform
 from ..skyline import object_path
 from ..walkin_survey import ROOT
@@ -47,7 +47,8 @@ def package(pid):
 
 def station(dock,x,y):
     p = transform(dock["centre"],dock["yaw_deg"],(x,y,0.))
-    p[2] = round(tide(*p[:2]),3)
+    # (Boat, steps and market of this bay keep the heights they were planned with. On the larger planet the sea stands 6 cm higher here.)
+    p[2] = round(tide(*p[:2],PLAN_RADIUS_M),3)
     return p
 
 

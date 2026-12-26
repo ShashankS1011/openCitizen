@@ -1,10 +1,12 @@
 """Assemble the piers, their transit links and their own service roster."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import math
 
 from ....world.orbital_decks.parts import package as orbital_path
+from .. import retide
 from ..neighbours import face
 from . import kit
 from .plan import (BAR, BASE, BERTHS, BOARDING, CAB, CAR_X, COUNTER, DECK, END, FIRST,
@@ -59,16 +61,21 @@ class Layout:
         # Check every inbound ferry, so the terminal and the landing agree.
         if base["name"]!=SITE_KEY or base["seed"]!=202612 or len(base["pads"])!=12:
             raise ValueError("Incorrect base city")
+        # The hall stands where it was planned; the pier below follows the sea of the planet's size.
+        self.tide=retide.since_plan()
+        frame,turn=list(FRAME[:3]),deepcopy(PIER_TURN)
+        for p in (frame,*turn):
+            self.tide(p)
         routes=[v for v in base["high_line"]["ferry_transfers"] if v["to"]==4]
-        if len(routes)<2 or any(math.dist(v["arrival"],FRAME[:3])>.017 for v in routes):
+        if len(routes)<2 or any(math.dist(v["arrival"],frame)>.017 for v in routes):
             raise ValueError("The ferry approach to Spice Pier has changed")
         paths=[v for v in base["walk_paths"] if isinstance(v,dict) and v.get("name")=="ferry_4"]
         points=paths[0]["points"] if len(paths)==1 else []
-        if (tuple(points[28:31])!=PIER_TURN or tuple(points[32:35])!=PIER_TURN[::-1]
+        if (tuple(points[28:31])!=turn or tuple(points[32:35])!=turn[::-1]
                 or not paths[0].get("closed")):
             raise ValueError("The Spice Pier lower stair walk has changed")
         self.data=dict(schema=SCHEMA,base_version=base["version"],base_seed=base["seed"],
-                       detour=dict(walk="ferry_4",turn=list(PIER_TURN),replacement=world(*JOIN)),
+                       detour=dict(walk="ferry_4",turn=list(deepcopy(PIER_TURN)),replacement=world(*JOIN)),
                        pier=base["pads"][3]["centre"],arrival=list(FRAME[:3]),pads=[],instances=[],
                        block_part_ids=[],blocks=[],required=[],elevators=[cab()],
                        transfers=[],npc_spots=[],walk_paths=[],lights=[],player_spots={})
@@ -240,5 +247,6 @@ def generate(base,directory):
     layout.furniture()
     layout.people()
     layout.illuminate()
+    retide.quay(layout.data,layout.tide)
     return layout.data
 

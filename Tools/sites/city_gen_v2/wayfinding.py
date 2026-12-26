@@ -15,7 +15,19 @@ else:
 
 
 def lettering(mesh, loc, title, width, height, slot, *, style=None):
-    """The horizontal and vertical axes form a right-handed basis facing out."""
+    """The horizontal and vertical axes form a right-handed basis facing out.
+
+    A mesh with signage = "quiet" (every Port Meridian kit) gets a designed sign
+    for anything taller than a small plate. Its small print is unchanged.
+    """
+    if title and getattr(mesh, "signage", None) == "quiet":
+        if __package__:
+            from .quiet_signs import replaces, draw
+        else:
+            from quiet_signs import replaces, draw
+        style = style or getattr(mesh, "lettering_style", "civic")
+        if replaces(title, width, height, style):
+            return draw(mesh, loc, title, width, height, slot, style=style)
     if title:
         face_letters(mesh, loc, title, width, height, slot,
                      style or getattr(mesh, "lettering_style", "civic"))
