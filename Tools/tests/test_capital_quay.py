@@ -14,6 +14,7 @@ import unittest
 import numpy as np
 
 from Tools.qa.auto_qa_runner import ARRIVAL_PROBES, evaluate_view, missing_arrival_probes
+from Tools.sites.city_gen_v2 import retide
 from Tools.sites.city_gen_v2.capital import layout, plan, survey
 from Tools.unreal import import_capital_quay
 
@@ -46,7 +47,10 @@ class CapitalQuay(unittest.TestCase):
         self.assertTrue(path["closed"])
         self.assertEqual(path["points"][28:31],detour["turn"])
         self.assertEqual(path["points"][32:35],detour["turn"][::-1])
-        self.assertEqual(detour["replacement"],plan.world(*plan.JOIN))
+        # The corner lies on the pier, which follows the sea of the planet's size.
+        corner=list(plan.world(*plan.JOIN))
+        retide.since_plan()(corner)
+        self.assertEqual(detour["replacement"],corner)
         self.assertGreater(plan.JOIN[0]-plan.BOARDING,2.)
         self.assertEqual(len(layer["npc_spots"]),21)
         for a,b in [(17,18),(19,20)]:

@@ -1,7 +1,7 @@
 """Index the append-only tower walks without changing Meridian's public graph.
 
 The street survey covers ordinary district jobs. Outer streets, tower arcades
-and furnished terraces follow that survey in three separate commits. Their
+and furnished terraces precede Lantern stairs, landmarks and lower streets. Their
 reports describe the commits, but only the final layout can supply an edge.
 """
 from __future__ import annotations
@@ -9,7 +9,10 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 import json
+import re
 from math import dist
+
+from Tools.qa import meridian_landmarks
 
 
 @dataclass
@@ -25,6 +28,15 @@ class Arcades:
     addresses: dict = field(default_factory=dict)
     seats: dict = field(default_factory=dict)
     links: list = field(default_factory=list)
+    promenades: dict = field(default_factory=dict)
+    fronts: dict = field(default_factory=lambda: defaultdict(list))
+    destinations: dict = field(default_factory=dict)
+    graded: set = field(default_factory=set)
+    flights: dict = field(default_factory=dict)
+    landmarks: dict = field(default_factory=dict)
+    landings: set = field(default_factory=set)
+    bays: dict = field(default_factory=dict)
+    supplements: int = 0
     public: dict = field(default_factory=lambda: defaultdict(list))
     towers: dict = field(default_factory=lambda: defaultdict(list))
 
@@ -148,18 +160,11 @@ def _exterior(extra, walks, traffic, streets, hosts):
         raise ValueError("Tower street survey does not match the installed entrances")
 
 
-def index(layout, traffic, streets, arcades, terraces, hosts):
-    """Bind all appended labels to the exact release and replay the traffic index."""
-    from Tools.sites.city_gen_v2.districts import pedestrian
-
-    if not traffic:
-        raise ValueError("Tower streets require the final pedestrian index")
+def _arcade_walks(extra, layout, arcades, hosts):
+    """Each signed arcade batch has an independent ledger of occupied leases."""
+    previous = len(extra.addresses)
     walks = layout['walks']
-    extra = Arcades(streets['first'])
-    rebuilt = pedestrian.graph(layout, traffic)
-    if any(layout['walkways'].get(k) != v for k, v in rebuilt.items()):
-        raise ValueError("Pedestrian survey and final graph disagree")
-    _exterior(extra, walks, traffic, streets, hosts)
+    first = extra.first + len(extra.labels)
     owners = {host.address: host.bid for host in hosts}
     counters = dict(layout['counters'])
     for i, address, label in arcades['labels']:
@@ -177,22 +182,44 @@ def index(layout, traffic, streets, arcades, terraces, hosts):
             raise ValueError("Invalid tower arcade walk")
         extra.labels[i] = label
         extra.addresses[i] = address
-    if (len(extra.addresses) != arcades['summary']['walks'] or
-            sum(i in counters for i in extra.addresses) != arcades['summary']['counters']):
+    if (len(extra.addresses)-previous != arcades['summary']['walks'] or
+            sum(i in counters for i, _, _ in arcades['labels']) != arcades['summary']['counters']):
         raise ValueError("Incomplete tower arcade survey")
+    places = [p for p in layout['activity']['places'] if first <= p['walk'] < first + len(arcades['labels'])]
+    if len(places) != arcades['summary']['places']:
+        raise ValueError("Incomplete arcade appointments")
+    for p in places:
+        i, bid = p['walk'], p['block']
+        if walks[i][0] != bid or not p['id'].startswith(f"{bid}/arcade/{extra.addresses[i]}/"):
+            raise ValueError("Arcade appointment has a different tower")
+    return places
+
+
+def index(layout, traffic, streets, arcades, terraces, hosts, *, lookouts=None, lower=None, ordinary=None,
+          landmarks=None, landmark_hosts=(), footways=None, old=None, boroughs=None):
+    """Bind all appended labels to the exact release and replay the traffic index."""
+    from Tools.sites.city_gen_v2.districts import pedestrian
+
+    if not traffic:
+        raise ValueError("Tower streets require the final pedestrian index")
+    walks = layout['walks']
+    extra = Arcades(streets['first'])
+    rebuilt = pedestrian.graph(layout, traffic)
+    if any(layout['walkways'].get(k) != v for k, v in rebuilt.items()):
+        raise ValueError("Pedestrian survey and final graph disagree")
+    _exterior(extra, walks, traffic, streets, hosts)
+    _arcade_walks(extra, layout, arcades, hosts)
 
     # One venue per furnished terrace, one registered approach per chair.
     # The first walk is the venue's public index. A second seat is a separate
     # graph stop, still linked to the original venue in the street-life layer.
-    arcade_places = groups = 0
+    end = extra.first + len(extra.labels) + terraces['summary'].get('seats', 0)
+    groups = 0
     for p in layout['activity']['places']:
         i, bid = p['walk'], p['block']
-        if i < extra.first:
+        if i < extra.first or i >= end:
             continue
         if i in extra.addresses:
-            arcade_places += 1
-            if walks[i][0] != bid or not p['id'].startswith(f"{bid}/arcade/{extra.addresses[i]}/"):
-                raise ValueError("Arcade appointment has a different tower")
             continue
         groups += 1
         if (bid not in extra.towers or not p['id'].startswith(f"{bid}/terrace/") or
@@ -205,38 +232,58 @@ def index(layout, traffic, streets, arcades, terraces, hosts):
                 raise ValueError("Changed tower seat approach")
             extra.labels[route] = f"terrace {p['kind']} {j+1}"
             extra.seats[route] = i, j
-    if (arcade_places != arcades['summary']['places'] or
-            groups != terraces['summary'].get('groups', 0) or
+    if (groups != terraces['summary'].get('groups', 0) or
             len(extra.seats) != terraces['summary'].get('seats', 0) or
-            extra.first + len(extra.labels) != len(walks)):
+            extra.first + len(extra.labels) != end):
         raise ValueError("Incomplete tower appointment survey")
 
+    from Tools.qa import meridian_annexes
+    meridian_annexes.register(extra, layout, traffic, lookouts, None)
+    if landmarks is not None:
+        meridian_landmarks.register(extra, layout, traffic, landmarks, landmark_hosts)
+        places = _arcade_walks(extra, layout, landmarks['shops'], landmark_hosts)
+        meridian_landmarks.tenants(extra, places, landmarks['shops'], landmark_hosts)
+    meridian_annexes.register(extra, layout, traffic, None, lower)
+    if footways is not None:
+        meridian_annexes.footways(extra, layout, footways)
+    if old is not None:
+        meridian_annexes.old_streets(extra, layout, traffic, old)
+    if boroughs is not None:
+        meridian_annexes.borough_walks(extra, layout, traffic, boroughs)
+    if extra.first + len(extra.labels) != len(walks):
+        raise ValueError("Unassigned walks after tower survey")
+
+    counters = dict(layout['counters'])
     public = {i for i in traffic['paths'] if i >= extra.first}
     if (public != extra.labels.keys() - counters.keys() or
             not extra.seats.keys() <= set(traffic['stops'])):
         raise ValueError("Unsigned tower walk")
+    ordinary = set(layout['sections']) if ordinary is None else ordinary
     for i in sorted(public):
-        row = walks[i]
-        if row[0] in layout['sections']:
+        bid = walks[i][0]
+        if i < end and bid in layout['sections']:
             raise ValueError("Tower walk overlaps a district job")
-        extra.public[row[0]].append(i)
+        if bid in ordinary:
+            extra.supplements += 1
+        else:
+            extra.public[bid].append(i)
     return extra
 
 
-def _shops(extra, layout, hosts):
+def _shops(extra, layout, hosts, *, internal=False):
     """The tenant catalogue gives the jamb positions. Require both the
     released instance pose and the exact registered customer route.
     """
     from Tools.sites.city_gen_v2.districts.podia.banks import USES
-    from Tools.sites.city_gen_v2.urban_blocks.plans import Axis
 
     keys = layout['block_part_ids']
     poses = {(keys[r[0]], tuple(r[2:])) for r in layout['instances'] if keys[r[0]] in USES}
     probes = dict(layout['counters'])
-    # Covered high streets also have an /arcade/ address. Their customer
-    # walks belong to ordinary blocks, before the tower report starts.
+    # Covered high streets also use /arcade/, without a tower number.
     units = {p['id']: p['walk'] for p in layout['activity']['places']
-             if p['walk'] >= extra.first and p['kind'] == 'counter' and '/arcade/' in p['id']}
+             if p['kind'] == 'counter' and '/arcade/' in p['id'] and
+             (p['walk'] >= extra.first or
+              (internal and re.fullmatch(r'\d+/arcade/\d+/\d+', p['id'])))}
     for host in hosts:
         extra.buildings[host.bid].append(host)
         installed = ((k, p) for k, p in host.placements() if k in USES)
@@ -245,24 +292,47 @@ def _shops(extra, layout, hosts):
             route = units.pop(ident, None)
             if route is None:
                 continue
-            w, d, x, clear, _ = USES[key]
-            frame = Axis(*pose[:2], pose[3])
-            door = frame.xy(x, 0.)
+            door, line = meridian_landmarks.lease(USES[key], pose)
             row = layout['walks'][route]
             if ((key, tuple(pose)) not in poses or probes.get(route+1) != key or
                     row[:2] != [host.bid, 14] or
                     min(dist(door, p) for p in zip(row[2::3], row[3::3])) > .00002):
                 raise ValueError(f"Changed tower shop entrance {ident}")
-            # Trace the back and both walls up to the jambs. Leave the door open.
-            jambs = ((x+clear/2, 0), (w/2, 0), (w/2, d), (-w/2, d), (-w/2, 0), (x-clear/2, 0))
-            line = [frame.xy(a, b) for a, b in jambs]
             extra.shops[host.bid].append((route, door, line))
             extra.addresses[route] = host.address
     if units:
         raise ValueError("Tower counter is missing from the installed leases")
 
 
-def load(work, layout, jobs, traffic):
+def _lobbies(extra, layout, jobs, checked, traffic):
+    """Bind each internal tower mouth to its actual fitted street approach.
+
+    Many other mouths have a walk on the inside only. A point on the public
+    graph by itself is not proof that a route continues onto the street.
+    """
+    from .meridian_routes import _labels
+
+    hosts = {h.address: h for job in jobs for h in extra.buildings.get(job['bid'], ())}
+    public = set(traffic['paths'])
+    reached = set()
+    for i, label in _labels(layout['walks'], jobs, checked, extra).items():
+        if i >= extra.first or not label.startswith('threshold tower'):
+            continue
+        address, n = map(int, label.removeprefix('threshold tower').split('.'))
+        h = hosts.get(address)
+        if not h or not 0 <= n < len(h.portals()):
+            raise ValueError('Missing tower at ' + label)
+        point = h.xyz(*h.portals()[n])
+        if ((h.bid, point) in extra.entrances or i not in public or
+                layout['walks'][i][:5] != [h.bid, 15, *point]):
+            raise ValueError('Changed tower lobby at ' + label)
+        extra.entrances[h.bid, point] = f'Tower {address} · lobby {n+1}'
+        reached.add(address)
+    if reached != hosts.keys():
+        raise ValueError('Unregistered tower street')
+
+
+def load(work, layout, jobs, traffic, checked=None):
     """Old editions end after the ordinary jobs and have no tower sidecars."""
     if not any((work / f'tower_{name}.json').exists() for name in ('streets', 'arcades', 'terraces')):
         return None
@@ -271,11 +341,62 @@ def load(work, layout, jobs, traffic):
     def read(name):
         return json.loads((work / (name + '.json')).read_bytes())
 
-    hosts = list(podia.hosts(jobs))
+    # Older releases only had the six original MC6 replacement families.
+    # The currently installed generator also knows about eight new towers.
+    keys = set(layout['tower_refits']['parts']) & podia.LOBBY_HOSTS
+    hosts = list(podia.surviving(keys, {i for job in jobs for i in job['removed']}))
+    ordinary = {j['bid'] for j in jobs}
+    original = set(layout['sections']) - ordinary
     extra = index(layout, traffic, read('tower_streets'), read('tower_arcades'), read('tower_terraces'),
-                  [h for h in hosts if h.bid not in layout['sections']])
-    _shops(extra, layout, hosts)
+                  [h for h in hosts if h.bid not in layout['sections']],
+                  ordinary=ordinary,
+                  landmarks=read('tower_landmarks') if (work/'tower_landmarks.json').is_file() else None,
+                  landmark_hosts=[h for h in hosts if h.bid in original],
+                  lookouts=read('rowhouse_walks') if (work/'rowhouse_walks.json').is_file() else None,
+                  footways=read('public_lanes') if (work/'public_lanes.json').is_file() else None,
+                  lower=read('lower_access') if (work/'lower_access.json').is_file() else None,
+                  old=read('old_streets') if (work/'old_streets.json').is_file() else None,
+                  boroughs=read('borough_walks') if (work/'borough_walks.json').is_file() else None)
+    # A retained landmark can have a physical tower fit but no registered
+    # walk. Keep the original landmark in context, without a spurious lot.
+    hosts = [h for h in hosts if h.bid in ordinary or h.bid in extra.public]
+    _shops(extra, layout, hosts, internal=checked is not None)
+    if checked is not None:
+        _lobbies(extra, layout, jobs, checked, traffic)
     return extra
+
+
+def _verify_podia(podium, source, layout):
+    """Verify the signed kit without imposing newer tower families on old releases."""
+    from Tools.sites.city_gen_v2.districts import podia
+
+    signed = layout['tower_refits']
+    receipt = podium.receipt(source)
+    packages = sorted(podium.package(k) + suffix for k in signed['parts'] for suffix in ('', '_c'))
+    if packages != sorted(k for k in layout['required'] if k.startswith(podium.FOLDER+'/')):
+        raise ValueError("Missing tower or contact mesh")
+    if signed == receipt:
+        podium.check(source)
+        return
+    # Accept only complete earlier catalogues. Verify their original survey,
+    # the paired GLBs, manifest order and packages. Never accept arbitrary
+    # subsets of the current importer or change its authorized release set.
+    from Tools.sites.city_gen_v2.districts.rowhouse.source import HOST
+    original = sorted((*podia.survey.HOSTS, podia.aspire.KEY, podia.ziggurat.shaft.HOST))
+    porticos = sorted((*original, *podia.portico.FAMILIES, HOST))
+    legacy = signed['parts']
+    if (legacy not in (original, porticos) or not set(legacy) <= podium.SOURCES.keys() or
+            signed != dict(receipt, parts=legacy)):
+        raise ValueError("Mismatched tower footprint kit")
+    rows = podium.validate_kit(source, podium.MANIFEST, podium.SCHEMA, podium.FOLDER,
+                               '|'.join(legacy), set(legacy))
+    if [p['id'] for p in rows] != legacy:
+        raise ValueError("Mismatched legacy tower order")
+    for part in rows:
+        k = part['id']
+        if (part['path'] != podium.package(k)+'.SM_'+k or part['glass'] or part['moving'] or
+                not part.get('collision_triangles') or part['lights'] or part['survey'] != podium.SOURCES[k]):
+            raise ValueError("Invalid legacy tower " + k)
 
 
 def outlines(work, layout, extra, catalog, world, shells):
@@ -293,9 +414,7 @@ def outlines(work, layout, extra, catalog, world, shells):
     from Tools.unreal import import_meridian_podia as podium
 
     source = work/'meridian_podia'
-    if podium.receipt(source) != layout['tower_refits']:
-        raise ValueError("Mismatched tower footprint kit")
-    podium.check(source)
+    _verify_podia(podium, source, layout)
     sites = {r['block_id']: r for r in survey.chunks(world, 'terraces')}
     # The original quarter courtyards and shopfronts along the tower
     # streets are still present. Pair every footprint with its live pose.
@@ -340,5 +459,10 @@ def outlines(work, layout, extra, catalog, world, shells):
             walls.append(affinity.translate(turned, *row[2:4]))
         old = s.union_all(survey.skyline(stock, catalog)).intersection(plot) if stock else s.Polygon()
         standing = s.union_all(walls).intersection(plot)
-        retained = s.union_all([previous.difference(old), *wings[bid]], grid_size=.001)
+        retained = previous.difference(old)
+        if bid in extra.landmarks:
+            current, retired = meridian_landmarks.section(work, layout, bid, poses, plot, site['z'], catalog)
+            retained = retained.difference(retired)
+            wings[bid].append(current)
+        retained = s.union_all([retained, *wings[bid]], grid_size=.001)
         yield bid, site['district'], plot, previous, retained, old, standing

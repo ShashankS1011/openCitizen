@@ -1,6 +1,7 @@
 """Physical checks for the opt-in waterfront, including imported-kit inputs."""
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 import unittest
@@ -19,6 +20,8 @@ from Tools.sites.city_gen_v2.quay_planting import PLANTING
 from Tools.sites.city_gen_v2.surface_validation import surface_delta
 from Tools.sites.city_gen_v2.walkin_survey import SURVEY, Survey, catalogue, read_triangles
 from Tools.tests import test_meridian_next_runtime as runtime
+from Tools.tests.test_meridian_quarters import LAYOUT, no_models
+from Tools.tests.source_models import needs_models
 
 
 GENERATED = Path(__file__).resolve().parents[2] / "SourceAssets" / "generated"
@@ -33,8 +36,14 @@ def rotated(triangles,yaw):
     return triangles @ np.array([[c,s,0.],[-s,c,0.],[0.,0.,1.]])
 
 
+FITTED = GENERATED/"districts/meridian_quarter_ground/meridian_next_chunks_kit"
+
+
 def read_mesh(pid):
-    return read_triangles((runtime.DEFAULT_OUT/(pid+"_c.glb")).read_bytes()).astype("f8")
+    """The collision the game loads: a street tile's fitted version, where there is one."""
+    name = pid+"_c.glb"
+    path = FITTED/name if (FITTED/name).is_file() else runtime.DEFAULT_OUT/name
+    return read_triangles(path.read_bytes()).astype("f8")
 
 
 def sides(points):
@@ -44,6 +53,7 @@ def sides(points):
         yield from np.linspace(a,b,count+1)
 
 
+@needs_models("modular_master_registry.json")
 class MeridianHarbour(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -52,6 +62,8 @@ class MeridianHarbour(unittest.TestCase):
         cls.traffic = cls.site["high_line"]
         cls.chunks = cls.geometry["chunks"]
         cls.docks = [d for c in cls.chunks for d in c.get("berths",[])]
+        # The survey keeps the piers as planned. In the game they stand in the sea of the planet's size.
+        sea.plan_slips(sorted(cls.docks,key=lambda d:d["number"]))
         cls.origin = next(d for d in cls.docks if d["number"]==1)
         cls.markets = [m for c in cls.chunks for m in c.get("markets",[])]
         cls.parts = cls.site["block_part_ids"]
@@ -205,6 +217,9 @@ class MeridianHarbour(unittest.TestCase):
     def test_landing_stairs_and_passenger_aisles_on_exported_collision(self):
         if not self.art:
             self.skipTest("Run the Meridian NEXT compiler for collision readback")
+        missing = no_models(FITTED.parent/"meridian_quarter_ground.json", json.loads(LAYOUT.read_bytes())["ground_refits"]["receipt"])
+        if missing:
+            self.skipTest(missing)
         hull = read_mesh(sea.FERRY)
         for chunk in self.chunks:
             if not chunk.get("berths"):
@@ -214,12 +229,13 @@ class MeridianHarbour(unittest.TestCase):
                 f = dock["ferry"]
                 z,s,e = -f["drop"],f["stair_x"],-f["end"]
                 launch_origin = sea.at(dock,0.,-f["launch"],-sea.FREEBOARD)
-                self.assertAlmostEqual(launch_origin[2],sea.tide(*launch_origin[:2]),delta=.004)
+                self.assertAlmostEqual(launch_origin[2],sea.tide(*launch_origin[:2]),
+                                       delta=.012 if f["drop"]!=f["plan_drop"] else sea.SLACK)
                 bodies = [kit,rotated(hull,dock["yaw_deg"])+launch_origin]
                 pts = []
                 for dx in (-.53,0.,.53):
                     for side in (-1.,1.):
-                        steps = list(sea.stair_profile(f["drop"]))
+                        steps = list(sea.stair_profile(f["drop"],f["plan_drop"]))
                         self.assertLessEqual(f["drop"]/len(steps),.166)
                         for a,b,h in steps:
                             pts.append((side*s+dx,-f["edge"]-.5*(a+b),h))

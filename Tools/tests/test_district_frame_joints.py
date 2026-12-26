@@ -3,6 +3,7 @@
 from copy import deepcopy
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -127,6 +128,35 @@ class Registration(unittest.TestCase):
 
     def test_exact_pair(self):
         self.assertEqual(frames.check(self.doc, self.towers), 4)
+
+    def test_installed_lobbies_and_retained_arcades(self):
+        from Tools.sites.city_gen_v2.districts import podia, rowhouse
+
+        name = "ub49_crown_row_quay"
+        package = "/Game/Art/Modular/MeridianWorks/SM_" + name
+        pose = [18., 24., 5., 90.]
+        rows = [(t.key, [0, 0, *t.pose]) for t in self.towers]
+        rows += [(rowhouse.HOST, [0, 0, *pose]), (rowhouse.HOST, [0, 0, 0., 1., 0., 90.])]
+        plan = self.doc
+        plan["renewal"] = dict(rows=[[len(rows)-1]])
+        plan["instances"].append([len(plan["blocks"]), 0, *pose])
+        plan["block_part_ids"].append(name)
+        plan["blocks"].append(package + ".SM_" + name)
+        plan["required"].extend((package, package + "_c"))
+        # Replay the serialized install path as well as the in-memory assembly.
+        registry = SimpleNamespace(block=lambda i: 42)
+        with (
+            patch.object(podia.city, "load", return_value={}),
+            patch.object(podia.city, "instances", return_value=(rows, [])),
+            patch.object(podia.city, "chunks", return_value=[dict(block_id=42, district="east_foundry")]),
+            patch.object(podia.renewal, "load", return_value=registry),
+            patch.object(podia, "read", return_value={}),
+        ):
+            self.assertEqual(podia.check_frames(plan, self.towers), (4, 1))
+            self.assertEqual(podia.check_frames(plan), (4, 1))
+            plan["instances"].pop()
+            with self.assertRaisesRegex(ValueError, "Incomplete midrise pairs"):
+                podia.check_frames(plan)
 
     def test_missing_doubled_misplaced_or_unprotected(self):
         for name in (

@@ -319,6 +319,10 @@ function visitorMap(payload){
   const target=to==null||to===''?district?.lots.flatMap(b=>byLot.get(b.bid)||[]):lot(to)
   const options=target||Array.from(stops.values()).filter(p=>p!==origin&&p.kind!=='pad')
   destination=target?.find(p=>String(p.id)===stop)||nearest(options.filter(p=>p!==origin))||origin
+  // A lower shop may be a lot's only stop, reached from a neighboring
+  // pavement. For "Walk here" start at a genuinely reachable stop.
+  if(first===target&&first?.length===1&&start==null&&stop==null)
+   origin=nearby(destination)||origin
   refresh()
  }
  function close(restore=true){

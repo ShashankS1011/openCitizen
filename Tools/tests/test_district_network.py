@@ -23,6 +23,19 @@ def unpack(walks, network):
 
 
 class PedestrianIndex(unittest.TestCase):
+    def test_plant_room_sampler_is_a_destination(self):
+        data, jobs, plans, report = fixture()
+        stop = [7, 14, -10, 0, 0, -11, 1, .02]
+        data['walks'].append(stop)
+        jobs[1]['walks'].append(stop)
+        jobs[1]['labels'].append('sampler 7/sampler/417')
+        report['blocks'][1]['usable_walks'].append(1)
+        index = walkways.build(data, jobs, plans, report)
+        self.assertEqual(index['market'], [len(data['walks'])-1])
+        graph = pedestrian.graph(data, index)
+        nodes, _ = unpack(data['walks'], graph)
+        self.assertEqual([nodes[k] for k in graph['market']], [tuple(stop[-3:])])
+
     def test_splits_compiled_in_order_without_synthetic_edges(self):
         args = fixture()
         data = args[0]
